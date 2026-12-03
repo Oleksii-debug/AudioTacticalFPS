@@ -1,0 +1,148 @@
+{
+  "schema": "res14-owner-129e-native-observation-cause/1",
+  "status": "DONE_RAW_CAUSE_VERIFIED",
+  "source_commit": "129e52fc16df1382660f80e934ced8bdfb8f4670",
+  "source_tree": "1797bf011dbf84d268eeccc1d9af644f2f4d5f30",
+  "original_owner": {
+    "run_id": 47181457424,
+    "job_id": 144521574647,
+    "status": "FAILURE_RETAINED",
+    "failed_step": 14,
+    "primary_blob": "48413a92f6b9812e76793491d8616bb8bc869c36",
+    "primary_bytes": 1117955,
+    "primary_sha256": "2ff228792212d9b9ac42ed73aa3a697f17e164d4037290ad7eb30da700c7e244",
+    "nvda_completed_checks": {
+      "en": 33,
+      "uk": 30
+    },
+    "not_relabelled_success": true
+  },
+  "collector": {
+    "commit": "57612e376dbb4f83134c464f3cc1b7aacf210416",
+    "tree": "e33225a8c8ffc27831083fcf9a26eba02c0161a2",
+    "workflow_blob": "55db2da6dabe63ac2b24c8ca11b5b5ef75e7d162",
+    "run_id": 47186488443,
+    "job_id": 144539779711,
+    "status": "SUCCESS",
+    "steps_passed": 3,
+    "artifact_id": 15763403599,
+    "raw_zip_bytes": 3513008,
+    "raw_zip_sha256": "019143b0c0c44076ea06335283abd8db44a927a5eddc71d70e16f50bda10f1e2",
+    "raw_zip_verified_before_member_parsing": true,
+    "redirect_hosts": [
+      "productionresultssa13.blob.core.windows.net"
+    ],
+    "authorization_removed_on_redirect": true,
+    "member_selection": "Exactly four retained EN/UK result.json and nvda-observations.jsonl members",
+    "application_execution": "NONE",
+    "original_bytes": "All four members decoded from base64 and rehashed; complete UTF-8 original bytes preserved, including original line endings."
+  },
+  "files": [
+    {
+      "path": "collector-job-144539779711.log",
+      "blob": "6e7425b32f9cd41633585983f8078d8bece739cf",
+      "bytes": 1415051,
+      "sha256": "4794c9c1c3f4b5eeb632111ff94c6be21fff24969fe17d4df492717a96a27b61"
+    },
+    {
+      "path": "raw-artifact-observations.json",
+      "blob": "7f0d486ec284185e5610572e68368b2e6b6295c3",
+      "bytes": 1038553,
+      "sha256": "3191f0c09e0dde70ad3469ff1d17f765439d7b722b0ebbd8d9ab405bce57fd57"
+    },
+    {
+      "path": "original/installed-nvda-en/result.json",
+      "blob": "f34b09a6542c04476ab0ddf2ecda512ada87c002",
+      "bytes": 83954,
+      "sha256": "13a26503929c6239ec4537bbb3d749b94a69c304546ef809f1fb5d624da3f65f"
+    },
+    {
+      "path": "original/installed-nvda-en/nvda-observations.jsonl",
+      "blob": "0d966c7599e9b5ed5c80df8268ade9028363ca81",
+      "bytes": 261480,
+      "sha256": "49cfabfc42965f460720c2111e09ec54afa591540f19fa04110e7ef8e7029e5f"
+    },
+    {
+      "path": "original/installed-nvda-uk/result.json",
+      "blob": "35b818fc7d49faa72b6357bdc530c35f1a8362da",
+      "bytes": 83740,
+      "sha256": "a1ba267cf655bcc3eea2333d326a0ab141863befe7651bd4f90cb565a40e7c88"
+    },
+    {
+      "path": "original/installed-nvda-uk/nvda-observations.jsonl",
+      "blob": "2c072f39eed3f87b642a6147afa206f08b0732ca",
+      "bytes": 310209,
+      "sha256": "e7b5d806116bef706de724a97af654ee1985a098409754c8678ca243813556ba"
+    }
+  ],
+  "observed_failure_cause": {
+    "status": "CONFIRMED_FROM_ORIGINAL_EVENTS_AND_SOURCE",
+    "uk_model": {
+      "speech_sequence": 511,
+      "focus_sequence": 512,
+      "wx_name": "Запропонувати план локальною моделлю",
+      "native_focus_name": "Запропонувати план локальною моделлю (M)",
+      "native_role": "BUTTON",
+      "process_id": 5980,
+      "window_handle": 394030,
+      "speech": "Запропонувати план локальною моделлю (M)   button   Alt plus   m",
+      "required_speech_already_present": true
+    },
+    "uk_preview": {
+      "speech_sequence": 509,
+      "focus_sequence": 510,
+      "native_focus_name": "Переглянути план (P)",
+      "native_role": "BUTTON",
+      "process_id": 5980,
+      "window_handle": 394038
+    },
+    "uk_close": "NOT_OBSERVED_BEFORE_FAILURE",
+    "interpretation": "The probe compared a stripped wx control name with the native Windows button caption retaining its parenthesized mnemonic. The exact focus-name predicate rejected the actual correctly focused and spoken Model button; timeout followed. This evidence does not establish a product UI or model defect."
+  },
+  "minimal_probe_correction": {
+    "path": "carr-library/scripts/windows_nvda_smoke.py",
+    "preimage": "3faa8423be4445df7012df0403fff2022dc49822",
+    "new_blob": "2befc099f707a3f42e2a4c36fd5f108f757c51e0",
+    "sha256": "760b201c66e398f8c77a0aeecb4144c58dd72e65509e6220d4849eb8672e853e",
+    "bytes": 44663,
+    "inverse_exact": true,
+    "edits": [
+      {
+        "old": "            target_name = assistant_controls[target_key].GetName()\n",
+        "new": "            target_name = assistant_controls[target_key].GetName()\n            native_target_name = assistant_observations[target_key][\"label\"].replace(\"&\", \"\")\n"
+      },
+      {
+        "old": "                               and row.get(\"focus\", {}).get(\"name\") == target_name\n",
+        "new": "                               and row.get(\"focus\", {}).get(\"name\") == native_target_name\n"
+      }
+    ],
+    "expected_label_origin": "Independent fixed caption oracle, already checked against the visible label; no normalization of the observed NVDA event.",
+    "preserved": [
+      "All 33 checks per locale",
+      "Actual matching wx control identity and owned modal",
+      "Exact observed native name equality",
+      "Same-process NVDA focus",
+      "Required speech and button wording",
+      "20-second per-phase deadline",
+      "All 23 labels/SetName assertions",
+      "No Preview/Propose/Run activation",
+      "Opaque data and authority guards"
+    ],
+    "new_execution": "NOT_CLAIMED_BY_THIS_RECORD",
+    "root_review_blob": "f6cd0e1da1e95bb984d07cd17d19bf524e4f077e",
+    "independent_release_audit_review": "ACCEPT; fetched old/new and original EN/UK events; exact two-edit inverse verified.",
+    "application_src_changed": false,
+    "qualification_script_changed": true
+  },
+  "future_owner": {
+    "source_commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+    "source_tree": "02d414b2972b2a915e6d12d38dbb3978ea18e4e7",
+    "run_id": 47188407147,
+    "status_at_record_creation": "IN_PROGRESS",
+    "no_result_inheritance": true
+  },
+  "original_shortcut_failure_67094": {
+    "cause": "NOT_CONFIRMED",
+    "distinct_from_this_nvda_name_mismatch": true
+  }
+}

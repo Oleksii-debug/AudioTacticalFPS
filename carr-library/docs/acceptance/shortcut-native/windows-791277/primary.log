@@ -1,0 +1,553 @@
+﻿2026-12-03T19:00:20.0584749Z Current runner version: '2.338.2'
+2026-12-03T19:00:20.0606265Z ##[group]Runner Image Provisioner
+2026-12-03T19:00:20.0606998Z Hosted Compute Agent
+2026-12-03T19:00:20.0607456Z Version: 20261111.635
+2026-12-03T19:00:20.0607961Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T19:00:20.0608509Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T19:00:20.0609006Z Worker ID: {35093303-5ffc-4239-8f68-587808d01ae7}
+2026-12-03T19:00:20.0609523Z Region: eastus2
+2026-12-03T19:00:20.0609903Z Cloud: Azure
+2026-12-03T19:00:20.0610269Z ##[endgroup]
+2026-12-03T19:00:20.0611397Z ##[group]Operating System
+2026-12-03T19:00:20.0611854Z Microsoft Windows Server 2022
+2026-12-03T19:00:20.0612328Z 10.0.20348
+2026-12-03T19:00:20.0612744Z Datacenter
+2026-12-03T19:00:20.0613105Z ##[endgroup]
+2026-12-03T19:00:20.0613494Z ##[group]Runner Image
+2026-12-03T19:00:20.0613903Z Image: windows-2022
+2026-12-03T19:00:20.0614356Z Version: 20261129.381.1
+2026-12-03T19:00:20.0615570Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T19:00:20.0616745Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T19:00:20.0617484Z ##[endgroup]
+2026-12-03T19:00:20.0618308Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:00:20.0619843Z Contents: read
+2026-12-03T19:00:20.0620305Z Metadata: read
+2026-12-03T19:00:20.0620687Z ##[endgroup]
+2026-12-03T19:00:20.0622350Z Secret source: Actions
+2026-12-03T19:00:20.0623032Z Cache mode: write
+2026-12-03T19:00:20.0623549Z Prepare workflow directory
+2026-12-03T19:00:20.0911975Z Prepare all required actions
+2026-12-03T19:00:20.0973326Z Getting action download info
+2026-12-03T19:00:20.3308692Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T19:00:23.5087896Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T19:00:23.8739579Z Complete job name: native-shortcut
+2026-12-03T19:00:24.0126720Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T19:00:24.0127892Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T19:00:24.0129129Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Canonical checkout configuration failed.' }[0m
+2026-12-03T19:00:24.0440814Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:00:24.0442127Z ##[endgroup]
+2026-12-03T19:00:24.7525872Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:00:24.7526293Z with:
+2026-12-03T19:00:24.7526511Z   ref: 791277cc1795f4ab737e9595aef6f2010e560c8f
+2026-12-03T19:00:24.7526789Z   path: controller
+2026-12-03T19:00:24.7527005Z   persist-credentials: false
+2026-12-03T19:00:24.7527261Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:24.7529522Z   token: ***
+2026-12-03T19:00:24.7529724Z   ssh-strict: true
+2026-12-03T19:00:24.7529954Z   ssh-user: git
+2026-12-03T19:00:24.7530132Z   clean: true
+2026-12-03T19:00:24.7530334Z   sparse-checkout-cone-mode: true
+2026-12-03T19:00:24.7530565Z   fetch-depth: 1
+2026-12-03T19:00:24.7530755Z   fetch-tags: false
+2026-12-03T19:00:24.7530940Z   show-progress: true
+2026-12-03T19:00:24.7531124Z   lfs: false
+2026-12-03T19:00:24.7531297Z   submodules: false
+2026-12-03T19:00:24.7531487Z   set-safe-directory: true
+2026-12-03T19:00:24.7531708Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:00:24.7531973Z ##[endgroup]
+2026-12-03T19:00:24.8704923Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:24.8706181Z ##[group]Getting Git version info
+2026-12-03T19:00:24.8706552Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\controller'
+2026-12-03T19:00:24.9260884Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:00:24.9494143Z git version 2.56.1.windows.1
+2026-12-03T19:00:24.9525546Z ##[endgroup]
+2026-12-03T19:00:24.9532843Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\b1ad2ddc-8ac7-4c2a-8d98-51d0f85ca0ab\.gitconfig'
+2026-12-03T19:00:24.9550665Z Temporarily overriding HOME='D:\a\_temp\b1ad2ddc-8ac7-4c2a-8d98-51d0f85ca0ab' before making global git config changes
+2026-12-03T19:00:24.9551335Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:00:24.9558963Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\controller
+2026-12-03T19:00:24.9803073Z ##[group]Determining repository object format
+2026-12-03T19:00:24.9804750Z ##[endgroup]
+2026-12-03T19:00:24.9805121Z ##[group]Initializing the repository
+2026-12-03T19:00:24.9812597Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\controller
+2026-12-03T19:00:25.0474503Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git/
+2026-12-03T19:00:25.0506811Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:25.1022484Z ##[endgroup]
+2026-12-03T19:00:25.1022919Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:00:25.1030010Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T19:00:25.1275547Z ##[endgroup]
+2026-12-03T19:00:25.1276056Z ##[group]Setting up auth
+2026-12-03T19:00:25.1276453Z Removing SSH command configuration
+2026-12-03T19:00:25.1285447Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:25.1544431Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:00:26.3340319Z Removing HTTP extra header
+2026-12-03T19:00:26.3350652Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:26.3597087Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:00:26.7874661Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:26.7883113Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:26.8131741Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:00:27.2547280Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-549824c2-8909-442e-baf5-3e25db145513.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T19:00:27.2801018Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git.path D:\a\_temp\git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:27.3046546Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git/worktrees/*.path D:\a\_temp\git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:27.3366104Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/controller/.git.path /github/runner_temp/git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:27.3627018Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/controller/.git/worktrees/*.path /github/runner_temp/git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:27.3874633Z ##[endgroup]
+2026-12-03T19:00:27.3874969Z ##[group]Fetching the repository
+2026-12-03T19:00:27.3888156Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 791277cc1795f4ab737e9595aef6f2010e560c8f
+2026-12-03T19:00:29.7477218Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:29.7477973Z  * branch            791277cc1795f4ab737e9595aef6f2010e560c8f -> FETCH_HEAD
+2026-12-03T19:00:29.7514719Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 791277cc1795f4ab737e9595aef6f2010e560c8f^{object}
+2026-12-03T19:00:29.7788665Z 791277cc1795f4ab737e9595aef6f2010e560c8f
+2026-12-03T19:00:29.7814314Z ##[endgroup]
+2026-12-03T19:00:29.7814705Z ##[group]Determining the checkout info
+2026-12-03T19:00:29.7815541Z ##[endgroup]
+2026-12-03T19:00:29.7888520Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T19:00:29.8223682Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T19:00:29.8467901Z ##[group]Checking out the ref
+2026-12-03T19:00:29.8475233Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 791277cc1795f4ab737e9595aef6f2010e560c8f
+2026-12-03T19:00:30.4641004Z Note: switching to '791277cc1795f4ab737e9595aef6f2010e560c8f'.
+2026-12-03T19:00:30.4641437Z 
+2026-12-03T19:00:30.4641689Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T19:00:30.4642233Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T19:00:30.4642859Z state without impacting any branches by switching back to a branch.
+2026-12-03T19:00:30.4643223Z 
+2026-12-03T19:00:30.4643444Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T19:00:30.4643978Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T19:00:30.4644292Z 
+2026-12-03T19:00:30.4644477Z   git switch -c <new-branch-name>
+2026-12-03T19:00:30.4644695Z 
+2026-12-03T19:00:30.4644803Z Or undo this operation with:
+2026-12-03T19:00:30.4644992Z 
+2026-12-03T19:00:30.4645094Z   git switch -
+2026-12-03T19:00:30.4645245Z 
+2026-12-03T19:00:30.4645484Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T19:00:30.4645859Z 
+2026-12-03T19:00:30.4646162Z HEAD is now at 791277c Qualify the frozen Unicode shortcut path and preserve native diagnostics
+2026-12-03T19:00:30.4737733Z ##[endgroup]
+2026-12-03T19:00:30.5071515Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T19:00:30.5301551Z 791277cc1795f4ab737e9595aef6f2010e560c8f
+2026-12-03T19:00:30.5330331Z ##[group]Removing auth
+2026-12-03T19:00:30.5330561Z Removing SSH command configuration
+2026-12-03T19:00:30.5337177Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:30.5578756Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:00:30.9822644Z Removing HTTP extra header
+2026-12-03T19:00:30.9830290Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:31.0075637Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:00:31.4351816Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:31.4358504Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:31.4580510Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git.path
+2026-12-03T19:00:31.4581288Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git/worktrees/*.path
+2026-12-03T19:00:31.4581857Z includeif.gitdir:/github/workspace/controller/.git.path
+2026-12-03T19:00:31.4582286Z includeif.gitdir:/github/workspace/controller/.git/worktrees/*.path
+2026-12-03T19:00:31.4610546Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git.path
+2026-12-03T19:00:31.4834367Z D:\a\_temp\git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:31.4865367Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git.path D\:\\a\\_temp\\git\-credentials\-549824c2\-8909\-442e\-baf5\-3e25db145513\.config
+2026-12-03T19:00:31.5113270Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git/worktrees/*.path
+2026-12-03T19:00:31.5331139Z D:\a\_temp\git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:31.5362228Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/controller/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-549824c2\-8909\-442e\-baf5\-3e25db145513\.config
+2026-12-03T19:00:31.5614621Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/controller/.git.path
+2026-12-03T19:00:31.5833695Z /github/runner_temp/git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:31.5868189Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/controller/.git.path \/github\/runner_temp\/git\-credentials\-549824c2\-8909\-442e\-baf5\-3e25db145513\.config
+2026-12-03T19:00:31.6123982Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/controller/.git/worktrees/*.path
+2026-12-03T19:00:31.6348287Z /github/runner_temp/git-credentials-549824c2-8909-442e-baf5-3e25db145513.config
+2026-12-03T19:00:31.6378355Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/controller/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-549824c2\-8909\-442e\-baf5\-3e25db145513\.config
+2026-12-03T19:00:31.6629066Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:00:32.0591285Z Removing credentials config 'D:\a\_temp\git-credentials-549824c2-8909-442e-baf5-3e25db145513.config'
+2026-12-03T19:00:32.0600336Z ##[endgroup]
+2026-12-03T19:00:32.0865344Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:00:32.0865671Z with:
+2026-12-03T19:00:32.0865848Z   ref: 129e52fc16df1382660f80e934ced8bdfb8f4670
+2026-12-03T19:00:32.0866062Z   path: source
+2026-12-03T19:00:32.0866223Z   persist-credentials: false
+2026-12-03T19:00:32.0866419Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:32.0868555Z   token: ***
+2026-12-03T19:00:32.0868704Z   ssh-strict: true
+2026-12-03T19:00:32.0868857Z   ssh-user: git
+2026-12-03T19:00:32.0869012Z   clean: true
+2026-12-03T19:00:32.0869161Z   sparse-checkout-cone-mode: true
+2026-12-03T19:00:32.0869340Z   fetch-depth: 1
+2026-12-03T19:00:32.0869489Z   fetch-tags: false
+2026-12-03T19:00:32.0869635Z   show-progress: true
+2026-12-03T19:00:32.0869781Z   lfs: false
+2026-12-03T19:00:32.0869919Z   submodules: false
+2026-12-03T19:00:32.0870063Z   set-safe-directory: true
+2026-12-03T19:00:32.0870238Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:00:32.0870442Z ##[endgroup]
+2026-12-03T19:00:32.1774719Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:32.1779211Z ##[group]Getting Git version info
+2026-12-03T19:00:32.1779560Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\source'
+2026-12-03T19:00:32.2271311Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:00:32.2495322Z git version 2.56.1.windows.1
+2026-12-03T19:00:32.2523270Z ##[endgroup]
+2026-12-03T19:00:32.2529717Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\26763b73-f932-49af-aaec-7ab4191448ec\.gitconfig'
+2026-12-03T19:00:32.2545791Z Temporarily overriding HOME='D:\a\_temp\26763b73-f932-49af-aaec-7ab4191448ec' before making global git config changes
+2026-12-03T19:00:32.2546334Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:00:32.2553738Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\source
+2026-12-03T19:00:32.2779857Z ##[group]Determining repository object format
+2026-12-03T19:00:32.2782222Z ##[endgroup]
+2026-12-03T19:00:32.2782826Z ##[group]Initializing the repository
+2026-12-03T19:00:32.2790558Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\source
+2026-12-03T19:00:32.3047533Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/
+2026-12-03T19:00:32.3075418Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:32.3312611Z ##[endgroup]
+2026-12-03T19:00:32.3312916Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:00:32.3320335Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T19:00:32.3553535Z ##[endgroup]
+2026-12-03T19:00:32.3553845Z ##[group]Setting up auth
+2026-12-03T19:00:32.3554850Z Removing SSH command configuration
+2026-12-03T19:00:32.3564341Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:32.3809010Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:00:32.8026235Z Removing HTTP extra header
+2026-12-03T19:00:32.8043833Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:32.8312729Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:00:33.2722179Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:33.2730640Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:33.2984326Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:00:33.7164467Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T19:00:33.7408376Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path D:\a\_temp\git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:33.7648931Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path D:\a\_temp\git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:33.7889212Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/source/.git.path /github/runner_temp/git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:33.8129469Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/source/.git/worktrees/*.path /github/runner_temp/git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:33.8656013Z ##[endgroup]
+2026-12-03T19:00:33.8656319Z ##[group]Fetching the repository
+2026-12-03T19:00:33.8668000Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 129e52fc16df1382660f80e934ced8bdfb8f4670
+2026-12-03T19:00:36.1170403Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:36.1171228Z  * branch            129e52fc16df1382660f80e934ced8bdfb8f4670 -> FETCH_HEAD
+2026-12-03T19:00:36.1203676Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 129e52fc16df1382660f80e934ced8bdfb8f4670^{object}
+2026-12-03T19:00:36.1431729Z 129e52fc16df1382660f80e934ced8bdfb8f4670
+2026-12-03T19:00:36.1455615Z ##[endgroup]
+2026-12-03T19:00:36.1455946Z ##[group]Determining the checkout info
+2026-12-03T19:00:36.1457324Z ##[endgroup]
+2026-12-03T19:00:36.1464796Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T19:00:36.1738959Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T19:00:36.1985612Z ##[group]Checking out the ref
+2026-12-03T19:00:36.1986064Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 129e52fc16df1382660f80e934ced8bdfb8f4670
+2026-12-03T19:00:36.8485208Z Note: switching to '129e52fc16df1382660f80e934ced8bdfb8f4670'.
+2026-12-03T19:00:36.8485703Z 
+2026-12-03T19:00:36.8485957Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T19:00:36.8486538Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T19:00:36.8487107Z state without impacting any branches by switching back to a branch.
+2026-12-03T19:00:36.8487493Z 
+2026-12-03T19:00:36.8487715Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T19:00:36.8488276Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T19:00:36.8488581Z 
+2026-12-03T19:00:36.8488702Z   git switch -c <new-branch-name>
+2026-12-03T19:00:36.8488921Z 
+2026-12-03T19:00:36.8489031Z Or undo this operation with:
+2026-12-03T19:00:36.8489228Z 
+2026-12-03T19:00:36.8489320Z   git switch -
+2026-12-03T19:00:36.8489462Z 
+2026-12-03T19:00:36.8489747Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T19:00:36.8490128Z 
+2026-12-03T19:00:36.8490469Z HEAD is now at 129e52f Preserve the cause and owned log when Start-menu shortcut creation fails
+2026-12-03T19:00:36.8549849Z ##[endgroup]
+2026-12-03T19:00:36.8850019Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T19:00:36.9127012Z 129e52fc16df1382660f80e934ced8bdfb8f4670
+2026-12-03T19:00:36.9159708Z ##[group]Removing auth
+2026-12-03T19:00:36.9160041Z Removing SSH command configuration
+2026-12-03T19:00:36.9166929Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:36.9438479Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:00:37.3396014Z Removing HTTP extra header
+2026-12-03T19:00:37.3403284Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:37.3641107Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:00:37.7636443Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:37.7643070Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:37.7855446Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path
+2026-12-03T19:00:37.7856190Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path
+2026-12-03T19:00:37.7856712Z includeif.gitdir:/github/workspace/source/.git.path
+2026-12-03T19:00:37.7857158Z includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-03T19:00:37.7882225Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path
+2026-12-03T19:00:37.8097244Z D:\a\_temp\git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:37.8126775Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path D\:\\a\\_temp\\git\-credentials\-893a35e5\-2db8\-4cb2\-8ab7\-c8f73d05c4b5\.config
+2026-12-03T19:00:37.8372755Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path
+2026-12-03T19:00:37.8590829Z D:\a\_temp\git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:37.8619176Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-893a35e5\-2db8\-4cb2\-8ab7\-c8f73d05c4b5\.config
+2026-12-03T19:00:37.8867943Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/source/.git.path
+2026-12-03T19:00:37.9091685Z /github/runner_temp/git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:37.9121709Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/source/.git.path \/github\/runner_temp\/git\-credentials\-893a35e5\-2db8\-4cb2\-8ab7\-c8f73d05c4b5\.config
+2026-12-03T19:00:37.9357921Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-03T19:00:37.9563292Z /github/runner_temp/git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config
+2026-12-03T19:00:37.9592620Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-893a35e5\-2db8\-4cb2\-8ab7\-c8f73d05c4b5\.config
+2026-12-03T19:00:37.9829264Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:00:38.3894123Z Removing credentials config 'D:\a\_temp\git-credentials-893a35e5-2db8-4cb2-8ab7-c8f73d05c4b5.config'
+2026-12-03T19:00:38.3903182Z ##[endgroup]
+2026-12-03T19:00:38.4135772Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T19:00:38.4136133Z with:
+2026-12-03T19:00:38.4136284Z   python-version: 3.11.9
+2026-12-03T19:00:38.4136455Z   architecture: x64
+2026-12-03T19:00:38.4136607Z   check-latest: false
+2026-12-03T19:00:38.4138668Z   token: ***
+2026-12-03T19:00:38.4138908Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T19:00:38.4139234Z   update-environment: true
+2026-12-03T19:00:38.4139413Z   allow-prereleases: false
+2026-12-03T19:00:38.4139572Z   freethreaded: false
+2026-12-03T19:00:38.4139742Z ##[endgroup]
+2026-12-03T19:00:38.5266749Z ##[group]Installed versions
+2026-12-03T19:00:38.5303086Z Successfully set up CPython (3.11.9)
+2026-12-03T19:00:38.5303673Z ##[endgroup]
+2026-12-03T19:00:38.5491886Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:00:38.5492214Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:00:38.5492647Z [36;1m$report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-03T19:00:38.5493095Z [36;1m$source = Join-Path $env:GITHUB_WORKSPACE 'source'[0m
+2026-12-03T19:00:38.5493479Z [36;1m$probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'[0m
+2026-12-03T19:00:38.5493923Z [36;1m& python -I -B -X utf8 $probe admit --source-root $source --report-dir $report[0m
+2026-12-03T19:00:38.5494302Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Frozen source admission failed.' }[0m
+2026-12-03T19:00:38.5582168Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:00:38.5582615Z env:
+2026-12-03T19:00:38.5582832Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:38.5583267Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:00:38.5583603Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:38.5583911Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:38.5584203Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:38.5584442Z ##[endgroup]
+2026-12-03T19:00:40.4814885Z {"bytes": 3834, "report": "source-admission.json", "sha256": "487527f3f62db21c9bd2d396ba979ebd51f692445ea358ff266e399edec6e328", "status": "PASS"}
+2026-12-03T19:00:40.5370832Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:00:40.5371173Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:00:40.5371625Z [36;1m& python -m pip install --disable-pip-version-check --only-binary=:all: pytest==9.0.2 filelock==3.29.0 packaging==26.4[0m
+2026-12-03T19:00:40.5372165Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Source-test prerequisites failed.' }[0m
+2026-12-03T19:00:40.5372454Z [36;1m& python -m pip check[0m
+2026-12-03T19:00:40.5372734Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Source-test dependency check failed.' }[0m
+2026-12-03T19:00:40.5403259Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:00:40.5403520Z env:
+2026-12-03T19:00:40.5403730Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:40.5404081Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:00:40.5404427Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:40.5404757Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:40.5405046Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:40.5405275Z ##[endgroup]
+2026-12-03T19:00:43.5032710Z Collecting pytest==9.0.2
+2026-12-03T19:00:43.6462044Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T19:00:43.7027860Z Collecting filelock==3.29.0
+2026-12-03T19:00:43.7139230Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T19:00:43.7701413Z Collecting packaging==26.4
+2026-12-03T19:00:43.7807822Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T19:00:43.8255597Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T19:00:43.8342038Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T19:00:43.8915590Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T19:00:43.9005220Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T19:00:43.9470384Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T19:00:43.9553798Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T19:00:44.0052879Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T19:00:44.0147801Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T19:00:44.0409976Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T19:00:44.1327155Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T19:00:44.1616780Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T19:00:44.1965792Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T19:00:44.2378891Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T19:00:44.2621172Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T19:00:44.2833279Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T19:00:44.3895283Z    ---------------------------------------- 1.3/1.3 MB 12.7 MB/s  0:00:00
+2026-12-03T19:00:44.5916328Z Installing collected packages: pygments, pluggy, packaging, iniconfig, filelock, colorama, pytest
+2026-12-03T19:00:46.6362517Z 
+2026-12-03T19:00:46.6373299Z Successfully installed colorama-0.4.6 filelock-3.29.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-03T19:00:46.8840227Z No broken requirements found.
+2026-12-03T19:00:46.9889381Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:00:46.9889723Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:00:46.9890147Z [36;1m$report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-03T19:00:46.9890574Z [36;1m$source = Join-Path $env:GITHUB_WORKSPACE 'source'[0m
+2026-12-03T19:00:46.9890967Z [36;1m$probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'[0m
+2026-12-03T19:00:46.9891744Z [36;1m& python -B -X utf8 scripts/ci_check.py --jobs 1 tests/packaging/test_local_native_setup.py tests/packaging/test_local_native_handoff.py 2>&1 | Tee-Object -FilePath (Join-Path $report 'source-tests.log')[0m
+2026-12-03T19:00:46.9892348Z [36;1m$testExit = $LASTEXITCODE[0m
+2026-12-03T19:00:46.9892669Z [36;1m& python -I -B -X utf8 $probe source-tests --source-root $source --report-dir $report[0m
+2026-12-03T19:00:46.9893039Z [36;1m$reportExit = $LASTEXITCODE[0m
+2026-12-03T19:00:46.9893413Z [36;1mif ($testExit -ne 0 -or $reportExit -ne 0) { throw 'Both full source modules must pass before native execution.' }[0m
+2026-12-03T19:00:46.9923261Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:00:46.9923528Z env:
+2026-12-03T19:00:46.9923736Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:46.9924074Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:00:46.9924405Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:46.9924709Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:46.9925004Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:46.9925251Z   PYTHONUTF8: 1
+2026-12-03T19:00:46.9925411Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:46.9925613Z ##[endgroup]
+2026-12-03T19:00:47.3394248Z RUN: required suite: tests/packaging/test_local_native_setup.py
+2026-12-03T19:00:49.3544149Z ============================= test session starts =============================
+2026-12-03T19:00:49.3545702Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T19:00:49.3547268Z cachedir: .pytest_cache
+2026-12-03T19:00:49.3549337Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\source\carr-library
+2026-12-03T19:00:49.3551257Z configfile: pyproject.toml
+2026-12-03T19:00:49.3553053Z collecting ... collected 50 items
+2026-12-03T19:00:49.3554583Z 
+2026-12-03T19:00:49.3556875Z tests/packaging/test_local_native_setup.py::test_default_plan_is_stdlib_only_without_writes_or_downloads PASSED [  2%]
+2026-12-03T19:00:49.3558034Z tests/packaging/test_local_native_setup.py::test_declined_consent_never_reads_or_changes_bundle[NO] PASSED [  4%]
+2026-12-03T19:00:49.3561990Z tests/packaging/test_local_native_setup.py::test_declined_consent_never_reads_or_changes_bundle[] PASSED [  6%]
+2026-12-03T19:00:49.3563511Z tests/packaging/test_local_native_setup.py::test_declined_consent_never_reads_or_changes_bundle[yes] PASSED [  8%]
+2026-12-03T19:00:49.3564984Z tests/packaging/test_local_native_setup.py::test_shipped_plan_works_before_venv_without_application_imports PASSED [ 10%]
+2026-12-03T19:00:49.3567301Z tests/packaging/test_local_native_setup.py::test_entire_core_is_verified_with_no_installed_environment PASSED [ 12%]
+2026-12-03T19:00:49.3569127Z tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[runtime/python.exe] PASSED [ 14%]
+2026-12-03T19:00:49.3571233Z tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl] PASSED [ 16%]
+2026-12-03T19:00:49.3572889Z tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[tools/native-setup/prepare_native_runtime.py] PASSED [ 18%]
+2026-12-03T19:00:49.3578528Z tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[tools/native-setup/setup-dependencies.json] PASSED [ 20%]
+2026-12-03T19:00:49.3579876Z tests/packaging/test_local_native_setup.py::test_bootstrap_code_is_hash_checked_before_execution PASSED [ 22%]
+2026-12-03T19:00:49.3580849Z tests/packaging/test_local_native_setup.py::test_incomplete_or_already_extended_input_cannot_start_setup[missing-helper] PASSED [ 24%]
+2026-12-03T19:00:49.3581808Z tests/packaging/test_local_native_setup.py::test_incomplete_or_already_extended_input_cannot_start_setup[different-verifier] PASSED [ 26%]
+2026-12-03T19:00:49.3582754Z tests/packaging/test_local_native_setup.py::test_incomplete_or_already_extended_input_cannot_start_setup[already-native] PASSED [ 28%]
+2026-12-03T19:00:49.3583753Z tests/packaging/test_local_native_setup.py::test_read_only_snapshot_captures_wheel_and_all_helpers PASSED [ 30%]
+2026-12-03T19:00:49.3584516Z tests/packaging/test_local_native_setup.py::test_verified_application_can_zipimport_without_venv_or_native_dependencies PASSED [ 32%]
+2026-12-03T19:00:49.3585733Z tests/packaging/test_local_native_setup.py::test_output_refuses_replacement_or_overlap[existing] PASSED [ 34%]
+2026-12-03T19:00:49.3587639Z tests/packaging/test_local_native_setup.py::test_output_refuses_replacement_or_overlap[child] PASSED [ 36%]
+2026-12-03T19:00:49.3589124Z tests/packaging/test_local_native_setup.py::test_output_refuses_replacement_or_overlap[parent] PASSED [ 38%]
+2026-12-03T19:00:49.3591530Z tests/packaging/test_local_native_setup.py::test_exact_setup_dependency_pin_and_original_license_are_declared PASSED [ 40%]
+2026-12-03T19:00:49.3593305Z tests/packaging/test_local_native_setup.py::test_changed_setup_wheel_identity_is_rejected PASSED [ 42%]
+2026-12-03T19:00:49.3594719Z tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[http://conda.anaconda.org/package] PASSED [ 44%]
+2026-12-03T19:00:49.3596856Z tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://conda.anaconda.org.example/package] PASSED [ 46%]
+2026-12-03T19:00:49.3598335Z tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://files.pythonhosted.org:444/package] PASSED [ 48%]
+2026-12-03T19:00:49.3600489Z tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[***files.pythonhosted.org/package] PASSED [ 50%]
+2026-12-03T19:00:49.3601827Z tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://localhost/package] PASSED [ 52%]
+2026-12-03T19:00:49.3603168Z tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://files.pythonhosted.org/package#fragment] PASSED [ 54%]
+2026-12-03T19:00:49.3604695Z tests/packaging/test_local_native_setup.py::test_setup_tls_does_not_honor_ambient_keylog_file PASSED [ 56%]
+2026-12-03T19:00:49.3606533Z tests/packaging/test_local_native_setup.py::test_existing_exact_inputs_are_copied_without_network PASSED [ 58%]
+2026-12-03T19:00:49.3608053Z tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[short] PASSED [ 60%]
+2026-12-03T19:00:49.3609191Z tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[long] PASSED [ 62%]
+2026-12-03T19:00:49.3610813Z tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[corrupt] PASSED [ 64%]
+2026-12-03T19:00:49.3612513Z tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[foreign-redirect] PASSED [ 66%]
+2026-12-03T19:00:49.3613637Z tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[status] PASSED [ 68%]
+2026-12-03T19:00:49.3615498Z tests/packaging/test_local_native_setup.py::test_download_cannot_overwrite_an_existing_stage_file PASSED [ 70%]
+2026-12-03T19:00:49.3616545Z tests/packaging/test_local_native_setup.py::test_setup_dependency_retains_exact_code_and_license PASSED [ 72%]
+2026-12-03T19:00:49.3617850Z tests/packaging/test_local_native_setup.py::test_owned_worker_is_stopped_before_setup_stage_can_be_released[False] PASSED [ 74%]
+2026-12-03T19:00:49.3619566Z tests/packaging/test_local_native_setup.py::test_owned_worker_is_stopped_before_setup_stage_can_be_released[True] PASSED [ 76%]
+2026-12-03T19:00:49.3620792Z tests/packaging/test_local_native_setup.py::test_worker_failure_preserves_entire_source_and_cleans_only_owned_stage PASSED [ 78%]
+2026-12-03T19:00:49.3621877Z tests/packaging/test_local_native_setup.py::test_no_space_refuses_before_import_or_download PASSED [ 80%]
+2026-12-03T19:00:49.3623434Z tests/packaging/test_local_native_setup.py::test_launcher_uses_bundled_python_before_installed_environment PASSED [ 82%]
+2026-12-03T19:00:49.3624614Z tests/packaging/test_local_native_setup.py::test_shortcut_failure_preserves_typed_cause_and_exact_owned_log[process] PASSED [ 84%]
+2026-12-03T19:00:49.3626213Z tests/packaging/test_local_native_setup.py::test_shortcut_failure_preserves_typed_cause_and_exact_owned_log[timeout] PASSED [ 86%]
+2026-12-03T19:00:49.3627818Z tests/packaging/test_local_native_setup.py::test_shortcut_failure_preserves_typed_cause_and_exact_owned_log[filesystem] PASSED [ 88%]
+2026-12-03T19:00:49.3628995Z tests/packaging/test_local_native_setup.py::test_shortcut_diagnostic_refuses_log_replaced_before_its_fresh_read PASSED [ 90%]
+2026-12-03T19:00:49.3630845Z tests/packaging/test_local_native_setup.py::test_shortcut_diagnostic_refuses_replaced_owned_log_directory PASSED [ 92%]
+2026-12-03T19:00:49.3631906Z tests/packaging/test_local_native_setup.py::test_shortcut_diagnostic_does_not_adopt_an_unowned_existing_log PASSED [ 94%]
+2026-12-03T19:00:49.3633496Z tests/packaging/test_local_native_setup.py::test_shortcut_diagnostic_failure_does_not_change_refusal PASSED [ 96%]
+2026-12-03T19:00:49.3635381Z tests/packaging/test_local_native_setup.py::test_shortcut_reports_native_file_admission_failure PASSED [ 98%]
+2026-12-03T19:00:49.3636487Z tests/packaging/test_local_native_setup.py::test_shortcut_reports_publication_collision_and_preserves_foreign_link PASSED [100%]
+2026-12-03T19:00:49.3637713Z 
+2026-12-03T19:00:49.3639733Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-736es63i\junit.xml -
+2026-12-03T19:00:49.3640498Z ============================= slowest 5 durations =============================
+2026-12-03T19:00:49.3642391Z 0.10s call     tests/packaging/test_local_native_setup.py::test_setup_tls_does_not_honor_ambient_keylog_file
+2026-12-03T19:00:49.3643468Z 0.08s call     tests/packaging/test_local_native_setup.py::test_verified_application_can_zipimport_without_venv_or_native_dependencies
+2026-12-03T19:00:49.3645094Z 0.08s call     tests/packaging/test_local_native_setup.py::test_shipped_plan_works_before_venv_without_application_imports
+2026-12-03T19:00:49.3646234Z 0.06s setup    tests/packaging/test_local_native_setup.py::test_verified_application_can_zipimport_without_venv_or_native_dependencies
+2026-12-03T19:00:49.3647307Z 0.06s setup    tests/packaging/test_local_native_setup.py::test_read_only_snapshot_captures_wheel_and_all_helpers
+2026-12-03T19:00:49.3648010Z ============================= 50 passed in 1.56s ==============================
+2026-12-03T19:00:49.4590959Z PASS: tests/packaging/test_local_native_setup.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.12
+2026-12-03T19:00:49.4591705Z RUN: required suite: tests/packaging/test_local_native_handoff.py
+2026-12-03T19:00:51.9498617Z ============================= test session starts =============================
+2026-12-03T19:00:51.9499320Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T19:00:51.9500303Z cachedir: .pytest_cache
+2026-12-03T19:00:51.9503598Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\source\carr-library
+2026-12-03T19:00:51.9504989Z configfile: pyproject.toml
+2026-12-03T19:00:51.9506481Z collecting ... collected 31 items
+2026-12-03T19:00:51.9507780Z 
+2026-12-03T19:00:51.9509619Z tests/packaging/test_local_native_handoff.py::test_complete_handoff_retains_core_and_payload_and_only_then_advertises_start_menu PASSED [  3%]
+2026-12-03T19:00:51.9510729Z tests/packaging/test_local_native_handoff.py::test_unbound_prepared_folder_never_runs_installer_or_creates_shortcut[source-receipt] PASSED [  6%]
+2026-12-03T19:00:51.9511617Z tests/packaging/test_local_native_handoff.py::test_unbound_prepared_folder_never_runs_installer_or_creates_shortcut[local-receipt] PASSED [  9%]
+2026-12-03T19:00:51.9513030Z tests/packaging/test_local_native_handoff.py::test_unbound_prepared_folder_never_runs_installer_or_creates_shortcut[status] PASSED [ 12%]
+2026-12-03T19:00:51.9513948Z tests/packaging/test_local_native_handoff.py::test_unbound_prepared_folder_never_runs_installer_or_creates_shortcut[changed-payload] PASSED [ 16%]
+2026-12-03T19:00:51.9515286Z tests/packaging/test_local_native_handoff.py::test_unbound_prepared_folder_never_runs_installer_or_creates_shortcut[changed-profile] PASSED [ 19%]
+2026-12-03T19:00:51.9516332Z tests/packaging/test_local_native_handoff.py::test_unbound_prepared_folder_never_runs_installer_or_creates_shortcut[existing-environment] PASSED [ 22%]
+2026-12-03T19:00:51.9517709Z tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[installer] PASSED [ 25%]
+2026-12-03T19:00:51.9518684Z tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[missing-marker] PASSED [ 29%]
+2026-12-03T19:00:51.9519962Z tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[nonempty-marker] PASSED [ 32%]
+2026-12-03T19:00:51.9521120Z tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[changed-manifest] PASSED [ 35%]
+2026-12-03T19:00:51.9522081Z tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[changed-source] PASSED [ 38%]
+2026-12-03T19:00:51.9523891Z tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[shortcut] PASSED [ 41%]
+2026-12-03T19:00:51.9525159Z tests/packaging/test_local_native_handoff.py::test_prepare_only_cli_remains_prepare_only PASSED [ 45%]
+2026-12-03T19:00:51.9527065Z tests/packaging/test_local_native_handoff.py::test_interactive_handoff_requests_install_consent_and_finishes_with_start_menu PASSED [ 48%]
+2026-12-03T19:00:51.9528327Z tests/packaging/test_local_native_handoff.py::test_install_action_still_requires_exact_consent_before_any_preparation[] PASSED [ 51%]
+2026-12-03T19:00:51.9529762Z tests/packaging/test_local_native_handoff.py::test_install_action_still_requires_exact_consent_before_any_preparation[NO] PASSED [ 54%]
+2026-12-03T19:00:51.9531367Z tests/packaging/test_local_native_handoff.py::test_install_action_still_requires_exact_consent_before_any_preparation[yes] PASSED [ 58%]
+2026-12-03T19:00:51.9532748Z tests/packaging/test_local_native_handoff.py::test_launch_requires_explicit_install_before_any_preparation PASSED [ 61%]
+2026-12-03T19:00:51.9534089Z tests/packaging/test_local_native_handoff.py::test_installer_failure_propagates_through_cli_without_success_or_launch PASSED [ 64%]
+2026-12-03T19:00:51.9535219Z tests/packaging/test_local_native_handoff.py::test_shipped_cmd_selects_install_and_retains_errorlevel PASSED [ 67%]
+2026-12-03T19:00:51.9536070Z tests/packaging/test_local_native_handoff.py::test_shortcut_passes_exact_unicode_and_quotes_to_native_creator PASSED [ 70%]
+2026-12-03T19:00:51.9537377Z tests/packaging/test_local_native_handoff.py::test_shortcut_retains_a_foreign_destination[before] PASSED [ 74%]
+2026-12-03T19:00:51.9538635Z tests/packaging/test_local_native_handoff.py::test_shortcut_retains_a_foreign_destination[during] PASSED [ 77%]
+2026-12-03T19:00:51.9539923Z tests/packaging/test_local_native_handoff.py::test_failed_shortcut_does_not_publish_a_placeholder[process] PASSED [ 80%]
+2026-12-03T19:00:51.9541248Z tests/packaging/test_local_native_handoff.py::test_failed_shortcut_does_not_publish_a_placeholder[empty] PASSED [ 83%]
+2026-12-03T19:00:51.9542504Z tests/packaging/test_local_native_handoff.py::test_failed_shortcut_does_not_publish_a_placeholder[overlarge] PASSED [ 87%]
+2026-12-03T19:00:51.9543551Z tests/packaging/test_local_native_handoff.py::test_failed_shortcut_does_not_publish_a_placeholder[symlink] PASSED [ 90%]
+2026-12-03T19:00:51.9545074Z tests/packaging/test_local_native_handoff.py::test_owned_install_process_cleans_shell_environment_and_preserves_failure[0] PASSED [ 93%]
+2026-12-03T19:00:51.9546820Z tests/packaging/test_local_native_handoff.py::test_owned_install_process_cleans_shell_environment_and_preserves_failure[17] PASSED [ 96%]
+2026-12-03T19:00:51.9548027Z tests/packaging/test_local_native_handoff.py::test_optional_launch_reuses_model_ocr_and_saved_language_contract PASSED [100%]
+2026-12-03T19:00:51.9548652Z 
+2026-12-03T19:00:51.9549844Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-9q1t0snj\junit.xml -
+2026-12-03T19:00:51.9550681Z ============================= slowest 5 durations =============================
+2026-12-03T19:00:51.9551978Z 0.12s setup    tests/packaging/test_local_native_handoff.py::test_failure_retains_owned_files_and_never_claims_complete_handoff[changed-source]
+2026-12-03T19:00:51.9554020Z 0.11s setup    tests/packaging/test_local_native_handoff.py::test_prepare_only_cli_remains_prepare_only
+2026-12-03T19:00:51.9555329Z 0.10s setup    tests/packaging/test_local_native_handoff.py::test_interactive_handoff_requests_install_consent_and_finishes_with_start_menu
+2026-12-03T19:00:51.9556682Z 0.06s call     tests/packaging/test_local_native_handoff.py::test_interactive_handoff_requests_install_consent_and_finishes_with_start_menu
+2026-12-03T19:00:51.9557917Z 0.06s setup    tests/packaging/test_local_native_handoff.py::test_installer_failure_propagates_through_cli_without_success_or_launch
+2026-12-03T19:00:51.9558684Z ============================= 31 passed in 1.81s ==============================
+2026-12-03T19:00:52.0727327Z PASS: tests/packaging/test_local_native_handoff.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.61
+2026-12-03T19:00:52.0728073Z Required suites complete: 2; passed=2; failed=0
+2026-12-03T19:00:52.2396266Z {"bytes": 492, "report": "source-tests.json", "sha256": "24dbafff1018f81e0decefdd70522a24e8c682609197b27ae1d234e4409b8a41", "status": "PASS"}
+2026-12-03T19:00:52.2933862Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:00:52.2934211Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:00:52.2934632Z [36;1m$report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-03T19:00:52.2935097Z [36;1m$source = Join-Path $env:GITHUB_WORKSPACE 'source'[0m
+2026-12-03T19:00:52.2935488Z [36;1m$probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'[0m
+2026-12-03T19:00:52.2935934Z [36;1m& python -I -B -X utf8 $probe native --source-root $source --report-dir $report[0m
+2026-12-03T19:00:52.2936440Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Actual native shortcut qualification failed; inspect the bounded primary report.' }[0m
+2026-12-03T19:00:52.2965770Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:00:52.2966037Z env:
+2026-12-03T19:00:52.2966278Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:52.2966618Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:00:52.2966943Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:52.2967400Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:52.2967695Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:00:52.2967940Z ##[endgroup]
+2026-12-03T19:01:11.9941158Z {"bytes": 17105, "report": "native-shortcut.json", "sha256": "98cef196a53f7acd352404b57f4f77084690dad37a0f0fe9990a1f91d18bd978", "status": "PASS"}
+2026-12-03T19:01:12.0384778Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:01:12.0385119Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:01:12.0385559Z [36;1m$report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-03T19:01:12.0386003Z [36;1m$source = Join-Path $env:GITHUB_WORKSPACE 'source'[0m
+2026-12-03T19:01:12.0386389Z [36;1m$probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'[0m
+2026-12-03T19:01:12.0386835Z [36;1m& python -I -B -X utf8 $probe emit --source-root $source --report-dir $report[0m
+2026-12-03T19:01:12.0387258Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Bounded primary evidence collection failed.' }[0m
+2026-12-03T19:01:12.0416309Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:01:12.0416566Z env:
+2026-12-03T19:01:12.0416773Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:01:12.0417171Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:01:12.0417513Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:01:12.0417812Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:01:12.0418118Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:01:12.0418362Z ##[endgroup]
+2026-12-03T19:01:12.3156217Z SHORTCUT_PRIMARY {"bytes": 3834, "name": "source-admission.json", "sha256": "487527f3f62db21c9bd2d396ba979ebd51f692445ea358ff266e399edec6e328", "status": "PASS"}
+2026-12-03T19:01:12.3344735Z SHORTCUT_BASE64 {"count": 1, "data": "ewogICJjb250cm9sbGVyX2NvbW1pdCI6ICI3OTEyNzdjYzE3OTVmNGFiNzM3ZTk1OTVhZWY2ZjIwMTBlNTYwYzhmIiwKICAiY29udHJvbGxlcl90cmVlIjogIjYzYTRmNWEwZGI0OTQ5MzA5Mjk2NTgyOTJmNzliNmQzMTcwZmIzNjIiLAogICJkcml2ZXIiOiB7CiAgICAiYnl0ZXMiOiAzMDc1MSwKICAgICJnaXRfYmxvYiI6ICI0YTE1Mjg1NDJiOGVhMGZkNzM2YjY4NWUxMmNhYWU4Njc4ZjNmZmVmIiwKICAgICJzaGEyNTYiOiAiN2I5YWEzOGY4YTlkZmYzNmQ2YmU3OGU2ODM5NzFiYjkyZGNmNjY3ZGM2Mjc2NjNjYTVmMzE0NjEyMTU1ZDA5YSIKICB9LAogICJlbnZpcm9ubWVudCI6IHsKICAgICJuZXR3b3JrX2JvdW5kYXJ5IjogIm5vcm1hbCBydW5uZXI7IG5vIFdGUCBvciBPUyBuZXR3b3JrLWRlbmlhbCBjbGFpbSIsCiAgICAicGxhdGZvcm0iOiAid2luMzIiLAogICAgInBvaW50ZXJfYml0cyI6IDY0LAogICAgInByb2Nlc3NfaXNvbGF0aW9uIjogImFjdHVhbCBwcm9kdWN0aW9uIFdpbmRvd3MgSm9iUHJvY2VzcyIsCiAgICAicHl0aG9uIjogIjMuMTEuOSAodGFncy92My4xMS45OmRlNTRjZjUsIEFwciAgMiAyMDI0LCAxMDoxMjoxMikgW01TQyB2LjE5MzggNjQgYml0IChBTUQ2NCldIiwKICAgICJweXRob25fZXhlY3V0YWJsZSI6ICJDOlxcaG9zdGVkdG9vbGNhY2hlXFx3aW5kb3dzXFxQeXRob25cXDMuMTEuOVxceDY0XFxweXRob24uZXhlIiwKICAgICJzb3VyY2VfaG9zdF9ub3RfaW5zdGFsbGVkX2FwcGxpY2F0aW9uIjogdHJ1ZSwKICAgICJ3aW5kb3dzIjogWwogICAgICAiMTAiLAogICAgICAiMTAuMC4yMDM0OCIsCiAgICAgICJTUDAiLAogICAgICAiTXVsdGlwcm9jZXNzb3IgRnJlZSIKICAgIF0KICB9LAogICJmaWxlcyI6IHsKICAgICJjYXJyLWxpYnJhcnkvcGFja2FnaW5nL3NldHVwX2xvY2FsX25hdGl2ZS5weSI6IHsKICAgICAgImJ5dGVzIjogNDUxNTEsCiAgICAgICJnaXRfYmxvYiI6ICJlOTU0ZDBlM2IwZTYzZmNmNDIyYTY5OGM2ODE4NzJjMGI2YzMyOWY2IiwKICAgICAgInNoYTI1NiI6ICI0NmJkOWEzMmE1Y2U4Yzc2ZmU1ODBiMDdjYTFlNTBkYmQ0ZDI4ODdjODk5MGVmODg0MjRiNTNkNDc3ZTU3M2JhIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvcHlwcm9qZWN0LnRvbWwiOiB7CiAgICAgICJieXRlcyI6IDQwMDUsCiAgICAgICJnaXRfYmxvYiI6ICJhZjlhNWMyNTcxY2I5NTc3NzQwZmRhYWNjMmQ2N2U1NjA4OTNlY2YwIiwKICAgICAgInNoYTI1NiI6ICJkZDcwZDc2MzM5MWM2Y2I4OWU4ZDY4M2Q1ZDk5MGEwNDA5Njc0YTljMjAwMjlkOTlmYzBmNGExYWU1ZGM2MjljIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy9jaV9jaGVjay5weSI6IHsKICAgICAgImJ5dGVzIjogMTgzNjAsCiAgICAgICJnaXRfYmxvYiI6ICI1ZGM2YzA4ZDk5MDNiZTBiNTUyMzk4MmNkODI5MTAwOGU3YWNlYTNhIiwKICAgICAgInNoYTI1NiI6ICI4YzJiNzYxMTI4MDM5ZDRiZWY0Njc5MzM1ZTY2YjIxYjdjYzVlMzcxZjViM2U2NTMyMGFkMWEwMDNiZGYxNTVhIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy93aW5kb3dzX3N0YW5kYXJkX2luc3RhbGxlcl9zbW9rZS5weSI6IHsKICAgICAgImJ5dGVzIjogMjA3NDcsCiAgICAgICJnaXRfYmxvYiI6ICJmN2FkNWQyNjBlYjRjMzA4MDljYmNiNTM2MDk0YzEzY2M3YjRjMDIzIiwKICAgICAgInNoYTI1NiI6ICJmZGVmNzExZjNhNWY1YjNiZTUwNzgzMzQ0OWU2MzZmYjFmZWVmYjBiY2NmYzljYTNjZGVmMmQ3ZjI2NDZhNzEzIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9fX2luaXRfXy5weSI6IHsKICAgICAgImJ5dGVzIjogMTgxLAogICAgICAiZ2l0X2Jsb2IiOiAiZTFjMDBkOGVlZjM1ZTM0MDZjN2JmNDI0MGFkZWE4ZmQ2MWEyNzkzZiIsCiAgICAgICJzaGEyNTYiOiAiZGM1YWExMWY2MDA2MWNlMjNmZTE1YzYyNDcyYWUwMTJmMTRkOGQ0Njc5NjJmYzcwMTQ4MmQyOGRkMDY0OWEyNSIKICAgIH0sCiAgICAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vX19pbml0X18ucHkiOiB7CiAgICAgICJieXRlcyI6IDgzLAogICAgICAiZ2l0X2Jsb2IiOiAiZmE0Zjg3ZGFhY2ZmMTY5MWYzMjJmYTNmNjdlYTkyYmYwOTgzZGQ1MCIsCiAgICAgICJzaGEyNTYiOiAiMWM4MzMyOGZhYzUzZjk1M2E3ZmVmZjQwY2QyNzRjODIxMGY0OTQzOTRkOGMxN2VlMjFkMjNmNmFlYWI3ZDA0ZiIKICAgIH0sCiAgICAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vY2FwdHVyZV90eXBlcy5weSI6IHsKICAgICAgImJ5dGVzIjogMzA2OSwKICAgICAgImdpdF9ibG9iIjogImE5NGI2M2U2NDRmODAwYjgwYjBjYjUwN2Q1MjM3N2M4NDE2MDUyYmIiLAogICAgICAic2hhMjU2IjogImZjMWM4MjQ2NjdkMTc5Y2RhNTlhNTgyNTM0OTczYWZlYmI2M2U2MTBmYWZjNmNjOGMwNzdmYWU4MmYwM2RlZGIiCiAgICB9LAogICAgImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2F1ZGlvL2NsZWFudXAucHkiOiB7CiAgICAgICJieXRlcyI6IDQyNjEsCiAgICAgICJnaXRfYmxvYiI6ICJmNzNhMDIzYTEwNzhjY2UzMjEzOGJmZTBkOGJhODgwNzZmNDBkYTRjIiwKICAgICAgInNoYTI1NiI6ICIzNWY3NmQwMTU3YmY1YzY3NzU2MzE0ZmQyOGQ5NWZiZmM4OGI2NzdkNDE5ZGFhZWMzMzc0MjQ1ZmEzYTY3NjhlIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby93aW5kb3dzX2pvYi5weSI6IHsKICAgICAgImJ5dGVzIjogMjIyNTYsCiAgICAgICJnaXRfYmxvYiI6ICI2NDk1M2EzMWY2OTQ5YzlmODVmZjVhMmM2NDI2ZjYxMjY3MTVlNDczIiwKICAgICAgInNoYTI1NiI6ICIzYzMwODg1NjlkMmVhZmMzYTAyNzMwMmRjNTgzNjI3MWZlMGYxNzY2Y2NiNDk2NjY4MzNiMTFkYmI2YWE0YjlmIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvdGVzdHMvY29uZnRlc3QucHkiOiB7CiAgICAgICJieXRlcyI6IDEyMzEsCiAgICAgICJnaXRfYmxvYiI6ICIyMjUxYjI4YjIxNjQ5N2NmOGE0YjMxYTBiYmVmNTBkM2MwOWFlNThlIiwKICAgICAgInNoYTI1NiI6ICI2ODcxYjA3MGM2MmIxMTM5MzkzY2FlYzAyOWM4MWNhZWE4ZTE1YjBmOTU2NTQzM2NlM2JlZmQ2MGQ4YjFmN2NiIgogICAgfSwKICAgICJjYXJyLWxpYnJhcnkvdGVzdHMvcGFja2FnaW5nL3Rlc3RfbG9jYWxfbmF0aXZlX2hhbmRvZmYucHkiOiB7CiAgICAgICJieXRlcyI6IDE2Nzc4LAogICAgICAiZ2l0X2Jsb2IiOiAiN2RkNGQ4MWIwOTI4MDNmMzc4YjkzNDdlMjkzODE1YWNlNjY4MDIzYSIsCiAgICAgICJzaGEyNTYiOiAiNDA5ZDY3MWY0MDM2NTFmMDE2ZTMxMjc1NmY4NTEzNGJlOTE1NWE5OGQxZDE5YjFiZGI0MGQ1ZDdhMjIxNjIxZCIKICAgIH0sCiAgICAiY2Fyci1saWJyYXJ5L3Rlc3RzL3BhY2thZ2luZy90ZXN0X2xvY2FsX25hdGl2ZV9zZXR1cC5weSI6IHsKICAgICAgImJ5dGVzIjogMjY3NTEsCiAgICAgICJnaXRfYmxvYiI6ICI3NzE5ZDJjNzk1NTRkOGFkZGEwZDNlNzhmNzY4NGUzODFmNGM4ZDk1IiwKICAgICAgInNoYTI1NiI6ICJiMGM3ZTBjNDJlY2Y5ODZiMjcyYTdjYzJiMTg1ZTg3NDUzOGNkNzQ3YjE2N2NkODI2MjVlMmUwOWI1YWUwMWZmIgogICAgfQogIH0sCiAgInNjaGVtYSI6ICJyZXMxNC1zaG9ydGN1dC1zb3VyY2UvMSIsCiAgInNvdXJjZV9jb21taXQiOiAiMTI5ZTUyZmMxNmRmMTM4MjY2MGY4MGU5MzRjZWQ4YmRmYjhmNDY3MCIsCiAgInNvdXJjZV90cmVlIjogIjE3OTdiZjAxMWRiZjg0ZDI2OGVlY2NjMWQ5YWY2NDRmMmY0ZDVmMzAiLAogICJzdGF0dXMiOiAiUEFTUyIsCiAgInRyYWNrZWRfY2hlY2tvdXRfY2xlYW4iOiB0cnVlCn0K", "index": 1, "name": "source-admission.json"}
+2026-12-03T19:01:12.3652579Z SHORTCUT_PRIMARY {"bytes": 492, "name": "source-tests.json", "sha256": "24dbafff1018f81e0decefdd70522a24e8c682609197b27ae1d234e4409b8a41", "status": "PASS"}
+2026-12-03T19:01:12.3661705Z SHORTCUT_BASE64 {"count": 1, "data": "ewogICJmYWlsZWQiOiAwLAogICJwYXNzZWQiOiA4MSwKICAicHJpbWFyeV9sb2ciOiB7CiAgICAiYnl0ZXMiOiAxMzU1OCwKICAgICJzaGEyNTYiOiAiOTllZDRjYWQyZTJlYmQxNjE4ZGVmMjA0ZWE5NWE2M2E3ZGU4ZWZhODg1NzYzZjBkNDU4ZWE3Nzg3NzZiNTE4MSIKICB9LAogICJzY2hlbWEiOiAicmVzMTQtc2hvcnRjdXQtc291cmNlLXRlc3RzLzEiLAogICJza2lwcGVkIjogMCwKICAic291cmNlX2NvbW1pdCI6ICIxMjllNTJmYzE2ZGYxMzgyNjYwZjgwZTkzNGNlZDhiZGZiOGY0NjcwIiwKICAic291cmNlX3RyZWUiOiAiMTc5N2JmMDExZGJmODRkMjY4ZWVjY2MxZDlhZjY0NGYyZjRkNWYzMCIsCiAgInN0YXR1cyI6ICJQQVNTIiwKICAic3VpdGVzIjogewogICAgInRlc3RzL3BhY2thZ2luZy90ZXN0X2xvY2FsX25hdGl2ZV9oYW5kb2ZmLnB5IjogMzEsCiAgICAidGVzdHMvcGFja2FnaW5nL3Rlc3RfbG9jYWxfbmF0aXZlX3NldHVwLnB5IjogNTAKICB9Cn0K", "index": 1, "name": "source-tests.json"}
+2026-12-03T19:01:12.3671107Z SHORTCUT_PRIMARY {"bytes": 17105, "name": "native-shortcut.json", "sha256": "98cef196a53f7acd352404b57f4f77084690dad37a0f0fe9990a1f91d18bd978", "status": "PASS"}
+2026-12-03T19:01:12.4634241Z SHORTCUT_BASE64 {"count": 2, "data": "ewogICJjYXNlcyI6IFsKICAgIHsKICAgICAgImNhc2UiOiAiY29sZC11bmljb2RlIiwKICAgICAgImNvbGxpc2lvbiI6IG51bGwsCiAgICAgICJjcmVhdG9yX2NhbGxzIjogWwogICAgICAgIHsKICAgICAgICAgICJjcmVhdG9yX3NhdmVkX3RhcmdldF9hbmRfd29ya2luZ19kaXJlY3RvcnlfY2hlY2siOiAiUEFTUyIsCiAgICAgICAgICAiZGVsZWdhdGVkX3VuY2hhbmdlZCI6IHRydWUsCiAgICAgICAgICAiZWxhcHNlZF9zZWNvbmRzIjogMTIuNDg0LAogICAgICAgICAgImVuY29kZWRfc2NyaXB0X3NoYTI1NiI6ICJlNmQ4ZjZmOGU4N2RlZmJiOGQxNTg3YjBlNTg4MjA0NGIxMTM5NzQ4YTA1NzA5ODhiZGMyMmQ2OThiZTg0N2NjIiwKICAgICAgICAgICJuYXRpdmVfc2hvcnRjdXQiOiB7CiAgICAgICAgICAgICJieXRlcyI6IDE5NjYsCiAgICAgICAgICAgICJzaGEyNTYiOiAiMmJmOTkzZGM3YTUxYTQ2MjMzYTNiYWVhY2M1NGVkN2RkZDg4ZGQ0Yzc2OWEwZWE5YTg1ZDQ0ZGY0MmQzZTkzNSIKICAgICAgICAgIH0sCiAgICAgICAgICAicHJvZ3JhbSI6ICJDOlxcV2luZG93c1xcU3lzdGVtMzJcXFdpbmRvd3NQb3dlclNoZWxsXFx2MS4wXFxwb3dlcnNoZWxsLmV4ZSIsCiAgICAgICAgICAicmF3X2xvZyI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMzkyLAogICAgICAgICAgICAicmVsYXRpdmVfcGF0aCI6ICJzaG9ydGN1dC5sb2ciLAogICAgICAgICAgICAic2hhMjU2IjogImEzNjM5YWY1ZTIzNDY0ZmMzOTFkYWUxMjdmZDU0OTNmMDJjODE3ODA2OGEzNTg2NmQ5YzdmZGQzNWRjZDYyM2YiLAogICAgICAgICAgICAic3RhdHVzIjogIkNBUFRVUkVEIiwKICAgICAgICAgICAgInRhaWxfYmFzZTY0IjogIkl6d2dRMHhKV0UxTURRbzhUMkpxY3lCV1pYSnphVzl1UFNJeExqRXVNQzR4SWlCNGJXeHVjejBpYUhSMGNEb3ZMM05qYUdWdFlYTXViV2xqY205emIyWjBMbU52YlM5d2IzZGxjbk5vWld4c0x6SXdNRFF2TURRaVBqeFBZbW9nVXowaWNISnZaM0psYzNNaUlGSmxaa2xrUFNJd0lqNDhWRTRnVW1WbVNXUTlJakFpUGp4VVBsTjVjM1JsYlM1TllXNWhaMlZ0Wlc1MExrRjFkRzl0WVhScGIyNHVVRk5EZFhOMGIyMVBZbXBsWTNROEwxUStQRlErVTNsemRHVnRMazlpYW1WamREd3ZWRDQ4TDFST1BqeE5VejQ4U1RZMElFNDlJbE52ZFhKalpVbGtJajR4UEM5Sk5qUStQRkJTSUU0OUlsSmxZMjl5WkNJK1BFRldQbEJ5WlhCaGNtbHVaeUJ0YjJSMWJHVnpJR1p2Y2lCbWFYSnpkQ0IxYzJVdVBDOUJWajQ4UVVrK01Ed3ZRVWsrUEU1cGJDQXZQanhRU1Q0dE1Ud3ZVRWsrUEZCRFBpMHhQQzlRUXo0OFZENURiMjF3YkdWMFpXUThMMVErUEZOU1BpMHhQQzlUVWo0OFUwUStJRHd2VTBRK1BDOVFVajQ4TDAxVFBqd3ZUMkpxUGp3dlQySnFjejQ9IiwKICAgICAgICAgICAgInRhaWxfYnl0ZXMiOiAzOTIsCiAgICAgICAgICAgICJ0YWlsX3RydW5jYXRlZCI6IGZhbHNlCiAgICAgICAgICB9LAogICAgICAgICAgInJldHVybmVkX2FmdGVyX3Byb2R1Y3Rpb25fY2xlYW51cCI6IHRydWUsCiAgICAgICAgICAic3RhdHVzIjogIlBBU1MiLAogICAgICAgICAgInRpbWVvdXRfc2Vjb25kcyI6IDMwCiAgICAgICAgfQogICAgICBdLAogICAgICAiZWxhcHNlZF9zZWNvbmRzIjogMTguNzM0LAogICAgICAibmF0aXZlX3RvX3B1Ymxpc2hlZF9ieXRlc19lcXVhbCI6IHRydWUsCiAgICAgICJwcm9kdWN0aW9uX2RpYWdub3N0aWNzIjogW10sCiAgICAgICJzYXZlZF90YXJnZXRfcmVhZGJhY2siOiB7CiAgICAgICAgImVsYXBzZWRfc2Vjb25kcyI6IDYuMjUsCiAgICAgICAgImV4YWN0X3RhcmdldCI6ICJEOlxcYVxcX3RlbXBcXHJlczE0LXNob3J0Y3V0LW5hdGl2ZS00NzE4MDE1MzIyNC0xXFxuYXRpdmUgXHUwM2E5ICdvd25lZCdcXGNvbGQtdW5pY29kZVxcXHUwNDIzXHUwNDNhXHUwNDQwXHUwNDMwXHUwNDU3XHUwNDNkXHUwNDQxXHUwNDRjXHUwNDNhXHUwNDMwIFx1MDQzZlx1MDQ0MFx1MDQzZVx1MDQzM1x1MDQ0MFx1MDQzMFx1MDQzY1x1MDQzMCBcdTAzYTkgJ3RhcmdldCdcXFJlc2VhcmNoTGlicmFyeS5jbWQiLAogICAgICAgICJvcGVyYXRpb24iOiAicmVhZC1vbmx5IFVuaWNvZGUgbGluayB0YXJnZXQiLAogICAgICAgICJyYXdfbG9nIjogewogICAgICAgICAgImJ5dGVzIjogNjE2LAogICAgICAgICAgInJlbGF0aXZlX3BhdGgiOiAicmVhZGJhY2subG9nIiwKICAgICAgICAgICJzaGEyNTYiOiAiMmNlNzBkNmM4YzlhZDY3MjZjNzk0NjkwYzhiMTRhMmI4MzY3MzY0OGNhYzg4ZWRmNGZmMWFjYzUwZWM0NjM0OCIsCiAgICAgICAgICAic3RhdHVzIjogIkNBUFRVUkVEIiwKICAgICAgICAgICJ0YWlsX2Jhc2U2NCI6ICJJendnUTB4SldFMU1EUW84VDJKcWN5QldaWEp6YVc5dVBTSXhMakV1TUM0eElpQjRiV3h1Y3owaWFIUjBjRG92TDNOamFHVnRZWE11YldsamNtOXpiMlowTG1OdmJTOXdiM2RsY25Ob1pXeHNMekl3TURRdk1EUWlQanhQWW1vZ1V6MGljSEp2WjNKbGMzTWlJRkpsWmtsa1BTSXdJajQ4VkU0Z1VtVm1TV1E5SWpBaVBqeFVQbE41YzNSbGJTNU5ZVzVoWjJWdFpXNTBMa0YxZEc5dFlYUnBiMjR1VUZORGRYTjBiMjFQWW1wbFkzUThMMVErUEZRK1UzbHpkR1Z0TGs5aWFtVmpkRHd2VkQ0OEwxUk9QanhOVXo0OFNUWTBJRTQ5SWxOdmRYSmpaVWxrSWo0eFBDOUpOalErUEZCU0lFNDlJbEpsWTI5eVpDSStQRUZXUGxCeVpYQmhjbWx1WnlCdGIyUjFiR1Z6SUdadmNpQm1hWEp6ZENCMWMyVXVQQzlCVmo0OFFVaytNRHd2UVVrK1BFNXBiQ0F2UGp4UVNUNHRNVHd2VUVrK1BGQkRQaTB4UEM5UVF6NDhWRDVEYjIxd2JHVjBaV1E4TDFRK1BGTlNQaTB4UEM5VFVqNDhVMFErSUR3dlUwUStQQzlRVWo0OEwwMVRQand2VDJKcVBqeFBZbW9nVXowaWNISnZaM0psYzNNaUlGSmxaa2xrUFNJeElqNDhWRTVTWldZZ1VtVm1TV1E5SWpBaUlDOCtQRTFUUGp4Sk5qUWdUajBpVTI5MWNtTmxTV1FpUGpFOEwwazJORDQ4VUZJZ1RqMGlVbVZqYjNKa0lqNDhRVlkrVUhKbGNHRnlhVzVuSUcxdlpIVnNaWE1nWm05eUlHWnBjbk4wSUhWelpTNDhMMEZXUGp4QlNUNHdQQzlCU1Q0OFRtbHNJQzgrUEZCSlBpMHhQQzlRU1Q0OFVFTStMVEU4TDFCRFBqeFVQa052YlhCc1pYUmxaRHd2VkQ0OFUxSStMVEU4TDFOU1BqeFRSRDRnUEM5VFJENDhMMUJTUGp3dlRWTStQQzlQWW1vK1BDOVBZbXB6UGc9PSIsCiAgICAgICAgICAidGFpbF9ieXRlcyI6IDYxNiwKICAgICAgICAgICJ0YWlsX3RydW5jYXRlZCI6IGZhbHNlCiAgICAgICAgfSwKICAgICAgICAicmVhZGVyX3ByZWZpeF9zaGEyNTYiOiAiZTA5NjZkODg4ZDljNmI5NGY3YmJlMzE0MDJjNGI3MzA4ZmJiNGYyNGY1ZGIyMGVmNTNkYWFhYWEzMWZlOWQ2ZiIsCiAgICAgICAgInNhbWVmaWxlIjogdHJ1ZSwKICAgICAgICAic2hvcnRjdXRfdW5jaGFuZ2VkIjogdHJ1ZSwKICAgICAgICAic3RhdHVzIjogIlBBU1MiLAogICAgICAgICJzdHJlYW1lZF9zdGRlcnIiOiB7CiAgICAgICAgICAiYnl0ZXMiOiAwLAogICAgICAgICAgInNoYTI1NiI6ICJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IgogICAgICAgIH0sCiAgICAgICAgInN0cmVhbWVkX3N0ZG91dCI6IHsKICAgICAgICAgICJieXRlcyI6IDYxNiwKICAgICAgICAgICJzaGEyNTYiOiAiMmNlNzBkNmM4YzlhZDY3MjZjNzk0NjkwYzhiMTRhMmI4MzY3MzY0OGNhYzg4ZWRmNGZmMWFjYzUwZWM0NjM0OCIKICAgICAgICB9LAogICAgICAgICJ0YXJnZXRfZXhlY3V0ZWQiOiBmYWxzZSwKICAgICAgICAidGltZW91dF9zZWNvbmRzIjogMzAKICAgICAgfSwKICAgICAgInNob3J0Y3V0IjogewogICAgICAgICJieXRlcyI6IDE5NjYsCiAgICAgICAgInBhdGgiOiAiRDpcXGFcXF90ZW1wXFxyZXMxNC1zaG9ydGN1dC1uYXRpdmUtNDcxODAxNTMyMjQtMVxcbmF0aXZlIFx1MDNhOSAnb3duZWQnXFxjb2xkLXVuaWNvZGVcXFx1MDQxZlx1MDQ0MFx1MDQzZVx1MDQ0NFx1MDQ1Nlx1MDQzYlx1MDQ0YyBcdTAzYTkgJ3JvYW1pbmcnXFxNaWNyb3NvZnRcXFdpbmRvd3NcXFN0YXJ0IE1lbnVcXFByb2dyYW1zXFxcdTA0MjBcdTA0MzVcdTA0MzdcdTA0M2VcdTA0M2RcdTA0MzBcdTA0M2RcdTA0NDEgXHUyMDE0IFJlc29uYW5jZSAoMTI5ZTUyZmMxNmRmKS5sbmsiLAogICAgICAgICJzaGEyNTYiOiAiMmJmOTkzZGM3YTUxYTQ2MjMzYTNiYWVhY2M1NGVkN2RkZDg4ZGQ0Yzc2OWEwZWE5YTg1ZDQ0ZGY0MmQzZTkzNSIKICAgICAgfSwKICAgICAgInNvdXJjZV9jb21taXQiOiAiMTI5ZTUyZmMxNmRmMTM4MjY2MGY4MGU5MzRjZWQ4YmRmYjhmNDY3MCIsCiAgICAgICJzdGF0dXMiOiAiUEFTUyIsCiAgICAgICJzdHJlYW1lZF9zdGRlcnIiOiB7CiAgICAgICAgImJ5dGVzIjogMCwKICAgICAgICAic2hhMjU2IjogImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiCiAgICAgIH0sCiAgICAgICJzdHJlYW1lZF9zdGRvdXQiOiB7CiAgICAgICAgImJ5dGVzIjogMzkyLAogICAgICAgICJzaGEyNTYiOiAiYTM2MzlhZjVlMjM0NjRmYzM5MWRhZTEyN2ZkNTQ5M2YwMmM4MTc4MDY4YTM1ODY2ZDljN2ZkZDM1ZGNkNjIzZiIKICAgICAgfSwKICAgICAgInRhcmdldF9leGVjdXRlZCI6IGZhbHNlCiAgICB9LAogICAgewogICAgICAiY2FzZSI6ICJleGlzdGluZy1kZXN0aW5hdGlvbiIsCiAgICAgICJjb2xsaXNpb24iOiAiYmVmb3JlIiwKICAgICAgImNyZWF0b3JfY2FsbHMiOiBbXSwKICAgICAgImVsYXBzZWRfc2Vjb25kcyI6IDAuMCwKICAgICAgImZvcmVpZ25fZGVzdGluYXRpb25fcHJlc2VydmVkIjogdHJ1ZSwKICAgICAgImZvcmVpZ25fc2hhMjU2IjogIjBmMDRjOWQ0YWM2MDI4ZjI1ODMxZDY4MTI2YjkxYjRiZGJmNjllOWIxOTkyYTMyOGY1NjIzMmZjMGVlNjI0NDYiLAogICAgICAib3duZWRfcGxhY2Vob2xkZXJfcmVtb3ZlZCI6IHRydWUsCiAgICAgICJwcm9kdWN0aW9uX2RpYWdub3N0aWNzIjogW10sCiAgICAgICJzYXZlZF90YXJnZXRfcmVhZGJhY2siOiB7CiAgICAgICAgInN0YXR1cyI6ICJOT1RfUlVOIgogICAgICB9LAogICAgICAic291cmNlX2NvbW1pdCI6ICIxMjllNTJmYzE2ZGYxMzgyNjYwZjgwZTkzNGNlZDhiZGZiOGY0NjcwIiwKICAgICAgInN0YXR1cyI6ICJQQVNTIiwKICAgICAgInN0cmVhbWVkX3N0ZGVyciI6IHsKICAgICAgICAiYnl0ZXMiOiAwLAogICAgICAgICJzaGEyNTYiOiAiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIKICAgICAgfSwKICAgICAgInN0cmVhbWVkX3N0ZG91dCI6IHsKICAgICAgICAiYnl0ZXMiOiAwLAogICAgICAgICJzaGEyNTYiOiAiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIKICAgICAgfSwKICAgICAgInRhcmdldF9leGVjdXRlZCI6IGZhbHNlCiAgICB9LAogICAgewogICAgICAiY2FzZSI6ICJjb25jdXJyZW50LWRlc3RpbmF0aW9uIiwKICAgICAgImNvbGxpc2lvbiI6ICJkdXJpbmciLAogICAgICAiY3JlYXRvcl9jYWxscyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY3JlYXRvcl9zYXZlZF90YXJnZXRfYW5kX3dvcmtpbmdfZGlyZWN0b3J5X2NoZWNrIjogIlBBU1MiLAogICAgICAgICAgImRlbGVnYXRlZF91bmNoYW5nZWQiOiB0cnVlLAogICAgICAgICAgImVsYXBzZWRfc2Vjb25kcyI6IDAuMzc1LAogICAgICAgICAgImVuY29kZWRfc2NyaXB0X3NoYTI1NiI6ICI5MzNkNzcxZmZiNzYwNWYzOTQzMTRiZDg5OTczOWJhOGMxNmU5Yzk3ZDIzMzU5ZjIxMDRhMTk3ODFmMjExNjNiIiwKICAgICAgICAgICJuYXRpdmVfc2hvcnRjdXQiOiB7CiAgICAgICAgICAgICJieXRlcyI6IDIwNDYsCiAgICAgICAgICAgICJzaGEyNTYiOiAiMTEwODM4YmQ1N2IzOWQxYmQ2NTg4ZGM4ODVlYzU4YTM3YzI3ZTMzMzk1N2ZhMmMwMmRkOTBkNGEzZGM1MDBjMyIKICAgICAgICAgIH0sCiAgICAgICAgICAicHJvZ3JhbSI6ICJDOlxcV2luZG93c1xcU3lzdGVtMzJcXFdpbmRvd3NQb3dlclNoZWxsXFx2MS4wXFxwb3dlcnNoZWxsLmV4ZSIsCiAgICAgICAgICAicmF3X2xvZyI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMzkyLAogICAgICAgICAgICAicmVsYXRpdmVfcGF0aCI6ICJzaG9ydGN1dC5sb2ciLAogICAgICAgICAgICAic2hhMjU2IjogImEzNjM5YWY1ZTIzNDY0ZmMzOTFkYWUxMjdmZDU0OTNmMDJjODE3ODA2OGEzNTg2NmQ5YzdmZGQzNWRjZDYyM2YiLAogICAgICAgICAgICAic3RhdHVzIjogIkNBUFRVUkVEIiwKICAgICAgICAgICAgInRhaWxfYmFzZTY0IjogIkl6d2dRMHhKV0UxTURRbzhUMkpxY3lCV1pYSnphVzl1UFNJeExqRXVNQzR4SWlCNGJXeHVjejBpYUhSMGNEb3ZMM05qYUdWdFlYTXViV2xqY205emIyWjBMbU52YlM5d2IzZGxjbk5vWld4c0x6SXdNRFF2TURRaVBqeFBZbW9nVXowaWNISnZaM0psYzNNaUlGSmxaa2xrUFNJd0lqNDhWRTRnVW1WbVNXUTlJakFpUGp4VVBsTjVjM1JsYlM1TllXNWhaMlZ0Wlc1MExrRjFkRzl0WVhScGIyNHVVRk5EZFhOMGIyMVBZbXBsWTNROEwxUStQRlErVTNsemRHVnRMazlpYW1WamREd3ZWRDQ4TDFST1BqeE5VejQ4U1RZMElFNDlJbE52ZFhKalpVbGtJajR4UEM5Sk5qUStQRkJTSUU0OUlsSmxZMjl5WkNJK1BFRldQbEJ5WlhCaGNtbHVaeUJ0YjJSMWJHVnpJR1p2Y2lCbWFYSnpkQ0IxYzJVdVBDOUJWajQ4UVVrK01Ed3ZRVWsrUEU1cGJDQXZQanhRU1Q0dE1Ud3ZVRWsrUEZCRFBpMHhQQzlRUXo0OFZENURiMjF3YkdWMFpXUThMMVErUEZOU1BpMHhQQzlUVWo0OFUwUStJRHd2VTBRK1BDOVFVajQ4TDAxVFBqd3ZUMkpxUGp3dlQySnFjejQ9IiwKICAgICAgICAgICAgInRhaWxfYnl0ZXMiOiAzOTIsCiAgICAgICAgICAgICJ0YWlsX3RydW5jYXRlZCI6IGZhbHNlCiAgICAgICAgICB9LAogICAgICAgICAgInJldHVybmVkX2FmdGVyX3Byb2R1Y3Rpb25fY2xlYW51cCI6IHRydWUsCiAgICAgICAgICAic3RhdHVzIjogIlBBU1MiLAogICAgICAgICAgInRpbWVvdXRfc2Vjb25kcyI6IDMwCiAgICAgICAgfQogICAgICBdLAogICAgICAiZWxhcHNlZF9zZWNvbmRzIjogMC4zNzUsCiAgICAgICJmb3JlaWduX2Rlc3RpbmF0aW9uX3ByZXNlcnZlZCI6IHRydWUsCiAgICAgICJmb3JlaWduX3NoYTI1NiI6ICIwZjA0YzlkNGFjNjAyOGYyNTgzMWQ2ODEyNmI5MWI0YmRiZjY5ZTliMTk5MmEzMjhmNTYyMzJmYzBlZTYyNDQ2IiwKICAgICAgIm93bmVkX3BsYWNlaG9sZGVyX3JlbW92ZWQiOiB0cnVlLAogICAgICAicHJvZHVjdGlvbl9kaWFnbm9zdGljcyI6IFsKICAgICAgICB7CiAgICAgICAgICAiZWxhcHNlZF9zZWNvbmRzIjogMC4zNzUsCiAgICAgICAgICAiZXJybm8iOiAxNywKICAgICAgICAgICJleGNlcHRpb25fdHlwZSI6ICJGaWxlRXhpc3RzRXJyb3IiLAogICAgICAgICAgImxvZyI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMzkyLAogICAgICAgICAgICAicGF0aCI6ICJEOlxcYVxcX3RlbXBcXHJlczE0LXNob3J0Y3V0LW5hdGl2ZS00NzE4MDE1MzIyNC0xXFxuYXRpdmUgXHUwM2E5ICdvd25lZCdcXGNvbmN1cnJlbnQtZGVzdGluYXRpb25cXG93bmVkLXByb2Nlc3MtbG9nXFxzaG9ydGN1dC5sb2ciLAogICAgICAgICAgICAicmVsYXRpdmVfcGF0aCI6ICJzaG9ydGN1dC5sb2ciLAogICAgICAgICAgICAic2hhMjU2IjogImEzNjM5YWY1ZTIzNDY0ZmMzOTFkYWUxMjdmZDU0OTNmMDJjODE3ODA2OGEzNTg2NmQ5YzdmZGQzNWRjZDYyM2YiLAogICAgICAgICAgICAic3RhdHVzIjogIkNBUFRVUkVEIiwKICAgICAgICAgICAgInRhaWxfYmFzZTY0IjogIkl6d2dRMHhKV0UxTURRbzhUMkpxY3lCV1pYSnphVzl1UFNJeExqRXVNQzR4SWlCNGJXeHVjejBpYUhSMGNEb3ZMM05qYUdWdFlYTXViV2xqY205emIyWjBMbU52YlM5d2IzZGxjbk5vWld4c0x6SXdNRFF2TURRaVBqeFBZbW9nVXowaWNISnZaM0psYzNNaUlGSmxaa2xrUFNJd0lqNDhWRTRnVW1WbVNXUTlJakFpUGp4VVBsTjVjM1JsYlM1TllXNWhaMlZ0Wlc1MExrRjFkRzl0WVhScGIyNHVVRk5EZFhOMGIyMVBZbXBsWTNROEwxUStQRlErVTNsemRHVnRMazlpYW1WamREd3ZWRDQ4TDFST1BqeE5VejQ4U1RZMElFNDlJbE52ZFhKalpVbGtJajR4UEM5Sk5qUStQRkJTSUU0OUlsSmxZMjl5WkNJK1BFRldQbEJ5WlhCaGNtbHVaeUJ0YjJSMWJHVnpJR1p2Y2lCbWFYSnpkQ0IxYzJVdVBDOUJWajQ4UVVrK01Ed3ZRVWsrUEU1cGJDQXZQanhRU1Q0dE1Ud3ZVRWsrUEZCRFBpMHhQQzlRUXo0OFZENURiMjF3YkdWMFpXUThMMVErUEZOU1BpMHhQQzlUVWo0OFUwUStJRHd2VTBRK1BDOVFVajQ4TDAxVFBqd3ZUMkpxUGp3dlQySnFjejQ9IiwKICAgICAgICAgICAgInRhaWxfYnl0ZXMiOiAzOTIsCiAgICAgICAgICAgICJ0YWlsX3RydW5jYXRlZCI6IGZhbHNlCiAgICAgICAgICB9LAogICAgICAgICAgInNjaGVtYSI6ICJyZXMxNC1zaG9ydGN1dC1mYWlsdXJlLzEiLAogICAgICAgICAgInN0YWdlIjogInB1Ymxpc2gtbm8tcmVwbGFjZSIsCiAgICAgICAgICAic3RhdHVzIjogIkZBSUwiLAogICAgICAgICAgIndpbmVycm9yIjogMTgzCiAgICAgICAgfQogICAgICBdLAogICAgICAic2F2ZWRfdGFyZ2V0X3JlYWRiYWNrIjogewogICAgICAgICJzdGF0dXMiOiAiTk9UX1JVTiIKICAgICAgfSwKICAgICAgInNvdXJjZV9jb21taXQiOiAiMTI5ZTUyZmMxNmRmMTM4MjY2MGY4MGU5MzRjZWQ4YmRmYjhmNDY3MCIsCiAgICAgICJzdGF0dXMiOiAiUEFTUyIsCiAgICAgICJzdHJlYW1lZF9zdGRlcnIiOiB7CiAgICAgICAgImJ5dGVzIjogMTA2NSwKICAgICAgICAic2hhMjU2IjogImNkYzA3ZDcwYTQ4YmUzMDA4ZGJjYTE2YjRkNDk1Y2M0ZTVhMjlkMWY5ZDU0YzllZGI3NTQyYWRlNjNjNzk1OTUiCiAgICAgIH0sCiAgICAgICJzdHJlYW1lZF9zdGRvdXQiOiB7CiAgICAgICAgImJ5dGVzIjogMzkyLAogICAgICAgICJzaGEyNTYiOiAiYTM2MzlhZjVlMjM0NjRmYzM5MWRhZTEyN2ZkNTQ5M2YwMmM4MTc4MDY4YTM1ODY2ZDljN2ZkZDM1", "index": 1, "name": "native-shortcut.json"}
+2026-12-03T19:01:12.6313977Z SHORTCUT_BASE64 {"count": 2, "data": "ZGNkNjIzZiIKICAgICAgfSwKICAgICAgInRhcmdldF9leGVjdXRlZCI6IGZhbHNlCiAgICB9CiAgXSwKICAiZWxhcHNlZF9zZWNvbmRzIjogMTkuNDA2LAogICJuYXRpdmVfaG9zdCI6IHsKICAgICJKb2JQcm9jZXNzX29yaWdpbiI6ICJEOlxcYVxcQXVkaW9UYWN0aWNhbEZQU1xcQXVkaW9UYWN0aWNhbEZQU1xcc291cmNlXFxjYXJyLWxpYnJhcnlcXHNyY1xcY2Fycl9saWJyYXJ5XFxhdWRpb1xcd2luZG93c19qb2IucHkiLAogICAgImJ5dGVzIjogNDUwNTYwLAogICAgImNvbnRyb2xsZXIiOiB7CiAgICAgICJuZXR3b3JrX2JvdW5kYXJ5IjogIm5vcm1hbCBydW5uZXI7IG5vIFdGUCBvciBPUyBuZXR3b3JrLWRlbmlhbCBjbGFpbSIsCiAgICAgICJwbGF0Zm9ybSI6ICJ3aW4zMiIsCiAgICAgICJwb2ludGVyX2JpdHMiOiA2NCwKICAgICAgInByb2Nlc3NfaXNvbGF0aW9uIjogImFjdHVhbCBwcm9kdWN0aW9uIFdpbmRvd3MgSm9iUHJvY2VzcyIsCiAgICAgICJweXRob24iOiAiMy4xMS45ICh0YWdzL3YzLjExLjk6ZGU1NGNmNSwgQXByICAyIDIwMjQsIDEwOjEyOjEyKSBbTVNDIHYuMTkzOCA2NCBiaXQgKEFNRDY0KV0iLAogICAgICAicHl0aG9uX2V4ZWN1dGFibGUiOiAiQzpcXGhvc3RlZHRvb2xjYWNoZVxcd2luZG93c1xcUHl0aG9uXFwzLjExLjlcXHg2NFxccHl0aG9uLmV4ZSIsCiAgICAgICJzb3VyY2VfaG9zdF9ub3RfaW5zdGFsbGVkX2FwcGxpY2F0aW9uIjogdHJ1ZSwKICAgICAgIndpbmRvd3MiOiBbCiAgICAgICAgIjEwIiwKICAgICAgICAiMTAuMC4yMDM0OCIsCiAgICAgICAgIlNQMCIsCiAgICAgICAgIk11bHRpcHJvY2Vzc29yIEZyZWUiCiAgICAgIF0KICAgIH0sCiAgICAiY3JlYXRvcl9zaGEyNTYiOiAiMDQxOGY0ZTE4OTQ1NjFhOGNkYTRiMWU0MzIwNTA3ZWUzYThiZTcyMWIyYTQ0ZjQ3OThlYmYyYzQ4YmZjODMyYiIsCiAgICAicG93ZXJzaGVsbCI6ICJDOlxcV2luZG93c1xcU3lzdGVtMzJcXFdpbmRvd3NQb3dlclNoZWxsXFx2MS4wXFxwb3dlcnNoZWxsLmV4ZSIsCiAgICAic2hhMjU2IjogIjM4ZjQzODQ2NDNiM2ZhMGRlNzE0ZDIzNjdiNzEyYzJlMGZhMWM4OWUyY2ZkMTMxYWU2YjgzMWFkOTYyYjEwMzMiCiAgfSwKICAib3JpZ2luYWxfb3duZXJfZmFpbHVyZSI6IHsKICAgICJjYXVzZSI6ICJOT1RfQ09ORklSTUVEIiwKICAgICJub190aW1lb3V0X29yX0NPTV9jYXVzZV9pbmZlcnJlZCI6IHRydWUsCiAgICAicnVuX2lkIjogNDcxNzA3NzUxNTMsCiAgICAic291cmNlX2NvbW1pdCI6ICI2NzA5NGZhZmMwYTBmNzgxMGI1OWY1ZTMyNDZmMDk3NmQ3YmU5NWY2IgogIH0sCiAgInNjaGVtYSI6ICJyZXMxNC1uYXRpdmUtc2hvcnRjdXQvMSIsCiAgInNjb3BlIjogewogICAgImFjdHVhbF93aW5kb3dzIjogdHJ1ZSwKICAgICJhcHBsaWNhdGlvbl9pbnN0YWxsYXRpb24iOiAiTk9UX1JVTiIsCiAgICAiY29sZF9tZWFuaW5nIjogImZpcnN0IGNyZWF0b3IgY2FsbCBpbiB0aGlzIHByb2JlLCBmcmVzaCBwcm9jZXNzIGFuZCBwcml2YXRlIEFQUERBVEE7IG1hY2hpbmUgY2FjaGVzIG5vdCByZXNldCIsCiAgICAibGF1bmNoZXJfZXhlY3V0aW9uIjogIk5PVF9SVU4iLAogICAgIm1vZGVsX2luZmVyZW5jZSI6ICJOT1RfUlVOIiwKICAgICJwdWJsaWNhdGlvbl9jb2xsaXNpb24iOiAiZGVsaWJlcmF0ZWx5IGludHJvZHVjZWQgYWZ0ZXIgYWN0dWFsIG5hdGl2ZSBjcmVhdGlvbiIsCiAgICAic291cmNlX2hvc3Rfb25seSI6IHRydWUsCiAgICAidGltZW91dF9zZWNvbmRzX3VuY2hhbmdlZCI6IDMwLAogICAgInVzZXJfc3RhcnRfbWVudSI6ICJOT1RfTU9ESUZJRUQiCiAgfSwKICAic291cmNlX2FkbWlzc2lvbl9hZnRlciI6IHsKICAgICJmaWxlcyI6IHsKICAgICAgImNhcnItbGlicmFyeS9wYWNrYWdpbmcvc2V0dXBfbG9jYWxfbmF0aXZlLnB5IjogewogICAgICAgICJieXRlcyI6IDQ1MTUxLAogICAgICAgICJnaXRfYmxvYiI6ICJlOTU0ZDBlM2IwZTYzZmNmNDIyYTY5OGM2ODE4NzJjMGI2YzMyOWY2IiwKICAgICAgICAic2hhMjU2IjogIjQ2YmQ5YTMyYTVjZThjNzZmZTU4MGIwN2NhMWU1MGRiZDRkMjg4N2M4OTkwZWY4ODQyNGI1M2Q0NzdlNTczYmEiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvcHlwcm9qZWN0LnRvbWwiOiB7CiAgICAgICAgImJ5dGVzIjogNDAwNSwKICAgICAgICAiZ2l0X2Jsb2IiOiAiYWY5YTVjMjU3MWNiOTU3Nzc0MGZkYWFjYzJkNjdlNTYwODkzZWNmMCIsCiAgICAgICAgInNoYTI1NiI6ICJkZDcwZDc2MzM5MWM2Y2I4OWU4ZDY4M2Q1ZDk5MGEwNDA5Njc0YTljMjAwMjlkOTlmYzBmNGExYWU1ZGM2MjljIgogICAgICB9LAogICAgICAiY2Fyci1saWJyYXJ5L3NjcmlwdHMvY2lfY2hlY2sucHkiOiB7CiAgICAgICAgImJ5dGVzIjogMTgzNjAsCiAgICAgICAgImdpdF9ibG9iIjogIjVkYzZjMDhkOTkwM2JlMGI1NTIzOTgyY2Q4MjkxMDA4ZTdhY2VhM2EiLAogICAgICAgICJzaGEyNTYiOiAiOGMyYjc2MTEyODAzOWQ0YmVmNDY3OTMzNWU2NmIyMWI3Y2M1ZTM3MWY1YjNlNjUzMjBhZDFhMDAzYmRmMTU1YSIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS9zY3JpcHRzL3dpbmRvd3Nfc3RhbmRhcmRfaW5zdGFsbGVyX3Ntb2tlLnB5IjogewogICAgICAgICJieXRlcyI6IDIwNzQ3LAogICAgICAgICJnaXRfYmxvYiI6ICJmN2FkNWQyNjBlYjRjMzA4MDljYmNiNTM2MDk0YzEzY2M3YjRjMDIzIiwKICAgICAgICAic2hhMjU2IjogImZkZWY3MTFmM2E1ZjViM2JlNTA3ODMzNDQ5ZTYzNmZiMWZlZWZiMGJjY2ZjOWNhM2NkZWYyZDdmMjY0NmE3MTMiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9fX2luaXRfXy5weSI6IHsKICAgICAgICAiYnl0ZXMiOiAxODEsCiAgICAgICAgImdpdF9ibG9iIjogImUxYzAwZDhlZWYzNWUzNDA2YzdiZjQyNDBhZGVhOGZkNjFhMjc5M2YiLAogICAgICAgICJzaGEyNTYiOiAiZGM1YWExMWY2MDA2MWNlMjNmZTE1YzYyNDcyYWUwMTJmMTRkOGQ0Njc5NjJmYzcwMTQ4MmQyOGRkMDY0OWEyNSIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2F1ZGlvL19faW5pdF9fLnB5IjogewogICAgICAgICJieXRlcyI6IDgzLAogICAgICAgICJnaXRfYmxvYiI6ICJmYTRmODdkYWFjZmYxNjkxZjMyMmZhM2Y2N2VhOTJiZjA5ODNkZDUwIiwKICAgICAgICAic2hhMjU2IjogIjFjODMzMjhmYWM1M2Y5NTNhN2ZlZmY0MGNkMjc0YzgyMTBmNDk0Mzk0ZDhjMTdlZTIxZDIzZjZhZWFiN2QwNGYiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9jYXB0dXJlX3R5cGVzLnB5IjogewogICAgICAgICJieXRlcyI6IDMwNjksCiAgICAgICAgImdpdF9ibG9iIjogImE5NGI2M2U2NDRmODAwYjgwYjBjYjUwN2Q1MjM3N2M4NDE2MDUyYmIiLAogICAgICAgICJzaGEyNTYiOiAiZmMxYzgyNDY2N2QxNzljZGE1OWE1ODI1MzQ5NzNhZmViYjYzZTYxMGZhZmM2Y2M4YzA3N2ZhZTgyZjAzZGVkYiIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2F1ZGlvL2NsZWFudXAucHkiOiB7CiAgICAgICAgImJ5dGVzIjogNDI2MSwKICAgICAgICAiZ2l0X2Jsb2IiOiAiZjczYTAyM2ExMDc4Y2NlMzIxMzhiZmUwZDhiYTg4MDc2ZjQwZGE0YyIsCiAgICAgICAgInNoYTI1NiI6ICIzNWY3NmQwMTU3YmY1YzY3NzU2MzE0ZmQyOGQ5NWZiZmM4OGI2NzdkNDE5ZGFhZWMzMzc0MjQ1ZmEzYTY3NjhlIgogICAgICB9LAogICAgICAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vd2luZG93c19qb2IucHkiOiB7CiAgICAgICAgImJ5dGVzIjogMjIyNTYsCiAgICAgICAgImdpdF9ibG9iIjogIjY0OTUzYTMxZjY5NDljOWY4NWZmNWEyYzY0MjZmNjEyNjcxNWU0NzMiLAogICAgICAgICJzaGEyNTYiOiAiM2MzMDg4NTY5ZDJlYWZjM2EwMjczMDJkYzU4MzYyNzFmZTBmMTc2NmNjYjQ5NjY2ODMzYjExZGJiNmFhNGI5ZiIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS90ZXN0cy9jb25mdGVzdC5weSI6IHsKICAgICAgICAiYnl0ZXMiOiAxMjMxLAogICAgICAgICJnaXRfYmxvYiI6ICIyMjUxYjI4YjIxNjQ5N2NmOGE0YjMxYTBiYmVmNTBkM2MwOWFlNThlIiwKICAgICAgICAic2hhMjU2IjogIjY4NzFiMDcwYzYyYjExMzkzOTNjYWVjMDI5YzgxY2FlYThlMTViMGY5NTY1NDMzY2UzYmVmZDYwZDhiMWY3Y2IiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvdGVzdHMvcGFja2FnaW5nL3Rlc3RfbG9jYWxfbmF0aXZlX2hhbmRvZmYucHkiOiB7CiAgICAgICAgImJ5dGVzIjogMTY3NzgsCiAgICAgICAgImdpdF9ibG9iIjogIjdkZDRkODFiMDkyODAzZjM3OGI5MzQ3ZTI5MzgxNWFjZTY2ODAyM2EiLAogICAgICAgICJzaGEyNTYiOiAiNDA5ZDY3MWY0MDM2NTFmMDE2ZTMxMjc1NmY4NTEzNGJlOTE1NWE5OGQxZDE5YjFiZGI0MGQ1ZDdhMjIxNjIxZCIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS90ZXN0cy9wYWNrYWdpbmcvdGVzdF9sb2NhbF9uYXRpdmVfc2V0dXAucHkiOiB7CiAgICAgICAgImJ5dGVzIjogMjY3NTEsCiAgICAgICAgImdpdF9ibG9iIjogIjc3MTlkMmM3OTU1NGQ4YWRkYTBkM2U3OGY3Njg0ZTM4MWY0YzhkOTUiLAogICAgICAgICJzaGEyNTYiOiAiYjBjN2UwYzQyZWNmOTg2YjI3MmE3Y2MyYjE4NWU4NzQ1MzhjZDc0N2IxNjdjZDgyNjI1ZTJlMDliNWFlMDFmZiIKICAgICAgfQogICAgfSwKICAgICJzb3VyY2VfY29tbWl0IjogIjEyOWU1MmZjMTZkZjEzODI2NjBmODBlOTM0Y2VkOGJkZmI4ZjQ2NzAiLAogICAgInNvdXJjZV90cmVlIjogIjE3OTdiZjAxMWRiZjg0ZDI2OGVlY2NjMWQ5YWY2NDRmMmY0ZDVmMzAiLAogICAgInRyYWNrZWRfY2hlY2tvdXRfY2xlYW4iOiB0cnVlCiAgfSwKICAic291cmNlX2FkbWlzc2lvbl9iZWZvcmUiOiB7CiAgICAiZmlsZXMiOiB7CiAgICAgICJjYXJyLWxpYnJhcnkvcGFja2FnaW5nL3NldHVwX2xvY2FsX25hdGl2ZS5weSI6IHsKICAgICAgICAiYnl0ZXMiOiA0NTE1MSwKICAgICAgICAiZ2l0X2Jsb2IiOiAiZTk1NGQwZTNiMGU2M2ZjZjQyMmE2OThjNjgxODcyYzBiNmMzMjlmNiIsCiAgICAgICAgInNoYTI1NiI6ICI0NmJkOWEzMmE1Y2U4Yzc2ZmU1ODBiMDdjYTFlNTBkYmQ0ZDI4ODdjODk5MGVmODg0MjRiNTNkNDc3ZTU3M2JhIgogICAgICB9LAogICAgICAiY2Fyci1saWJyYXJ5L3B5cHJvamVjdC50b21sIjogewogICAgICAgICJieXRlcyI6IDQwMDUsCiAgICAgICAgImdpdF9ibG9iIjogImFmOWE1YzI1NzFjYjk1Nzc3NDBmZGFhY2MyZDY3ZTU2MDg5M2VjZjAiLAogICAgICAgICJzaGEyNTYiOiAiZGQ3MGQ3NjMzOTFjNmNiODllOGQ2ODNkNWQ5OTBhMDQwOTY3NGE5YzIwMDI5ZDk5ZmMwZjRhMWFlNWRjNjI5YyIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS9zY3JpcHRzL2NpX2NoZWNrLnB5IjogewogICAgICAgICJieXRlcyI6IDE4MzYwLAogICAgICAgICJnaXRfYmxvYiI6ICI1ZGM2YzA4ZDk5MDNiZTBiNTUyMzk4MmNkODI5MTAwOGU3YWNlYTNhIiwKICAgICAgICAic2hhMjU2IjogIjhjMmI3NjExMjgwMzlkNGJlZjQ2NzkzMzVlNjZiMjFiN2NjNWUzNzFmNWIzZTY1MzIwYWQxYTAwM2JkZjE1NWEiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy93aW5kb3dzX3N0YW5kYXJkX2luc3RhbGxlcl9zbW9rZS5weSI6IHsKICAgICAgICAiYnl0ZXMiOiAyMDc0NywKICAgICAgICAiZ2l0X2Jsb2IiOiAiZjdhZDVkMjYwZWI0YzMwODA5Y2JjYjUzNjA5NGMxM2NjN2I0YzAyMyIsCiAgICAgICAgInNoYTI1NiI6ICJmZGVmNzExZjNhNWY1YjNiZTUwNzgzMzQ0OWU2MzZmYjFmZWVmYjBiY2NmYzljYTNjZGVmMmQ3ZjI2NDZhNzEzIgogICAgICB9LAogICAgICAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvX19pbml0X18ucHkiOiB7CiAgICAgICAgImJ5dGVzIjogMTgxLAogICAgICAgICJnaXRfYmxvYiI6ICJlMWMwMGQ4ZWVmMzVlMzQwNmM3YmY0MjQwYWRlYThmZDYxYTI3OTNmIiwKICAgICAgICAic2hhMjU2IjogImRjNWFhMTFmNjAwNjFjZTIzZmUxNWM2MjQ3MmFlMDEyZjE0ZDhkNDY3OTYyZmM3MDE0ODJkMjhkZDA2NDlhMjUiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9fX2luaXRfXy5weSI6IHsKICAgICAgICAiYnl0ZXMiOiA4MywKICAgICAgICAiZ2l0X2Jsb2IiOiAiZmE0Zjg3ZGFhY2ZmMTY5MWYzMjJmYTNmNjdlYTkyYmYwOTgzZGQ1MCIsCiAgICAgICAgInNoYTI1NiI6ICIxYzgzMzI4ZmFjNTNmOTUzYTdmZWZmNDBjZDI3NGM4MjEwZjQ5NDM5NGQ4YzE3ZWUyMWQyM2Y2YWVhYjdkMDRmIgogICAgICB9LAogICAgICAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vY2FwdHVyZV90eXBlcy5weSI6IHsKICAgICAgICAiYnl0ZXMiOiAzMDY5LAogICAgICAgICJnaXRfYmxvYiI6ICJhOTRiNjNlNjQ0ZjgwMGI4MGIwY2I1MDdkNTIzNzdjODQxNjA1MmJiIiwKICAgICAgICAic2hhMjU2IjogImZjMWM4MjQ2NjdkMTc5Y2RhNTlhNTgyNTM0OTczYWZlYmI2M2U2MTBmYWZjNmNjOGMwNzdmYWU4MmYwM2RlZGIiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9jbGVhbnVwLnB5IjogewogICAgICAgICJieXRlcyI6IDQyNjEsCiAgICAgICAgImdpdF9ibG9iIjogImY3M2EwMjNhMTA3OGNjZTMyMTM4YmZlMGQ4YmE4ODA3NmY0MGRhNGMiLAogICAgICAgICJzaGEyNTYiOiAiMzVmNzZkMDE1N2JmNWM2Nzc1NjMxNGZkMjhkOTVmYmZjODhiNjc3ZDQxOWRhYWVjMzM3NDI0NWZhM2E2NzY4ZSIKICAgICAgfSwKICAgICAgImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2F1ZGlvL3dpbmRvd3Nfam9iLnB5IjogewogICAgICAgICJieXRlcyI6IDIyMjU2LAogICAgICAgICJnaXRfYmxvYiI6ICI2NDk1M2EzMWY2OTQ5YzlmODVmZjVhMmM2NDI2ZjYxMjY3MTVlNDczIiwKICAgICAgICAic2hhMjU2IjogIjNjMzA4ODU2OWQyZWFmYzNhMDI3MzAyZGM1ODM2MjcxZmUwZjE3NjZjY2I0OTY2NjgzM2IxMWRiYjZhYTRiOWYiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvdGVzdHMvY29uZnRlc3QucHkiOiB7CiAgICAgICAgImJ5dGVzIjogMTIzMSwKICAgICAgICAiZ2l0X2Jsb2IiOiAiMjI1MWIyOGIyMTY0OTdjZjhhNGIzMWEwYmJlZjUwZDNjMDlhZTU4ZSIsCiAgICAgICAgInNoYTI1NiI6ICI2ODcxYjA3MGM2MmIxMTM5MzkzY2FlYzAyOWM4MWNhZWE4ZTE1YjBmOTU2NTQzM2NlM2JlZmQ2MGQ4YjFmN2NiIgogICAgICB9LAogICAgICAiY2Fyci1saWJyYXJ5L3Rlc3RzL3BhY2thZ2luZy90ZXN0X2xvY2FsX25hdGl2ZV9oYW5kb2ZmLnB5IjogewogICAgICAgICJieXRlcyI6IDE2Nzc4LAogICAgICAgICJnaXRfYmxvYiI6ICI3ZGQ0ZDgxYjA5MjgwM2YzNzhiOTM0N2UyOTM4MTVhY2U2NjgwMjNhIiwKICAgICAgICAic2hhMjU2IjogIjQwOWQ2NzFmNDAzNjUxZjAxNmUzMTI3NTZmODUxMzRiZTkxNTVhOThkMWQxOWIxYmRiNDBkNWQ3YTIyMTYyMWQiCiAgICAgIH0sCiAgICAgICJjYXJyLWxpYnJhcnkvdGVzdHMvcGFja2FnaW5nL3Rlc3RfbG9jYWxfbmF0aXZlX3NldHVwLnB5IjogewogICAgICAgICJieXRlcyI6IDI2NzUxLAogICAgICAgICJnaXRfYmxvYiI6ICI3NzE5ZDJjNzk1NTRkOGFkZGEwZDNlNzhmNzY4NGUzODFmNGM4ZDk1IiwKICAgICAgICAic2hhMjU2IjogImIwYzdlMGM0MmVjZjk4NmIyNzJhN2NjMmIxODVlODc0NTM4Y2Q3NDdiMTY3Y2Q4MjYyNWUyZTA5YjVhZTAxZmYiCiAgICAgIH0KICAgIH0sCiAgICAic291cmNlX2NvbW1pdCI6ICIxMjllNTJmYzE2ZGYxMzgyNjYwZjgwZTkzNGNlZDhiZGZiOGY0NjcwIiwKICAgICJzb3VyY2VfdHJlZSI6ICIxNzk3YmYwMTFkYmY4NGQyNjhlZWNjYzFkOWFmNjQ0ZjJmNGQ1ZjMwIiwKICAgICJ0cmFja2VkX2NoZWNrb3V0X2NsZWFuIjogdHJ1ZQogIH0sCiAgInNvdXJjZV9jb21taXQiOiAiMTI5ZTUyZmMxNmRmMTM4MjY2MGY4MGU5MzRjZWQ4YmRmYjhmNDY3MCIsCiAgInNvdXJjZV90cmVlIjogIjE3OTdiZjAxMWRiZjg0ZDI2OGVlY2NjMWQ5YWY2NDRmMmY0ZDVmMzAiLAogICJzdGF0dXMiOiAiUEFTUyIKfQo=", "index": 2, "name": "native-shortcut.json"}
+2026-12-03T19:01:12.7239260Z Post job cleanup.
+2026-12-03T19:01:12.8546149Z Post job cleanup.
+2026-12-03T19:01:13.0160123Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:01:13.0384918Z git version 2.56.1.windows.1
+2026-12-03T19:01:13.0424538Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\4aecb506-63d0-4ae7-9a9f-4049830761d7\.gitconfig'
+2026-12-03T19:01:13.0441079Z Temporarily overriding HOME='D:\a\_temp\4aecb506-63d0-4ae7-9a9f-4049830761d7' before making global git config changes
+2026-12-03T19:01:13.0442125Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:01:13.0450291Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\source
+2026-12-03T19:01:13.0691758Z Removing SSH command configuration
+2026-12-03T19:01:13.0700860Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:01:13.0942461Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:01:13.4903738Z Removing HTTP extra header
+2026-12-03T19:01:13.4912362Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:01:13.5147114Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:01:13.9498666Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:01:13.9507769Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:01:13.9755947Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:01:14.3966351Z Post job cleanup.
+2026-12-03T19:01:14.5331013Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:01:14.5555897Z git version 2.56.1.windows.1
+2026-12-03T19:01:14.5594189Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\38116a76-71a6-4d27-804a-be9a93118ce1\.gitconfig'
+2026-12-03T19:01:14.5610153Z Temporarily overriding HOME='D:\a\_temp\38116a76-71a6-4d27-804a-be9a93118ce1' before making global git config changes
+2026-12-03T19:01:14.5610938Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:01:14.5619157Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\controller
+2026-12-03T19:01:14.5858451Z Removing SSH command configuration
+2026-12-03T19:01:14.5867480Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:01:14.6111333Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:01:15.0456380Z Removing HTTP extra header
+2026-12-03T19:01:15.0464535Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:01:15.0695854Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:01:15.4816480Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:01:15.4825937Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:01:15.5063050Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:01:15.9198003Z Cleaning up orphan processes

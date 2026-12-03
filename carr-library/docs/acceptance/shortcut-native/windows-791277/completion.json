@@ -1,0 +1,233 @@
+{
+  "schema": "res14-native-shortcut-qualification/1",
+  "status": "DONE",
+  "qualified_scope": "Focused actual Windows Unicode shortcut creation/readback and no-replace collision behavior, plus both complete source modules.",
+  "execution_source": {
+    "commit": "129e52fc16df1382660f80e934ced8bdfb8f4670",
+    "tree": "1797bf011dbf84d268eeccc1d9af644f2f4d5f30",
+    "helper_git_blob": "e954d0e3b0e63fcf422a698c681872c0b6c329f6",
+    "setup_tests_git_blob": "7719d2c79554d8adda0d3e78f7684e381f4c8d95",
+    "handoff_tests_git_blob": "7dd4d81b092803f378b9347e293815ace668023a",
+    "creator_runtime_literal_sha256": "0418f4e1894561a8cda4b1e4320507ee3a8be721b2a44f4798ebf2c48bfc832b",
+    "pinned_files": 12,
+    "tracked_checkout_clean_before_and_after": true
+  },
+  "controller": {
+    "commit": "791277cc1795f4ab737e9595aef6f2010e560c8f",
+    "tree": "63a4f5a0db494930929658292f79b6d3170fb362",
+    "probe_git_blob": "4a1528542b8ea0fd736b685e12caae8678f3ffef",
+    "workflow_git_blob": "898079c364fc4b4deb0c4d1c1cc783354fe45afc",
+    "projection_git_blob": "55b07ef1228a139526c48dcf30ac12e452c14732"
+  },
+  "run": {
+    "id": 47180153224,
+    "job_id": 144516855448,
+    "head_sha": "791277cc1795f4ab737e9595aef6f2010e560c8f",
+    "head_branch": "qualification/res14-shortcut-native-20261203",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T19:00:17Z",
+    "updated_at": "2026-12-03T19:01:17Z",
+    "all_steps_success": 14,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47180153224/job/144516855448",
+    "job_api_git_blob": "4ea7af0022bdc0b880cb43a9de8913422b6c6330"
+  },
+  "primary": {
+    "git_blob": "95fc90d0d3d5ea7127e9e4b3afe287e6b7832457",
+    "bytes": 89014,
+    "sha256": "3e80417ca319de52f8fe2aa4a77c0a19c893ea7b5c89695bed19d442227748a8"
+  },
+  "raw_reports": {
+    "source-admission.json": {
+      "git_blob": "574963a1710aab45a9c338e9c0345a20a18ff49d",
+      "bytes": 3834,
+      "sha256": "487527f3f62db21c9bd2d396ba979ebd51f692445ea358ff266e399edec6e328",
+      "reconstruction": "EXACT_PRIMARY_BASE64_LENGTH_SHA256_VERIFIED",
+      "primary_metadata_line": 513,
+      "base64_parts": 1,
+      "primary_part_lines": [
+        514,
+        514
+      ]
+    },
+    "source-tests.json": {
+      "git_blob": "5c76976342260ff6c5badeab4580e4902504fe97",
+      "bytes": 492,
+      "sha256": "24dbafff1018f81e0decefdd70522a24e8c682609197b27ae1d234e4409b8a41",
+      "reconstruction": "EXACT_PRIMARY_BASE64_LENGTH_SHA256_VERIFIED",
+      "primary_metadata_line": 515,
+      "base64_parts": 1,
+      "primary_part_lines": [
+        516,
+        516
+      ]
+    },
+    "native-shortcut.json": {
+      "git_blob": "cadf583da87ffc3eea0248ee2007c77ae9c193f0",
+      "bytes": 17105,
+      "sha256": "98cef196a53f7acd352404b57f4f77084690dad37a0f0fe9990a1f91d18bd978",
+      "reconstruction": "EXACT_PRIMARY_BASE64_LENGTH_SHA256_VERIFIED",
+      "primary_metadata_line": 517,
+      "base64_parts": 2,
+      "primary_part_lines": [
+        518,
+        519
+      ]
+    }
+  },
+  "source": {
+    "status": "PASS",
+    "complete_modules": 2,
+    "passed": 81,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      {
+        "path": "tests/packaging/test_local_native_setup.py",
+        "passed": 50,
+        "pytest_seconds": 1.56,
+        "owned_runner_seconds": 2.12,
+        "primary_footer_lines": [
+          429,
+          430
+        ]
+      },
+      {
+        "path": "tests/packaging/test_local_native_handoff.py",
+        "passed": 31,
+        "pytest_seconds": 1.81,
+        "owned_runner_seconds": 2.61,
+        "primary_footer_lines": [
+          478,
+          479
+        ]
+      }
+    ],
+    "canonical_runner": "scripts/ci_check.py --jobs 1; full module collection with no expected failures/deselection/skips accepted",
+    "scope": "Actual hosted x64 CPython3.11.9; portable source fixtures, not an installed application."
+  },
+  "native": {
+    "status": "PASS",
+    "cases": 3,
+    "elapsed_seconds": 19.406,
+    "controller": {
+      "network_boundary": "normal runner; no WFP or OS network-denial claim",
+      "platform": "win32",
+      "pointer_bits": 64,
+      "process_isolation": "actual production Windows JobProcess",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "python_executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "source_host_not_installed_application": true,
+      "windows": [
+        "10",
+        "10.0.20348",
+        "SP0",
+        "Multiprocessor Free"
+      ]
+    },
+    "powershell": {
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "bytes": 450560,
+      "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+    },
+    "production_execution": "Unchanged _shortcut -> _run_owned -> actual Windows JobProcess; unchanged Unicode COM creator and30-second child deadline.",
+    "cold_unicode": {
+      "status": "PASS",
+      "creator_seconds": 12.484,
+      "creator_timeout_seconds": 30,
+      "readback_seconds": 6.25,
+      "readback_timeout_seconds": 30,
+      "cold_scope": "first creator call in this probe, fresh process and private APPDATA; machine caches not reset",
+      "synthetic_inert_target": true,
+      "target_executed": false,
+      "exact_unicode_saved_target_and_working_directory_checked": true,
+      "published_bytes_equal_native_result": true,
+      "separate_read_only_unicode_target_samefile": true,
+      "shortcut_unchanged_by_readback": true,
+      "shortcut_bytes": 1966,
+      "shortcut_sha256": "2bf993dc7a51a46233a3baeacc54ed7ddd88dd4c769a0ea9a85d44df42d3e935",
+      "reused_reader_source_blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "reused_reader_prefix_sha256": "e0966d888d9c6b94f7bbe31402c4b7308fbb4f24f5db20ef53daaaaa31fe9d6f"
+    },
+    "preexisting_destination": {
+      "status": "PASS",
+      "native_creator_calls": 0,
+      "foreign_destination_preserved": true,
+      "no_placeholder_left": true
+    },
+    "concurrent_destination": {
+      "status": "PASS",
+      "native_creator_calls": 1,
+      "creator_seconds": 0.375,
+      "fixture_event": "Foreign destination created exclusively after actual successful native creation and before normal production rename.",
+      "exception_type": "FileExistsError",
+      "errno": 17,
+      "winerror": 183,
+      "diagnostic_stage": "publish-no-replace",
+      "production_returned_none": true,
+      "foreign_destination_preserved": true,
+      "owned_placeholder_removed": true,
+      "diagnostic_log_sha256": "a3639af5e23464fc391dae127fd5493f02c8178068a35866d9c7fdd35dcd623f",
+      "diagnostic_log_bytes": 392,
+      "original_owned_log_and_report_bytes_equal": true
+    },
+    "raw_native_logs": [
+      {
+        "case": "cold-unicode",
+        "kind": "creator",
+        "bytes": 392,
+        "sha256": "a3639af5e23464fc391dae127fd5493f02c8178068a35866d9c7fdd35dcd623f",
+        "clixml": true,
+        "tail_truncated": false,
+        "full_original_recoverable_from_report_base64": true
+      },
+      {
+        "case": "cold-unicode",
+        "kind": "readback",
+        "bytes": 616,
+        "sha256": "2ce70d6c8c9ad6726c794690c8b14a2b83673648cac88edf4ff1acc50ec46348",
+        "clixml": true,
+        "tail_truncated": false,
+        "full_original_recoverable_from_report_base64": true
+      },
+      {
+        "case": "concurrent-destination",
+        "kind": "creator",
+        "bytes": 392,
+        "sha256": "a3639af5e23464fc391dae127fd5493f02c8178068a35866d9c7fdd35dcd623f",
+        "clixml": true,
+        "tail_truncated": false,
+        "full_original_recoverable_from_report_base64": true
+      }
+    ],
+    "clixml_observation": "The successful creator/readback logs also begin with #< CLIXML and contain first-use module progress. The header alone is not classified as an error or as the cause of the earlier owner failure."
+  },
+  "boundaries": {
+    "original_owner_67094_failure_cause": "NOT_CONFIRMED",
+    "original_owner_failure_reclassified": false,
+    "full_application_installation": "NOT_RUN",
+    "installed_owner_cpython_3_11_18": "NOT_RUN_IN_THIS_QUALIFICATION",
+    "owner_zip_or_manifest_created": false,
+    "launcher_target_executed": false,
+    "models_acquired": false,
+    "model_inference": "NOT_RUN",
+    "normal_user_start_menu_modified": false,
+    "only_private_appdata_fixture_paths": true,
+    "native_os_network_denial": "NOT_CLAIMED",
+    "native_network_trace": "NOT_RUN",
+    "owner_retry_required_for_full_installed_handoff": true,
+    "source_native_results_not_transferred_to_unexecuted_bytes": true,
+    "output_retention": "Primary logs plus exact reconstructed original JSON; no binary shortcut/application/artifact upload."
+  },
+  "review": {
+    "root_source_peer": "c5e552a0eed7b99f5c51121cc05a787f1d622784",
+    "production_diagnostic_review": "ccdc60ad5ce77b3231ebc82f4fcc547f0c6b52f0",
+    "independent_actual_peer": {
+      "status": "ACCEPT",
+      "scope": "Independent direct primary read equals retained bytes; all four primary base64 chunks reconstruct the three exact raw JSON reports; all three complete native log byte strings rehash; source81 and native3 match actual successful job.",
+      "primary_bytes": 89014,
+      "primary_sha256": "3e80417ca319de52f8fe2aa4a77c0a19c893ea7b5c89695bed19d442227748a8",
+      "no_new_execution_by_reviewer": true
+    }
+  }
+}

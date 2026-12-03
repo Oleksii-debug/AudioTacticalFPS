@@ -1,0 +1,178 @@
+{
+  "schema": "res07-nemotron-executed-owner-public-scope/1",
+  "status": "DONE_WITHIN_WINDOWS_NATIVE_COMPONENT_AND_DELIVERY_SCOPE",
+  "product_source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+    "root_tree": "02d414b2972b2a915e6d12d38dbb3978ea18e4e7",
+    "tracked_clean_before_and_after": true
+  },
+  "qualification": {
+    "repository": "Oleksii-debug/kx-47",
+    "controller_commit": "d78f76484e4fefdef0596907975dfb0113c1e1f5",
+    "run_id": 47194082938,
+    "job_id": 144567198878,
+    "workflow_conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/kx-47/actions/runs/47194082938/job/144567198878",
+    "private_completion": "https://github.com/Oleksii-debug/kx-47/blob/df13cd3f80037189ed0e599251ac67ef7361cef5/evidence/res07-owner-nemotron-d78f764-20261203/completion.json",
+    "private_evidence_commit": "df13cd3f80037189ed0e599251ac67ef7361cef5",
+    "completion_git_blob": "9b82aa7a36d5f2d14c639e43252f3f24b739bef3",
+    "source_contract_cases": 62,
+    "packaging_cases": 19,
+    "total_source_cases": 81,
+    "failed": 0,
+    "skipped": 0,
+    "qualification_elapsed_seconds": 28.60900000000001,
+    "elapsed_scope": "Entire owner qualification phase, including admission, actual observations and archive verification; not model inference time alone."
+  },
+  "component": {
+    "name": "Nemotron-3-Diarization CPU Windows x64",
+    "manifest_sha256": "0c250746b9bc98f475c3c37a0fe78269ceee1d8147e97fe44212ce361bbf1873",
+    "manifest_bytes": 14027,
+    "sealed_payload_files": 88,
+    "component_files_including_manifest": 89,
+    "zip_members": 91,
+    "zip_prefix": "Resonance-Nemotron-0c250746b9bc",
+    "zip_bytes": 110482371,
+    "zip_sha256": "c2029d764f26ac0e4753efc8d279e35c86ecbda9bffca188316197a8e7a3686f",
+    "qualification_identity": "This new owner manifest was actually executed before archiving.",
+    "old_c387": "Separate prepared historical package; not relabelled as this acceptance.",
+    "old_f398": "Separate historical native qualification; not relabelled as this owner archive."
+  },
+  "public_inputs": {
+    "runtime": {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "release": "v0.3.1",
+      "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8",
+      "executable_sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e"
+    },
+    "model": {
+      "repository": "nvidia/Nemotron-3-Diarization",
+      "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+      "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+      "license": "OpenMDW-1.1"
+    },
+    "model_card": {
+      "bytes": 43239,
+      "sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
+    },
+    "model_agreement": {
+      "name": "OpenMDW-1.1",
+      "bytes": 2619,
+      "sha256": "2ab44b68365473c112f5092211a38f231cb23e50de68b75a13369adbd76a74df"
+    },
+    "runtime_notices": "Complete original runtime and third-party notices retained unchanged.",
+    "fixture": "Public attributed AMI30s English audio and generated5s silence; no user recordings and no fixture audio inside owner archive."
+  },
+  "actual_functional_checks": {
+    "exact_owned_processes": 4,
+    "wrong_manifest": "REFUSED_BEFORE_DISPATCH",
+    "pre_cancel": "REFUSED_BEFORE_DISPATCH",
+    "stop": {
+      "observed_running_owned_process": true,
+      "original_JobProcess_argv_env_streams_timeout_unchanged": true,
+      "family_quiescent_after_stop": true,
+      "leases_and_stages_empty": true,
+      "project_unchanged": true,
+      "model_work_before_stop": "NOT_CLAIMED"
+    },
+    "same_library_recovery": {
+      "status": "PASS",
+      "duration_ms": 30000,
+      "intervals": 15,
+      "speakers": 3,
+      "exports": 6,
+      "save_reopen_export": "PASS"
+    },
+    "cases": [
+      {
+        "name": "ami-public",
+        "status": "PASS",
+        "duration_ms": 30000,
+        "intervals": 15,
+        "speakers": 3,
+        "exports": 6,
+        "save_reopen_export": "PASS",
+        "silence_no_intervals": null
+      },
+      {
+        "name": "silence-control",
+        "status": "PASS",
+        "duration_ms": 5000,
+        "intervals": 0,
+        "speakers": 0,
+        "exports": 6,
+        "save_reopen_export": "PASS",
+        "silence_no_intervals": true
+      }
+    ],
+    "save_reopen_and_six_exports_per_completed_case": "PASS",
+    "runtime_input_inventory_and_source_unchanged": true
+  },
+  "native_boundary": {
+    "actual_primary_process_image": "MATCHED_ADMITTED_EXECUTABLE",
+    "firewall_before_enforced": true,
+    "firewall_after_enforced": true,
+    "firewall_scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY",
+    "full_dll_graph": "NOT_CLAIMED",
+    "whole_os_network_isolation": "NOT_CLAIMED",
+    "cpu": "Actually executed on the qualification Windows x64 runner with AVX/AVX2 preflight; not a universal CPU compatibility claim."
+  },
+  "persistent_delivery": {
+    "repository": "Oleksii-debug/kx-47",
+    "release_id": 468295337,
+    "draft": true,
+    "owner_page": "https://github.com/Oleksii-debug/kx-47/releases/tag/untagged-67861da9d97301c69b10",
+    "assets": [
+      {
+        "bytes": 110482371,
+        "id": 828869853,
+        "name": "Resonance_Nemotron_0c250746b9bc_Windows.zip",
+        "sha256": "c2029d764f26ac0e4753efc8d279e35c86ecbda9bffca188316197a8e7a3686f",
+        "browser_download_url": "https://github.com/Oleksii-debug/kx-47/releases/download/untagged-67861da9d97301c69b10/Resonance_Nemotron_0c250746b9bc_Windows.zip"
+      },
+      {
+        "bytes": 36602,
+        "id": 828870133,
+        "name": "NEMOTRON_QUALIFICATION.json",
+        "sha256": "5fa4b4d3c3b397fbcaf9ccdaa95b8a6884ef4416990d31e6ca176654fba2a96c",
+        "browser_download_url": "https://github.com/Oleksii-debug/kx-47/releases/download/untagged-67861da9d97301c69b10/NEMOTRON_QUALIFICATION.json"
+      },
+      {
+        "bytes": 2767,
+        "id": 828870163,
+        "name": "START_HERE_UK.txt",
+        "sha256": "0fbb34da3545bf29467da88b1dada96989b9a33d76bab0086e189a99fb3548db",
+        "browser_download_url": "https://github.com/Oleksii-debug/kx-47/releases/download/untagged-67861da9d97301c69b10/START_HERE_UK.txt"
+      }
+    ],
+    "verification": "Actual local whole ZIP and all91 members hashed and read back; held ZIP rehashed around upload; upload and fresh server API IDs, sizes and SHA-256 matched.",
+    "independent_second_remote_binary_download": "NOT_RUN",
+    "generated_github_source_archive_is_component": false,
+    "main_application_package": "Separate unchanged final owner package; this ZIP contains only the qualified Nemo component and sibling guide/receipt."
+  },
+  "optional_evidence_duplicate": {
+    "status": "FAIL_QUOTA",
+    "actions_artifact_count": 0,
+    "note": "Optional Actions evidence copy failed. Exact original reports remain in the primary log and the durable private evidence commit; the three owner draft assets were uploaded successfully."
+  },
+  "excluded_claims": {
+    "asr_inference": "NOT_RUN",
+    "installed_application_model_execution": "NOT_RUN_IN_THIS_COMPONENT_GATE",
+    "general_or_ukrainian_diarization_quality": "NOT_CERTIFIED",
+    "quality_threshold": "NOT_DEFINED",
+    "speaker_identity_or_voice_cloning": "NOT_CLAIMED",
+    "human_listening": "NOT_RUN",
+    "signed_release": "NOT_CLAIMED",
+    "private_audio_or_profiles": "NOT_USED"
+  },
+  "primary_and_peer": {
+    "primary_bytes": 247900,
+    "primary_sha256": "5689bcb361ed7d3a38ad4d764eec70a56f113fb4a342abb807769e02fd1fc263",
+    "original_json_records": 6,
+    "retention_json_records": 1,
+    "all_original_lengths_and_hashes_verified_before_parse": true,
+    "independent_actual_reviews": "Root and release_audit accepted exact primary, reconstructed originals and fresh private asset metadata."
+  }
+}

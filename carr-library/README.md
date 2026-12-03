@@ -1,5 +1,7 @@
 # Резонанс / Resonance
 
+**Поточний Windows-комплект:** [завантажити основну програму](https://github.com/Oleksii-debug/AudioTacticalFPS/releases/download/untagged-8136d622f93c4c87f1e7/Resonance-Windows-1d4cd712d808.zip) · [встановлення й локальні компоненти українською](docs/FINAL_OWNER_START_UK.md).
+
 
 Resonance is an accessible Windows platform by Sceneria Innovative Technologies
 for reading and scientific research, translation, speech and voice cloning,
@@ -15,18 +17,23 @@ The canonical product branch is carr-library; preserve main and unrelated projec
 The [Ukrainian cloud handoff](docs/CLOUD_HANDOFF_UK.md) contains the worker prompt,
 architecture pointers, current status of all 18 areas and the local acceptance boundary.
 
-The library workflows below describe the canonical implementation at the time
-of this review. Audio/agent and other additions in open integrated candidates
-require their own exact-head installed-build acceptance before being called released.
-The owner-supplied transcription implementation is [under reviewed integration](docs/TRANSCRIPTION_INTEGRATION_REVIEW.md).
+The current owner package is built from source `1d4cd712d808d1e123c68e77f750ea1c2976434e`.
+Its [actual Windows installation and NVDA EN/UK evidence](docs/acceptance/final-owner-1d4cd7-20261203/completion.json)
+is separate from later documentation commits and from the acceptance of optional engines.
+The [transcription integration review](docs/TRANSCRIPTION_INTEGRATION_REVIEW.md) and
+[current completion register](docs/WORK_STATUS_UK.md) retain exact runtime and quality boundaries.
 
 ## Run the desktop
 
-The standalone Windows x64 candidate includes Python, dependencies and the
-verified local multilingual MiniLM model. Extract its complete folder, run
-`Install.cmd`, then `ResearchLibrary.cmd`. No Python installation or internet
-connection is needed for that bundle. `CheckInstallation.cmd` exercises a
-temporary synthetic library without touching personal research.
+The current Windows x64 package includes its Python interpreter, declared dependencies
+and verified local multilingual MiniLM model. Extract the complete ZIP, open
+`Universal-Research-Library/SetupLocalNative.cmd`, review the plan and confirm with `YES`.
+The first setup needs internet to prepare the remaining verified local components.
+Wait for the installation-complete message, then use the new versioned Resonance shortcut
+in the Windows Start menu. No separate Python, pip or compiler installation is required.
+Keep the completed folder printed after `Нова папка:` for the matching OpenVoice setup.
+See the [Ukrainian owner guide](docs/FINAL_OWNER_START_UK.md) for audio, local models,
+transcription and the separately delivered Nemotron component.
 
 From a Python 3.11+ development environment:
 

@@ -1,0 +1,52 @@
+{
+  "schema": "resonance-audio-stop-five-completion/1",
+  "status": "DONE_FULL_FIVE_CASE_MODULE",
+  "application_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "application_source_tree": "8cddc655cee20cf5d246d6939104ef3881f4ee99",
+  "controller_commit": "60a5083096cf752b7006881f999db569cf438a21",
+  "controller_tree": "1373857413689b2046a737d43736ee9efd105acd",
+  "branch": "qualification/audio-e6-stop-ownership-20261203",
+  "run_id": 47142254714,
+  "job_id": 144380658694,
+  "conclusion": "success",
+  "workflow_blob": "37634712fd0846e4fd5e581f8216ef4d9eaf5f6c",
+  "trigger_projection_blob": "f23c2d5f35e0ec7e4fcca2e531fcd4709cdc06fd",
+  "test_path": "carr-library/tests/audio/test_res12_uncertain_receipt.py",
+  "old_blob": "7c53ee579384933796b0ee37ef9d0c4995729eaa",
+  "new_blob": "6a10876da8376ef0b6ed622e9a6d93ffe95f0d44",
+  "tests": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0
+  },
+  "source_guard": "EXACT_E6_APPLICATION_AND_SINGLE_RETURN_VALUE_FIXTURE_DELTA",
+  "test_import_mode": "importlib",
+  "canonical_runner_sha256": "02b264fbf272a3ca445a2f540dec7b201d7064b37577a6fe5e2b1d9eba0f0b7c",
+  "isolation": "Existing ci_check Python offline policy, owned child and600s timeout; no new kernel/WFP claim",
+  "raw_primary": {
+    "blob": "ad67cf11b9002da9958a45a95ed77122cdaab7bd",
+    "bytes": 48169,
+    "sha256": "ecf7743476f67f67c6e9bfc12f57c4e1f1423021717ae08273ae0356d5b9e4c3"
+  },
+  "original_report": {
+    "blob": "68253d9d66f6ca5e1f12e5166923e2fbf95206f0",
+    "bytes": 1720,
+    "sha256": "82795dbaa692dc19562909503c8fd2b00c7996c847ae569a4b9f4dfe639919b1",
+    "representation": "EXACT_ORIGINAL_BYTES_FROM_BASE64_PLUS_SHA256"
+  },
+  "original_failure": {
+    "run": 47139974288,
+    "job": 144372469021,
+    "conclusion": "failure",
+    "module_passed": 4,
+    "module_failed": 1,
+    "primary_blob": "d656f0cb8875771e5e96926bc93ed54dafa76aef",
+    "disposition": "Stale test wrapper discarded the real publish_new ownership return; production correctly refused unowned cleanup. Fix returns that value after the same Stop injection, preserving all existing assertions."
+  },
+  "boundaries": [
+    "No production source changes, application build/install, FFmpeg/model downloads or personal data.",
+    "Original failed job remains failed; only this exact complete module has new execution evidence.",
+    "Nine generic repository fixture/controller corrections are separate from original delivered e6 application bytes."
+  ]
+}
