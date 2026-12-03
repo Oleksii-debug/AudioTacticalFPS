@@ -477,7 +477,8 @@ class TranslationStore:
     def save_cache(self, profile, value, *, before_publish=None):
         path = self.cache_path(profile)
         validate_language_cache(value, profile_id=profile.id)
-        schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+        schema = (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
+                  QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
