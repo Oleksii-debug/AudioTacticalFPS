@@ -1,0 +1,31 @@
+name: RES-09 observe exact public NPZ metadata only
+
+on:
+  push:
+    branches: ['verification/res09-hplt-npz-metadata-20261203']
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Authenticate both original public checkpoints and observe bounded metadata
+        timeout-minutes: 5
+        run: python3 -I -B -X utf8 carr-library/scripts/observe_res09_hplt_npz_metadata.py
+      - name: Preserve only original headers and config observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-hplt-npz-metadata-${{ github.run_id }}
+          path: ${{ runner.temp }}/res09-hplt-npz-metadata/
+          if-no-files-found: error
+          retention-days: 14
