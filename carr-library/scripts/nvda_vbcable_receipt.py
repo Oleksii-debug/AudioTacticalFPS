@@ -100,6 +100,8 @@ def validate_receipt(audio, runtime):
         "signing_policy": "UNCHANGED", "trust_store_changes": "NOT_RUN",
         "default_audio_route_changes": "NOT_RUN", "physical_hearing": "NOT_RUN",
         "kernel_policy_status": "PASS", "install_started": True, "error": None,
+        "kernel_verification_scope": "CURRENT_HOST_KERNEL_POLICY",
+        "explicit_os_target_qualification": "NOT_QUALIFIED",
     }
     require(type(audio) is dict and all(type(audio.get(k)) is type(v) and audio.get(k) == v
                                        for k, v in expected.items()),
@@ -162,28 +164,27 @@ def validate_receipt(audio, runtime):
             and signature.get("organization") == "Microsoft Corporation"
             and text(signature.get("subject")) and text(signature.get("issuer"))
             and hex_text(signature.get("thumbprint"), 40), "The installed verifier lacks ordinary Microsoft trust.")
+    require(type(audio.get("host_os_version")) is str
+            and re.fullmatch(r"2:10\.0\.\d+", audio["host_os_version"]) is not None,
+            "The actual Windows verification host version is missing.")
     checks = audio.get("kernel_verifications")
     require(type(checks) is list and len(checks) == 4, "Every current-run kernel catalog/member verdict is required.")
     for index, (name, catalog) in enumerate(((CAT, None), (INF, CAT), (SYS, CAT), (ARM, CAT))):
         check = checks[index]
         require(type(check) is dict and check.get("file") == name and check.get("catalog") == catalog,
                 "The current kernel verification plan changed.")
-        require((catalog is None and check.get("os_policy") is None)
-                or (catalog is not None and type(check.get("os_policy")) is str
-                    and re.fullmatch(r"2:10\.0\.\d+", check["os_policy"]) is not None),
-                "Only explicit catalog-member checks carry an operating-system policy argument.")
+        require("os_policy" in check and check["os_policy"] is None,
+                "Current-host kernel checks must not claim an explicit target-OS argument.")
         file_record(check.get("file_evidence"), package / name, PINS[name])
         args = ["verify", "/kp", "/v"]
         if catalog is None:
             require(check.get("catalog_evidence") is None, "A standalone catalog check was replaced.")
         else:
             file_record(check.get("catalog_evidence"), package / catalog, PINS[catalog])
-            args += ["/o", check["os_policy"], "/c", by_name[catalog]["path"]]
+            args += ["/c", by_name[catalog]["path"]]
         args += [by_name[name]["path"]]
         require(check.get("arguments") == args, "Actual ordinary kernel verification arguments differ.")
         process_result(check.get("result"), work / f"vbcable-kernel-{index}.log", audio["source_commit"])
-    require(len({check["os_policy"] for check in checks[1:]}) == 1,
-            "Catalog-member checks used different Windows policies.")
     process_result(audio.get("installation"), work / "vbcable-install.log", audio["source_commit"])
     owner = audio.get("ownership")
     require(type(owner) is dict and type(owner.get("schema")) is int and owner["schema"] == 1
@@ -258,9 +259,9 @@ def validate_files(audio, runner_temp, system_root, program_files_x86, os_policy
             and Path(audio["windows_directory"]).resolve(strict=True) == system_root,
             "The VBCABLE work or Windows directory belongs to another runner.")
     checks = audio["kernel_verifications"]
-    require(len(checks) == 4 and checks[0]["os_policy"] is None
-            and all(row["os_policy"] == os_policy for row in checks[1:]),
-            "VBCABLE catalog-member verification did not use this running Windows policy.")
+    require(len(checks) == 4 and all("os_policy" in row and row["os_policy"] is None for row in checks)
+            and audio.get("host_os_version") == os_policy,
+            "VBCABLE kernel verification did not observe this running Windows host.")
     tool = audio["signtool"]
     require(path(tool["path"]).parent.parent.parent ==
             PureWindowsPath(program_files_x86) / "Windows Kits" / "10" / "bin",

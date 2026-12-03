@@ -20,12 +20,16 @@ verification. No vendor executable is run.
 The producer repeats ordinary Authenticode checks on the CAT and both SYS files.
 It then executes installed, locked, ordinarily trusted Microsoft SDK SignTool
 with `verify /kp /v <CAT>` for the standalone catalog. Each INF/SYS member uses
-`verify /kp /v /o <this Windows version> /c <CAT> <member>`.
-The standalone catalog's receipt has `os_policy: null`; only the three
-catalog-member rows carry the explicit current Windows version. The native
-consumer checks that these three versions match its own running Windows.
-Each current
-actual exit, exact arguments, file hash, raw stdout and raw stderr is retained.
+the documented `verify /kp /v /c <CAT> <member>` form. All four receipt rows have
+`os_policy: null` because no explicit target-OS argument was passed. The producer
+records the actual host version separately as `host_os_version`; the native
+consumer compares that observation with its own running Windows before reading
+the retained command and package files. The receipt requires
+`kernel_verification_scope: CURRENT_HOST_KERNEL_POLICY` and
+`explicit_os_target_qualification: NOT_QUALIFIED`. This preserves current-host
+kernel-policy verification without claiming an explicitly selected OS version
+or acceptance on other Windows versions.
+Each actual exit, exact arguments, file hash, raw stdout and raw stderr is retained.
 Every check must succeed before installation begins. A prior inspection receipt
 cannot authorize installation. No trust store, test-signing, Secure Boot, Code
 Integrity or default audio-route setting is changed by this alternative.
@@ -111,9 +115,42 @@ selection option; the three retained member diagnostics report incompatible
 verification or install a driver. Those command-parser errors do not establish
 whether the package satisfies the native kernel trust policy.
 
-The guarded producer already required `/kp` for all four checks. This correction
-removes the invalid `/o` only from the standalone catalog check, while retaining
-`/o` plus explicit `/c` for all three members. The receiver refuses old invalid
-standalone arguments, weakened `/pa` policy, missing member OS selection and
-changed current-run files. Actual ordinary verification, installation, endpoint
-capture and NVDA remain required; source review supplies none of those outcomes.
+The earlier guarded correction at `0c0e5ebf2a70faf0254b756aa561231cb4d89f09`
+already required `/kp` for all four checks. It removed `/o` from the standalone
+catalog while retaining it for all three explicit catalog-member checks.
+
+The actual subsequent [run 47095624146](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47095624146)
+then completed the standalone CAT kernel check with exit 0. Its first member,
+the exact pinned INF, returned exit 1 before installation. The retained raw
+stderr is 69 bytes (including CR CR LF), SHA256
+`28969f1298272f62afac01f1f1d371f626eb533b82d2238b6cd01d3786fa552e`:
+
+> SignTool Error: The /o option is incompatible with the /pa option.
+
+The [read-only collector 47103119340](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47103119340)
+verified the entire original ZIP and the exact request, completion receipt and
+raw diagnostic members. The request contains `/kp`, not `/pa`. It passes
+unchanged through the JSON command bridge into the owned source runner's
+`subprocess.list2cmdline` / `CreateProcessW` route; no shell or policy-option
+substitution is used. The observed ordinarily Microsoft-signed SDK executable
+has product version `10.0.26100.9457`, SHA256
+`0d0189af3356554a462c2a60d0d59f6006b68d743f5c0cc93c530b083706f075`.
+No primary documentation or captured help establishes why this build names
+`/pa` in that diagnostic. It is an observed argument/policy rejection, not
+evidence of a bad INF signature or of an implicit option conversion.
+
+This correction removes only `/o` and its version argument from the three
+member commands. Microsoft's [driver SignTool examples](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/signtool)
+explicitly document the retained kernel-policy catalog-member form.
+Microsoft's [general option documentation](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool)
+separately recommends explicit OS targeting and warns that results can vary
+between operating systems; that qualification is therefore recorded as
+`NOT_QUALIFIED`, not inferred from the observed host version.
+
+All four actual kernel-policy checks, the fixed catalog and full package bytes,
+ordinary Authenticode, source-owned process settlement, native tool identity and
+pre-install ordering remain mandatory. The receiver rejects reintroduced
+`/o`, substituted `/pa`, missing catalog or policy records, forged target-OS
+success and changed current-run files. Actual ordinary verification,
+installation, endpoint capture and NVDA remain required; source review supplies
+none of those outcomes.

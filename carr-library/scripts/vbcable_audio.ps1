@@ -513,6 +513,8 @@ function Initialize-OwnedVbCableEndpoint {
     $audioDirectory = Join-Path $work 'audio'
     $null = New-Item -ItemType Directory -Path $audioDirectory
     $packageDirectory = Join-Path $audioDirectory 'package'
+    $os = [Environment]::OSVersion.Version
+    $hostVersion = '2:' + $os.Major + '.' + $os.Minor + '.' + $os.Build
     $audio = [ordered]@{
         schema = 1; status = 'FAIL'; preparation = 'ordinary_signed_vbcable_pack46_x64_driver'
         official_source = 'https://vb-audio.com/Cable/'
@@ -524,6 +526,8 @@ function Initialize-OwnedVbCableEndpoint {
         initial_device_ids = $baseline.all_device_ids
         archive = $null; package_inventory = @(); files = @(); signatures = @()
         kernel_verifications = @(); kernel_policy_status = 'NOT_RUN'; signtool = $null; devcon = $null
+        kernel_verification_scope = 'CURRENT_HOST_KERNEL_POLICY'; host_os_version = $hostVersion
+        explicit_os_target_qualification = 'NOT_QUALIFIED'
         install_started = $false; installation = $null; device_ids = @(); device_status = @()
         ownership = $null; error = $null; cleanup_notes = @()
     }
@@ -557,18 +561,16 @@ function Initialize-OwnedVbCableEndpoint {
         }
         $tool = Open-VbCableSignTool
         $audio.signtool = $tool.Observation
-        $os = [Environment]::OSVersion.Version
-        $target = '2:' + $os.Major + '.' + $os.Minor + '.' + $os.Build
         foreach ($check in $plan) {
-            # A standalone catalog uses the documented kernel-policy form.
-            # /o is valid only with a catalog selection option such as /c.
+            # Use Microsoft's documented /kp and /kp /c forms. The observed
+            # SDK rejects /o with this kernel-policy route before verification.
+            # The host version is evidence, not explicit target-OS qualification.
             $arguments = @('verify', '/kp', '/v')
             $policy = $null
             $catalogEvidence = $null
             if ($null -ne $check.catalog) {
                 $catalogPath = Join-Path $packageDirectory $check.catalog
-                $policy = $target
-                $arguments += @('/o', $policy, '/c', $catalogPath)
+                $arguments += @('/c', $catalogPath)
                 $catalogEvidence = Get-VbCableFile $catalogPath
             }
             $memberPath = Join-Path $packageDirectory $check.file

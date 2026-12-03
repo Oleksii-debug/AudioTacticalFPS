@@ -207,20 +207,22 @@ try {
             $observed = $script:saved.kernel_verifications[$index]
             Assert-Equal 'verify|/kp|/v' (($command.arguments | Select-Object -First 3) -join '|') 'Required ordinary kernel-policy flags'
             Assert-True (-not ($command.arguments -contains '/pa')) 'Authenticode policy cannot replace kernel policy'
+            Assert-True (-not ($command.arguments -contains '/o')) 'No incompatible explicit target-OS option'
+            Assert-True ($null -eq $observed.os_policy) 'No unpassed target-OS argument is claimed'
             if ($index -eq 0) {
                 Assert-Equal 4 $command.arguments.Count 'Standalone catalog has no catalog-selection or OS-version flags'
                 Assert-Equal 'vbaudio_cable64_win10.cat' ([IO.Path]::GetFileName($command.arguments[3])) 'The standalone catalog target'
-                Assert-True ($null -eq $observed.os_policy) 'Do not claim an unpassed catalog OS-version argument'
             } else {
-                Assert-Equal 8 $command.arguments.Count 'Complete catalog-member command'
-                Assert-Equal '/o' $command.arguments[3] 'Explicit current Windows version for members'
-                Assert-Equal $observed.os_policy $command.arguments[4] 'Observed policy is the actual argument'
-                Assert-True ($observed.os_policy -match '^2:10\.0\.\d+$') 'Actual current Windows version format'
-                Assert-Equal '/c' $command.arguments[5] 'Explicit pinned catalog selection'
-                Assert-Equal 'vbaudio_cable64_win10.cat' ([IO.Path]::GetFileName($command.arguments[6])) 'Pinned member catalog'
-                Assert-Equal $observed.file ([IO.Path]::GetFileName($command.arguments[7])) 'Exact observed member target'
+                Assert-Equal 6 $command.arguments.Count 'Complete documented catalog-member command'
+                Assert-Equal '/c' $command.arguments[3] 'Explicit pinned catalog selection'
+                Assert-Equal 'vbaudio_cable64_win10.cat' ([IO.Path]::GetFileName($command.arguments[4])) 'Pinned member catalog'
+                Assert-Equal $observed.file ([IO.Path]::GetFileName($command.arguments[5])) 'Exact observed member target'
             }
         }
+        $hostVersion = [Environment]::OSVersion.Version
+        Assert-Equal ('2:' + $hostVersion.Major + '.' + $hostVersion.Minor + '.' + $hostVersion.Build) $script:saved.host_os_version 'Actual current Windows host observation'
+        Assert-Equal 'CURRENT_HOST_KERNEL_POLICY' $script:saved.kernel_verification_scope 'Kernel policy remains mandatory'
+        Assert-Equal 'NOT_QUALIFIED' $script:saved.explicit_os_target_qualification 'No explicit target-OS qualification'
         Assert-Equal 'NOT_RUN' $script:saved.trust_store_changes 'No trust changes'
         Assert-Equal 'NOT_RUN' $script:saved.default_audio_route_changes 'No default routing changes'
     }

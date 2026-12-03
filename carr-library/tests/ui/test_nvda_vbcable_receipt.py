@@ -64,9 +64,9 @@ def receipt():
                                         (cable.SYS, cable.CAT), (cable.ARM, cable.CAT))):
         args = ["verify", "/kp", "/v"]
         if cat:
-            args += ["/o", "2:10.0.26100", "/c", str(package / cat)]
+            args += ["/c", str(package / cat)]
         args.append(str(package / name))
-        checks.append(dict(file=name, catalog=cat, os_policy="2:10.0.26100" if cat else None, arguments=args,
+        checks.append(dict(file=name, catalog=cat, os_policy=None, arguments=args,
                            file_evidence=observed_file(package / name, pins[name]),
                            catalog_evidence=observed_file(package / cat, pins[cat]) if cat else None,
                            result=result(work / f"vbcable-kernel-{index}.log")))
@@ -97,6 +97,8 @@ def receipt():
                          subject="Synthetic ordinary trust boundary", thumbprint="D" * 40)
                     for name in (cable.CAT, cable.SYS, cable.ARM)],
         kernel_verifications=checks, kernel_policy_status="PASS", signtool=verifier,
+        kernel_verification_scope="CURRENT_HOST_KERNEL_POLICY", host_os_version="2:10.0.26100",
+        explicit_os_target_qualification="NOT_QUALIFIED",
         devcon=deepcopy(old.RuntimePinTests().receipt()["audio_endpoint"]["devcon"]),
         install_started=True, installation=result(work / "vbcable-install.log"),
         device_ids=[INSTANCE], device_status=[deepcopy(owner["device_status"])], ownership=owner, error=None)
@@ -223,15 +225,17 @@ class VbCableReceiptTests(unittest.TestCase):
     def test_ordinary_kernel_policy_catalog_and_actual_arguments_cannot_be_weakened(self):
         for change in ("kp", "os", "catalog", "member", "log", "empty_log",
                        "standalone_os", "standalone_old_arguments", "standalone_authenticode",
-                       "member_missing_os", "member_missing_os_argument"):
+                       "member_old_arguments", "member_missing_policy_record",
+                       "host_missing", "host_malformed", "target_claim", "scope"):
             value = receipt()
-            row = value["audio_endpoint"]["kernel_verifications"][2]
+            audio = value["audio_endpoint"]
+            row = audio["kernel_verifications"][2]
             if change == "kp":
                 row["arguments"].remove("/kp")
             elif change == "os":
                 row["os_policy"] = "2:10.0.12345"
             elif change == "catalog":
-                row["arguments"][5] = "/pa"
+                row["arguments"][3] = "/pa"
             elif change == "member":
                 row["file_evidence"]["sha256"] = "0" * 64
             elif change == "log":
@@ -239,17 +243,25 @@ class VbCableReceiptTests(unittest.TestCase):
             elif change == "empty_log":
                 row["result"]["stdout"]["bytes"] = 0
             elif change.startswith("standalone"):
-                row = value["audio_endpoint"]["kernel_verifications"][0]
+                row = audio["kernel_verifications"][0]
                 if change == "standalone_os":
                     row["os_policy"] = "2:10.0.26100"
                 elif change == "standalone_old_arguments":
                     row["arguments"][3:3] = ["/o", "2:10.0.26100"]
                 else:
                     row["arguments"][1] = "/pa"
-            elif change == "member_missing_os":
-                row["os_policy"] = None
+            elif change == "member_old_arguments":
+                row["arguments"][3:3] = ["/o", "2:10.0.26100"]
+            elif change == "member_missing_policy_record":
+                del row["os_policy"]
+            elif change == "host_missing":
+                del audio["host_os_version"]
+            elif change == "host_malformed":
+                audio["host_os_version"] = "unobserved"
+            elif change == "target_claim":
+                audio["explicit_os_target_qualification"] = "PASS"
             else:
-                del row["arguments"][3:5]
+                audio["kernel_verification_scope"] = "AUTHENTICODE_ONLY"
             with self.subTest(change=change):
                 self.assert_rejected(value)
 
@@ -380,7 +392,7 @@ class VbCableActualFileTests(unittest.TestCase):
             audio["work_directory"] = str(work)
             audio["windows_directory"] = str(windows)
             with patch.object(cable, "actual_file") as readback:
-                with self.assertRaisesRegex(AssertionError, "running Windows policy"):
+                with self.assertRaisesRegex(AssertionError, "running Windows host"):
                     cable.validate_files(audio, root, windows, r"C:\Program Files (x86)", "2:10.0.12345")
             readback.assert_not_called()
 
