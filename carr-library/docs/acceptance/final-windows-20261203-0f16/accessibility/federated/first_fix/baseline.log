@@ -1,0 +1,41 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+...............FFFF.........................                             [100%]
+=================================== FAILURES ===================================
+_ test_native_form_labels_precede_each_control_without_changing_focus[current-en] _
+tests/ui/test_federated_labels.py:131: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Libraries to search (Space selects)
+E   assert 'Check the li...o its topics.' == 'Libraries to...pace selects)'
+E     
+E     - Libraries to search (Space selects)
+E     + Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.
+_ test_native_form_labels_precede_each_control_without_changing_focus[current-uk] _
+tests/ui/test_federated_labels.py:131: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Libraries to search (Space selects)
+E   assert 'Позначте біб...е в її темах.' == 'Бібліотеки д...біл позначає)'
+E     
+E     - Бібліотеки для пошуку (пробіл позначає)
+E     + Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.
+_ test_native_form_labels_precede_each_control_without_changing_focus[missing-en] _
+tests/ui/test_federated_labels.py:131: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Libraries to search (Space selects)
+E   assert 'Check the li...o its topics.' == 'Libraries to...pace selects)'
+E     
+E     - Libraries to search (Space selects)
+E     + Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.
+_ test_native_form_labels_precede_each_control_without_changing_focus[missing-uk] _
+tests/ui/test_federated_labels.py:131: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Libraries to search (Space selects)
+E   assert 'Позначте біб...е в її темах.' == 'Бібліотеки д...біл позначає)'
+E     
+E     - Бібліотеки для пошуку (пробіл позначає)
+E     + Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.
+=========================== short test summary info ============================
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[current-en]
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[current-uk]
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[missing-en]
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[missing-uk]
+4 failed, 40 passed in 1.02s

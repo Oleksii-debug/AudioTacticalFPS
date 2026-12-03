@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "source_base": "574af6221a8239b2a085cc8168567fa660caafe4",
+  "source_sha256": {
+    "carr-library/src/carr_library/ui/search_panel.py": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e",
+    "carr-library/src/carr_library/ui/desktop_app.py": "3b553f1fcf5bab819aace4ac048940bda4c371078116ae501f5d6b18b399fb73",
+    "carr-library/tests/ui/test_search_panel_accessibility.py": "b75243ce9ee8c8f76b125885e40a35a92e7d6197980c653482330b559c2d3688"
+  },
+  "source_unchanged_after_tests": true,
+  "command": [
+    "/workspace/scratch/90640145f6b2/resonance/.venv/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "--import-mode=importlib",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/ui/test_search_panel_accessibility.py",
+    "tests/ui/test_search_paging.py",
+    "--junitxml=/home/agent/resonance-work-0f16/root-search-label-evidence/after.xml"
+  ],
+  "python": "Python 3.12.16",
+  "platform": "linux",
+  "exit_code": 0,
+  "seconds": 4.033098891000918,
+  "counts": {
+    "passed": 64,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_windows": "NOT_RUN",
+  "network_isolation": "NOT_APPLIED; controlled local fixtures, no network acquisition"
+}

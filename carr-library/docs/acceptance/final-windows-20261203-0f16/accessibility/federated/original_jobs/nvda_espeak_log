@@ -1,0 +1,619 @@
+﻿2026-12-03T01:36:59.1661222Z Current runner version: '2.338.2'
+2026-12-03T01:36:59.1694388Z ##[group]Runner Image Provisioner
+2026-12-03T01:36:59.1695296Z Hosted Compute Agent
+2026-12-03T01:36:59.1695837Z Version: 20261111.635
+2026-12-03T01:36:59.1696386Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T01:36:59.1697028Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T01:36:59.1697665Z Worker ID: {a619d3e2-fc37-428a-87ef-c19089973bad}
+2026-12-03T01:36:59.1698294Z Region: eastus2
+2026-12-03T01:36:59.1698752Z Cloud: Azure
+2026-12-03T01:36:59.1699217Z ##[endgroup]
+2026-12-03T01:36:59.1700796Z ##[group]Operating System
+2026-12-03T01:36:59.1701614Z Microsoft Windows Server 2022
+2026-12-03T01:36:59.1702387Z 10.0.20348
+2026-12-03T01:36:59.1703002Z Datacenter
+2026-12-03T01:36:59.1703617Z ##[endgroup]
+2026-12-03T01:36:59.1704246Z ##[group]Runner Image
+2026-12-03T01:36:59.1704978Z Image: windows-2022
+2026-12-03T01:36:59.1705645Z Version: 20261123.376.1
+2026-12-03T01:36:59.1707713Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T01:36:59.1709703Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T01:36:59.1710960Z ##[endgroup]
+2026-12-03T01:36:59.1712386Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T01:36:59.1714910Z Contents: read
+2026-12-03T01:36:59.1715609Z Metadata: read
+2026-12-03T01:36:59.1716252Z ##[endgroup]
+2026-12-03T01:36:59.1719089Z Secret source: Actions
+2026-12-03T01:36:59.1720115Z Cache mode: write
+2026-12-03T01:36:59.1720994Z Prepare workflow directory
+2026-12-03T01:36:59.2281291Z Prepare all required actions
+2026-12-03T01:36:59.2388044Z Getting action download info
+2026-12-03T01:36:59.5470933Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T01:36:59.6487032Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T01:36:59.7784768Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T01:37:00.0008846Z Complete job name: Installed NVDA espeak observation
+2026-12-03T01:37:00.3014380Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T01:37:00.3015932Z with:
+2026-12-03T01:37:00.3016511Z   ref: 623342b95cb0877fc971ac34046c50b2637fc4eb
+2026-12-03T01:37:00.3017334Z   persist-credentials: false
+2026-12-03T01:37:00.3018062Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:37:00.3022689Z   token: ***
+2026-12-03T01:37:00.3023173Z   ssh-strict: true
+2026-12-03T01:37:00.3023661Z   ssh-user: git
+2026-12-03T01:37:00.3024170Z   clean: true
+2026-12-03T01:37:00.3024676Z   sparse-checkout-cone-mode: true
+2026-12-03T01:37:00.3025304Z   fetch-depth: 1
+2026-12-03T01:37:00.3025813Z   fetch-tags: false
+2026-12-03T01:37:00.3026317Z   show-progress: true
+2026-12-03T01:37:00.3026895Z   lfs: false
+2026-12-03T01:37:00.3027367Z   submodules: false
+2026-12-03T01:37:00.3027919Z   set-safe-directory: true
+2026-12-03T01:37:00.3028503Z   allow-unsafe-pr-checkout: false
+2026-12-03T01:37:00.3029321Z env:
+2026-12-03T01:37:00.3030029Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:37:00.3030622Z   PYTHONUTF8: 1
+2026-12-03T01:37:00.3031138Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:37:00.3031683Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:37:00.3032304Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:37:00.3032910Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:37:00.3033414Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:00.3034004Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:00.3034560Z ##[endgroup]
+2026-12-03T01:37:00.4592776Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:37:00.4594862Z ##[group]Getting Git version info
+2026-12-03T01:37:00.4595650Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T01:37:00.5415326Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T01:37:00.8475696Z git version 2.56.1.windows.1
+2026-12-03T01:37:00.8521818Z ##[endgroup]
+2026-12-03T01:37:00.8537804Z Temporarily overriding HOME='D:\a\_temp\475edac3-b5b8-471d-937f-dc652c3aa2d7' before making global git config changes
+2026-12-03T01:37:00.8540686Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T01:37:00.8549166Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T01:37:00.9182048Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T01:37:00.9186414Z ##[group]Determining repository object format
+2026-12-03T01:37:00.9188933Z ##[endgroup]
+2026-12-03T01:37:00.9191168Z ##[group]Initializing the repository
+2026-12-03T01:37:00.9199507Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T01:37:00.9860682Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T01:37:00.9906888Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:37:01.0564536Z ##[endgroup]
+2026-12-03T01:37:01.0566729Z ##[group]Disabling automatic garbage collection
+2026-12-03T01:37:01.0577391Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T01:37:01.0925534Z ##[endgroup]
+2026-12-03T01:37:01.0927953Z ##[group]Setting up auth
+2026-12-03T01:37:01.0929779Z Removing SSH command configuration
+2026-12-03T01:37:01.0938864Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:37:01.1269512Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T01:37:02.5610491Z Removing HTTP extra header
+2026-12-03T01:37:02.5620248Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:37:02.5951098Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T01:37:03.1167747Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:37:03.1179432Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:37:03.1509894Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T01:37:03.7008738Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T01:37:03.7415162Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:03.7754228Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:03.8182530Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:03.8522338Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:03.8884112Z ##[endgroup]
+2026-12-03T01:37:03.8884935Z ##[group]Fetching the repository
+2026-12-03T01:37:03.8897846Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 623342b95cb0877fc971ac34046c50b2637fc4eb
+2026-12-03T01:37:05.8440612Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:37:05.8441537Z  * branch            623342b95cb0877fc971ac34046c50b2637fc4eb -> FETCH_HEAD
+2026-12-03T01:37:05.8500848Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 623342b95cb0877fc971ac34046c50b2637fc4eb^{object}
+2026-12-03T01:37:05.8852178Z 623342b95cb0877fc971ac34046c50b2637fc4eb
+2026-12-03T01:37:05.8889735Z ##[endgroup]
+2026-12-03T01:37:05.8890375Z ##[group]Determining the checkout info
+2026-12-03T01:37:05.8891054Z ##[endgroup]
+2026-12-03T01:37:05.8899741Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T01:37:05.9263173Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T01:37:05.9580769Z ##[group]Checking out the ref
+2026-12-03T01:37:05.9581714Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 623342b95cb0877fc971ac34046c50b2637fc4eb
+2026-12-03T01:37:06.5329820Z Note: switching to '623342b95cb0877fc971ac34046c50b2637fc4eb'.
+2026-12-03T01:37:06.5330444Z 
+2026-12-03T01:37:06.5330701Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T01:37:06.5331272Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T01:37:06.5333262Z state without impacting any branches by switching back to a branch.
+2026-12-03T01:37:06.5333738Z 
+2026-12-03T01:37:06.5334028Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T01:37:06.5334776Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T01:37:06.5335792Z 
+2026-12-03T01:37:06.5336095Z   git switch -c <new-branch-name>
+2026-12-03T01:37:06.5336337Z 
+2026-12-03T01:37:06.5336625Z Or undo this operation with:
+2026-12-03T01:37:06.5336978Z 
+2026-12-03T01:37:06.5337100Z   git switch -
+2026-12-03T01:37:06.5337311Z 
+2026-12-03T01:37:06.5337557Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T01:37:06.5337941Z 
+2026-12-03T01:37:06.5339087Z HEAD is now at 623342b Qualify native NVDA generated text separately from real eSpeak input
+2026-12-03T01:37:06.5457196Z ##[endgroup]
+2026-12-03T01:37:06.5920772Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T01:37:06.6211355Z 623342b95cb0877fc971ac34046c50b2637fc4eb
+2026-12-03T01:37:06.6254155Z ##[group]Removing auth
+2026-12-03T01:37:06.6254748Z Removing SSH command configuration
+2026-12-03T01:37:06.6263230Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:37:06.6585149Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T01:37:07.1769078Z Removing HTTP extra header
+2026-12-03T01:37:07.1780220Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:37:07.2118429Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T01:37:07.7401951Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:37:07.7409892Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:37:07.7690388Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T01:37:07.7692159Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T01:37:07.7693033Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T01:37:07.7693935Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T01:37:07.7741402Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T01:37:07.8019008Z D:\a\_temp\git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:07.8063990Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-0fa3395d\-2b97\-4526\-b76a\-894d559539a2\.config
+2026-12-03T01:37:07.8395373Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T01:37:07.8674833Z D:\a\_temp\git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:07.8720231Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-0fa3395d\-2b97\-4526\-b76a\-894d559539a2\.config
+2026-12-03T01:37:07.9049599Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T01:37:07.9334327Z /github/runner_temp/git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:07.9377248Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0fa3395d\-2b97\-4526\-b76a\-894d559539a2\.config
+2026-12-03T01:37:07.9708174Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T01:37:07.9989429Z /github/runner_temp/git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config
+2026-12-03T01:37:08.0032491Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0fa3395d\-2b97\-4526\-b76a\-894d559539a2\.config
+2026-12-03T01:37:08.0366127Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T01:37:08.5992819Z Removing credentials config 'D:\a\_temp\git-credentials-0fa3395d-2b97-4526-b76a-894d559539a2.config'
+2026-12-03T01:37:08.6006459Z ##[endgroup]
+2026-12-03T01:37:08.6442731Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T01:37:08.6443452Z with:
+2026-12-03T01:37:08.6443802Z   python-version: 3.11
+2026-12-03T01:37:08.6444127Z   architecture: x64
+2026-12-03T01:37:08.6444412Z   check-latest: false
+2026-12-03T01:37:08.6446959Z   token: ***
+2026-12-03T01:37:08.6447366Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T01:37:08.6447893Z   update-environment: true
+2026-12-03T01:37:08.6448226Z   allow-prereleases: false
+2026-12-03T01:37:08.6448572Z   freethreaded: false
+2026-12-03T01:37:08.6448899Z env:
+2026-12-03T01:37:08.6449239Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:37:08.6449552Z   PYTHONUTF8: 1
+2026-12-03T01:37:08.6449899Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:37:08.6450192Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:37:08.6450552Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:37:08.6450883Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:37:08.6451300Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:08.6451614Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:08.6451906Z ##[endgroup]
+2026-12-03T01:37:08.7933021Z ##[group]Installed versions
+2026-12-03T01:37:08.8075117Z Successfully set up CPython (3.11.9)
+2026-12-03T01:37:08.8076125Z ##[endgroup]
+2026-12-03T01:37:08.8354970Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T01:37:08.8355688Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T01:37:08.8356248Z [36;1mif ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Checkout identity mismatch.' }[0m
+2026-12-03T01:37:08.8357122Z [36;1mNew-Item -ItemType Directory -Force nvda-results | Out-Null[0m
+2026-12-03T01:37:08.8357692Z [36;1mgit rev-parse HEAD | Out-File nvda-results/source-commit.txt -Encoding utf8[0m
+2026-12-03T01:37:08.8358414Z [36;1mpython -m py_compile tests/ui/native_nvda_research_smoke.py tests/ui/nvda_capture_plugin.py[0m
+2026-12-03T01:37:08.8359003Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:37:08.8359503Z [36;1mpython -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-03T01:37:08.8360049Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:37:08.8360520Z [36;1mpython -m pip install --no-build-isolation '.[desktop]'[0m
+2026-12-03T01:37:08.8361089Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:37:08.8361474Z [36;1mpython -m pip check[0m
+2026-12-03T01:37:08.8361817Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:37:08.8362460Z [36;1mpython -m pip list --format=json | Out-File nvda-results/installed-dependencies.json -Encoding utf8[0m
+2026-12-03T01:37:08.8517765Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T01:37:08.8518245Z env:
+2026-12-03T01:37:08.8518542Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:37:08.8518863Z   PYTHONUTF8: 1
+2026-12-03T01:37:08.8519230Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:37:08.8519543Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:37:08.8519883Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:37:08.8520224Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:37:08.8520506Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:08.8520851Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:08.8521239Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:08.8521773Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:37:08.8522370Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:08.8522827Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:08.8523328Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:08.8523739Z ##[endgroup]
+2026-12-03T01:37:13.8654004Z Collecting setuptools==84.2.1
+2026-12-03T01:37:14.1988943Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T01:37:14.2709840Z Collecting wheel==0.48.0
+2026-12-03T01:37:14.3305113Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T01:37:14.3906488Z Collecting packaging>=24.0 (from wheel==0.48.0)
+2026-12-03T01:37:14.4528176Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T01:37:14.5321024Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T01:37:14.7971292Z    ---------------------------------------- 876.3/876.3 kB 4.9 MB/s  0:00:00
+2026-12-03T01:37:14.8567719Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T01:37:14.9323277Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T01:37:15.1750827Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T01:37:15.1758710Z   Attempting uninstall: setuptools
+2026-12-03T01:37:15.1776578Z     Found existing installation: setuptools 65.5.0
+2026-12-03T01:37:15.5000668Z     Uninstalling setuptools-65.5.0:
+2026-12-03T01:37:15.5546786Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T01:37:17.2028149Z 
+2026-12-03T01:37:17.2037688Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T01:37:18.5080569Z Processing .\.
+2026-12-03T01:37:18.5111297Z   Preparing metadata (pyproject.toml): started
+2026-12-03T01:37:19.3331589Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T01:37:19.7721333Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:20.0862320Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T01:37:20.3826412Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:20.4432124Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-03T01:37:20.6277113Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:20.6864519Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T01:37:20.7934350Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:20.8558291Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T01:37:20.9577362Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:21.0190435Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T01:37:21.3110337Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:21.3698743Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-03T01:37:21.4821012Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:21.5460162Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T01:37:21.6778021Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:21.7475225Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T01:37:21.8739399Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:21.9452217Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T01:37:22.0533701Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:22.1178696Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-03T01:37:22.2402609Z Collecting wxPython==4.2.4 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:22.3001239Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl.metadata (3.7 kB)
+2026-12-03T01:37:22.4028644Z Collecting comtypes==1.5.0 (from universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:22.4623049Z   Downloading comtypes-1.5.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T01:37:22.7946079Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:22.8531177Z   Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl.metadata (4.7 kB)
+2026-12-03T01:37:22.9617524Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:23.0208996Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T01:37:23.2894497Z Collecting numpy (from wxPython==4.2.4->universal-research-library==0.2.0.dev3)
+2026-12-03T01:37:23.3491340Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl.metadata (6.6 kB)
+2026-12-03T01:37:23.4302967Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T01:37:23.5190268Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T01:37:23.6684914Z Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T01:37:23.9335848Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T01:37:24.0113163Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T01:37:24.2666234Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T01:37:24.5841973Z    ---------------------------------------- 7.3/7.3 MB 23.6 MB/s  0:00:00
+2026-12-03T01:37:24.6426665Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T01:37:24.7168913Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T01:37:24.8059297Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T01:37:25.2550962Z    ---------------------------------------- 3.9/3.9 MB 8.0 MB/s  0:00:00
+2026-12-03T01:37:25.3152423Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T01:37:25.4002780Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T01:37:25.4839718Z Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T01:37:25.7411042Z    ---------------------------------------- 16.5/16.5 MB 65.1 MB/s  0:00:00
+2026-12-03T01:37:25.8037653Z Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl (4.1 MB)
+2026-12-03T01:37:25.8729672Z    ---------------------------------------- 4.1/4.1 MB 60.9 MB/s  0:00:00
+2026-12-03T01:37:25.9308253Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T01:37:26.0090279Z Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T01:37:26.1988939Z    ---------------------------------------- 12.6/12.6 MB 65.7 MB/s  0:00:00
+2026-12-03T01:37:26.3419777Z Building wheels for collected packages: universal-research-library
+2026-12-03T01:37:26.3649742Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T01:37:28.0899609Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T01:37:28.0971621Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2560370 sha256=ad82d88b1743d1e41c5379dd211b7b888b30a0251e1a75b1f3ad659c1f59c022
+2026-12-03T01:37:28.0973017Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-p3uhcdqc\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T01:37:28.1053020Z Successfully built universal-research-library
+2026-12-03T01:37:28.1722199Z Installing collected packages: pylatexenc, typing_extensions, quickjs-ng, pypdfium2, pypdf, platformdirs, Pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxPython, python-docx, universal-research-library
+2026-12-03T01:37:42.2275449Z 
+2026-12-03T01:37:42.2294344Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 comtypes-1.5.0 defusedxml-0.7.1 filelock-3.29.0 lxml-6.2.1 numpy-2.4.6 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing_extensions-4.16.0 universal-research-library-0.2.0.dev3 wxPython-4.2.4
+2026-12-03T01:37:42.6044073Z No broken requirements found.
+2026-12-03T01:37:43.0409802Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T01:37:43.0410430Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T01:37:43.0410849Z [36;1m$version = '2026.3.2'[0m
+2026-12-03T01:37:43.0411355Z [36;1m$expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'[0m
+2026-12-03T01:37:43.0412069Z [36;1m$url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'[0m
+2026-12-03T01:37:43.0412704Z [36;1m$installer = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.2.exe'[0m
+2026-12-03T01:37:43.0413177Z [36;1mInvoke-WebRequest -Uri $url -OutFile $installer[0m
+2026-12-03T01:37:43.0413742Z [36;1m$actual = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()[0m
+2026-12-03T01:37:43.0414471Z [36;1mif ($actual -ne $expected -or (Get-Item $installer).Length -ne 70215952) { throw 'NVDA release identity mismatch.' }[0m
+2026-12-03T01:37:43.0415240Z [36;1m$signature = Get-AuthenticodeSignature $installer[0m
+2026-12-03T01:37:43.0415888Z [36;1mif ($signature.Status -ne 'Valid') { throw 'The official NVDA executable signature is not valid.' }[0m
+2026-12-03T01:37:43.0416540Z [36;1m$portable = Join-Path $env:RUNNER_TEMP 'resonance-nvda-portable'[0m
+2026-12-03T01:37:43.0417108Z [36;1mif (Test-Path $portable) { throw 'The isolated NVDA target must be new.' }[0m
+2026-12-03T01:37:43.0417895Z [36;1m$setup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru[0m
+2026-12-03T01:37:43.0418829Z [36;1mif ($setup.ExitCode -ne 0 -or !(Test-Path (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA creation failed.' }[0m
+2026-12-03T01:37:43.0419402Z [36;1m[ordered]@{[0m
+2026-12-03T01:37:43.0419873Z [36;1m  source_url = $url; version = $version; sha256 = $actual; bytes = 70215952[0m
+2026-12-03T01:37:43.0420526Z [36;1m  authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject[0m
+2026-12-03T01:37:43.0421169Z [36;1m  use = 'isolated acceptance runtime; excluded from product distribution'[0m
+2026-12-03T01:37:43.0421966Z [36;1m} | ConvertTo-Json | Out-File nvda-results/nvda-runtime.json -Encoding utf8[0m
+2026-12-03T01:37:43.0422572Z [36;1m"RESONANCE_NVDA_ROOT=$portable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T01:37:43.0423134Z [36;1mforeach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {[0m
+2026-12-03T01:37:43.0423696Z [36;1m  Start-Service -Name $service -ErrorAction Stop[0m
+2026-12-03T01:37:43.0424060Z [36;1m}[0m
+2026-12-03T01:37:43.0460996Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T01:37:43.0461448Z env:
+2026-12-03T01:37:43.0461749Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:37:43.0462130Z   PYTHONUTF8: 1
+2026-12-03T01:37:43.0462421Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:37:43.0462749Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:37:43.0463099Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:37:43.0463425Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:37:43.0463759Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:43.0464156Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:37:43.0464554Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:43.0465117Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:37:43.0465612Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:43.0466118Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:43.0466591Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:37:43.0466967Z ##[endgroup]
+2026-12-03T01:38:12.6616178Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T01:38:12.6616755Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T01:38:12.6617072Z [36;1m$rules = @()[0m
+2026-12-03T01:38:12.6617377Z [36;1mtry {[0m
+2026-12-03T01:38:12.6618067Z [36;1m  if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Network-isolated acceptance requires enabled firewall profiles.' }[0m
+2026-12-03T01:38:12.6618998Z [36;1m  foreach ($program in @((Get-Command python).Source, (Join-Path $env:RESONANCE_NVDA_ROOT 'nvda.exe'))) {[0m
+2026-12-03T01:38:12.6619635Z [36;1m    $rule = 'resonance-nvda-' + [Guid]::NewGuid().ToString('N')[0m
+2026-12-03T01:38:12.6620396Z [36;1m    New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null[0m
+2026-12-03T01:38:12.6621112Z [36;1m    $rules += $rule[0m
+2026-12-03T01:38:12.6621398Z [36;1m  }[0m
+2026-12-03T01:38:12.6621780Z [36;1m  foreach ($language in @('en', 'uk')) {[0m
+2026-12-03T01:38:12.6622760Z [36;1m    python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"[0m
+2026-12-03T01:38:12.6623775Z [36;1m    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:38:12.6624196Z [36;1m  }[0m
+2026-12-03T01:38:12.6624456Z [36;1m  git diff --exit-code HEAD -- .[0m
+2026-12-03T01:38:12.6624935Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'The acceptance changed tracked inputs.' }[0m
+2026-12-03T01:38:12.6625369Z [36;1m} finally {[0m
+2026-12-03T01:38:12.6625837Z [36;1m  foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }[0m
+2026-12-03T01:38:12.6626348Z [36;1m}[0m
+2026-12-03T01:38:12.6662175Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T01:38:12.6662609Z env:
+2026-12-03T01:38:12.6662886Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:38:12.6663180Z   PYTHONUTF8: 1
+2026-12-03T01:38:12.6663442Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:38:12.6663750Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:38:12.6664066Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:38:12.6664368Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:38:12.6664693Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:38:12.6665142Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:38:12.6665535Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:12.6666045Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:38:12.6666544Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:12.6667014Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:12.6667461Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:12.6667946Z   RESONANCE_NVDA_ROOT: D:\a\_temp\resonance-nvda-portable
+2026-12-03T01:38:12.6668308Z ##[endgroup]
+2026-12-03T01:38:17.5669924Z {"status": "FAIL", "checks": 0, "failures": ["Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 158, in main\n    process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / \"profile\",\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 98, in start_nvda\n    raise RuntimeError(\"Requested bundled NVDA driver was not selected: \" + repr(ready))\nRuntimeError: Requested bundled NVDA driver was not selected: [{'sequence': 2, 'kind': 'ready', 'pid': 6260, 'monotonic': 203.1542001, 'nvda_version': '2026.3.2', 'synth': 'oneCore', 'config_path': 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-results\\\\en\\\\profile', 'observer_path': 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-results\\\\en\\\\profile\\\\scratchpad\\\\globalPlugins\\\\resonanceAcceptance.py', 'executable_path': 'D:\\\\a\\\\_temp\\\\resonance-nvda-portable\\\\nvda.exe'}]\n"], "report": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-results\\en\\result.json"}
+2026-12-03T01:38:18.0114017Z ##[error]Process completed with exit code 1.
+2026-12-03T01:38:18.0265480Z ##[group]Run foreach ($language in @('en', 'uk')) {
+2026-12-03T01:38:18.0266074Z [36;1mforeach ($language in @('en', 'uk')) {[0m
+2026-12-03T01:38:18.0266649Z [36;1m  foreach ($relative in @('result.json', 'nvda.log', 'profile/resonance-speech.jsonl')) {[0m
+2026-12-03T01:38:18.0267271Z [36;1m    $diagnostic = Join-Path "nvda-results/$language" $relative[0m
+2026-12-03T01:38:18.0267838Z [36;1m    if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {[0m
+2026-12-03T01:38:18.0268340Z [36;1m      [ordered]@{[0m
+2026-12-03T01:38:18.0268704Z [36;1m        language = $language[0m
+2026-12-03T01:38:18.0269108Z [36;1m        observation = $env:NVDA_SPEECH_OUTPUT[0m
+2026-12-03T01:38:18.0269492Z [36;1m        diagnostic = $relative[0m
+2026-12-03T01:38:18.0269951Z [36;1m        tail = @(Get-Content -LiteralPath $diagnostic -Tail 100)[0m
+2026-12-03T01:38:18.0270440Z [36;1m      } | ConvertTo-Json -Depth 4[0m
+2026-12-03T01:38:18.0270811Z [36;1m    }[0m
+2026-12-03T01:38:18.0271255Z [36;1m  }[0m
+2026-12-03T01:38:18.0271555Z [36;1m}[0m
+2026-12-03T01:38:18.0308554Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T01:38:18.0309003Z env:
+2026-12-03T01:38:18.0309297Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:38:18.0309640Z   PYTHONUTF8: 1
+2026-12-03T01:38:18.0309913Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:38:18.0310231Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:38:18.0310564Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:38:18.0310871Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:38:18.0311200Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:38:18.0311527Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:38:18.0311913Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.0312451Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:38:18.0312956Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.0313565Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.0315430Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.0315939Z   RESONANCE_NVDA_ROOT: D:\a\_temp\resonance-nvda-portable
+2026-12-03T01:38:18.0316351Z ##[endgroup]
+2026-12-03T01:38:18.3615097Z {
+2026-12-03T01:38:18.3616300Z   "language": "en",
+2026-12-03T01:38:18.3616868Z   "observation": "espeak",
+2026-12-03T01:38:18.3617300Z   "diagnostic": "result.json",
+2026-12-03T01:38:18.3618225Z   "tail": [
+2026-12-03T01:38:18.3618875Z     "{",
+2026-12-03T01:38:18.3619309Z     "  \"status\": \"FAIL\",",
+2026-12-03T01:38:18.3619782Z     "  \"ui_language\": \"en\",",
+2026-12-03T01:38:18.3620266Z     "  \"nvda_ui_language\": \"en\",",
+2026-12-03T01:38:18.3620738Z     "  \"manual_listening\": \"NOT_RUN\",",
+2026-12-03T01:38:18.3621207Z     "  \"physical_audio\": \"NOT_RUN\",",
+2026-12-03T01:38:18.3621647Z     "  \"physical_keyboard\": \"NOT_RUN\",",
+2026-12-03T01:38:18.3622113Z     "  \"speech_output\": \"espeak\",",
+2026-12-03T01:38:18.3622597Z     "  \"requested_synth\": \"espeak\",",
+2026-12-03T01:38:18.3623085Z     "  \"acceptance_scope\": \"native keyboard and NVDA synthesizer input\",",
+2026-12-03T01:38:18.3623652Z     "  \"speech_observation\": \"NVDA pre_synthSpeak with unchanged eSpeak driver\",",
+2026-12-03T01:38:18.3624106Z     "  \"checks\": [],",
+2026-12-03T01:38:18.3624382Z     "  \"failures\": [",
+2026-12-03T01:38:18.3630042Z     "    \"Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\tests\\\\ui\\\\native_nvda_research_smoke.py\\\", line 158, in main\\n    process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / \\\"profile\\\",\\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\tests\\\\ui\\\\native_nvda_research_smoke.py\\\", line 98, in start_nvda\\n    raise RuntimeError(\\\"Requested bundled NVDA driver was not selected: \\\" + repr(ready))\\nRuntimeError: Requested bundled NVDA driver was not selected: [{'sequence': 2, 'kind': 'ready', 'pid': 6260, 'monotonic': 203.1542001, 'nvda_version': '2026.3.2', 'synth': 'oneCore', 'config_path': 'D:\\\\\\\\a\\\\\\\\AudioTacticalFPS\\\\\\\\AudioTacticalFPS\\\\\\\\carr-library\\\\\\\\nvda-results\\\\\\\\en\\\\\\\\profile', 'observer_path': 'D:\\\\\\\\a\\\\\\\\AudioTacticalFPS\\\\\\\\AudioTacticalFPS\\\\\\\\carr-library\\\\\\\\nvda-results\\\\\\\\en\\\\\\\\profile\\\\\\\\scratchpad\\\\\\\\globalPlugins\\\\\\\\resonanceAcceptance.py', 'executable_path': 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\resonance-nvda-portable\\\\\\\\nvda.exe'}]\\n\"",
+2026-12-03T01:38:18.3633784Z     "  ],",
+2026-12-03T01:38:18.3634206Z     "  \"python\": \"3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]\",",
+2026-12-03T01:38:18.3634702Z     "  \"windows\": \"Windows-10-10.0.20348-SP0\",",
+2026-12-03T01:38:18.3635124Z     "  \"wx\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\",",
+2026-12-03T01:38:18.3635505Z     "  \"source_override\": null,",
+2026-12-03T01:38:18.3635868Z     "  \"origins\": {",
+2026-12-03T01:38:18.3636190Z     "    \"carr_library.application\": {",
+2026-12-03T01:38:18.3636775Z     "      \"path\": \"C:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.11.9\\\\x64\\\\Lib\\\\site-packages\\\\carr_library\\\\application.py\",",
+2026-12-03T01:38:18.3637521Z     "      \"sha256\": \"f7c2f32862d5b6fd49b1acda5c937da083e8c59b1ff1b996fc413d290c231a37\"",
+2026-12-03T01:38:18.3637980Z     "    },",
+2026-12-03T01:38:18.3638251Z     "    \"carr_library.ui.desktop_app\": {",
+2026-12-03T01:38:18.3638868Z     "      \"path\": \"C:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.11.9\\\\x64\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\desktop_app.py\",",
+2026-12-03T01:38:18.3639601Z     "      \"sha256\": \"01ced53cf14e41201ff43fdb3390d45199bd7a3b8647db8697fc3bb0fc72d0d6\"",
+2026-12-03T01:38:18.3640098Z     "    },",
+2026-12-03T01:38:18.3640558Z     "    \"carr_library.ui.federated_search\": {",
+2026-12-03T01:38:18.3641193Z     "      \"path\": \"C:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.11.9\\\\x64\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\federated_search.py\",",
+2026-12-03T01:38:18.3641995Z     "      \"sha256\": \"e0521d6514380ac2bc83fdd3327c83c3a69e1a84e1b9f11cf385c05d4b4477f9\"",
+2026-12-03T01:38:18.3642478Z     "    }",
+2026-12-03T01:38:18.3642732Z     "  }",
+2026-12-03T01:38:18.3642974Z     "}"
+2026-12-03T01:38:18.3643304Z   ]
+2026-12-03T01:38:18.3643637Z }
+2026-12-03T01:38:18.3644172Z {
+2026-12-03T01:38:18.3644571Z   "language": "en",
+2026-12-03T01:38:18.3645001Z   "observation": "espeak",
+2026-12-03T01:38:18.3645410Z   "diagnostic": "nvda.log",
+2026-12-03T01:38:18.3645777Z   "tail": [
+2026-12-03T01:38:18.3646211Z     "OSError: [WinError -2147023728] Element not found",
+2026-12-03T01:38:18.3646746Z     "ERROR - audio.soundSplit.initialize (01:38:17.032) - MainThread (4408):",
+2026-12-03T01:38:18.3647216Z     "Could not initialize audio session manager",
+2026-12-03T01:38:18.3647608Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3648005Z     "  File \"audio\\soundSplit.pyc\", line 97, in initialize",
+2026-12-03T01:38:18.3648464Z     "  File \"pycaw\\utils.pyc\", line 242, in GetAudioSessionManager",
+2026-12-03T01:38:18.3648930Z     "  File \"pycaw\\utils.pyc\", line 222, in GetSpeakers",
+2026-12-03T01:38:18.3649466Z     "_ctypes.COMError: (-2147023728, 'Element not found.', (None, None, None, 0, None))",
+2026-12-03T01:38:18.3650071Z     "WARNING - nvwave.WavePlayer.open (01:38:17.051) - MainThread (4408):",
+2026-12-03T01:38:18.3650624Z     "Couldn't open specified or default audio device. There may be no audio devices.",
+2026-12-03T01:38:18.3651299Z     "ERROR - synthDriverHandler.setSynth (01:38:17.051) - MainThread (4408):",
+2026-12-03T01:38:18.3651763Z     "setSynth failed for espeak",
+2026-12-03T01:38:18.3652093Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3653495Z     "  File \"synthDriverHandler.pyc\", line 537, in setSynth",
+2026-12-03T01:38:18.3653986Z     "  File \"synthDriverHandler.pyc\", line 491, in getSynthInstance",
+2026-12-03T01:38:18.3654504Z     "  File \"synthDrivers\\espeak.pyc\", line 78, in __init__",
+2026-12-03T01:38:18.3654973Z     "  File \"synthDrivers\\_espeak.pyc\", line 382, in initialize",
+2026-12-03T01:38:18.3655393Z     "  File \"nvwave.pyc\", line 250, in __init__",
+2026-12-03T01:38:18.3655784Z     "  File \"nvwave.pyc\", line 299, in open",
+2026-12-03T01:38:18.3656335Z     "  File \"_ctypes/callproc.c\", line 1034, in GetResult",
+2026-12-03T01:38:18.3657085Z     "OSError: [WinError -2147023728] Element not found",
+2026-12-03T01:38:18.3657576Z     "INFO - synthDriverHandler.setSynth (01:38:17.052) - MainThread (4408):",
+2026-12-03T01:38:18.3658037Z     "Searching for next synthDriver",
+2026-12-03T01:38:18.3658511Z     "INFO - synthDriverHandler.findAndSetNextSynth (01:38:17.052) - MainThread (4408):",
+2026-12-03T01:38:18.3659023Z     "Falling back to next synthDriver oneCore",
+2026-12-03T01:38:18.3659415Z     "INFO - NVDAHelperLocal (01:38:17.056) - MainThread (4408):",
+2026-12-03T01:38:18.3659963Z     "Thread 4408, build\\x86_64\\localWin10\\oneCoreSpeech.cpp, ocSpeech_initialize, 215:",
+2026-12-03T01:38:18.3660454Z     "ocSpeech_initialize",
+2026-12-03T01:38:18.3660792Z     "",
+2026-12-03T01:38:18.3661110Z     "INFO - NVDAHelperLocal (01:38:17.056) - MainThread (4408):",
+2026-12-03T01:38:18.3661674Z     "Thread 4408, build\\x86_64\\localWin10\\oneCoreSpeech.cpp, OcSpeechState::activate, 89:",
+2026-12-03T01:38:18.3662199Z     "Activating",
+2026-12-03T01:38:18.3662454Z     "",
+2026-12-03T01:38:18.3662772Z     "INFO - NVDAHelperLocal (01:38:17.113) - MainThread (4408):",
+2026-12-03T01:38:18.3663558Z     "Thread 4408, build\\x86_64\\localWin10\\oneCoreSpeech.cpp, preventEndUtteranceSilence_, 447:",
+2026-12-03T01:38:18.3664210Z     "AppendedSilence supported",
+2026-12-03T01:38:18.3664657Z     "",
+2026-12-03T01:38:18.3665353Z     "INFO - speechDictHandler.dictFormatUpgrade._doSynthVoiceDictBackupAndMove (01:38:17.120) - MainThread (4408):",
+2026-12-03T01:38:18.3665981Z     "Upgrading voice dictionaries for espeak",
+2026-12-03T01:38:18.3666619Z     "INFO - speechDictHandler.dictFormatUpgrade._doSynthVoiceDictBackupAndMove (01:38:17.121) - MainThread (4408):",
+2026-12-03T01:38:18.3667217Z     "Upgrading voice dictionaries for oneCore",
+2026-12-03T01:38:18.3667672Z     "INFO - synthDriverHandler.setSynth (01:38:17.121) - MainThread (4408):",
+2026-12-03T01:38:18.3668115Z     "Loaded synthDriver oneCore",
+2026-12-03T01:38:18.3668562Z     "INFO - mathPres.MathCAT.MathCAT.MathCAT.__init__ (01:38:17.135) - MainThread (4408):",
+2026-12-03T01:38:18.3669354Z     "MathCAT 0.7.2 installed. Using rules dir: D:\\a\\_temp\\resonance-nvda-portable\\include\\nvda-mathcat\\assets\\Rules",
+2026-12-03T01:38:18.3669984Z     "INFO - core._setUpWxApp (01:38:17.140) - MainThread (4408):",
+2026-12-03T01:38:18.3670467Z     "Using wx version 4.2.4 msw (phoenix) wxWidgets 3.2.8",
+2026-12-03T01:38:18.3670913Z     "INFO - braille.input.initialize (01:38:17.142) - MainThread (4408):",
+2026-12-03T01:38:18.3671360Z     "Braille input initialized",
+2026-12-03T01:38:18.3671759Z     "INFO - braille.initialize (01:38:17.142) - MainThread (4408):",
+2026-12-03T01:38:18.3672166Z     "Using liblouis version 3.39.0",
+2026-12-03T01:38:18.3672588Z     "INFO - braille.initialize (01:38:17.142) - MainThread (4408):",
+2026-12-03T01:38:18.3673008Z     "Using pySerial version 3.5",
+2026-12-03T01:38:18.3673469Z     "INFO - braille.brailleHandler.BrailleHandler._setDisplay (01:38:17.146) - MainThread (4408):",
+2026-12-03T01:38:18.3674093Z     "Loaded braille display driver 'noBraille', current display has 0 cells.",
+2026-12-03T01:38:18.3674723Z     "DEBUGWARNING - appModuleHandler.getProcessHandleFromProcessId (01:38:17.196) - MainThread (4408):",
+2026-12-03T01:38:18.3675261Z     "Unable to open process for processId 6800",
+2026-12-03T01:38:18.3675727Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3676177Z     "  File \"appModuleHandler.pyc\", line 201, in getProcessHandleFromProcessId",
+2026-12-03T01:38:18.3676694Z     "PermissionError: [WinError 5] Access is denied.",
+2026-12-03T01:38:18.3677367Z     "DEBUGWARNING - appModuleHandler.getProcessHandleFromProcessId (01:38:17.196) - MainThread (4408):",
+2026-12-03T01:38:18.3678396Z     "Unable to get process handle for process 6800 using window enumeration and subsequently getting process handle from that window",
+2026-12-03T01:38:18.3679263Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3679711Z     "  File \"appModuleHandler.pyc\", line 214, in getProcessHandleFromProcessId",
+2026-12-03T01:38:18.3680325Z     "RuntimeError: No window handle found for process 6800 to create process handle",
+2026-12-03T01:38:18.3680818Z     "INFO - core.main (01:38:17.267) - MainThread (4408):",
+2026-12-03T01:38:18.3681192Z     "Java Access Bridge support initialized",
+2026-12-03T01:38:18.3681760Z     "INFO - UIAHandler.UIAHandler.MTAThreadFunc (01:38:17.408) - UIAHandler.UIAHandler.MTAThread (4628):",
+2026-12-03T01:38:18.3682293Z     "UIAutomation: IUIAutomation6",
+2026-12-03T01:38:18.3682805Z     "DEBUGWARNING - inputCore.InputManager.loadLocaleGestureMap (01:38:17.438) - MainThread (4408):",
+2026-12-03T01:38:18.3683333Z     "No locale gesture map for language en",
+2026-12-03T01:38:18.3683819Z     "DEBUGWARNING - inputCore.InputManager.loadUserGestureMap (01:38:17.438) - MainThread (4408):",
+2026-12-03T01:38:18.3684394Z     "No user gesture map",
+2026-12-03T01:38:18.3684806Z     "DEBUGWARNING - touchHandler.touchSupported (01:38:17.461) - MainThread (4408):",
+2026-12-03T01:38:18.3685299Z     "Touch only supported on installed copies",
+2026-12-03T01:38:18.3685753Z     "DEBUGWARNING - updateCheck.initialize (01:38:17.467) - MainThread (4408):",
+2026-12-03T01:38:18.3686187Z     "Couldn't retrieve update state",
+2026-12-03T01:38:18.3686539Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3687060Z     "  File \"updateCheck.pyc\", line 1038, in initialize",
+2026-12-03T01:38:18.3687915Z     "FileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-results\\\\en\\\\profile\\\\updateCheckState.pickle'",
+2026-12-03T01:38:18.3688671Z     "INFO - core.main (01:38:17.468) - MainThread (4408):",
+2026-12-03T01:38:18.3689013Z     "NVDA initialized",
+2026-12-03T01:38:18.3689380Z     "IO - speech.speech.speak (01:38:17.488) - MainThread (4408):",
+2026-12-03T01:38:18.3690197Z     "Speaking [LangChangeCommand ('en_US'), 'C:\\\\ProgramData\\\\GitHub\\\\HostedComputeAgent\\\\hosted-compute-agent', 'terminal', CancellableSpeech (still valid), 'blank']",
+2026-12-03T01:38:18.3691520Z     "DEBUGWARNING - characterProcessing._getSpeechSymbolsForLocale (01:38:17.490) - MainThread (4408):",
+2026-12-03T01:38:18.3692378Z     "Error loading 'cldr' symbols for locale 'en_US'",
+2026-12-03T01:38:18.3692941Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3693667Z     "  File \"characterProcessing.pyc\", line 419, in _getSpeechSymbolsForLocale",
+2026-12-03T01:38:18.3694450Z     "  File \"characterProcessing.pyc\", line 817, in getSymbols",
+2026-12-03T01:38:18.3695172Z     "  File \"characterProcessing.pyc\", line 66, in fetchLocaleData",
+2026-12-03T01:38:18.3695821Z     "  File \"characterProcessing.pyc\", line 825, in _initSymbols",
+2026-12-03T01:38:18.3696417Z     "FileNotFoundError: No 'cldr' data for locale 'en_US'",
+2026-12-03T01:38:18.3697191Z     "DEBUGWARNING - characterProcessing._getSpeechSymbolsForLocale (01:38:17.491) - MainThread (4408):",
+2026-12-03T01:38:18.3698005Z     "Error loading 'builtin' symbols for locale 'en_US'",
+2026-12-03T01:38:18.3698490Z     "Traceback (most recent call last):",
+2026-12-03T01:38:18.3699103Z     "  File \"characterProcessing.pyc\", line 419, in _getSpeechSymbolsForLocale",
+2026-12-03T01:38:18.3699791Z     "  File \"characterProcessing.pyc\", line 817, in getSymbols",
+2026-12-03T01:38:18.3700709Z     "  File \"characterProcessing.pyc\", line 66, in fetchLocaleData",
+2026-12-03T01:38:18.3701333Z     "  File \"characterProcessing.pyc\", line 825, in _initSymbols",
+2026-12-03T01:38:18.3701940Z     "FileNotFoundError: No 'builtin' data for locale 'en_US'"
+2026-12-03T01:38:18.3702484Z   ]
+2026-12-03T01:38:18.3702836Z }
+2026-12-03T01:38:18.3703139Z {
+2026-12-03T01:38:18.3703453Z   "language": "en",
+2026-12-03T01:38:18.3703813Z   "observation": "espeak",
+2026-12-03T01:38:18.3704301Z   "diagnostic": "profile/resonance-speech.jsonl",
+2026-12-03T01:38:18.3704764Z   "tail": [
+2026-12-03T01:38:18.3705385Z     "{\"sequence\": 1, \"kind\": \"observer_loaded\", \"pid\": 6260, \"monotonic\": 203.1389304, \"nvda_version\": \"2026.3.2\"}",
+2026-12-03T01:38:18.3708148Z     "{\"sequence\": 2, \"kind\": \"ready\", \"pid\": 6260, \"monotonic\": 203.1542001, \"nvda_version\": \"2026.3.2\", \"synth\": \"oneCore\", \"config_path\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-results\\\\en\\\\profile\", \"observer_path\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-results\\\\en\\\\profile\\\\scratchpad\\\\globalPlugins\\\\resonanceAcceptance.py\", \"executable_path\": \"D:\\\\a\\\\_temp\\\\resonance-nvda-portable\\\\nvda.exe\"}",
+2026-12-03T01:38:18.3712100Z     "{\"sequence\": 3, \"kind\": \"focus\", \"pid\": 6260, \"monotonic\": 203.1595362, \"name\": \"C:\\\\ProgramData\\\\GitHub\\\\HostedComputeAgent\\\\hosted-compute-agent\", \"role\": \"TERMINAL\", \"states\": [\"FOCUSABLE\", \"FOCUSED\"], \"process_id\": 4452, \"window_handle\": 131558, \"app_name\": \"hosted-compute-agent\"}",
+2026-12-03T01:38:18.3715783Z     "{\"sequence\": 4, \"kind\": \"generated_speech\", \"pid\": 6260, \"monotonic\": 203.1623251, \"text\": \"C:\\\\ProgramData\\\\GitHub\\\\HostedComputeAgent\\\\hosted-compute-agent terminal blank\", \"commands\": [\"FocusLossCancellableSpeechCommand\", \"LangChangeCommand\"], \"synth\": \"oneCore\", \"focus\": {\"name\": \"C:\\\\ProgramData\\\\GitHub\\\\HostedComputeAgent\\\\hosted-compute-agent\", \"role\": \"TERMINAL\", \"states\": [\"FOCUSABLE\", \"FOCUSED\"], \"process_id\": 4452, \"window_handle\": 131558, \"app_name\": \"hosted-compute-agent\"}}"
+2026-12-03T01:38:18.3718142Z   ]
+2026-12-03T01:38:18.3718415Z }
+2026-12-03T01:38:18.4234955Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T01:38:18.4235552Z with:
+2026-12-03T01:38:18.4235956Z   name: resonance-nvda-espeak-623342b95cb0877fc971ac34046c50b2637fc4eb
+2026-12-03T01:38:18.4237034Z   path: carr-library/nvda-results/*.txt
+carr-library/nvda-results/*.json
+carr-library/nvda-results/*/result.json
+carr-library/nvda-results/*/nvda.log
+carr-library/nvda-results/*/profile/resonance-speech.jsonl
+
+2026-12-03T01:38:18.4237965Z   if-no-files-found: error
+2026-12-03T01:38:18.4238304Z   retention-days: 7
+2026-12-03T01:38:18.4238610Z   compression-level: 6
+2026-12-03T01:38:18.4238900Z   overwrite: false
+2026-12-03T01:38:18.4239232Z   include-hidden-files: false
+2026-12-03T01:38:18.4239551Z   archive: true
+2026-12-03T01:38:18.4239821Z env:
+2026-12-03T01:38:18.4240104Z   NVDA_SPEECH_OUTPUT: espeak
+2026-12-03T01:38:18.4240408Z   PYTHONUTF8: 1
+2026-12-03T01:38:18.4240715Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:38:18.4241141Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T01:38:18.4241497Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:38:18.4241874Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:38:18.4242166Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:38:18.4242489Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:38:18.4242868Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.4243411Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:38:18.4243933Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.4244424Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.4244892Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:38:18.4245357Z   RESONANCE_NVDA_ROOT: D:\a\_temp\resonance-nvda-portable
+2026-12-03T01:38:18.4245741Z ##[endgroup]
+2026-12-03T01:38:18.6092549Z With the provided path, there will be 7 files uploaded
+2026-12-03T01:38:18.6097647Z Artifact name is valid!
+2026-12-03T01:38:18.6099808Z Root directory input is valid!
+2026-12-03T01:38:18.8651949Z Uploading artifact: resonance-nvda-espeak-623342b95cb0877fc971ac34046c50b2637fc4eb.zip
+2026-12-03T01:38:18.8694475Z Beginning upload of artifact content to blob storage
+2026-12-03T01:38:18.9479553Z Uploaded bytes 6187
+2026-12-03T01:38:18.9631714Z Finished uploading artifact content to blob storage!
+2026-12-03T01:38:18.9632797Z SHA256 digest of uploaded artifact is dd003d6eda0db8d7518ed631b5deba96f81c800cfb6968368db5a59474e2a18c
+2026-12-03T01:38:18.9633784Z Finalizing artifact upload
+2026-12-03T01:38:19.3484599Z Artifact resonance-nvda-espeak-623342b95cb0877fc971ac34046c50b2637fc4eb successfully finalized. Artifact ID 15675762622
+2026-12-03T01:38:19.3485732Z Artifact resonance-nvda-espeak-623342b95cb0877fc971ac34046c50b2637fc4eb has been successfully uploaded! Final size is 6187 bytes. Artifact ID is 15675762622
+2026-12-03T01:38:19.3491791Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47006232335/artifacts/15675762622
+2026-12-03T01:38:19.3832411Z Post job cleanup.
+2026-12-03T01:38:19.5695245Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T01:38:19.6000318Z git version 2.56.1.windows.1
+2026-12-03T01:38:19.6066571Z Temporarily overriding HOME='D:\a\_temp\5a1a9a09-7d14-4b2f-a98c-3479e2daf2d9' before making global git config changes
+2026-12-03T01:38:19.6067802Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T01:38:19.6082428Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T01:38:19.6409691Z Removing SSH command configuration
+2026-12-03T01:38:19.6421125Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:38:19.6750573Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T01:38:20.2112246Z Removing HTTP extra header
+2026-12-03T01:38:20.2124615Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:38:20.2449764Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T01:38:20.7906202Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:38:20.7906887Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:38:20.8229822Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T01:38:21.3579710Z Cleaning up orphan processes

@@ -1,0 +1,41 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+...............FFFF.........................                             [100%]
+=================================== FAILURES ===================================
+_ test_native_form_labels_precede_each_control_without_changing_focus[current-en] _
+tests/ui/test_federated_labels.py:132: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Selected source details, excerpt and verification status
+E   assert 'Selected source details' == 'Selected sou...cation status'
+E     
+E     - Selected source details, excerpt and verification status
+E     + Selected source details
+_ test_native_form_labels_precede_each_control_without_changing_focus[current-uk] _
+tests/ui/test_federated_labels.py:132: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Selected source details, excerpt and verification status
+E   assert 'Відомості пр...бране джерело' == 'Відомості пр...тан перевірки'
+E     
+E     - Відомості про джерело, уривок і стан перевірки
+E     + Відомості про вибране джерело
+_ test_native_form_labels_precede_each_control_without_changing_focus[missing-en] _
+tests/ui/test_federated_labels.py:132: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Selected source details, excerpt and verification status
+E   assert 'Selected source details' == 'Selected sou...cation status'
+E     
+E     - Selected source details, excerpt and verification status
+E     + Selected source details
+_ test_native_form_labels_precede_each_control_without_changing_focus[missing-uk] _
+tests/ui/test_federated_labels.py:132: in test_native_form_labels_precede_each_control_without_changing_focus
+    assert children[index - 1][1] == expected, label
+E   AssertionError: Selected source details, excerpt and verification status
+E   assert 'Відомості пр...бране джерело' == 'Відомості пр...тан перевірки'
+E     
+E     - Відомості про джерело, уривок і стан перевірки
+E     + Відомості про вибране джерело
+=========================== short test summary info ============================
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[current-en]
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[current-uk]
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[missing-en]
+FAILED tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus[missing-uk]
+4 failed, 40 passed in 0.83s

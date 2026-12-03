@@ -1,0 +1,356 @@
+.....FFFF.................................................               [100%]
+=================================== FAILURES ===================================
+________ test_desktop_constructor_passes_frame_locale_to_grid_model[en] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1025f673b0>
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(*args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=control))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+>           control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+
+tests/ui/test_search_panel_accessibility.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock name='mock.SetName' id='139707333115248'>
+args = ('Search words or phrase',), kwargs = {}
+msg = "Expected 'SetName' to be called once. Called 2 times.\nCalls: [call('Search words or phrase'), call('Search words or phrase')]."
+
+    def assert_called_once_with(self, /, *args, **kwargs):
+        """assert that the mock was called exactly once and that that call was
+        with the specified arguments."""
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to be called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'SetName' to be called once. Called 2 times.
+E           Calls: [call('Search words or phrase'), call('Search words or phrase')].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:960: AssertionError
+________ test_desktop_constructor_passes_frame_locale_to_grid_model[uk] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1025f70b00>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(*args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=control))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+>           control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+
+tests/ui/test_search_panel_accessibility.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock name='mock.SetName' id='139707333163536'>
+args = ('Пошукові слова або фраза',), kwargs = {}
+msg = "Expected 'SetName' to be called once. Called 2 times.\nCalls: [call('Пошукові слова або фраза'), call('Пошукові слова або фраза')]."
+
+    def assert_called_once_with(self, /, *args, **kwargs):
+        """assert that the mock was called exactly once and that that call was
+        with the specified arguments."""
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to be called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'SetName' to be called once. Called 2 times.
+E           Calls: [call('Пошукові слова або фраза'), call('Пошукові слова або фраза')].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:960: AssertionError
+_____ test_desktop_constructor_passes_frame_locale_to_grid_model[unknown] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1025f6a660>
+language = 'unknown'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(*args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=control))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+>           control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+
+tests/ui/test_search_panel_accessibility.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock name='mock.SetName' id='139707333116080'>
+args = ('Search words or phrase',), kwargs = {}
+msg = "Expected 'SetName' to be called once. Called 2 times.\nCalls: [call('Search words or phrase'), call('Search words or phrase')]."
+
+    def assert_called_once_with(self, /, *args, **kwargs):
+        """assert that the mock was called exactly once and that that call was
+        with the specified arguments."""
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to be called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'SetName' to be called once. Called 2 times.
+E           Calls: [call('Search words or phrase'), call('Search words or phrase')].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:960: AssertionError
+_______ test_desktop_constructor_passes_frame_locale_to_grid_model[None] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1025ef3ef0>
+language = None
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        def control(*args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=control))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+>           control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+
+tests/ui/test_search_panel_accessibility.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock name='mock.SetName' id='139707332799824'>
+args = ('Search words or phrase',), kwargs = {}
+msg = "Expected 'SetName' to be called once. Called 2 times.\nCalls: [call('Search words or phrase'), call('Search words or phrase')]."
+
+    def assert_called_once_with(self, /, *args, **kwargs):
+        """assert that the mock was called exactly once and that that call was
+        with the specified arguments."""
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to be called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'SetName' to be called once. Called 2 times.
+E           Calls: [call('Search words or phrase'), call('Search words or phrase')].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:960: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]
+4 failed, 54 passed in 0.62s

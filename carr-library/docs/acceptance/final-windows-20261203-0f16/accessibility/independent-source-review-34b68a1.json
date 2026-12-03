@@ -1,0 +1,101 @@
+{
+  "schema": "resonance.independent-ui-source-review.v1",
+  "reviewer": "/root/workspace_recovery",
+  "recorded_at_utc": "2026-12-03T02:28:14Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "decision": "APPROVED_SOURCE_AND_REGRESSION_SCOPE",
+  "binding": {
+    "source_commit": "34b68a1ea01348eaab619537da1308158777699b",
+    "parent_commit": "239f2f8215dc2b7a57804f2b43f834f947c4023d",
+    "repository_tree": "c87c0c8f495aa1112ad427b7810e5ce4fe2f36fd",
+    "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+    "method": "Read all seven files at the immutable published source commit through the GitHub API; every file blob matches the independently reviewed content. Read the Git commit and its root-tree carr-library entry.",
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/ui/search_panel.py",
+        "blob_sha": "5c1279b2b7e5f1df2acc9ec0517c82376a311237",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "blob_sha": "871833a3d4fe34cd1e38711f4d34b02875e56a11",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      },
+      {
+        "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+        "blob_sha": "2ad3eb210c76887bce5bb116b61f40de542f9c79",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/federated_search.py",
+        "blob_sha": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      },
+      {
+        "path": "carr-library/tests/ui/test_federated_labels.py",
+        "blob_sha": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "blob_sha": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      },
+      {
+        "path": "carr-library/tests/ui/nvda_capture_plugin.py",
+        "blob_sha": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+        "review": "APPROVED",
+        "published_binding": "MATCH"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "scope": "SearchPanel and DesktopSearchPanel",
+      "result": "No blocking defect found in the scoped delta.",
+      "rationale": "Five base controls are created after their StaticText labels. Desktop scope labels are created before their controls; all existing control tab-order moves remain unchanged, followed only by label moves restoring native adjacency. Sizer layout, handlers, captions and control order remain intact.",
+      "regression_review": "The real constructors execute with a fixture that models native child creation and MoveBefore/MoveAfter. It checks eleven field-label pairs and the exact initial twelve-control order. Query SetName must occur exactly twice because the pre-existing selected-edition refresh names it again; the previously existing clear-edition button is now represented in the exact button expectation."
+    },
+    {
+      "scope": "FederatedSearchDialog",
+      "result": "No blocking defect found in the scoped delta.",
+      "rationale": "Immediate factories create each label before its control without changing names, layout or focus decisions. The final one-line details caption alignment makes the static label equal the existing SetName and unchanged NVDA expectation.",
+      "regression_review": "EN/UK and active-library-present/missing constructor cases check native label adjacency, field names, control order and initial focus. The final delta adds the details field to the same strict adjacency expectation."
+    },
+    {
+      "scope": "Unchanged native NVDA probe and observer",
+      "result": "Source approved for automated NVDA-generated-text qualification.",
+      "rationale": "The observer records actual NVDA pre_speech and focus events without injecting labels or speech. The probe uses owned process/profile identity, installed-origin checks, native keyboard events and twelve named assertions per locale. The observed query text must include the actual localized dialog and query label; no assertion was weakened."
+    }
+  ],
+  "execution_boundaries": {
+    "reviewer_additional_tests": "NOT_RUN",
+    "reviewer_new_ci_runs": "NOT_RUN",
+    "current_release_nvda_execution": "NOT_CLAIMED_BY_THIS_REVIEW",
+    "current_release_installed_delivery_execution": "NOT_CLAIMED_BY_THIS_REVIEW",
+    "physical_keyboard_audio_and_human_listening": "NOT_RUN",
+    "author_reported_test_receipts": [
+      {
+        "scope": "Search panel complete two-module cohort",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "independently_reexecuted": false
+      },
+      {
+        "scope": "Federated labels plus controller complete two-module cohort",
+        "passed": 242,
+        "failed": 0,
+        "skipped": 0,
+        "independently_reexecuted": false
+      }
+    ],
+    "note": "This record approves code and regression scope. It is not a replacement for actual native NVDA or final installed-product acceptance. Test counts are not aggregated into a new unique coverage count."
+  }
+}

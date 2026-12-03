@@ -1,0 +1,130 @@
+diff --git a/carr-library/src/carr_library/ui/federated_search.py b/carr-library/src/carr_library/ui/federated_search.py
+index b49857a9..f3531199 100644
+--- a/carr-library/src/carr_library/ui/federated_search.py
++++ b/carr-library/src/carr_library/ui/federated_search.py
+@@ -509,33 +509,35 @@ class NativeSearchCenter:
+         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=5)
+         form.AddGrowableCol(1)
+ 
+-        def field(label, control):
++        def field(label, create_control):
+             label = caption(label)
+-            control.SetName(label)
++            # MSAA takes the native name from the preceding static label.
+             form.Add(wx.StaticText(self.window, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
++            control = create_control()
++            control.SetName(label)
+             form.Add(control, 0, wx.EXPAND)
+             return control
+ 
+         choices = scope_labels((row.id, None, row.name) for row in self.libraries)
+         self.libraries_control = field('Libraries to search (Space selects)',
+-            wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
++            lambda: wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
+         selected = default_libraries(self.libraries, frame.active)
+         for index, row in enumerate(self.libraries):
+             self.libraries_control.Check(index, row.id in selected)
+         self.query = field('Search query (Enter starts search)',
+-                           wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
+-        self.retrieval = field('Retrieval method', wx.Choice(self.window, choices=[
++                           lambda: wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
++        self.retrieval = field('Retrieval method', lambda: wx.Choice(self.window, choices=[
+             caption('Exact phrase'), caption('Whole word'), caption('All words on one page'),
+             caption('Thematic (local keywords)'), caption('Semantic (local model)'),
+             caption('Advanced (Boolean and proximity)')]))
+-        self.presentation = field('Result presentation', wx.Choice(self.window,
++        self.presentation = field('Result presentation', lambda: wx.Choice(self.window,
+             choices=[caption('Short quotations'), caption('Thematic excerpts')]))
+-        self.limit = field('Maximum results per library', wx.Choice(self.window,
++        self.limit = field('Maximum results per library', lambda: wx.Choice(self.window,
+             choices=[str(value) for value in LIMITS]))
+         self.retrieval.SetSelection(0)
+         self.presentation.SetSelection(0)
+         self.limit.SetSelection(2)
+-        self.filters = {key: field(label, wx.TextCtrl(self.window)) for key, label in (
++        self.filters = {key: field(label, lambda: wx.TextCtrl(self.window)) for key, label in (
+             ('author', 'Author contains'), ('title', 'Title contains'),
+             ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))}
+         layout.Add(form, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+@@ -563,7 +565,7 @@ class NativeSearchCenter:
+         self.results = wx.ListBox(self.window, style=wx.LB_SINGLE, size=(-1, 130))
+         self.results.SetName(caption('Search results with library and verification status'))
+         layout.Add(self.results, 1, wx.EXPAND | wx.ALL, 8)
+-        layout.Add(wx.StaticText(self.window, label=caption('Selected source details')), 0, wx.LEFT | wx.RIGHT, 8)
++        layout.Add(wx.StaticText(self.window, label=caption('Selected source details, excerpt and verification status')), 0, wx.LEFT | wx.RIGHT, 8)
+         self.details = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE,
+                                    size=(-1, 115))
+         self.details.SetName(caption('Selected source details, excerpt and verification status'))
+diff --git a/carr-library/tests/ui/test_federated_labels.py b/carr-library/tests/ui/test_federated_labels.py
+index 2ce01e58..46f44976 100644
+--- a/carr-library/tests/ui/test_federated_labels.py
++++ b/carr-library/tests/ui/test_federated_labels.py
+@@ -78,7 +78,7 @@ class Control(Mock):
+             self.checked.discard(index)
+ 
+ 
+-def native_dialog(monkeypatch, rows, active):
++def native_dialog(monkeypatch, rows, active, *, language='en'):
+     flags = ('VERTICAL HORIZONTAL EXPAND ALL ALIGN_CENTER_VERTICAL LEFT RIGHT '
+              'ALIGN_RIGHT TE_PROCESS_ENTER TE_READONLY TE_MULTILINE LB_SINGLE').split()
+     events = ('EVT_BUTTON EVT_TEXT_ENTER EVT_LISTBOX EVT_LISTBOX_DCLICK EVT_CHECKLISTBOX '
+@@ -90,10 +90,58 @@ def native_dialog(monkeypatch, rows, active):
+     # The current controller exposes a page cursor even before its first search.
+     controller = N(selection_changed=Mock(), search_page=Mock(), next_cursor=None)
+     monkeypatch.setattr(module, 'SearchCenter', lambda frame, view: controller)
+-    view = NativeSearchCenter(N(active=(active, None)), rows)
++    view = NativeSearchCenter(N(active=(active, None), ui_language=language), rows)
+     return view, controller
+ 
+ 
++@pytest.mark.parametrize('language', ['en', 'uk'])
++@pytest.mark.parametrize('active', ['current', 'missing'])
++def test_native_form_labels_precede_each_control_without_changing_focus(monkeypatch, language, active):
++    """Exercise the real constructor's sibling order, not sizer placement.
++
++    MSAA labels these controls from the preceding native StaticText. This
++    controlled construction regression is separate from actual NVDA evidence.
++    """
++    created = []
++
++    class RecordedControl(Control):
++        def __init__(self, *args, **kwargs):
++            super().__init__(*args, **kwargs)
++            created.append((args[0] if args else None, self, kwargs.get('label')))
++
++    monkeypatch.setattr(sys.modules[__name__], 'Control', RecordedControl)
++    view, _ = native_dialog(monkeypatch, [N(id='current', name='Library')], active,
++                            language=language)
++    children = [(control, label) for parent, control, label in created if parent is view.window]
++    fields = (
++        (view.libraries_control, 'Libraries to search (Space selects)'),
++        (view.query, 'Search query (Enter starts search)'),
++        (view.retrieval, 'Retrieval method'),
++        (view.presentation, 'Result presentation'),
++        (view.limit, 'Maximum results per library'),
++        (view.filters['author'], 'Author contains'),
++        (view.filters['title'], 'Title contains'),
++        (view.filters['language'], 'Language code (exact)'),
++        (view.filters['edition'], 'Edition (exact)'),
++        (view.details, 'Selected source details, excerpt and verification status'),
++    )
++    for control, label in fields:
++        expected = module.search_caption(label, language)
++        index = next(i for i, (child, _) in enumerate(children) if child is control)
++        assert index > 0
++        assert children[index - 1][1] == expected, label
++        control.SetName.assert_called_once_with(expected)
++    field_ids = {id(control) for control, _ in fields}
++    assert [id(control) for control, _ in children if id(control) in field_ids] == [
++        id(control) for control, _ in fields]
++    if active == 'current':
++        view.query.SetFocus.assert_called_once_with()
++        view.libraries_control.SetFocus.assert_not_called()
++    else:
++        view.libraries_control.SetFocus.assert_called_once_with()
++        view.query.SetFocus.assert_not_called()
++
++
+ @pytest.mark.parametrize('names', NAMES)
+ @pytest.mark.parametrize('reverse', [False, True])
+ def test_native_checklist_distinct_labels_preserve_checked_library_ids(monkeypatch, names, reverse):

@@ -1,0 +1,1048 @@
+﻿2026-12-03T01:44:46.4897797Z Current runner version: '2.338.2'
+2026-12-03T01:44:46.4913939Z ##[group]Runner Image Provisioner
+2026-12-03T01:44:46.4914448Z Hosted Compute Agent
+2026-12-03T01:44:46.4914745Z Version: 20261111.635
+2026-12-03T01:44:46.4915059Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T01:44:46.4915451Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T01:44:46.4915800Z Worker ID: {06743a81-6ad6-4a18-9d0e-2c7f284e8b17}
+2026-12-03T01:44:46.4916156Z Region: centralus
+2026-12-03T01:44:46.4916438Z Cloud: Azure
+2026-12-03T01:44:46.4916761Z ##[endgroup]
+2026-12-03T01:44:46.4917405Z ##[group]Operating System
+2026-12-03T01:44:46.4917723Z Microsoft Windows Server 2022
+2026-12-03T01:44:46.4918048Z 10.0.20348
+2026-12-03T01:44:46.4918314Z Datacenter
+2026-12-03T01:44:46.4918610Z ##[endgroup]
+2026-12-03T01:44:46.4918893Z ##[group]Runner Image
+2026-12-03T01:44:46.4919217Z Image: windows-2022
+2026-12-03T01:44:46.4919492Z Version: 20261123.376.1
+2026-12-03T01:44:46.4920334Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T01:44:46.4921118Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T01:44:46.4921603Z ##[endgroup]
+2026-12-03T01:44:46.4922217Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T01:44:46.4923252Z Contents: read
+2026-12-03T01:44:46.4923533Z Metadata: read
+2026-12-03T01:44:46.4923847Z ##[endgroup]
+2026-12-03T01:44:46.4925005Z Secret source: Actions
+2026-12-03T01:44:46.4925469Z Cache mode: write
+2026-12-03T01:44:46.4925818Z Prepare workflow directory
+2026-12-03T01:44:46.5159356Z Prepare all required actions
+2026-12-03T01:44:46.5202563Z Getting action download info
+2026-12-03T01:44:46.8799647Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T01:44:46.9521715Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T01:44:47.0341206Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T01:44:47.2118602Z Complete job name: Windows installed reader and real NVDA keyboard flow
+2026-12-03T01:44:47.3577434Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T01:44:47.3578231Z with:
+2026-12-03T01:44:47.3578488Z   ref: ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d
+2026-12-03T01:44:47.3578823Z   persist-credentials: false
+2026-12-03T01:44:47.3579121Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:44:47.3581582Z   token: ***
+2026-12-03T01:44:47.3581806Z   ssh-strict: true
+2026-12-03T01:44:47.3582040Z   ssh-user: git
+2026-12-03T01:44:47.3582268Z   clean: true
+2026-12-03T01:44:47.3582505Z   sparse-checkout-cone-mode: true
+2026-12-03T01:44:47.3582790Z   fetch-depth: 1
+2026-12-03T01:44:47.3583034Z   fetch-tags: false
+2026-12-03T01:44:47.3583269Z   show-progress: true
+2026-12-03T01:44:47.3583535Z   lfs: false
+2026-12-03T01:44:47.3583758Z   submodules: false
+2026-12-03T01:44:47.3584004Z   set-safe-directory: true
+2026-12-03T01:44:47.3584275Z   allow-unsafe-pr-checkout: false
+2026-12-03T01:44:47.3584632Z env:
+2026-12-03T01:44:47.3584864Z   PYTHONUTF8: 1
+2026-12-03T01:44:47.3585096Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:44:47.3585348Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:44:47.3585637Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:44:47.3585885Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:44:47.3586120Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:44:47.3586385Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T01:44:47.3586640Z   DO_NOT_TRACK: 1
+2026-12-03T01:44:47.3586880Z ##[endgroup]
+2026-12-03T01:44:47.4567282Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:44:47.4568388Z ##[group]Getting Git version info
+2026-12-03T01:44:47.4568769Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T01:44:47.5076304Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T01:44:47.8799461Z git version 2.56.1.windows.1
+2026-12-03T01:44:47.8828268Z ##[endgroup]
+2026-12-03T01:44:47.8838280Z Temporarily overriding HOME='D:\a\_temp\6104a671-872e-4a0f-8d30-4dcd22c54422' before making global git config changes
+2026-12-03T01:44:47.8839072Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T01:44:47.8845433Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T01:44:47.9383510Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T01:44:47.9385960Z ##[group]Determining repository object format
+2026-12-03T01:44:47.9387442Z ##[endgroup]
+2026-12-03T01:44:47.9388069Z ##[group]Initializing the repository
+2026-12-03T01:44:47.9394485Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T01:44:47.9953266Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T01:44:47.9984124Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:44:48.0495091Z ##[endgroup]
+2026-12-03T01:44:48.0495659Z ##[group]Disabling automatic garbage collection
+2026-12-03T01:44:48.0500921Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T01:44:48.0719815Z ##[endgroup]
+2026-12-03T01:44:48.0720491Z ##[group]Setting up auth
+2026-12-03T01:44:48.0733316Z Removing SSH command configuration
+2026-12-03T01:44:48.0734131Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:44:48.1002362Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T01:44:49.3171875Z Removing HTTP extra header
+2026-12-03T01:44:49.3178923Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:44:49.3401246Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T01:44:49.7073072Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:44:49.7082561Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:44:49.7341289Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T01:44:50.1149270Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T01:44:50.1370094Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:50.1603309Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:50.1893482Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:50.2122165Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:50.2341045Z ##[endgroup]
+2026-12-03T01:44:50.2341463Z ##[group]Fetching the repository
+2026-12-03T01:44:50.2351400Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d
+2026-12-03T01:44:52.2522263Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T01:44:52.2523662Z  * branch            ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d -> FETCH_HEAD
+2026-12-03T01:44:52.2556555Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d^{object}
+2026-12-03T01:44:52.2810582Z ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d
+2026-12-03T01:44:52.2832936Z ##[endgroup]
+2026-12-03T01:44:52.2833320Z ##[group]Determining the checkout info
+2026-12-03T01:44:52.2833987Z ##[endgroup]
+2026-12-03T01:44:52.2840371Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T01:44:52.3087700Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T01:44:52.3312002Z ##[group]Checking out the ref
+2026-12-03T01:44:52.3319436Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d
+2026-12-03T01:44:52.7848060Z Note: switching to 'ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d'.
+2026-12-03T01:44:52.7848529Z 
+2026-12-03T01:44:52.7848717Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T01:44:52.7849126Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T01:44:52.7849580Z state without impacting any branches by switching back to a branch.
+2026-12-03T01:44:52.7849849Z 
+2026-12-03T01:44:52.7850005Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T01:44:52.7850488Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T01:44:52.7850700Z 
+2026-12-03T01:44:52.7850817Z   git switch -c <new-branch-name>
+2026-12-03T01:44:52.7850969Z 
+2026-12-03T01:44:52.7851061Z Or undo this operation with:
+2026-12-03T01:44:52.7851213Z 
+2026-12-03T01:44:52.7851285Z   git switch -
+2026-12-03T01:44:52.7851391Z 
+2026-12-03T01:44:52.7851570Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T01:44:52.7851832Z 
+2026-12-03T01:44:52.7853028Z HEAD is now at ac7d10c RES13 qualify real NVDA keyboard first launch and passive reader restart
+2026-12-03T01:44:52.7956870Z ##[endgroup]
+2026-12-03T01:44:52.8291794Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T01:44:52.8498989Z ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d
+2026-12-03T01:44:52.8527143Z ##[group]Removing auth
+2026-12-03T01:44:52.8527346Z Removing SSH command configuration
+2026-12-03T01:44:52.8534935Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:44:52.8772343Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T01:44:53.2871379Z Removing HTTP extra header
+2026-12-03T01:44:53.2893629Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:44:53.3278579Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T01:44:53.7210986Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:44:53.7218102Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:44:53.7402479Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T01:44:53.7403121Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T01:44:53.7403451Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T01:44:53.7403896Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T01:44:53.7425197Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T01:44:53.7604358Z D:\a\_temp\git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:53.7629102Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-7cc0e295\-8661\-465d\-a9e3\-becd6efc2fcb\.config
+2026-12-03T01:44:53.7848346Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T01:44:53.8035887Z D:\a\_temp\git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:53.8062026Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-7cc0e295\-8661\-465d\-a9e3\-becd6efc2fcb\.config
+2026-12-03T01:44:53.8283935Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T01:44:53.8475997Z /github/runner_temp/git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:53.8500650Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7cc0e295\-8661\-465d\-a9e3\-becd6efc2fcb\.config
+2026-12-03T01:44:53.8718830Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T01:44:53.8907966Z /github/runner_temp/git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config
+2026-12-03T01:44:53.8934383Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7cc0e295\-8661\-465d\-a9e3\-becd6efc2fcb\.config
+2026-12-03T01:44:53.9170383Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T01:44:54.2870360Z Removing credentials config 'D:\a\_temp\git-credentials-7cc0e295-8661-465d-a9e3-becd6efc2fcb.config'
+2026-12-03T01:44:54.2879977Z ##[endgroup]
+2026-12-03T01:44:54.3222122Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T01:44:54.3222405Z with:
+2026-12-03T01:44:54.3222528Z   python-version: 3.11
+2026-12-03T01:44:54.3222659Z   architecture: x64
+2026-12-03T01:44:54.3222778Z   check-latest: false
+2026-12-03T01:44:54.3224284Z   token: ***
+2026-12-03T01:44:54.3224474Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T01:44:54.3224694Z   update-environment: true
+2026-12-03T01:44:54.3224832Z   allow-prereleases: false
+2026-12-03T01:44:54.3224973Z   freethreaded: false
+2026-12-03T01:44:54.3225096Z env:
+2026-12-03T01:44:54.3225202Z   PYTHONUTF8: 1
+2026-12-03T01:44:54.3225326Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:44:54.3225453Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:44:54.3225601Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:44:54.3225727Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:44:54.3225846Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:44:54.3226008Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T01:44:54.3226133Z   DO_NOT_TRACK: 1
+2026-12-03T01:44:54.3226246Z ##[endgroup]
+2026-12-03T01:44:54.4181993Z ##[group]Installed versions
+2026-12-03T01:44:54.4277483Z Successfully set up CPython (3.11.9)
+2026-12-03T01:44:54.4277848Z ##[endgroup]
+2026-12-03T01:44:54.4460336Z ##[group]Run New-Item -ItemType Directory -Force ci-results | Out-Null
+2026-12-03T01:44:54.4460711Z [36;1mNew-Item -ItemType Directory -Force ci-results | Out-Null[0m
+2026-12-03T01:44:54.4460980Z [36;1mgit rev-parse HEAD | Set-Content ci-results/tested-commit.txt[0m
+2026-12-03T01:44:54.4461391Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4461592Z [36;1mpython -m compileall -q src tests scripts[0m
+2026-12-03T01:44:54.4461787Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4462012Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'res13-installed'[0m
+2026-12-03T01:44:54.4462218Z [36;1mpython -m venv $environment[0m
+2026-12-03T01:44:54.4462385Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4462596Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-12-03T01:44:54.4462935Z [36;1m"CARR_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T01:44:54.4463288Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T01:44:54.4463571Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4463835Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-03T01:44:54.4464115Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4464316Z [36;1m$env:SOURCE_DATE_EPOCH = git log -1 --format=%ct[0m
+2026-12-03T01:44:54.4464515Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4464753Z [36;1m& $python -m pip wheel --no-build-isolation --no-deps --wheel-dir dist .[0m
+2026-12-03T01:44:54.4464993Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4465215Z [36;1m$wheels = @(Get-ChildItem dist/universal_research_library-*.whl)[0m
+2026-12-03T01:44:54.4465485Z [36;1mif ($wheels.Count -ne 1) { throw 'Expected exactly one candidate wheel.' }[0m
+2026-12-03T01:44:54.4465758Z [36;1m& $python -m pip install --no-index --no-deps $wheels[0].FullName[0m
+2026-12-03T01:44:54.4465982Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4466163Z [36;1m& $python -m pip check[0m
+2026-12-03T01:44:54.4466329Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4466670Z [36;1mGet-FileHash $wheels[0].FullName -Algorithm SHA256 | Format-List | Out-File ci-results/candidate-wheel.txt -Encoding utf8[0m
+2026-12-03T01:44:54.4467069Z [36;1m& $python -m pip list --format=json | Set-Content ci-results/installed-packages.json[0m
+2026-12-03T01:44:54.4467331Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:44:54.4607275Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T01:44:54.4607485Z env:
+2026-12-03T01:44:54.4607599Z   PYTHONUTF8: 1
+2026-12-03T01:44:54.4607721Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:44:54.4607859Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:44:54.4608004Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:44:54.4608128Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:44:54.4608243Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:44:54.4608378Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T01:44:54.4608503Z   DO_NOT_TRACK: 1
+2026-12-03T01:44:54.4608671Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:44:54.4608946Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:44:54.4609201Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:44:54.4609431Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:44:54.4609653Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:44:54.4609841Z ##[endgroup]
+2026-12-03T01:45:04.7464808Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T01:45:04.8981484Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T01:45:04.9807092Z      -------------------------------------- 325.6/325.6 kB 5.0 MB/s eta 0:00:00
+2026-12-03T01:45:05.0181900Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T01:45:05.0294648Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T01:45:05.1375143Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T01:45:05.1489053Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T01:45:05.4532029Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T01:45:05.4813127Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T01:45:05.7416781Z      ---------------------------------------- 4.0/4.0 MB 15.2 MB/s eta 0:00:00
+2026-12-03T01:45:05.9760896Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T01:45:05.9924942Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T01:45:06.3291862Z      --------------------------------------- 12.6/12.6 MB 38.4 MB/s eta 0:00:00
+2026-12-03T01:45:06.5316908Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T01:45:06.5446466Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T01:45:06.6833933Z      ---------------------------------------- 7.3/7.3 MB 51.5 MB/s eta 0:00:00
+2026-12-03T01:45:06.7345233Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T01:45:06.7455993Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T01:45:06.8132013Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T01:45:06.8247357Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T01:45:06.8475072Z      ------------------------------------- 421.0/421.0 kB 27.4 MB/s eta 0:00:00
+2026-12-03T01:45:06.9797963Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T01:45:06.9920850Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T01:45:07.0659500Z      ---------------------------------------- 3.9/3.9 MB 61.5 MB/s eta 0:00:00
+2026-12-03T01:45:07.1315550Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T01:45:07.1435302Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T01:45:07.1660522Z      -------------------------------------- 253.0/253.0 kB 7.8 MB/s eta 0:00:00
+2026-12-03T01:45:07.2125884Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T01:45:07.2246383Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T01:45:07.2439604Z      ---------------------------------------- 45.6/45.6 kB 2.4 MB/s eta 0:00:00
+2026-12-03T01:45:07.3182628Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T01:45:07.3313853Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T01:45:07.5829132Z      --------------------------------------- 16.5/16.5 MB 50.1 MB/s eta 0:00:00
+2026-12-03T01:45:07.6446287Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T01:45:07.6559663Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T01:45:07.6752939Z      ---------------------------------------- 50.1/50.1 kB ? eta 0:00:00
+2026-12-03T01:45:07.7155870Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T01:45:07.7285632Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T01:45:07.7488177Z      -------------------------------------- 137.5/137.5 kB 8.5 MB/s eta 0:00:00
+2026-12-03T01:45:07.7930832Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T01:45:07.8055745Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T01:45:07.8289551Z      ------------------------------------- 401.4/401.4 kB 24.4 MB/s eta 0:00:00
+2026-12-03T01:45:08.0189074Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T01:45:08.0334673Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T01:45:08.1033647Z      ---------------------------------------- 3.8/3.8 MB 60.5 MB/s eta 0:00:00
+2026-12-03T01:45:08.2147258Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T01:45:08.2267776Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T01:45:08.2474504Z      ------------------------------------- 185.1/185.1 kB 11.7 MB/s eta 0:00:00
+2026-12-03T01:45:08.2806891Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T01:45:08.2919510Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T01:45:08.3115387Z      ---------------------------------------- 62.6/62.6 kB 3.3 MB/s eta 0:00:00
+2026-12-03T01:45:08.4537224Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T01:45:12.7850527Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T01:45:14.1607489Z Collecting pytest==9.0.2
+2026-12-03T01:45:14.3209107Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T01:45:14.4645157Z Collecting setuptools==84.2.1
+2026-12-03T01:45:14.4783649Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T01:45:14.5441297Z Collecting wheel==0.48.0
+2026-12-03T01:45:14.5580235Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T01:45:14.6185389Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T01:45:14.6331616Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T01:45:14.6947279Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T01:45:14.7104736Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T01:45:14.7699865Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T01:45:14.7834705Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T01:45:14.8473157Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T01:45:14.8607212Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T01:45:14.9167826Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T01:45:14.9313171Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T01:45:14.9885557Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T01:45:15.0725509Z    ---------------------------------------- 374.8/374.8 kB 4.7 MB/s eta 0:00:00
+2026-12-03T01:45:15.0865821Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T01:45:15.1988009Z    ---------------------------------------- 876.3/876.3 kB 7.9 MB/s eta 0:00:00
+2026-12-03T01:45:15.2125584Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T01:45:15.2477160Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T01:45:15.2761781Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T01:45:15.3045648Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T01:45:15.3304310Z    ---------------------------------------- 140.0/140.0 kB 4.2 MB/s eta 0:00:00
+2026-12-03T01:45:15.3438927Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T01:45:15.3745778Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T01:45:15.4874707Z    ---------------------------------------- 1.3/1.3 MB 11.4 MB/s eta 0:00:00
+2026-12-03T01:45:15.6018295Z Installing collected packages: setuptools, pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T01:45:15.6019365Z   Attempting uninstall: setuptools
+2026-12-03T01:45:15.6070040Z     Found existing installation: setuptools 65.5.0
+2026-12-03T01:45:15.6329331Z     Uninstalling setuptools-65.5.0:
+2026-12-03T01:45:15.6791359Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T01:45:17.0631830Z Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T01:45:17.9458899Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-12-03T01:45:17.9485924Z   Preparing metadata (pyproject.toml): started
+2026-12-03T01:45:18.6632550Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T01:45:18.6799252Z Building wheels for collected packages: universal-research-library
+2026-12-03T01:45:18.6819033Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T01:45:20.0134073Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T01:45:20.0169571Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2563417 sha256=2df4fbdd00bc28cd34223f502c689489ff33890702bbb7083d7d35cb5d87a3b1
+2026-12-03T01:45:20.0171395Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T01:45:20.0251511Z Successfully built universal-research-library
+2026-12-03T01:45:20.9268420Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library\dist\universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-12-03T01:45:20.9492561Z Installing collected packages: universal-research-library
+2026-12-03T01:45:22.1417443Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T01:45:22.5019066Z No broken requirements found.
+2026-12-03T01:45:22.9098110Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 tests/reader/test_voice_preferences.py tests/ui/test_reader_voice_preferences.py tests/ui/test_live_reading.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/ui/test_res02_discovery_handoff.py tests/ui/test_res02_voice_status.py tests/reader/test_res02_checkpoint_source_commit.py 2>&1 | Tee-Object ci-results/reader-preferences.txt
+2026-12-03T01:45:22.9099794Z [36;1m& $env:CARR_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 tests/reader/test_voice_preferences.py tests/ui/test_reader_voice_preferences.py tests/ui/test_live_reading.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/ui/test_res02_discovery_handoff.py tests/ui/test_res02_voice_status.py tests/reader/test_res02_checkpoint_source_commit.py 2>&1 | Tee-Object ci-results/reader-preferences.txt[0m
+2026-12-03T01:45:22.9100682Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T01:45:22.9126004Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T01:45:22.9126208Z env:
+2026-12-03T01:45:22.9126318Z   PYTHONUTF8: 1
+2026-12-03T01:45:22.9126442Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:45:22.9126577Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:45:22.9126730Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:45:22.9126859Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:45:22.9126984Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:45:22.9127126Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T01:45:22.9127258Z   DO_NOT_TRACK: 1
+2026-12-03T01:45:22.9127416Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:22.9127672Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:45:22.9127931Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:22.9128164Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:22.9128392Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:22.9128615Z   CARR_PYTHON: D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:22.9128800Z ##[endgroup]
+2026-12-03T01:45:23.1813469Z RUN: required suite: tests/reader/test_voice_preferences.py
+2026-12-03T01:45:24.9168691Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:24.9169420Z ============================= test session starts =============================
+2026-12-03T01:45:24.9171406Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:24.9172716Z cachedir: .pytest_cache
+2026-12-03T01:45:24.9174307Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:24.9175250Z configfile: pyproject.toml
+2026-12-03T01:45:24.9176275Z collecting ... collected 16 items
+2026-12-03T01:45:24.9177354Z 
+2026-12-03T01:45:24.9178744Z tests/reader/test_voice_preferences.py::test_reopen_retains_exact_requested_locale_routes_and_never_chooses_a_substitute PASSED [  6%]
+2026-12-03T01:45:24.9181489Z tests/reader/test_voice_preferences.py::test_saved_automatic_routes_require_the_exact_currently_advertised_locale PASSED [ 12%]
+2026-12-03T01:45:24.9183033Z tests/reader/test_voice_preferences.py::test_concurrent_window_cannot_replace_newer_choices_or_invalid_retained_state PASSED [ 18%]
+2026-12-03T01:45:24.9184932Z tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[not-voice-id] PASSED [ 25%]
+2026-12-03T01:45:24.9186161Z tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[control-character] PASSED [ 31%]
+2026-12-03T01:45:24.9187489Z tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[empty-language] PASSED [ 37%]
+2026-12-03T01:45:24.9189032Z tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[duplicate-language] PASSED [ 43%]
+2026-12-03T01:45:24.9191966Z tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[invalid-route] PASSED [ 50%]
+2026-12-03T01:45:24.9192776Z tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[partial-empty] PASSED [ 56%]
+2026-12-03T01:45:24.9193468Z tests/reader/test_voice_preferences.py::test_hash_bound_file_cannot_be_replaced_by_a_link PASSED [ 62%]
+2026-12-03T01:45:24.9194132Z tests/reader/test_voice_preferences.py::test_exact_committed_preferences_survive_sync_warning PASSED [ 68%]
+2026-12-03T01:45:24.9194859Z tests/reader/test_voice_preferences.py::test_complete_backup_restores_preferences_as_passive_exact_bytes PASSED [ 75%]
+2026-12-03T01:45:24.9195619Z tests/reader/test_voice_preferences.py::test_unknown_or_ambiguous_backup_schema_is_rejected[schema-True] PASSED [ 81%]
+2026-12-03T01:45:24.9196370Z tests/reader/test_voice_preferences.py::test_unknown_or_ambiguous_backup_schema_is_rejected[schema-2] PASSED [ 87%]
+2026-12-03T01:45:24.9197132Z tests/reader/test_voice_preferences.py::test_unknown_or_ambiguous_backup_schema_is_rejected[command-run] PASSED [ 93%]
+2026-12-03T01:45:24.9197801Z tests/reader/test_voice_preferences.py::test_saved_file_has_a_fixed_byte_budget PASSED [100%]
+2026-12-03T01:45:24.9198151Z 
+2026-12-03T01:45:24.9198391Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-9flud_wm\junit.xml -
+2026-12-03T01:45:24.9198859Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:24.9199427Z 1.03s call     tests/reader/test_voice_preferences.py::test_complete_backup_restores_preferences_as_passive_exact_bytes
+2026-12-03T01:45:24.9200226Z 0.14s call     tests/reader/test_voice_preferences.py::test_reopen_retains_exact_requested_locale_routes_and_never_chooses_a_substitute
+2026-12-03T01:45:24.9201057Z 0.05s call     tests/reader/test_voice_preferences.py::test_concurrent_window_cannot_replace_newer_choices_or_invalid_retained_state
+2026-12-03T01:45:24.9202142Z 0.03s call     tests/reader/test_voice_preferences.py::test_exact_committed_preferences_survive_sync_warning
+2026-12-03T01:45:24.9202993Z 0.03s call     tests/reader/test_voice_preferences.py::test_hash_bound_file_cannot_be_replaced_by_a_link
+2026-12-03T01:45:24.9203477Z ============================= 16 passed in 1.37s ==============================
+2026-12-03T01:45:24.9224024Z PASS: tests/reader/test_voice_preferences.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.77
+2026-12-03T01:45:24.9227302Z RUN: required suite: tests/ui/test_reader_voice_preferences.py
+2026-12-03T01:45:25.4524697Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:25.4525244Z ============================= test session starts =============================
+2026-12-03T01:45:25.4526264Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:25.4527378Z cachedir: .pytest_cache
+2026-12-03T01:45:25.4528637Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:25.4529886Z configfile: pyproject.toml
+2026-12-03T01:45:25.4530566Z collecting ... collected 5 items
+2026-12-03T01:45:25.4532182Z 
+2026-12-03T01:45:25.4533596Z tests/ui/test_reader_voice_preferences.py::test_refresh_retains_the_current_explicit_voice_and_requested_locale PASSED [ 20%]
+2026-12-03T01:45:25.4535496Z tests/ui/test_reader_voice_preferences.py::test_explicit_prepare_remembers_choices_for_a_new_window_without_starting_it PASSED [ 40%]
+2026-12-03T01:45:25.4536727Z tests/ui/test_reader_voice_preferences.py::test_missing_saved_route_does_not_restore_only_part_of_the_old_configuration PASSED [ 60%]
+2026-12-03T01:45:25.4537884Z tests/ui/test_reader_voice_preferences.py::test_user_selecting_a_different_voice_gets_a_supported_language_without_changing_exact_compatible_locale PASSED [ 80%]
+2026-12-03T01:45:25.4539514Z tests/ui/test_reader_voice_preferences.py::test_stale_window_can_read_current_choice_without_overwriting_a_newer_preference PASSED [100%]
+2026-12-03T01:45:25.4540016Z 
+2026-12-03T01:45:25.4540247Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-erdbp_4r\junit.xml -
+2026-12-03T01:45:25.4540677Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:25.4541379Z 0.04s call     tests/ui/test_reader_voice_preferences.py::test_stale_window_can_read_current_choice_without_overwriting_a_newer_preference
+2026-12-03T01:45:25.4542507Z 0.04s call     tests/ui/test_reader_voice_preferences.py::test_explicit_prepare_remembers_choices_for_a_new_window_without_starting_it
+2026-12-03T01:45:25.4543448Z 0.03s call     tests/ui/test_reader_voice_preferences.py::test_missing_saved_route_does_not_restore_only_part_of_the_old_configuration
+2026-12-03T01:45:25.4544290Z 0.00s setup    tests/ui/test_reader_voice_preferences.py::test_explicit_prepare_remembers_choices_for_a_new_window_without_starting_it
+2026-12-03T01:45:25.4545086Z 0.00s setup    tests/ui/test_reader_voice_preferences.py::test_refresh_retains_the_current_explicit_voice_and_requested_locale
+2026-12-03T01:45:25.4545631Z ============================== 5 passed in 0.24s ==============================
+2026-12-03T01:45:25.4549889Z PASS: tests/ui/test_reader_voice_preferences.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+2026-12-03T01:45:25.4553093Z RUN: required suite: tests/ui/test_live_reading.py
+2026-12-03T01:45:29.6705237Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:29.6705858Z ============================= test session starts =============================
+2026-12-03T01:45:29.6706462Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:29.6707428Z cachedir: .pytest_cache
+2026-12-03T01:45:29.6707725Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:29.6708057Z configfile: pyproject.toml
+2026-12-03T01:45:29.6708298Z collecting ... collected 38 items
+2026-12-03T01:45:29.6708457Z 
+2026-12-03T01:45:29.6708907Z tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\n-characters] PASSED [  2%]
+2026-12-03T01:45:29.6709898Z tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\n-utf16] PASSED [  5%]
+2026-12-03T01:45:29.6710724Z tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r-characters] PASSED [  7%]
+2026-12-03T01:45:29.6712178Z tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r-utf16] PASSED [ 10%]
+2026-12-03T01:45:29.6713019Z tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r\n-characters] PASSED [ 13%]
+2026-12-03T01:45:29.6714175Z tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r\n-utf16] PASSED [ 15%]
+2026-12-03T01:45:29.6715230Z tests/ui/test_live_reading.py::test_selected_visible_text_cannot_borrow_offsets_from_different_source PASSED [ 18%]
+2026-12-03T01:45:29.6715984Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes0] PASSED [ 21%]
+2026-12-03T01:45:29.6716991Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes1] PASSED [ 23%]
+2026-12-03T01:45:29.6717995Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes2] PASSED [ 26%]
+2026-12-03T01:45:29.6719512Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes3] PASSED [ 28%]
+2026-12-03T01:45:29.6720410Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes4] PASSED [ 31%]
+2026-12-03T01:45:29.6721433Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes5] PASSED [ 34%]
+2026-12-03T01:45:29.6722391Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes6] PASSED [ 36%]
+2026-12-03T01:45:29.6723249Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes7] PASSED [ 39%]
+2026-12-03T01:45:29.6724132Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes8] PASSED [ 42%]
+2026-12-03T01:45:29.6725156Z tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes9] PASSED [ 44%]
+2026-12-03T01:45:29.6726160Z tests/ui/test_live_reading.py::test_automatic_routes_use_their_own_voice_controls_and_require_current_catalog PASSED [ 47%]
+2026-12-03T01:45:29.6726705Z tests/ui/test_live_reading.py::test_close_waits_for_real_synthesis_worker_before_destroying_utterance PASSED [ 50%]
+2026-12-03T01:45:29.6727121Z tests/ui/test_live_reading.py::test_stop_refusal_preserves_pcm_until_actual_owner_release PASSED [ 52%]
+2026-12-03T01:45:29.6727545Z tests/ui/test_live_reading.py::test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor PASSED [ 55%]
+2026-12-03T01:45:29.6727978Z tests/ui/test_live_reading.py::test_failed_pause_does_not_lose_active_playback_completion_observer PASSED [ 57%]
+2026-12-03T01:45:29.6728403Z tests/ui/test_live_reading.py::test_resume_revalidates_source_on_each_side_of_saved_state_read[before] PASSED [ 60%]
+2026-12-03T01:45:29.6728836Z tests/ui/test_live_reading.py::test_resume_revalidates_source_on_each_side_of_saved_state_read[after] PASSED [ 63%]
+2026-12-03T01:45:29.6747158Z tests/ui/test_live_reading.py::test_guard_failure_before_show_releases_every_created_native_owner PASSED [ 65%]
+2026-12-03T01:45:29.6747779Z tests/ui/test_live_reading.py::test_replaced_valid_pcm_is_rejected_before_any_player_receives_it PASSED [ 68%]
+2026-12-03T01:45:29.6748189Z tests/ui/test_live_reading.py::test_verified_pcm_stays_owned_through_delayed_media_handoff PASSED [ 71%]
+2026-12-03T01:45:29.6748751Z tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[False] PASSED [ 73%]
+2026-12-03T01:45:29.6749312Z tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[True] PASSED [ 76%]
+2026-12-03T01:45:29.6750368Z tests/ui/test_live_reading.py::test_stop_releases_sequence_state_and_idle_reader_controls PASSED [ 78%]
+2026-12-03T01:45:29.6751154Z tests/ui/test_live_reading.py::test_unreadable_final_source_returns_to_idle_without_an_unstoppable_sequence[empty-final-source] PASSED [ 81%]
+2026-12-03T01:45:29.6751805Z tests/ui/test_live_reading.py::test_unreadable_final_source_returns_to_idle_without_an_unstoppable_sequence[source-load-error] PASSED [ 84%]
+2026-12-03T01:45:29.6752334Z tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[before-control] PASSED [ 86%]
+2026-12-03T01:45:29.6752867Z tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[during-native-command] PASSED [ 89%]
+2026-12-03T01:45:29.6753388Z tests/ui/test_live_reading.py::test_pause_during_completion_checkpoint_defers_next_playback PASSED [ 92%]
+2026-12-03T01:45:29.6753854Z tests/ui/test_live_reading.py::test_native_pause_refusal_keeps_boundary_intent_and_completion_observer PASSED [ 94%]
+2026-12-03T01:45:29.6754273Z tests/ui/test_live_reading.py::test_pause_before_deferred_media_handoff_cannot_start_late_audio PASSED [ 97%]
+2026-12-03T01:45:29.6754755Z tests/ui/test_live_reading.py::test_native_resume_refusal_is_not_reported_as_success PASSED [100%]
+2026-12-03T01:45:29.6754975Z 
+2026-12-03T01:45:29.6755178Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-0wpgwi_v\junit.xml -
+2026-12-03T01:45:29.6755626Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:29.6756056Z 0.23s call     tests/ui/test_live_reading.py::test_native_pause_refusal_keeps_boundary_intent_and_completion_observer
+2026-12-03T01:45:29.6756531Z 0.23s call     tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[before-control]
+2026-12-03T01:45:29.6756982Z 0.22s call     tests/ui/test_live_reading.py::test_pause_during_completion_checkpoint_defers_next_playback
+2026-12-03T01:45:29.6757399Z 0.22s call     tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[True]
+2026-12-03T01:45:29.6757988Z 0.22s call     tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[during-native-command]
+2026-12-03T01:45:29.6758452Z ============================= 38 passed in 3.93s ==============================
+2026-12-03T01:45:29.6869169Z PASS: tests/ui/test_live_reading.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.22
+2026-12-03T01:45:29.6872177Z RUN: required suite: tests/reader/test_appearance.py
+2026-12-03T01:45:31.8892870Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:31.8894187Z ============================= test session starts =============================
+2026-12-03T01:45:31.8894862Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:31.8895367Z cachedir: .pytest_cache
+2026-12-03T01:45:31.8895661Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:31.8895998Z configfile: pyproject.toml
+2026-12-03T01:45:31.8896265Z collecting ... collected 71 items
+2026-12-03T01:45:31.8896647Z 
+2026-12-03T01:45:31.8896967Z tests/reader/test_appearance.py::test_defaults_save_reopen_reset_and_concurrent_readers PASSED [  1%]
+2026-12-03T01:45:31.8897716Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-True] PASSED [  2%]
+2026-12-03T01:45:31.8898902Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-49] PASSED [  4%]
+2026-12-03T01:45:31.8899917Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-401] PASSED [  5%]
+2026-12-03T01:45:31.8900839Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-125.0] PASSED [  7%]
+2026-12-03T01:45:31.8901804Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[foreground-blue] PASSED [  8%]
+2026-12-03T01:45:31.8903017Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[foreground-#FFFFFF00] PASSED [  9%]
+2026-12-03T01:45:31.8903839Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[foreground-#abcDEF] PASSED [ 11%]
+2026-12-03T01:45:31.8904707Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[background-0] PASSED [ 12%]
+2026-12-03T01:45:31.8905444Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[background-#12345G] PASSED [ 14%]
+2026-12-03T01:45:31.8906464Z tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[font-value9] PASSED [ 15%]
+2026-12-03T01:45:31.8907221Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-] PASSED [ 16%]
+2026-12-03T01:45:31.8908046Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face- ] PASSED [ 18%]
+2026-12-03T01:45:31.8908647Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-A\nB] PASSED [ 19%]
+2026-12-03T01:45:31.8910020Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] PASSED [ 21%]
+2026-12-03T01:45:31.8912512Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-\ud800] PASSED [ 22%]
+2026-12-03T01:45:31.8913303Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-True] PASSED [ 23%]
+2026-12-03T01:45:31.8914041Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-3.9] PASSED [ 25%]
+2026-12-03T01:45:31.8914659Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-145] PASSED [ 26%]
+2026-12-03T01:45:31.8915281Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-nan] PASSED [ 28%]
+2026-12-03T01:45:31.8916028Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-inf] PASSED [ 29%]
+2026-12-03T01:45:31.8916657Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[weight-True] PASSED [ 30%]
+2026-12-03T01:45:31.8917241Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[weight-0] PASSED [ 32%]
+2026-12-03T01:45:31.8917850Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[weight-1001] PASSED [ 33%]
+2026-12-03T01:45:31.8918396Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[style-bold] PASSED [ 35%]
+2026-12-03T01:45:31.8918945Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[style-None] PASSED [ 36%]
+2026-12-03T01:45:31.8919498Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[underlined-1] PASSED [ 38%]
+2026-12-03T01:45:31.8920017Z tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[strikethrough-false] PASSED [ 39%]
+2026-12-03T01:45:31.8920426Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[schema_bool] PASSED [ 40%]
+2026-12-03T01:45:31.8920939Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[schema_future] PASSED [ 42%]
+2026-12-03T01:45:31.8921354Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[extra] PASSED [ 43%]
+2026-12-03T01:45:31.8921854Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[missing] PASSED [ 45%]
+2026-12-03T01:45:31.8922256Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[font_extra] PASSED [ 46%]
+2026-12-03T01:45:31.8922712Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[duplicate] PASSED [ 47%]
+2026-12-03T01:45:31.8923158Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[nonfinite] PASSED [ 49%]
+2026-12-03T01:45:31.8923737Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[nonutf8] PASSED [ 50%]
+2026-12-03T01:45:31.8924135Z tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[large] PASSED [ 52%]
+2026-12-03T01:45:31.8924540Z tests/reader/test_appearance.py::test_hardlinked_preference_is_rejected_without_touching_either_name PASSED [ 53%]
+2026-12-03T01:45:31.8925061Z tests/reader/test_appearance.py::test_failure_before_publication_preserves_previous_preferences PASSED [ 54%]
+2026-12-03T01:45:31.8925488Z tests/reader/test_appearance.py::test_actual_postpublication_directory_sync_failure_returns_saved_warning PASSED [ 56%]
+2026-12-03T01:45:31.8925948Z tests/reader/test_appearance.py::test_opened_file_is_validated_before_any_preference_bytes_are_consumed[replace] PASSED [ 57%]
+2026-12-03T01:45:31.8926412Z tests/reader/test_appearance.py::test_opened_file_is_validated_before_any_preference_bytes_are_consumed[grow] PASSED [ 59%]
+2026-12-03T01:45:31.8926873Z tests/reader/test_appearance.py::test_opened_file_is_validated_before_any_preference_bytes_are_consumed[link] PASSED [ 60%]
+2026-12-03T01:45:31.8927316Z tests/reader/test_appearance.py::test_full_library_backup_restores_exact_preferences_without_active_lock PASSED [ 61%]
+2026-12-03T01:45:31.8927909Z tests/reader/test_appearance.py::test_active_native_writer_prevents_backup_and_save_without_replacing_current_file[application] PASSED [ 63%]
+2026-12-03T01:45:31.8928560Z tests/reader/test_appearance.py::test_active_native_writer_prevents_backup_and_save_without_replacing_current_file[appearance] PASSED [ 64%]
+2026-12-03T01:45:31.8929131Z tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[unknown] PASSED [ 66%]
+2026-12-03T01:45:31.8929637Z tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lookup] PASSED [ 67%]
+2026-12-03T01:45:31.8930144Z tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lock_alias] PASSED [ 69%]
+2026-12-03T01:45:31.8930675Z tests/reader/test_appearance.py::test_invalid_saved_font_is_never_interpreted_as_a_file_or_installer PASSED [ 70%]
+2026-12-03T01:45:31.8931578Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 71%]
+2026-12-03T01:45:31.8933075Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[-1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 73%]
+2026-12-03T01:45:31.8935829Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 74%]
+2026-12-03T01:45:31.8940018Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 76%]
+2026-12-03T01:45:31.8942331Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[nan] PASSED [ 77%]
+2026-12-03T01:45:31.8942764Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[inf] PASSED [ 78%]
+2026-12-03T01:45:31.8943162Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[-inf] PASSED [ 80%]
+2026-12-03T01:45:31.8943593Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[True] PASSED [ 81%]
+2026-12-03T01:45:31.8944002Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[3.999] PASSED [ 83%]
+2026-12-03T01:45:31.8944342Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[144.001] PASSED [ 84%]
+2026-12-03T01:45:31.8944681Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[12] PASSED [ 85%]
+2026-12-03T01:45:31.8945118Z tests/reader/test_appearance.py::test_invalid_points_are_value_errors[None] PASSED [ 87%]
+2026-12-03T01:45:31.8945493Z tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[positive309] PASSED [ 88%]
+2026-12-03T01:45:31.8945908Z tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[negative309] PASSED [ 90%]
+2026-12-03T01:45:31.8946325Z tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[positive1000] PASSED [ 91%]
+2026-12-03T01:45:31.8946742Z tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[negative1000] PASSED [ 92%]
+2026-12-03T01:45:31.8947229Z tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[4] PASSED [ 94%]
+2026-12-03T01:45:31.8947586Z tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[4.0] PASSED [ 95%]
+2026-12-03T01:45:31.8947940Z tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[13.5] PASSED [ 97%]
+2026-12-03T01:45:31.8948291Z tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[144] PASSED [ 98%]
+2026-12-03T01:45:31.8948728Z tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[144.0] PASSED [100%]
+2026-12-03T01:45:31.8948937Z 
+2026-12-03T01:45:31.8949082Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-mvx2m81s\junit.xml -
+2026-12-03T01:45:31.8949371Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:31.8949704Z 0.50s call     tests/reader/test_appearance.py::test_full_library_backup_restores_exact_preferences_without_active_lock
+2026-12-03T01:45:31.8950149Z 0.16s call     tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lookup]
+2026-12-03T01:45:31.8950593Z 0.14s call     tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[unknown]
+2026-12-03T01:45:31.8951227Z 0.14s call     tests/reader/test_appearance.py::test_active_native_writer_prevents_backup_and_save_without_replacing_current_file[appearance]
+2026-12-03T01:45:31.8951790Z 0.13s call     tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lock_alias]
+2026-12-03T01:45:31.8952137Z ============================= 71 passed in 1.87s ==============================
+2026-12-03T01:45:31.9078963Z PASS: tests/reader/test_appearance.py: junit_passed=71, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.23
+2026-12-03T01:45:31.9082042Z RUN: required suite: tests/ui/test_reader_appearance.py
+2026-12-03T01:45:32.7717507Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:32.7718071Z ============================= test session starts =============================
+2026-12-03T01:45:32.7718640Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:32.7719075Z cachedir: .pytest_cache
+2026-12-03T01:45:32.7719365Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:32.7719684Z configfile: pyproject.toml
+2026-12-03T01:45:32.7719916Z collecting ... collected 27 items
+2026-12-03T01:45:32.7720078Z 
+2026-12-03T01:45:32.7720673Z tests/ui/test_reader_appearance.py::test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection PASSED [  3%]
+2026-12-03T01:45:32.7721442Z tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[font] PASSED [  7%]
+2026-12-03T01:45:32.7722226Z tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[foreground] PASSED [ 11%]
+2026-12-03T01:45:32.7723036Z tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[background] PASSED [ 14%]
+2026-12-03T01:45:32.7723860Z tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[True] PASSED [ 18%]
+2026-12-03T01:45:32.7724597Z tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[None] PASSED [ 22%]
+2026-12-03T01:45:32.7725351Z tests/ui/test_reader_appearance.py::test_default_font_zoom_tracks_system_changes_without_cumulative_scaling PASSED [ 25%]
+2026-12-03T01:45:32.7726099Z tests/ui/test_reader_appearance.py::test_missing_saved_font_keeps_choice_but_uses_current_system_font PASSED [ 29%]
+2026-12-03T01:45:32.7726813Z tests/ui/test_reader_appearance.py::test_other_window_save_is_rejected_without_changing_current_view PASSED [ 33%]
+2026-12-03T01:45:32.7727570Z tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-font] PASSED [ 37%]
+2026-12-03T01:45:32.7728401Z tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-foreground] PASSED [ 40%]
+2026-12-03T01:45:32.7729699Z tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-background] PASSED [ 44%]
+2026-12-03T01:45:32.7730896Z tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-font] PASSED [ 48%]
+2026-12-03T01:45:32.7731937Z tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-foreground] PASSED [ 51%]
+2026-12-03T01:45:32.7733007Z tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-background] PASSED [ 55%]
+2026-12-03T01:45:32.7733779Z tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[font] PASSED [ 59%]
+2026-12-03T01:45:32.7734448Z tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[foreground] PASSED [ 62%]
+2026-12-03T01:45:32.7735357Z tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[background] PASSED [ 66%]
+2026-12-03T01:45:32.7736073Z tests/ui/test_reader_appearance.py::test_cached_owner_id_ignores_child_events_and_late_bound_handlers PASSED [ 70%]
+2026-12-03T01:45:32.7736824Z tests/ui/test_reader_appearance.py::test_published_preferences_keep_truthful_status_after_actual_sync_failure PASSED [ 74%]
+2026-12-03T01:45:32.7737637Z tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_save] PASSED [ 77%]
+2026-12-03T01:45:32.7738469Z tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_reset] PASSED [ 81%]
+2026-12-03T01:45:32.7739318Z tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_system_font] PASSED [ 85%]
+2026-12-03T01:45:32.7740196Z tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_system_colours] PASSED [ 88%]
+2026-12-03T01:45:32.7741028Z tests/ui/test_reader_appearance.py::test_root_replacement_rejects_save_even_when_caller_guard_is_unchanged PASSED [ 92%]
+2026-12-03T01:45:32.7741785Z tests/ui/test_reader_appearance.py::test_partial_appearance_construction_destroys_its_created_native_window PASSED [ 96%]
+2026-12-03T01:45:32.7742524Z tests/ui/test_reader_appearance.py::test_default_load_does_not_read_font_files_or_mutate_native_text PASSED [100%]
+2026-12-03T01:45:32.7743727Z 
+2026-12-03T01:45:32.7743981Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-1986ken7\junit.xml -
+2026-12-03T01:45:32.7744435Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:32.7745063Z 0.11s call     tests/ui/test_reader_appearance.py::test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection
+2026-12-03T01:45:32.7745803Z 0.04s call     tests/ui/test_reader_appearance.py::test_other_window_save_is_rejected_without_changing_current_view
+2026-12-03T01:45:32.7746516Z 0.03s call     tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[True]
+2026-12-03T01:45:32.7747249Z 0.03s call     tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[None]
+2026-12-03T01:45:32.7747991Z 0.03s call     tests/ui/test_reader_appearance.py::test_published_preferences_keep_truthful_status_after_actual_sync_failure
+2026-12-03T01:45:32.7748550Z ============================= 27 passed in 0.57s ==============================
+2026-12-03T01:45:32.7781043Z PASS: tests/ui/test_reader_appearance.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86
+2026-12-03T01:45:32.7784467Z RUN: required suite: tests/ui/test_res02_discovery_handoff.py
+2026-12-03T01:45:33.3002383Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:33.3003063Z ============================= test session starts =============================
+2026-12-03T01:45:33.3003599Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:33.3004043Z cachedir: .pytest_cache
+2026-12-03T01:45:33.3004333Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:33.3006755Z configfile: pyproject.toml
+2026-12-03T01:45:33.3007005Z collecting ... collected 3 items
+2026-12-03T01:45:33.3007175Z 
+2026-12-03T01:45:33.3007529Z tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[voices] FAILED [ 33%]
+2026-12-03T01:45:33.3008196Z tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices] FAILED [ 66%]
+2026-12-03T01:45:33.3008888Z tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued] FAILED [100%]
+2026-12-03T01:45:33.3009257Z 
+2026-12-03T01:45:33.3009402Z ================================== FAILURES ===================================
+2026-12-03T01:45:33.3011091Z ______________ test_stop_discovery_discards_late_catalog[voices] ______________
+2026-12-03T01:45:33.3011377Z 
+2026-12-03T01:45:33.3011605Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023686560B10>
+2026-12-03T01:45:33.3012259Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-v24glmti/pytest/test_stop_discovery_discards_l0')
+2026-12-03T01:45:33.3012857Z boundary = 'voices'
+2026-12-03T01:45:33.3013054Z 
+2026-12-03T01:45:33.3013247Z     @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
+2026-12-03T01:45:33.3013746Z     def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
+2026-12-03T01:45:33.3014231Z         entered, release = Event(), Event()
+2026-12-03T01:45:33.3014548Z         callbacks = Queue()
+2026-12-03T01:45:33.3014931Z         previous = Voice('fixture:old', 'Retained voice', ('en',), 'fixture')
+2026-12-03T01:45:33.3015452Z         replacement = Voice('fixture:new', 'New voice', ('en',), 'fixture')
+2026-12-03T01:45:33.3015801Z     
+2026-12-03T01:45:33.3015975Z         def boundary_wait(at):
+2026-12-03T01:45:33.3016284Z             if at == boundary:
+2026-12-03T01:45:33.3016506Z                 entered.set()
+2026-12-03T01:45:33.3016882Z                 assert release.wait(5), 'The real worker was not released.'
+2026-12-03T01:45:33.3017196Z     
+2026-12-03T01:45:33.3017365Z         class Engine:
+2026-12-03T01:45:33.3017574Z             id = 'fixture'
+2026-12-03T01:45:33.3017933Z     
+2026-12-03T01:45:33.3018112Z             def voices(self, *, cancelled):
+2026-12-03T01:45:33.3018370Z                 boundary_wait('voices')
+2026-12-03T01:45:33.3018635Z                 return (replacement,)
+2026-12-03T01:45:33.3018897Z     
+2026-12-03T01:45:33.3019058Z         def devices():
+2026-12-03T01:45:33.3019249Z             boundary_wait('devices')
+2026-12-03T01:45:33.3019585Z             return (SimpleNamespace(id='fixture-output', name='Output'),)
+2026-12-03T01:45:33.3019935Z     
+2026-12-03T01:45:33.3020178Z         monkeypatch.setattr(live_reading, 'output_devices', devices)
+2026-12-03T01:45:33.3020587Z         reader = object.__new__(live_reading.LiveReadingDialog)
+2026-12-03T01:45:33.3020974Z         reader.root = tmp_path
+2026-12-03T01:45:33.3021323Z         reader.guard = lambda: None
+2026-12-03T01:45:33.3021708Z         reader.registry = VoiceRegistry((Engine(),))
+2026-12-03T01:45:33.3022097Z         reader.registry._voices = (previous,)
+2026-12-03T01:45:33.3022555Z         reader.cancelled = Event()
+2026-12-03T01:45:33.3023144Z         reader.closed = reader.close_pending = reader.cleanup_pending = False
+2026-12-03T01:45:33.3023893Z         reader.playing = reader.through_book = reader.auto_advance = reader.pause_requested = False
+2026-12-03T01:45:33.3024402Z         reader.future = reader.session = reader.media_request = None
+2026-12-03T01:45:33.3024834Z         reader.player = SimpleNamespace(native=object(), stop=lambda: None)
+2026-12-03T01:45:33.3025296Z         reader.voice, reader.device = Choice(), Choice()
+2026-12-03T01:45:33.3025685Z         reader.voice_rows, reader.device_ids = [previous], [None]
+2026-12-03T01:45:33.3026177Z         reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
+2026-12-03T01:45:33.3026574Z         messages = []
+2026-12-03T01:45:33.3026846Z         reader._say, reader._enable = messages.append, lambda: None
+2026-12-03T01:45:33.3027210Z         reader.executor = ThreadPoolExecutor(max_workers=1)
+2026-12-03T01:45:33.3027518Z         queued = None
+2026-12-03T01:45:33.3027788Z         try:
+2026-12-03T01:45:33.3028008Z >           reader.reload()
+2026-12-03T01:45:33.3028171Z 
+2026-12-03T01:45:33.3028645Z tests\ui\test_res02_discovery_handoff.py:69: 
+2026-12-03T01:45:33.3029418Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.3029702Z 
+2026-12-03T01:45:33.3029920Z self = <carr_library.ui.live_reading.LiveReadingDialog object at 0x0000023686561250>
+2026-12-03T01:45:33.3030575Z event = None
+2026-12-03T01:45:33.3030677Z 
+2026-12-03T01:45:33.3030803Z     def reload(self, event=None):
+2026-12-03T01:45:33.3031271Z         if (self.closed or self.close_pending or self.cleanup_pending
+2026-12-03T01:45:33.3031725Z                 or self.future is not None or self.session is not None):
+2026-12-03T01:45:33.3032231Z             return
+2026-12-03T01:45:33.3032417Z         self.cancelled.clear()
+2026-12-03T01:45:33.3032684Z         preferred = None
+2026-12-03T01:45:33.3033183Z         snapshot = getattr(self, 'voice_preference_snapshot', None)
+2026-12-03T01:45:33.3033510Z         if snapshot is not None:
+2026-12-03T01:45:33.3033793Z             preferred = snapshot.preferences
+2026-12-03T01:45:33.3034171Z >       index = self.voice.GetSelection()
+2026-12-03T01:45:33.3034526Z                 ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.3035052Z E       AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.3035321Z 
+2026-12-03T01:45:33.3036564Z D:\a\_temp\res13-installed\Lib\site-packages\carr_library\ui\live_reading.py:407: AttributeError
+2026-12-03T01:45:33.3037394Z _____________ test_stop_discovery_discards_late_catalog[devices] ______________
+2026-12-03T01:45:33.3037725Z 
+2026-12-03T01:45:33.3038260Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002368608E590>
+2026-12-03T01:45:33.3039064Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-v24glmti/pytest/test_stop_discovery_discards_l1')
+2026-12-03T01:45:33.3039592Z boundary = 'devices'
+2026-12-03T01:45:33.3039704Z 
+2026-12-03T01:45:33.3039902Z     @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
+2026-12-03T01:45:33.3040395Z     def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
+2026-12-03T01:45:33.3040808Z         entered, release = Event(), Event()
+2026-12-03T01:45:33.3041061Z         callbacks = Queue()
+2026-12-03T01:45:33.3041393Z         previous = Voice('fixture:old', 'Retained voice', ('en',), 'fixture')
+2026-12-03T01:45:33.3041821Z         replacement = Voice('fixture:new', 'New voice', ('en',), 'fixture')
+2026-12-03T01:45:33.3042147Z     
+2026-12-03T01:45:33.3042372Z         def boundary_wait(at):
+2026-12-03T01:45:33.3042793Z             if at == boundary:
+2026-12-03T01:45:33.3043236Z                 entered.set()
+2026-12-03T01:45:33.3043625Z                 assert release.wait(5), 'The real worker was not released.'
+2026-12-03T01:45:33.3043973Z     
+2026-12-03T01:45:33.3044597Z         class Engine:
+2026-12-03T01:45:33.3044799Z             id = 'fixture'
+2026-12-03T01:45:33.3045096Z     
+2026-12-03T01:45:33.3045649Z             def voices(self, *, cancelled):
+2026-12-03T01:45:33.3045890Z                 boundary_wait('voices')
+2026-12-03T01:45:33.3046138Z                 return (replacement,)
+2026-12-03T01:45:33.3046397Z     
+2026-12-03T01:45:33.3046811Z         def devices():
+2026-12-03T01:45:33.3047227Z             boundary_wait('devices')
+2026-12-03T01:45:33.3047544Z             return (SimpleNamespace(id='fixture-output', name='Output'),)
+2026-12-03T01:45:33.3047854Z     
+2026-12-03T01:45:33.3048232Z         monkeypatch.setattr(live_reading, 'output_devices', devices)
+2026-12-03T01:45:33.3048693Z         reader = object.__new__(live_reading.LiveReadingDialog)
+2026-12-03T01:45:33.3048996Z         reader.root = tmp_path
+2026-12-03T01:45:33.3049222Z         reader.guard = lambda: None
+2026-12-03T01:45:33.3049522Z         reader.registry = VoiceRegistry((Engine(),))
+2026-12-03T01:45:33.3049871Z         reader.registry._voices = (previous,)
+2026-12-03T01:45:33.3050225Z         reader.cancelled = Event()
+2026-12-03T01:45:33.3050662Z         reader.closed = reader.close_pending = reader.cleanup_pending = False
+2026-12-03T01:45:33.3051216Z         reader.playing = reader.through_book = reader.auto_advance = reader.pause_requested = False
+2026-12-03T01:45:33.3051733Z         reader.future = reader.session = reader.media_request = None
+2026-12-03T01:45:33.3052322Z         reader.player = SimpleNamespace(native=object(), stop=lambda: None)
+2026-12-03T01:45:33.3052742Z         reader.voice, reader.device = Choice(), Choice()
+2026-12-03T01:45:33.3053168Z         reader.voice_rows, reader.device_ids = [previous], [None]
+2026-12-03T01:45:33.3053646Z         reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
+2026-12-03T01:45:33.3053997Z         messages = []
+2026-12-03T01:45:33.3054336Z         reader._say, reader._enable = messages.append, lambda: None
+2026-12-03T01:45:33.3054761Z         reader.executor = ThreadPoolExecutor(max_workers=1)
+2026-12-03T01:45:33.3055071Z         queued = None
+2026-12-03T01:45:33.3055239Z         try:
+2026-12-03T01:45:33.3055457Z >           reader.reload()
+2026-12-03T01:45:33.3055685Z 
+2026-12-03T01:45:33.3056478Z tests\ui\test_res02_discovery_handoff.py:69: 
+2026-12-03T01:45:33.3056851Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.3057086Z 
+2026-12-03T01:45:33.3057362Z self = <carr_library.ui.live_reading.LiveReadingDialog object at 0x00000236860691D0>
+2026-12-03T01:45:33.3057736Z event = None
+2026-12-03T01:45:33.3057842Z 
+2026-12-03T01:45:33.3058227Z     def reload(self, event=None):
+2026-12-03T01:45:33.3058807Z         if (self.closed or self.close_pending or self.cleanup_pending
+2026-12-03T01:45:33.3059320Z                 or self.future is not None or self.session is not None):
+2026-12-03T01:45:33.3059694Z             return
+2026-12-03T01:45:33.3060026Z         self.cancelled.clear()
+2026-12-03T01:45:33.3060257Z         preferred = None
+2026-12-03T01:45:33.3060658Z         snapshot = getattr(self, 'voice_preference_snapshot', None)
+2026-12-03T01:45:33.3060996Z         if snapshot is not None:
+2026-12-03T01:45:33.3061340Z             preferred = snapshot.preferences
+2026-12-03T01:45:33.3061820Z >       index = self.voice.GetSelection()
+2026-12-03T01:45:33.3062541Z                 ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.3062980Z E       AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.3063267Z 
+2026-12-03T01:45:33.3063890Z D:\a\_temp\res13-installed\Lib\site-packages\carr_library\ui\live_reading.py:407: AttributeError
+2026-12-03T01:45:33.3064749Z ______________ test_stop_discovery_discards_late_catalog[queued] ______________
+2026-12-03T01:45:33.3065012Z 
+2026-12-03T01:45:33.3065211Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000236860CAF10>
+2026-12-03T01:45:33.3065825Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-v24glmti/pytest/test_stop_discovery_discards_l2')
+2026-12-03T01:45:33.3066308Z boundary = 'queued'
+2026-12-03T01:45:33.3066423Z 
+2026-12-03T01:45:33.3066603Z     @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
+2026-12-03T01:45:33.3067067Z     def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
+2026-12-03T01:45:33.3067448Z         entered, release = Event(), Event()
+2026-12-03T01:45:33.3067709Z         callbacks = Queue()
+2026-12-03T01:45:33.3068149Z         previous = Voice('fixture:old', 'Retained voice', ('en',), 'fixture')
+2026-12-03T01:45:33.3068716Z         replacement = Voice('fixture:new', 'New voice', ('en',), 'fixture')
+2026-12-03T01:45:33.3069029Z     
+2026-12-03T01:45:33.3069198Z         def boundary_wait(at):
+2026-12-03T01:45:33.3069407Z             if at == boundary:
+2026-12-03T01:45:33.3069716Z                 entered.set()
+2026-12-03T01:45:33.3070167Z                 assert release.wait(5), 'The real worker was not released.'
+2026-12-03T01:45:33.3070475Z     
+2026-12-03T01:45:33.3070785Z         class Engine:
+2026-12-03T01:45:33.3071255Z             id = 'fixture'
+2026-12-03T01:45:33.3071618Z     
+2026-12-03T01:45:33.3072059Z             def voices(self, *, cancelled):
+2026-12-03T01:45:33.3072335Z                 boundary_wait('voices')
+2026-12-03T01:45:33.3072717Z                 return (replacement,)
+2026-12-03T01:45:33.3073125Z     
+2026-12-03T01:45:33.3073625Z         def devices():
+2026-12-03T01:45:33.3073944Z             boundary_wait('devices')
+2026-12-03T01:45:33.3074306Z             return (SimpleNamespace(id='fixture-output', name='Output'),)
+2026-12-03T01:45:33.3074615Z     
+2026-12-03T01:45:33.3075020Z         monkeypatch.setattr(live_reading, 'output_devices', devices)
+2026-12-03T01:45:33.3075507Z         reader = object.__new__(live_reading.LiveReadingDialog)
+2026-12-03T01:45:33.3075821Z         reader.root = tmp_path
+2026-12-03T01:45:33.3076259Z         reader.guard = lambda: None
+2026-12-03T01:45:33.3077016Z         reader.registry = VoiceRegistry((Engine(),))
+2026-12-03T01:45:33.3077302Z         reader.registry._voices = (previous,)
+2026-12-03T01:45:33.3077569Z         reader.cancelled = Event()
+2026-12-03T01:45:33.3077909Z         reader.closed = reader.close_pending = reader.cleanup_pending = False
+2026-12-03T01:45:33.3078441Z         reader.playing = reader.through_book = reader.auto_advance = reader.pause_requested = False
+2026-12-03T01:45:33.3079089Z         reader.future = reader.session = reader.media_request = None
+2026-12-03T01:45:33.3079603Z         reader.player = SimpleNamespace(native=object(), stop=lambda: None)
+2026-12-03T01:45:33.3080107Z         reader.voice, reader.device = Choice(), Choice()
+2026-12-03T01:45:33.3080547Z         reader.voice_rows, reader.device_ids = [previous], [None]
+2026-12-03T01:45:33.3080945Z         reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
+2026-12-03T01:45:33.3081650Z         messages = []
+2026-12-03T01:45:33.3082027Z         reader._say, reader._enable = messages.append, lambda: None
+2026-12-03T01:45:33.3082396Z         reader.executor = ThreadPoolExecutor(max_workers=1)
+2026-12-03T01:45:33.3082677Z         queued = None
+2026-12-03T01:45:33.3082855Z         try:
+2026-12-03T01:45:33.3083026Z >           reader.reload()
+2026-12-03T01:45:33.3083163Z 
+2026-12-03T01:45:33.3083266Z tests\ui\test_res02_discovery_handoff.py:69: 
+2026-12-03T01:45:33.3083596Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.3083814Z 
+2026-12-03T01:45:33.3084253Z self = <carr_library.ui.live_reading.LiveReadingDialog object at 0x00000236860CA410>
+2026-12-03T01:45:33.3084633Z event = None
+2026-12-03T01:45:33.3084745Z 
+2026-12-03T01:45:33.3085223Z     def reload(self, event=None):
+2026-12-03T01:45:33.3085666Z         if (self.closed or self.close_pending or self.cleanup_pending
+2026-12-03T01:45:33.3086059Z                 or self.future is not None or self.session is not None):
+2026-12-03T01:45:33.3228755Z             return
+2026-12-03T01:45:33.3229050Z         self.cancelled.clear()
+2026-12-03T01:45:33.3229526Z         preferred = None
+2026-12-03T01:45:33.3229836Z         snapshot = getattr(self, 'voice_preference_snapshot', None)
+2026-12-03T01:45:33.3230489Z         if snapshot is not None:
+2026-12-03T01:45:33.3230762Z             preferred = snapshot.preferences
+2026-12-03T01:45:33.3231199Z >       index = self.voice.GetSelection()
+2026-12-03T01:45:33.3231524Z                 ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.3231815Z E       AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.3232166Z 
+2026-12-03T01:45:33.3232470Z D:\a\_temp\res13-installed\Lib\site-packages\carr_library\ui\live_reading.py:407: AttributeError
+2026-12-03T01:45:33.3233012Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-v24glmti\junit.xml -
+2026-12-03T01:45:33.3233737Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:33.3234274Z 0.00s setup    tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices]
+2026-12-03T01:45:33.3234915Z 0.00s setup    tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[voices]
+2026-12-03T01:45:33.3235540Z 0.00s setup    tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued]
+2026-12-03T01:45:33.3236433Z 0.00s teardown tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued]
+2026-12-03T01:45:33.3237053Z 0.00s teardown tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices]
+2026-12-03T01:45:33.3237535Z =========================== short test summary info ===========================
+2026-12-03T01:45:33.3238241Z FAILED tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[voices] - AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.3239268Z FAILED tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices] - AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.3240300Z FAILED tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued] - AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.3241002Z ============================== 3 failed in 0.21s ==============================
+2026-12-03T01:45:33.3241560Z FAIL: tests/ui/test_res02_discovery_handoff.py: junit_passed=0, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=0.53
+2026-12-03T01:45:33.3242078Z RUN: required suite: tests/ui/test_res02_voice_status.py
+2026-12-03T01:45:33.8967268Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:33.8968237Z ============================= test session starts =============================
+2026-12-03T01:45:33.8969006Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:33.8969795Z cachedir: .pytest_cache
+2026-12-03T01:45:33.8970097Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:33.8970420Z configfile: pyproject.toml
+2026-12-03T01:45:33.8970753Z collecting ... collected 14 items
+2026-12-03T01:45:33.8970915Z 
+2026-12-03T01:45:33.8971493Z tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present0] PASSED [  7%]
+2026-12-03T01:45:33.8972263Z tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present1] PASSED [ 14%]
+2026-12-03T01:45:33.8973308Z tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present2] PASSED [ 21%]
+2026-12-03T01:45:33.8974049Z tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present3] PASSED [ 28%]
+2026-12-03T01:45:33.8975105Z tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure0] PASSED [ 35%]
+2026-12-03T01:45:33.8976056Z tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure1] PASSED [ 42%]
+2026-12-03T01:45:33.8976948Z tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure2] PASSED [ 50%]
+2026-12-03T01:45:33.8978012Z tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure0] PASSED [ 57%]
+2026-12-03T01:45:33.8978793Z tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure1] PASSED [ 64%]
+2026-12-03T01:45:33.8979693Z tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure2] PASSED [ 71%]
+2026-12-03T01:45:33.8980778Z tests/ui/test_res02_voice_status.py::test_non_windows_discloses_both_sapi5_routes PASSED [ 78%]
+2026-12-03T01:45:33.8981879Z tests/ui/test_res02_voice_status.py::test_empty_reader_inventory_has_actionable_status_not_impossible_choice FAILED [ 85%]
+2026-12-03T01:45:33.8982659Z tests/ui/test_res02_voice_status.py::test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones FAILED [ 92%]
+2026-12-03T01:45:33.8983699Z tests/ui/test_res02_voice_status.py::test_voice_without_reason_is_disclosed_and_no_automatic_selection FAILED [100%]
+2026-12-03T01:45:33.8984633Z 
+2026-12-03T01:45:33.8984879Z ================================== FAILURES ===================================
+2026-12-03T01:45:33.8985291Z ___ test_empty_reader_inventory_has_actionable_status_not_impossible_choice ___
+2026-12-03T01:45:33.8985815Z 
+2026-12-03T01:45:33.8986049Z     def test_empty_reader_inventory_has_actionable_status_not_impossible_choice():
+2026-12-03T01:45:33.8986587Z >       reader, status = refresh([], [notice('sapi4', 'Legacy helper not supported.')], ['sapi5'])
+2026-12-03T01:45:33.8987113Z                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.8987333Z 
+2026-12-03T01:45:33.8987484Z tests\ui\test_res02_voice_status.py:109: 
+2026-12-03T01:45:33.8987855Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.8988194Z tests\ui\test_res02_voice_status.py:99: in refresh
+2026-12-03T01:45:33.8988906Z     live_reading.LiveReadingDialog.reload(reader)
+2026-12-03T01:45:33.8989395Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.8989733Z 
+2026-12-03T01:45:33.8990676Z self = namespace(registry=namespace(voices=<Mock id='2277586702352'>, notices=[{'engine': 'sapi4', 'available': False, 'reaso...se, cleanup_pending=False, future=None, session=None, _work=<function refresh.<locals>.<lambda> at 0x000002124B131080>)
+2026-12-03T01:45:33.8992232Z event = None
+2026-12-03T01:45:33.8992461Z 
+2026-12-03T01:45:33.8992882Z     def reload(self, event=None):
+2026-12-03T01:45:33.8993361Z         if (self.closed or self.close_pending or self.cleanup_pending
+2026-12-03T01:45:33.8994046Z                 or self.future is not None or self.session is not None):
+2026-12-03T01:45:33.8994479Z             return
+2026-12-03T01:45:33.8994763Z         self.cancelled.clear()
+2026-12-03T01:45:33.8995001Z         preferred = None
+2026-12-03T01:45:33.8995371Z         snapshot = getattr(self, 'voice_preference_snapshot', None)
+2026-12-03T01:45:33.8995713Z         if snapshot is not None:
+2026-12-03T01:45:33.8996040Z             preferred = snapshot.preferences
+2026-12-03T01:45:33.8996317Z >       index = self.voice.GetSelection()
+2026-12-03T01:45:33.8996822Z                 ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.8997257Z E       AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.8997529Z 
+2026-12-03T01:45:33.8998160Z D:\a\_temp\res13-installed\Lib\site-packages\carr_library\ui\live_reading.py:407: AttributeError
+2026-12-03T01:45:33.8998738Z _ test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones _
+2026-12-03T01:45:33.8999115Z 
+2026-12-03T01:45:33.8999510Z     def test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones():
+2026-12-03T01:45:33.9000146Z         good = engines.Voice('sapi5:uk', '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0438\u0439', ('uk-UA',), 'sapi5')
+2026-12-03T01:45:33.9001226Z         bad = engines.Voice('piper:en', 'English', ('en-US',), 'piper', available=False, reason='Model missing.')
+2026-12-03T01:45:33.9002164Z >       reader, status = refresh([good, bad], [notice('sapi4', 'Legacy helper missing.'),
+2026-12-03T01:45:33.9002794Z             notice('sapi4', 'Legacy helper missing.'), notice('sapi5', 'Old enumeration failure.')],
+2026-12-03T01:45:33.9003236Z             ['sapi5', 'piper'])
+2026-12-03T01:45:33.9003376Z 
+2026-12-03T01:45:33.9003529Z tests\ui\test_res02_voice_status.py:120: 
+2026-12-03T01:45:33.9003829Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.9004166Z tests\ui\test_res02_voice_status.py:99: in refresh
+2026-12-03T01:45:33.9004488Z     live_reading.LiveReadingDialog.reload(reader)
+2026-12-03T01:45:33.9004822Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.9005049Z 
+2026-12-03T01:45:33.9006005Z self = namespace(registry=namespace(voices=<Mock id='2277587009104'>, notices=[{'engine': 'sapi4', 'available': False, 'reaso...se, cleanup_pending=False, future=None, session=None, _work=<function refresh.<locals>.<lambda> at 0x000002124B172700>)
+2026-12-03T01:45:33.9007045Z event = None
+2026-12-03T01:45:33.9007155Z 
+2026-12-03T01:45:33.9007246Z     def reload(self, event=None):
+2026-12-03T01:45:33.9007565Z         if (self.closed or self.close_pending or self.cleanup_pending
+2026-12-03T01:45:33.9007961Z                 or self.future is not None or self.session is not None):
+2026-12-03T01:45:33.9008264Z             return
+2026-12-03T01:45:33.9008454Z         self.cancelled.clear()
+2026-12-03T01:45:33.9008677Z         preferred = None
+2026-12-03T01:45:33.9008965Z         snapshot = getattr(self, 'voice_preference_snapshot', None)
+2026-12-03T01:45:33.9009286Z         if snapshot is not None:
+2026-12-03T01:45:33.9009528Z             preferred = snapshot.preferences
+2026-12-03T01:45:33.9009817Z >       index = self.voice.GetSelection()
+2026-12-03T01:45:33.9010070Z                 ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.9010391Z E       AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.9010647Z 
+2026-12-03T01:45:33.9010915Z D:\a\_temp\res13-installed\Lib\site-packages\carr_library\ui\live_reading.py:407: AttributeError
+2026-12-03T01:45:33.9011447Z ______ test_voice_without_reason_is_disclosed_and_no_automatic_selection ______
+2026-12-03T01:45:33.9011733Z 
+2026-12-03T01:45:33.9012063Z     def test_voice_without_reason_is_disclosed_and_no_automatic_selection():
+2026-12-03T01:45:33.9012611Z         unavailable = engines.Voice('dordiai-voices:uk', 'Local', ('uk',), 'dordiai-voices', available=False)
+2026-12-03T01:45:33.9013162Z >       reader, status = refresh([unavailable], [], ['dordiai-voices'])
+2026-12-03T01:45:33.9013509Z                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.9013696Z 
+2026-12-03T01:45:33.9013803Z tests\ui\test_res02_voice_status.py:134: 
+2026-12-03T01:45:33.9014097Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.9014417Z tests\ui\test_res02_voice_status.py:99: in refresh
+2026-12-03T01:45:33.9014729Z     live_reading.LiveReadingDialog.reload(reader)
+2026-12-03T01:45:33.9015055Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T01:45:33.9015289Z 
+2026-12-03T01:45:33.9016038Z self = namespace(registry=namespace(voices=<Mock id='2277593092688'>, notices=[], engines={'dordiai-voices': <object object a...se, cleanup_pending=False, future=None, session=None, _work=<function refresh.<locals>.<lambda> at 0x000002124B172C00>)
+2026-12-03T01:45:33.9016934Z event = None
+2026-12-03T01:45:33.9017042Z 
+2026-12-03T01:45:33.9017140Z     def reload(self, event=None):
+2026-12-03T01:45:33.9017465Z         if (self.closed or self.close_pending or self.cleanup_pending
+2026-12-03T01:45:33.9017856Z                 or self.future is not None or self.session is not None):
+2026-12-03T01:45:33.9018161Z             return
+2026-12-03T01:45:33.9018361Z         self.cancelled.clear()
+2026-12-03T01:45:33.9018597Z         preferred = None
+2026-12-03T01:45:33.9018881Z         snapshot = getattr(self, 'voice_preference_snapshot', None)
+2026-12-03T01:45:33.9019221Z         if snapshot is not None:
+2026-12-03T01:45:33.9019467Z             preferred = snapshot.preferences
+2026-12-03T01:45:33.9019746Z >       index = self.voice.GetSelection()
+2026-12-03T01:45:33.9019995Z                 ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T01:45:33.9020314Z E       AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.9020579Z 
+2026-12-03T01:45:33.9020833Z D:\a\_temp\res13-installed\Lib\site-packages\carr_library\ui\live_reading.py:407: AttributeError
+2026-12-03T01:45:33.9021409Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ywyu2quc\junit.xml -
+2026-12-03T01:45:33.9021853Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:33.9022571Z 0.00s setup    tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present1]
+2026-12-03T01:45:33.9023289Z 0.00s setup    tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present0]
+2026-12-03T01:45:33.9024008Z 0.00s call     tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure2]
+2026-12-03T01:45:33.9024739Z 0.00s call     tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure1]
+2026-12-03T01:45:33.9025476Z 0.00s call     tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure0]
+2026-12-03T01:45:33.9026035Z =========================== short test summary info ===========================
+2026-12-03T01:45:33.9026797Z FAILED tests/ui/test_res02_voice_status.py::test_empty_reader_inventory_has_actionable_status_not_impossible_choice - AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.9027976Z FAILED tests/ui/test_res02_voice_status.py::test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones - AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.9029102Z FAILED tests/ui/test_res02_voice_status.py::test_voice_without_reason_is_disclosed_and_no_automatic_selection - AttributeError: 'Choice' object has no attribute 'GetSelection'
+2026-12-03T01:45:33.9030761Z ======================== 3 failed, 11 passed in 0.28s =========================
+2026-12-03T01:45:33.9041929Z FAIL: tests/ui/test_res02_voice_status.py: junit_passed=11, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=0.59
+2026-12-03T01:45:33.9045260Z RUN: required suite: tests/reader/test_res02_checkpoint_source_commit.py
+2026-12-03T01:45:36.0241908Z PASS: isolated installed package bytes match this exact source checkout; 451 declared Python files
+2026-12-03T01:45:36.0242502Z ============================= test session starts =============================
+2026-12-03T01:45:36.0243278Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:36.0243722Z cachedir: .pytest_cache
+2026-12-03T01:45:36.0244147Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T01:45:36.0244639Z configfile: pyproject.toml
+2026-12-03T01:45:36.0244869Z collecting ... collected 7 items
+2026-12-03T01:45:36.0245024Z 
+2026-12-03T01:45:36.0245456Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-encode] PASSED [ 14%]
+2026-12-03T01:45:36.0246306Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-fsync] PASSED [ 28%]
+2026-12-03T01:45:36.0247192Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-final_identity] PASSED [ 42%]
+2026-12-03T01:45:36.0248093Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-encode] PASSED [ 57%]
+2026-12-03T01:45:36.0248947Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-fsync] PASSED [ 71%]
+2026-12-03T01:45:36.0249791Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-final_identity] PASSED [ 85%]
+2026-12-03T01:45:36.0250373Z tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_after_committed_cursor_is_not_a_false_save_failure PASSED [100%]
+2026-12-03T01:45:36.0250650Z 
+2026-12-03T01:45:36.0250807Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-eipukq7l\junit.xml -
+2026-12-03T01:45:36.0251096Z ============================= slowest 5 durations =============================
+2026-12-03T01:45:36.0251475Z 0.21s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-encode]
+2026-12-03T01:45:36.0252183Z 0.20s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-encode]
+2026-12-03T01:45:36.0252682Z 0.20s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-fsync]
+2026-12-03T01:45:36.0253220Z 0.19s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-final_identity]
+2026-12-03T01:45:36.0253735Z 0.19s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-fsync]
+2026-12-03T01:45:36.0254101Z ============================== 7 passed in 1.81s ==============================
+2026-12-03T01:45:36.0309559Z PASS: tests/reader/test_res02_checkpoint_source_commit.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.12
+2026-12-03T01:45:36.0310160Z Required suites complete: 8; passed=6; failed=2
+2026-12-03T01:45:36.0669563Z ##[error]Process completed with exit code 1.
+2026-12-03T01:45:36.0824093Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T01:45:36.0824453Z with:
+2026-12-03T01:45:36.0824694Z   name: res13-nvda-first-run-ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d
+2026-12-03T01:45:36.0825097Z   path: carr-library/ci-results/*.txt
+carr-library/ci-results/*.json
+
+2026-12-03T01:45:36.0825382Z   if-no-files-found: error
+2026-12-03T01:45:36.0825586Z   retention-days: 30
+2026-12-03T01:45:36.0825774Z   compression-level: 6
+2026-12-03T01:45:36.0825941Z   overwrite: false
+2026-12-03T01:45:36.0835884Z   include-hidden-files: false
+2026-12-03T01:45:36.0836102Z   archive: true
+2026-12-03T01:45:36.0836467Z env:
+2026-12-03T01:45:36.0837169Z   PYTHONUTF8: 1
+2026-12-03T01:45:36.0837453Z   PYTHONUNBUFFERED: 1
+2026-12-03T01:45:36.0837665Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T01:45:36.0837940Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T01:45:36.0838092Z   HF_HUB_OFFLINE: 1
+2026-12-03T01:45:36.0838250Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T01:45:36.0838397Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T01:45:36.0838525Z   DO_NOT_TRACK: 1
+2026-12-03T01:45:36.0838692Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:36.0838956Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T01:45:36.0839219Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:36.0839454Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:36.0839689Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T01:45:36.0839923Z   CARR_PYTHON: D:\a\_temp\res13-installed\Scripts\python.exe
+2026-12-03T01:45:36.0840116Z ##[endgroup]
+2026-12-03T01:45:36.2075453Z With the provided path, there will be 4 files uploaded
+2026-12-03T01:45:36.2078781Z Artifact name is valid!
+2026-12-03T01:45:36.2079797Z Root directory input is valid!
+2026-12-03T01:45:36.4842452Z Uploading artifact: res13-nvda-first-run-ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d.zip
+2026-12-03T01:45:36.4867477Z Beginning upload of artifact content to blob storage
+2026-12-03T01:45:36.6653116Z Uploaded bytes 7656
+2026-12-03T01:45:36.7055358Z Finished uploading artifact content to blob storage!
+2026-12-03T01:45:36.7055917Z SHA256 digest of uploaded artifact is 44149904eb44ab0af74fe3fe3c00fb6df459413a1537a63204c3121808c81513
+2026-12-03T01:45:36.7056341Z Finalizing artifact upload
+2026-12-03T01:45:37.1437596Z Artifact res13-nvda-first-run-ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d successfully finalized. Artifact ID 15676137822
+2026-12-03T01:45:37.1438223Z Artifact res13-nvda-first-run-ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d has been successfully uploaded! Final size is 7656 bytes. Artifact ID is 15676137822
+2026-12-03T01:45:37.1442916Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47006626242/artifacts/15676137822
+2026-12-03T01:45:37.1691065Z Post job cleanup.
+2026-12-03T01:45:37.2837635Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T01:45:37.3053436Z git version 2.56.1.windows.1
+2026-12-03T01:45:37.3095815Z Temporarily overriding HOME='D:\a\_temp\725b0f7a-5b3c-42f8-b309-864516960589' before making global git config changes
+2026-12-03T01:45:37.3096293Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T01:45:37.3103490Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T01:45:37.3325681Z Removing SSH command configuration
+2026-12-03T01:45:37.3334644Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T01:45:37.3575597Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T01:45:37.7238288Z Removing HTTP extra header
+2026-12-03T01:45:37.7246829Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T01:45:37.7474472Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T01:45:38.1131950Z Removing includeIf entries pointing to credentials config files
+2026-12-03T01:45:38.1142312Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T01:45:38.1379616Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T01:45:38.5525392Z Cleaning up orphan processes
