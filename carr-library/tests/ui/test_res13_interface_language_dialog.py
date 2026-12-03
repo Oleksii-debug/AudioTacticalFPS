@@ -1,8 +1,27 @@
 """Locale chooser controls and modal settlement, with synthetic native wrappers."""
-from types import SimpleNamespace as NS
+import ast
+from pathlib import Path
+from types import ModuleType, SimpleNamespace as NS
 
 import pytest
-from carr_library.ui import desktop_app
+
+
+def _desktop_handler():
+    """Execute the unchanged real handler without importing a native wx host."""
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    tree = ast.parse(source.read_text(encoding='utf-8'))
+    frame = next(node for node in tree.body
+                 if isinstance(node, ast.ClassDef) and node.name == 'DesktopFrame')
+    handler = next(node for node in frame.body
+                   if isinstance(node, ast.FunctionDef) and node.name == 'choose_interface_language')
+    module = ModuleType('carr_library.ui._interface_language_probe')
+    module.__package__ = 'carr_library.ui'
+    exec(compile(ast.Module(body=[handler], type_ignores=[]), str(source), 'exec'), module.__dict__)
+    module.DesktopFrame = NS(choose_interface_language=module.choose_interface_language)
+    return module
+
+
+desktop_app = _desktop_handler()
 
 
 class Button:
