@@ -207,8 +207,10 @@ def _open_checked_archive(raw, max_members):
     elif any(value == sentinel for value, sentinel in zip(
             legacy, (0xffff, 0xffff, 0xffff, 0xffff, 0xffffffff, 0xffffffff))):
         raise ValueError('missing archive ZIP64 end record')
-    if disk or start_disk or disk_count != count or not 0 < count <= max_members:
+    if disk or start_disk or disk_count != count:
         raise ValueError('archive disk or member count mismatch')
+    if not 0 < count <= max_members:
+        raise ValueError('archive member limit')
     start = directory_end - size
     if not 0 <= offset <= start or size < 46 * count:
         raise ValueError('invalid archive central directory extent')

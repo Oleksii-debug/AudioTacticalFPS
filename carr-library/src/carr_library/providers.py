@@ -38,8 +38,10 @@ MAX_RESPONSE = 128 * 1024 * 1024
 # Local chat proposals are text, not binary audio. Bound them before JSON decoding.
 MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
 # CPU-only local models may need minutes before sending a non-streaming reply.
-# Keep this budget separate from remote and translation transports.
+# Keep these budgets separate from remote transports and language discovery.
 LOCAL_LLM_TOTAL_SECONDS = 300
+# A bounded 5000-character local translation can be slow on CPU-only models.
+LOCAL_TRANSLATION_TOTAL_SECONDS = 600
 _LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
@@ -1076,7 +1078,10 @@ class DirectTransport:
         host = parts.hostname
         local_llm = (profile.local and profile.provider == 'openai-compatible'
                      and route == '/chat/completions')
-        deadline = monotonic() + (LOCAL_LLM_TOTAL_SECONDS if local_llm else 120)
+        local_translation_post = local_translation and profile.local and method == 'POST'
+        total_seconds = (LOCAL_LLM_TOTAL_SECONDS if local_llm else
+                         LOCAL_TRANSLATION_TOTAL_SECONDS if local_translation_post else 120)
+        deadline = monotonic() + total_seconds
         sent = False
 
         def active(connection=None):
@@ -1119,7 +1124,7 @@ class DirectTransport:
                          'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
-            if local_llm and isinstance(connection.sock, socket.socket):
+            if (local_llm or local_translation_post) and isinstance(connection.sock, socket.socket):
                 # Preserve the ordinary 30-second connect/header/body I/O cap.
                 # Only the quiet interval before the first response bytes is
                 # longer; check cancellation and the total budget while waiting.
