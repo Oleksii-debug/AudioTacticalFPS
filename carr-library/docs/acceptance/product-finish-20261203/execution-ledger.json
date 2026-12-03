@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T11:43:39Z",
+  "updated_utc": "2026-12-03T12:19:50Z",
   "product_runtime_source": "32b6027a10069f673a260b73959c40b52c67f147",
-  "consumer_candidate": "32b6027a10069f673a260b73959c40b52c67f147",
+  "consumer_candidate": "d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
   "completed": [
     {
       "scope": "Linux and Windows complete archive/rights/playback contracts",
@@ -436,38 +436,81 @@
       "source": "d7072275daf312ef7fa3a66dfb3201cb1b34370a",
       "receipt": "integration-preflight-d707.json",
       "limit": "Read-only preflight only; final qualification and fresh heads/checks remain required before any canonical integration."
+    },
+    {
+      "scope": "Current32b Linux portable contracts and both new source corrections",
+      "status": "DONE",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47091535246,
+      "job_id": 144201495958,
+      "modules": 196,
+      "passed": 5320,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "receipt": "main-32b-linux.json",
+      "root_verification": "main-32b-completed-root-verification.json",
+      "specific": "52 ci_check methods plus39 subtests, all468 Argos cases including4 new cases, all9 audio rollback and37 publication cases; no integrated Windows outcome inferred."
+    },
+    {
+      "scope": "Current32b native commands and draft recovery",
+      "status": "DONE",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47091535246,
+      "job_id": 144201495567,
+      "modules": 10,
+      "passed": 302,
+      "failed": 0,
+      "skipped": 0,
+      "native_stages": 13,
+      "receipt": "main-32b-native-commands.json"
+    },
+    {
+      "scope": "Installed32b owner contracts and actual native checked-state speech",
+      "status": "DONE",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47091522117,
+      "job_id": 144201446017,
+      "source_passed": 274,
+      "source_subtests_passed": 19,
+      "installed_passed": 105,
+      "native_groups_passed": 10,
+      "actual_nvda": "EN and UK first21 checks and6 speech assertions including genuine unchecked/checked states passed; full scenario FAIL on subsequent quotation reading.",
+      "receipt": "owner-32b/failure-record.json",
+      "root_verification": "owner32b-root-verification.json"
+    },
+    {
+      "scope": "Bounded actual-keyboard NVDA quotation-reading QA correction",
+      "status": "DONE",
+      "source": "d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
+      "scope_limit": "Implementation and independent source review only. Actual new26-case admission and both12-observation native owner scenarios pending.",
+      "source_proof": "owner-selection-root-source-proof.json",
+      "independent_review": "owner-selection-independent-review.json",
+      "runtime_unchanged": "All507 product,94 packaging,22 bootstrap and16 official f66 inputs unchanged from32b; main qualification remains on32b."
     }
   ],
   "pending": [
     {
       "scope": "Complete owner installation, actual research NVDA and directly verified consumer archive",
-      "status": "IN_PROGRESS",
-      "source": "32b6027a10069f673a260b73959c40b52c67f147",
-      "run_id": 47091522117,
-      "job_id": 144201446017,
-      "expected_archive_name": "Resonance-Windows-32b6027a1006.zip",
-      "required_research_nvda": "Both EN and UK, all twelve unchanged generated-speech observations per language, actual installed module/source identity and native checked state.",
-      "source_comparison": "consumer32b-source-comparison.json",
+      "status": "QUEUED",
+      "source": "d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
+      "runtime_source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47104280689,
+      "expected_archive_name": "Resonance-Windows-d738e0b98393.zip",
+      "required_research_nvda": "Both EN and UK; all12 unchanged generated-speech observations each, native focus and installed identity; actual bounded readonly selection must contain original target.",
+      "required_contracts": "All9 original source modules plus complete new26-case keyboard admission; all105 installed cases and all10 native groups. No failures or unexpected skips.",
       "previous_attempt": {
-        "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
-        "run_id": 47069253579,
+        "source": "32b6027a10069f673a260b73959c40b52c67f147",
+        "run_id": 47091522117,
         "status": "FAIL",
-        "receipt": "owner-241/failure-record.json"
+        "receipt": "owner-32b/failure-record.json"
       },
-      "required_managed_ocr": "All seven unchanged installed Unicode OCR cases; all105 owner installed cases and native acceptance groups must pass on32b.",
-      "observed_utc": "2026-12-03T11:42:36Z",
-      "current_stage": "Complete source/transferable base assembly",
-      "completed_steps": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "source_contracts_gate": "PASS; exact counts await original completed job log"
+      "source_comparison": "owner-selection-root-source-proof.json",
+      "current_stage": "Published once to owner-only branch; awaiting runner."
     },
     {
       "scope": "Complete current main qualification including Search Center, stopped-import and audio rollback",
-      "status": "QUEUED",
+      "status": "IN_PROGRESS",
       "source": "32b6027a10069f673a260b73959c40b52c67f147",
       "run_id": 47091535246,
       "commands_job_id": 144201495567,
@@ -478,7 +521,11 @@
       "required_audio_rollback": "Both complete modules and all9 exact cases on Linux/Windows source and in installed bundle.",
       "required_streamed_backup": "Complete original9-case module under unchanged600-second owned deadline with full JUnit and zero failure/skip.",
       "workflow_unchanged": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
-      "source_comparison": "consumer32b-source-comparison.json"
+      "source_comparison": "consumer32b-source-comparison.json",
+      "current_stage": "Linux and native command jobs DONE; integrated Windows steps1–41 passed, step42 active.",
+      "observed_utc": "2026-12-03T12:19:50Z",
+      "linux_receipt": "main-32b-linux.json",
+      "native_receipt": "main-32b-native-commands.json"
     }
   ],
   "failed_preserved": [
@@ -624,13 +671,31 @@
       "raw_log": "owner-241/job.log",
       "reason": "Real Space unchecks the source, but the standard owner-drawn list accessibility exposes LISTITEM withoutCHECKED and produces no required unchecked-state speech; unchanged predicate times out.",
       "archive": "NOT_RUN"
+    },
+    {
+      "status": "FAIL",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47091522117,
+      "job_id": 144201446017,
+      "receipt": "owner-32b/failure-record.json",
+      "raw_log": "owner-32b/job.log",
+      "reason": "After all earlier owner gates and real checked-state speech passed, Ctrl+A selected635/655 characters; pinned NVDA correctly reported selection size rather than the exact quotation. Final archive/direct upload NOT_RUN. Original EN/UK bytes and hashes preserved."
+    },
+    {
+      "status": "FAIL",
+      "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+      "run_id": 47081645768,
+      "job_id": 144166853464,
+      "receipt": "main-fe-windows-failure.json",
+      "raw_log": "main-fe-windows-original.log",
+      "reason": "Academic-library module incomplete at unchanged600s whole-module deadline after105 observed passes of107 collected. Other239 source modules complete; source-wheel32 and large-backup9 passed. No assertion failure or proven runtime cause; final bundle stages44–47 NOT_RUN."
     }
   ],
   "consumer_artifact": "NOT_CREATED",
   "limits": [
     "No summed unique case claim across overlapping suites.",
     "No actual private model inference or physical/manual accessibility claim.",
-    "New32b owner/main qualification must complete before delivery.",
+    "The d738 owner qualification and unchanged-product32b integrated main qualification must complete before delivery. New QA input execution is claimed only where actually run.",
     "Earlier scopes retain their exact source IDs. Exactly three runtime files differ from8eb; all504 other runtime files remain unchanged.",
     "Successfulf66 Literature qualification applies only through the reviewed unchanged16-input closure, not to the new Search Center or execution of a32b wheel."
   ],
@@ -724,13 +789,14 @@
     {
       "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
       "run_id": 47081645768,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T11:42:54Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T12:19:50Z",
       "cancelled": false,
       "reason_not_final": "Contains accepted Argos and SBOM corrections but predates the actual owner241 Search Center accessibility correction. Preserve terminal result diagnostically.",
-      "current_stage": "Linux and native command jobs completed successfully; Windows steps1–42 PASS including corrected Argos gate, integrated source step43 running.",
+      "current_stage": "Terminal: one academic-library module incomplete at600s; no final installed bundle stages executed.",
       "linux_receipt": "main-fe-linux.json",
-      "native_receipt": "main-fe-native-commands.json"
+      "native_receipt": "main-fe-native-commands.json",
+      "windows_receipt": "main-fe-windows-failure.json"
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
@@ -753,10 +819,11 @@
   ],
   "source_integrity_review": "consumer32b-source-comparison.json",
   "consumer_delivery": {
-    "source": "32b6027a10069f673a260b73959c40b52c67f147",
-    "expected_archive": "Resonance-Windows-32b6027a1006.zip",
+    "source": "d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
+    "runtime_source": "32b6027a10069f673a260b73959c40b52c67f147",
+    "expected_archive": "Resonance-Windows-d738e0b98393.zip",
     "status": "NOT_CREATED",
-    "run_id": 47091522117
+    "run_id": 47104280689
   },
   "delivery_scope_review": "consumer32b-capability-review.json",
   "start_guide_review": "consumer32b-independent-delivery-review.json"
