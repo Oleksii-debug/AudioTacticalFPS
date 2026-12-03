@@ -22,6 +22,34 @@ PINS = {
  "carr-library/scripts/inspect_dev4_owner_metadata.py": "5bf7d1ba60e7fdbfc772112676713bceb186d7b6",
 }
 LIMIT = 256*1024**2
+STAGE = "source"
+STAGES = frozenset(("source","private_guard_before","download","inspect_archive",
+    "private_guard_after","serialize_report","create_private_report","verify_private_report",
+    "private_guard_final"))
+SAFE_CODES = frozenset(("private_dev4_inspection_refused","draft_identity_changed",
+    "remote_asset_identity","http_403","http_404","http_422","http_429","http_500",
+    "http_502","http_503","http_504","asset_http_status","asset_content_length",
+    "input_identity","input_deadline","materialized_identity","redirect_host",
+    "redirect_limit","oversized_api_reply"))
+
+
+def failure_summary(error):
+    # Only locally defined labels and this public helper's line number may escape.
+    line = 0
+    trace = error.__traceback__
+    while trace is not None:
+        if trace.tb_frame.f_code.co_filename == __file__ and trace.tb_frame.f_code.co_name != "require":
+            line = trace.tb_lineno
+        trace = trace.tb_next
+    kind = type(error).__name__
+    if kind not in {"ValueError","KeyError","TypeError","FileNotFoundError","OSError",
+                    "UnicodeDecodeError","JSONDecodeError","BadZipFile","Refused","DeliveryError"}:
+        kind = "other_error"
+    code = str(error)
+    return {"status":"PRIVATE_DEV4_FAILURE_INSPECTION_FAILED",
+            "stage":STAGE if STAGE in STAGES else "source",
+            "error_kind":kind,"public_reader_source_line":line,
+            "code":code if code in SAFE_CODES else "bounded_inspection_error"}
 
 
 def require(value):
@@ -116,6 +144,7 @@ def inspect(path,base):
 
 
 def main():
+    global STAGE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--qualification-root",type=Path,required=True)
     parser.add_argument("--qualification-commit",required=True)
@@ -132,23 +161,31 @@ def main():
     require(type(token) is str and len(token) >= 20)
     api = publisher.GitHub(REPO,token)
     with tempfile.TemporaryDirectory(prefix="private-dev4-failure-") as folder:
+        STAGE = "private_guard_before"
         guard(api,publisher)
+        STAGE = "download"
         item = reader.download(api,publisher,ASSET,Path(folder),time.monotonic()+180)
+        STAGE = "inspect_archive"
         report = inspect(Path(item["path"]),base)
+        STAGE = "private_guard_after"
         guard(api,publisher)
         require(reader.digest(Path(item["path"])) == ASSET["sha256"])
+    STAGE = "serialize_report"
     body = json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)
     require(len(body.encode("utf-8")) <= 58000)
     tag = "resonance-owner-"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]+"-"+secrets.token_hex(4)
+    STAGE = "create_private_report"
     created = api.create({"tag_name":tag,"target_commitish":args.qualification_commit,
         "name":"Resonance private original dev4 failure inspection","body":body,
         "draft":True,"prerelease":True,"make_latest":"false","generate_release_notes":False})
     expected = {"id":created["id"],"tag":tag,"container_commit":args.qualification_commit}
+    STAGE = "verify_private_report"
     publisher.draft_identity(created,expected)
     api.hidden("/releases/"+str(created["id"]))
     again = api.get("/releases/"+str(created["id"]))
     publisher.draft_identity(again,expected)
     require(again["body"] == body and again.get("assets") == [])
+    STAGE = "private_guard_final"
     guard(api,publisher)
     print(json.dumps({"status":"PRIVATE_DEV4_FAILURE_INSPECTED","release_id":created["id"],
         "files_verified":report["verified_files"],"body_sha256":hashlib.sha256(body.encode("utf-8")).hexdigest(),
@@ -158,6 +195,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        print('{"status":"PRIVATE_DEV4_FAILURE_INSPECTION_FAILED"}',file=sys.stderr)
+    except Exception as error:
+        print(json.dumps(failure_summary(error)),file=sys.stderr)
         raise SystemExit(1) from None
