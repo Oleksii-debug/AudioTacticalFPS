@@ -547,15 +547,21 @@ def _cleanup_probe(monkeypatch):
     return module, traces
 
 
-def _cleanup_native_loops(probe, *, busy=False, close_error=False):
-    """Model wx's active modal loop and its later ShowModal/finally destruction."""
-    queued, closed, errors, active = [], [], [], []
+def _cleanup_native_loops(probe, *, busy=False, close_error=False, deferred_destroy=False):
+    """Model ShowModal return, scheduled top-level Destroy, and its later event."""
+    queued, closed, errors, active, timers = [], [], [], [], []
     wx = SimpleNamespace(EVT_WINDOW_DESTROY=object())
     wx.CallAfter = lambda callback, *args: queued.append(lambda: callback(*args))
+    wx.CallLater = lambda delay, callback: timers.append((delay, callback))
+    wx.GetApp = lambda: SimpleNamespace(
+        IsScheduledForDestruction=lambda window: window.scheduled and not window.deleted)
 
     class CleanupFrame:
         def GetParent(self):
             return None
+
+        def GetHandle(self):
+            return 401
 
         def Close(self):
             assert not active, "The main frame was closed before its modal loops unwound."
@@ -576,10 +582,14 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
         def __init__(self, name, parent):
             self.name, self.parent = name, parent
             self.modal, self.deleted, self.busy = True, False, False
+            self.scheduled = False
             self.handlers, self.close_attempts = [], 0
 
         def GetParent(self):
             return self.parent
+
+        def GetHandle(self):
+            return 402 if self.name == "EngineSettings" else 502
 
         def GetTitle(self):
             return self.name
@@ -588,6 +598,8 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
             return self.deleted
 
         def IsModal(self):
+            if self.deleted:
+                raise RuntimeError("wrapped C/C++ object has been deleted")
             return self.modal
 
         def Bind(self, event_type, handler):
@@ -606,14 +618,19 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
 
         def finish_worker(self):
             assert active[-1] is self
-            self.modal, self.busy = False, False
-            # EndModal returned, but its ShowModal has not unwound yet.
+            self.busy = False
+            # MSW IsModal stays true until ShowModal's scoped state returns.
             queued.append(self.unwind_then_destroy)
 
         def unwind_then_destroy(self):
             assert active.pop() is self
             closed.append(self.name)
-            self.deleted = True
+            self.modal, self.scheduled = False, True
+            if not deferred_destroy:
+                self.complete_destroy()
+
+        def complete_destroy(self):
+            self.deleted, self.scheduled = True, False
             event = CleanupEvent(self)
             for handler in self.handlers:
                 handler(event)
@@ -628,7 +645,28 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
     active.extend((engines, musicgen))
     wx.Dialog = CleanupDialog
     wx.GetTopLevelWindows = lambda: tuple(windows)
+    native_windows = {window.GetHandle(): window for window in windows}
+
+    class CleanupNativeWindows:
+        def IsWindow(self, handle):
+            window = native_windows.get(handle)
+            return window is not None and not getattr(window, "deleted", False)
+
+        def IsWindowEnabled(self, handle):
+            return self.IsWindow(handle) and (not active or native_windows[handle] is active[-1])
+
+        def GetWindow(self, handle, flag):
+            assert flag == 4
+            parent = native_windows[handle].GetParent()
+            return parent.GetHandle() if parent is not None else 0
+
+        def GetWindowThreadProcessId(self, handle, output):
+            assert self.IsWindow(handle)
+            output._obj.value = probe.os.getpid()
+            return 17
+
     cleanup = probe.CleanupOwnedModals(wx, frame, frame.Close, errors.append)
+    cleanup.native_user = CleanupNativeWindows()
 
     def drain():
         for _ in range(20):
@@ -637,9 +675,16 @@ def _cleanup_native_loops(probe, *, busy=False, close_error=False):
             queued.pop(0)()
         raise AssertionError("Owned cleanup did not settle within its finite event sequence.")
 
-    return SimpleNamespace(cleanup=cleanup, wx=wx, frame=frame, engines=engines, musicgen=musicgen,
-        queued=queued, closed=closed, errors=errors, active=active, event_type=CleanupEvent, drain=drain)
+    def tick_timers():
+        current = list(timers)
+        timers.clear()
+        for delay, callback in current:
+            assert delay == 50
+            callback()
 
+    return SimpleNamespace(cleanup=cleanup, wx=wx, frame=frame, engines=engines, musicgen=musicgen,
+        queued=queued, closed=closed, errors=errors, active=active, event_type=CleanupEvent,
+        drain=drain, timers=timers, tick_timers=tick_timers)
 
 class TestCleanupOwnedModalLifecycle:
     def test_cleanup_destroys_inner_before_closing_suspended_parent(self, monkeypatch):
@@ -699,3 +744,428 @@ class TestCleanupOwnedModalLifecycle:
         assert state.cleanup.pending is state.musicgen
         assert len(state.errors) == 1 and "owned modal close failed" in state.errors[0]
         assert any(event == "cleanup-error" for event, _values in traces)
+
+
+def _musicgen_native_picker_probe(*, folder=False):
+    """Exercise the real picker helper with only the OS/UIA boundary controlled."""
+    import ctypes
+    import os
+
+    module, controls, values, _, _, _ = _musicgen_window_probe([
+        {"window": 10, "pid": os.getpid(), "title": "Native picker", "owner": 20},
+        {"window": 20, "pid": os.getpid(), "title": "Owned parent", "enabled": False},
+    ])
+    module.wintypes = SimpleNamespace(WORD=ctypes.c_uint16, DWORD=ctypes.c_uint32,
+                                     LONG=ctypes.c_int32, UINT=ctypes.c_uint32)
+    controls.types.UIA_EditControlTypeId = 50004
+    path = r"D:\Music Ω\selected-runtime.zip"
+    state = dict(closed=False, foreground=10, pid=os.getpid(), owner_pid=os.getpid(), focus=True,
+                 send_count=2, keep_open=False, caption="Folder:" if folder else "File name:")
+    pattern = SimpleNamespace(CurrentIsReadOnly=False, CurrentValue=path)
+
+    def set_value(value):
+        pattern.CurrentValue = value
+
+    pattern.SetValue = set_value
+
+    class Field:
+        CurrentProcessId = os.getpid()
+        CurrentIsOffscreen = False
+        CurrentIsEnabled = True
+        CurrentHasKeyboardFocus = False
+
+        @property
+        def CurrentName(self):
+            assert not state["closed"], "Do not read the filename control after native acceptance."
+            return state["caption"]
+
+        def SetFocus(self):
+            self.CurrentHasKeyboardFocus = state["focus"]
+
+    field = Field()
+    window = SimpleNamespace(CurrentNativeWindowHandle=10, CurrentProcessId=os.getpid(),
+                             CurrentIsOffscreen=False, CurrentIsEnabled=True, CurrentName="Native picker")
+
+    def one(actual_window, kind, names, _label):
+        assert actual_window is window and kind == 50004
+        assert state["caption"] in names
+        return field
+
+    def pid(handle, destination):
+        ctypes.cast(destination, ctypes.POINTER(ctypes.c_uint32))[0] = state["owner_pid"] if handle == 20 else state["pid"]
+        return 1
+
+    packets = []
+
+    def send_input(count, events, size):
+        assert count == 2 and size == 40
+        packets.append([(event.kind, event.payload.keyboard.vk, event.payload.keyboard.flags)
+                        for event in events])
+        if state["send_count"] == 2 and not state["keep_open"]:
+            state["closed"] = True
+        return state["send_count"]
+
+    controls.window = lambda title: window
+    controls.one = one
+    controls.pattern = lambda _field, name: pattern if name == "Value" else None
+    controls.controls = Mock(side_effect=AssertionError("Do not require a UIA Button in a native file picker."))
+    controls.user.IsWindowVisible = lambda handle: handle == 20 or (handle == 10 and not state["closed"])
+    controls.user.IsWindowEnabled = lambda handle: handle == 10
+    controls.user.SetForegroundWindow = lambda handle: handle == 10
+    controls.user.GetForegroundWindow = lambda: state["foreground"]
+    controls.user.GetWindowThreadProcessId = pid
+    controls.user.SendInput = Mock(side_effect=send_input)
+    return SimpleNamespace(module=module, controls=controls, window=window, field=field,
+                           pattern=pattern, path=path, state=state, packets=packets, values=values)
+
+
+@pytest.mark.parametrize("save", (False, True), ids=("open", "save"))
+def test_musicgen_native_file_picker_uses_real_default_key_and_waits_for_close(save):
+    import os
+
+    fixture = _musicgen_native_picker_probe()
+    fixture.controls.picker("Native picker", fixture.path, save=save)
+    assert fixture.packets == [[(1, 0x0D, 0), (1, 0x0D, 2)]]
+    assert fixture.state["closed"] is True
+    assert fixture.controls.active_picker is None
+    fixture.controls.controls.assert_not_called()
+    assert fixture.controls.actions[-1] == {
+        "action": "native-return-file-picker", "name": "File name:", "value": fixture.path,
+        "process_id": os.getpid(), "window": 10,
+    }
+
+
+@pytest.mark.parametrize("boundary", (
+    "foreign-field", "changed-path", "missing-focus", "foreign-foreground",
+    "different-owned-window", "partial-input",
+))
+def test_musicgen_native_file_picker_keeps_owner_value_focus_and_input_guards(boundary):
+    import os
+
+    fixture = _musicgen_native_picker_probe()
+    if boundary == "foreign-field":
+        fixture.field.CurrentProcessId = os.getpid() + 1000
+    elif boundary == "changed-path":
+        fixture.pattern.CurrentValue = fixture.path + ".unreviewed"
+    elif boundary == "missing-focus":
+        fixture.state["focus"] = False
+    elif boundary == "foreign-foreground":
+        fixture.state["pid"] = os.getpid() + 1000
+    elif boundary == "different-owned-window":
+        fixture.state["foreground"] = 11
+    elif boundary == "partial-input":
+        fixture.state["send_count"] = 1
+    with pytest.raises(AssertionError):
+        fixture.controls.accept_file_picker(fixture.window, fixture.field, fixture.path)
+    assert fixture.controls.user.SendInput.call_count == (1 if boundary == "partial-input" else 0)
+    assert fixture.controls.actions == []
+    assert fixture.state["closed"] is False
+
+
+def test_musicgen_native_file_picker_retains_active_identity_if_dialog_stays_open():
+    import os
+
+    fixture = _musicgen_native_picker_probe()
+    fixture.state["keep_open"] = True
+    with pytest.raises(TimeoutError, match="closed actual native picker"):
+        fixture.controls.picker("Native picker", fixture.path)
+    assert fixture.packets == [[(1, 0x0D, 0), (1, 0x0D, 2)]]
+    assert fixture.controls.active_picker == {
+        "window": 10, "process_id": os.getpid(), "title": "Native picker", "owner_window": 20,
+    }
+    assert fixture.state["closed"] is False
+
+
+def test_musicgen_native_folder_picker_preserves_existing_selection_action():
+    fixture = _musicgen_native_picker_probe(folder=True)
+
+    def select(actual_window, names):
+        assert actual_window is fixture.window
+        assert names == ("Select Folder", "Select folder")
+        fixture.state["closed"] = True
+
+    fixture.controls.button = Mock(side_effect=select)
+    fixture.controls.accept_file_picker = Mock(side_effect=AssertionError("Folder action must remain explicit."))
+    fixture.controls.picker("Native picker", fixture.path, folder=True)
+    fixture.controls.button.assert_called_once()
+    fixture.controls.accept_file_picker.assert_not_called()
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.controls.active_picker is None
+
+
+def test_musicgen_native_picker_tracks_owned_identity_before_path_lookup():
+    import os
+
+    fixture = _musicgen_native_picker_probe()
+    fixture.controls.one = Mock(side_effect=LookupError("missing filename field"))
+    with pytest.raises(LookupError, match="missing filename field"):
+        fixture.controls.picker("Native picker", fixture.path)
+    assert fixture.controls.active_picker == {
+        "window": 10, "process_id": os.getpid(), "title": "Native picker", "owner_window": 20,
+    }
+    fixture.controls.user.SendInput.assert_not_called()
+
+
+@pytest.mark.parametrize("boundary", ("wrong-native-title", "missing-owner", "foreign-owner"))
+def test_musicgen_native_picker_registration_refuses_changed_native_identity(boundary):
+    import os
+
+    fixture = _musicgen_native_picker_probe()
+    if boundary == "wrong-native-title":
+        fixture.values[10]["title"] = "A different dialog"
+    elif boundary == "missing-owner":
+        fixture.values[10]["owner"] = 0
+    elif boundary == "foreign-owner":
+        fixture.state["owner_pid"] = os.getpid() + 1000
+    with pytest.raises(AssertionError):
+        fixture.controls.track_picker(fixture.window, "Native picker")
+    assert getattr(fixture.controls, "active_picker", None) is None
+    fixture.controls.user.SendInput.assert_not_called()
+
+
+def _cleanup_with_native_picker(probe, monkeypatch):
+    """A native common dialog suspends the deepest wx loop until Cancel returns."""
+    import threading
+
+    state = _cleanup_native_loops(probe)
+    captured = {"window": 501, "process_id": probe.os.getpid(),
+                "title": "Owned native file picker", "owner_window": 502}
+    observer = SimpleNamespace(active_picker=captured, api=None, stop=threading.Event())
+    observer.stop.set()  # Failure cleanup must not use the cancelled UIA until().
+    clock = [100.0]
+    monkeypatch.setattr(probe, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    state.wx.CallLater = lambda milliseconds, callback: state.queued.append(callback)
+    native_loop = object()
+    state.active.append(native_loop)
+    closed = []
+
+    class NativePickerUser:
+        exists = visible = enabled = True
+        owner_enabled = False
+        process_id = captured["process_id"]
+        owner_process_id = captured["process_id"]
+        title, owner = captured["title"], captured["owner_window"]
+        post_result = True
+
+        def IsWindow(self, handle):
+            return self.exists if handle == captured["window"] else parent_windows.IsWindow(handle)
+
+        def IsWindowVisible(self, handle):
+            assert handle == captured["window"]
+            return self.visible
+
+        def IsWindowEnabled(self, handle):
+            if handle == captured["window"]:
+                return self.enabled
+            if handle == captured["owner_window"]:
+                return self.owner_enabled
+            return parent_windows.IsWindowEnabled(handle)
+
+        def GetWindowThreadProcessId(self, handle, output):
+            if handle not in (captured["window"], captured["owner_window"]):
+                return parent_windows.GetWindowThreadProcessId(handle, output)
+            output._obj.value = (self.process_id if handle == captured["window"]
+                                 else self.owner_process_id)
+            return 17
+
+        def GetWindowTextW(self, handle, output, capacity):
+            assert handle == captured["window"] and capacity == 513
+            output.value = self.title
+            return len(self.title)
+
+        def GetWindow(self, handle, flag):
+            assert flag == 4
+            return self.owner if handle == captured["window"] else parent_windows.GetWindow(handle, flag)
+
+        def PostMessageW(self, handle, message, first, second):
+            closed.append((handle, message, first, second))
+            if self.post_result:
+                state.queued.append(self.dismiss)
+            return self.post_result
+
+        def dismiss(self):
+            self.exists = self.visible = False
+            # The HWND vanished; the native ShowModal has not returned yet.
+            state.queued.append(self.unwind)
+
+        def unwind(self):
+            assert state.active.pop() is native_loop
+            self.owner_enabled = True
+            state.closed.append("native-picker")
+
+    user = NativePickerUser()
+    parent_windows = state.cleanup.native_user
+    cleanup = probe.CleanupOwnedModals(state.wx, state.frame, state.frame.Close,
+        state.errors.append, native_picker=lambda: observer.active_picker)
+    cleanup.native_user = user
+    state.cleanup = cleanup
+    return SimpleNamespace(state=state, user=user, observer=observer, captured=captured,
+                           clock=clock, posted=closed, native_loop=native_loop)
+
+
+def test_cleanup_native_picker_precedes_wx_parent_even_after_observer_stop(monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+    case = _cleanup_with_native_picker(probe, monkeypatch)
+    state = case.state
+    state.errors.append("Original native action failure")
+    state.cleanup.request()
+    state.cleanup.request()
+    assert case.observer.stop.is_set() and case.observer.api is None
+    assert case.posted == [(501, 0x0010, 0, 0)]
+    assert state.musicgen.close_attempts == state.engines.close_attempts == 0
+    state.queued.pop(0)()  # Native HWND disappears; parent remains suspended.
+    state.queued.pop(0)()  # The readiness poll must wait for native loop unwind.
+    assert state.active[-1] is case.native_loop
+    assert state.musicgen.close_attempts == 0
+    state.queued.pop(0)()  # Actual native ShowModal returns and enables its owner.
+    assert state.closed == ["native-picker"]
+    assert state.musicgen.close_attempts == 0
+    state.drain()
+    assert state.closed == ["native-picker", "MusicGen", "EngineSettings", "frame"]
+    assert state.errors == ["Original native action failure"]
+    assert state.cleanup.finished is True and state.cleanup.native_pending is None
+    assert case.observer.active_picker == case.captured  # Retained plain metadata is enough.
+    assert len(case.posted) == 1
+    assert any(event == "cleanup-native-picker-settled" for event, _values in traces)
+
+
+@pytest.mark.parametrize("boundary", ["foreign-process", "rebound-title", "rebound-owner",
+    "foreign-owner", "suspended-picker", "post-refused"])
+def test_cleanup_native_picker_refusal_never_closes_outer_loop(monkeypatch, boundary):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    case = _cleanup_with_native_picker(probe, monkeypatch)
+    if boundary == "foreign-process":
+        case.user.process_id += 1
+    elif boundary == "rebound-title":
+        case.user.title = "Another native window"
+    elif boundary == "rebound-owner":
+        case.user.owner += 1
+    elif boundary == "foreign-owner":
+        case.user.owner_process_id += 1
+    elif boundary == "suspended-picker":
+        case.user.enabled = False
+    else:
+        case.user.post_result = False
+    case.state.cleanup.request()
+    case.state.cleanup.request()
+    assert case.state.cleanup.native_failed is True
+    assert len(case.state.errors) == 1
+    assert case.state.musicgen.close_attempts == case.state.engines.close_attempts == 0
+    assert case.state.closed == case.state.queued == []
+    assert case.posted == ([(501, 0x0010, 0, 0)] if boundary == "post-refused" else [])
+
+
+def test_cleanup_native_picker_deadline_cannot_advance_suspended_parent(monkeypatch):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    case = _cleanup_with_native_picker(probe, monkeypatch)
+    case.state.cleanup.request()
+    assert case.state.cleanup.native_deadline == 145.0
+    case.clock[0] = 145.0
+    case.state.cleanup.request()
+    assert case.state.cleanup.native_failed is True
+    assert len(case.state.errors) == 1 and "45-second allowance" in case.state.errors[0]
+    assert case.posted == [(501, 0x0010, 0, 0)]
+    assert case.state.musicgen.close_attempts == case.state.engines.close_attempts == 0
+    assert case.state.active[-1] is case.native_loop
+
+
+def test_cleanup_advances_after_actual_showmodal_return_and_scheduled_destroy(monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.cleanup.request()
+    state.tick_timers()  # EndModal alone is not ShowModal return/finally Destroy.
+    assert state.cleanup.pending is state.musicgen
+    assert state.musicgen.IsModal() is True
+    assert state.musicgen.scheduled is False
+    assert state.engines.close_attempts == 0
+    state.queued.pop(0)()  # ShowModal returns; finally schedules, but does not destroy.
+    assert state.musicgen.scheduled and not state.musicgen.IsModal()
+    assert state.musicgen.IsBeingDeleted() is False
+    state.tick_timers()
+    assert state.cleanup.pending is None
+    assert state.engines.close_attempts == 0  # Parent close belongs to the next event turn.
+    state.drain()
+    assert state.cleanup.pending is state.engines
+    assert state.engines.scheduled and state.engines.IsBeingDeleted() is False
+    state.tick_timers()
+    state.drain()
+    assert state.closed == ["MusicGen", "EngineSettings", "frame"]
+    assert state.errors == [] and state.cleanup.finished is True
+    settled = [values for event, values in traces if event == "cleanup-modal-settled"]
+    assert [value["destruction"] for value in settled] == ["scheduled", "scheduled"]
+
+
+def test_cleanup_late_inner_destroy_and_timer_cannot_clear_busy_outer(monkeypatch):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.engines.busy = True
+    state.cleanup.request()
+    late_inner_poll = state.timers[-1][1]
+    state.queued.pop(0)()
+    state.tick_timers()
+    state.drain()  # The outer Close is vetoed until its own worker settles.
+    assert state.cleanup.pending is state.engines
+    assert state.engines.close_attempts == 1
+    assert state.closed == ["MusicGen"]
+    state.musicgen.complete_destroy()  # Delayed inner event arrives after outer became pending.
+    late_inner_poll()
+    assert state.cleanup.pending is state.engines
+    assert state.engines.close_attempts == 1
+    assert state.closed == ["MusicGen"] and state.queued == []
+    state.engines.finish_worker()
+    state.drain()
+    state.tick_timers()
+    state.drain()
+    assert state.closed == ["MusicGen", "EngineSettings", "frame"]
+    assert state.errors == [] and state.cleanup.finished is True
+
+
+@pytest.mark.parametrize("boundary", ("still-modal", "disabled-owner"))
+def test_cleanup_scheduled_destroy_requires_modal_return_and_enabled_owner(monkeypatch, boundary):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.cleanup.request()
+    user = state.cleanup.native_user
+    original_enabled = user.IsWindowEnabled
+    if boundary == "still-modal":
+        state.musicgen.scheduled = True  # A Destroy request cannot release an active ShowModal.
+        assert state.musicgen.IsModal() is True
+    else:
+        state.queued.pop(0)()
+        owner = state.engines.GetHandle()
+        monkeypatch.setattr(user, "IsWindowEnabled",
+            lambda handle: False if handle == owner else original_enabled(handle))
+        assert state.musicgen.scheduled and not state.musicgen.IsModal()
+    state.tick_timers()
+    assert state.cleanup.pending is state.musicgen
+    assert state.engines.close_attempts == 0 and state.errors == []
+    if boundary == "still-modal":
+        state.queued.pop(0)()
+    else:
+        monkeypatch.setattr(user, "IsWindowEnabled", original_enabled)
+    state.tick_timers()
+    state.drain()
+    state.tick_timers()
+    state.drain()
+    assert state.closed == ["MusicGen", "EngineSettings", "frame"]
+    assert state.cleanup.finished is True and state.errors == []
+
+
+def test_cleanup_live_native_window_does_not_turn_readiness_error_into_destruction(monkeypatch):
+    probe, _traces = _cleanup_probe(monkeypatch)
+    state = _cleanup_native_loops(probe, deferred_destroy=True)
+    state.cleanup.request()
+    state.queued.pop(0)()
+    assert state.musicgen.scheduled
+    assert state.cleanup.native_user.IsWindow(state.musicgen.GetHandle())
+
+    def broken_modal_query():
+        raise RuntimeError("Readiness query failed while the native window is alive.")
+
+    monkeypatch.setattr(state.musicgen, "IsModal", broken_modal_query)
+    state.tick_timers()
+    assert state.cleanup.pending is state.musicgen
+    assert state.engines.close_attempts == 0
+    assert state.closed == ["MusicGen"]
+    assert len(state.errors) == 1 and "Readiness query failed" in state.errors[0]
+    assert state.cleanup.finished is False
