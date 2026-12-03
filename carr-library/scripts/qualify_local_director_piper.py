@@ -52,12 +52,14 @@ def exact_arguments(script):
     return {'text': script, 'input_kind': 'script', 'title': TITLE}
 
 
-def validate_fixture(reviewed, scope, script):
+def validate_fixture(reviewed, scope, script, *, tool='audio.plan'):
     """The test operator authorizes this exact draft, never arbitrary model work."""
     from carr_library.assistant import Plan
+    require(tool in ('audio.plan', 'audio.produce'), 'Unsupported fixture authorization.')
     require(isinstance(reviewed, Plan) and reviewed.scope == scope
-            and len(reviewed.steps) == 1 and reviewed.steps[0].tool == 'audio.plan',
-            'Only one exact editable audio.plan is authorized.')
+            and len(reviewed.steps) == 1 and reviewed.steps[0].tool == tool,
+            'Only one exact editable audio.plan is authorized.' if tool == 'audio.plan'
+            else 'Only one exact direct audio.produce is authorized.')
     require(dict(reviewed.steps[0].arguments) == exact_arguments(script),
             'The model changed the authorized script or supplied other arguments.')
     return reviewed
@@ -99,7 +101,7 @@ class OneLocalRequest:
 
 
 def propose_fixture(service, scope, script, profile_id, *, selected_voice,
-                    cancelled=lambda: False, evidence=None):
+                    cancelled=lambda: False, evidence=None, tool='audio.plan'):
     from carr_library.assistant.llm import local_plan_request, propose_local_plan
     from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
 
@@ -111,11 +113,15 @@ def propose_fixture(service, scope, script, profile_id, *, selected_voice,
             'Select the exact pinned local model profile.')
     require(script == script_for(selected_voice),
             'The explicit selected voice differs from the authorized authored script.')
+    require(tool in ('audio.plan', 'audio.produce'), 'Unsupported fixture authorization.')
+    action = ('Create exactly one editable audio.plan and no other action. Do not render or change any text, '
+              if tool == 'audio.plan' else
+              'The operator explicitly requests direct local production, not an editable draft. '
+              'Propose exactly one audio.produce and no other action. Do not execute it or change any text, ')
     instruction = ('The operator has selected the verified local Piper voice ID '
                    + json.dumps(selected_voice, ensure_ascii=False)
                    + ' for the Narrator role, language uk-UA. No voice selection is missing. '
-                   'Create exactly one editable audio.plan and no other action. '
-                   'Do not render or change any text, accents, punctuation, newlines, '
+                   + action + 'accents, punctuation, newlines, '
                    'voice ID, language or output setting. Its arguments must contain '
                    'exactly the keys text, input_kind and title. Set input_kind to "script" '
                    'and title to "' + TITLE + '". Set text to the literal contents of the '
@@ -143,7 +149,7 @@ def propose_fixture(service, scope, script, profile_id, *, selected_voice,
                             transport_observations=transport.calls,
                             ledger_records=ledger.report(identity))
     require(service.store.identities() == before, 'Proposal review created a job.')
-    validate_fixture(reviewed, scope, script)
+    validate_fixture(reviewed, scope, script, tool=tool)
     rows = ledger.report(identity)
     require(len(rows) == len(transport.calls) == 1
             and rows[0]['state'] == 'complete' and rows[0]['estimate_micros'] == 0
@@ -220,13 +226,28 @@ def verify_render(result, plan, expected_text, audio_root):
 
     require(result['status'] == 'complete' and result['source_sha256'] == plan.source_sha256,
             'The render does not belong to the exact typed source.')
-    master = Path(result['output']).resolve(strict=True)
+    raw_master = Path(result['output'])
+    require(not raw_master.is_symlink(), 'The master output is a symbolic link.')
+    master = raw_master.resolve(strict=True)
     require(master.is_relative_to(audio_root.resolve()) and master.suffix == '.wav',
             'The result escaped its audio destination or changed format.')
-    for record in result['files']:
-        path = master.parent / record['name']
-        require(path.stat().st_size == record['size'] and sha(path) == record['sha256'],
+    records = result['files']
+    require(isinstance(records, list) and bool(records), 'Missing production receipt inventory.')
+    names = set()
+    for record in records:
+        name = record.get('name') if isinstance(record, dict) else None
+        require(isinstance(name, str) and name not in ('', '.', '..')
+                and Path(name).name == name and '/' not in name and '\\' not in name
+                and ':' not in name and name not in names,
+                'Invalid or duplicate production receipt name.')
+        names.add(name)
+        path = master.parent / name
+        require(not path.is_symlink() and path.is_file() and path.resolve().parent == master.parent
+                and type(record.get('size')) is int and path.stat().st_size == record['size']
+                and sha(path) == record.get('sha256'),
                 'An output file differs from its production receipt.')
+    require({master.name, 'subtitles.srt', 'timeline.json'} <= names,
+            'Production receipt inventory omits a required output.')
     info = wav_info(master)
     require(info.frames == result['frames'] and info.frames > 0
             and info.rate == 24000 and info.channels == 2, 'Unexpected real speech geometry.')
@@ -243,8 +264,11 @@ def verify_render(result, plan, expected_text, audio_root):
             'The real speech is empty or digitally clipped.')
     require(len(result['stems']) == 1, 'The single selected role has an unexpected stem inventory.')
     for stem in result['stems']:
-        path = Path(stem).resolve(strict=True)
-        require(path.is_relative_to(audio_root.resolve()), 'A stem escaped the restored audio tree.')
+        raw_stem = Path(stem)
+        require(not raw_stem.is_symlink(), 'The stem output is a symbolic link.')
+        path = raw_stem.resolve(strict=True)
+        require(path.parent == master.parent and path.name in names and path != master,
+                'A stem escaped the restored audio tree or its production receipt is missing.')
         item = wav_info(path)
         require((item.frames, item.rate, item.channels) == (info.frames, info.rate, info.channels),
                 'A stem differs from the master geometry.')
@@ -262,6 +286,57 @@ def verify_render(result, plan, expected_text, audio_root):
             'stem_labels': result['stem_labels']}
 
 
+def run_direct_fixture(service, scope, reviewed, script, voice, registry, expected_plan, *,
+                       cancelled=lambda: False):
+    """Separate explicit approval of the real direct route; do not call Studio.render."""
+    validate_fixture(reviewed, scope, script, tool='audio.produce')
+    before_jobs = service.store.identities()
+    before_calls = len(registry.calls)
+    require(not list(scope.output_root.iterdir()), 'Direct output directory is not empty.')
+    reviewed = service.review(reviewed, cancelled=cancelled)
+    validate_fixture(reviewed, scope, script, tool='audio.produce')
+    typed = service.production.plan(dict(reviewed.steps[0].arguments),
+                                    max_bytes=scope.max_bytes, cancelled=cancelled)
+    check_plan(typed, script, voice)
+    require(typed == expected_plan, 'Manual and direct routes disagree on the typed plan.')
+    require(service.store.identities() == before_jobs and len(registry.calls) == before_calls
+            and not list(scope.output_root.iterdir()), 'Direct review executed work.')
+    # This qualification call is reached only after explicit operator authorization.
+    job = service.submit(reviewed)
+    require(len(registry.calls) == before_calls and not list(scope.output_root.iterdir()),
+            'Direct submission synthesized before dispatch.')
+    report = service.run(job, cancelled=cancelled)
+    require(report.status == 'complete' and report.completed == report.total == 1
+            and len(report.results) == 1, 'Direct production failed: ' + report.message)
+    row = report.results[0]
+    master = Path(row['output']).resolve(strict=True)
+    require(master.is_relative_to(scope.output_root.resolve()),
+            'Direct output escaped its independent approved directory.')
+    marker = json.loads((master.parent / 'complete.json').read_text(encoding='utf-8'))
+    require(marker['output_name'] == master.name and row['run_key'] == marker['run_key']
+            and row['source_sha256'] == marker['source_sha256'] == typed.source_sha256
+            and row['input_kind'] == typed.input_kind,
+            'Direct job and shared renderer disagree on source or output identity.')
+    expected = {(str(master.parent / item['name']), item['size'], item['sha256'])
+                for item in marker['files']}
+    observed = {(item['path'], item['size'], item['sha256']) for item in row['artifacts']}
+    require(expected == observed and len(expected) == len(row['artifacts']) == len(marker['files']),
+            'Direct job did not retain the complete renderer receipt.')
+    result = {**marker, 'output': str(master),
+              'stems': [str(master.parent / name) for name in marker['stem_names']]}
+    proof = verify_render(result, typed, (FIRST, SECOND), scope.output_root)
+    verify_initial_synthesis(registry.calls[before_calls:], voice)
+    persisted = service.get(job)
+    require(persisted.status == 'complete' and persisted.results == report.results,
+            'Direct completed receipt did not survive reopen.')
+    replay = service.run(job, cancelled=cancelled)
+    require(replay.status == 'complete' and replay.results == report.results
+            and len(registry.calls) == before_calls + 2,
+            'Direct completed replay repeated synthesis or changed its receipt.')
+    return {'job_id': job, 'artifact_receipts': row['artifacts'],
+            'synthesis_calls': 2, 'replay_synthesis_calls': 0, **proof}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', required=True, type=Path)
@@ -269,12 +344,15 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--timeout', type=float, default=600)
     parser.add_argument('--authorize-local-proposal', action='store_true')
+    parser.add_argument('--authorize-direct-production', action='store_true')
     args = parser.parse_args()
-    require(args.authorize_local_proposal and 1 <= args.timeout <= 900,
-            'Explicitly authorize this one local proposal and a 1..900 second budget.')
+    require(args.authorize_local_proposal and args.authorize_direct_production
+            and 1 <= args.timeout <= 900,
+            'Explicitly authorize both local proposals, direct production and a 1..900 second budget.')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
-    report = {'status': 'RUNNING', 'model_calls': 0, 'neural_synthesis': 'NOT_RUN', 'phases': [],
+    report = {'status': 'RUNNING', 'model_calls': 0, 'neural_synthesis': 'NOT_RUN',
+              'direct_neural_synthesis': 'NOT_RUN', 'direct_proposal': {}, 'phases': [],
               'network_policy': 'Existing Python numeric-loopback policy; not kernel network isolation.',
               'limitations': ['No human listening or manual review verdict.',
                               'No installed application, physical devices, NVDA or voice-cloning claim.']}
@@ -367,6 +445,7 @@ def main():
                 'Cancelled speech published a completed render.')
         phase('cancel_before_neural_synthesis')
         report['neural_synthesis'] = 'RUNNING'
+        original_typed = studio.plan()
         first = studio.render(cancelled=cancelled)
         first_proof = verify_render(first, studio.plan(), (FIRST, SECOND), studio.output_dir)
         verify_initial_synthesis(registry.calls, voice)
@@ -417,11 +496,33 @@ def main():
                 'The original source or selected model identity changed.')
         phase('independent_audio_restore', archive_sha256=sha(archive), synthesis_calls=0,
               original_audio_detached=True, restored_output_confined=True)
+        retained_saved_sha = sha(saved)
+        direct_before_calls = len(registry.calls)
+        direct_reviewed, direct_receipt = propose_fixture(service, scope, original, provider.id,
+            selected_voice=voice, cancelled=cancelled, evidence=report['direct_proposal'],
+            tool='audio.produce')
+        report['direct_proposal'].update(direct_receipt)
+        require(len(registry.calls) == direct_before_calls and not list(agent_root.iterdir()),
+                'Direct model review started synthesis or output publication.')
+        phase('actual_qwen_direct_review', selected_voice=voice)
+        report['direct_neural_synthesis'] = 'RUNNING'
+        direct = run_direct_fixture(service, scope, direct_reviewed, original, voice, registry,
+                                    original_typed, cancelled=cancelled)
+        require(sha(saved) == retained_saved_sha and sha(source) == source_sha
+                and current_studio_result(service, snapshot, 0) == row
+                and manifest.verify(require_complete=True) == inventory
+                and registry.cache_identity(voice, cancelled=cancelled) == identity
+                and sha(args.manifest) == report['manifest_sha256'],
+                'Direct production mutated the earlier editable result, source or model identity.')
+        report['direct_neural_synthesis'] = 'PASS'
+        phase('actual_direct_piper_and_verified_replay', **direct)
         report['status'] = 'PASS'
     except Exception as error:
         import traceback
         if report['neural_synthesis'] == 'RUNNING':
             report['neural_synthesis'] = 'FAIL'
+        if report['direct_neural_synthesis'] == 'RUNNING':
+            report['direct_neural_synthesis'] = 'FAIL'
         report.update(status='FAIL', error_type=type(error).__name__, error=str(error))
         (root / 'failure.txt').write_text(traceback.format_exc(), encoding='utf-8')
         raise

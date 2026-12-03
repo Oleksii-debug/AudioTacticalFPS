@@ -86,6 +86,7 @@ jobs:
             tests/assistant/test_res06_local_director_piper.py \
             tests/assistant/test_res06_registered_profile_handoff.py \
             tests/assistant/test_res06_json_object_planning.py \
+            tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_bound_parser_language.py \
             tests/assistant/test_res06_editable_source_authority.py \
             tests/audio/test_project_backup.py 2>&1 | tee res06-piper-results/source-tests.txt
@@ -165,7 +166,7 @@ jobs:
               '--manifest', os.environ['RES06_PIPER_MANIFEST'],
               '--ffmpeg', os.environ['CARR_FFMPEG'],
               '--output', os.environ['RES06_PIPER_OUTPUT'],
-              '--timeout', '600', '--authorize-local-proposal']
+              '--timeout', '600', '--authorize-local-proposal', '--authorize-direct-production']
           runpy.run_path('scripts/qualify_local_director_piper.py', run_name='__main__')
           PY
           python -B - <<'PY'
@@ -174,12 +175,16 @@ jobs:
           expected = {'cancel_before_model_dispatch', 'actual_qwen_exact_review',
               'typed_plan_and_editable_project_reload', 'cancel_before_neural_synthesis',
               'actual_piper_two_line_render', 'completed_render_reuse',
-              'selective_real_speech_rerender', 'independent_audio_restore'}
+              'selective_real_speech_rerender', 'independent_audio_restore',
+              'actual_qwen_direct_review', 'actual_direct_piper_and_verified_replay'}
           assert report['status'] == report['neural_synthesis'] == 'PASS'
           assert report['model_calls'] == 1 and report['estimated_micros'] == 0
           assert {row['name'] for row in report['phases']} == expected
           assert len(report['phases']) == len(expected) and all(row['status'] == 'PASS' for row in report['phases'])
-          assert len(report['actual_synthesis_calls']) == 3
+          assert report['direct_neural_synthesis'] == 'PASS'
+          assert report['direct_proposal']['model_calls'] == 1 and report['direct_proposal']['estimated_micros'] == 0
+          assert report['direct_proposal']['operation_id'] != report['operation_id']
+          assert len(report['actual_synthesis_calls']) == 5
           assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
           PY
       - name: Preserve source-bound reports without weights or audio

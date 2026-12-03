@@ -301,3 +301,153 @@ def test_recorded_real_proposal_still_requires_title_and_terminal_line_break(cas
         probe.validate_fixture(plan, scope, script)
     assert engine.calls == [] and service.store.identities() == ()
     assert not list(scope.output_root.iterdir())
+
+
+@pytest.mark.parametrize('variant', ['exact', 'editable-only', 'changed-text', 'wrong-voice',
+                                     'wrong-language', 'extra-step', 'missing-title'])
+def test_direct_proposal_requires_its_own_exact_review(case, monkeypatch, variant):
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    arguments = probe.exact_arguments(script)
+    if variant == 'changed-text':
+        arguments['text'] = script.replace(probe.SECOND, probe.EDITED)
+    elif variant == 'wrong-voice':
+        arguments['text'] = script.replace(VOICE, 'unselected:voice')
+    elif variant == 'wrong-language':
+        arguments['text'] = script.replace('language=uk-UA', 'language=fr')
+    elif variant == 'missing-title':
+        del arguments['title']
+    encoded = response(probe, arguments, tool='audio.plan' if variant == 'editable-only' else 'audio.produce',
+                       extra=variant == 'extra-step')
+    calls = []
+
+    def post(self, selected, route, payload, headers, **options):
+        instruction = json.loads(json.loads(payload)['messages'][0]['content'].split(
+            'USER INSTRUCTION JSON:\n', 1)[1])['instruction']
+        assert 'explicitly requests direct local production' in instruction
+        assert 'Propose exactly one audio.produce' in instruction
+        calls.append(payload)
+        return encoded
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    if variant == 'exact':
+        plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+            selected_voice=VOICE, tool='audio.produce')
+        assert receipt['model_calls'] == 1 and receipt['estimated_micros'] == 0
+        probe.validate_fixture(plan, scope, script, tool='audio.produce')
+        with pytest.raises(ValueError, match='editable audio.plan'):
+            probe.validate_fixture(plan, scope, script)
+    else:
+        with pytest.raises((ValueError, PermissionError)):
+            probe.propose_fixture(service, scope, script, profile.id,
+                selected_voice=VOICE, tool='audio.produce')
+    assert len(calls) == 1 and engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
+
+
+def test_direct_route_executes_only_after_review_and_replays_receipt(case, monkeypatch):
+    import shutil
+    probe, service, scope, profile, _ = case
+
+    class RegionalFixture(FixtureEngine):
+        def synthesize(self, text, output, *, language, **kwargs):
+            return super().synthesize(text, output, language=language.split('-')[0], **kwargs)
+
+    binary = shutil.which('ffmpeg')
+    assert binary, 'This source contract requires FFmpeg.'
+    engine = RegionalFixture()
+    observed = probe.ObservedRegistry(VoiceRegistry([engine]))
+    service.production = LocalProduction(service.app.root, registry=observed, ffmpeg=binary)
+    script = probe.script_for(VOICE)
+    monkeypatch.setattr(DirectTransport, 'post', lambda *args, **kwargs:
+        response(probe, probe.exact_arguments(script), tool='audio.produce'))
+    plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+        selected_voice=VOICE, tool='audio.produce')
+    manual, _ = service.production.editable_plan(probe.exact_arguments(script), max_bytes=scope.max_bytes)
+    assert not observed.calls and not service.store.identities()
+    proof = probe.run_direct_fixture(service, scope, plan, script, VOICE, observed, manual)
+    assert proof['synthesis_calls'] == 2 and proof['replay_synthesis_calls'] == 0
+    assert receipt['model_calls'] == 1 and len(engine.calls) == len(observed.calls) == 2
+    assert proof['artifact_receipts'] and proof['frames'] > 0
+
+
+@pytest.mark.parametrize('variant', [
+    'valid', 'empty', 'missing-master', 'missing-stem', 'missing-subtitles',
+    'missing-timeline', 'duplicate', 'traversal', 'absolute', 'symlink',
+    'bool-size', 'wrong-stem-directory', 'master-as-stem', 'symlink-master', 'symlink-stem',
+])
+def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch, variant):
+    """The qualification verifier must fail closed even if readable WAVs exist."""
+    import wave
+    from types import SimpleNamespace
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / 'scripts'))
+    probe = importlib.import_module('qualify_local_director_piper')
+    root = tmp_path / 'audio'
+    root.mkdir()
+    run = root / 'run'
+    run.mkdir()
+    master, stem = run / 'master.wav', run / 'stem.wav'
+    for path in (master, stem):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((2, 2, 24000, 64, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x41\x01' * 128)
+    srt, timeline = run / 'subtitles.srt', run / 'timeline.json'
+    srt.write_text('Ранок.\nHello.', encoding='utf-8')
+    timeline.write_text(json.dumps({'lines': [{'role': 'Narrator'}] * 2}), encoding='utf-8')
+
+    def receipt(path, name=None):
+        return {'name': name or path.name, 'size': path.stat().st_size,
+                'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+    def link_to(path, target):
+        try:
+            path.symlink_to(target)
+        except (OSError, NotImplementedError):
+            pytest.skip('Creating symbolic links is unavailable on this host.')
+
+    files = [receipt(path) for path in (master, stem, srt, timeline)]
+    result = {'status': 'complete', 'source_sha256': 'fixture', 'output': str(master),
+              'frames': 64, 'files': files, 'stems': [str(stem)],
+              'measurements': {'clipped': False},
+              'stem_labels': {'stem.wav': 'Narrator (pre-master)'}, 'run_key': 'fixture'}
+    plan = SimpleNamespace(source_sha256='fixture', render_schema_version=3)
+    if variant == 'empty':
+        files.clear()
+    elif variant.startswith('missing-'):
+        del files[{'missing-master': 0, 'missing-stem': 1,
+                   'missing-subtitles': 2, 'missing-timeline': 3}[variant]]
+    elif variant == 'duplicate':
+        files.append(dict(files[0]))
+    elif variant in ('traversal', 'absolute'):
+        outside = root / 'other.txt'
+        outside.write_text('fixture', encoding='utf-8')
+        files.append(receipt(outside, '../other.txt' if variant == 'traversal' else str(outside)))
+    elif variant == 'symlink':
+        alias = run / 'alias.wav'
+        link_to(alias, master)
+        files.append(receipt(alias))
+    elif variant == 'bool-size':
+        tiny = run / 'tiny'
+        tiny.write_bytes(b'x')
+        row = receipt(tiny)
+        row['size'] = True
+        files.append(row)
+    elif variant == 'wrong-stem-directory':
+        outside = root / 'stem.wav'
+        outside.write_bytes(stem.read_bytes())
+        result['stems'] = [str(outside)]
+    elif variant == 'master-as-stem':
+        result['stems'] = [str(master)]
+    elif variant == 'symlink-master':
+        alias = run / 'master-alias.wav'
+        link_to(alias, master)
+        result['output'] = str(alias)
+    elif variant == 'symlink-stem':
+        alias = run / 'stem-alias.wav'
+        link_to(alias, stem)
+        result['stems'] = [str(alias)]
+    if variant == 'valid':
+        assert probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)['frames'] == 64
+    else:
+        with pytest.raises(ValueError):
+            probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)
