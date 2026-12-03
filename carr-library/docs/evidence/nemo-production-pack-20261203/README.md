@@ -27,6 +27,13 @@ save/reopen, six exports and released leases. Synthetic timed text is explicit.
 DER is a measurement only; no general/Ukrainian quality threshold is invented.
 Exact firewall evidence remains separate from any OS-isolation claim.
 
-This source checkpoint is unreferenced. Workflow and trigger-audit companion
-are being frozen separately. Parsing, collection and current native execution
+The new literal branch is verification/res07-nemo-production-pack-20261203.
+Linux completes all three modules first; the Windows job requires that success,
+runs the same complete modules, and rereads its own original source verdict
+before any native asset acquisition. Both isolated environments use actual
+CPython3.11.18; Windows3.11.9 is only the authenticated-runtime bootstrap.
+The existing14 requirements are version-pinned; universal test/trusted-client
+closures are separately hash-locked. No claim says all14 are hash-locked.
+All64 inherited workflow blobs are unchanged from the complete independent
+26cf trigger audit, with zero matching pushes and no workflow_run cascade. Parsing, collection and current native execution
 remain NOT_RUN. Historical277 proof8d10/run47179551152 is not transferred.
