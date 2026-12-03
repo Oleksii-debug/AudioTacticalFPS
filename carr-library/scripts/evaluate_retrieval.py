@@ -224,8 +224,17 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         by_edition = {}
         revisions = {}
         for identity, original in docs.items():
-            imported = app.add_text(workspace, identity, original)
+            # Independent projections must use identical tie-break identities.
+            # Domain-separated fixture IDs are stable without leaking relevance labels
+            # or imposing order by the fixture's title/edition numbering. Only the
+            # disposable evaluation workspace uses these explicit catalog IDs.
+            work_id = sha256(('res11-gold-work\0' + identity).encode('utf-8')).hexdigest()[:32]
+            edition_id = sha256(('res11-gold-edition\0' + identity).encode('utf-8')).hexdigest()[:32]
+            imported = app.add_text(workspace, identity, original,
+                                    work_id=work_id, edition_id=edition_id)
             edition = imported['edition']
+            if edition != edition_id:
+                raise RuntimeError('Gold import did not preserve explicit edition identity.')
             if edition in by_edition:
                 raise ValueError('Gold documents collapsed into the same edition.')
             if (type(imported.get('id')) is not str or not imported['id'].strip()
