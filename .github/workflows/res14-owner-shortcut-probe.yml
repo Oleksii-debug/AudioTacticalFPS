@@ -1,0 +1,77 @@
+name: RES-14 owner shortcut native diagnostic
+
+on:
+  push:
+    branches:
+      - resonance/res14-owner-shortcut-probe-e28-20261203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-owner-shortcut-probe-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  shortcut:
+    name: Windows PowerShell shortcut persistence diagnostic
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Reproduce the shipped CMD and preserve exact native link values
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $reportDir = Join-Path $env:GITHUB_WORKSPACE 'shortcut-diagnostics'
+          if (Test-Path -LiteralPath $reportDir) { throw 'Diagnostic report directory already exists.' }
+          New-Item -ItemType Directory -Path $reportDir | Out-Null
+          $root = Join-Path $env:RUNNER_TEMP ('resonance-shortcut-probe-' + [Guid]::NewGuid().ToString('N'))
+          if (Test-Path -LiteralPath $root) { throw 'Diagnostic workspace already exists.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $created = (Get-Item -LiteralPath $root).CreationTimeUtc.Ticks
+          $env:RESONANCE_SHORTCUT_ROOT = $root
+          $env:RESONANCE_SHORTCUT_REPORT = Join-Path $reportDir 'shortcut-observation.json'
+          $env:RESONANCE_SHORTCUT_PROBE = Join-Path $env:GITHUB_WORKSPACE 'carr-library/scripts/windows_owner_shortcut_probe.ps1'
+          $env:LOCALAPPDATA = Join-Path $root 'isolated-profile'
+          $env:TEMP = Join-Path $root 'isolated-temp'
+          $env:TMP = $env:TEMP
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA, $env:TEMP | Out-Null
+          $lines = @(
+            '@echo off',
+            'setlocal DisableDelayedExpansion',
+            'set "PSModulePath="',
+            'chcp 65001 >nul',
+            '"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "$ErrorActionPreference=''Stop''; [Console]::OutputEncoding=[Text.UTF8Encoding]::new(); $env:RESONANCE_PROBE_LABEL=''Резонанс (Resonance)''; & ([ScriptBlock]::Create([IO.File]::ReadAllText($env:RESONANCE_SHORTCUT_PROBE,[Text.Encoding]::UTF8)))"',
+            'exit /b %ERRORLEVEL%'
+          )
+          $cmd = Join-Path $root 'probe.cmd'
+          [IO.File]::WriteAllText($cmd, (($lines -join "`r`n") + "`r`n"), [Text.UTF8Encoding]::new($false))
+          Copy-Item -LiteralPath $cmd -Destination (Join-Path $reportDir 'invocation.cmd.txt')
+          [ordered]@{ source_commit=$env:GITHUB_SHA; source_template='d71b73ec31cb3a7ea1f9afd73b2036668c6f46c6'; run=$env:GITHUB_RUN_ID; probe_sha256=(Get-FileHash -LiteralPath $env:RESONANCE_SHORTCUT_PROBE -Algorithm SHA256).Hash.ToLowerInvariant(); dummy_launcher_execution='NOT_RUN'; product_qualification='NOT_RUN' } | ConvertTo-Json | Set-Content (Join-Path $reportDir 'source-identity.json') -Encoding utf8
+          $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
+          $code = 1
+          Push-Location $root
+          try {
+            & (Join-Path $env:SystemRoot 'System32/cmd.exe') /d /c '.\probe.cmd' 2>&1 | Tee-Object (Join-Path $reportDir 'native-probe.txt')
+            $code = $LASTEXITCODE
+          } finally {
+            Pop-Location
+            $item = Get-Item -LiteralPath $root -Force
+            if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $item.CreationTimeUtc.Ticks -ne $created) { throw 'Diagnostic workspace identity changed; retained.' }
+            Remove-Item -LiteralPath $root -Recurse -Force
+          }
+          if (!(Test-Path -LiteralPath $env:RESONANCE_SHORTCUT_REPORT -PathType Leaf)) { throw 'The native probe did not publish its observation.' }
+          exit $code
+      - name: Retain bounded first-party diagnostic text
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-owner-shortcut-diagnostic-${{ github.sha }}
+          path: shortcut-diagnostics/*
+          if-no-files-found: error
+          retention-days: 7
