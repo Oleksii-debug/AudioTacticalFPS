@@ -92,8 +92,9 @@ def test_nonempty_valid_candidate_still_admitted(classifier, groups, word):
     with Image.new('RGB', (80, 80), 'white') as image:
         result, candidate = regions.language_candidates(image, raw, tsv,
             SimpleNamespace(languages='eng+ukr', max_pixels=20_000_000), lambda: 60,
-            lambda image, name, **kwargs: wire([word]))
-    assert candidate == wire([word])
+            lambda image, name, **kwargs: (wire([word] * groups, groups=groups)
+                if name == 'language-page' else wire([word])))
+    assert candidate == wire([word] * groups, groups=groups)
     assert result['status'] == 'single_language_page_candidate'
     assert result['first_pass_raw_text'] == raw
     assert result['first_pass_raw_tsv'] == tsv
