@@ -53,7 +53,7 @@ jobs:
         id: identity
         run: |
           set -euo pipefail
-          python -I -B - <<'PY'
+          python -I -B -X utf8 - <<'PY'
           import json
           import os
           from pathlib import Path
@@ -70,7 +70,7 @@ jobs:
           suffix = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
           runtime = Path(os.environ["RUNNER_TEMP"]) / ("res11-acquisition-python-" + suffix)
           assert not runtime.exists()
-          subprocess.check_call([sys.executable, "-I", "-B", "-m", "venv", str(runtime)])
+          subprocess.check_call([sys.executable, "-I", "-B", "-X", "utf8", "-m", "venv", str(runtime)])
           executable = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
           assert executable.is_file()
           with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as output:
@@ -86,14 +86,14 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          python -I -B - <<'PY'
+          python -I -B -X utf8 - <<'PY'
           import os
           from pathlib import Path
           import subprocess
           import tomllib
           project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
           dependencies = project["dependencies"] + project["optional-dependencies"]["test"]
-          subprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-m", "pip", "install", *dependencies])
+          subprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "-m", "pip", "install", *dependencies])
           PY
       - name: Prepare hash-pinned Windows and native test dependencies only
         id: windows_dependencies
@@ -102,21 +102,21 @@ jobs:
         timeout-minutes: 10
         run: |
           $ErrorActionPreference = 'Stop'
-          & $env:ACQUISITION_PYTHON -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:ACQUISITION_PYTHON -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact uninstalled source and consistent dependency runtime
         id: runtime
         run: |
           set -euo pipefail
-          python -I -B - <<'PY' 2>&1 | tee acquisition-source-results/runtime.txt
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee acquisition-source-results/runtime.txt
           import os
           from pathlib import Path
           import subprocess
           executable = os.environ["ACQUISITION_PYTHON"]
-          subprocess.check_call([executable, "-I", "-B", "-m", "pip", "check"])
-          packages = subprocess.check_output([executable, "-I", "-B", "-m", "pip", "list", "--format=json"])
+          subprocess.check_call([executable, "-I", "-B", "-X", "utf8", "-m", "pip", "check"])
+          packages = subprocess.check_output([executable, "-I", "-B", "-X", "utf8", "-m", "pip", "list", "--format=json"])
           Path("acquisition-source-results/dependencies.json").write_bytes(packages)
           proof = """
           import importlib.metadata as metadata
@@ -126,6 +126,7 @@ jobs:
           import sys
           root = Path(".").resolve(strict=True)
           assert sys.flags.isolated and sys.dont_write_bytecode
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
           assert not list(metadata.distributions(name="universal-research-library"))
           sys.path[:0] = [str(root / "src"), str(root)]
           import bootstrap
@@ -142,7 +143,7 @@ jobs:
           print(json.dumps(result), flush=True)
           """
           import textwrap
-          result = subprocess.check_output([executable, "-I", "-B", "-c", textwrap.dedent(proof)])
+          result = subprocess.check_output([executable, "-I", "-B", "-X", "utf8", "-c", textwrap.dedent(proof)])
           Path("acquisition-source-results/source-runtime.json").write_bytes(result)
           print(result.decode("utf-8"), end="")
           PY
@@ -152,7 +153,7 @@ jobs:
         timeout-minutes: 8
         run: |
           set -euo pipefail
-          python -I -B - <<'PY' 2>&1 | tee acquisition-source-results/complete-source-modules.txt
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee acquisition-source-results/complete-source-modules.txt
           import json
           import os
           from pathlib import Path
@@ -177,7 +178,7 @@ jobs:
                               complete_modules=True, node_selection=False,
                               skips_allowed=False, expected_failures_allowed=False),
                          indent=2) + "\n", encoding="utf-8")
-          command = [os.environ["ACQUISITION_PYTHON"], "-I", "-B", "scripts/ci_check.py", "--jobs", "2", *modules]
+          command = [os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "scripts/ci_check.py", "--jobs", "2", *modules]
           print(json.dumps(dict(command=command)), flush=True)
           raise SystemExit(subprocess.call(command))
           PY
@@ -195,7 +196,7 @@ jobs:
             $exception = $null
             $log = "acquisition-source-results/native-$language.txt"
             try {
-              & $env:ACQUISITION_PYTHON -I -B tests/ui/native_acquisition_isbn_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "acquisition-source-results/native-$language.json" --timeout 90 2>&1 | Tee-Object $log
+              & $env:ACQUISITION_PYTHON -I -B -X utf8 tests/ui/native_acquisition_isbn_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "acquisition-source-results/native-$language.json" --timeout 90 2>&1 | Tee-Object $log
               $code = $LASTEXITCODE
             } catch {
               $exception = $_.Exception.ToString()
@@ -218,7 +219,7 @@ jobs:
           NATIVE_OUTCOME: ${{ steps.native.outcome }}
         run: |
           set -euo pipefail
-          python -I -B - <<'PY'
+          python -I -B -X utf8 - <<'PY'
           import importlib.metadata as metadata
           import json
           import os
@@ -237,7 +238,7 @@ jobs:
           (result / "outcomes.json").write_text(json.dumps(outcomes, indent=2) + "\n", encoding="utf-8")
           for gate in ("identity", "dependencies", "runtime", "complete_modules"):
               assert outcomes[gate] == "success", (gate, outcomes[gate])
-          subprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-c",
+          subprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "-c",
               "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"])
           if windows:
               assert outcomes["native_windows_both_locales"] == "success"

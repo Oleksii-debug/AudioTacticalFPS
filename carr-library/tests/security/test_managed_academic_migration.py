@@ -664,9 +664,11 @@ def test_committed_runnable_b_recovery_preserves_new_editions_notes_and_sources(
     assert maintenance.marker(d.root)['state'] == 'complete'
     assert current.database.read_bytes() == original_database
     assert {path.name: path.read_bytes() for path in current.assets_dir.iterdir()} == original_sources
-    assert version(current.database) == 6
+    # Observe recovery's sidecars before test-owned SQLite reads: even a
+    # closed mode=ro WAL connection can leave its own empty -wal and -shm.
     assert not any(Path(str(current.database) + suffix).exists()
                    for suffix in ('-wal', '-shm', '-journal'))
+    assert version(current.database) == 6
     with current.read(d.workspace) as db:
         assert AcademicLibrary(db, d.workspace).get(value.reference_id) == reference
         assert db.execute('SELECT description FROM workspace_meta WHERE workspace=?',
