@@ -336,3 +336,37 @@ def test_real_initial_predicate_requires_the_pinned_language_title(language, tit
     rows.append(dict(expected, hwnd=300))
     with pytest.raises(AssertionError, match="additional live setup wizard"):
         ready()
+
+
+@pytest.mark.parametrize(("language", "caption"), [
+    ("en", "&Next"),
+    ("uk", "&Далі"),
+])
+def test_real_button_predicate_uses_the_activated_inno_next_caption(language, caption):
+    # is-6_7_4 Setup.MainFunc.SetActiveLanguage strips the legacy " >";
+    # Setup.WizardForm assigns that activated message directly to NextButton.
+    # Exercise the actual method without creating or claiming a native control.
+    assert C["wizard_labels"](language, "0.2.0.dev3")["next"] == caption
+    rows, roots = [], []
+    def observed(root):
+        roots.append(root)
+        return rows
+    native = SimpleNamespace(rows=observed)
+    def button():
+        return C["Native"].button(native, 100, caption)
+    expected = {"hwnd": 101, "class_name": "TNewButton", "text": caption,
+                "visible": True, "enabled": True}
+    obsolete = dict(expected, hwnd=201, text=caption + " >")
+    rows[:] = [obsolete]
+    assert button() is None
+    for field, value in (("class_name", "TNewStaticText"), ("visible", False),
+                         ("enabled", False), ("text", caption.replace("&", ""))):
+        rows[:] = [dict(expected, **{field: value})]
+        assert button() is None
+    for class_name in ("TNewButton", "Button"):
+        rows[:] = [obsolete, dict(expected, class_name=class_name)]
+        assert button() == expected["hwnd"]
+    rows[:] = [expected, dict(expected, hwnd=301)]
+    with pytest.raises(AssertionError, match="button caption is ambiguous"):
+        button()
+    assert roots and set(roots) == {100}

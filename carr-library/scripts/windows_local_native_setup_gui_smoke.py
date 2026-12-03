@@ -28,9 +28,11 @@ LOCALE_SECONDS = 300
 HARD_SECONDS = 670
 MAX_WINDOWS = 256
 MAX_BYTES = 32 * 1024**2
+# is-6_7_4 SetActiveLanguage removes the legacy ' >' from msgButtonNext
+# before WizardForm assigns it; raw .isl strings are not the runtime captions.
 LABELS = {
     "en": {
-        "wizard": "Setup - Resonance", "next": "&Next >", "install": "&Install",
+        "wizard": "Setup - Resonance", "next": "&Next", "install": "&Install",
         "cancel": "Cancel", "yes": "&Yes", "consent":
             "Download the two Windows setup files (about 1.3 MB)",
         "approval": "Select the download checkbox to continue, or cancel setup. A silent first install requires /CARRLOCALNATIVE=YES.",
@@ -40,7 +42,7 @@ LABELS = {
         "exit": "Setup is not complete. If you exit now, the program will not be installed.\n\nYou may run Setup again at another time to complete the installation.\n\nExit Setup?",
     },
     "uk": {
-        "wizard": "Встановлення — Resonance", "next": "&Далі >", "install": "&Встановити",
+        "wizard": "Встановлення — Resonance", "next": "&Далі", "install": "&Встановити",
         "cancel": "Скасувати", "yes": "&Так", "consent":
             "Завантажити два файли для Windows (близько 1,3 МБ)",
         "approval": "Позначте згоду на завантаження, щоб продовжити, або скасуйте встановлення. Перше тихе встановлення потребує /CARRLOCALNATIVE=YES.",
