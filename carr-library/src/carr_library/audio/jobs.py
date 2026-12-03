@@ -1,7 +1,7 @@
 """Crash-safe local checkpoints and content-addressed audio cache."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import ctypes
 import hashlib
 import json
@@ -823,60 +823,68 @@ class ChunkCache:
             check_cancelled(self.cancelled)
             return None
         try:
-            check_cancelled(self.cancelled)
-            identities = {meta: file_identity(regular_file(meta))}
-            check_cancelled(self.cancelled)
-            info = read_json(meta, limit=65536)
-            check_cancelled(self.cancelled)
-            if (not isinstance(info, dict) or type(info.get('schema_version')) is not int
-                    or info['schema_version'] != 1 or info.get('key') != key):
-                raise ValueError('Invalid chunk checkpoint.')
-            if any(type(info.get(field)) is not int or info[field] <= 0
-                   for field in ('size', 'frames', 'sample_rate', 'channels')):
-                raise ValueError('Invalid chunk checkpoint dimensions.')
-            audio_identity = identities[audio] = file_identity(regular_file(audio))
-            if (audio_identity[2] != info['size']
-                    or sha256_file(audio, cancelled=self.cancelled, expected_identity=audio_identity) != info['sha256']):
-                raise ValueError('Audio chunk checksum mismatch.')
-            from .ffmpeg import wav_info
-            current = wav_info(audio)
-            check_cancelled(self.cancelled)
-            if (current.frames, current.rate, current.channels) != (info['frames'], info['sample_rate'], info['channels']):
-                raise ValueError('Audio chunk format mismatch.')
-            companions = info.get('companions', [])
-            if not isinstance(companions, list):
-                raise ValueError('Invalid audio companion inventory.')
-            seen = set()
-            for companion in companions:
-                if not isinstance(companion, dict):
-                    raise ValueError('Invalid audio companion record.')
-                name = companion['name']
-                if name not in (key + '.mid', key + '.music.json') or name in seen:
-                    raise ValueError('Invalid audio companion path.')
-                seen.add(name)
-                if type(companion.get('size')) is not int or companion['size'] < 0:
-                    raise ValueError('Invalid audio companion size.')
-                path = self.root / name
-                identity = identities[path] = file_identity(regular_file(path))
-                if (identity[2] != companion['size']
-                        or sha256_file(path, cancelled=self.cancelled, expected_identity=identity) != companion['sha256']):
-                    raise ValueError('Audio companion checksum mismatch.')
-            if any((path.exists() or path.is_symlink()) and path.name not in seen
-                   for path in paths[2:]):
-                raise ValueError('Uncommitted audio companion.')
-            check_cancelled(self.cancelled)
-            # All components must still be the admitted snapshots. A WAV format
-            # check or later companion hash can outlive an earlier byte check.
-            for path, identity in identities.items():
+            # Keep each admitted component open through the full lookup. Windows
+            # handles deny concurrent writers; native change-time checks retain
+            # freshness across format checks and later companion hashes.
+            with ExitStack() as readers:
                 check_cancelled(self.cancelled)
-                try:
-                    current_identity = file_identity(regular_file(path))
-                except (OSError, ValueError) as exc:
+                identities = {meta: file_identity(regular_file(meta))}
+                readers.enter_context(verified_reader(meta, expected_identity=identities[meta]))
+                check_cancelled(self.cancelled)
+                info = read_json(meta, limit=65536)
+                check_cancelled(self.cancelled)
+                if (not isinstance(info, dict) or type(info.get('schema_version')) is not int
+                        or info['schema_version'] != 1 or info.get('key') != key):
+                    raise ValueError('Invalid chunk checkpoint.')
+                if any(type(info.get(field)) is not int or info[field] <= 0
+                       for field in ('size', 'frames', 'sample_rate', 'channels')):
+                    raise ValueError('Invalid chunk checkpoint dimensions.')
+                audio_identity = identities[audio] = file_identity(regular_file(audio))
+                readers.enter_context(verified_reader(audio, expected_identity=audio_identity))
+                if (audio_identity[2] != info['size']
+                        or sha256_file(audio, cancelled=self.cancelled, expected_identity=audio_identity) != info['sha256']):
+                    raise ValueError('Audio chunk checksum mismatch.')
+                from .ffmpeg import wav_info
+                current = wav_info(audio)
+                check_cancelled(self.cancelled)
+                if (current.frames, current.rate, current.channels) != (info['frames'], info['sample_rate'], info['channels']):
+                    raise ValueError('Audio chunk format mismatch.')
+                companions = info.get('companions', [])
+                if not isinstance(companions, list):
+                    raise ValueError('Invalid audio companion inventory.')
+                seen = set()
+                for companion in companions:
+                    if not isinstance(companion, dict):
+                        raise ValueError('Invalid audio companion record.')
+                    name = companion['name']
+                    if name not in (key + '.mid', key + '.music.json') or name in seen:
+                        raise ValueError('Invalid audio companion path.')
+                    seen.add(name)
+                    if type(companion.get('size')) is not int or companion['size'] < 0:
+                        raise ValueError('Invalid audio companion size.')
+                    path = self.root / name
+                    identity = identities[path] = file_identity(regular_file(path))
+                    readers.enter_context(verified_reader(path, expected_identity=identity))
+                    if (identity[2] != companion['size']
+                            or sha256_file(path, cancelled=self.cancelled, expected_identity=identity) != companion['sha256']):
+                        raise ValueError('Audio companion checksum mismatch.')
+                if any((path.exists() or path.is_symlink()) and path.name not in seen
+                       for path in paths[2:]):
+                    raise ValueError('Uncommitted audio companion.')
+                check_cancelled(self.cancelled)
+                # All components must still be the admitted snapshots. A WAV format
+                # check or later companion hash can outlive an earlier byte check.
+                for path, identity in identities.items():
                     check_cancelled(self.cancelled)
-                    raise RuntimeError('A cached audio component changed during verification; retry.') from exc
-                check_cancelled(self.cancelled)
-                if current_identity != identity:
-                    raise RuntimeError('A cached audio component changed during verification; retry.')
+                    try:
+                        current_identity = file_identity(regular_file(path))
+                    except (OSError, ValueError) as exc:
+                        check_cancelled(self.cancelled)
+                        raise RuntimeError('A cached audio component changed during verification; retry.') from exc
+                    check_cancelled(self.cancelled)
+                    if current_identity != identity:
+                        raise RuntimeError('A cached audio component changed during verification; retry.')
+            check_cancelled(self.cancelled)
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             # Stop or an unreadable component is not proof of corruption.

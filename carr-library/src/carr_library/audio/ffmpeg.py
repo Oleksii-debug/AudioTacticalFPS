@@ -6,7 +6,8 @@ concatenation only writes a standard RIFF/RF64 container; DSP stays in FFmpeg.
 from __future__ import annotations
 
 from array import array
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 import json
 import math
@@ -25,11 +26,66 @@ from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
 from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
+from .capture_types import AudioBudget, integer
 
 
 # Part of the scene-mix and completed-production cache identity. Increment when
 # a mixing algorithm changes, without invalidating expensive speech/music cues.
 MIX_REVISION = 2
+
+
+_FFMPEG_THREADS = ContextVar('carr_ffmpeg_threads', default=None)
+
+
+@contextmanager
+def ffmpeg_thread_budget(cpu_slots):
+    """Bind graph pools to the held production lease, without an OS quota claim.
+
+    Native I/O and codec helpers also own threads. The existing worker contract
+    permits at most 64 graph workers; nested operations cannot widen admission.
+    """
+    integer(cpu_slots, 'Reserved CPU slots', 1, 65536)
+    previous = _FFMPEG_THREADS.get()
+    limit = min(cpu_slots, 64, previous if previous is not None else 64)
+    token = _FFMPEG_THREADS.set(limit)
+    try:
+        yield
+    finally:
+        _FFMPEG_THREADS.reset(token)
+
+
+def bounded_filter_arguments(arguments, *, threads=None, source_graph=False):
+    """Keep codec option scope intact while bounding FFmpeg's graph pools.
+
+    Explicit worker budgets and tighter existing graph options are preserved.
+    Only Flite's lavfi source needs the child-local CPU-count override: global
+    output graph options do not reach the demuxer's private source graph.
+    """
+    if threads is not None:
+        integer(threads, 'Worker threads', 1, 64)
+    admitted = _FFMPEG_THREADS.get()
+    ceiling = min(threads, admitted) if threads is not None and admitted is not None else (
+        threads if threads is not None else admitted)
+    selected = ceiling if ceiling is not None else AudioBudget().threads
+    args, prefix, graph_limits = list(arguments), [], []
+    for flag in ('-filter_threads', '-filter_complex_threads'):
+        indexes = [index for index, value in enumerate(args) if value == flag]
+        if not indexes:
+            prefix.extend((flag, str(selected)))
+            graph_limits.append(selected)
+        for index in indexes:
+            if index + 1 == len(args) or not re.fullmatch(r'[0-9]+', str(args[index + 1])):
+                raise ValueError('FFmpeg graph threads require an explicit positive worker count.')
+            value = int(args[index + 1])
+            integer(value, 'FFmpeg graph threads', 1, 64)
+            value = min(value, ceiling) if ceiling is not None else value
+            args[index + 1] = str(value)
+            graph_limits.append(value)
+    if source_graph:
+        if '-cpucount' in args:
+            raise ValueError('The Flite worker owns its source-graph CPU-count limit.')
+        prefix.extend(('-cpucount', str(min(selected, *graph_limits))))
+    return [*prefix, *args]
 
 
 def limiter_cache_identity(effects):
@@ -177,7 +233,8 @@ def run_ffmpeg(ffmpeg, arguments, *, cancelled=lambda: False, loglevel='error'):
     check_cancelled(cancelled)
     with tempfile.TemporaryFile() as log:
         process = start_owned_process(
-            [binary, '-hide_banner', '-nostdin', '-loglevel', loglevel, *arguments],
+            [binary, '-hide_banner', '-nostdin', '-loglevel', loglevel,
+             *bounded_filter_arguments(arguments)],
             stdout=subprocess.DEVNULL, stderr=log, env=_ffmpeg_environment())
         try:
             while True:

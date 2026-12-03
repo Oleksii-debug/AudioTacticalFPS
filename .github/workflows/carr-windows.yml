@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-windows.yml
   push:
-    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/finalize-product-20261202]
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
@@ -252,6 +252,18 @@ jobs:
           "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Exercise actual system runtime prerequisite loading
+        timeout-minutes: 2
+        run: |
+          & $env:CARR_PYTHON -I -B -c "import json,runpy; m=runpy.run_path('packaging/install_windows.py',run_name='system_runtime_probe'); names=('MSVCP140.dll','MSVCP140_1.dll'); errors=m['_system_runtime_errors'](names); assert not errors,errors; print(json.dumps(dict(status='PASS',scope='native System32 DLL loading',libraries=names)))" | Tee-Object 'ci-results/system-runtime-prerequisites.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require retained outputs, bounded FFmpeg and repeatable installation
+        timeout-minutes: 10
+        run: |
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/packaging/test_install_system_runtime.py tests/assistant/test_dialog_lifecycle.py tests/test_res06_studio_result_callback.py tests/assistant/test_res06_saved_job_review.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object 'ci-results/finalize-product-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require the actual local HTTP planning fixture within numeric loopback
         timeout-minutes: 3
@@ -1021,6 +1033,8 @@ jobs:
           # Test dependencies are installed only after production installation passes.
           & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B scripts/ci_check.py --installed --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object 'ci-results/full-bundle-retained-audio-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Run the five previously failing cases in this unmasked embedded interpreter.
           $checkEmbeddedFixtures = @'
           import importlib, json, locale, os, pathlib, sys
@@ -1608,6 +1622,11 @@ jobs:
           python scripts/repack_spellcheck.py "$spelling_upstream" "$spelling_wheel" | tee portable-shared-results/spelling-component-repack.txt
           python -m pip install --no-index --no-deps --require-hashes --find-links "$spelling_root/optional" -r packaging/spellcheck.lock
           echo "CARR_SPELLCHECK_WHEEL=$spelling_wheel" >> "$GITHUB_ENV"
+      - name: Require retained outputs, bounded FFmpeg and repeatable installation
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/packaging/test_install_system_runtime.py tests/assistant/test_dialog_lifecycle.py tests/test_res06_studio_result_callback.py tests/assistant/test_res06_saved_job_review.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | tee portable-shared-results/finalize-product-contracts.txt
       - name: Require portable publication, recovery and resource contracts
         timeout-minutes: 20
         run: |

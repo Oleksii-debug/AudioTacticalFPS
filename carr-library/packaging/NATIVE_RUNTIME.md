@@ -16,6 +16,42 @@ grant of redistribution rights. A public distributor must establish its own
 rights under Microsoft's developer terms. Original license files are retained
 in the supplement; no native binaries are committed to this repository.
 
+## System prerequisite for a bundle without the supplement
+
+For a core Windows bundle, install the current **Microsoft Visual C++ v14
+Redistributable (x64)** from Microsoft's
+[supported downloads page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
+The official x64 download is
+<https://aka.ms/vc14/vc_redist.x64.exe>. Microsoft recommends installing this
+prerequisite before the application; its architecture must match the application.
+See [Microsoft's deployment guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files).
+
+`Install.cmd` now verifies the sealed bundle and exact installation plan, then
+checks the selected packages' system dependencies **before creating `.venv`**.
+The desktop package requires `MSVCP140.dll`; a selected `onnxruntime` package
+also requires `MSVCP140_1.dll`, even when its model will be added later. Packages
+without these dependencies do not invoke this prerequisite check. A verified
+private supplement retains its existing activation and validation path.
+
+If the prerequisite is missing or cannot load, the installer displays Ukrainian
+and English instructions, the Microsoft x64 link, and the next action:
+
+1. Install or repair the current Microsoft x64 Redistributable.
+2. Run `Install.cmd` again in the same extracted folder.
+
+This early failure leaves the application folder unchanged and does not create
+an incomplete environment or touch research data. The probe obtains System32
+from Windows itself and uses absolute DLL paths with a System32-only dependency
+search; a DLL in the current directory, PATH, or an environment-supplied Windows
+directory does not satisfy the check. Loaded probe handles are released.
+
+The preflight checks availability and loading, not every extension's ABI or the
+application's readiness. The real installed native diagnostics and self-test
+remain mandatory before the installation-complete marker is written. Failures
+later in installation retain the existing incomplete-environment recovery rule.
+This route does not download libraries automatically, collect system DLLs, or
+change the supplement's redistribution conditions.
+
 ## Reproduce from a verified local download
 
 `native-runtime/source-lock.json` records the exact conda-forge artifact URL,
