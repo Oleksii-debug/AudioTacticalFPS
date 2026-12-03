@@ -663,15 +663,15 @@ def main():
                 yield from select_section(topics, "Topics and Sections")
                 yield from tab_to(topics.name, "topic name")
                 yield from field_observed("topic_name", topics.name,
-                                          "Topic name", "EDITABLETEXT", readonly=False)
+                                          "Topic name" if en else "Назва теми", "EDITABLETEXT", readonly=False)
                 mark("topic_destination")
                 yield from tab_to(topics.destination, "topic destination")
                 yield from field_observed("topic_destination", topics.destination,
-                                          "Move to parent topic", "COMBOBOX")
+                                          "Move to parent topic" if en else "Перемістити до батьківської теми", "COMBOBOX")
                 mark("topic_status")
                 yield from tab_to(topics.status, "topic status")
                 yield from field_observed("topic_status", topics.status,
-                                          "Topic operation status", "EDITABLETEXT", readonly=True)
+                                          "Topic operation status" if en else "Стан операцій із темами", "EDITABLETEXT", readonly=True)
                 mark("catalog_status")
                 yield from select_section(catalog, "Books and Collections")
                 yield from tab_to(catalog.status, "catalog status")

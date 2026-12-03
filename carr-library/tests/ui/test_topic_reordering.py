@@ -110,8 +110,14 @@ def panel(topics):
     # Load the actual class without changing sys.modules['wx'] for other tests.
     module = ast.parse(SOURCE.read_text(encoding='utf-8'))
     cls = next(node for node in module.body if isinstance(node, ast.ClassDef) and node.name == 'TopicPanel')
-    namespace = {'wx': SimpleNamespace(Panel=object), 'uuid4': uuid4}
-    exec(compile(ast.Module(body=[cls], type_ignores=[]), str(SOURCE), 'exec'), namespace)
+    from carr_library.ui.studio_dialog_language import dialog_translator
+    translations = next(node for node in module.body if isinstance(node, ast.Assign)
+                        and any(isinstance(target, ast.Name) and target.id == '_TOPIC_UK'
+                                for target in node.targets))
+    namespace = {'wx': SimpleNamespace(Panel=object), 'uuid4': uuid4,
+                 'dialog_translator': dialog_translator}
+    exec(compile(ast.Module(body=[translations, cls], type_ignores=[]),
+                 str(SOURCE), 'exec'), namespace)
     current = object.__new__(namespace['TopicPanel'])
     current.workspace, current.transaction = 'a', topics.transaction
     current.rows, current.items, current.parents = {}, {}, []
