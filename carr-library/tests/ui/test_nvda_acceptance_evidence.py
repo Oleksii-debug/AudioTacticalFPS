@@ -130,26 +130,41 @@ class FreshSpeechTests(unittest.TestCase):
 
 
 
-class RealPcmFormatTests(unittest.TestCase):
-    def packet(self):
-        return bytes((129, 16, 2, 3, 0)) + b'\x01\x00\xff\xff' * 288
+class RealPcmCaptureBoundaryTests(unittest.TestCase):
+    def test_native_pcm_chunk_requires_immutable_complete_stereo_frames(self):
+        self.assertTrue(probe.validate_pcm_chunk(b'\x01\x00\xff\xff' * 288))
+        self.assertFalse(probe.validate_pcm_chunk(b'\x01\x00\xff\xff'))
+        self.assertFalse(probe.validate_pcm_chunk(b''))
+        for data in (b'x', b'\0' * 1156, bytearray(1152)):
+            with self.subTest(length=len(data)), self.assertRaises(AssertionError):
+                probe.validate_pcm_chunk(data)
 
-    def test_pinned_driver_header_describes_complete_pcm_frames(self):
-        fmt, data = probe.parse_scream_packet(self.packet())
-        self.assertEqual(fmt, (44100, 16, 2, 3))
-        self.assertEqual(len(data), 1152)
-        self.assertEqual(data[:4], b'\x01\x00\xff\xff')
+    def test_named_capture_rejects_default_microphone_absent_and_ambiguous_devices(self):
+        owned = (2, 'CABLE Output (VB-Audio Virtual C', 2)
+        self.assertEqual(owned, probe.select_owned_capture_device(
+            [(0, 'Microphone (unrelated)', 2), owned, (3, 'CABLE In16Ch', 16)]))
+        for devices in ([], [(0, 'Microphone', 2)], [(-1, 'CABLE Output', 2)],
+                        [(0, 'CABLE Output impostor', 2)], [(0, 'CABLE Output', 1)],
+                        [owned, (4, 'CABLE Output', 2)]):
+            with self.subTest(devices=devices), self.assertRaises(AssertionError):
+                probe.select_owned_capture_device(devices)
 
-    def test_truncated_oversized_and_mutable_packets_are_rejected(self):
-        for packet in (self.packet()[:-1], self.packet() + b'x', bytearray(self.packet())):
-            with self.subTest(length=len(packet)), self.assertRaises(AssertionError):
-                probe.parse_scream_packet(packet)
-
-    def test_invalid_rate_width_channel_count_and_incomplete_frames_are_rejected(self):
-        for header in ((128, 16, 2, 3, 0), (129, 8, 2, 3, 0),
-                       (129, 16, 0, 3, 0), (129, 16, 7, 3, 0)):
-            with self.subTest(header=header), self.assertRaises(AssertionError):
-                probe.parse_scream_packet(bytes(header) + self.packet()[5:])
+    def test_output_binding_requires_prepared_signed_pin_and_exact_mmdevice_id(self):
+        endpoint = '{0.0.0.00000000}.{12345678-1234-1234-1234-123456789abc}'
+        audio = dict(status='PASS', preparation='ordinary_signed_vbcable_pack46_driver',
+                     download_sha256='bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90',
+                     signing_policy='UNCHANGED', initial_state='ABSENT',
+                     capture_endpoint_name='CABLE Output', render_endpoint_id=endpoint)
+        self.assertEqual(endpoint, probe.owned_render_endpoint(audio))
+        for key, value in dict(status='FAIL', preparation='preinstalled',
+                               download_sha256='0' * 64, signing_policy='testsigning',
+                               initial_state='PRESENT', capture_endpoint_name='Microphone',
+                               render_endpoint_id='default').items():
+            with self.subTest(field=key), self.assertRaises(AssertionError):
+                probe.owned_render_endpoint({**audio, key: value})
+        for value in (None, '', endpoint + '\n[speech]\nsynth=silence', endpoint.replace('0.0.0.', '0.0.1.')):
+            with self.subTest(endpoint=value), self.assertRaises(AssertionError):
+                probe.owned_render_endpoint({**audio, 'render_endpoint_id': value})
 
 
 if __name__ == '__main__':

@@ -16,7 +16,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import sysconfig
@@ -57,87 +56,235 @@ def validate_runtime_receipt(receipt):
             'NVDA runtime receipt must identify the extracted executable.')
 
 
-def parse_scream_packet(packet):
-    """Parse only the fixed PCM packet format of the pinned real Scream driver."""
-    require(type(packet) is bytes and len(packet) == 1157, 'Invalid Scream PCM packet size.')
-    marker, bits, channels, mask_low, mask_high = packet[:5]
-    multiplier = marker & 127
-    require(1 <= multiplier <= 8 and bits in (16, 24, 32) and 1 <= channels <= 8,
-            'Invalid Scream PCM format.')
-    frame_bytes = (bits // 8) * channels
-    require(1152 % frame_bytes == 0, 'Scream PCM payload is not a complete set of frames.')
-    rate = (44100 if marker & 128 else 48000) * multiplier
-    return (rate, bits, channels, mask_low | mask_high << 8), packet[5:]
+PCM_CHUNK_BYTES = 1152
+PCM_FRAME_BYTES = 4
+
+
+def validate_pcm_chunk(data):
+    """Admit only complete stereo PCM16 frames from one bounded native buffer."""
+    require(type(data) is bytes and 0 <= len(data) <= PCM_CHUNK_BYTES
+            and len(data) % PCM_FRAME_BYTES == 0,
+            'The native PCM buffer is oversized, mutable, or ends within a frame.')
+    return len(data) == PCM_CHUNK_BYTES
+
+
+def select_owned_capture_device(devices):
+    """Never select WAVE_MAPPER, a default input, or an ambiguous capture name."""
+    matches = [(device_id, name, channels) for device_id, name, channels in devices
+               if type(device_id) is int and device_id >= 0 and type(name) is str
+               and re.match(r'^CABLE Output(?: \(|$)', name) is not None]
+    require(len(matches) == 1 and matches[0][2] >= 2,
+            'The exact owned stereo CABLE Output capture device is absent or ambiguous.')
+    return matches[0]
+
+
+def owned_render_endpoint(audio):
+    require(type(audio) is dict and audio.get('status') == 'PASS'
+            and audio.get('preparation') == 'ordinary_signed_vbcable_pack46_driver'
+            and audio.get('download_sha256') ==
+                'bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90'
+            and audio.get('signing_policy') == 'UNCHANGED'
+            and audio.get('initial_state') == 'ABSENT'
+            and audio.get('capture_endpoint_name') == 'CABLE Output',
+            'The owned normally signed VB-CABLE prerequisite did not pass.')
+    endpoint = audio.get('render_endpoint_id')
+    require(type(endpoint) is str and re.fullmatch(
+        r'\{0\.0\.0\.00000000\}\.\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}',
+        endpoint) is not None, 'Use the exact prepared CABLE Input MMDevice identifier.')
+    return endpoint
 
 
 class LoopbackPcmCapture:
-    """Bounded real render output; never supplies samples or replaces a driver."""
+    """Actual bounded PCM from the paired owned VB-CABLE capture endpoint.
+
+    WinMM buffers are the packet unit in the stable evidence schema. Only a full
+    1152-byte native buffer counts as a packet; no samples are supplied here.
+    Nothing opens WAVE_MAPPER, a microphone, or another default recording input.
+    """
 
     def __init__(self, path):
         self.path = path
         self.stop = threading.Event()
-        self.sock = None
         self.thread = None
         self.error = None
-        self.formats = {}
         self.packet_count = 0
         self.nonzero_packets = 0
-        self.capture_format = None
         self.pcm = bytearray()
+        self.device_id = self.device_name = None
+        self.winmm = self.kernel = None
+        self.handle = ctypes.c_void_p()
+        self.event = None
+        self.buffers = []
+        self.headers = []
+        self.next_header = 0
+
+    def _check(self, result, operation):
+        require(result == 0, operation + ' failed with WinMM result ' + str(result))
+
+    def _record_error(self, error):
+        self.error = ((self.error + '; ') if self.error else '') + str(error)[:1024]
 
     def __enter__(self):
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        self.sock.settimeout(.1)
+        require(sys.platform == 'win32', 'Real WinMM capture requires Windows.')
+        uint = ctypes.c_uint32
+        word = ctypes.c_uint16
+        pointer = ctypes.c_void_p
+
+        class WaveFormat(ctypes.Structure):
+            _pack_ = 1
+            _fields_ = [('tag', word), ('channels', word), ('rate', uint),
+                        ('byte_rate', uint), ('align', word), ('bits', word), ('extra', word)]
+
+        class WaveHeader(ctypes.Structure):
+            _fields_ = [('data', pointer), ('length', uint), ('recorded', uint),
+                        ('user', ctypes.c_size_t), ('flags', uint), ('loops', uint),
+                        ('next', pointer), ('reserved', ctypes.c_size_t)]
+
+        class WaveCaps(ctypes.Structure):
+            _fields_ = [('manufacturer', word), ('product', word), ('version', uint),
+                        ('name', word * 32), ('formats', uint), ('channels', word),
+                        ('reserved', word)]
+
+        require(ctypes.sizeof(WaveFormat) == 18 and ctypes.sizeof(WaveCaps) == 80
+                and ctypes.sizeof(WaveHeader) == (48 if ctypes.sizeof(pointer) == 8 else 32),
+                'Unexpected Windows waveform ABI.')
+        self.header_type = WaveHeader
+        self.winmm = ctypes.WinDLL('winmm.dll', winmode=0x00000800)
+        self.kernel = ctypes.WinDLL('kernel32.dll', use_last_error=True, winmode=0x00000800)
+        for name, args, result in (
+            ('waveInGetNumDevs', [], uint),
+            ('waveInGetDevCapsW', [ctypes.c_size_t, ctypes.POINTER(WaveCaps), uint], uint),
+            ('waveInOpen', [ctypes.POINTER(pointer), uint, ctypes.POINTER(WaveFormat),
+                            ctypes.c_size_t, ctypes.c_size_t, uint], uint),
+            ('waveInPrepareHeader', [pointer, ctypes.POINTER(WaveHeader), uint], uint),
+            ('waveInAddBuffer', [pointer, ctypes.POINTER(WaveHeader), uint], uint),
+            ('waveInUnprepareHeader', [pointer, ctypes.POINTER(WaveHeader), uint], uint),
+            ('waveInStart', [pointer], uint), ('waveInReset', [pointer], uint),
+            ('waveInClose', [pointer], uint),
+        ):
+            function = getattr(self.winmm, name)
+            function.argtypes, function.restype = args, result
+        self.kernel.CreateEventW.argtypes = [pointer, ctypes.c_int, ctypes.c_int, ctypes.c_wchar_p]
+        self.kernel.CreateEventW.restype = pointer
+        self.kernel.WaitForSingleObject.argtypes = [pointer, uint]
+        self.kernel.WaitForSingleObject.restype = uint
+        self.kernel.CloseHandle.argtypes = [pointer]
+        self.kernel.CloseHandle.restype = ctypes.c_int
         try:
-            self.sock.bind(('127.0.0.1', 4010))
-            self.thread = threading.Thread(target=self._receive, name='owned-loopback-pcm')
+            count = self.winmm.waveInGetNumDevs()
+            require(count <= 64, 'Unexpected unbounded native recording device list.')
+            devices = []
+            for index in range(count):
+                caps = WaveCaps()
+                self._check(self.winmm.waveInGetDevCapsW(index, ctypes.byref(caps),
+                                                        ctypes.sizeof(caps)), 'waveInGetDevCapsW')
+                name = bytes(caps.name).decode('utf-16-le').split('\0', 1)[0]
+                devices.append((index, name, caps.channels))
+            self.device_id, self.device_name, _ = select_owned_capture_device(devices)
+            self.event = self.kernel.CreateEventW(None, False, False, None)
+            require(self.event, 'Could not create the owned capture completion event.')
+            fmt = WaveFormat(1, 2, 44100, 44100 * PCM_FRAME_BYTES, PCM_FRAME_BYTES, 16, 0)
+            self._check(self.winmm.waveInOpen(ctypes.byref(self.handle), self.device_id,
+                                             ctypes.byref(fmt), self.event, 0, 0x00050000),
+                        'waveInOpen exact CABLE Output')
+            for _ in range(16):
+                buffer = ctypes.create_string_buffer(PCM_CHUNK_BYTES)
+                header = WaveHeader()
+                header.data = ctypes.addressof(buffer)
+                header.length = PCM_CHUNK_BYTES
+                self.buffers.append(buffer)
+                self.headers.append(header)
+                self._check(self.winmm.waveInPrepareHeader(self.handle, ctypes.byref(header),
+                                                           ctypes.sizeof(header)), 'waveInPrepareHeader')
+                self._check(self.winmm.waveInAddBuffer(self.handle, ctypes.byref(header),
+                                                      ctypes.sizeof(header)), 'waveInAddBuffer')
+            self._check(self.winmm.waveInStart(self.handle), 'waveInStart')
+            self.thread = threading.Thread(target=self._receive, name='owned-cable-pcm', daemon=True)
             self.thread.start()
-        except BaseException:
-            self.sock.close()
+        except BaseException as exc:
+            self._record_error(exc)
+            self._close()
             raise
         return self
+
+    def _drain(self, requeue):
+        for _ in range(len(self.headers)):
+            header = self.headers[self.next_header]
+            if not header.flags & 0x1:  # WHDR_DONE, set only by the actual device.
+                break
+            self.next_header = (self.next_header + 1) % len(self.headers)
+            require(0 <= header.recorded <= PCM_CHUNK_BYTES, 'Native audio length exceeds its buffer.')
+            data = ctypes.string_at(header.data, header.recorded)
+            full = validate_pcm_chunk(data)
+            nonzero = any(data)
+            if full:
+                self.packet_count += 1
+                self.nonzero_packets += int(nonzero)
+                require(self.packet_count <= 100000, 'The bounded real PCM capture is full.')
+            if (self.pcm or nonzero) and len(self.pcm) + len(data) <= 2 * 1024 * 1024:
+                self.pcm.extend(data)
+            # Prevent a completed buffer from being counted twice during reset.
+            header.recorded = 0
+            if requeue and not self.stop.is_set():
+                self._check(self.winmm.waveInAddBuffer(self.handle, ctypes.byref(header),
+                                                      ctypes.sizeof(header)), 'waveInAddBuffer recycle')
 
     def _receive(self):
         try:
             while not self.stop.is_set():
-                try:
-                    packet, source = self.sock.recvfrom(8192)
-                except socket.timeout:
-                    continue
-                require(source[0] == '127.0.0.1', 'Audio arrived from outside the owned loopback endpoint.')
-                fmt, data = parse_scream_packet(packet)
-                self.packet_count += 1
-                require(self.packet_count <= 100000, 'The bounded real PCM receiver is full.')
-                self.formats[fmt] = self.formats.get(fmt, 0) + 1
-                self.nonzero_packets += int(any(data))
-                if self.capture_format is None and any(data):
-                    self.capture_format = fmt
-                if fmt == self.capture_format and len(self.pcm) + len(data) <= 2 * 1024 * 1024:
-                    self.pcm.extend(data)
+                result = self.kernel.WaitForSingleObject(self.event, 100)
+                require(result in (0, 258), 'The native capture completion wait failed.')
+                self._drain(True)
         except BaseException as exc:
-            self.error = str(exc)
+            self._record_error(exc)
 
-    def __exit__(self, *_):
+    def _close(self):
         self.stop.set()
         if self.thread is not None:
             self.thread.join(timeout=2)
-        self.sock.close()
-        require(self.thread is None or not self.thread.is_alive(),
-                'The owned loopback receiver did not stop.')
-        if self.capture_format is not None and self.pcm:
-            rate, bits, channels, _ = self.capture_format
+            if self.thread.is_alive():
+                self._record_error('The owned PCM capture thread did not stop.')
+                return  # Retain native buffers until this failing probe process exits.
+        if self.handle.value:
+            try:
+                self._check(self.winmm.waveInReset(self.handle), 'waveInReset')
+                self._drain(False)
+            except BaseException as exc:
+                self._record_error(exc)
+            for header in self.headers:
+                if header.flags & 0x2:  # WHDR_PREPARED
+                    try:
+                        self._check(self.winmm.waveInUnprepareHeader(self.handle, ctypes.byref(header),
+                                                                    ctypes.sizeof(header)),
+                                    'waveInUnprepareHeader')
+                    except BaseException as exc:
+                        self._record_error(exc)
+            try:
+                self._check(self.winmm.waveInClose(self.handle), 'waveInClose')
+            except BaseException as exc:
+                self._record_error(exc)
+            self.handle = ctypes.c_void_p()
+        if self.event:
+            if not self.kernel.CloseHandle(self.event):
+                self._record_error('Could not close the owned capture event.')
+            self.event = None
+
+    def __exit__(self, *_):
+        self._close()
+        if self.pcm:
             with wave.open(str(self.path), 'wb') as output:
-                output.setnchannels(channels)
-                output.setsampwidth(bits // 8)
-                output.setframerate(rate)
+                output.setnchannels(2)
+                output.setsampwidth(2)
+                output.setframerate(44100)
                 output.writeframes(self.pcm)
 
     def evidence(self):
-        return dict(endpoint='127.0.0.1:4010', packet_count=self.packet_count,
-                    nonzero_packets=self.nonzero_packets, captured_bytes=len(self.pcm),
-                    formats=[dict(rate=f[0], bits=f[1], channels=f[2], channel_mask=f[3], packets=n)
-                             for f, n in sorted(self.formats.items())],
+        return dict(endpoint=self.device_name, capture_device_id=self.device_id,
+                    capture_backend='WinMM paired VB-CABLE capture',
+                    packet_definition='one completed 1152-byte native stereo PCM16 buffer',
+                    packet_count=self.packet_count, nonzero_packets=self.nonzero_packets,
+                    captured_bytes=len(self.pcm),
+                    formats=[dict(rate=44100, bits=16, channels=2, packets=self.packet_count)],
                     wav_sha256=sha256(self.path.read_bytes()).hexdigest() if self.path.exists() else None,
                     capture_error=self.error, physical_hearing='NOT_RUN')
 
@@ -225,12 +372,12 @@ def require_no_nvda(native):
             'An NVDA process already exists. No instance or configuration will be replaced.')
 
 
-def isolated_profile(private, events):
+def isolated_profile(private, events, render_endpoint):
     profile = private / 'nvda-profile'
     plugin = profile / 'scratchpad/globalPlugins/resonanceAcceptanceObserver.py'
     plugin.parent.mkdir(parents=True)
     shutil.copyfile(CHECKOUT / 'scripts/nvda_acceptance_observer.py', plugin)
-    (profile / 'nvda.ini').write_text('''[general]
+    (profile / 'nvda.ini').write_text(f'''[general]
 language = en
 showWelcomeDialogAtStartup = False
 saveConfigurationOnExit = False
@@ -240,6 +387,9 @@ askedAllowUsageStats = True
 autoCheck = False
 startupNotification = False
 allowUsageStats = False
+[audio]
+outputDevice = {render_endpoint}
+audioAwakeTime = 0
 [speech]
 synth = espeak
 [[espeak]]
@@ -458,6 +608,7 @@ def run(args, report):
     require(actual == args.source_commit, 'The checkout differs from the admitted source commit.')
     receipt = json.loads(args.nvda_receipt.read_text(encoding='utf-8-sig'))
     validate_runtime_receipt(receipt)
+    render_endpoint = owned_render_endpoint(receipt.get('audio_endpoint'))
     require(receipt.get('run_id') == os.environ.get('GITHUB_RUN_ID')
             and receipt.get('run_attempt') == os.environ.get('GITHUB_RUN_ATTEMPT'),
             'Prepare the official runtime in this exact disposable CI run and attempt.')
@@ -475,7 +626,7 @@ def run(args, report):
     with TemporaryDirectory(prefix='resonance-nvda-reader-', dir=runner_temp) as temporary:
         private = Path(temporary)
         events = private / 'nvda-events.ndjson'
-        profile, observer, environment = isolated_profile(private, events)
+        profile, observer, environment = isolated_profile(private, events, render_endpoint)
         profile_digest = sha256((profile / 'nvda.ini').read_bytes()).hexdigest()
         # All product preferences/cache locations also belong to this CI run.
         old_locations = {key: os.environ.get(key) for key in ('APPDATA', 'LOCALAPPDATA')}
