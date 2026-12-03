@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "scope": "Actual Windows owner-local qualification; original complete job log",
+  "source_commit": "a3979875c662f7ce0392317e066ef2e064a2858f",
+  "source_tree": "3c33928fa83d0cb058e27e888b843d82f89b95e0",
+  "workflow": ".github/workflows/res14-owner-local-package.yml",
+  "run_id": 47021224876,
+  "run_attempt": 1,
+  "job_id": 143963127839,
+  "run_conclusion": "failure",
+  "source_log": {
+    "file": "owner-job-143963127839-original.log.txt",
+    "git_blob": "592f16cf8df964918df3d139e29a5010087d2506",
+    "characters": 595119,
+    "origin": "Unmodified decoded GitHub fetch_workflow_job_logs response; no reconstructed excerpts"
+  },
+  "artifact": {
+    "id": 15686500255,
+    "name": "res14-owner-local-package-evidence-a3979875c662f7ce0392317e066ef2e064a2858f",
+    "size_in_bytes": 3247881,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15686500255",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15686500255/zip",
+    "expired": false,
+    "created_at": "2026-12-03T04:39:32Z",
+    "expires_at": "2026-12-10T04:39:30Z",
+    "updated_at": "2026-12-03T04:39:32Z",
+    "digest": "sha256:dc18617b6e3c1d8fe7e0c78fcd3580333caf322873eb8af116d3e2549e232c77",
+    "workflow_run": {
+      "id": 47021224876,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res14-owner-local-search-labels-20261203",
+      "head_sha": "a3979875c662f7ce0392317e066ef2e064a2858f"
+    }
+  },
+  "actual_nvda": {
+    "language": "en",
+    "status": "FAIL",
+    "completed_checks": [
+      {
+        "name": "NVDA observes the initial search field",
+        "result": "PASS"
+      },
+      {
+        "name": "Tab reaches advanced-query button",
+        "result": "PASS"
+      },
+      {
+        "name": "Shift+Tab returns to the search edit",
+        "result": "PASS"
+      },
+      {
+        "name": "F1 opens the main keyboard guide",
+        "result": "PASS"
+      },
+      {
+        "name": "Escape closes the main guide",
+        "result": "PASS"
+      }
+    ],
+    "installed_module_record_and_source": "PASS",
+    "errors": [
+      "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 342, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the real book chooser: focus='Full source page or text segment'; required speech=('Read a book', 'Resonance fixture')\n"
+    ],
+    "ukrainian_route": "NOT_RUN after the first English failure",
+    "native_speech_and_keyboard_implementation_unchanged": true
+  },
+  "admission": "This failed run must not be admitted as successful owner-bootstrap input. The diagnostic wheel/text artifact is not a qualified final handoff.",
+  "scope_limits": [
+    "No successful final product claim.",
+    "No manual NVDA, physical keyboard/audio or braille claim.",
+    "The JSON extracted from the log preserves its values but is reformatted; the complete log and run JSON remain original returned text."
+  ]
+}
