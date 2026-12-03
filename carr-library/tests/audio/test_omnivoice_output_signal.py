@@ -1,8 +1,10 @@
 """Synthetic local worker output admission, not acoustic or native inference."""
 from hashlib import sha256
 from pathlib import Path
+import json
 import subprocess
 import sys
+import venv
 import wave
 import struct
 from contextlib import contextmanager
@@ -117,6 +119,46 @@ def test_old_admission_cache_identity_is_not_reused(monkeypatch):
     assert identity == engine.cache_identity(engine.voice_id)
 
 
+@pytest.fixture(scope='module')
+def registered_interpreter(tmp_path_factory):
+    """Keep the prepared NumPy environment without admitting an executable link."""
+    np = pytest.importorskip('numpy')
+    numpy_source = Path(np.__file__).resolve(strict=True)
+    python = Path(sys.executable).absolute()
+    expected_prefix = Path(sys.prefix).resolve(strict=True)
+    if python.is_symlink():
+        # Resolving a POSIX venv entry selects the base interpreter and loses
+        # this suite's dependencies. A real copied interpreter preserves the
+        # production no-link guard; only existing NumPy bytes are shared.
+        environment = tmp_path_factory.mktemp('omnivoice-interpreter').resolve(strict=True)
+        venv.EnvBuilder(with_pip=False, symlinks=False).create(environment)
+        if sys.platform == 'win32':
+            python = environment / 'Scripts' / 'python.exe'
+            packages = environment / 'Lib' / 'site-packages'
+        else:
+            python = environment / 'bin' / 'python'
+            packages = environment / 'lib' / (
+                f'python{sys.version_info.major}.{sys.version_info.minor}') / 'site-packages'
+        numpy_packages = str(numpy_source.parent.parent)
+        assert '\n' not in numpy_packages and '\r' not in numpy_packages
+        (packages / 'prepared-test-numpy.pth').write_text(
+            numpy_packages + '\n', encoding='utf-8')
+        expected_prefix = environment
+    else:
+        python = python.resolve(strict=True)
+    assert not python.is_symlink()
+    assert omni.local_path(python) == python
+    observed = subprocess.run([str(python), '-I', '-B', '-X', 'utf8', '-c',
+        'import json, sys, numpy; print(json.dumps({'
+        '"prefix": sys.prefix, "numpy": numpy.__file__}))'],
+        capture_output=True, text=True, timeout=30)
+    assert observed.returncode == 0, 'The synthetic interpreter must import prepared NumPy.'
+    identity = json.loads(observed.stdout)
+    assert Path(identity['prefix']).resolve(strict=True) == expected_prefix
+    assert Path(identity['numpy']).resolve(strict=True) == numpy_source
+    return python
+
+
 @pytest.mark.parametrize('language,text', [('ja','日本語の文章。'), ('pl','Polskie zdanie.')])
 @pytest.mark.parametrize('expression,volume,expected', [
     ('np.array([.25,-.25], dtype=np.float32)', 0, (0,0)),
@@ -126,7 +168,7 @@ def test_old_admission_cache_identity_is_not_reused(monkeypatch):
     ('np.zeros(2,dtype=np.float32)', 1, None),
 ], ids=['intentional-mute','half-gain','unity-gain','failed-model-muted','failed-model-audible'])
 def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, monkeypatch,
-        language, text, expression, volume, expected):
+        registered_interpreter, language, text, expression, volume, expected):
     from carr_library.runtime_settings import EngineProfileStore
     from carr_library.audio.engines import EngineUnavailable
     pytest.importorskip('numpy')
@@ -140,7 +182,7 @@ def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, m
         path.write_bytes(content)
         hashes[component] = sha256(content).hexdigest()
     monkeypatch.setattr(omni, '_ASSETS', hashes)
-    monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
+    monkeypatch.setattr(omni, '_interpreter', lambda root: registered_interpreter)
     ref = tmp_path / 'reference.wav'
     with wave.open(str(ref), 'wb') as stream:
         stream.setparams((1,2,24000,0,'NONE','not compressed'))
