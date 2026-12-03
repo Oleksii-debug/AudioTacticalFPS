@@ -215,7 +215,11 @@ function Wait-VbCableSettlement($Child, [string]$ResponsePath, [string]$RequestP
                 if ($pendingRecorded) {
                     # Failure remains failure after a late settlement. This
                     # marker allows later exact cleanup only after the witness.
-                    Set-VbCableOwnerState $RequestPath 'SETTLED' $firstFailure.Exception.Message
+                    try { Set-VbCableOwnerState $RequestPath 'SETTLED' $firstFailure.Exception.Message }
+                    catch {
+                        $firstFailure.Exception.Data['VBCABLE_MARKER_UPDATE_ERROR'] = $_.Exception.ToString()
+                        Write-Warning ('Retained-owner marker update also failed: ' + $_.Exception.Message)
+                    }
                 }
                 return [pscustomobject]@{ Settlement = $settlement; Failure = $firstFailure }
             }

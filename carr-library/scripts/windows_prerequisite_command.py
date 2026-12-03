@@ -89,9 +89,10 @@ def execute_command(command, directory, seconds):
         first._prerequisite_family_cleanup = "SETTLED"
         raise
     except BaseException as first:
-        # run_process returns a retained AudioCleanupPending owner whenever
-        # its finally cannot confirm cleanup; any other exit has settled it.
-        first._prerequisite_family_cleanup = "SETTLED"
+        # Exception type is not a completion witness: the shared runner can
+        # be interrupted after creation but before entering its cleanup try.
+        # With no retained owner/event to observe, the parent must keep scope.
+        first._prerequisite_family_cleanup = "NOT_CONFIRMED"
         raise
     try:
         require(type(result.returncode) is int and type(result.stdout) is bytes and type(result.stderr) is bytes

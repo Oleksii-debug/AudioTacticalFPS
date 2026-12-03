@@ -413,6 +413,22 @@ try {
             }
             $late = Wait-VbCableSettlement $lateChild $script:responseFixture $script:requestFixture $script:bridgeFixture .02
             Assert-True ($null -ne $late.Failure -and $late.Failure.Exception -is [TimeoutException]) 'First poll crossing the deadline cannot become PASS'
+            $savedWriter = (Get-Command Set-VbCableOwnerState).ScriptBlock
+            $script:realStateWriter = $savedWriter
+            Set-Item -Path Function:Set-VbCableOwnerState -Value {
+                param([string]$RequestPath, [string]$Status, [string]$Reason)
+                if ($Status -ceq 'SETTLED') { throw [IO.IOException]::new('injected settled-marker write failure') }
+                & $script:realStateWriter $RequestPath $Status $Reason
+            }
+            try {
+                Remove-Item -LiteralPath $script:responseFixture
+                $script:waitObservations = 0
+                $failedMarker = Wait-VbCableSettlement $child $script:responseFixture $script:requestFixture $script:bridgeFixture .02
+                Assert-True ($failedMarker.Failure.Exception -is [TimeoutException]) 'Marker I/O must not replace the original deadline'
+                Assert-True ($failedMarker.Failure.Exception.Data['VBCABLE_MARKER_UPDATE_ERROR'].Contains('injected settled-marker write failure')) 'Secondary marker failure is retained'
+                $marker = [IO.File]::ReadAllText((Join-Path $script:work 'vbcable-cleanup-pending.json')) | ConvertFrom-Json
+                Assert-Equal 'PENDING' $marker.status 'A failed marker rewrite cannot authorize later cleanup'
+            } finally { Set-Item -Path Function:Set-VbCableOwnerState -Value $savedWriter }
         } finally { $WarningPreference = $oldWarning; $script:heldMember.Dispose() }
     }
     Invoke-Contract 'An exited bridge without its settlement witness cannot release the parent scope' {

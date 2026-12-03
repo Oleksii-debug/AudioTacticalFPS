@@ -38,7 +38,9 @@ and all caller-held file locks until a current-source settlement witness arrives
 Late settlement does not erase that failure. An exited bridge without a witness
 remains an explicit retained pending owner; later driver cleanup refuses its
 marker. The disposable workflow bound can end that failed scenario but is never
-reported as native family settlement.
+reported as native family settlement. Generic exception type is not a witness;
+only a normal owned-runner return or its actual retained-owner quiescent event
+can authorize a SETTLED receipt.
 
 ## Native ownership and capture
 

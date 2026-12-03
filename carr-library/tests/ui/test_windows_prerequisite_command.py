@@ -114,6 +114,17 @@ class OwnedSourceBoundaryTests(unittest.TestCase):
             with self.assertRaises((AssertionError, FileNotFoundError)):
                 bridge.source_support()
 
+    def test_generic_runner_error_cannot_synthesize_a_settlement_witness(self):
+        process, values, files = bridge.source_support()
+        first = RuntimeError("unwitnessed interruption after native creation")
+        with patch.object(process, "run_process", side_effect=first), \
+             patch.object(process, "wait_for_cleanup") as settle:
+            with self.assertRaises(RuntimeError) as observed:
+                bridge.execute_command([sys.executable, "-c", "pass"], ROOT, 1)
+        self.assertIs(observed.exception, first)
+        self.assertEqual(first._prerequisite_family_cleanup, "NOT_CONFIRMED")
+        settle.assert_not_called()
+
     def test_pending_cleanup_is_settled_before_the_first_failure_is_returned(self):
         process, values, files = bridge.source_support()
         owner = SimpleNamespace(quiescent_event=Event())
