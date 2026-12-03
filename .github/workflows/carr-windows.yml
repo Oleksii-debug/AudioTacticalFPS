@@ -2079,7 +2079,12 @@ jobs:
   native-local-preinstall:
     name: Windows x64 / complete semantic, OCR and native installer delivery
     runs-on: windows-2022
-    timeout-minutes: 120
+    # Original 120-minute work, 65-minute installed MusicGen qualification,
+    # 28-minute read-only runtime acquisition and 2-minute refusal contracts.
+    timeout-minutes: 215
+    permissions:
+      contents: read
+      actions: read
     defaults:
       run:
         shell: pwsh
@@ -2348,6 +2353,31 @@ jobs:
           & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private $private --evidence $evidence --installed-program $prepared 2>&1 | Tee-Object 'ci-results/ukrainian-voice-installed.log'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Check read-only MusicGen acquisition refusal contracts
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 scripts/check_musicgen_runtime_download.py 2>&1 | Tee-Object ci-results/musicgen-runtime-acquisition-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Acquire the exact qualified MusicGen runtime without executing it
+        timeout-minutes: 28
+        env:
+          CARR_MUSICGEN_READ_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $installed = Join-Path $work 'prepared/.venv/Scripts/python.exe'
+          $destination = Join-Path $work 'musicgen-runtime-input'
+          $report = Join-Path (Resolve-Path 'ci-results').Path 'musicgen-runtime-acquisition.json'
+          & $installed -I -B -X utf8 scripts/acquire_qualified_musicgen_runtime.py --source-commit $env:GITHUB_SHA --destination $destination --report $report 2>&1 | Tee-Object ci-results/musicgen-runtime-acquisition.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proof = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json
+          $archive = Join-Path $destination 'MusicGenRuntime-Windows-x64.zip'
+          if ($proof.schema -cne 'res05-qualified-runtime-acquisition/1' -or $proof.status -cne 'PASS' -or $proof.application_source_commit -cne $env:GITHUB_SHA -or $proof.remote_operations -cne 'GET_ONLY' -or $proof.runtime_execution -cne 'NOT_RUN' -or $proof.standard_installed_product -cne 'NOT_RUN') { throw 'Exact read-only runtime acquisition did not complete.' }
+          if ([System.IO.Path]::GetFullPath($proof.runtime_archive) -cne [System.IO.Path]::GetFullPath($archive) -or !(Test-Path -LiteralPath $archive -PathType Leaf)) { throw 'The runtime archive is not the exact owned acquired file.' }
+          "CARR_MUSICGEN_RUNTIME_ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Prepare official portable NVDA for the actual standard installation
         timeout-minutes: 8
         run: |
@@ -2380,7 +2410,9 @@ jobs:
           "CARR_STANDARD_NVDA_EXE=$(Join-Path $portable 'nvda.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Build and qualify standard setup from the unchanged transferable core
-        timeout-minutes: 50
+        # Original lifecycle 50 minutes plus the added 65-minute MusicGen hook;
+        # all existing child deadlines and qualification assertions are unchanged.
+        timeout-minutes: 115
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:CARR_NATIVE_SETUP_WORK
@@ -2393,7 +2425,20 @@ jobs:
           & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory $compiler
           & $installed -I -B -X utf8 packaging/windows_installer/build_setup.py --bundle $core --bundle-manifest-sha256 $manifest --output $setup --iscc (Join-Path $compiler 'tools/ISCC.exe') --toolchain-receipt (Join-Path $compiler 'toolchain-receipt.json') 2>&1 | Tee-Object ci-results/delivery-standard-installer-build.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report --qualify-ukrainian-voices --nvda-exe $env:CARR_STANDARD_NVDA_EXE --nvda-installer $env:CARR_STANDARD_NVDA_INSTALLER 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
+          if (!$env:CARR_MUSICGEN_RUNTIME_ARCHIVE -or !(Test-Path -LiteralPath $env:CARR_MUSICGEN_RUNTIME_ARCHIVE -PathType Leaf)) { throw 'Acquire the actual qualified MusicGen ZIP before standard-installed acceptance.' }
+          $musicgenAudio = Join-Path $work 'musicgen-qualified-audio'
+          if (Test-Path -LiteralPath $musicgenAudio) { throw 'Require a fresh owned FFmpeg preparation directory.' }
+          New-Item -ItemType Directory -Path $musicgenAudio | Out-Null
+          $pin = & $installed -I -B -X utf8 -c 'import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))' | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ffmpegArchive = Join-Path $musicgenAudio 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $ffmpegArchive
+          if ((Get-Item -LiteralPath $ffmpegArchive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $ffmpegArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $ffmpegDirectory = Join-Path $musicgenAudio 'runtime'
+          & $installed -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $ffmpegArchive --destination $ffmpegDirectory --verify-native 2>&1 | Tee-Object ci-results/musicgen-ffmpeg-preparation.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $musicgenFFmpeg = Join-Path $ffmpegDirectory 'ffmpeg.exe'
+          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report --qualify-ukrainian-voices --nvda-exe $env:CARR_STANDARD_NVDA_EXE --nvda-installer $env:CARR_STANDARD_NVDA_INSTALLER --musicgen-runtime-archive $env:CARR_MUSICGEN_RUNTIME_ARCHIVE --musicgen-ffmpeg $musicgenFFmpeg 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $setup 'setup-build.json') -Destination (Join-Path $report 'setup-build.json')
           Copy-Item -LiteralPath (Join-Path $compiler 'toolchain-receipt.json') -Destination (Join-Path $report 'toolchain-receipt.json')
@@ -2616,6 +2661,57 @@ jobs:
                       and len(observed.get('checks', [])) == 36
                       and all(row.get('result') == 'PASS' for row in observed['checks']),
                       'Retained standard-install NVDA observations changed or are incomplete.')
+          standard_musicgen_raw = target.builder.maintenance.read(
+              standard_report / 'musicgen-installed/qualification.json', 1024 * 1024)
+          standard_musicgen = verifier._decode_metadata(standard_musicgen_raw)
+          require(hashlib.sha256(standard_musicgen_raw).hexdigest() == standard.get('musicgen_qualification_sha256')
+                  and standard.get('actual_installed_musicgen') == 'PASS'
+                  and standard_musicgen.get('schema') == 'res05-standard-installed-musicgen/1'
+                  and standard_musicgen.get('status') == 'PASS'
+                  and standard_musicgen.get('application_source_commit') == commit
+                  and standard_musicgen.get('bundle_manifest_sha256') == core_digest
+                  and pathlib.Path(standard_musicgen.get('installed_program', '')).resolve() == expected_standard_program.resolve()
+                  and pathlib.Path(standard_musicgen.get('installed_python', '')).resolve()
+                      == (expected_standard_program / '.venv/Scripts/python.exe').resolve()
+                  and all(standard_musicgen.get(name) == 'PASS' for name in
+                          ('standard_installed_product', 'actual_native_setup', 'restarted_saved_profile_generation',
+                           'native_ffmpeg_picker', 'owned_egress_cleanup'))
+                  and all(type(standard_musicgen.get(name)) is int and standard_musicgen[name] == 0
+                          for name in ('setup_exit', 'generation_exit'))
+                  and standard_musicgen.get('native_runtime_admission') == 'system32'
+                  and standard_musicgen.get('private_native_directory') is None
+                  and standard_musicgen.get('selected_profile_name') == 'Music'
+                  and standard_musicgen.get('actual_neural_seconds') == 2
+                  and standard_musicgen.get('worker_launches') == 1
+                  and standard_musicgen.get('setup_executable_launches') == 0
+                  and standard_musicgen.get('native_program_egress') == 'ENFORCED'
+                  and standard_musicgen.get('configured_native_programs') == 5
+                  and standard_musicgen.get('actual_python_denial_probes') == 3
+                  and standard_musicgen.get('selected_archive_absent_before_restart') is True,
+                  'The transferred standard CORE must pass actual MusicGen setup, restart and saved-profile neural output.')
+          musicgen_source = pathlib.Path('src/carr_library/audio/musicgen_assets.py').read_text(encoding='utf-8')
+          musicgen_namespace = {}
+          # This is the fixed first-party declaration from the exact checked-out source,
+          # not the downloaded runtime, a local sidecar or an environment-supplied pin.
+          exec(compile(musicgen_source, 'src/carr_library/audio/musicgen_assets.py', 'exec'), musicgen_namespace)
+          runtime_binding = musicgen_namespace['WINDOWS_RUNTIME']
+          require(type(runtime_binding) is dict
+                  and standard_musicgen.get('runtime_builder_binding') == runtime_binding
+                  and standard.get('musicgen_runtime_builder') == runtime_binding,
+                  'Runtime builder source/run/ZIP identity must remain distinct from and pinned by the final application source.')
+          for name, expected in standard_musicgen.get('observations', {}).items():
+              require(name in {'setup.json','generation.json','egress.json','setup.log','generation.log'},
+                      'MusicGen evidence path is not permitted.')
+              maximum = 1024 * 1024 if name.endswith('.json') else 16 * 1024 * 1024
+              body = target.builder.maintenance.read(standard_report / 'musicgen-installed' / name, maximum)
+              require(hashlib.sha256(body).hexdigest() == expected, 'MusicGen native evidence changed after acceptance.')
+          require(set(standard_musicgen.get('observations', {})) ==
+                  {'setup.json','generation.json','egress.json','setup.log','generation.log'},
+                  'The standard-installed MusicGen observations are incomplete.')
+          require(all(standard_musicgen.get(name) == 'NOT_RUN' for name in
+                      ('physical_keyboard','nvda','listening','multi_hour_neural_generation'))
+                  and standard_musicgen.get('native_syscall_trace') == 'NOT_MEASURED',
+                  'MusicGen native UI evidence must retain its actual observation boundaries.')
           # This function rechecks every sealed payload file, compiler receipt,
           # installer hash, template and helper, including both transfer refusals.
           standard_target = target.create_update_target(setup, commit, standard_destination)
@@ -2689,6 +2785,7 @@ jobs:
                              ('standard-installer-qualification.json', standard_raw),
                              ('standard-ukrainian-voice-qualification.json', standard_voice_raw),
                              ('standard-nvda-qualification.json', standard_nvda_raw),
+                             ('standard-musicgen-qualification.json', standard_musicgen_raw),
                              ('core-installation-qualification.json', core_proof),
                              ('START_HERE_UK.txt', final_guide)):
               publisher._write_verified_bytes(standard_destination / name, body, lambda: False)
@@ -2707,6 +2804,9 @@ jobs:
               actual_installed_ukrainian_voices=3, voice_native_runtime_admission='system32',
               standard_ukrainian_voice_qualification_sha256=hashlib.sha256(standard_voice_raw).hexdigest(),
               standard_nvda_qualification_sha256=hashlib.sha256(standard_nvda_raw).hexdigest(),
+              actual_installed_musicgen='PASS',
+              standard_musicgen_qualification_sha256=hashlib.sha256(standard_musicgen_raw).hexdigest(),
+              musicgen_runtime_builder=runtime_binding,
               standard_qualification_sha256=hashlib.sha256(standard_raw).hexdigest(),
               core_qualification_sha256=hashlib.sha256(core_proof).hexdigest(),
               instructions_sha256=hashlib.sha256(final_guide).hexdigest(),
@@ -2721,7 +2821,7 @@ jobs:
           require({path.name for path in standard_destination.iterdir()} == {
               'managed-update.zip', 'target-build.json', 'ResonanceSetup.exe', 'setup-build.json',
               'standard-installer-qualification.json', 'standard-ukrainian-voice-qualification.json',
-              'standard-nvda-qualification.json',
+              'standard-nvda-qualification.json', 'standard-musicgen-qualification.json',
               'core-installation-qualification.json',
               'START_HERE_UK.txt', 'standard-delivery-verification.json'},
               'The standard delivery contains unexpected files.')
@@ -2742,6 +2842,7 @@ jobs:
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-installer-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-ukrainian-voice-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-nvda-qualification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-musicgen-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/core-installation-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-delivery-verification.json
           if-no-files-found: error
@@ -2761,6 +2862,24 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: Remove only this run's MusicGen egress rules after an interrupted lifecycle
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $plan = Join-Path (Get-Location).Path 'ci-results/delivery-standard-installer/musicgen-installed/egress-plan.json'
+          if (Test-Path -LiteralPath $plan -PathType Leaf) {
+            $p = Get-Content -LiteralPath $plan -Raw -Encoding UTF8 | ConvertFrom-Json
+            $expected = '^Res05-User-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '-[a-f0-9]{32}$'
+            if ($p.schema -cne 'res05-owned-program-egress/1' -or $p.prefix -cnotmatch $expected -or @($p.programs).Count -ne 5) { throw 'Refusing another run''s egress cleanup plan.' }
+            0..4 | ForEach-Object {
+              $name = $p.prefix + '-' + $_
+              $existing = @(Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue)
+              if ($existing.Count -gt 1) { throw 'Owned egress rule identity is ambiguous.' }
+              if ($existing.Count -eq 1) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }
+            }
+          }
 
       - name: Retain textual local setup qualification
         if: always()
