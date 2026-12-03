@@ -85,13 +85,13 @@ jobs:
           python -I -B -X utf8 diagnostic/.github/scripts/observe_acestep_signal.py --selftest 2>&1 |
             Tee-Object (Join-Path $env:ACE_EVIDENCE 'signal-contracts.txt')
           if ($LASTEXITCODE -ne 0) { throw 'All fourteen unchanged-audio observation contracts are required.' }
-      - name: Require twelve exact-worker and bounded-tensor observation source contracts before acquisition
+      - name: Require thirteen exact-worker and bounded-tensor observation source contracts before acquisition
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           python -I -B -X utf8 diagnostic/.github/scripts/observe_acestep_latents.py --selftest 2>&1 |
             Tee-Object (Join-Path $env:ACE_EVIDENCE 'latent-contracts.txt')
-          if ($LASTEXITCODE -ne 0) { throw 'All twelve source observation contracts are required.' }
+          if ($LASTEXITCODE -ne 0) { throw 'All thirteen source observation contracts are required.' }
       - name: Install pinned build tools and the exact current product wheel
         shell: pwsh
         run: |

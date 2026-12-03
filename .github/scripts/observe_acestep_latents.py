@@ -283,7 +283,7 @@ def run_child(worker, package, report_path):
     try:
         sys.setprofile(observer.profile)
         namespace = {"__name__": "__main__"}
-        exec(compile(worker, "<string>", "exec"), namespace)
+        exec(compile(worker, "<string>", "exec", dont_inherit=True, optimize=sys.flags.optimize), namespace)
         observer.report["original_worker_returned"] = True
     except BaseException as error:
         primary = error
@@ -583,6 +583,41 @@ class SourceObservationContracts(unittest.TestCase):
         self.assertIs(music._run, original)
 
 
+    def test_actual_worker_compilation_keeps_its_own_future_flags_and_annotations(self):
+        """Real compile/exec in run_child; host/frame admission is explicitly synthetic."""
+        class CompilerOnlyObserver:
+            def __init__(self, package):
+                self.report = {"scope": "SYNTHETIC_COMPILER_CONTRACT",
+                               "original_worker_returned": False}
+            def profile(self, frame, event, argument):
+                pass
+            def finish(self):
+                return self.report
+        host = SimpleNamespace(platform="win32", version_info=(3, 11, 18),
+            dont_write_bytecode=True,
+            flags=SimpleNamespace(isolated=1, no_site=1, optimize=sys.flags.optimize),
+            getprofile=sys.getprofile, setprofile=sys.setprofile)
+        for inherited in (False, True):
+            worker = ("from __future__ import annotations\n" if inherited else "") + (
+                "import __future__\n"
+                "def original(value: int) -> int:\n    return value\n"
+                "expected={'value':'int','return':'int'} if " + repr(inherited) +
+                " else {'value':int,'return':int}\n"
+                "assert original.__annotations__==expected, original.__annotations__\n"
+                "assert bool(original.__code__.co_flags & __future__.annotations.compiler_flag)=="
+                + repr(inherited) + "\n")
+            destination = self.root / ("own-future-" + str(inherited) + ".json")
+            previous = sys.getprofile()
+            with self.subTest(own_future=inherited), mock.patch.dict(globals(),
+                    sys=host, FrameObserver=CompilerOnlyObserver,
+                    WORKER_SHA256=sha256(worker.encode("utf-8")).hexdigest()):
+                run_child(worker, self.root, destination)
+            self.assertIs(sys.getprofile(), previous)
+            row = json.loads(destination.read_bytes())
+            self.assertEqual(row, {"scope": "SYNTHETIC_COMPILER_CONTRACT",
+                                  "original_worker_returned": True})
+
+
 TENSOR_PACKAGE = None
 
 
@@ -678,7 +713,7 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
     if arguments.selftest:
         require(not arguments.tensor_selftest, "Choose one explicit observation contract phase.")
-        return run_tests(SourceObservationContracts, 12)
+        return run_tests(SourceObservationContracts, 13)
     if arguments.tensor_selftest:
         require(sys.platform == "win32" and sys.version_info[:3] == (3, 11, 18)
                 and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
