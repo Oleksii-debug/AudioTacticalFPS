@@ -1,0 +1,140 @@
+name: Resonance actual Zotero Desktop interoperability
+
+on:
+  push:
+    branches: ['resonance/zotero-desktop-final-*']
+    paths: ['carr-library/**', '.github/workflows/resonance-zotero-desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-zotero-desktop-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-desktop:
+    runs-on: windows-2022
+    timeout-minutes: 22
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install and identify the exact product wheel
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force zotero-desktop-results | Out-Null
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Checkout identity mismatch.' }
+          git rev-parse HEAD | Out-File zotero-desktop-results/source-commit.txt -Encoding utf8
+          python -m py_compile scripts/zotero_desktop_interoperability_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Out-File zotero-desktop-results/installed-dependencies.json -Encoding utf8
+      - name: Extract the exact signed official Zotero release without running its installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://download.zotero.org/client/release/10.0.8/Zotero-10.0.8_x64_setup.exe'
+          $expected = '1ba5d091fd24b50db1159c71650f55303d99c82e66494dc09eddab76a4179d73'
+          $archive = Join-Path $env:RUNNER_TEMP 'Zotero-10.0.8_x64_setup.exe'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw 'Official Zotero package identity mismatch.' }
+          $signature = Get-AuthenticodeSignature $archive
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Digital Scholar') {
+            throw 'The Zotero release publisher signature is not valid.'
+          }
+          $unpack = Join-Path $env:RUNNER_TEMP 'resonance-zotero-desktop-runtime'
+          if (Test-Path $unpack) { throw 'The private runtime destination must be absent.' }
+          & (Join-Path $env:ProgramFiles '7-Zip/7z.exe') x $archive "-o$unpack" 'core/*' -y
+          if ($LASTEXITCODE -ne 0) { throw 'Official package extraction failed.' }
+          $runtime = Join-Path $unpack 'core'
+          $executable = Join-Path $runtime 'zotero.exe'
+          if (!(Test-Path $executable)) { throw 'Extracted Zotero executable is absent.' }
+          $programSignature = Get-AuthenticodeSignature $executable
+          if ($programSignature.Status -ne 'Valid') { throw 'Extracted Zotero executable signature is not valid.' }
+          if (!(Select-String -LiteralPath (Join-Path $runtime 'application.ini') -Pattern '^Version=10\.0\.8$' -Quiet)) {
+            throw 'Extracted application version differs from the selected official release.'
+          }
+          [ordered]@{
+            version = '10.0.8'; upstream_source = '3b17983092c48dba35588ae088d09ea360252a34'
+            source_url = $url; sha256 = $actual; bytes = (Get-Item $archive).Length
+            authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+            executable = $executable
+            executable_sha256 = (Get-FileHash $executable -Algorithm SHA256).Hash.ToLowerInvariant()
+            checksum_manifest = 'https://github.com/microsoft/winget-pkgs/blob/master/manifests/d/DigitalScholar/Zotero/10.0.8/DigitalScholar.Zotero.installer.yaml'
+            checksum_manifest_blob = '228906e92f51e173c6865f323143a2857e6b11c1'
+            use = 'isolated interoperability runtime; excluded from product distribution'
+          } | ConvertTo-Json | Out-File zotero-desktop-results/runtime.json -Encoding utf8
+          "RESONANCE_ZOTERO_RUNTIME=$runtime" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run real desktop import, export, SQLite persistence and restart with local-only communication
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) {
+              throw 'This isolated acceptance requires enabled firewall profiles.'
+            }
+            $programs = @((Get-Command python).Source) + @(Get-ChildItem -LiteralPath $env:RESONANCE_ZOTERO_RUNTIME -Filter '*.exe' -Recurse | ForEach-Object FullName)
+            $remoteAddresses = @('0.0.0.0-126.255.255.255', '128.0.0.0-255.255.255.255', '::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
+            foreach ($program in $programs) {
+              $rule = 'resonance-zotero-local-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -RemoteAddress $remoteAddresses -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            [ordered]@{ programs = $programs; blocked_remote_addresses = $remoteAddresses; local_profile_only = $true } |
+              ConvertTo-Json -Depth 4 | Out-File zotero-desktop-results/network-isolation.json -Encoding utf8
+            python -I -B scripts/zotero_desktop_interoperability_smoke.py --zotero-executable (Join-Path $env:RESONANCE_ZOTERO_RUNTIME 'zotero.exe') --source-root . --output zotero-desktop-results/probe 2>&1 |
+              Tee-Object zotero-desktop-results/console.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git diff --exit-code HEAD -- .
+            if ($LASTEXITCODE -ne 0) { throw 'Interoperability acceptance changed tracked inputs.' }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+          }
+      - name: Expose bounded isolated native diagnostics
+        if: always()
+        run: |
+          foreach ($relative in @('probe/result.json', 'probe/zotero-desktop.log')) {
+            $diagnostic = Join-Path 'zotero-desktop-results' $relative
+            if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
+              [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } |
+                ConvertTo-Json -Depth 4
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-zotero-desktop-${{ github.sha }}
+          path: |
+            carr-library/zotero-desktop-results/*.txt
+            carr-library/zotero-desktop-results/*.json
+            carr-library/zotero-desktop-results/probe/*.json
+            carr-library/zotero-desktop-results/probe/*.log
+            carr-library/zotero-desktop-results/probe/resonance-export.*
+            carr-library/zotero-desktop-results/probe/owned-profile/user.js
+            carr-library/zotero-desktop-results/probe/owned-data/zotero.sqlite
+          if-no-files-found: error
+          retention-days: 7
