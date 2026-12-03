@@ -551,12 +551,25 @@ def main():
                 # NVDA deliberately announces only the character count for a
                 # selection of 512 or more characters. Read through the normal
                 # native caret instead; keep the exact-quotation speech oracle.
+                def details_speech(mark_name):
+                    return [row for row in speech_since(mark_name)
+                            if row["focus"]["role"] == "EDITABLETEXT"
+                            and row["focus"]["name"] == captions["details"]
+                            and "READONLY" in row["focus"]["states"]]
+
+                def quotation_read():
+                    # A wrapped native line may span multiple speech events.
+                    text = " ".join(row["text"] for row in details_speech("excerpt"))
+                    return QUOTE.casefold() in text.casefold()
+
                 mark("excerpt")
+                mark("excerpt_home")
                 press(wx.WXK_HOME, wx.MOD_CONTROL)
-                yield from wait(lambda: details.GetInsertionPoint() == 0,
-                                "Ctrl+Home reaches the source details origin")
+                yield from wait(lambda: details.GetInsertionPoint() == 0
+                                and bool(details_speech("excerpt_home")),
+                                "Ctrl+Home reaches the source origin and NVDA reads its line")
                 for _ in range(64):
-                    if spoken("excerpt", [QUOTE]):
+                    if quotation_read():
                         break
                     check("line reading keeps the actual read-only details focused",
                           wx.Window.FindFocus() == details and not details.IsEditable())
@@ -565,15 +578,11 @@ def main():
                     press(wx.WXK_DOWN)
                     yield from wait(
                         lambda: details.GetInsertionPoint() != previous_position
-                        and bool(speech_since("excerpt_line")),
+                        and bool(details_speech("excerpt_line")),
                         "native Down moves the caret and NVDA reads the source line")
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 check("the exact quotation is read from the actual native details field",
-                      any(QUOTE.casefold() in row["text"].casefold()
-                          and row["focus"]["role"] == "EDITABLETEXT"
-                          and row["focus"]["name"] == captions["details"]
-                          and "READONLY" in row["focus"]["states"]
-                          for row in speech_since("excerpt")))
+                      quotation_read())
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")

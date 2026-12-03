@@ -29,7 +29,7 @@ jobs:
         # A normal source push qualifies only real generated text and native
         # accessibility state. It never reclassifies the separate audio result.
         speech_output: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.speech_output == 'espeak' && '["espeak"]' || '["text"]') }}
-    runs-on: windows-2022
+    runs-on: ${{ github.ref == 'refs/heads/resonance/nvda-reading-final-578-20261203' && 'windows-2025' || 'windows-2022' }}
     timeout-minutes: 25
     defaults:
       run:
@@ -79,6 +79,12 @@ jobs:
             product_commit = '578a9091d3faf6b6f04ff3ed11699261656d0014'
             qualification_commit = $env:GITHUB_SHA
             scope = 'Unchanged product with a corrected native NVDA reading observation'
+            runner_label = 'windows-2025'
+            runner_os = $env:RUNNER_OS
+            runner_arch = $env:RUNNER_ARCH
+            image_os = $env:ImageOS
+            image_version = $env:ImageVersion
+            operating_system = (Get-CimInstance Win32_OperatingSystem).Caption
             product_objects = $observed
           } | ConvertTo-Json -Depth 4 | Out-File nvda-results/product-source-equivalence.json -Encoding utf8
       - name: Install this exact application's desktop wheel
