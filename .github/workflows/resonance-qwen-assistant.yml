@@ -186,8 +186,10 @@ jobs:
           Set-Location (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library')
           & $env:QWEN_CONTROLLER -I -B -X utf8 scripts/test_windows_loopback_boundary.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/numeric-boundary-contracts.txt"
           if ($LASTEXITCODE -ne 0) { throw 'The complete18 numeric boundary contracts failed.' }
-          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/original-source-contracts.txt"
+          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/original-source-contracts.txt"
           if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }
+          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/assistant-source-contracts.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete assistant source module failed or skipped.' }
       - name: Prepare only the exact already selected Qwen7B and b6000 assets
         timeout-minutes: 20
         run: |
