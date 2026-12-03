@@ -1,17 +1,21 @@
-name: Full frozen EN UK Qwen translation
-run-name: Full64 stock Qwen / APP52d8 / ${{ github.sha }}
+name: Full frozen Qwen plain-output diagnostic
+run-name: Plain64 diagnostic / APP52d8 / ${{ github.sha }}
 on:
   push:
-    branches: [resonance/qwen-full64-20261203-764ac38]
+    branches: [resonance/qwen-plain64-20261203-764ac38]
     paths:
       - .github/workflows/resonance-qwen-full64.yml
       - carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py
       - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1
+      - carr-library/tests/qualification/test_qwen_full_corpus_exports.py
+      - carr-library/scripts/qualification/res09/qwen_plain_output.py
+      - carr-library/scripts/qualification/res09/qwen_structured_baseline64.json
+      - carr-library/tests/qualification/test_qwen_plain_output.py
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: resonance-qwen-full64-${{ github.sha }}
+  group: resonance-qwen-plain64-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   actual:
@@ -53,10 +57,11 @@ jobs:
         timeout-minutes: 3
         run: |
           $ErrorActionPreference = 'Stop'
-          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-evidence'
+          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-evidence'
           if (Test-Path -LiteralPath $evidence) { throw 'Evidence output must be new.' }
           New-Item -ItemType Directory $evidence | Out-Null
           "QWEN_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "QWEN_APPLICATION=$(Join-Path $env:GITHUB_WORKSPACE 'application')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $check = @'
           import ast, hashlib, json, pathlib, subprocess, sys
           root = pathlib.Path(sys.argv[1]).resolve(strict=True)
@@ -72,8 +77,13 @@ jobs:
           for checkout, commit, relative in (
               (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'),
               (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),
+              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_full_corpus_exports.py'),
+              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_plain_output.py'),
+              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_structured_baseline64.json'),
+              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_plain_output.py'),
               (application,app,'carr-library/packaging/setup_local_model.py'),
               (application,app,'carr-library/scripts/res09_qwen_runtime_probe.py'),
+              (application,app,'carr-library/src/carr_library/assistant/translation_qwen.py'),
               (application,app,'carr-library/scripts/res09_quality_cases.py'),
               (application,app,'carr-library/scripts/res09_local_runtime_probe.py'),
               (application,app,'carr-library/scripts/verify_windows_loopback_boundary.py'),
@@ -134,7 +144,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Set-Location (Join-Path $env:GITHUB_WORKSPACE 'application')
           $lock = Get-Content 'carr-library/packaging/windows-python.json' -Raw | ConvertFrom-Json
-          $stage = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-controller'
+          $stage = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-controller'
           if (Test-Path -LiteralPath $stage) { throw 'Controller staging must be new.' }
           New-Item -ItemType Directory $stage | Out-Null
           $archive = Join-Path $stage 'python.tar.gz'
@@ -183,26 +193,69 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The complete18 numeric boundary contracts failed.' }
           & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/original-source-contracts.txt"
           if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }
+      - name: Verify complete export inventories before model acquisition
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $contracts = @'
+          import importlib.util, json, pathlib, sys, unittest
+          path = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('qwen_export_source_contracts', path)
+          assert spec is not None and spec.loader is not None
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases() == 13
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun == 13 and result.wasSuccessful() and not result.skipped
+          print(json.dumps(dict(status='PASS',tests=13,skips=0,model_execution='NOT_RUN'),sort_keys=True))
+          '@
+          $path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_full_corpus_exports.py'
+          $contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |
+            Tee-Object "$env:QWEN_EVIDENCE/export-contracts.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete13 export contracts failed or skipped.' }
+      - name: Verify the temporary plain-output override and exact restoration
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $contracts = @'
+          import importlib.util, json, pathlib, sys, unittest
+          path = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('qwen_plain_source_contracts', path)
+          assert spec is not None and spec.loader is not None
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases() == 14
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun == 14 and result.wasSuccessful() and not result.skipped
+          print(json.dumps(dict(status='PASS',tests=14,skips=0,diagnostic_only=True,
+              model_execution='NOT_RUN'),sort_keys=True))
+          '@
+          $path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_plain_output.py'
+          $contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |
+            Tee-Object "$env:QWEN_EVIDENCE/plain-override-contracts.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete14 diagnostic override contracts failed or skipped.' }
       - name: Prepare only the exact already selected Qwen7B and b6000 assets
         timeout-minutes: 20
         run: |
           $ErrorActionPreference = 'Stop'
           $tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'
-          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool prepare --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen64-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/preparation-controller.log"
+          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool prepare --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen-plain-output-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/preparation-controller.log"
           if ($LASTEXITCODE -ne 0) { throw 'The unchanged stock exact-asset preparation failed.' }
-      - name: Run all64 unchanged cases with native loopback-only boundary
+      - name: Compare plain output on all64 unchanged cases within the same native boundary
         timeout-minutes: 60
         run: |
           $ErrorActionPreference = 'Stop'
           $tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'
-          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool run --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen64-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/runtime-controller.log"
-          if ($LASTEXITCODE -ne 0) { throw 'The complete stock application matrix or owned cleanup failed; retain original output.' }
+          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool run --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen-plain-output-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/runtime-controller.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete diagnostic matrix or owned cleanup failed; retain original output.' }
       - name: Settle only this qualification's remaining firewall state
         if: always()
         timeout-minutes: 4
         run: |
           $ErrorActionPreference = 'Stop'
-          $config = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-evidence/run/firewall-config.json'
+          $config = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-evidence/run/firewall-config.json'
           if (Test-Path -LiteralPath $config -PathType Leaf) {
             & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1" -Action Cleanup -Config $config
           }
@@ -234,15 +287,15 @@ jobs:
                       translation_posts=value.get('translation_posts'),linguistic_quality='NOT_REVIEWED'),
                       sort_keys=True))
           '@
-          $inventory | & python -I -B -X utf8 - "$env:RUNNER_TEMP/resonance-qwen64-evidence"
+          $inventory | & python -I -B -X utf8 - "$env:RUNNER_TEMP/resonance-qwen-plain-output-evidence"
           if ($LASTEXITCODE -ne 0) { throw 'Evidence inventory failed.' }
-      - name: Retain original source contracts and all64 public translations
+      - name: Retain both raw output formats and all64 original paired cases
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-qwen-full64-52d8-${{ github.run_id }}-${{ github.run_attempt }}
+          name: resonance-qwen-plain64-52d8-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/resonance-qwen64-evidence/
+            ${{ runner.temp }}/resonance-qwen-plain-output-evidence/
             application/carr-library/ci-results/
           if-no-files-found: error
           retention-days: 14

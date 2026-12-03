@@ -1,9 +1,9 @@
-"""Run the unchanged full public EN/UK corpus through the stock owned Windows Qwen route.
+"""Diagnostic plain-output comparison on the full unchanged public EN/UK corpus.
 
-This qualifies the exact source application, not the installed desktop. The
-original model, prompt, tokenizer, TranslationService probe and 64 source cases
-are unchanged. Native firewall rules are a qualification-only boundary around
-the stock owned session; no model/runtime bytes are uploaded with evidence.
+This uses the same source application, stock model and owned native boundary,
+with an explicit temporary output-format override. It is not unchanged product
+qualification and cannot establish a qualified default. Original structured
+outputs, new raw prompts/responses and all64 paired rows remain separate.
 """
 from __future__ import annotations
 
@@ -31,11 +31,16 @@ APP = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
 TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
 HERE = "carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py"
 FIREWALL = "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1"
+PLAIN = "carr-library/scripts/qualification/res09/qwen_plain_output.py"
+PLAIN_BLOB = "37e557b6d12ab5ca90d17940b8ca0c26ad3a3d76"
+BASELINE = "carr-library/scripts/qualification/res09/qwen_structured_baseline64.json"
+BASELINE_BLOB = "ae09ba6ebec82baf8b5f4b5e0e741bd626806ab1"
 PINNED = {
     "packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
     "packaging/qwen-setup/source-lock.json": "fe41486242086f745062a45c06d460fbad36c749",
     "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
     "scripts/res09_qwen_runtime_probe.py": "6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef",
+    "src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
     "scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
     "scripts/res09_local_runtime_probe.py": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
     "scripts/verify_windows_loopback_boundary.py": "cea373c7fb71aafbcc00292198a592bc0d88ffa9",
@@ -108,8 +113,9 @@ def source_identity(args):
     git(args.qualification, "diff", "--exit-code", "HEAD", "--")
     application = {name: bound(args.application, APP, "carr-library/" + name, blob)
                    for name, blob in PINNED.items()}
-    tooling = {name: bound(args.qualification, args.qualification_commit, name)
-               for name in (HERE, FIREWALL)}
+    tooling = {name: bound(args.qualification, args.qualification_commit, name, expected)
+               for name, expected in ((HERE, None), (FIREWALL, None),
+                                      (PLAIN, PLAIN_BLOB), (BASELINE, BASELINE_BLOB))}
     require(Path(__file__).resolve(strict=True) == (args.qualification / HERE).resolve(strict=True),
             "Use the exact qualification helper.")
     return {"application_commit": APP, "application_tree": TREE,
@@ -241,6 +247,11 @@ def negative_control():
 
 def exact_reviews(probe, output):
     records, exports = [], []
+    payload_names = {
+        "translation.narration.json", "translated.txt", "original.txt", "bilingual.txt",
+        "structured-translation.json", "structured-bilingual.html",
+    }
+    marker = "translation-provenance.json"
     require(len(probe.quality.CASES) == 32, "The original corpus count changed.")
     for direction in ("en-uk", "uk-en"):
         source, target = direction.split("-")
@@ -255,15 +266,92 @@ def exact_reviews(probe, output):
                     "An original quality case or authored reference changed.")
             require(type(actual["derivative"]) is str, "A raw translated result is missing.")
             records.append({"direction": direction, **actual})
-        files = sorted((folder / "export").iterdir())
-        require(len(files) == 6, "The complete application export count changed.")
+        export = local(folder / "export")
+        files = sorted(export.iterdir())
+        require({path.name for path in files} == payload_names | {marker},
+                "The complete application export inventory changed.")
+        observed = {}
         for path in files:
             local(path)
             require(path.is_file() and path.stat().st_nlink == 1, "An application export is not ordinary.")
+            observed[path.name] = digest(path)
             exports.append({"path": path.relative_to(output).as_posix(),
-                            "bytes": path.stat().st_size, "sha256": digest(path)})
-    require(len(records) == 64 and len(exports) == 12, "The complete frozen matrix is missing.")
+                            "bytes": path.stat().st_size, "sha256": observed[path.name],
+                            "role": "provenance" if path.name == marker else "payload"})
+        provenance = json.loads((export / marker).read_bytes())
+        require(type(provenance) is dict
+                and provenance.get("schema") == "carr-translation-export/4"
+                and provenance.get("source_language") == source
+                and provenance.get("target_language") == target
+                and provenance.get("source_is_immutable") is True
+                and provenance.get("quotation_authority") is False
+                and type(provenance.get("files")) is dict
+                and set(provenance["files"]) == payload_names,
+                "The complete application export provenance changed.")
+        require(provenance["files"] == {name: observed[name] for name in payload_names},
+                "An application export differs from its final provenance marker.")
+        original = probe.quality.render_cases(source).encode("utf-8")
+        require((export / "original.txt").read_bytes() == original
+                and provenance.get("source_sha256") == hashlib.sha256(original).hexdigest(),
+                "The exported source differs from the frozen corpus.")
+    require(len(records) == 64 and len(exports) == 14
+            and sum(row["role"] == "payload" for row in exports) == 12
+            and sum(row["role"] == "provenance" for row in exports) == 2,
+            "The complete frozen matrix is missing.")
     return records, exports
+
+def diagnostic_matrix(args, probe, report, endpoint):
+    from carr_library.assistant import translation_qwen
+    helper_path = args.qualification / PLAIN
+    spec = importlib.util.spec_from_file_location("qwen_plain_output_diagnostic", helper_path)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    before_raw = (args.qualification / BASELINE).read_bytes()
+    baseline = json.loads(before_raw)
+    require(baseline["row_count"] == 64 and len(baseline["rows"]) == 64,
+            "The independently frozen structured baseline is incomplete.")
+    for row in baseline["rows"]:
+        require(hashlib.sha256(row["source"].encode("utf-8")).hexdigest() == row["source_sha256"]
+                and hashlib.sha256(row["derivative"].encode("utf-8")).hexdigest() == row["derivative_sha256"],
+                "An original structured source/output string changed.")
+    with (args.evidence / "run/structured-baseline64.json").open("xb") as stream:
+        stream.write(before_raw)
+    record = {}
+    report["plain_output_diagnostic"] = record
+    report["structured_baseline"] = {"git_blob": BASELINE_BLOB, "bytes": len(before_raw),
+        "sha256": hashlib.sha256(before_raw).hexdigest(), "original_run": 47172899356,
+        "original_attempt": 2, "original_qualification": "3637823fff28973c643564ad47674e5eb7ef766a",
+        "original_inventory_blob": "7985b8920bf67a3fcbe79e75edb5b23034362c87",
+        "original_status": "FAIL_OUTER_EXPORT_CHECK_AND_MATERIAL_LINGUISTIC_FAILURES"}
+    with helper.plain_output(translation_qwen, probe, args.evidence / "run", record):
+        result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,
+            output=args.evidence / "run/matrix", origin=endpoint, direction="both", case=None))
+    require(record["restoration"] == "PASS", "The temporary diagnostic override did not settle.")
+    report["diagnostic_scope"] = {"temporary_adapter_override": True,
+        "application_path_unchanged": False, "production_qualification": "NOT_CLAIMED",
+        "raw_probe_report_status_scope": "TranslationService checks under the explicitly recorded diagnostic adapter.",
+        "source_cases": 64, "input_rewriting": False, "output_rewriting": False,
+        "default_promotion": "NOT_QUALIFIED"}
+    return result
+
+
+def paired_outputs(args, rows, posts):
+    baseline = json.loads((args.qualification / BASELINE).read_bytes())["rows"]
+    require(len(rows) == len(baseline) == 64, "The complete paired corpus is missing.")
+    pairs = []
+    for before, after in zip(baseline, rows, strict=True):
+        require(all(before[name] == after[name] for name in ("direction", "id", "source", "reference")),
+                "A paired frozen source/reference or order changed.")
+        pairs.append({"direction": before["direction"], "id": before["id"],
+            "source": before["source"], "reference": before["reference"], "checklist": before["checklist"],
+            "structured_raw_output": before["derivative"], "plain_raw_output": after["derivative"],
+            "source_sha256": before["source_sha256"], "structured_sha256": before["derivative_sha256"],
+            "plain_sha256": hashlib.sha256(after["derivative"].encode("utf-8")).hexdigest()})
+    save(args.evidence / "run/paired64-original-outputs.json",
+         {"schema": "res09-plain-versus-structured-originals/1", "diagnostic_only": True,
+          "source_cases": 64, "rows": pairs, "linguistic_quality": "NOT_REVIEWED",
+          "default_promotion": "NOT_QUALIFIED"})
+    return {"rows": 64, "path": "paired64-original-outputs.json", "actual_posts": posts}
 
 
 def full_runtime(args, setup, probe, numeric, report, stopped):
@@ -326,8 +414,7 @@ def full_runtime(args, setup, probe, numeric, report, stopped):
         ready_count += 1
         require(ready_count == 1, "The stock owner callback repeated.")
         report["owned_server"] = info
-        result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,
-            output=args.evidence / "run/matrix", origin=setup.ENDPOINT, direction="both", case=None))
+        result = diagnostic_matrix(args, probe, report, setup.ENDPOINT)
         require(result["status"] == "APPLICATION_PATH_PASS"
                 and [row["direction"] for row in result["directions"]] == ["en-uk", "uk-en"]
                 and all(row["status"] == "APPLICATION_PATH_PASS" and row["cases"] == 32
@@ -336,8 +423,13 @@ def full_runtime(args, setup, probe, numeric, report, stopped):
         rows, exports = exact_reviews(probe, args.evidence / "run/matrix")
         save(args.evidence / "run/all64-review.json", {"linguistic_quality": "NOT_REVIEWED", "rows": rows})
         report["exports"] = exports
+        report["export_payloads"] = sum(row["role"] == "payload" for row in exports)
+        report["provenance_manifests"] = sum(row["role"] == "provenance" for row in exports)
         report["quality_rows"] = len(rows)
         report["translation_posts"] = sum(row["translation_posts"] for row in result["directions"])
+        require(len(report["plain_output_diagnostic"]["request_files"]) == report["translation_posts"],
+                "A raw diagnostic request was not retained.")
+        report["paired_outputs"] = paired_outputs(args, rows, report["translation_posts"])
         try:
             setup.run(manifest, cancelled=lambda: True)
         except RuntimeError as error:
@@ -385,11 +477,13 @@ def run(args):
     output.mkdir(exist_ok=False)
     before = source_identity(args)
     setup, probe, numeric = load_app(args)
-    report = {"schema": "res09-qwen-full64-windows/1", "status": "FAIL",
+    report = {"schema": "res09-qwen-plain64-diagnostic-windows/1", "status": "FAIL",
               "application_commit": APP, "application_tree": TREE,
               "qualification_commit": args.qualification_commit, "stage": args.stage,
-              "execution": "SOURCE_APPLICATION", "installed_desktop": "NOT_RUN_BY_THIS_ROUTE",
+              "execution": "SOURCE_APPLICATION_DIAGNOSTIC_TEMPORARY_OUTPUT_OVERRIDE", "installed_desktop": "NOT_RUN_BY_THIS_ROUTE",
               "linguistic_quality": "NOT_REVIEWED", "nvda": "NOT_RUN",
+              "diagnostic_only": True, "application_path_unchanged": False,
+              "production_qualification": "NOT_CLAIMED", "default_promotion": "NOT_QUALIFIED",
               "server_egress": "NO_SERVER_STARTED", "source_before": before,
               "python": sys.version, "executable": sys.executable}
     started, primary = time.monotonic(), None
@@ -429,7 +523,7 @@ def main():
     args = parser.parse_args()
     report = run(args)
     print(json.dumps({"status": report["status"], "stage": args.stage,
-                      "application_commit": APP, "execution": "SOURCE_APPLICATION",
+                      "application_commit": APP, "execution": "SOURCE_APPLICATION_DIAGNOSTIC_TEMPORARY_OUTPUT_OVERRIDE",
                       "quality_rows": report.get("quality_rows", 0),
                       "translation_posts": report.get("translation_posts", 0),
                       "linguistic_quality": "NOT_REVIEWED"}, sort_keys=True))
