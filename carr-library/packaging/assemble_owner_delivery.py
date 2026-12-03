@@ -8,14 +8,17 @@ the owner's computer. The completed local installation is never transferred.
 from __future__ import annotations
 
 import argparse
+from io import BytesIO
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -140,6 +143,140 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
     return report
 
 
+
+def _launcher_toolchain():
+    lock = json.loads((HERE / "native-launcher/toolchain.lock.json").read_bytes())
+    return "zig-x86_64-windows-" + lock["version"], lock["x86_64-windows"]
+
+
+def _extract_launcher_toolchain(archive_path, output):
+    """Extract this pinned SDK in the bounded owner child, before any execution."""
+    archive_path, output = Path(archive_path).absolute(), Path(output).absolute()
+    root, pin = _launcher_toolchain()
+    verifier = load("owner_toolchain_paths", HERE / "install_windows.py")
+    verifier._plain(archive_path.parent, directory=True)
+    verifier._plain(output.parent, directory=True)
+    if output.parent != archive_path.parent or os.path.lexists(output):
+        raise FileExistsError("Use a new toolchain directory beside its pinned archive.")
+    # Admission returns one immutable, size/hash-bound ordinary-file snapshot.
+    # ZIP parsing and extraction below use only those same bytes.
+    raw = verifier._read_metadata(archive_path.parent, archive_path, pin["bytes"],
+                                  expected=pin["sha256"])
+    if len(raw) != pin["bytes"]:
+        raise ValueError("The toolchain archive size differs from its exact pin.")
+    source = BytesIO(raw)
+    end = zipfile._EndRecData(source)
+    if (end is None or not 1 <= end[zipfile._ECD_ENTRIES_TOTAL] <= 30000
+            or end[zipfile._ECD_SIZE] > 8 * 1024**2
+            or end[zipfile._ECD_DISK_NUMBER] or end[zipfile._ECD_DISK_START]):
+        raise ValueError("Invalid or oversized toolchain ZIP directory.")
+    source.seek(0)
+    with zipfile.ZipFile(source) as archive:
+        members = archive.infolist()
+        if len(members) != end[zipfile._ECD_ENTRIES_TOTAL] or not 1 <= len(members) <= 30000:
+            raise ValueError("The toolchain ZIP member count differs from its directory.")
+        files, directories, entries, prefixes = {}, set(), set(), {}
+        total = 0
+        for member in members:
+            name = member.filename[:-1] if member.is_dir() else member.filename
+            relative = verifier._relative_path(name)
+            kind = stat.S_IFMT(member.external_attr >> 16)
+            key = verifier._path_key(name)
+            if (member.orig_filename != member.filename or relative.parts[0] != root
+                    or key in entries or member.flag_bits & (1 | 0x40 | 0x2000)
+                    or member.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    or member.external_attr & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                    or (member.is_dir() and (kind not in (0, stat.S_IFDIR) or member.file_size))
+                    or (not member.is_dir() and (kind not in (0, stat.S_IFREG)
+                                                or member.external_attr & stat.FILE_ATTRIBUTE_DIRECTORY))
+                    or member.file_size > 256 * 1024**2):
+                raise ValueError("Unexpected, aliased or nonordinary toolchain ZIP member.")
+            entries.add(key)
+            total += member.file_size
+            if total > 512 * 1024**2:
+                raise ValueError("The toolchain exceeds its expanded byte allowance.")
+            # Match the existing installer policy at every directory prefix,
+            # including explicitly listed empty directories.
+            for index in range(1, len(relative.parts) + 1):
+                prefix = "/".join(relative.parts[:index])
+                entry = (prefix, not member.is_dir() and index == len(relative.parts))
+                folded = verifier._path_key(prefix)
+                if folded not in prefixes and len(prefixes) >= verifier.MAX_PATHS:
+                    raise ValueError("The toolchain exceeds its path allowance.")
+                if prefixes.setdefault(folded, entry) != entry:
+                    raise ValueError("Ambiguous toolchain path or file/directory collision.")
+                if not entry[1]:
+                    directories.add(prefix)
+            if not member.is_dir():
+                files[name] = member
+        verifier._inventory_paths({name: "0" * 64 for name in files})
+        required = {root + "/zig.exe", root + "/lib/libc/include/any-windows-any/windows.h"}
+        if not required <= files.keys():
+            raise ValueError("The pinned toolchain lacks its compiler or Windows SDK.")
+        output.mkdir(mode=0o700)
+        owned = verifier._plain(output, directory=True)
+        identity = (owned.st_dev, owned.st_ino)
+        directory_identities = {}
+        # Keep an incomplete owned target on failure. The enclosing assembler
+        # refuses reused work directories; no timeout cleanup deletes paths.
+        for name in sorted(directories, key=lambda value: (value.count("/"), value)):
+            path = output / name
+            path.mkdir(mode=0o700)
+            info = verifier._plain(path, directory=True)
+            directory_identities[name] = (info.st_dev, info.st_ino)
+        for name, member in files.items():
+            current = verifier._plain(output, directory=True)
+            if (current.st_dev, current.st_ino) != identity:
+                raise ValueError("The owned toolchain directory changed.")
+            target = output / name
+            parent = verifier._plain(target.parent, directory=True)
+            if (parent.st_dev, parent.st_ino) != directory_identities[target.parent.relative_to(output).as_posix()]:
+                raise ValueError("A toolchain directory changed during extraction.")
+            count = 0
+            with archive.open(member) as incoming, target.open("xb") as destination:
+                while block := incoming.read(1024**2):
+                    count += len(block)
+                    if count > member.file_size:
+                        raise ValueError("A toolchain member exceeded its admitted size.")
+                    destination.write(block)
+                destination.flush()
+                opened = os.fstat(destination.fileno())
+            closed = verifier._plain(target)
+            # Windows may commit LastWriteTime when the writer closes.
+            # Bind the stable file identity and the exact written length.
+            if (count != member.file_size or closed.st_size != member.file_size
+                    or (closed.st_dev, closed.st_ino, closed.st_nlink)
+                    != (opened.st_dev, opened.st_ino, opened.st_nlink)):
+                raise ValueError("A toolchain member changed during extraction.")
+        if verifier._tree_files(output, output) != set(files):
+            raise ValueError("The extracted toolchain inventory changed.")
+    return dict(status="EXTRACTED_NOT_EXECUTED", archive_sha256=pin["sha256"],
+                archive_bytes=len(raw), entries=len(members), files=len(files),
+                expanded_bytes=total)
+
+
+_TOOLCHAIN_EXTRACTION = r"""
+import importlib.util, json, pathlib, sys
+spec = importlib.util.spec_from_file_location("owner_toolchain_extraction", sys.argv[1])
+helper = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(helper)
+print(json.dumps(helper._extract_launcher_toolchain(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]))))
+"""
+
+
+def _prepare_launcher_toolchain(archive, output):
+    # Reuse the same native Job ownership and bounded diagnostics as the
+    # compiler/signature tools; no signing profile or credential is involved.
+    runner = load("owner_toolchain_process", HERE / "windows_installer/authenticode.py")
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() != "PSMODULEPATH"}
+    result = runner.run_owned(
+        [sys.executable, "-I", "-B", "-c", _TOOLCHAIN_EXTRACTION,
+         str(Path(__file__).resolve()), str(archive), str(output)],
+        cwd=ROOT, env=environment, timeout=180, capture=True, max_output=16 * 1024)
+    print(result.stdout, end="")
+
+
 def assemble(work: Path, commit: str, *, signing_profile=None):
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
@@ -183,24 +320,15 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                    cwd=ROOT, env=environment, check=True, timeout=600)
 
     launcher = work / "launcher"
-    toolchain = json.loads((HERE / "native-launcher/toolchain.lock.json").read_bytes())["x86_64-windows"]
-    archive = work / "zig-x86_64-windows-0.14.1.zip"
+    toolchain_root, toolchain = _launcher_toolchain()
+    archive = work / (toolchain_root + ".zip")
     existing.download({**toolchain, "size": toolchain["bytes"]}, archive)
-    # The existing builder verifies the selected compiler against this pinned
-    # archive before execution. Use Windows' existing archive extractor.
     tools = work / "launcher-tools"
-    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    # pwsh -> Python -> Windows PowerShell otherwise inherits incompatible
-    # PowerShell 7 modules. Let the OS shell construct its own module path.
-    env = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
-    env.update(RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
-    subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command",
-                    "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:RESONANCE_ZIG_ARCHIVE -DestinationPath $env:RESONANCE_ZIG_OUTPUT"],
-                   env=env, check=True, timeout=180)
+    _prepare_launcher_toolchain(archive, tools)
     launcher_signing = (() if signing_profile is None else
                         ("--signing-profile", signing_profile))
     existing.tool("native-launcher/build_launcher.py", "--zig",
-                  tools / "zig-x86_64-windows-0.14.1/zig.exe", "--toolchain-archive", archive,
+                  tools / toolchain_root / "zig.exe", "--toolchain-archive", archive,
                   "--output-dir", launcher, "--build-probe", *launcher_signing)
     existing.tool("native-launcher/probe_windows.py", "--launcher", launcher / "ResearchLibrary.exe",
                   "--child", launcher / "windows_child_probe.exe", "--report", launcher / "windows-probe.json")

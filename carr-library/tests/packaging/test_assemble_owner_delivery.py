@@ -7,11 +7,14 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
+import stat
+import struct
 import subprocess
 from types import SimpleNamespace
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_BZIP2, ZIP_STORED
 
 import pytest
 
@@ -205,7 +208,8 @@ def test_assembly_requires_windows_before_creating_output(tmp_path, monkeypatch)
 
 
 @pytest.mark.parametrize('signing', [False, True])
-def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(complete, tmp_path, monkeypatch, signing):
+@pytest.mark.parametrize('extraction_fails', [False, True])
+def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(complete, tmp_path, monkeypatch, signing, extraction_fails):
     calls = []
     existing = SimpleNamespace(CORE_METADATA=('ocr/ocr-manifest.json', 'notices/wheels/SOURCES.json'))
     existing.source = lambda commit: calls.append(('source', commit))
@@ -234,12 +238,20 @@ def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(com
     spelling = SimpleNamespace(UPSTREAM_NAME='upstream.whl', UPSTREAM_SHA256='a' * 64,
                                UPSTREAM_SIZE=1, OUTPUT_NAME='code-only-spelling.whl',
                                repack=lambda old, new: new.write_bytes(b'SYNTHETIC CODE-ONLY SPELLING'))
+    failure = subprocess.TimeoutExpired('synthetic owned extraction', 180)
+
+    def owned_run(command, **options):
+        calls.append(('owned-process', command, options))
+        if extraction_fails:
+            raise failure
+        return SimpleNamespace(stdout='{"status": "EXTRACTED_NOT_EXECUTED"}\n')
+
+    runner = SimpleNamespace(run_owned=owned_run)
     original_load = owner.load
     monkeypatch.setattr(owner, 'load', lambda name, path: (
         existing if name == 'owner_existing_profile' else spelling if name == 'owner_spelling'
-        else original_load(name, path)))
+        else runner if name == 'owner_toolchain_process' else original_load(name, path)))
     monkeypatch.setattr(owner, 'sys', SimpleNamespace(platform='win32', executable='synthetic-python'))
-    monkeypatch.setenv('SystemRoot', str(tmp_path / 'synthetic Windows'))
     inherited_modules = r'C:\Program Files\PowerShell\7\Modules'
     monkeypatch.setenv('PSModulePath', inherited_modules)
     monkeypatch.setattr(owner, 'subprocess', SimpleNamespace(run=lambda *args, **kwargs: calls.append(('process', args, kwargs))))
@@ -249,16 +261,26 @@ def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(com
         monkeypatch.chdir(tmp_path)
         profile = Path('explicit public signing profile.json')
         profile.write_bytes(b'PUBLIC NONEXECUTABLE PROFILE FIXTURE; NATIVE BUILDERS ARE CAPTURED')
+    if extraction_fails:
+        with pytest.raises(subprocess.TimeoutExpired) as caught:
+            owner.assemble(work, complete.commit, signing_profile=profile)
+        assert caught.value is failure
+        assert not any(item[0] == 'tool' for item in calls)
+        assert not (work / 'transfer-base').exists()
+        assert owner.os.environ['PSModulePath'] == inherited_modules
+        return
     result = owner.assemble(work, complete.commit, signing_profile=profile)
     assert result['status'] == 'ASSEMBLED_NOT_QUALIFIED'
-    shell_calls = [item for item in calls if item[0] == 'process'
-                   and item[1][0][0].endswith('powershell.exe')]
-    assert len(shell_calls) == 1
-    command, options = shell_calls[0][1][0], shell_calls[0][2]
-    assert command[0] == str(tmp_path / 'synthetic Windows/System32/WindowsPowerShell/v1.0/powershell.exe')
+    extraction = [item for item in calls if item[0] == 'owned-process']
+    assert len(extraction) == 1
+    command, options = extraction[0][1], extraction[0][2]
+    assert command[:4] == ['synthetic-python', '-I', '-B', '-c']
+    compile(command[4], '<isolated toolchain extraction>', 'exec')
+    assert command[5:] == [str(Path(owner.__file__).resolve()),
+                          str(work / 'zig-x86_64-windows-0.14.1.zip'), str(work / 'launcher-tools')]
+    assert options['timeout'] == 180 and options['max_output'] == 16 * 1024
+    assert options['capture'] is True and options['cwd'] == ROOT
     assert not any(key.upper() == 'PSMODULEPATH' for key in options['env'])
-    assert options['env']['RESONANCE_ZIG_ARCHIVE'] == str(work / 'zig-x86_64-windows-0.14.1.zip')
-    assert options['env']['RESONANCE_ZIG_OUTPUT'] == str(work / 'launcher-tools')
     assert owner.os.environ['PSModulePath'] == inherited_modules
     assert result['local_native_runtime'] == result['local_audio_runtime'] == 'NOT_TRANSFERRED'
     assert not (work / 'inputs/native-runtime').exists()
@@ -308,3 +330,250 @@ def test_signing_profile_cli_only_enters_preseal_assembly(tmp_path, monkeypatch)
                     '--core', 'core', '--output', 'output', '--source-commit', 'a' * 40,
                     '--signing-profile', str(profile)])
     assert error.value.code == 2 and len(calls) == 2
+
+
+TOOLCHAIN_ROOT = 'zig-x86_64-windows-0.14.1'
+INERT_COMPILER = b'INERT ZIG EXECUTABLE SENTINEL; NEVER EXECUTED'
+INERT_HEADER = b'/* Public inert Windows header fixture. */'
+
+
+def ordinary_member(name, *, kind=None, compression=ZIP_STORED):
+    member = ZipInfo(name)
+    member.create_system = 3
+    if kind is None:
+        kind = stat.S_IFDIR if name.endswith('/') else stat.S_IFREG
+    member.external_attr = (kind | 0o600) << 16
+    member.compress_type = compression
+    return member
+
+
+@pytest.fixture
+def toolchain_archive(tmp_path, monkeypatch):
+    def build(extra=(), *, mutate=None, omit=()):
+        archive = tmp_path / 'zig-input.zip'
+        rows = [
+            (ordinary_member(TOOLCHAIN_ROOT + '/'), b''),
+            (ordinary_member(TOOLCHAIN_ROOT + '/zig.exe'), INERT_COMPILER),
+            (ordinary_member(TOOLCHAIN_ROOT + '/lib/libc/include/any-windows-any/windows.h'), INERT_HEADER),
+            (ordinary_member(TOOLCHAIN_ROOT + '/README-Україна.txt'), 'Оригінальні байти'.encode('utf-8')),
+        ]
+        rows = [(member, data) for member, data in rows if member.filename not in omit]
+        rows.extend(extra)
+        with ZipFile(archive, 'x') as packed:
+            for member, data in rows:
+                packed.writestr(member, data)
+        raw = archive.read_bytes()
+        if mutate is not None:
+            raw = mutate(raw)
+            archive.write_bytes(raw)
+        pin = {'bytes': len(raw), 'sha256': sha(raw), 'url': 'https://example.invalid/never-downloaded'}
+        monkeypatch.setattr(owner, '_launcher_toolchain', lambda: (TOOLCHAIN_ROOT, pin))
+        return SimpleNamespace(archive=archive, output=tmp_path / 'launcher-tools',
+                               raw=raw, rows=rows, pin=pin)
+    return build
+
+
+def test_pinned_sdk_extracts_exact_ordinary_bytes_without_execution(toolchain_archive):
+    item = toolchain_archive()
+    result = owner._extract_launcher_toolchain(item.archive, item.output)
+    expected = {member.filename: data for member, data in item.rows if not member.is_dir()}
+    assert {p.relative_to(item.output).as_posix(): p.read_bytes()
+            for p in item.output.rglob('*') if p.is_file()} == expected
+    assert item.archive.read_bytes() == item.raw
+    assert result == {'status': 'EXTRACTED_NOT_EXECUTED', 'archive_sha256': sha(item.raw),
+                      'archive_bytes': len(item.raw), 'entries': 4, 'files': 3,
+                      'expanded_bytes': sum(map(len, expected.values()))}
+    assert all(p.stat().st_nlink == 1 for p in item.output.rglob('*') if p.is_file())
+
+
+@pytest.mark.parametrize('change', ['digest', 'size', 'archive-bytes', 'hardlink'])
+def test_sdk_identity_failure_precedes_target_creation(toolchain_archive, change):
+    item = toolchain_archive()
+    if change == 'digest':
+        item.pin['sha256'] = '0' * 64
+    elif change == 'size':
+        item.pin['bytes'] += 1
+    elif change == 'archive-bytes':
+        item.archive.write_bytes(item.raw + b'changed after download')
+    else:
+        os.link(item.archive, item.archive.with_name('another-link.zip'))
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+@pytest.mark.parametrize('name', [
+    '../outside.txt', '/absolute.txt', TOOLCHAIN_ROOT + '/../../outside.txt',
+    TOOLCHAIN_ROOT + r'\outside.txt', TOOLCHAIN_ROOT + '/bad:stream',
+    TOOLCHAIN_ROOT + '/CON.txt', TOOLCHAIN_ROOT + '/trailing.',
+    TOOLCHAIN_ROOT + '/trailing ', TOOLCHAIN_ROOT + '//double.txt',
+    'another-sdk/foreign.txt', TOOLCHAIN_ROOT + '/control\x01.txt',
+])
+def test_sdk_unsafe_paths_fail_before_any_extraction(toolchain_archive, name, tmp_path):
+    sentinel = tmp_path / 'outside.txt'
+    sentinel.write_bytes(b'Unchanged user sentinel')
+    item = toolchain_archive([(ordinary_member(name), b'Untrusted path sentinel')])
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+    assert sentinel.read_bytes() == b'Unchanged user sentinel'
+
+
+@pytest.mark.parametrize('rows', [
+    [(TOOLCHAIN_ROOT + '/LIB/extra.h', b'case alias')],
+    [(TOOLCHAIN_ROOT + '/lib', b'file shadows a directory')],
+    [(TOOLCHAIN_ROOT + '/e\u0301/a.h', b'a'), (TOOLCHAIN_ROOT + '/\u00e9/b.h', b'b')],
+    [(TOOLCHAIN_ROOT + '/EMPTY/', b''), (TOOLCHAIN_ROOT + '/empty/', b'')],
+])
+def test_sdk_rejects_prefix_aliases_and_file_directory_collisions(toolchain_archive, rows):
+    item = toolchain_archive([(ordinary_member(name), data) for name, data in rows])
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+@pytest.mark.parametrize('kind', [stat.S_IFLNK, stat.S_IFIFO, stat.S_IFDIR])
+def test_sdk_nonregular_payloads_are_not_materialized(toolchain_archive, kind):
+    member = ordinary_member(TOOLCHAIN_ROOT + '/linked-entry', kind=kind)
+    item = toolchain_archive([(member, b'Never extracted')])
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+@pytest.mark.parametrize('attribute', [stat.FILE_ATTRIBUTE_REPARSE_POINT, stat.FILE_ATTRIBUTE_DIRECTORY])
+def test_sdk_windows_reparse_and_directory_file_attributes_are_refused(toolchain_archive, attribute):
+    member = ordinary_member(TOOLCHAIN_ROOT + '/windows-entry')
+    member.external_attr |= attribute
+    item = toolchain_archive([(member, b'Never extracted')])
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+def test_sdk_nonempty_directory_is_refused(toolchain_archive):
+    item = toolchain_archive([(ordinary_member(TOOLCHAIN_ROOT + '/nonempty/'), b'Hidden directory bytes')])
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+def test_sdk_unapproved_compression_is_refused(toolchain_archive):
+    member = ordinary_member(TOOLCHAIN_ROOT + '/compressed.txt', compression=ZIP_BZIP2)
+    item = toolchain_archive([(member, b'Never extracted')])
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+@pytest.mark.parametrize('change', ['count', 'count-mismatch', 'directory-bytes', 'disk', 'member-bytes', 'expanded-bytes', 'encrypted'])
+def test_sdk_zip_structure_and_expansion_budgets_precede_target_creation(toolchain_archive, change):
+    def mutate(original):
+        raw = bytearray(original)
+        end = raw.rfind(b'PK\x05\x06')
+        assert end >= 0
+        if change in ('count', 'count-mismatch'):
+            value = 30001 if change == 'count' else 1
+            struct.pack_into('<H', raw, end + 8, value)
+            struct.pack_into('<H', raw, end + 10, value)
+        elif change == 'directory-bytes':
+            struct.pack_into('<I', raw, end + 12, 8 * 1024**2 + 1)
+        elif change == 'disk':
+            struct.pack_into('<H', raw, end + 4, 1)
+        else:
+            position = 0
+            while True:
+                position = raw.find(b'PK\x01\x02', position)
+                if position < 0:
+                    break
+                name_size = struct.unpack_from('<H', raw, position + 28)[0]
+                name = bytes(raw[position + 46: position + 46 + name_size])
+                if not name.endswith(b'/'):
+                    if change == 'encrypted':
+                        flags = struct.unpack_from('<H', raw, position + 8)[0]
+                        struct.pack_into('<H', raw, position + 8, flags | 1)
+                    else:
+                        size = 256 * 1024**2 + 1 if change == 'member-bytes' else 200 * 1024**2
+                        struct.pack_into('<I', raw, position + 24, size)
+                position += 4
+        return bytes(raw)
+    item = toolchain_archive(mutate=mutate)
+    with pytest.raises(ValueError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+@pytest.mark.parametrize('missing', [
+    TOOLCHAIN_ROOT + '/zig.exe',
+    TOOLCHAIN_ROOT + '/lib/libc/include/any-windows-any/windows.h',
+])
+def test_sdk_requires_compiler_and_windows_headers_before_target_creation(toolchain_archive, missing):
+    item = toolchain_archive(omit=(missing,))
+    with pytest.raises(ValueError, match='compiler or Windows SDK'):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert not item.output.exists()
+
+
+@pytest.mark.parametrize('directory', [False, True])
+def test_sdk_never_reuses_or_replaces_an_existing_target(toolchain_archive, directory):
+    item = toolchain_archive()
+    if directory:
+        item.output.mkdir()
+        sentinel = item.output / 'existing.txt'
+    else:
+        sentinel = item.output
+    sentinel.write_bytes(b'Existing destination remains untouched')
+    with pytest.raises(FileExistsError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert sentinel.read_bytes() == b'Existing destination remains untouched'
+    assert item.archive.read_bytes() == item.raw
+
+
+def test_sdk_crc_failure_keeps_unqualified_target_and_refuses_reuse(toolchain_archive):
+    def corrupt(raw):
+        marker = raw.index(INERT_COMPILER)
+        return raw[:marker] + bytes([raw[marker] ^ 1]) + raw[marker + 1:]
+    item = toolchain_archive(mutate=corrupt)
+    with pytest.raises(BadZipFile, match='CRC'):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+    assert item.output.is_dir()
+    assert item.archive.read_bytes() == item.raw
+    with pytest.raises(FileExistsError):
+        owner._extract_launcher_toolchain(item.archive, item.output)
+
+
+@pytest.mark.parametrize('key', ['PSModulePath', 'pSmOdUlEpAtH'])
+@pytest.mark.parametrize('fails', [False, True])
+def test_sdk_process_uses_existing_owned_deadline_and_preserves_parent_environment(tmp_path, monkeypatch, key, fails):
+    calls = []
+    failure = subprocess.TimeoutExpired('owned extraction timeout fixture', 180)
+
+    def run(command, **options):
+        calls.append((command, options))
+        if fails:
+            raise failure
+        return SimpleNamespace(stdout='{"status": "EXTRACTED_NOT_EXECUTED"}\n')
+
+    original_load = owner.load
+    monkeypatch.setattr(owner, 'load', lambda name, path:
+                        SimpleNamespace(run_owned=run) if name == 'owner_toolchain_process'
+                        else original_load(name, path))
+    monkeypatch.setenv(key, 'incompatible PowerShell module tree')
+    before = dict(os.environ)
+    archive, output = tmp_path / 'pinned.zip', tmp_path / 'fresh-output'
+    if fails:
+        with pytest.raises(subprocess.TimeoutExpired) as caught:
+            owner._prepare_launcher_toolchain(archive, output)
+        assert caught.value is failure
+    else:
+        owner._prepare_launcher_toolchain(archive, output)
+    assert dict(os.environ) == before
+    assert len(calls) == 1
+    command, options = calls[0]
+    assert command[:4] == [owner.sys.executable, '-I', '-B', '-c']
+    compile(command[4], '<toolchain child>', 'exec')
+    assert command[5:] == [str(Path(owner.__file__).resolve()), str(archive), str(output)]
+    assert options['timeout'] == 180 and options['max_output'] == 16 * 1024
+    assert options['capture'] is True and options['cwd'] == ROOT
+    assert not any(name.upper() == 'PSMODULEPATH' for name in options['env'])
+    assert not output.exists()
