@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'resonance/res15-pr-'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
     name: Windows / exact source / academic, translation, reader and production
     runs-on: windows-2022
     timeout-minutes: 90
@@ -320,7 +320,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py 2>&1 | Tee-Object res15-source-results/stem-geometry.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res03_stem_routing.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py 2>&1 | Tee-Object res15-source-results/stem-geometry.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current office isolation and OCR orientation contracts
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -458,7 +458,7 @@ jobs:
           retention-days: 7
 
   linux-retention:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'resonance/res15-pr-'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
     name: Linux / exact retained source and POSIX permissions
     runs-on: ubuntu-24.04
     timeout-minutes: 20
