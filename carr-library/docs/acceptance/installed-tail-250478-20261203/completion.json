@@ -1,0 +1,124 @@
+{
+  "schema": "res14-installed-tail-a184-ffmpeg-wiring-failure/1",
+  "status": "FAIL",
+  "application_source": "a18472fb7d2625087ace215071aeb494c0f673cd",
+  "application_tree": "3b1d30d622569beb96d4e4c12ac7056b05e83d35",
+  "qualification_controller": "250478b5da391c76c616a986d7422911e1467983",
+  "run_id": 47162359987,
+  "job_id": 144453053021,
+  "primary": {
+    "git_blob": "e3460d59772b7f516f693828e245cc8190d2e356",
+    "bytes": 175087,
+    "sha256": "8360e2648d3f45969d5ce818fbf24bb1ffb47d0fdf0c706aca59ae75005f3ebb"
+  },
+  "source_admission_cases": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 0.103
+  },
+  "acquisition": {
+    "status": "PASS",
+    "git_blob": "0c033709afd6726986528def0d1b068d3c584c7d",
+    "bytes": 2649,
+    "sha256": "d0a940b8e222c818d36378fcb8387c4ba18aab0cdf908fd0af8e7dd969716305",
+    "actions_artifact": {
+      "bytes": 676268589,
+      "head_sha": "a18472fb7d2625087ace215071aeb494c0f673cd",
+      "id": 15754640915,
+      "name": "Resonance-Windows-core-semantic-ocr-a18472fb7d2625087ace215071aeb494c0f673cd",
+      "repository_id": 1341777614,
+      "run_id": 47154539914,
+      "sha256": "4e68af6ade3cb0eeb5ff71800b5d42c3fd7367d1728fc7a880876172c6e44a0b"
+    },
+    "exact_inner_members": {
+      "START_HERE_UK.txt": {
+        "bytes": 1844,
+        "sha256": "3779b40c20c25dd3f4b263658e50b07dec9c5429d183ba369ba1e24de069648b"
+      },
+      "Universal-Research-Library-Application-a18472fb7d26.zip": {
+        "bytes": 364669398,
+        "sha256": "6e80140b44101193287315204bc0294a3866fa26d301a59a4eb926e036a75d1b"
+      },
+      "Universal-Research-Library-Sources-a18472fb7d26.zip": {
+        "bytes": 311594934,
+        "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+      },
+      "delivery-verification.json": {
+        "bytes": 1725,
+        "sha256": "5d548c07abf1a831e6beb43b103cd545bb4e270cf076149d8d48ae8852a5246f"
+      }
+    }
+  },
+  "augmentation": {
+    "status": "PASS",
+    "git_blob": "fb530f40525d7357de6424f07611d319cca5d81e",
+    "bytes": 3133,
+    "sha256": "22c83f6c17b45a472316370499aa8e7a850db44d3201236f477921bb9b38d20d",
+    "original_core_payloads_unchanged": 4354,
+    "application_wheel_sha256": "141fa81ca4fca5be6e73bce661e7ec3c4c52b1917f03f0e167e214aca177d2fe",
+    "qualification_bundle_manifest_sha256": "04ec706d3c476725f282a6ee2a895d01fc77554f5f9e81d454f188e09008b77c",
+    "owner_delivery_replaced": false,
+    "redistribution": "NOT_AUTHORIZED"
+  },
+  "installed_cases": {
+    "status": "FAIL",
+    "collected": 614,
+    "passed": 602,
+    "failed": 11,
+    "errors": 1,
+    "seconds": 242.43,
+    "failed_nodeids": [
+      "FAILED tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status",
+      "FAILED tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten",
+      "FAILED tests/audio/test_book_batch.py::test_retained_plan_and_managed_doc_have_no_output_permission",
+      "FAILED tests/audio/test_book_batch.py::test_source_revoked_after_engine_work_blocks_final_publication",
+      "FAILED tests/audio/test_book_batch.py::test_completed_resume_revalidates_source_before_engine_cache_return",
+      "FAILED tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies",
+      "FAILED tests/audio/test_book_batch.py::test_stop_after_completed_export_does_not_start_next_book",
+      "FAILED tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg",
+      "FAILED tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan]",
+      "FAILED tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio]",
+      "FAILED tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade",
+      "ERROR tests/audio/test_book_duration_cli.py::test_isolated_review_publish_verify_and_offline_batch_reexport"
+    ],
+    "observed_cause": "The qualifier verified resolve_ffmpeg().samefile(the sealed bundle FFmpeg) but did not export CARR_FFMPEG; the unchanged strict fixtures selected /missing-ffmpeg because this runner's PATH also had no ffmpeg.",
+    "post_test_module_record_and_source_verification": "NOT_REACHED",
+    "post_test_sealed_payload_verification": "NOT_REACHED",
+    "full_614_pass": "NOT_CLAIMED"
+  },
+  "inno": {
+    "status": "NOT_RUN",
+    "workflow_step": "SKIPPED_AFTER_INSTALLED_FAILURE"
+  },
+  "reports_reconstructed_from_primary": true,
+  "artifact_api": [
+    {
+      "id": 15755790974,
+      "name": "res14-installed-tail-inno-a18472fb7d26-250478b5da391c76c616a986d7422911e1467983",
+      "size_in_bytes": 32703,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15755790974",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15755790974/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:36:47Z",
+      "expires_at": "2026-12-10T17:36:45Z",
+      "updated_at": "2026-12-03T17:36:47Z",
+      "digest": "sha256:091d658f184bcdc52dd46ec0b0b8c9e417d360cb9bc94c34be84dfde7511ebaa",
+      "workflow_run": {
+        "id": 47162359987,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "qualification/res14-installed-tail-inno-20261203",
+        "head_sha": "250478b5da391c76c616a986d7422911e1467983"
+      }
+    }
+  ],
+  "artifact_container_download_or_members": "NOT_INDEPENDENTLY_DOWNLOADED; the two JSON reports above were reconstructed and hash-verified from primary collector bytes.",
+  "correction": {
+    "helper_before": "0737dfd50963a766ff14fb41c2311e4a50c82328",
+    "helper_after": "781bc7ed417a6712b8dcf0fef9708e084c43d48b",
+    "candidate": "c5ff5a486a83f0e784853255817ff9d4af9e424b",
+    "scope": "Assign CARR_FFMPEG only to the resolved path after the unchanged sealed samefile admission, before test collection. No application, test, source, input, firewall or Inno changes.",
+    "after_execution": "NOT_RUN_AT_RECORD_CREATION"
+  }
+}
