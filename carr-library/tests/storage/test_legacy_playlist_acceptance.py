@@ -64,3 +64,49 @@ def test_physical_fixture_creation_preserves_existing_files_and_honours_cancella
     with pytest.raises(InterruptedError, match='Stopped actual'):
         module._physical_pcm(target, module.MIB, stopped)
     assert target.stat().st_size < module.MIB
+
+
+def test_historical_base_restores_real_v5_then_opens_with_current_schema(tmp_path):
+    from contextlib import closing
+    from hashlib import sha256
+    import sqlite3
+    from carr_library import application as application_module, library_backup as backup_module
+    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
+    from carr_library.storage.schema_identity import schema_fingerprint, expected_schema_fingerprint
+    module = harness()
+    versions = (application_module.CURRENT_SCHEMA_VERSION, backup_module.CURRENT_SCHEMA_VERSION)
+    source, archive = tmp_path / 'source', tmp_path / 'historical'
+    metadata = module._historical_empty_backup(source, archive, lambda: False)
+    assert (application_module.CURRENT_SCHEMA_VERSION, backup_module.CURRENT_SCHEMA_VERSION) == versions
+    assert metadata['version'] == 2 and metadata['schema_version'] == 5
+    fingerprint = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
+    assert metadata['schema_fingerprint'] == fingerprint
+    for database in (source / 'library.sqlite', archive / 'library.sqlite'):
+        with closing(sqlite3.connect(database)) as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+            assert schema_fingerprint(db) == fingerprint
+    original = {p.relative_to(archive): p.read_bytes() for p in archive.rglob('*') if p.is_file()}
+    pin = sha256((archive / 'manifest.json').read_bytes()).hexdigest()
+    backup_module.verify_backup(archive, pin)
+    restored = backup_module.restore_backup(archive, tmp_path / 'restored', pin)
+    with closing(sqlite3.connect(restored / 'library.sqlite')) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert schema_fingerprint(db) == fingerprint
+    app = application_module.open_existing_library(restored)
+    with closing(sqlite3.connect(app.database)) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
+        assert schema_fingerprint(db) == expected_schema_fingerprint(CURRENT_SCHEMA_VERSION)
+    assert {p.relative_to(archive): p.read_bytes() for p in archive.rglob('*') if p.is_file()} == original
+
+
+def test_cancelled_historical_base_restores_current_versions_and_publishes_no_archive(tmp_path):
+    from carr_library import application as application_module, library_backup as backup_module
+    module = harness()
+    versions = (application_module.CURRENT_SCHEMA_VERSION, backup_module.CURRENT_SCHEMA_VERSION)
+    archive = tmp_path / 'not-published'
+    def stopped():
+        raise InterruptedError('Cancelled historical fixture.')
+    with pytest.raises(InterruptedError, match='Cancelled historical fixture'):
+        module._historical_empty_backup(tmp_path / 'source', archive, stopped)
+    assert not archive.exists()
+    assert (application_module.CURRENT_SCHEMA_VERSION, backup_module.CURRENT_SCHEMA_VERSION) == versions
