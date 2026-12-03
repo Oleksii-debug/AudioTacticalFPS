@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_smoke.py'
@@ -99,6 +100,118 @@ class SpeechAndTextInfoTests(unittest.TestCase):
         self.assertTrue(probe.native_text_matches(expected.replace('\n', '\r\n'), expected))
         self.assertFalse(probe.native_text_matches(None, expected))
         self.assertFalse(probe.native_text_matches(expected + ' ', expected))
+
+
+
+class FailureDiagnosticsTests(unittest.TestCase):
+    """Synthetic diagnostics do not qualify an actual NVDA run."""
+
+    def setUp(self):
+        self.expected = "Resonance fixture text proof-token. Україна.\nExact next line."
+        self.step = dict(label="Ctrl+R reader", predicate=lambda: True,
+                         expected=("Full source", "Resonance fixture text", "proof-token"),
+                         native_text=("Full source", self.expected))
+        self.focus = dict(process_id=17, name="Full source")
+
+    def snapshot(self, rows, **kwargs):
+        return probe.failure_diagnostics(
+            self.step, after=23, process_id=17,
+            read_rows=kwargs.get("read_rows", lambda: rows),
+            read_focus=kwargs.get("read_focus", lambda: "Full source"))
+
+    def test_value_change_is_retained_without_qualifying_native_text_or_speech(self):
+        rows = [
+            dict(sequence=23, kind="focus", focus={**self.focus, "text_info": self.expected}),
+            dict(sequence=24, kind="focus", focus={**self.focus, "text_info": ""}),
+            dict(sequence=25, kind="value_change", focus={**self.focus, "text_info": self.expected}),
+            dict(sequence=26, kind="speech_queued", text="Full source edit blank", focus=self.focus),
+        ]
+        original = deepcopy(rows)
+        result = self.snapshot(rows)
+        self.assertTrue(result["diagnostic_only"])
+        self.assertTrue(result["predicate_matched"])
+        self.assertFalse(result["native_text_matched"])
+        self.assertFalse(result["speech_matched"])
+        self.assertEqual(result["native_text_expectation"], dict(name="Full source", text=self.expected))
+        self.assertEqual(result["raw_rows"], rows[1:])
+        self.assertEqual(result["raw_rows_total"], 3)
+        self.assertEqual(result["raw_rows_omitted"], 0)
+        self.assertEqual(result["diagnostic_errors"], [])
+        self.assertEqual(rows, original)
+        self.assertNotIn("status", result)
+
+    def test_native_text_and_speech_are_diagnosed_even_when_ui_predicate_is_false(self):
+        self.step["predicate"] = lambda: False
+        self.step["native_text"] = ("Full source", lambda: self.expected)
+        rows = [dict(sequence=24, kind="speech_queued",
+                     text="Full source Resonance fixture text proof-token",
+                     focus={**self.focus, "text_info": self.expected.replace("\n", "\r\n")})]
+        result = self.snapshot(rows)
+        self.assertFalse(result["predicate_matched"])
+        self.assertTrue(result["native_text_matched"])
+        self.assertTrue(result["speech_matched"])
+        self.assertEqual(result["native_text_expectation"]["text"], self.expected)
+        self.assertEqual(result["step"], "Ctrl+R reader")
+        self.assertEqual(result["after_sequence"], 23)
+
+    def test_diagnostic_reader_errors_do_not_hide_other_observations(self):
+        def unavailable():
+            raise RuntimeError("native wrapper destroyed")
+
+        self.step["predicate"] = unavailable
+        self.step["native_text"] = ("Full source", unavailable)
+        rows = [dict(sequence=24, kind="speech_queued",
+                     text="Full source Resonance fixture text proof-token", focus=self.focus)]
+        result = self.snapshot(rows, read_focus=unavailable)
+        self.assertIsNone(result["focus_name"])
+        self.assertIsNone(result["predicate_matched"])
+        self.assertIsNone(result["native_text_matched"])
+        self.assertTrue(result["speech_matched"])
+        self.assertEqual(result["raw_rows"], rows)
+        self.assertEqual([item["field"] for item in result["diagnostic_errors"]],
+                         ["focus_name", "predicate_matched", "native_text_matched"])
+        self.assertTrue(all(item["error_type"] == "RuntimeError"
+                            for item in result["diagnostic_errors"]))
+        json.dumps(result, ensure_ascii=False)
+
+    def test_transcript_read_error_is_unavailable_never_a_false_match(self):
+        def invalid_transcript():
+            raise ValueError("wrong nonce")
+
+        result = self.snapshot([], read_rows=invalid_transcript)
+        self.assertTrue(result["predicate_matched"])
+        self.assertIsNone(result["native_text_matched"])
+        self.assertIsNone(result["speech_matched"])
+        self.assertIsNone(result["raw_rows_total"])
+        self.assertIsNone(result["raw_rows_omitted"])
+        self.assertEqual(result["raw_rows"], [])
+        self.assertEqual(result["native_text_expectation"]["text"], self.expected)
+        self.assertEqual(result["diagnostic_errors"],
+                         [dict(field="raw_rows", error_type="ValueError", message="wrong nonce")])
+
+    def test_raw_row_count_is_bounded_and_omission_is_explicit(self):
+        rows = [dict(sequence=index, kind="value_change", focus=self.focus)
+                for index in range(24, 29)]
+        with patch.object(probe, "MAX_FAILURE_ROWS", 2):
+            result = self.snapshot(rows)
+        self.assertEqual(result["raw_rows"], rows[:2])
+        self.assertEqual(result["raw_rows_total"], 5)
+        self.assertEqual(result["raw_rows_omitted"], 3)
+
+    def test_raw_utf8_bytes_are_bounded_without_altering_kept_rows(self):
+        rows = [
+            dict(sequence=24, kind="focus", focus=self.focus),
+            dict(sequence=25, kind="value_change", focus={**self.focus, "text_info": "😀" * 300}),
+            dict(sequence=26, kind="name_change", focus=self.focus),
+        ]
+        with patch.object(probe, "MAX_FAILURE_ROW_BYTES", 1000):
+            result = self.snapshot(rows)
+        self.assertEqual(result["raw_rows"], rows[:1])
+        self.assertEqual(result["raw_rows_total"], 3)
+        self.assertEqual(result["raw_rows_omitted"], 2)
+        serialized = json.dumps(result["raw_rows"], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.assertEqual(result["raw_rows_json_bytes"], len(serialized))
+        self.assertLessEqual(len(serialized), 1000)
 
 
 class StartupIdentityTests(unittest.TestCase):

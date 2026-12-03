@@ -413,6 +413,8 @@ class ReadingDialog:
         def show(page):
             self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
             self.location.SetInsertionPoint(0)
+            self.status.ChangeValue(self._caption('Current source location checked.'))
+            self.status.SetInsertionPoint(0)
             self.location.SetFocus()
         self._run('Checking current source location', self.controller.where, show)
 
