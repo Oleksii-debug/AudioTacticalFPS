@@ -384,3 +384,21 @@ def test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file(
     assert h.dialogs[0].destroyed
     assert len(h.reports) == 1 and 'not an empty path or folder' in h.reports[0]
     assert not list(tmp_path.glob('.research-export-*'))
+
+
+def test_suffix_handling_inspects_only_the_final_selected_destination(
+        harness, tmp_path, monkeypatch):
+    requested = tmp_path / 'selected-name'
+    requested.write_bytes(b'This unsuffixed file was not selected for replacement.')
+    target = requested.with_suffix('.docx')
+    target.write_bytes(b'Previous document requiring approval.')
+    inspected = Mock(wraps=export_file._destination)
+    monkeypatch.setattr(export_file, '_destination', inspected)
+    h = harness(str(requested), 5)
+    h.invoke()
+    h.wx.MessageBox.assert_called_once()
+    h.run()
+    assert inspected.call_args_list
+    assert all(call.args[0] == target for call in inspected.call_args_list)
+    assert requested.read_bytes() == b'This unsuffixed file was not selected for replacement.'
+    assert target.read_bytes() == payload_bytes('docx')
