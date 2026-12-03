@@ -966,7 +966,7 @@ class ChunkCache:
             check_cancelled(self.cancelled)
             receipt_started = True
             atomic_json(receipt, metadata)
-        except Exception:
+        except Exception as primary:
             # A directory-sync or identity error can follow the receipt rename.
             # Never destroy the payload of a possibly published receipt. The
             # next get() verifies all bytes; this call still reports failure.
@@ -982,9 +982,18 @@ class ChunkCache:
                     retain = True
             if not retain:
                 for path in published:
-                    path.unlink()
-            # Accounting must finish even when the original error was Stop.
-            self.used = storage_bytes(self.budget_root)
+                    try:
+                        path.unlink(missing_ok=True)
+                    except OSError as cleanup:
+                        # Keep trying the other owned outputs. A failed
+                        # rollback must not hide the original publication error.
+                        primary.add_note(f'Audio chunk rollback also failed (errno={cleanup.errno}); an uncommitted component may remain.')
+            # Attempt accounting even when the original error was Stop or
+            # rollback failed. The next reserve() measures storage again.
+            try:
+                self.used = storage_bytes(self.budget_root)
+            except Exception as accounting:
+                primary.add_note('Audio chunk storage accounting also failed: ' + type(accounting).__name__)
             raise
         self.used = storage_bytes(self.budget_root)
         return target, metadata
