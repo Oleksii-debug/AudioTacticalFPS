@@ -1,0 +1,983 @@
+RUN: required suite: tests/audio/test_publication_alias.pyRUN: required suite: tests/audio/test_job_integrity.py
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-noop] PASSED [  9%]
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-removes-stage] PASSED [ 18%]
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[other-directory-native-noop] PASSED [ 27%]
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[other-directory-native-removes-stage] PASSED [ 36%]
+tests/audio/test_publication_alias.py::test_same_path_is_not_a_new_publication[file] PASSED [ 45%]
+tests/audio/test_publication_alias.py::test_same_path_is_not_a_new_publication[directory] PASSED [ 54%]
+tests/audio/test_publication_alias.py::test_alias_created_by_final_callback_is_refused_before_rename PASSED [ 63%]
+tests/audio/test_publication_alias.py::test_late_native_noop_is_not_reported_as_a_completed_move PASSED [ 72%]
+tests/audio/test_publication_alias.py::test_late_distinct_target_refusal_preserves_both_files PASSED [ 81%]
+tests/audio/test_publication_alias.py::test_completed_move_preserves_a_new_unrelated_source_name PASSED [ 90%]
+tests/audio/test_publication_alias.py::test_known_alias_is_not_deleted_by_a_later_companion_collision PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-tr7huls_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_publication_alias.py::test_known_alias_is_not_deleted_by_a_later_companion_collision
+0.00s setup    tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-noop]
+0.00s call     tests/audio/test_publication_alias.py::test_late_distinct_target_refusal_preserves_both_files
+0.00s call     tests/audio/test_publication_alias.py::test_completed_move_preserves_a_new_unrelated_source_name
+0.00s call     tests/audio/test_publication_alias.py::test_late_native_noop_is_not_reported_as_a_completed_move
+============================== 11 passed in 0.16s ==============================
+PASS: tests/audio/test_publication_alias.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+RUN: required suite: tests/audio/test_audio_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/audio/test_job_integrity.py::test_export_is_an_independent_copy_of_immutable_cache PASSED [  3%]
+tests/audio/test_job_integrity.py::test_publication_uses_writable_flush_descriptor PASSED [  7%]
+tests/audio/test_job_integrity.py::test_flush_failure_does_not_expose_partial_output PASSED [ 11%]
+tests/audio/test_job_integrity.py::test_atomic_move_never_replaces_existing_target[False] PASSED [ 15%]
+tests/audio/test_job_integrity.py::test_atomic_move_never_replaces_existing_target[True] PASSED [ 19%]
+tests/audio/test_job_integrity.py::test_process_death_after_rename_leaves_no_alias PASSED [ 23%]
+tests/audio/test_job_integrity.py::test_cancelled_copy_retains_source_and_no_output PASSED [ 26%]
+tests/audio/test_job_integrity.py::test_checksum_rejects_same_size_mutation_during_read PASSED [ 30%]
+tests/audio/test_job_integrity.py::test_audio_payload_reader_keeps_content_available_to_other_readers PASSED [ 34%]
+tests/audio/test_job_integrity.py::test_audio_payload_read_interval_rejects_or_blocks_a_real_child_write PASSED [ 38%]
+tests/audio/test_job_integrity.py::test_streamed_concat_binds_inputs_to_preflight_identity PASSED [ 42%]
+tests/audio/test_job_integrity.py::test_companions_and_metadata_are_reserved_before_seal PASSED [ 46%]
+tests/audio/test_job_integrity.py::test_cache_usage_includes_nested_quarantine PASSED [ 50%]
+tests/audio/test_job_integrity.py::test_cache_usage_includes_complete_metadata_and_companions PASSED [ 53%]
+tests/audio/test_job_integrity.py::test_project_budget_counts_existing_renders_and_music_jobs PASSED [ 57%]
+tests/audio/test_job_integrity.py::test_windows_mapped_network_drive_is_rejected PASSED [ 61%]
+tests/audio/test_job_integrity.py::test_nonobject_cache_marker_is_quarantined PASSED [ 65%]
+tests/audio/test_job_integrity.py::test_inconsistent_rf64_sample_count_is_rejected PASSED [ 69%]
+tests/audio/test_job_integrity.py::test_duplicate_pcm_chunks_cannot_change_ffmpeg_duration[data] PASSED [ 73%]
+tests/audio/test_job_integrity.py::test_duplicate_pcm_chunks_cannot_change_ffmpeg_duration[fmt] PASSED [ 76%]
+tests/audio/test_job_integrity.py::test_riff_size_must_describe_complete_container PASSED [ 80%]
+tests/audio/test_job_integrity.py::test_json_read_stays_bounded_when_file_grows_after_stat PASSED [ 84%]
+tests/audio/test_job_integrity.py::test_stable_file_with_different_creation_and_write_times_is_readable PASSED [ 88%]
+tests/audio/test_job_integrity.py::test_ambiguous_json_is_rejected[{"key":1,"key":2}] PASSED [ 92%]
+tests/audio/test_job_integrity.py::test_ambiguous_json_is_rejected[{"key":NaN}] PASSED [ 96%]
+tests/audio/test_job_integrity.py::test_ambiguous_json_is_rejected[{"key":Infinity}] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-62wc1ua4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/audio/test_job_integrity.py::test_process_death_after_rename_leaves_no_alias
+0.03s call     tests/audio/test_job_integrity.py::test_audio_payload_read_interval_rejects_or_blocks_a_real_child_write
+0.01s call     tests/audio/test_job_integrity.py::test_cache_usage_includes_complete_metadata_and_companions
+0.01s call     tests/audio/test_job_integrity.py::test_companions_and_metadata_are_reserved_before_seal
+0.00s call     tests/audio/test_job_integrity.py::test_cancelled_copy_retains_source_and_no_output
+============================== 26 passed in 0.32s ==============================
+PASS: tests/audio/test_job_integrity.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64
+RUN: required suite: tests/audio/test_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/audio/test_audio_publication.py::test_publication_flushes_with_a_writable_handle PASSED [ 50%]
+tests/audio/test_audio_publication.py::test_publication_does_not_suppress_a_real_flush_failure PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o8us1zz0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_audio_publication.py::test_publication_flushes_with_a_writable_handle
+0.00s call     tests/audio/test_audio_publication.py::test_publication_does_not_suppress_a_real_flush_failure
+0.00s setup    tests/audio/test_audio_publication.py::test_publication_flushes_with_a_writable_handle
+0.00s setup    tests/audio/test_audio_publication.py::test_publication_does_not_suppress_a_real_flush_failure
+0.00s teardown tests/audio/test_audio_publication.py::test_publication_flushes_with_a_writable_handle
+============================== 2 passed in 0.08s ===============================
+PASS: tests/audio/test_audio_publication.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+RUN: required suite: tests/audio/test_publication_fsync.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_publication_fsync.py::test_cancellation_during_final_flush_does_not_publish[move] PASSED [  9%]
+tests/audio/test_publication_fsync.py::test_cancellation_during_final_flush_does_not_publish[copy] PASSED [ 18%]
+tests/audio/test_publication_fsync.py::test_cancellation_during_final_flush_does_not_publish[capture] PASSED [ 27%]
+tests/audio/test_publication_fsync.py::test_cancellation_during_final_flush_does_not_publish[speech] PASSED [ 36%]
+tests/audio/test_publication_fsync.py::test_late_cancellation_cannot_reverse_actual_move[move] PASSED [ 45%]
+tests/audio/test_publication_fsync.py::test_late_cancellation_cannot_reverse_actual_move[copy] PASSED [ 54%]
+tests/audio/test_publication_fsync.py::test_late_cancellation_cannot_reverse_actual_move[capture] PASSED [ 63%]
+tests/audio/test_publication_fsync.py::test_late_cancellation_cannot_reverse_actual_move[speech] PASSED [ 72%]
+tests/audio/test_publication_fsync.py::test_directory_flush_cancellation_preserves_unpublished_complete_stage PASSED [ 81%]
+tests/audio/test_publication_fsync.py::test_real_pcm_silence_cannot_publish_after_final_flush_cancellation PASSED [ 90%]
+tests/audio/test_publication_fsync.py::test_flush_failure_still_preserves_stage_and_prevents_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0y_kqtdr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_publication_fsync.py::test_late_cancellation_cannot_reverse_actual_move[copy]
+0.00s call     tests/audio/test_publication_fsync.py::test_cancellation_during_final_flush_does_not_publish[copy]
+0.00s call     tests/audio/test_publication_fsync.py::test_real_pcm_silence_cannot_publish_after_final_flush_cancellation
+0.00s call     tests/audio/test_publication_fsync.py::test_late_cancellation_cannot_reverse_actual_move[speech]
+0.00s setup    tests/audio/test_publication_fsync.py::test_cancellation_during_final_flush_does_not_publish[move]
+============================== 11 passed in 0.16s ==============================
+PASS: tests/audio/test_publication_fsync.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/audio/test_publication_cleanup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-epub3] PASSED [  7%]
+tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-daisy202] PASSED [ 14%]
+tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm] PASSED [ 21%]
+tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[broker-epub3] PASSED [ 28%]
+tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[broker-daisy202] PASSED [ 35%]
+tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[broker-measured-pcm] PASSED [ 42%]
+tests/audio/test_publication_cleanup.py::test_precommit_failure_remains_failure_and_prepared_receipt_is_not_accepted[epub3] PASSED [ 50%]
+tests/audio/test_publication_cleanup.py::test_precommit_failure_remains_failure_and_prepared_receipt_is_not_accepted[daisy202] PASSED [ 57%]
+tests/audio/test_publication_cleanup.py::test_precommit_failure_remains_failure_and_prepared_receipt_is_not_accepted[measured-pcm] PASSED [ 64%]
+tests/audio/test_publication_cleanup.py::test_complete_receipt_never_turns_unconfirmed_native_owner_into_normal_success[direct-owner] PASSED [ 71%]
+tests/audio/test_publication_cleanup.py::test_complete_receipt_never_turns_unconfirmed_native_owner_into_normal_success[owner-in-cleanup-chain] PASSED [ 78%]
+tests/audio/test_publication_cleanup.py::test_unconfirmed_final_receipt_write_still_requires_explicit_verification PASSED [ 85%]
+tests/audio/test_publication_cleanup.py::test_postcommit_control_signal_propagates_with_accepted_receipt[keyboard-interrupt] PASSED [ 92%]
+tests/audio/test_publication_cleanup.py::test_postcommit_control_signal_propagates_with_accepted_receipt[system-exit] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4_szrxk1/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.63s call     tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[broker-measured-pcm]
+1.49s call     tests/audio/test_publication_cleanup.py::test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]
+1.42s call     tests/audio/test_publication_cleanup.py::test_complete_receipt_never_turns_unconfirmed_native_owner_into_normal_success[owner-in-cleanup-chain]
+1.40s call     tests/audio/test_publication_cleanup.py::test_postcommit_control_signal_propagates_with_accepted_receipt[keyboard-interrupt]
+1.36s call     tests/audio/test_publication_cleanup.py::test_precommit_failure_remains_failure_and_prepared_receipt_is_not_accepted[measured-pcm]
+============================= 14 passed in 18.34s ==============================
+PASS: tests/audio/test_publication_cleanup.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=18.93
+RUN: required suite: tests/audio/test_publication_acceptance.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/audio/test_publication_acceptance.py::test_independent_epub_tool_refuses_an_unpinned_archive_before_extracting PASSED [  7%]
+tests/audio/test_publication_acceptance.py::test_daisy_schema_boundary_refuses_changed_local_bytes_without_loading_lxml PASSED [ 15%]
+tests/audio/test_publication_acceptance.py::test_daisy_resolver_only_returns_explicit_local_aliases PASSED [ 23%]
+tests/audio/test_publication_acceptance.py::test_windows_schema_filenames_do_not_become_nested_entity_system_ids PASSED [ 30%]
+tests/audio/test_publication_acceptance.py::test_local_schema_change_between_pin_validation_and_resolver_is_refused PASSED [ 38%]
+tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[wrong-version] PASSED [ 46%]
+tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[failed-process] PASSED [ 53%]
+tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[error-in-report] PASSED [ 61%]
+tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[warning-in-report] PASSED [ 69%]
+tests/audio/test_publication_acceptance.py::test_acceptance_report_does_not_replace_an_existing_report PASSED [ 76%]
+tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-diagnostics] PASSED [ 84%]
+tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-deadline] PASSED [ 92%]
+tests/audio/test_publication_acceptance.py::test_checker_settles_retained_child_before_its_caller_can_remove_files PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-65mz8mw_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-deadline]
+0.04s call     tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-diagnostics]
+0.02s call     tests/audio/test_publication_acceptance.py::test_independent_epub_tool_refuses_an_unpinned_archive_before_extracting
+0.01s call     tests/audio/test_publication_acceptance.py::test_windows_schema_filenames_do_not_become_nested_entity_system_ids
+0.00s call     tests/audio/test_publication_acceptance.py::test_daisy_schema_boundary_refuses_changed_local_bytes_without_loading_lxml
+============================== 13 passed in 0.45s ==============================
+PASS: tests/audio/test_publication_acceptance.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/audio/test_production_integrity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/audio/test_publication.py::test_export_dialogue_line_preserves_exact_measured_mix_frames PASSED [  4%]
+tests/audio/test_publication.py::test_completed_plan_pcm_and_measured_lines_become_a_verified_portable_book[epub3] PASSED [  8%]
+tests/audio/test_publication.py::test_completed_plan_pcm_and_measured_lines_become_a_verified_portable_book[daisy202] PASSED [ 13%]
+tests/audio/test_publication.py::test_legacy_complete_marker_is_upgraded_only_by_verified_exact_resume PASSED [ 17%]
+tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired PASSED [ 21%]
+tests/audio/test_publication.py::test_source_changes_cannot_be_hidden_by_metadata_or_recomputed_artifact_receipts[same-source-other-plan] PASSED [ 26%]
+tests/audio/test_publication.py::test_source_changes_cannot_be_hidden_by_metadata_or_recomputed_artifact_receipts[rehash-forged-line] PASSED [ 30%]
+tests/audio/test_publication.py::test_source_changes_cannot_be_hidden_by_metadata_or_recomputed_artifact_receipts[rehash-forged-samples] PASSED [ 34%]
+tests/audio/test_publication.py::test_source_changes_cannot_be_hidden_by_metadata_or_recomputed_artifact_receipts[same-size-pcm-edit] PASSED [ 39%]
+tests/audio/test_publication.py::test_captured_empty_destination_and_private_library_remain_protected PASSED [ 43%]
+tests/audio/test_publication.py::test_cancel_after_prepared_receipt_preserves_source_and_does_not_publish PASSED [ 47%]
+tests/audio/test_publication.py::test_move_then_sync_failure_is_recovered_without_reencoding_or_overwrite PASSED [ 52%]
+tests/audio/test_publication.py::test_late_cancel_after_new_file_move_does_not_turn_publication_into_a_retry PASSED [ 56%]
+tests/audio/test_publication.py::test_complete_backup_restores_receipt_and_bound_audio_without_reactivating_external_path PASSED [ 60%]
+tests/audio/test_publication.py::test_assistant_existing_renderer_bridge_accepts_the_additive_plan_receipt PASSED [ 65%]
+tests/audio/test_publication.py::test_current_studio_rejects_an_old_render_after_same_source_settings_change PASSED [ 69%]
+tests/audio/test_publication.py::test_sample_provenance_rejects_forged_clock_authority[nan] PASSED [ 73%]
+tests/audio/test_publication.py::test_sample_provenance_rejects_forged_clock_authority[bool] PASSED [ 78%]
+tests/audio/test_publication.py::test_sample_provenance_rejects_forged_clock_authority[negative] PASSED [ 82%]
+tests/audio/test_publication.py::test_sample_provenance_rejects_forged_clock_authority[wrong-rate] PASSED [ 86%]
+tests/audio/test_publication.py::test_literal_page_boundaries_keep_exact_source_in_provenance_without_invalid_xml PASSED [ 91%]
+tests/audio/test_publication.py::test_cancellation_during_final_book_flush_keeps_prepared_receipt_without_output[epub] PASSED [ 95%]
+tests/audio/test_publication.py::test_cancellation_during_final_book_flush_keeps_prepared_receipt_without_output[daisy] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-t4epv4f_/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.40s call     tests/audio/test_publication.py::test_complete_backup_restores_receipt_and_bound_audio_without_reactivating_external_path
+1.08s setup    tests/audio/test_publication.py::test_source_changes_cannot_be_hidden_by_metadata_or_recomputed_artifact_receipts[same-source-other-plan]
+1.00s setup    tests/audio/test_publication.py::test_source_changes_cannot_be_hidden_by_metadata_or_recomputed_artifact_receipts[rehash-forged-samples]
+0.89s setup    tests/audio/test_publication.py::test_cancel_after_prepared_receipt_preserves_source_and_does_not_publish
+0.86s setup    tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired
+============================= 23 passed in 20.36s ==============================
+PASS: tests/audio/test_publication.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=20.68
+RUN: required suite: tests/audio/test_project_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/audio/test_project_backup.py::test_snapshot_roundtrip_relocates_settings_and_recovery_with_exact_source PASSED [  2%]
+tests/audio/test_project_backup.py::test_snapshot_and_restore_flush_only_writable_owned_files PASSED [  5%]
+tests/audio/test_project_backup.py::test_snapshot_sync_failure_does_not_publish_or_get_ignored PASSED [  8%]
+tests/audio/test_project_backup.py::test_saved_reading_handoff_and_original_file_protection_survive_audio_restore PASSED [ 11%]
+tests/audio/test_project_backup.py::test_reading_reference_unknown_fields_and_changed_original_are_not_snapshotted PASSED [ 14%]
+tests/audio/test_project_backup.py::test_snapshot_never_overwrites_and_busy_project_cannot_be_snapshotted PASSED [ 17%]
+tests/audio/test_project_backup.py::test_checksums_and_unknown_archive_extras_reject_before_publication PASSED [ 20%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[../escape.txt] PASSED [ 23%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[/tmp/escape] PASSED [ 26%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[audio/assets/CON.wav] PASSED [ 29%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[audio/assets/file.wav:stream] PASSED [ 32%]
+tests/audio/test_project_backup.py::test_traversal_windows_devices_streams_and_noncanonical_members_rejected[audio/assets/sub\\evil.wav] PASSED [ 35%]
+tests/audio/test_project_backup.py::test_linked_archive_member_and_linked_source_rejected PASSED [ 38%]
+tests/audio/test_project_backup.py::test_budget_cancellation_and_concurrent_source_edit_leave_no_published_snapshot PASSED [ 41%]
+tests/audio/test_project_backup.py::test_restore_cancellation_and_budgets_are_checked_before_final_directory PASSED [ 44%]
+tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis PASSED [ 47%]
+tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[backup] PASSED [ 50%]
+tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[restore] PASSED [ 52%]
+tests/audio/test_project_backup.py::test_destination_appearing_during_copy_is_never_replaced[backup] PASSED [ 55%]
+tests/audio/test_project_backup.py::test_destination_appearing_during_copy_is_never_replaced[restore] PASSED [ 58%]
+tests/audio/test_project_backup.py::test_hardlinked_snapshot_inputs_are_rejected[project] PASSED [ 61%]
+tests/audio/test_project_backup.py::test_hardlinked_snapshot_inputs_are_rejected[asset] PASSED [ 64%]
+tests/audio/test_project_backup.py::test_hardlinked_snapshot_inputs_are_rejected[snapshot] PASSED [ 67%]
+tests/audio/test_project_backup.py::test_snapshot_uses_shared_local_drive_guard_before_reading PASSED [ 70%]
+tests/audio/test_project_backup.py::test_pre_cancelled_input_admission_never_reads_project[False] PASSED [ 73%]
+tests/audio/test_project_backup.py::test_pre_cancelled_input_admission_never_reads_project[True] PASSED [ 76%]
+tests/audio/test_project_backup.py::test_stop_at_historical_queue_boundary_retains_audio_contract[backup] PASSED [ 79%]
+tests/audio/test_project_backup.py::test_stop_at_historical_queue_boundary_retains_audio_contract[restore] PASSED [ 82%]
+tests/audio/test_project_backup.py::test_stop_after_reference_admission_without_output_root[False] PASSED [ 85%]
+tests/audio/test_project_backup.py::test_stop_after_reference_admission_without_output_root[True] PASSED [ 88%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[False-False] PASSED [ 91%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[False-True] PASSED [ 94%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[True-False] PASSED [ 97%]
+tests/audio/test_project_backup.py::test_stop_after_empty_queue_admission_cannot_acknowledge_inventory[True-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mgv9equc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.65s call     tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis
+0.20s call     tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[backup]
+0.19s call     tests/audio/test_project_backup.py::test_real_process_crash_after_publication_leaves_one_complete_independent_snapshot[restore]
+0.06s call     tests/audio/test_project_backup.py::test_snapshot_roundtrip_relocates_settings_and_recovery_with_exact_source
+0.04s call     tests/audio/test_project_backup.py::test_saved_reading_handoff_and_original_file_protection_survive_audio_restore
+============================== 34 passed in 1.61s ==============================
+PASS: tests/audio/test_project_backup.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.84
+RUN: required suite: tests/audio/test_project_backup_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[backup] PASSED [ 10%]
+tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[restore] PASSED [ 20%]
+tests/audio/test_project_backup_publication.py::test_snapshot_change_during_restore[replace] PASSED [ 30%]
+tests/audio/test_project_backup_publication.py::test_snapshot_change_during_restore[same_size_write] PASSED [ 40%]
+tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[cache-include_cache] PASSED [ 50%]
+tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[renders-include_audio] PASSED [ 60%]
+tests/audio/test_project_backup_publication.py::test_destination_conflict_preserves_foreign_content[backup] PASSED [ 70%]
+tests/audio/test_project_backup_publication.py::test_destination_conflict_preserves_foreign_content[restore] PASSED [ 80%]
+tests/audio/test_project_backup_publication.py::test_insufficient_disk_before_publication[backup] PASSED [ 90%]
+tests/audio/test_project_backup_publication.py::test_insufficient_disk_before_publication[restore] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4d2zfywh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[backup]
+0.03s setup    tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[backup]
+0.02s call     tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[renders-include_audio]
+0.02s call     tests/audio/test_project_backup_publication.py::test_manifest_cannot_exclude_present_audio[cache-include_cache]
+0.02s call     tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[restore]
+============================== 10 passed in 0.38s ==============================
+PASS: tests/audio/test_project_backup_publication.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+RUN: required suite: tests/audio/test_music.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/audio/test_production_integrity.py::test_builtin_discovery_can_be_cancelled_without_breaking_legacy_engine PASSED [ 10%]
+tests/audio/test_production_integrity.py::test_engine_identity_internal_typeerror_is_not_retried PASSED [ 20%]
+tests/audio/test_production_integrity.py::test_changed_source_after_preflight_does_not_seal_wrong_cache_key PASSED [ 30%]
+tests/audio/test_production_integrity.py::test_mutation_during_real_ffmpeg_processing_is_not_published PASSED [ 40%]
+tests/audio/test_production_integrity.py::test_caught_mutation_during_real_ffmpeg_can_only_publish_unchanged_source PASSED [ 50%]
+tests/audio/test_production_integrity.py::test_existing_project_storage_is_counted_before_render PASSED [ 60%]
+tests/audio/test_production_integrity.py::test_final_directory_race_preserves_other_empty_directory PASSED [ 70%]
+tests/audio/test_production_integrity.py::test_process_death_after_complete_directory_move_resumes_verified_output PASSED [ 80%]
+tests/audio/test_production_integrity.py::test_editing_export_cannot_damage_sealed_scene PASSED [ 90%]
+tests/audio/test_production_integrity.py::test_inherited_ffreport_does_not_create_unrequested_file PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o57vgegs/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.81s call     tests/audio/test_production_integrity.py::test_builtin_discovery_can_be_cancelled_without_breaking_legacy_engine
+0.56s call     tests/audio/test_production_integrity.py::test_editing_export_cannot_damage_sealed_scene
+0.53s call     tests/audio/test_production_integrity.py::test_process_death_after_complete_directory_move_resumes_verified_output
+0.32s call     tests/audio/test_production_integrity.py::test_final_directory_race_preserves_other_empty_directory
+0.19s call     tests/audio/test_production_integrity.py::test_inherited_ffreport_does_not_create_unrequested_file
+============================== 10 passed in 2.97s ==============================
+PASS: tests/audio/test_production_integrity.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.20
+RUN: required suite: tests/audio/test_music_checkpoint_safety.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[nan-False] PASSED [  6%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[nan-True] PASSED [ 12%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[fsync-False] PASSED [ 18%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[fsync-True] PASSED [ 25%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[replace-False] PASSED [ 31%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[replace-True] PASSED [ 37%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_unicode_roundtrip PASSED [ 43%]
+tests/audio/test_music_checkpoint_safety.py::test_checkpoint_rejects_hardlink PASSED [ 50%]
+tests/audio/test_music_checkpoint_safety.py::test_same_stem_uses_one_lock[.wav] PASSED [ 56%]
+tests/audio/test_music_checkpoint_safety.py::test_same_stem_uses_one_lock[.WAV] PASSED [ 62%]
+tests/audio/test_music_checkpoint_safety.py::test_same_stem_uses_one_lock[.WaV] PASSED [ 68%]
+tests/audio/test_music_checkpoint_safety.py::test_stage_budget_observes_midscan_cancel[0] PASSED [ 75%]
+tests/audio/test_music_checkpoint_safety.py::test_stage_budget_observes_midscan_cancel[2] PASSED [ 81%]
+tests/audio/test_music_checkpoint_safety.py::test_stage_budget_rejects_oversize PASSED [ 87%]
+tests/audio/test_music_checkpoint_safety.py::test_late_worker_cancel_stops_before_conversion[fluidsynth] PASSED [ 93%]
+tests/audio/test_music_checkpoint_safety.py::test_late_worker_cancel_stops_before_conversion[ace-step] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sxjt9ten/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_music_checkpoint_safety.py::test_checkpoint_unicode_roundtrip
+0.00s call     tests/audio/test_music_checkpoint_safety.py::test_late_worker_cancel_stops_before_conversion[fluidsynth]
+0.00s call     tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[replace-False]
+0.00s call     tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[replace-True]
+0.00s setup    tests/audio/test_music_checkpoint_safety.py::test_checkpoint_failure_has_no_stage_or_data_loss[nan-False]
+============================== 16 passed in 0.39s ==============================
+PASS: tests/audio/test_music_checkpoint_safety.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.59
+RUN: required suite: tests/audio/test_music_scratch_ownership.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-absent-filters] PASSED [  4%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-absent-concat] PASSED [  8%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-regular-filters] PASSED [ 13%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-regular-concat] PASSED [ 17%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-hardlink-filters] PASSED [ 21%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-hardlink-concat] PASSED [ 26%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-symlink-filters] PASSED [ 30%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[success-symlink-concat] PASSED [ 34%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-absent-filters] PASSED [ 39%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-absent-concat] PASSED [ 43%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-regular-filters] PASSED [ 47%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-regular-concat] PASSED [ 52%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-hardlink-filters] PASSED [ 56%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-hardlink-concat] PASSED [ 60%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-symlink-filters] PASSED [ 65%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ownership[cancel-symlink-concat] PASSED [ 69%]
+tests/audio/test_music_scratch_ownership.py::test_actual_music_scratch_pcm[filters] PASSED [ 73%]
+tests/audio/test_music_scratch_ownership.py::test_actual_music_scratch_pcm[concat] PASSED [ 78%]
+tests/audio/test_music_scratch_ownership.py::test_render_preserves_preexisting_scratch_names PASSED [ 82%]
+tests/audio/test_music_scratch_ownership.py::test_composed_concat_exact_pcm[ASCII] PASSED [ 86%]
+tests/audio/test_music_scratch_ownership.py::test_composed_concat_exact_pcm[\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430 \u043f\u0430\u043f\u043a\u0430] PASSED [ 91%]
+tests/audio/test_music_scratch_ownership.py::test_nested_scratch_contexts_own_distinct_files PASSED [ 95%]
+tests/audio/test_music_scratch_ownership.py::test_scratch_ascii_failure_cleans_up PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2jy13afj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.31s call     tests/audio/test_music_scratch_ownership.py::test_render_preserves_preexisting_scratch_names
+0.16s call     tests/audio/test_music_scratch_ownership.py::test_actual_music_scratch_pcm[filters]
+0.15s call     tests/audio/test_music_scratch_ownership.py::test_actual_music_scratch_pcm[concat]
+0.09s call     tests/audio/test_music_scratch_ownership.py::test_composed_concat_exact_pcm[\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430 \u043f\u0430\u043f\u043a\u0430]
+0.06s call     tests/audio/test_music_scratch_ownership.py::test_composed_concat_exact_pcm[ASCII]
+============================== 23 passed in 0.93s ==============================
+PASS: tests/audio/test_music_scratch_ownership.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16
+RUN: required suite: tests/audio/test_clip_consolidation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[door] PASSED [  4%]
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[click] PASSED [  8%]
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[chime] PASSED [ 12%]
+tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[noise] PASSED [ 16%]
+tests/audio/test_music.py::test_actual_procedural_score_is_exact_reproducible_audio_with_midi PASSED [ 20%]
+tests/audio/test_music.py::test_actual_changed_seed_changes_composition PASSED [ 24%]
+tests/audio/test_music.py::test_actual_cancel_resume_reuses_verified_chunk_and_recovers_corruption PASSED [ 28%]
+tests/audio/test_music.py::test_actual_more_than_ten_minutes_has_no_total_duration_ceiling PASSED [ 32%]
+tests/audio/test_music.py::test_actual_output_and_companions_cannot_be_overwritten PASSED [ 36%]
+tests/audio/test_music.py::test_actual_resume_recovers_already_published_identical_companions PASSED [ 40%]
+tests/audio/test_music.py::test_changed_checkpoint_settings_need_new_destination PASSED [ 44%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[duration-nan] PASSED [ 48%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[duration-0] PASSED [ 52%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[tempo-0] PASSED [ 56%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[gain--1] PASSED [ 60%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[seed-True] PASSED [ 64%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[sample_rate-12345] PASSED [ 68%]
+tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[mood-sine;amovie=https://invalid.test] PASSED [ 72%]
+tests/audio/test_music.py::test_models_and_disk_budgets_fail_before_generation PASSED [ 76%]
+tests/audio/test_music.py::test_rf64_parser_validates_large_frame_count_without_reading_audio PASSED [ 80%]
+tests/audio/test_music.py::test_actual_graph_file_handles_unicode_and_spaces_without_leaving_temporary_input PASSED [ 84%]
+tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[91-8000] PASSED [ 88%]
+tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[137-16000] PASSED [ 92%]
+tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[173-22050] PASSED [ 96%]
+tests/audio/test_music.py::test_cancel_during_checkpoint_digest_preserves_accepted_audio PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fv7vtsz0/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.86s call     tests/audio/test_music.py::test_actual_more_than_ten_minutes_has_no_total_duration_ceiling
+0.98s call     tests/audio/test_music.py::test_actual_cancel_resume_reuses_verified_chunk_and_recovers_corruption
+0.59s call     tests/audio/test_music.py::test_actual_output_and_companions_cannot_be_overwritten
+0.58s call     tests/audio/test_music.py::test_actual_procedural_score_is_exact_reproducible_audio_with_midi
+0.57s call     tests/audio/test_music.py::test_actual_changed_seed_changes_composition
+============================== 25 passed in 9.21s ==============================
+PASS: tests/audio/test_music.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.45
+RUN: required suite: tests/audio/test_media_conversion.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/audio/test_clip_consolidation.py::test_actual_different_rates_and_processing_bake_exact_ordered_pcm PASSED [  4%]
+tests/audio/test_clip_consolidation.py::test_existing_receipt_reuses_verified_pcm_without_repeating_native_processing PASSED [  8%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[timeline-gap] PASSED [ 12%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[timeline-overlap] PASSED [ 16%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[different-track] PASSED [ 20%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[same-identity] PASSED [ 25%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[unsupported-rate] PASSED [ 29%]
+tests/audio/test_clip_consolidation.py::test_cancellation_during_second_native_step_keeps_both_originals_and_no_receipt PASSED [ 33%]
+tests/audio/test_clip_consolidation.py::test_final_original_reader_refusal_prevents_asset_and_receipt_publication PASSED [ 37%]
+tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[asset] PASSED [ 41%]
+tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[receipt] PASSED [ 45%]
+tests/audio/test_clip_consolidation.py::test_changed_source_or_completed_output_is_never_reused_as_verified PASSED [ 50%]
+tests/audio/test_clip_consolidation.py::test_current_controller_uses_existing_undo_and_rejects_late_acceptance PASSED [ 54%]
+tests/audio/test_clip_consolidation.py::test_actual_full_render_preserves_adjacent_timeline_without_speech PASSED [ 58%]
+tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[project] PASSED [ 62%]
+tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[library] PASSED [ 66%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[source-path] PASSED [ 70%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[frame-count] PASSED [ 75%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[processor-field] PASSED [ 79%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[boolean-rate] PASSED [ 83%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[receipt-name] PASSED [ 87%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[unknown-field] PASSED [ 91%]
+tests/audio/test_clip_consolidation.py::test_resource_wait_revalidates_original_before_any_native_clip_processing PASSED [ 95%]
+tests/audio/test_clip_consolidation.py::test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ei0_3rn7/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.65s call     tests/audio/test_clip_consolidation.py::test_actual_full_render_preserves_adjacent_timeline_without_speech
+1.30s call     tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[asset]
+0.79s call     tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[project]
+0.77s call     tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[library]
+0.69s call     tests/audio/test_clip_consolidation.py::test_actual_different_rates_and_processing_bake_exact_ordered_pcm
+============================= 24 passed in 10.52s ==============================
+PASS: tests/audio/test_clip_consolidation.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.79
+RUN: required suite: tests/audio/test_measured_book_audio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 38 items
+
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[wav16] PASSED [  2%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[wav24] PASSED [  5%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[aiff16] PASSED [  7%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[aiff24] PASSED [ 10%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[flac16] PASSED [ 13%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[flac24] PASSED [ 15%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[mp3] PASSED [ 18%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[ogg] PASSED [ 21%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[opus] PASSED [ 23%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[m4a] PASSED [ 26%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[m4b] PASSED [ 28%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[aac] PASSED [ 31%]
+tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[wma] PASSED [ 34%]
+tests/audio/test_media_conversion.py::test_actual_video_extraction_uses_explicit_selected_audio_stream PASSED [ 36%]
+tests/audio/test_media_conversion.py::test_cancellation_between_items_preserves_first_output_and_resumes_only_pending PASSED [ 39%]
+tests/audio/test_media_conversion.py::test_current_run_pause_control_is_acknowledged_without_reusing_old_control PASSED [ 42%]
+tests/audio/test_media_conversion.py::test_cancel_after_last_publication_reports_durable_completion PASSED [ 44%]
+tests/audio/test_media_conversion.py::test_changed_input_bytes_are_refused_before_new_output[after-inspection] PASSED [ 47%]
+tests/audio/test_media_conversion.py::test_changed_input_bytes_are_refused_before_new_output[after-preparation] PASSED [ 50%]
+tests/audio/test_media_conversion.py::test_matching_result_after_directory_sync_failure_is_resynced_before_resume PASSED [ 52%]
+tests/audio/test_media_conversion.py::test_pending_family_cleanup_keeps_staging_and_resource_lease_alive PASSED [ 55%]
+tests/audio/test_media_conversion.py::test_verified_output_changed_before_receipt_publication_is_refused PASSED [ 57%]
+tests/audio/test_media_conversion.py::test_shared_item_deadline_includes_all_probe_and_decode_steps PASSED [ 60%]
+tests/audio/test_media_conversion.py::test_metadata_presets_are_inert_typed_and_never_overwrite PASSED [ 63%]
+tests/audio/test_media_conversion.py::test_invalid_encoding_fields_are_rejected[boolean-channels] PASSED [ 65%]
+tests/audio/test_media_conversion.py::test_invalid_encoding_fields_are_rejected[unknown-rate] PASSED [ 68%]
+tests/audio/test_media_conversion.py::test_invalid_encoding_fields_are_rejected[unsupported-depth] PASSED [ 71%]
+tests/audio/test_media_conversion.py::test_invalid_encoding_fields_are_rejected[zero-bitrate] PASSED [ 73%]
+tests/audio/test_media_conversion.py::test_invalid_encoding_fields_are_rejected[url-format] PASSED [ 76%]
+tests/audio/test_media_conversion.py::test_invalid_encoding_fields_are_rejected[control-tag] PASSED [ 78%]
+tests/audio/test_media_conversion.py::test_native_codec_rate_is_an_explicit_choice[wma] PASSED [ 81%]
+tests/audio/test_media_conversion.py::test_native_codec_rate_is_an_explicit_choice[opus] PASSED [ 84%]
+tests/audio/test_media_conversion.py::test_playlist_and_video_without_audio_are_not_silent_audio_defaults PASSED [ 86%]
+tests/audio/test_media_conversion.py::test_source_link_is_not_imported_as_an_independent_original PASSED [ 89%]
+tests/audio/test_media_conversion.py::test_readonly_output_verification_does_not_require_the_optional_runtime PASSED [ 92%]
+tests/audio/test_media_conversion.py::test_export_carries_the_parent_selected_before_a_later_native_confirmation PASSED [ 94%]
+tests/audio/test_media_conversion.py::test_truncated_source_is_not_published_and_verified_prefix_is_reusable PASSED [ 97%]
+tests/audio/test_media_conversion.py::test_corrupt_encoded_pcm_is_rejected_during_full_decode PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-v7404hj3/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.02s call     tests/audio/test_media_conversion.py::test_cancellation_between_items_preserves_first_output_and_resumes_only_pending
+0.88s call     tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[ogg]
+0.74s call     tests/audio/test_media_conversion.py::test_matching_result_after_directory_sync_failure_is_resynced_before_resume
+0.68s call     tests/audio/test_media_conversion.py::test_truncated_source_is_not_published_and_verified_prefix_is_reusable
+0.62s call     tests/audio/test_media_conversion.py::test_actual_formats_decode_and_export_without_altering_original[aiff24]
+============================= 38 passed in 14.54s ==============================
+PASS: tests/audio/test_media_conversion.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.96
+RUN: required suite: tests/audio/test_book_batch.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/audio/test_measured_book_audio.py::test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt PASSED [  6%]
+tests/audio/test_measured_book_audio.py::test_small_actual_rf64_master_uses_the_same_exact_reader PASSED [ 13%]
+tests/audio/test_measured_book_audio.py::test_rf64_part_header_and_bounds_do_not_allocate_full_pcm PASSED [ 20%]
+tests/audio/test_measured_book_audio.py::test_review_pin_rejects_changed_scope_before_output[time] PASSED [ 26%]
+tests/audio/test_measured_book_audio.py::test_review_pin_rejects_changed_scope_before_output[template] PASSED [ 33%]
+tests/audio/test_measured_book_audio.py::test_review_pin_rejects_changed_scope_before_output[destination] PASSED [ 40%]
+tests/audio/test_measured_book_audio.py::test_review_pin_rejects_changed_scope_before_output[plan] PASSED [ 46%]
+tests/audio/test_measured_book_audio.py::test_part_count_budget_is_real_pcm_not_an_estimated_text_duration PASSED [ 53%]
+tests/audio/test_measured_book_audio.py::test_post_move_sync_failure_retains_prepared_receipt_for_exact_verify PASSED [ 60%]
+tests/audio/test_measured_book_audio.py::test_cancellation_during_final_flush_keeps_no_output PASSED [ 66%]
+tests/audio/test_measured_book_audio.py::test_source_revalidation_after_final_flush_blocks_publication PASSED [ 73%]
+tests/audio/test_measured_book_audio.py::test_late_stop_after_move_remains_complete PASSED [ 80%]
+tests/audio/test_measured_book_audio.py::test_actual_archive_pcm_mutation_is_not_accepted_as_a_saved_completion PASSED [ 86%]
+tests/audio/test_measured_book_audio.py::test_restored_measured_archive_verifies_without_engine_or_old_paths PASSED [ 93%]
+tests/audio/test_measured_book_audio.py::test_actual_zip64_directory_below_32bit_sentinel_is_bounded_and_accepted PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ch6ys807/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.46s call     tests/audio/test_measured_book_audio.py::test_restored_measured_archive_verifies_without_engine_or_old_paths
+1.23s setup    tests/audio/test_measured_book_audio.py::test_review_pin_rejects_changed_scope_before_output[plan]
+1.16s setup    tests/audio/test_measured_book_audio.py::test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt
+1.15s setup    tests/audio/test_measured_book_audio.py::test_actual_zip64_directory_below_32bit_sentinel_is_bounded_and_accepted
+1.15s setup    tests/audio/test_measured_book_audio.py::test_review_pin_rejects_changed_scope_before_output[destination]
+============================= 15 passed in 19.06s ==============================
+PASS: tests/audio/test_measured_book_audio.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=19.37
+RUN: required suite: tests/audio/test_managed_playback_queue.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 56 items
+
+tests/audio/test_managed_playback_queue.py::test_actual_owned_copies_cursor_controls_restart_and_inert_review PASSED [  1%]
+tests/audio/test_managed_playback_queue.py::test_explicit_resume_uses_current_player_and_preserves_entire_queue PASSED [  3%]
+tests/audio/test_managed_playback_queue.py::test_changed_owned_bytes_refuse_review_and_complete_backup PASSED [  5%]
+tests/audio/test_managed_playback_queue.py::test_conflicting_windows_never_replace_another_committed_cursor PASSED [  7%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor0] PASSED [  8%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor1] PASSED [ 10%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor2] PASSED [ 12%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor3] PASSED [ 14%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor4] PASSED [ 16%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor5] PASSED [ 17%]
+tests/audio/test_managed_playback_queue.py::test_forged_cursor_evidence_is_rejected_before_playback[cursor6] PASSED [ 19%]
+tests/audio/test_managed_playback_queue.py::test_unknown_external_position_stays_unknown_across_restart PASSED [ 21%]
+tests/audio/test_managed_playback_queue.py::test_cancellation_after_final_flush_preserves_previous_queue PASSED [ 23%]
+tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success PASSED [ 25%]
+tests/audio/test_managed_playback_queue.py::test_complete_backup_different_root_rebackup_and_inert_copies PASSED [ 26%]
+tests/audio/test_managed_playback_queue.py::test_project_snapshot_includes_playlist_even_without_rendered_audio PASSED [ 28%]
+tests/audio/test_managed_playback_queue.py::test_clear_keeps_original_owned_pcm_but_commits_empty_inert_queue PASSED [ 30%]
+tests/audio/test_managed_playback_queue.py::test_cross_store_review_and_project_identity_do_not_grant_write_authority PASSED [ 32%]
+tests/audio/test_managed_playback_queue.py::test_changed_header_or_foreign_relative_name_never_becomes_an_asset PASSED [ 33%]
+tests/audio/test_managed_playback_queue.py::test_cancellation_before_copy_keeps_existing_queue_and_external_sources PASSED [ 35%]
+tests/audio/test_managed_playback_queue.py::test_native_change_time_is_part_of_review_and_each_player_restart PASSED [ 37%]
+tests/audio/test_managed_playback_queue.py::test_actual_same_size_rewrite_with_restored_mtime_revokes_cached_queue[paths] PASSED [ 39%]
+tests/audio/test_managed_playback_queue.py::test_actual_same_size_rewrite_with_restored_mtime_revokes_cached_queue[checkpoint] PASSED [ 41%]
+tests/audio/test_managed_playback_queue.py::test_actual_same_size_rewrite_with_restored_mtime_revokes_cached_queue[play] PASSED [ 42%]
+tests/audio/test_managed_playback_queue.py::test_optional_queue_lookup_permission_is_not_an_empty_queue PASSED [ 44%]
+tests/audio/test_managed_playback_queue.py::test_optional_queue_lookup_under_regular_file_is_not_absence PASSED [ 46%]
+tests/audio/test_managed_playback_queue.py::test_replacement_sync_failure_returns_the_exact_committed_receipt PASSED [ 48%]
+tests/audio/test_managed_playback_queue.py::test_create_move_then_error_is_acknowledged_by_owned_inode_not_equal_bytes PASSED [ 50%]
+tests/audio/test_managed_playback_queue.py::test_create_only_equal_byte_competitor_is_not_our_committed_receipt PASSED [ 51%]
+tests/audio/test_managed_playback_queue.py::test_outer_guard_release_failure_retains_exact_committed_queue[checkpoint] PASSED [ 53%]
+tests/audio/test_managed_playback_queue.py::test_outer_guard_release_failure_retains_exact_committed_queue[append] PASSED [ 55%]
+tests/audio/test_managed_playback_queue.py::test_explicit_legacy_labels_hashes_and_historical_cursor_keep_distinct_evidence PASSED [ 57%]
+tests/audio/test_managed_playback_queue.py::test_import_bindings_fail_before_queue_publication[count] PASSED [ 58%]
+tests/audio/test_managed_playback_queue.py::test_import_bindings_fail_before_queue_publication[type] PASSED [ 60%]
+tests/audio/test_managed_playback_queue.py::test_import_bindings_fail_before_queue_publication[surrogate] PASSED [ 62%]
+tests/audio/test_managed_playback_queue.py::test_import_bindings_fail_before_queue_publication[hash] PASSED [ 64%]
+tests/audio/test_managed_playback_queue.py::test_import_bindings_fail_before_queue_publication[changed] PASSED [ 66%]
+tests/audio/test_managed_playback_queue.py::test_staged_queue_copy_uses_the_explicit_current_library_resource_broker PASSED [ 67%]
+tests/audio/test_managed_playback_queue.py::test_owned_asset_sync_failure_requires_successful_directory_sync_on_retry PASSED [ 69%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[replacement-create] PASSED [ 71%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[replacement-replace] PASSED [ 73%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[replacement-append] PASSED [ 75%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[same-inode-create] PASSED [ 76%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[same-inode-replace] PASSED [ 78%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[same-inode-append] PASSED [ 80%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[parent-create] PASSED [ 82%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[parent-replace] PASSED [ 83%]
+tests/audio/test_managed_playback_queue.py::test_owned_stage_and_parent_are_rechecked_after_last_external_callback[parent-append] PASSED [ 85%]
+tests/audio/test_managed_playback_queue.py::test_actual_staged_bytes_are_checked_before_native_identity_is_accepted[create] PASSED [ 87%]
+tests/audio/test_managed_playback_queue.py::test_actual_staged_bytes_are_checked_before_native_identity_is_accepted[append] PASSED [ 89%]
+tests/audio/test_managed_playback_queue.py::test_final_shared_publisher_callback_refuses_a_substituted_stage_after_flush[create] PASSED [ 91%]
+tests/audio/test_managed_playback_queue.py::test_final_shared_publisher_callback_refuses_a_substituted_stage_after_flush[append] PASSED [ 92%]
+tests/audio/test_managed_playback_queue.py::test_new_asset_pin_is_rechecked_after_the_last_metadata_cancellation_callback[create] PASSED [ 94%]
+tests/audio/test_managed_playback_queue.py::test_new_asset_pin_is_rechecked_after_the_last_metadata_cancellation_callback[replace] PASSED [ 96%]
+tests/audio/test_managed_playback_queue.py::test_append_rehashes_earlier_new_asset_after_copying_later_input PASSED [ 98%]
+tests/audio/test_managed_playback_queue.py::test_metadata_checkpoint_reuses_verified_pins_without_rehashing_audio PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-w9enpo87/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.37s call     tests/audio/test_managed_playback_queue.py::test_complete_backup_different_root_rebackup_and_inert_copies
+0.11s call     tests/audio/test_managed_playback_queue.py::test_replacement_sync_failure_returns_the_exact_committed_receipt
+0.10s call     tests/audio/test_managed_playback_queue.py::test_owned_asset_sync_failure_requires_successful_directory_sync_on_retry
+0.09s call     tests/audio/test_managed_playback_queue.py::test_changed_owned_bytes_refuse_review_and_complete_backup
+0.09s call     tests/audio/test_managed_playback_queue.py::test_new_asset_pin_is_rechecked_after_the_last_metadata_cancellation_callback[replace]
+============================== 56 passed in 4.06s ==============================
+PASS: tests/audio/test_managed_playback_queue.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.55
+RUN: required suite: tests/audio/test_legacy_playlist.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio PASSED [  4%]
+tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy PASSED [  9%]
+tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[saved-queue] PASSED [ 14%]
+tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[original-pcm] PASSED [ 19%]
+tests/audio/test_legacy_playlist.py::test_cancellation_at_final_publication_keeps_source_and_existing_projects PASSED [ 23%]
+tests/audio/test_legacy_playlist.py::test_postmove_failure_retains_one_exact_project_and_acknowledges_its_identity PASSED [ 28%]
+tests/audio/test_legacy_playlist.py::test_new_project_collision_never_replaces_an_existing_directory PASSED [ 33%]
+tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared PASSED [ 38%]
+tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm8] PASSED [ 42%]
+tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm24] PASSED [ 47%]
+tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm32] PASSED [ 52%]
+tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device PASSED [ 57%]
+tests/audio/test_legacy_playlist.py::test_actual_original_change_after_copy_with_restored_mtime_is_refused PASSED [ 61%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[document] PASSED [ 66%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[provenance] PASSED [ 71%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[queue] PASSED [ 76%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[pcm] PASSED [ 80%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[extra-member] PASSED [ 85%]
+tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[same-byte-replacement] PASSED [ 90%]
+tests/audio/test_legacy_playlist.py::test_empty_imported_queue_keeps_provenance_through_exact_project_snapshot PASSED [ 95%]
+tests/audio/test_legacy_playlist.py::test_last_publication_boundary_has_no_external_callback_after_any_staged_pin PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6trmdsi7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.45s call     tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared
+0.31s call     tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[pcm]
+0.26s call     tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio
+0.23s call     tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy
+0.22s call     tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device
+============================== 21 passed in 3.90s ==============================
+PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.24
+RUN: required suite: tests/audio/test_res12_publication_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/audio/test_res12_publication_admission.py::test_stage_admission[source-file] PASSED [  7%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[source-directory] PASSED [ 14%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[source-parent-file] PASSED [ 21%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[source-parent-directory] PASSED [ 28%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[target-parent-file] PASSED [ 35%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[target-parent-directory] PASSED [ 42%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[none-file] PASSED [ 50%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[none-directory] PASSED [ 57%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[stop-file] PASSED [ 64%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[stop-directory] PASSED [ 71%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[target-conflict-file] PASSED [ 78%]
+tests/audio/test_res12_publication_admission.py::test_stage_admission[target-conflict-directory] PASSED [ 85%]
+tests/audio/test_res12_publication_admission.py::test_stage_replaced_when_opened PASSED [ 92%]
+tests/audio/test_res12_publication_admission.py::test_stage_mutated_during_flush PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fvd84swe/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res12_publication_admission.py::test_stage_admission[source-file]
+0.00s call     tests/audio/test_res12_publication_admission.py::test_stage_admission[source-directory]
+0.00s setup    tests/audio/test_res12_publication_admission.py::test_stage_admission[source-file]
+0.00s call     tests/audio/test_res12_publication_admission.py::test_stage_admission[none-file]
+0.00s call     tests/audio/test_res12_publication_admission.py::test_stage_admission[none-directory]
+============================== 14 passed in 0.11s ==============================
+PASS: tests/audio/test_res12_publication_admission.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+RUN: required suite: tests/audio/test_res12_publication_copy.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-False-replace-stage] PASSED [  7%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-False-replace-parent] PASSED [ 15%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-False-none] PASSED [ 23%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-True-replace-stage] PASSED [ 30%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-True-replace-parent] PASSED [ 38%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-True-none] PASSED [ 46%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-False-replace-stage] PASSED [ 53%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-False-replace-parent] PASSED [ 61%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-False-none] PASSED [ 69%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-True-replace-stage] PASSED [ 76%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-True-replace-parent] PASSED [ 84%]
+tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-True-none] PASSED [ 92%]
+tests/audio/test_res12_publication_copy.py::test_copy_size_mutated_during_first_flush PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-v7p3ff3b/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-False-none]
+0.00s call     tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-False-none]
+0.00s call     tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[1-False-replace-stage]
+0.00s call     tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-False-replace-parent]
+0.00s call     tests/audio/test_res12_publication_copy.py::test_copy_admission_and_cleanup[2-False-replace-stage]
+============================== 13 passed in 0.11s ==============================
+PASS: tests/audio/test_res12_publication_copy.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/audio/test_res12_publication_digest.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 44 items
+
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-first-1] PASSED [  2%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-first-257] PASSED [  4%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-first-1048576] PASSED [  6%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-first-1048593] PASSED [  9%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-first-2097171] PASSED [ 11%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-middle-1] PASSED [ 13%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-middle-257] PASSED [ 15%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-middle-1048576] PASSED [ 18%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-middle-1048593] PASSED [ 20%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-middle-2097171] PASSED [ 22%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-last-1] PASSED [ 25%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-last-257] PASSED [ 27%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-last-1048576] PASSED [ 29%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-last-1048593] PASSED [ 31%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-last-2097171] PASSED [ 34%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-first-1] PASSED [ 36%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-first-257] PASSED [ 38%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-first-1048576] PASSED [ 40%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-first-1048593] PASSED [ 43%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-first-2097171] PASSED [ 45%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-middle-1] PASSED [ 47%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-middle-257] PASSED [ 50%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-middle-1048576] PASSED [ 52%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-middle-1048593] PASSED [ 54%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-middle-2097171] PASSED [ 56%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-last-1] PASSED [ 59%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-last-257] PASSED [ 61%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-last-1048576] PASSED [ 63%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-last-1048593] PASSED [ 65%]
+tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-last-2097171] PASSED [ 68%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[0] PASSED [ 70%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[1] PASSED [ 72%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[257] PASSED [ 75%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[1048575] PASSED [ 77%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[1048576] PASSED [ 79%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[1048577] PASSED [ 81%]
+tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[2097171] PASSED [ 84%]
+tests/audio/test_res12_publication_digest.py::test_cancellation_in_digest_readback[1] PASSED [ 86%]
+tests/audio/test_res12_publication_digest.py::test_cancellation_in_digest_readback[2] PASSED [ 88%]
+tests/audio/test_res12_publication_digest.py::test_cancellation_in_digest_readback[3] PASSED [ 90%]
+tests/audio/test_res12_publication_digest.py::test_cancellation_in_digest_readback[4] PASSED [ 93%]
+tests/audio/test_res12_publication_digest.py::test_cancellation_in_digest_readback[5] PASSED [ 95%]
+tests/audio/test_res12_publication_digest.py::test_flush_failure_leaves_source_and_retry[28] PASSED [ 97%]
+tests/audio/test_res12_publication_digest.py::test_flush_failure_leaves_source_and_retry[5] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-r7mjdrn0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[after-fsync-last-2097171]
+0.01s call     tests/audio/test_res12_publication_digest.py::test_flush_failure_leaves_source_and_retry[5]
+0.01s call     tests/audio/test_res12_publication_digest.py::test_same_size_corruption_is_never_published[before-fsync-first-2097171]
+0.01s call     tests/audio/test_res12_publication_digest.py::test_verified_copy_keeps_exact_bytes[2097171]
+0.01s call     tests/audio/test_res12_publication_digest.py::test_cancellation_in_digest_readback[5]
+============================== 44 passed in 0.35s ==============================
+PASS: tests/audio/test_res12_publication_digest.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+RUN: required suite: tests/audio/test_res12_publication_json.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[same-size-False] PASSED [  6%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[same-size-True] PASSED [ 12%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[append-False] PASSED [ 18%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[append-True] PASSED [ 25%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[disk-full-False] PASSED [ 31%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[disk-full-True] PASSED [ 37%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[none-False] PASSED [ 43%]
+tests/audio/test_res12_publication_json.py::test_json_flush_integrity[none-True] PASSED [ 50%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[False-stage-False] PASSED [ 56%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[False-stage-True] PASSED [ 62%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[False-parent-False] PASSED [ 68%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[False-parent-True] PASSED [ 75%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[True-stage-False] PASSED [ 81%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[True-stage-True] PASSED [ 87%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[True-parent-False] PASSED [ 93%]
+tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[True-parent-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sirmltak/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[False-stage-True]
+0.00s call     tests/audio/test_res12_publication_json.py::test_json_flush_integrity[none-False]
+0.00s call     tests/audio/test_res12_publication_json.py::test_json_flush_integrity[none-True]
+0.00s call     tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[False-stage-False]
+0.00s call     tests/audio/test_res12_publication_json.py::test_json_substitution_before_replace[True-parent-False]
+============================== 16 passed in 0.12s ==============================
+PASS: tests/audio/test_res12_publication_json.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+RUN: required suite: tests/test_transcription_service.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/test_transcription_service.py::test_standalone_status_peer_matches_native_path_and_handle_binding PASSED [  2%]
+tests/test_transcription_service.py::test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it PASSED [  4%]
+tests/test_transcription_service.py::test_status_peer_retries_only_the_same_owned_stage[5] PASSED [  6%]
+tests/test_transcription_service.py::test_status_peer_retries_only_the_same_owned_stage[32] PASSED [  8%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[unrelated-error] PASSED [ 10%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[changed-stage] PASSED [ 12%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[changed-target] PASSED [ 14%]
+tests/test_transcription_service.py::test_status_peer_never_retries_unbound_publication[deadline] PASSED [ 16%]
+tests/test_transcription_service.py::test_complete_manifest_accepts_only_explicit_reviewed_local_assets PASSED [ 18%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[license] PASSED [ 20%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[trust] PASSED [ 22%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[model_bytes] PASSED [ 24%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[extra_file] PASSED [ 26%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[language] PASSED [ 28%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[device] PASSED [ 30%]
+tests/test_transcription_service.py::test_runtime_admission_fails_before_any_engine_launch[protocol] PASSED [ 32%]
+tests/test_transcription_service.py::test_pending_job_owns_inputs_and_preserves_originals PASSED [ 34%]
+tests/test_transcription_service.py::test_explicit_folder_selection_does_not_adopt_later_files PASSED [ 36%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[overlap] PASSED [ 38%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[empty] PASSED [ 40%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[unsupported] PASSED [ 42%]
+tests/test_transcription_service.py::test_invalid_selection_does_not_publish_a_job[cancel] PASSED [ 44%]
+tests/test_transcription_service.py::test_copy_failure_removes_only_owned_preparation PASSED [ 46%]
+tests/test_transcription_service.py::test_post_move_sync_failure_retains_recoverable_published_job PASSED [ 48%]
+tests/test_transcription_service.py::test_actual_child_exit_and_complete_receipt_accept_all_selected_formats[separate-8] PASSED [ 50%]
+tests/test_transcription_service.py::test_actual_child_exit_and_complete_receipt_accept_all_selected_formats[one_per_folder-7] PASSED [ 52%]
+tests/test_transcription_service.py::test_actual_child_exit_and_complete_receipt_accept_all_selected_formats[one_whole_job-7] PASSED [ 54%]
+tests/test_transcription_service.py::test_exit_zero_alone_or_partial_outputs_never_complete[zero_only] PASSED [ 56%]
+tests/test_transcription_service.py::test_exit_zero_alone_or_partial_outputs_never_complete[nonzero] PASSED [ 58%]
+tests/test_transcription_service.py::test_exit_zero_alone_or_partial_outputs_never_complete[tamper] PASSED [ 60%]
+tests/test_transcription_service.py::test_real_child_stop_is_acknowledged_and_retains_restart_inputs[False] PASSED [ 62%]
+tests/test_transcription_service.py::test_real_child_stop_is_acknowledged_and_retains_restart_inputs[True] PASSED [ 64%]
+tests/test_transcription_service.py::test_observational_status_replacement_does_not_kill_healthy_worker PASSED [ 66%]
+tests/test_transcription_service.py::test_restart_archives_prior_bindings_and_live_settings PASSED [ 68%]
+tests/test_transcription_service.py::test_changed_input_fails_before_restart PASSED [ 70%]
+tests/test_transcription_service.py::test_existing_project_admission_prevents_second_supervisor PASSED [ 72%]
+tests/test_transcription_service.py::test_saved_config_must_remain_bound_to_immutable_settings PASSED [ 74%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[path-../outside.mp3] PASSED [ 76%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[root-inputs/../outside] PASSED [ 78%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[bytes-True] PASSED [ 80%]
+tests/test_transcription_service.py::test_portable_definition_rejects_invalid_owned_bindings[sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 82%]
+tests/test_transcription_service.py::test_runtime_removed_after_accepted_execution_does_not_destroy_saved_transcript PASSED [ 84%]
+tests/test_transcription_service.py::test_restored_owned_inputs_support_fresh_execution_with_historical_bindings PASSED [ 86%]
+tests/test_transcription_service.py::test_preparation_reserves_worker_capture_space_before_copy PASSED [ 88%]
+tests/test_transcription_service.py::test_restored_completed_transcript_is_readable_without_old_runtime PASSED [ 90%]
+tests/test_transcription_service.py::test_progress_observer_failure_does_not_revoke_a_verified_execution PASSED [ 92%]
+tests/test_transcription_service.py::test_parallel_preparation_reserves_each_simultaneous_worker_capture PASSED [ 94%]
+tests/test_transcription_service.py::test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs PASSED [ 96%]
+tests/test_transcription_service.py::test_resources_are_released_after_success_or_worker_failure PASSED [ 98%]
+tests/test_transcription_service.py::test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9px99wi_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.55s call     tests/test_transcription_service.py::test_resources_are_released_after_success_or_worker_failure
+0.40s call     tests/test_transcription_service.py::test_progress_observer_failure_does_not_revoke_a_verified_execution
+0.40s call     tests/test_transcription_service.py::test_real_child_stop_is_acknowledged_and_retains_restart_inputs[True]
+0.37s call     tests/test_transcription_service.py::test_observational_status_replacement_does_not_kill_healthy_worker
+0.22s call     tests/test_transcription_service.py::test_restart_archives_prior_bindings_and_live_settings
+============================== 50 passed in 4.39s ==============================
+PASS: tests/test_transcription_service.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.66
+RUN: required suite: tests/test_transcription_exports.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/test_transcription_exports.py::test_exact_saved_outputs_export_offline_as_independent_files PASSED [  8%]
+tests/test_transcription_exports.py::test_single_format_selection_and_missing_format_refusal PASSED [ 16%]
+tests/test_transcription_exports.py::test_existing_destination_is_refused_before_verifying_or_reading_transcripts PASSED [ 25%]
+tests/test_transcription_exports.py::test_changed_transcript_cannot_export_as_accepted PASSED [ 33%]
+tests/test_transcription_exports.py::test_copy_cancel_removes_only_owned_stage PASSED [ 41%]
+tests/test_transcription_exports.py::test_cancel_during_final_directory_flush_is_before_commit PASSED [ 50%]
+tests/test_transcription_exports.py::test_post_move_sync_failure_is_explicit_and_retains_published_directory PASSED [ 58%]
+tests/test_transcription_exports.py::test_stop_after_commit_does_not_relabel_completed_export PASSED [ 66%]
+tests/test_transcription_exports.py::test_private_library_destination_is_refused PASSED [ 75%]
+tests/test_transcription_exports.py::test_resource_cleanup_failure_does_not_hide_committed_export PASSED [ 83%]
+tests/test_transcription_exports.py::test_parent_substitution_during_final_flush_cannot_redirect_publication PASSED [ 91%]
+tests/test_transcription_exports.py::test_stage_substitution_during_final_flush_never_publishes_foreign_content PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_l6qsi9n/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.45s call     tests/test_transcription_exports.py::test_post_move_sync_failure_is_explicit_and_retains_published_directory
+0.36s call     tests/test_transcription_exports.py::test_exact_saved_outputs_export_offline_as_independent_files
+0.27s call     tests/test_transcription_exports.py::test_stop_after_commit_does_not_relabel_completed_export
+0.27s call     tests/test_transcription_exports.py::test_single_format_selection_and_missing_format_refusal
+0.23s call     tests/test_transcription_exports.py::test_resource_cleanup_failure_does_not_hide_committed_export
+============================== 12 passed in 2.74s ==============================
+PASS: tests/test_transcription_exports.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.03
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status PASSED [  9%]
+tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten PASSED [ 18%]
+tests/audio/test_book_batch.py::test_retained_plan_and_managed_doc_have_no_output_permission PASSED [ 27%]
+tests/audio/test_book_batch.py::test_source_revoked_after_engine_work_blocks_final_publication PASSED [ 36%]
+tests/audio/test_book_batch.py::test_completed_resume_revalidates_source_before_engine_cache_return PASSED [ 45%]
+tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies PASSED [ 54%]
+tests/audio/test_book_batch.py::test_stop_after_completed_export_does_not_start_next_book PASSED [ 63%]
+tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg PASSED [ 72%]
+tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan] PASSED [ 81%]
+tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio] PASSED [ 90%]
+tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mvidza4q/junit.xml --------------
+============================= slowest 5 durations ==============================
+7.39s call     tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg
+4.53s call     tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status
+4.08s call     tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies
+4.04s call     tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten
+4.02s call     tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan]
+============================= 11 passed in 39.27s ==============================
+PASS: tests/audio/test_book_batch.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=39.53
+Required suites complete: 25; passed=25; failed=0

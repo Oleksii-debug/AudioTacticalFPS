@@ -1,0 +1,917 @@
+RUN: required suite: tests/e2e/test_import_worker.py
+RUN: required suite: tests/e2e/test_import_worker_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/e2e/test_import_worker.py::test_native_parsers_run_in_a_separate_process_and_persist_fingerprint PASSED [  9%]
+tests/e2e/test_import_worker.py::test_cancelled_native_request_can_resume_after_original_disappears PASSED [ 18%]
+tests/e2e/test_import_worker.py::test_worker_deadline_returns_without_hanging_the_caller PASSED [ 27%]
+tests/e2e/test_import_worker.py::test_lost_worker_reply_after_commit_recovers_idempotently[pdf] PASSED [ 36%]
+tests/e2e/test_import_worker.py::test_lost_worker_reply_after_commit_recovers_idempotently[docx] PASSED [ 45%]
+tests/e2e/test_import_worker.py::test_resume_rejects_changed_runtime_configuration PASSED [ 54%]
+tests/e2e/test_import_worker.py::test_parallel_resume_cannot_overwrite_request_completion PASSED [ 63%]
+tests/e2e/test_import_worker.py::test_request_scope_and_malformed_pdf_fail_closed PASSED [ 72%]
+tests/e2e/test_import_worker.py::test_worker_rejects_unbounded_or_unknown_protocol_fields PASSED [ 81%]
+tests/e2e/test_import_worker.py::test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication PASSED [ 90%]
+tests/e2e/test_import_worker.py::test_reviewed_import_rejects_changed_approval_without_publishing PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vhr8rd4o/junit.xml --------------
+============================= slowest 5 durations ==============================
+8.06s call     tests/e2e/test_import_worker.py::test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication
+4.02s call     tests/e2e/test_import_worker.py::test_worker_deadline_returns_without_hanging_the_caller
+3.07s call     tests/e2e/test_import_worker.py::test_cancelled_native_request_can_resume_after_original_disappears
+2.36s call     tests/e2e/test_import_worker.py::test_reviewed_import_rejects_changed_approval_without_publishing
+1.71s call     tests/e2e/test_import_worker.py::test_resume_rejects_changed_runtime_configuration
+============================= 11 passed in 25.28s ==============================
+PASS: tests/e2e/test_import_worker.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.64
+RUN: required suite: tests/ingest/test_worker_publication_boundary.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-docx] PASSED [  2%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-md] PASSED [  5%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-txt] PASSED [  7%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-pdf] PASSED [ 10%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-epub] PASSED [ 12%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-docx] PASSED [ 15%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-md] PASSED [ 17%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-txt] PASSED [ 20%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-pdf] PASSED [ 22%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-epub] PASSED [ 25%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-docx] PASSED [ 27%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-md] PASSED [ 30%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-txt] PASSED [ 32%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-pdf] PASSED [ 35%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-epub] PASSED [ 37%]
+tests/ingest/test_worker_publication_boundary.py::test_precommit_cancellation_remains_cancelled_without_publication PASSED [ 40%]
+tests/ingest/test_worker_publication_boundary.py::test_prelaunch_cancellation_never_starts_or_recovers_a_worker PASSED [ 42%]
+tests/ingest/test_worker_publication_boundary.py::test_preexisting_replay_is_not_new_completion_after_cancel PASSED [ 45%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[scope] PASSED [ 47%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[work] PASSED [ 50%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[asset] PASSED [ 52%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[configuration] PASSED [ 55%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[language] PASSED [ 57%]
+tests/ingest/test_worker_publication_boundary.py::test_corrupted_retained_bytes_cannot_authorize_reconciliation PASSED [ 60%]
+tests/ingest/test_worker_publication_boundary.py::test_other_import_after_parent_snapshot_is_not_this_workers_commit PASSED [ 62%]
+tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[job] PASSED [ 65%]
+tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[configuration] PASSED [ 67%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[language] PASSED [ 70%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[authors] PASSED [ 72%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[title] PASSED [ 75%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[edition] PASSED [ 77%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[volume] PASSED [ 80%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[work] PASSED [ 82%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[collections] PASSED [ 85%]
+tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[None] PASSED [ 87%]
+tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[0] PASSED [ 90%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[True] PASSED [ 92%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[-1] PASSED [ 95%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[9223372036854775808] PASSED [ 97%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[0] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rd1mrkgu/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.18s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-pdf]
+0.99s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-epub]
+0.98s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-pdf]
+0.96s call     tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[job]
+0.91s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-pdf]
+============================= 40 passed in 21.95s ==============================
+PASS: tests/ingest/test_worker_publication_boundary.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=22.22
+RUN: required suite: tests/ingest/test_worker_process_ownership.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[False] PASSED [ 50%]
+tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-68hjdfha/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.48s call     tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[False]
+1.40s call     tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[True]
+0.00s setup    tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[False]
+0.00s setup    tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[True]
+0.00s teardown tests/ingest/test_worker_process_ownership.py::test_import_waits_for_owned_descendants_before_returning_or_unwinding[False]
+============================== 2 passed in 2.98s ===============================
+PASS: tests/ingest/test_worker_process_ownership.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.17
+RUN: required suite: tests/ingest/test_worker_isolated_launch.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[source-False] PASSED [ 25%]
+tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[source-True] PASSED [ 50%]
+tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[installed-False] PASSED [ 75%]
+tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[installed-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-q9atwgsp/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.80s call     tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[source-True]
+1.76s call     tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[source-False]
+1.70s call     tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[installed-False]
+1.60s call     tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[installed-True]
+0.01s teardown tests/ingest/test_worker_isolated_launch.py::test_real_import_and_render_ignore_substitute_modules[source-False]
+============================== 4 passed in 6.99s ===============================
+PASS: tests/ingest/test_worker_isolated_launch.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.26
+RUN: required suite: tests/ingest/test_res10_worker_guard.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[huge-positive] PASSED [  4%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[huge-negative] PASSED [  9%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[nan] PASSED [ 13%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[inf] PASSED [ 18%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[negative-inf] PASSED [ 22%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[bool] PASSED [ 27%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[string] PASSED [ 31%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[small] PASSED [ 36%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_parent_timeout[large] PASSED [ 40%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[huge-positive] PASSED [ 45%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[huge-negative] PASSED [ 50%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[nan] PASSED [ 54%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[inf] PASSED [ 59%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[negative-inf] PASSED [ 63%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[bool] PASSED [ 68%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[string] PASSED [ 72%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[small] PASSED [ 77%]
+tests/ingest/test_res10_worker_guard.py::test_invalid_child_timeout[large] PASSED [ 81%]
+tests/ingest/test_res10_worker_guard.py::test_pdf_render_does_not_use_unbounded_read PASSED [ 86%]
+tests/ingest/test_res10_worker_guard.py::test_pdf_render_rejects_replaced_admitted_inode PASSED [ 90%]
+tests/ingest/test_res10_worker_guard.py::test_pdf_render_rejects_linked_parent PASSED [ 95%]
+tests/ingest/test_res10_worker_guard.py::test_real_pdf_positive_and_wrong_digest PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kslrezjo/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ingest/test_res10_worker_guard.py::test_pdf_render_does_not_use_unbounded_read
+0.00s call     tests/ingest/test_res10_worker_guard.py::test_real_pdf_positive_and_wrong_digest
+0.00s call     tests/ingest/test_res10_worker_guard.py::test_pdf_render_rejects_replaced_admitted_inode
+0.00s setup    tests/ingest/test_res10_worker_guard.py::test_pdf_render_rejects_replaced_admitted_inode
+0.00s call     tests/ingest/test_res10_worker_guard.py::test_pdf_render_rejects_linked_parent
+============================== 22 passed in 0.43s ==============================
+PASS: tests/ingest/test_res10_worker_guard.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+RUN: required suite: tests/ingest/test_res10_worker_write_read_symmetry.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 214 items
+
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-root-field-False] PASSED [  0%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-root-field-True] PASSED [  0%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-result-field-False] PASSED [  1%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-result-field-True] PASSED [  1%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-list-member-False] PASSED [  2%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-list-member-True] PASSED [  2%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-tuple-member-False] PASSED [  3%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-tuple-member-True] PASSED [  3%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-root-field-False] PASSED [  4%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-root-field-True] PASSED [  4%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-result-field-False] PASSED [  5%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-result-field-True] PASSED [  5%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-list-member-False] PASSED [  6%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-list-member-True] PASSED [  6%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-tuple-member-False] PASSED [  7%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[positive-infinity-tuple-member-True] PASSED [  7%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-root-field-False] PASSED [  7%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-root-field-True] PASSED [  8%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-result-field-False] PASSED [  8%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-result-field-True] PASSED [  9%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-list-member-False] PASSED [  9%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-list-member-True] PASSED [ 10%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-tuple-member-False] PASSED [ 10%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[negative-infinity-tuple-member-True] PASSED [ 11%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-root-field-False] PASSED [ 11%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-root-field-True] PASSED [ 12%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-result-field-False] PASSED [ 12%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-result-field-True] PASSED [ 13%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-list-member-False] PASSED [ 13%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-list-member-True] PASSED [ 14%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-tuple-member-False] PASSED [ 14%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[integer-key-tuple-member-True] PASSED [ 14%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-root-field-False] PASSED [ 15%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-root-field-True] PASSED [ 15%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-result-field-False] PASSED [ 16%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-result-field-True] PASSED [ 16%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-list-member-False] PASSED [ 17%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-list-member-True] PASSED [ 17%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-tuple-member-False] PASSED [ 18%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[boolean-key-tuple-member-True] PASSED [ 18%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-root-field-False] PASSED [ 19%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-root-field-True] PASSED [ 19%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-result-field-False] PASSED [ 20%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-result-field-True] PASSED [ 20%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-list-member-False] PASSED [ 21%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-list-member-True] PASSED [ 21%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-tuple-member-False] PASSED [ 21%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[null-key-tuple-member-True] PASSED [ 22%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-root-field-False] PASSED [ 22%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-root-field-True] PASSED [ 23%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-result-field-False] PASSED [ 23%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-result-field-True] PASSED [ 24%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-list-member-False] PASSED [ 24%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-list-member-True] PASSED [ 25%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-tuple-member-False] PASSED [ 25%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[float-key-tuple-member-True] PASSED [ 26%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-root-field-False] PASSED [ 26%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-root-field-True] PASSED [ 27%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-result-field-False] PASSED [ 27%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-result-field-True] PASSED [ 28%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-list-member-False] PASSED [ 28%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-list-member-True] PASSED [ 28%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-tuple-member-False] PASSED [ 29%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[nan-key-tuple-member-True] PASSED [ 29%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-root-field-False] PASSED [ 30%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-root-field-True] PASSED [ 30%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-result-field-False] PASSED [ 31%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-result-field-True] PASSED [ 31%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-list-member-False] PASSED [ 32%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-list-member-True] PASSED [ 32%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-tuple-member-False] PASSED [ 33%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-value-tuple-member-True] PASSED [ 33%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-root-field-False] PASSED [ 34%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-root-field-True] PASSED [ 34%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-result-field-False] PASSED [ 35%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-result-field-True] PASSED [ 35%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-list-member-False] PASSED [ 35%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-list-member-True] PASSED [ 36%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-tuple-member-False] PASSED [ 36%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[surrogate-key-tuple-member-True] PASSED [ 37%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-root-field-False] PASSED [ 37%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-root-field-True] PASSED [ 38%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-result-field-False] PASSED [ 38%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-result-field-True] PASSED [ 39%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-list-member-False] PASSED [ 39%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-list-member-True] PASSED [ 40%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-tuple-member-False] PASSED [ 40%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-list-tuple-member-True] PASSED [ 41%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-root-field-False] PASSED [ 41%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-root-field-True] PASSED [ 42%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-result-field-False] PASSED [ 42%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-result-field-True] PASSED [ 42%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-list-member-False] PASSED [ 43%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-list-member-True] PASSED [ 43%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-tuple-member-False] PASSED [ 44%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-dict-tuple-member-True] PASSED [ 44%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-root-field-False] PASSED [ 45%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-root-field-True] PASSED [ 45%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-result-field-False] PASSED [ 46%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-result-field-True] PASSED [ 46%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-list-member-False] PASSED [ 47%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-list-member-True] PASSED [ 47%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-tuple-member-False] PASSED [ 48%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[deep-tuple-tuple-member-True] PASSED [ 48%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-root-field-False] PASSED [ 49%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-root-field-True] PASSED [ 49%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-result-field-False] PASSED [ 50%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-result-field-True] PASSED [ 50%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-list-member-False] PASSED [ 50%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-list-member-True] PASSED [ 51%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-tuple-member-False] PASSED [ 51%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-list-tuple-member-True] PASSED [ 52%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-root-field-False] PASSED [ 52%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-root-field-True] PASSED [ 53%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-result-field-False] PASSED [ 53%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-result-field-True] PASSED [ 54%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-list-member-False] PASSED [ 54%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-list-member-True] PASSED [ 55%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-tuple-member-False] PASSED [ 55%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_invalid_request_write_preserves_previous_snapshot[cycle-dict-tuple-member-True] PASSED [ 56%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-0-False] PASSED [ 56%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-0-True] PASSED [ 57%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-1-False] PASSED [ 57%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-1-True] PASSED [ 57%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-16-False] PASSED [ 58%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-16-True] PASSED [ 58%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-32-False] PASSED [ 59%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-32-True] PASSED [ 59%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-63-False] PASSED [ 60%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-63-True] PASSED [ 60%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-64-False] PASSED [ 61%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[list-64-True] PASSED [ 61%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-0-False] PASSED [ 62%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-0-True] PASSED [ 62%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-1-False] PASSED [ 63%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-1-True] PASSED [ 63%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-16-False] PASSED [ 64%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-16-True] PASSED [ 64%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-32-False] PASSED [ 64%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-32-True] PASSED [ 65%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-63-False] PASSED [ 65%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-63-True] PASSED [ 66%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-64-False] PASSED [ 66%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[dict-64-True] PASSED [ 67%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-0-False] PASSED [ 67%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-0-True] PASSED [ 68%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-1-False] PASSED [ 68%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-1-True] PASSED [ 69%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-16-False] PASSED [ 69%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-16-True] PASSED [ 70%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-32-False] PASSED [ 70%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-32-True] PASSED [ 71%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-63-False] PASSED [ 71%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-63-True] PASSED [ 71%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-64-False] PASSED [ 72%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-64-True] PASSED [ 72%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[None-False] PASSED [ 73%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[None-True] PASSED [ 73%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[False-False] PASSED [ 74%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[False-True] PASSED [ 74%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[0-False] PASSED [ 75%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[0-True] PASSED [ 75%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[1.5-False] PASSED [ 76%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[1.5-True] PASSED [ 76%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[-1.5-False] PASSED [ 77%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[-1.5-True] PASSED [ 77%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[-False] PASSED [ 78%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[-True] PASSED [ 78%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[\u0490\u0457\u010d\xe9-False] PASSED [ 78%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[\u0490\u0457\u010d\xe9-True] PASSED [ 79%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[value7-False] PASSED [ 79%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[value7-True] PASSED [ 80%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[value8-False] PASSED [ 80%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[value8-True] PASSED [ 81%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[value9-False] PASSED [ 81%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[value9-True] PASSED [ 82%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_stream_adoption_failure_does_not_leak[False] PASSED [ 82%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_stream_adoption_failure_does_not_leak[True] PASSED [ 83%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":1,"a":1}-request-64000] PASSED [ 83%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":1,"a":1}-review-1000000] PASSED [ 84%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":1,"a":1}-batch journal-16777216] PASSED [ 84%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":{"b":1,"b":2}}-request-64000] PASSED [ 85%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":{"b":1,"b":2}}-review-1000000] PASSED [ 85%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":{"b":1,"b":2}}-batch journal-16777216] PASSED [ 85%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":NaN}-request-64000] PASSED [ 86%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":NaN}-review-1000000] PASSED [ 86%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":NaN}-batch journal-16777216] PASSED [ 87%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":Infinity}-request-64000] PASSED [ 87%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":Infinity}-review-1000000] PASSED [ 88%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":Infinity}-batch journal-16777216] PASSED [ 88%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":-Infinity}-request-64000] PASSED [ 89%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":-Infinity}-review-1000000] PASSED [ 89%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":-Infinity}-batch journal-16777216] PASSED [ 90%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":1e999}-request-64000] PASSED [ 90%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":1e999}-review-1000000] PASSED [ 91%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":1e999}-batch journal-16777216] PASSED [ 91%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":-1e999}-request-64000] PASSED [ 92%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":-1e999}-review-1000000] PASSED [ 92%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":-1e999}-batch journal-16777216] PASSED [ 92%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":"\ud800"}-request-64000] PASSED [ 93%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":"\ud800"}-review-1000000] PASSED [ 93%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":"\ud800"}-batch journal-16777216] PASSED [ 94%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"\udfff":0}-request-64000] PASSED [ 94%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"\udfff":0}-review-1000000] PASSED [ 95%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"\udfff":0}-batch journal-16777216] PASSED [ 95%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}-request-64000] PASSED [ 96%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}-review-1000000] PASSED [ 96%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}-batch journal-16777216] PASSED [ 97%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[\xef\xbb\xbf{"a":0}-request-64000] PASSED [ 97%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[\xef\xbb\xbf{"a":0}-review-1000000] PASSED [ 98%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[\xef\xbb\xbf{"a":0}-batch journal-16777216] PASSED [ 98%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[\xff\xfe{\x00"\x00a\x00"\x00:\x000\x00}\x00-request-64000] PASSED [ 99%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[\xff\xfe{\x00"\x00a\x00"\x00:\x000\x00}\x00-review-1000000] PASSED [ 99%]
+tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[\xff\xfe{\x00"\x00a\x00"\x00:\x000\x00}\x00-batch journal-16777216] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7my_whts/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-1-False]
+0.00s call     tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[None-True]
+0.00s call     tests/ingest/test_res10_worker_write_read_symmetry.py::test_valid_snapshot_roundtrip[False-False]
+0.00s call     tests/ingest/test_res10_worker_write_read_symmetry.py::test_read_rejects_ambiguous_snapshot_without_mutating_it[{"a":NaN}-request-64000]
+0.00s call     tests/ingest/test_res10_worker_write_read_symmetry.py::test_exact_depth_boundary[tuple-63-False]
+============================= 214 passed in 0.61s ==============================
+PASS: tests/ingest/test_res10_worker_write_read_symmetry.py: junit_passed=214, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+RUN: required suite: tests/e2e/test_import_batches.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/e2e/test_import_batches.py::test_folder_plan_real_txt_import_search_copy_and_scope_safe_duplicates PASSED [  5%]
+tests/e2e/test_import_batches.py::test_cancel_before_start_and_between_files_then_reopen_without_reimport PASSED [ 10%]
+tests/e2e/test_import_batches.py::test_crash_boundaries_keep_stable_request_work_edition_and_single_publication[prepared] PASSED [ 15%]
+tests/e2e/test_import_batches.py::test_crash_boundaries_keep_stable_request_work_edition_and_single_publication[worker_reply] PASSED [ 20%]
+tests/e2e/test_import_batches.py::test_crash_boundaries_keep_stable_request_work_edition_and_single_publication[batch_reply] PASSED [ 25%]
+tests/e2e/test_import_batches.py::test_changed_source_fails_before_retention_and_requires_explicit_retry PASSED [ 30%]
+tests/e2e/test_import_batches.py::test_expected_manifest_compares_the_same_snapshot_that_is_retained PASSED [ 35%]
+tests/e2e/test_import_batches.py::test_pending_plan_rechecks_duplicates_after_another_batch_finishes PASSED [ 40%]
+tests/e2e/test_import_batches.py::test_selection_only_changes_never_prepared_rows PASSED [ 45%]
+tests/e2e/test_import_batches.py::test_prepared_request_cannot_be_excluded_even_before_processing PASSED [ 50%]
+tests/e2e/test_import_batches.py::test_unused_identical_alternate_can_be_included_after_primary_is_unavailable[exclude] PASSED [ 55%]
+tests/e2e/test_import_batches.py::test_unused_identical_alternate_can_be_included_after_primary_is_unavailable[source_changed] PASSED [ 60%]
+tests/e2e/test_import_batches.py::test_planned_source_link_policy_is_rechecked_before_worker_retention[hardlink] PASSED [ 65%]
+tests/e2e/test_import_batches.py::test_planned_source_link_policy_is_rechecked_before_worker_retention[ancestor_link] PASSED [ 70%]
+tests/e2e/test_import_batches.py::test_refresh_reconciles_external_resume_without_overwriting_live_batch PASSED [ 75%]
+tests/e2e/test_import_batches.py::test_workspace_and_collection_authorization_precedes_source_actions PASSED [ 80%]
+tests/e2e/test_import_batches.py::test_batch_lock_atomic_failure_and_directory_binding PASSED [ 85%]
+tests/e2e/test_import_batches.py::test_batch_native_formats_keep_existing_unverified_authority[pdf] PASSED [ 90%]
+tests/e2e/test_import_batches.py::test_batch_native_formats_keep_existing_unverified_authority[docx] PASSED [ 95%]
+tests/e2e/test_import_batches.py::test_folder_epub_batch_keeps_planned_bytes_stable_identity_and_unverified_authority PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4611xlrf/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.32s call     tests/e2e/test_import_batches.py::test_cancel_before_start_and_between_files_then_reopen_without_reimport
+1.09s call     tests/e2e/test_import_batches.py::test_folder_epub_batch_keeps_planned_bytes_stable_identity_and_unverified_authority
+0.98s call     tests/e2e/test_import_batches.py::test_batch_native_formats_keep_existing_unverified_authority[pdf]
+0.78s call     tests/e2e/test_import_batches.py::test_folder_plan_real_txt_import_search_copy_and_scope_safe_duplicates
+0.69s call     tests/e2e/test_import_batches.py::test_changed_source_fails_before_retention_and_requires_explicit_retry
+============================= 20 passed in 10.92s ==============================
+PASS: tests/e2e/test_import_batches.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.30
+RUN: required suite: tests/e2e/test_import_batches_ocr.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/e2e/test_import_batches_ocr.py::test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-clapazby/junit.xml --------------
+============================= slowest 5 durations ==============================
+5.07s call     tests/e2e/test_import_batches_ocr.py::test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion
+0.00s setup    tests/e2e/test_import_batches_ocr.py::test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion
+0.00s teardown tests/e2e/test_import_batches_ocr.py::test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion
+============================== 1 passed in 5.26s ===============================
+PASS: tests/e2e/test_import_batches_ocr.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.57
+RUN: required suite: tests/e2e/test_managed_ocr_import.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/e2e/test_import_worker_publication.py::test_barrier_leaves_other_processes_unchanged[arguments0-Python ] PASSED [  2%]
+tests/e2e/test_import_worker_publication.py::test_barrier_leaves_other_processes_unchanged[arguments1-unrelated helper] PASSED [  5%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[cancel-txt] PASSED [  8%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[cancel-pdf] PASSED [ 11%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[cancel-docx] PASSED [ 13%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[crash-txt] PASSED [ 16%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[crash-pdf] PASSED [ 19%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[crash-docx] PASSED [ 22%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[timeout-txt] PASSED [ 25%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[timeout-pdf] PASSED [ 27%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[timeout-docx] PASSED [ 30%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[cancel-pdf] PASSED [ 33%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[cancel-docx] PASSED [ 36%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[crash-pdf] PASSED [ 38%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[crash-docx] PASSED [ 41%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[timeout-pdf] PASSED [ 44%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[timeout-docx] PASSED [ 47%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_candidate_recovers_hot_catalog_and_resumes_owned_source[cancel] PASSED [ 50%]
+tests/e2e/test_import_worker_publication.py::test_stopped_child_before_candidate_recovers_hot_catalog_and_resumes_owned_source[crash] PASSED [ 52%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[direct-txt] PASSED [ 55%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[direct-pdf] PASSED [ 58%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[direct-docx] PASSED [ 61%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[second-request-txt] PASSED [ 63%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[second-request-pdf] PASSED [ 66%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[second-request-docx] PASSED [ 69%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[forged-sidecar-txt] PASSED [ 72%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[forged-sidecar-pdf] PASSED [ 75%]
+tests/e2e/test_import_worker_publication.py::test_competing_commit_after_kill_does_not_complete_stopped_request[forged-sidecar-docx] PASSED [ 77%]
+tests/e2e/test_import_worker_publication.py::test_cancelled_replay_cannot_claim_preexisting_publication PASSED [ 80%]
+tests/e2e/test_import_worker_publication.py::test_replay_preserves_original_receipt_and_sql_replacement_is_rejected PASSED [ 83%]
+tests/e2e/test_import_worker_publication.py::test_recovery_rechecks_candidate_source_and_authorization[candidate] PASSED [ 86%]
+tests/e2e/test_import_worker_publication.py::test_recovery_rechecks_candidate_source_and_authorization[source] PASSED [ 88%]
+tests/e2e/test_import_worker_publication.py::test_recovery_rechecks_candidate_source_and_authorization[workspace] PASSED [ 91%]
+tests/e2e/test_import_worker_publication.py::test_resumed_attempt_cannot_reuse_old_candidate_when_cancelled_before_launch PASSED [ 94%]
+tests/e2e/test_import_worker_publication.py::test_docx_publication_keeps_existing_logical_record_capacity PASSED [ 97%]
+tests/e2e/test_import_worker_publication.py::test_recovered_commit_with_pending_extraction_journal_survives_backup PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_hj5bpha/junit.xml --------------
+============================= slowest 5 durations ==============================
+15.10s call     tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[timeout-txt]
+15.09s call     tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[timeout-docx]
+15.08s call     tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[timeout-pdf]
+15.07s call     tests/e2e/test_import_worker_publication.py::test_stopped_child_reports_verified_fresh_commit[timeout-docx]
+15.06s call     tests/e2e/test_import_worker_publication.py::test_stopped_child_before_commit_never_reports_completion[timeout-pdf]
+======================== 36 passed in 98.85s (0:01:38) =========================
+PASS: tests/e2e/test_import_worker_publication.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=99.35
+RUN: required suite: tests/ingest/test_canonical_publication_binding.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[source] PASSED [ 16%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[configuration] PASSED [ 33%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[metadata] PASSED [ 50%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[attempt] PASSED [ 66%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[attempt] PASSED [ 83%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[source] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fdmdlw9j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.46s call     tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[attempt]
+0.43s call     tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[source]
+0.31s call     tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[source]
+0.26s call     tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[metadata]
+0.25s call     tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[configuration]
+============================== 6 passed in 2.07s ===============================
+PASS: tests/ingest/test_canonical_publication_binding.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.31
+RUN: required suite: tests/ingest/test_retained_assets.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/ingest/test_retained_assets.py::test_duplicate_bytes_retained_once PASSED [  9%]
+tests/ingest/test_retained_assets.py::test_original_survives_external_source_replacement PASSED [ 18%]
+tests/ingest/test_retained_assets.py::test_corrupt_existing_file_never_overwritten PASSED [ 27%]
+tests/ingest/test_retained_assets.py::test_bad_digest_and_type PASSED    [ 36%]
+tests/ingest/test_retained_assets.py::test_missing_and_ambiguous_asset PASSED [ 45%]
+tests/ingest/test_retained_assets.py::test_link_rejected PASSED          [ 54%]
+tests/ingest/test_retained_assets.py::test_same_digest_other_mime_rejected PASSED [ 63%]
+tests/ingest/test_retained_assets.py::test_no_clobber_on_publication_race PASSED [ 72%]
+tests/ingest/test_retained_assets.py::test_run_checks_scope_before_asset_lookup PASSED [ 81%]
+tests/ingest/test_retained_assets.py::test_real_ingest_retained_roundtrip PASSED [ 90%]
+tests/ingest/test_retained_assets.py::test_real_pdf_bytes_survive_source_removal PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-y_87jf8l/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.24s call     tests/ingest/test_retained_assets.py::test_real_pdf_bytes_survive_source_removal
+0.11s call     tests/ingest/test_retained_assets.py::test_real_ingest_retained_roundtrip
+0.01s call     tests/ingest/test_retained_assets.py::test_duplicate_bytes_retained_once
+0.00s call     tests/ingest/test_retained_assets.py::test_original_survives_external_source_replacement
+0.00s call     tests/ingest/test_retained_assets.py::test_missing_and_ambiguous_asset
+============================== 11 passed in 0.43s ==============================
+PASS: tests/ingest/test_retained_assets.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/ingest/test_retained_assets_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/ingest/test_retained_assets_recovery.py::test_readonly_resolve_does_not_repair_abandoned_hardlink PASSED [  1%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-bytes-mixed-crlf] PASSED [  3%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-bytes-bom-lf] PASSED [  5%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-bytes-unicode] PASSED [  7%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-bytes-no-final-newline] PASSED [  9%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-stream-mixed-crlf] PASSED [ 11%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-stream-bom-lf] PASSED [ 13%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-stream-unicode] PASSED [ 15%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-stream-no-final-newline] PASSED [ 17%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-bytes-mixed-crlf] PASSED [ 19%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-bytes-bom-lf] PASSED [ 21%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-bytes-unicode] PASSED [ 23%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-bytes-no-final-newline] PASSED [ 25%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-stream-mixed-crlf] PASSED [ 27%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-stream-bom-lf] PASSED [ 29%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-stream-unicode] PASSED [ 31%]
+tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-stream-no-final-newline] PASSED [ 33%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[bytes-mixed-crlf] PASSED [ 35%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[bytes-bom-lf] PASSED [ 37%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[bytes-unicode] PASSED [ 39%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[bytes-no-final-newline] PASSED [ 41%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[stream-mixed-crlf] PASSED [ 43%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[stream-bom-lf] PASSED [ 45%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[stream-unicode] PASSED [ 47%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_sync_failure_is_retried_without_second_move[stream-no-final-newline] PASSED [ 49%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[bytes-mixed-crlf] PASSED [ 50%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[bytes-bom-lf] PASSED [ 52%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[bytes-unicode] PASSED [ 54%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[bytes-no-final-newline] PASSED [ 56%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[stream-mixed-crlf] PASSED [ 58%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[stream-bom-lf] PASSED [ 60%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[stream-unicode] PASSED [ 62%]
+tests/ingest/test_retained_assets_recovery.py::test_native_publication_conflict_preserves_foreign_target[stream-no-final-newline] PASSED [ 64%]
+tests/ingest/test_retained_assets_recovery.py::test_multiple_accounted_twins_recover_together PASSED [ 66%]
+tests/ingest/test_retained_assets_recovery.py::test_recovery_process_exit_can_retry_remaining_twin PASSED [ 68%]
+tests/ingest/test_retained_assets_recovery.py::test_external_hardlink_rejected_before_any_deletion[False] PASSED [ 70%]
+tests/ingest/test_retained_assets_recovery.py::test_external_hardlink_rejected_before_any_deletion[True] PASSED [ 72%]
+tests/ingest/test_retained_assets_recovery.py::test_extra_staging_entry_preserves_every_twin[file] PASSED [ 74%]
+tests/ingest/test_retained_assets_recovery.py::test_extra_staging_entry_preserves_every_twin[directory] PASSED [ 76%]
+tests/ingest/test_retained_assets_recovery.py::test_symlinked_staging_directory_is_not_followed PASSED [ 78%]
+tests/ingest/test_retained_assets_recovery.py::test_symlinked_staging_original_is_not_followed PASSED [ 80%]
+tests/ingest/test_retained_assets_recovery.py::test_reparse_point_attributes_refuse_before_cleanup[target] PASSED [ 82%]
+tests/ingest/test_retained_assets_recovery.py::test_reparse_point_attributes_refuse_before_cleanup[directory] PASSED [ 84%]
+tests/ingest/test_retained_assets_recovery.py::test_reparse_point_attributes_refuse_before_cleanup[original] PASSED [ 86%]
+tests/ingest/test_retained_assets_recovery.py::test_unknown_staging_name_is_not_cleaned PASSED [ 88%]
+tests/ingest/test_retained_assets_recovery.py::test_same_bytes_other_inode_is_not_an_accounted_twin PASSED [ 90%]
+tests/ingest/test_retained_assets_recovery.py::test_mismatched_bytes_and_types_refuse_before_cleanup[payload] PASSED [ 92%]
+tests/ingest/test_retained_assets_recovery.py::test_mismatched_bytes_and_types_refuse_before_cleanup[published_bytes] PASSED [ 94%]
+tests/ingest/test_retained_assets_recovery.py::test_mismatched_bytes_and_types_refuse_before_cleanup[mime] PASSED [ 96%]
+tests/ingest/test_retained_assets_recovery.py::test_mismatched_bytes_and_types_refuse_before_cleanup[ambiguous_mime] PASSED [ 98%]
+tests/ingest/test_retained_assets_recovery.py::test_unrelated_private_staging_original_is_preserved PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sunvkwvq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.43s call     tests/ingest/test_retained_assets_recovery.py::test_recovery_process_exit_can_retry_remaining_twin
+0.16s call     tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-bytes-mixed-crlf]
+0.12s call     tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-stream-mixed-crlf]
+0.11s call     tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[before-move-stream-no-final-newline]
+0.11s call     tests/ingest/test_retained_assets_recovery.py::test_process_exit_at_native_publication_recovers_without_source_loss[after-move-stream-bom-lf]
+============================== 51 passed in 2.38s ==============================
+PASS: tests/ingest/test_retained_assets_recovery.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.61
+RUN: required suite: tests/ingest/test_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ingest/test_bundle.py::test_live_round_trip PASSED                 [ 14%]
+tests/ingest/test_bundle.py::test_explicit_scope_and_no_clobber PASSED   [ 28%]
+tests/ingest/test_bundle.py::test_tampering[manifest.json] PASSED        [ 42%]
+tests/ingest/test_bundle.py::test_tampering[revisions.sqlite] PASSED     [ 57%]
+tests/ingest/test_bundle.py::test_manifest_last_on_interruption PASSED   [ 71%]
+tests/ingest/test_bundle.py::test_duplicate_manifest_keys PASSED         [ 85%]
+tests/ingest/test_bundle.py::test_limits_and_unexpected_files PASSED     [100%]
+
+------------- generated xml file: /tmp/carr-ci-7bw8q7po/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ingest/test_bundle.py::test_live_round_trip
+0.01s call     tests/ingest/test_bundle.py::test_limits_and_unexpected_files
+0.00s setup    tests/ingest/test_bundle.py::test_live_round_trip
+0.00s call     tests/ingest/test_bundle.py::test_tampering[manifest.json]
+0.00s call     tests/ingest/test_bundle.py::test_explicit_scope_and_no_clobber
+============================== 7 passed in 0.13s ===============================
+PASS: tests/ingest/test_bundle.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/ingest/test_restore.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/ingest/test_restore.py::test_restore_exact_and_isolated PASSED     [  9%]
+tests/ingest/test_restore.py::test_bad_manifest[version-2] PASSED        [ 18%]
+tests/ingest/test_restore.py::test_bad_manifest[schema_version-True] PASSED [ 27%]
+tests/ingest/test_restore.py::test_bad_manifest[sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 36%]
+tests/ingest/test_restore.py::test_bad_manifest[size_bytes-1] PASSED     [ 45%]
+tests/ingest/test_restore.py::test_limit PASSED                          [ 54%]
+tests/ingest/test_restore.py::test_no_overwrite PASSED                   [ 63%]
+tests/ingest/test_restore.py::test_sidecar PASSED                        [ 72%]
+tests/ingest/test_restore.py::test_wrong_schema PASSED                   [ 81%]
+tests/ingest/test_restore.py::test_corrupt_digest_with_updated_manifest PASSED [ 90%]
+tests/ingest/test_restore.py::test_race_no_clobber PASSED                [100%]
+
+------------- generated xml file: /tmp/carr-ci-jdg0lsgh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/ingest/test_restore.py::test_restore_exact_and_isolated
+0.00s setup    tests/ingest/test_restore.py::test_no_overwrite
+0.00s setup    tests/ingest/test_restore.py::test_sidecar
+0.00s setup    tests/ingest/test_restore.py::test_limit
+0.00s setup    tests/ingest/test_restore.py::test_race_no_clobber
+============================== 11 passed in 0.13s ==============================
+PASS: tests/ingest/test_restore.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/storage/test_library_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/storage/test_library_backup.py::test_full_backup_restores_independent_libraries_and_immutable_research PASSED [  2%]
+tests/storage/test_library_backup.py::test_backup_copies_only_registered_assets PASSED [  4%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[database] PASSED [  7%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[asset] PASSED [  9%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[manifest] PASSED [ 11%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[extra] PASSED [ 14%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[missing] PASSED [ 16%]
+tests/storage/test_library_backup.py::test_no_overwrite_and_no_nested_destination PASSED [ 19%]
+tests/storage/test_library_backup.py::test_interrupted_publication_is_explicitly_unopenable PASSED [ 21%]
+tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip PASSED [ 23%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[.draft.lock] PASSED [ 26%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[render] PASSED [ 28%]
+tests/storage/test_library_backup.py::test_copy_holds_draft_narration_and_renderer_locks PASSED [ 30%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[replace] PASSED [ 33%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_file] PASSED [ 35%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_project] PASSED [ 38%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget0] PASSED [ 40%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget1] PASSED [ 42%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[bytes] PASSED [ 45%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[size] PASSED [ 47%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[missing] PASSED [ 50%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[extra] PASSED [ 52%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[hardlink] PASSED [ 54%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[../outside.wav] PASSED [ 57%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[/tmp/outside.wav] PASSED [ 59%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/../outside.wav] PASSED [ 61%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/profiles/private.wav] PASSED [ 64%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/CON.wav] PASSED [ 66%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/a\\b.wav] PASSED [ 69%]
+tests/storage/test_library_backup.py::test_windows_path_aliases_rejected_before_publication PASSED [ 71%]
+tests/storage/test_library_backup.py::test_external_hardlinked_audio_never_enters_backup PASSED [ 73%]
+tests/storage/test_library_backup.py::test_unicode_audio_aliases_cannot_merge_on_restore PASSED [ 76%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[False] PASSED [ 78%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[True] PASSED [ 80%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[False] PASSED [ 83%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True] PASSED [ 85%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[False] PASSED [ 88%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True] PASSED [ 90%]
+tests/storage/test_library_backup.py::test_database_snapshot_receives_live_stop_before_copy[None] PASSED [ 92%]
+tests/storage/test_library_backup.py::test_database_snapshot_receives_live_stop_before_copy[large-source-v1] PASSED [ 95%]
+tests/storage/test_library_backup.py::test_database_size_budget_reaches_sqlite_before_snapshot_publication[None] PASSED [ 97%]
+tests/storage/test_library_backup.py::test_database_size_budget_reaches_sqlite_before_snapshot_publication[large-source-v1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6nxdhzcj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.20s call     tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True]
+0.18s call     tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip
+0.16s call     tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True]
+0.12s call     tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[extra]
+0.12s call     tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/CON.wav]
+============================== 42 passed in 5.34s ==============================
+PASS: tests/storage/test_library_backup.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.59
+RUN: required suite: tests/storage/test_pending_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes PASSED [ 14%]
+tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication PASSED [ 28%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore PASSED [ 42%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] PASSED [ 57%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] PASSED [ 71%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] PASSED [ 85%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5vteusn_/junit.xml --------------
+============================= slowest 5 durations ==============================
+8.21s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270]
+7.93s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90]
+6.64s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180]
+6.53s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0]
+5.14s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+============================== 7 passed in 42.33s ==============================
+PASS: tests/e2e/test_managed_ocr_import.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=42.66
+RUN: required suite: tests/storage/test_complete_pending_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/storage/test_pending_backup.py::test_pending_scan_budget_counts_skipped_entries_across_roots PASSED [  2%]
+tests/storage/test_pending_backup.py::test_pending_roots_checks_later_lookup_after_finding_journal PASSED [  4%]
+tests/storage/test_pending_backup.py::test_pending_inventory_cancels_before_reading_transient_names PASSED [  6%]
+tests/storage/test_pending_backup.py::test_actual_partial_import_restores_original_and_resumes_same_job PASSED [  8%]
+tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates PASSED [ 10%]
+tests/storage/test_pending_backup.py::test_prepared_request_and_running_batch_remain_bound_after_restore PASSED [ 12%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[missing] PASSED [ 14%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[changed] PASSED [ 16%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[symlink] PASSED [ 18%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[hardlink] PASSED [ 20%]
+tests/storage/test_pending_backup.py::test_empty_pending_component_and_no_unreferenced_retained_bytes PASSED [ 22%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[schema] PASSED [ 24%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_hash] PASSED [ 26%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_locator] PASSED [ 28%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_text] PASSED [ 30%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[job_identity] PASSED [ 32%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[workspace] PASSED [ 34%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[fake_complete] PASSED [ 36%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[hash] PASSED [ 38%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[size] PASSED [ 40%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[traversal] PASSED [ 42%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[extra] PASSED [ 44%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[symlink] PASSED [ 46%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[foreign_request] PASSED [ 48%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[retarget] PASSED [ 50%]
+tests/storage/test_pending_backup.py::test_backup_never_follows_linked_journal_ancestor PASSED [ 52%]
+tests/storage/test_pending_backup.py::test_cancelled_snapshot_and_restore_are_explicit PASSED [ 54%]
+tests/storage/test_pending_backup.py::test_noncanonical_and_duplicate_json_are_not_accepted PASSED [ 56%]
+tests/storage/test_pending_backup.py::test_manifest_limits_and_exact_source_bindings PASSED [ 58%]
+tests/storage/test_pending_backup.py::test_journal_online_backup_includes_committed_wal PASSED [ 60%]
+tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt PASSED [ 62%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[attempt] PASSED [ 64%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[revision] PASSED [ 66%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[sha256] PASSED [ 68%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[completed] PASSED [ 70%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[manifest] PASSED [ 72%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source] PASSED [ 74%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result] PASSED [ 76%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[missing-source] PASSED [ 78%]
+tests/storage/test_pending_backup.py::test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot PASSED [ 80%]
+tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[hot-rollback] PASSED [ 82%]
+tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[dirty-wal] PASSED [ 84%]
+tests/storage/test_pending_backup.py::test_archive_journal_verifier_does_not_recover_or_modify_hot_database PASSED [ 86%]
+tests/storage/test_pending_backup.py::test_live_journal_recovery_holds_actual_root_request_and_batch_guards PASSED [ 88%]
+tests/storage/test_pending_backup.py::test_live_recovery_cancellation_never_publishes_a_partial_backup[before] PASSED [ 90%]
+tests/storage/test_pending_backup.py::test_live_recovery_cancellation_never_publishes_a_partial_backup[after] PASSED [ 92%]
+tests/storage/test_pending_backup.py::test_live_recovery_admits_selected_journal_byte_limit_before_writable_open PASSED [ 94%]
+tests/storage/test_pending_backup.py::test_live_recovery_does_not_admit_an_unknown_committed_schema PASSED [ 96%]
+tests/storage/test_pending_backup.py::test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash[request] PASSED [ 98%]
+tests/storage/test_pending_backup.py::test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash[batch] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-m_g7znwp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.91s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source]
+0.83s call     tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates
+0.68s call     tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt
+0.63s call     tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[hot-rollback]
+0.59s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result]
+============================== 50 passed in 9.07s ==============================
+PASS: tests/storage/test_pending_backup.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.50
+RUN: required suite: tests/storage/test_backup_pending_integration.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import PASSED [ 50%]
+tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7q_e1y3d/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.46s call     tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+0.42s call     tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+0.00s setup    tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+0.00s setup    tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+0.00s teardown tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+============================== 2 passed in 1.34s ===============================
+PASS: tests/storage/test_complete_pending_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.61
+RUN: required suite: tests/storage/test_crash_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit PASSED [ 20%]
+tests/storage/test_crash_backup.py::test_process_exit_before_backup_copy PASSED [ 40%]
+tests/storage/test_crash_backup.py::test_backup_history_and_no_clobber PASSED [ 60%]
+tests/storage/test_crash_backup.py::test_backup_competing_destination PASSED [ 80%]
+tests/storage/test_crash_backup.py::test_backup_failed_check_never_publishes PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bzt9arni/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit
+0.11s call     tests/storage/test_crash_backup.py::test_process_exit_before_backup_copy
+0.01s call     tests/storage/test_crash_backup.py::test_backup_history_and_no_clobber
+0.00s setup    tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit
+0.00s call     tests/storage/test_crash_backup.py::test_backup_competing_destination
+============================== 5 passed in 0.77s ===============================
+PASS: tests/storage/test_crash_backup.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/publication-caller-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/storage/test_backup_pending_integration.py::test_v5_keeps_published_reading_and_unpublished_source_and_rebacks_up PASSED [  6%]
+tests/storage/test_backup_pending_integration.py::test_current_html_queue_uses_canonical_retained_format_registry PASSED [ 12%]
+tests/storage/test_backup_pending_integration.py::test_verify_only_copies_private_journal_and_cannot_create_source_wal PASSED [ 18%]
+tests/storage/test_backup_pending_integration.py::test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes PASSED [ 25%]
+tests/storage/test_backup_pending_integration.py::test_pending_import_writer_cannot_change_queue_during_snapshot PASSED [ 31%]
+tests/storage/test_backup_pending_integration.py::test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing PASSED [ 37%]
+tests/storage/test_backup_pending_integration.py::test_missing_pinned_queue_source_refuses_complete_backup PASSED [ 43%]
+tests/storage/test_backup_pending_integration.py::test_interrupted_pending_publication_keeps_restore_incomplete PASSED [ 50%]
+tests/storage/test_backup_pending_integration.py::test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup[canonical-state-v3] PASSED [ 56%]
+tests/storage/test_backup_pending_integration.py::test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup[canonical-state-pending-v4] PASSED [ 62%]
+tests/storage/test_backup_pending_integration.py::test_historical_and_current_manifest_families_cannot_be_blended[canonical-v3] PASSED [ 68%]
+tests/storage/test_backup_pending_integration.py::test_historical_and_current_manifest_families_cannot_be_blended[canonical-v4] PASSED [ 75%]
+tests/storage/test_backup_pending_integration.py::test_inert_history_payload_requires_inner_provenance_even_with_new_outer_hash PASSED [ 81%]
+tests/storage/test_backup_pending_integration.py::test_ancestor_aliases_cannot_be_hidden_before_component_validation[source] PASSED [ 87%]
+tests/storage/test_backup_pending_integration.py::test_ancestor_aliases_cannot_be_hidden_before_component_validation[restore_target] PASSED [ 93%]
+tests/storage/test_backup_pending_integration.py::test_ancestor_aliases_cannot_be_hidden_before_component_validation[backup_target] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bqbp6jrm/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.13s call     tests/storage/test_backup_pending_integration.py::test_v5_keeps_published_reading_and_unpublished_source_and_rebacks_up
+1.12s call     tests/storage/test_backup_pending_integration.py::test_current_html_queue_uses_canonical_retained_format_registry
+1.04s call     tests/storage/test_backup_pending_integration.py::test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup[canonical-state-pending-v4]
+0.68s call     tests/storage/test_backup_pending_integration.py::test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes
+0.30s call     tests/storage/test_backup_pending_integration.py::test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing
+============================== 16 passed in 6.88s ==============================
+PASS: tests/storage/test_backup_pending_integration.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.22
+Required suites complete: 20; passed=20; failed=0
