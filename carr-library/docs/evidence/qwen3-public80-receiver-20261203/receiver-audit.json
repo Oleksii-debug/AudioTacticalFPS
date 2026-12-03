@@ -742,7 +742,7 @@
     ".github/workflows/res09-qwen3-tooling-source.yml": "d970e19779974b3b0aff13ffcc4b411e62d7d28c84a40f9636423f948df91a42",
     ".github/workflows/res09-qwen3-public80.yml": "9257cecb85f6c5a3140f277738a906b27a30f3a761a53dd806cafd983a8b5e47",
     "carr-library/scripts/qualify_res09_qwen3_receiver.py": "c1a208b8184b52342b6a77772fc12a700d5afac22c220bf6e759a4bbd36cdfea",
-    "carr-library/tests/res09_qwen3_public80_cases.json": "18a0ffc9caa19e548258c01d2ae3b1feda6824f17708a4bc9aeff413cad41b2e",
+    "carr-library/tests/res09_qwen3_public80_cases.json": "ec00d056c9e3a8f14d8b7938f615d6c431fab8c9ce0fa66231371dfdf2cbd6cd",
     "carr-library/packaging/qwen3-public80-source-test-requirements.txt": "2fd1ed5032aae9ef6f781bcdb55acbde9ab81f70b466942057be14527d7de98a"
   },
   "original_receiver": {
@@ -829,6 +829,15 @@
         }
       }
     ],
-    "old_original_proof_readback": true
+    "old_original_proof_readback": true,
+    "manifest_rebind": {
+      "from_unpublished_control": "4846e456274bd8d2a35c535d3d9eb7cac89c187a",
+      "finding": "The first unreferenced rebind omitted the manifest's product commit/tree while changing the driver constants; that draft was not published or run.",
+      "fix": "Only the manifest product commit/tree now match the same immutable4d product; every other manifest field is byte-identical.",
+      "groups_unchanged": true,
+      "counts_unchanged": true,
+      "exact_new_cases_unchanged": true,
+      "driver_manifest_all_five_identity_fields_equal": true
+    }
   }
 }
