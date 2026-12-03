@@ -62,7 +62,8 @@ def allowed(url):
     item = urlsplit(url)
     require(item.scheme == "https" and item.hostname in HOSTS
             and not item.username and not item.password and not item.fragment
-            and item.port in (None, 443), "Metadata URL left its fixed HTTPS authorities.")
+            and item.port in (None, 443), "Metadata URL left its fixed HTTPS authorities; rejected host: "
+            + (item.hostname if re.fullmatch(r"[A-Za-z0-9.-]{1,253}", item.hostname or "") else "<invalid>"))
     return url
 
 
