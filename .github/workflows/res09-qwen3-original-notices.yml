@@ -1,0 +1,28 @@
+name: RES-09 original Qwen3 model notices
+on:
+  push:
+    branches: ['verification/res09-qwen3-metadata-20261203']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-notices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Preserve exact source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read the two fixed public notices as data
+        run: python3 -I -B -X utf8 carr-library/scripts/collect_qwen3_original_notices.py
+      - name: Retain original bytes and measured identities
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: qwen3-original-notices-${{ github.run_id }}
+          path: ${{ runner.temp }}/qwen3-original-notices
+          if-no-files-found: error
+          retention-days: 14
