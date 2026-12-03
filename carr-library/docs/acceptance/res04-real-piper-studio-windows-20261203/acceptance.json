@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Windows source runtime and native Studio qualification",
+  "source_commit": "321e686e6071ca73c017a0ea73fde20dce522b6b",
+  "repository_tree": "c30c8b4b8d2f4768a9f5ee5436b9734592af56be",
+  "product_source_tree": "6e171e59e031c17cb18fc82d7e3d4488950edee7",
+  "run_id": 47004604734,
+  "job_id": 143906198586,
+  "artifact_id": 15673028489,
+  "workflow": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47004604734",
+  "files": {
+    "original-artifact.zip": {
+      "bytes": 52068,
+      "sha256": "262cc7f2dbb6ae03871e0e894f1231f2f2f8d7372536d34f7c09c44e409ddae5"
+    },
+    "piper-result.json": {
+      "bytes": 51416,
+      "sha256": "d8d3cfa3827f93932abb6076871e30a5c7aa05bd099cbad34b5c143203ea979a"
+    }
+  },
+  "harness_sha256": "90d874a24b33a670aa7432e4d8de60226eed70e4871e60d84a9967c7c64b6092",
+  "platform": "Windows-10-10.0.20348-SP0",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "elapsed_seconds": 58.797000000000025,
+  "runtime_inventory": {
+    "files": 365,
+    "bytes": 115585224,
+    "manifest_sha256": "2db87c35283d31308dc477b1b72149855205d402bade4bb43ca9c9f5b054fac9"
+  },
+  "ffmpeg_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+  "native_speakers": [
+    "lada",
+    "mykyta",
+    "tetiana"
+  ],
+  "english_voice": "flite:awb",
+  "first_render": {
+    "frames": 422764,
+    "sample_rate": 24000,
+    "seconds": 17.615166666666667,
+    "decoded_pcm": {
+      "frames": 422764,
+      "sample_rate": 24000,
+      "channels": 2,
+      "float32_sha256": "ad37850aa217b71545c69b259a9f636b551c76e784ae3226930d1802c0586b83",
+      "sample_peak": 0.879812479019165,
+      "ffprobe_sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+    }
+  },
+  "edited_render": {
+    "frames": 425829,
+    "sample_rate": 24000,
+    "seconds": 17.742875,
+    "decoded_pcm": {
+      "frames": 425829,
+      "sample_rate": 24000,
+      "channels": 2,
+      "float32_sha256": "bfe5cf2a5f6d8316c3bd3022e3e2141bf410cb0688b47bfc764b0148e6da6b9f",
+      "sample_peak": 0.8763679265975952,
+      "ffprobe_sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+    }
+  },
+  "synthesis_calls": {
+    "initial": 4,
+    "warm_reuse": 0,
+    "selective_edit": 1,
+    "restored": 0,
+    "total": 5
+  },
+  "independent_restore": {
+    "status": "PASS",
+    "original_audio_detached": true,
+    "restored_output_confined": true,
+    "files": 98,
+    "bytes": 46769923,
+    "archive_sha256": "e7336752d7b3f59c97ce24448994e6e0f8cd6d4d9dbb67261c50d3b86b2b9b51"
+  },
+  "existing_required_suites": {
+    "modules": 26,
+    "passed": 2246,
+    "failed": 0,
+    "skipped": 0,
+    "strict_stop": 104,
+    "actual_aac_timing": 200,
+    "actual_export_cache": 5
+  },
+  "limits": {
+    "installed_application": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "physical_devices": "NOT_RUN",
+    "kernel_network_denial": false,
+    "windows_firewall": "Selected Python, Piper, FFmpeg and FFprobe outbound blocks; not an entire-host network claim",
+    "payload": "Only original textual workflow evidence; no runtime, model or generated audio bytes"
+  },
+  "note": "These Windows measurements are separate from the historical Linux source run and from the pending installed final candidate."
+}
