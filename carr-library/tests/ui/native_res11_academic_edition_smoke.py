@@ -14,7 +14,10 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import threading
+import time
 import traceback
+
+from probe_literature_matrix_providers import observe, ROLES
 
 
 def run_probe(language, timeout):
@@ -26,6 +29,9 @@ def run_probe(language, timeout):
 
     checks, failures, timers, save_threads = [], [], [], []
     active, completed = [None], [False]
+    provider = dict(status='NOT_RUN', rows=[], targets=[],
+        value_normalization='CRLF to LF for the multiline source summary only; no trimming',
+        nvda='NOT_RUN', manual_keyboard='NOT_RUN')
     gui_thread = threading.get_ident()
 
     class ProbeApp(wx.App):
@@ -45,6 +51,53 @@ def run_probe(language, timeout):
         if not condition:
             raise AssertionError(name)
         checks.append(name)
+
+    def observe_controls(targets):
+        checked('provider observation runs once for this flow', provider['status'] == 'NOT_RUN')
+        provider.update(status='FAIL', targets=targets)
+        remaining = min(15.0, probe_deadline - time.monotonic())
+        if remaining <= 0:
+            raise TimeoutError('No time remains for the native provider observation.')
+        provider['rows'] = observe(gui, targets, remaining)
+        # observe() pumps wx events, including the outer watchdog. Never resume
+        # key input or access a modal control after that watchdog has failed.
+        if failures:
+            return False
+        for target, row in zip(targets, provider['rows'], strict=True):
+            control = target['control']
+            checked(f'{control} provider response is for the requested native handle',
+                    row.get('hwnd') == target['hwnd'] and row.get('control') == control)
+            uia, msaa = row['uia'], row['msaa']
+            checked(f'{control} UIA exposes the exact localized name, role and focus',
+                    uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']
+                    and uia.get('role') == target['expected_uia_role']
+                    and uia.get('enabled') is True and uia.get('focusable') is True
+                    and uia.get('has_focus') is target['expected_focus'])
+            state = msaa.get('state')
+            checked(f'{control} MSAA exposes the exact localized name, role and focus',
+                    msaa.get('result') == 'OBSERVED' and msaa.get('name') == target['expected_name']
+                    and msaa.get('role') == target['expected_msaa_role']
+                    and isinstance(state, int) and not state & 1 and bool(state & 0x100000)
+                    and bool(state & 4) is target['expected_focus'])
+            if target['value_required']:
+                checked(f'{control} MSAA exposes the actual read-only state',
+                        bool(state & 0x40) is target['expected_readonly'])
+                for layer, actual in (('uia', uia), ('msaa', msaa)):
+                    value = actual.get('value_observation', {})
+                    method = ('IAccessible.accValue(CHILDID_SELF)' if layer == 'msaa' else
+                              'IUIAutomationTextPattern.DocumentRange.GetText'
+                              if target['value_pattern'] == 'text' else
+                              'IUIAutomationValuePattern.CurrentValue')
+                    checked(f'{control} {layer} returns a complete value through the requested API',
+                            value.get('result') == 'OBSERVED' and value.get('complete') is True
+                            and value.get('method') == method and isinstance(value.get('value'), str))
+                    displayed = value['value']
+                    if target['value_pattern'] == 'text':
+                        displayed = displayed.replace('\r\n', '\n')
+                    checked(f'{control} {layer} exposes the complete literal display value',
+                            displayed == target['expected_value'])
+        provider['status'] = 'PASS'
+        return True
 
     def guarded(callback):
         if failures:
@@ -143,6 +196,26 @@ def run_probe(language, timeout):
 
             def backward():
                 checked('native edition control accepts keyboard focus',
+                        wx.Window.FindFocus() is dialog.controls['edition'])
+                if language == 'uk':
+                    names = ('Видання публікації як в оригіналі; залиште порожнім, якщо невідоме',
+                             'Рік публікації як у виданні; залиште порожнім, якщо невідомий')
+                else:
+                    names = ('Publication edition as printed; leave empty if unknown',
+                             'Publication year as printed; leave empty if unknown')
+                targets = []
+                for key, name, value, focused in (
+                        ('edition', names[0], first_label, True),
+                        ('year', names[1], '2026', False)):
+                    handle = int(dialog.controls[key].GetHandle())
+                    checked(f'{key} has a native handle for independent provider observation', handle > 0)
+                    targets.append(dict(control=key, hwnd=handle, language=language, expected_name=name,
+                        expected_uia_role=ROLES['text'][0], expected_msaa_role=ROLES['text'][1],
+                        value_pattern='value', value_required=True, expected_value=value,
+                        expected_focus=focused, expected_readonly=False))
+                if not observe_controls(targets):
+                    return
+                checked('provider observation preserves the publication-edition focus',
                         wx.Window.FindFocus() is dialog.controls['edition'])
                 assert simulator.KeyDown(wx.WXK_SHIFT)
                 try:
@@ -259,6 +332,7 @@ def run_probe(language, timeout):
             completed[0] = True
             gui.ExitMainLoop()
 
+        probe_deadline = time.monotonic() + timeout
         deadline = wx.CallLater(int(timeout * 1000), lambda: fail('Native academic edition smoke timed out.'))
         later(run_create, 150)
         try:
@@ -271,11 +345,15 @@ def run_probe(language, timeout):
             frame.Destroy()
             gui.ProcessPendingEvents()
 
-    result = dict(status='PASS' if completed[0] and not failures else 'FAIL',
+    result = dict(status='PASS' if completed[0] and provider['status'] == 'PASS' and not failures else 'FAIL',
         language=language, checks=checks, errors=failures,
         native_keyboard='Tab and Shift+Tab via wx.UIActionSimulator',
         native_events='Production button/list handlers via native command events',
         nvda='NOT_RUN', manual_keyboard='NOT_RUN', installed_package='NOT_RUN',
+        native_providers=provider,
+        provider_helpers_sha256={name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+            for name in ('probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py')},
+        probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
         source_sha256={'academic_library_dialog': sha256(Path(academic_ui.__file__).read_bytes()).hexdigest()})
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result['status'] == 'PASS' else 1

@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from carr_library.application import LibraryApp
 from carr_library.ui import catalog_insights_actions as ui
@@ -518,6 +518,43 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         self.assertIn('Saved; temporary cleanup needs attention.', self.frame.messages[-1])
 
 
+    def test_raw_picker_terminal_dot_is_rejected_before_matrix_analysis_or_approval(self):
+        self.destination.write_bytes(b'Previous source comparison matrix.')
+        actions, _ = self.actions((0, 0), destination=str(self.destination) + '/.')
+        with patch.object(ui, 'analyze_catalog', wraps=ui.analyze_catalog) as analyze, \
+             patch('carr_library.ui.export_destination._confirm_replace', return_value=True) as question:
+            actions.export_matrix()
+        self.assertEqual(self.destination.read_bytes(), b'Previous source comparison matrix.')
+        self.assertEqual(self.frame.jobs, [])
+        analyze.assert_not_called()
+        question.assert_not_called()
+        self.assertEqual(self.frame.origin.value, 'UNSAVED PRIVATE DRAFT')
+        self.assertIn('not an empty path or folder', self.frame.messages[-1])
+
+    def test_native_destination_picker_keeps_exact_raw_string_for_admission(self):
+        for suffix in ('/.', '\\.'):
+            with self.subTest(suffix=suffix):
+                raw = str(self.destination) + suffix
+                picker = Mock()
+                picker.ShowModal.return_value = 1
+                picker.GetPath.return_value = raw
+                with patch.dict(sys.modules, {'wx': SimpleNamespace(
+                        ID_OK=1, FD_SAVE=2, FileDialog=Mock(return_value=picker))}):
+                    result = ui.InsightsDialogs().destination(self.frame, 'csv')
+                self.assertIs(type(result), str)
+                self.assertEqual(result, raw)
+                picker.Destroy.assert_called_once()
+
+    def test_cancelled_native_destination_picker_never_reads_a_path(self):
+        picker = Mock()
+        picker.ShowModal.return_value = 0
+        with patch.dict(sys.modules, {'wx': SimpleNamespace(
+                ID_OK=1, FD_SAVE=2, FileDialog=Mock(return_value=picker))}):
+            result = ui.InsightsDialogs().destination(self.frame, 'csv')
+        self.assertIsNone(result)
+        picker.GetPath.assert_not_called()
+        picker.Destroy.assert_called_once()
+
 class MenuRegistrationTests(unittest.TestCase):
     def test_reuses_existing_item_and_installs_only_once(self):
         class Item:
@@ -563,7 +600,6 @@ class MenuRegistrationTests(unittest.TestCase):
         self.assertEqual([callback.__name__ for callback, _ in bound],
                          ['overview', 'checklist', 'export_matrix'])
         self.assertEqual(bound[-1][1].GetItemLabel(), 'Export source comparison &matrix...')
-
 
 if __name__ == '__main__':
     unittest.main()

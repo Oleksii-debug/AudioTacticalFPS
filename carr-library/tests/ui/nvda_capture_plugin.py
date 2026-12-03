@@ -14,6 +14,7 @@ import threading
 import time
 
 import api
+import config
 import core
 import globalPluginHandler
 import globalVars
@@ -59,6 +60,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._write("ready", nvda_version=versionInfo.version,
                     synth=synth.name if synth is not None else None,
                     config_path=str(Path(globalVars.appArgs.configPath).resolve()),
+                    configured_output_device=config.conf['audio']['outputDevice'],
                     observer_path=str(Path(__file__).resolve()),
                     executable_path=str(Path(sys.executable).resolve()))
 
@@ -96,6 +98,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         pre_speech.unregister(self._generated)
         synthDriverHandler.pre_synthSpeak.unregister(self._speech)
         synthDriverHandler.synthDoneSpeaking.unregister(self._done)
-        self._write("observer_stopped")
+        self._write("observer_stopped", configured_output_device=config.conf['audio']['outputDevice'])
         self._stream.close()
         super().terminate()

@@ -104,6 +104,7 @@ def harness(research, monkeypatch):
 
         namespace = {'Path': Path, 'wx': wx, 'write_export': write_export,
                      'write_binary_export': write_binary_export,
+                     'validate_export_path_syntax': export_file.validate_export_path_syntax,
                      'approve_export_destination': approve, 'export_completion': export_file.export_completion}
         exec(compile(ast.Module(body=[method], type_ignores=[]), str(source), 'exec'), namespace)
         h.invoke = lambda: namespace['export_topic'](h, None)
@@ -351,3 +352,53 @@ def test_topic_document_reports_actual_publication_cleanup_notice(harness, tmp_p
     h.run()
     assert target.read_bytes() == payload_bytes(format)
     assert len(calls) == 1 and 'Saved; temporary cleanup needs attention.' in h.reports[-1]
+
+
+@pytest.mark.parametrize('selection', ['filename', 'extensionless-folder'])
+@pytest.mark.parametrize('existing', [False, True])
+def test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file(
+        harness, research, tmp_path, monkeypatch, selection, existing):
+    selected = tmp_path / ('chosen.docx' if selection == 'filename' else 'chosen-folder')
+    if selection == 'extensionless-folder':
+        selected.mkdir()
+    target = selected if selection == 'filename' else selected.with_suffix('.docx')
+    previous = b'Keep this explicitly separate document.'
+    if existing:
+        target.write_bytes(previous)
+    original = research.original.read_bytes()
+    inspected = Mock(wraps=export_file._destination)
+    monkeypatch.setattr(export_file, '_destination', inspected)
+    # The controlled native picker returns its raw string. The production
+    # handler, actual approval capture and publisher must retain that boundary.
+    h = harness(str(selected) + '/.', 5)
+    h.invoke()
+    if h.jobs:
+        h.run()
+    assert target.exists() is existing
+    if existing:
+        assert target.read_bytes() == previous
+    assert research.original.read_bytes() == original
+    inspected.assert_not_called()
+    h.backend.assert_not_called()
+    h.wx.MessageBox.assert_not_called()
+    assert h.dialogs[0].destroyed
+    assert len(h.reports) == 1 and 'not an empty path or folder' in h.reports[0]
+    assert not list(tmp_path.glob('.research-export-*'))
+
+
+def test_suffix_handling_inspects_only_the_final_selected_destination(
+        harness, tmp_path, monkeypatch):
+    requested = tmp_path / 'selected-name'
+    requested.write_bytes(b'This unsuffixed file was not selected for replacement.')
+    target = requested.with_suffix('.docx')
+    target.write_bytes(b'Previous document requiring approval.')
+    inspected = Mock(wraps=export_file._destination)
+    monkeypatch.setattr(export_file, '_destination', inspected)
+    h = harness(str(requested), 5)
+    h.invoke()
+    h.wx.MessageBox.assert_called_once()
+    h.run()
+    assert inspected.call_args_list
+    assert all(call.args[0] == target for call in inspected.call_args_list)
+    assert requested.read_bytes() == b'This unsuffixed file was not selected for replacement.'
+    assert target.read_bytes() == payload_bytes('docx')

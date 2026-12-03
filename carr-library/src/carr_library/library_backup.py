@@ -1015,10 +1015,8 @@ def _sync_directory(path):
     # flushed; on POSIX also persist namespace changes before completion.
     if os.name != 'nt':
         fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-        try:
+        with file_jobs._close_stage_resource(fd, label='Library directory descriptor', close=os.close):
             os.fsync(fd)
-        finally:
-            os.close(fd)
 
 
 def _database_digest(path, cancelled):

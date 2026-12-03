@@ -148,11 +148,21 @@ def show_generation(studio):
         stopped = studio.cancelled.is_set
 
         def work():
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
             broker = controller._resource_broker(cancelled=stopped)
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             request = generation_request(duration, target.parent, broker.limits, music_device=device)
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
+                if lease.cancelled():
+                    raise InterruptedError('Local audio generation cancelled.')
                 if sound:
                     return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled, **settings)
                 return render_music(target, ffmpeg=binary, cancelled=lease.cancelled, manifest=manifest,

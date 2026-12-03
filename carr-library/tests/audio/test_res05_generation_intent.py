@@ -264,3 +264,66 @@ def test_generation_picker_preserves_valid_unicode_destination(monkeypatch, soun
     finished(work())
     assert h.renders[0][0] == Path(raw)
     assert len(h.messages) == 1
+
+
+# Deferred workers must observe the original cancellation token before loading
+# a reviewed manifest or entering another resource boundary. A revoked lease
+# can also cancel independently of the original Event.
+DEFERRED_ROUTES = [(True, 0), (False, 0), (False, 1), (False, 2), (False, 3)]
+DEFERRED_CANCEL_CASES = [(sound, engine, boundary)
+                         for sound, engine in DEFERRED_ROUTES
+                         for boundary in ('pre', 'broker', 'admission', 'lease')]
+DEFERRED_CANCEL_CASES += [(False, engine, 'manifest') for engine in (1, 2, 3)]
+
+
+@pytest.mark.parametrize('sound,engine,boundary', DEFERRED_CANCEL_CASES)
+def test_deferred_generation_observes_cancellation_at_admission(monkeypatch, sound, engine, boundary):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    stopped = h.studio.cancelled
+    calls = []
+
+    def hit(label):
+        calls.append(label)
+        if label == boundary and label != 'lease':
+            stopped.set()
+
+    def load(*args, **kwargs):
+        hit('manifest')
+        return SimpleNamespace(settings={'device': 'cpu'})
+
+    def request(*args, **kwargs):
+        hit('admission')
+        return object()
+
+    @contextmanager
+    def reserve(*args, **kwargs):
+        hit('lease')
+        try:
+            yield SimpleNamespace(cancelled=lambda: stopped.is_set() or boundary == 'lease')
+        finally:
+            calls.append('release')
+
+    def broker(**kwargs):
+        hit('broker')
+        return SimpleNamespace(limits=object(), reserve=reserve)
+
+    monkeypatch.setattr(generation, 'LocalModelManifest', SimpleNamespace(load=load))
+    monkeypatch.setattr(generation, 'generation_request', request)
+    h.controller._resource_broker = broker
+    generation.show_generation(h.studio)
+    assert len(h.jobs) == 1
+    work, _ = h.jobs[0]
+    if boundary == 'pre':
+        stopped.set()
+    with pytest.raises(InterruptedError, match='Local audio generation cancelled'):
+        work()
+    assert not h.renders
+    if boundary == 'pre':
+        assert calls == []
+    else:
+        expected = (['manifest'] if not sound and engine else []) + ['broker', 'admission', 'lease']
+        expected = expected[:expected.index(boundary) + 1]
+        if boundary == 'lease':
+            expected.append('release')
+            assert not stopped.is_set()
+        assert calls == expected
