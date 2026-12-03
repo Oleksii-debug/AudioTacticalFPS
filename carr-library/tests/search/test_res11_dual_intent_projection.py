@@ -66,3 +66,55 @@ def test_cli_preserves_existing_files(tmp_path, monkeypatch):
         main()
     assert src.read_bytes() == RAW
     assert out.read_bytes() == project(RAW, 'answer')[0]
+
+
+def test_independent_axis_imports_preserve_real_bm25_ties(monkeypatch):
+    """Regression from Windows run 47194865737, queries 13 and 15."""
+    from carr_library.application import LibraryApp
+    from evaluate_retrieval import evaluate
+    from verify_retrieval_receipt import compare_axes
+
+    fixture = (Path(__file__).parent / 'fixtures' /
+               'res11_lexical_cross_language_uk_en_sk.json').read_bytes()
+    topic, _ = project(fixture, 'topic')
+    answer, _ = project(fixture, 'answer')
+    real_add = LibraryApp.add_text
+    imports = []
+
+    def observe(self, workspace, title, raw, **metadata):
+        result = real_add(self, workspace, title, raw, **metadata)
+        imports.append((workspace, title, metadata.get('work_id'),
+                        metadata.get('edition_id'), result['edition']))
+        return result
+
+    monkeypatch.setattr(LibraryApp, 'add_text', observe)
+    a = evaluate(topic, None, 5, thematic_only=True)
+    b = evaluate(answer, None, 5, thematic_only=True)
+    assert len(imports) == 24
+    assert imports[0][0] != imports[12][0]
+    assert [row[1:] for row in imports[:12]] == [row[1:] for row in imports[12:]]
+    assert len({row[2] for row in imports[:12]}) == 12
+    assert len({row[3] for row in imports[:12]}) == 12
+    assert all(row[2] and row[3] and row[2] != row[3] and row[3] == row[4]
+               for row in imports)
+    assert compare_axes(topic, a, answer, b) == {'thematic': []}
+    expected = sorted((9, 10), key=lambda n: imports[n - 1][3])
+    for receipt in (a, b):
+        for ordinal in (13, 15):
+            assert receipt['modes']['thematic']['cases'][ordinal - 1][
+                'returned_document_ordinals'] == expected
+
+
+def test_evaluator_rejects_replaced_explicit_edition(monkeypatch):
+    from carr_library.application import LibraryApp
+    from evaluate_retrieval import evaluate
+
+    real_add = LibraryApp.add_text
+
+    def replace(self, workspace, title, raw, **metadata):
+        result = real_add(self, workspace, title, raw, **metadata)
+        return dict(result, edition='unexpected-edition')
+
+    monkeypatch.setattr(LibraryApp, 'add_text', replace)
+    with pytest.raises(RuntimeError, match='explicit edition identity'):
+        evaluate(project(RAW, 'topic')[0], None, 5, thematic_only=True)
