@@ -369,3 +369,19 @@ def test_real_byte_and_phase_progress_has_translated_native_status_text(language
     for phase in ("setup-tools", "native-runtime", "assembling", "verifying", "installed"):
         text = setup.progress_message({"phase": phase}, translate=translate)
         assert text and (text in UK.values() if language == "uk" else text in UK)
+
+
+def test_owned_cleanup_failure_preserves_the_original_worker_error(tmp_path, monkeypatch):
+    info = tmp_path.lstat()
+    original = InterruptedError("actual acquisition cancellation")
+    remover = Mock(side_effect=OSError("synthetic owned cleanup refusal"))
+    monkeypatch.setattr(setup.shutil, "rmtree", remover)
+    with pytest.raises(InterruptedError) as caught:
+        with setup._working_directory(tmp_path, (info.st_dev, info.st_ino)) as work:
+            marker = work / "retained-input"
+            marker.write_bytes(b"owned incomplete acquisition")
+            raise original
+    assert caught.value is original
+    assert any("cleanup also failed" in note for note in original.__notes__)
+    assert marker.read_bytes() == b"owned incomplete acquisition"
+    remover.assert_called_once_with(work)

@@ -215,10 +215,14 @@ def _working_directory(parent, parent_identity):
         raise ValueError("The translation installation parent changed before preparation.")
     work = Path(tempfile.mkdtemp(prefix=".resonance-translation-", dir=parent))
     owned = identity(work)
+    primary = None
     try:
         if identity(parent) != parent_identity:
             raise ValueError("The translation installation parent changed during preparation.")
         yield work
+    except BaseException as error:
+        primary = error
+        raise
     finally:
         try:
             unchanged = identity(parent) == parent_identity and identity(work) == owned
@@ -227,7 +231,13 @@ def _working_directory(parent, parent_identity):
         # A moved/replaced parent must never redirect recursive cleanup into an
         # unrelated tree. Ambiguous staging is retained for explicit recovery.
         if unchanged:
-            shutil.rmtree(work)
+            try:
+                shutil.rmtree(work)
+            except Exception as cleanup:
+                if primary is None:
+                    raise
+                primary.add_note("Owned translation staging cleanup also failed: " +
+                                 type(cleanup).__name__ + ": " + str(cleanup))
 
 
 def prepare(destination, *, approved=False, cancelled=lambda: False, progress=lambda row: None):
