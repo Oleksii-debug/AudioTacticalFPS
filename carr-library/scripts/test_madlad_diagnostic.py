@@ -148,6 +148,6 @@ def test_late_missing_eos_returns_no_partial_translation():
 
 
 def test_combined_output_budget_is_not_reset_for_each_internal_unit(monkeypatch):
-    monkeypatch.setattr('res09_madlad_diagnostic.MAX_OUTPUT_TOKENS', 2)
+    monkeypatch.setattr('res09_madlad_diagnostic.core.MAX_OUTPUT_TOKENS', 2)
     with pytest.raises(RuntimeError, match='aggregate output token allowance'):
         infer(Tokenizer(), Model(), 'A complete sentence. ' * 30, 'en', 'uk')

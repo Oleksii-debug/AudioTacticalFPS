@@ -6,11 +6,14 @@ wheel with ``assemble --wheel`` locally. ``verify-local`` compares every byte
 against the successful Windows receipt using disposable staging; it creates no
 transfer archive and does not run the installer. ``deliver`` still requires the
 separate distribution gate, which refuses this local-only native supplement.
-The profile includes no semantic model, audio runtime or native EXE launcher.
+The ``assemble`` profile includes no semantic model, audio runtime or native EXE launcher.
 ``assemble --transfer-core`` omits the native supplement for transfer. Its
 separate ``bind-core``/``deliver-core`` route binds that exact core to an actual
-Windows installation after owner-local native preparation. Native DLLs are
-never copied into the transfer archives by this route.
+Windows installation after owner-local native preparation. The same binding
+also accepts a full core produced by the existing bundle builder: its selected
+semantic model and native EXE launcher remain unchanged. Native DLLs are never
+copied into the transfer archives by this route; FFmpeg is prepared separately
+on the owner's computer.
 """
 import argparse
 import hashlib

@@ -1,7 +1,8 @@
 """Bind a transferable core to its separately qualified local Windows install.
 
-Only source, receipts and hashes cross the delivery boundary. The installed
-bundle's exact native supplement remains on the computer that prepared it.
+The transfer archives retain the exact core payload, including its selected
+model and launcher. The installed bundle's native supplement remains on the
+computer that prepared it, with its qualification retained as separate receipts.
 Existing native activation, offline installation and transfer gates are reused.
 """
 from __future__ import annotations
