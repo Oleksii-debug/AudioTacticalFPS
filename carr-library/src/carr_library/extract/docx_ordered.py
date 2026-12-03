@@ -28,6 +28,9 @@ def extract_docx(data: bytes):
     # source document is free to choose its own XML prefixes.
     unsupported = {qn(name) for name in (
         'w:ins', 'w:del', 'w:sdt', 'w:moveFrom', 'w:moveTo', 'w:altChunk',
+        # Table cell revisions are not w:ins/w:del wrappers. The row/cell
+        # iterators do not choose an accepted or rejected revision view.
+        'w:cellIns', 'w:cellDel', 'w:cellMerge',
         'w:drawing', 'w:pict', 'w:object', 'w:fldSimple', 'w:fldChar',
         'w:footnoteReference', 'w:endnoteReference', 'w:vanish',
         'w:webHidden', 'w:specVanish',
