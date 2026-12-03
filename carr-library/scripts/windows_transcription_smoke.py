@@ -437,6 +437,102 @@ def run_native(*, source=False):
                 raise AssertionError('\n'.join(errors))
             check('native timed subtitle workflow completed', subtitle_state['complete'])
 
+        def ukrainian_probe():
+            frame.ui_language = 'uk'
+            localized = {'view': None, 'complete': False, 'editor_complete': False}
+            localized_deadline = monotonic() + 6
+
+            def poll_localized():
+                view = localized['view']
+                try:
+                    if monotonic() >= localized_deadline:
+                        raise TimeoutError('Ukrainian native presentation did not settle within its bound.')
+                    if view.session.busy:
+                        timers.append(wx.CallLater(25, poll_localized))
+                        return
+                    check('Ukrainian native transcription title and accessible window name',
+                          view.dialog.GetTitle() == 'Локальне розпізнавання мовлення'
+                          and view.dialog.GetName() == 'Робоче вікно локального розпізнавання мовлення')
+                    check('Ukrainian native task and recording-language controls are named',
+                          view.fields['task'].GetName() == 'Завдання обробки мовлення'
+                          and view.fields['language'].GetName() == 'Мова запису'
+                          and len({field.GetName() for field in view.fields.values()}) == 17)
+                    check('Ukrainian native subtitle actions retain distinct accessible captions',
+                          view.buttons['subtitles'].GetName() == 'Редагувати субтитри з часовими мітками...'
+                          and view.buttons['subtitle_open'].GetName() == 'Відкрити збережений проєкт субтитрів...'
+                          and view.buttons['subtitles'].GetLabel().endswith('(&B)')
+                          and view.buttons['subtitle_open'].GetLabel().endswith('(&A)'))
+                    view.fields['task'].SetSelection(1)
+                    view.fields['language'].SetSelection(
+                        tuple(code for code, _ in ui._CHOICES['language']).index('uk'))
+                    chosen = ui.settings_from_controls(view.fields)
+                    check('Ukrainian native labels preserve exact language and translation request values',
+                          chosen['task'] == 'translate' and chosen['language'] == 'uk'
+                          and chosen['translation_target'] == 'en')
+                    press(view, 'new')
+                    check('Ukrainian native New resets settings through the bound handler',
+                          view.current_job is None
+                          and ui.settings_from_controls(view.fields) == ui.DEFAULT_SETTINGS)
+                    press(view, 'close')
+                    localized['complete'] = view.session.closed
+                except Exception:
+                    errors.append(traceback.format_exc())
+                    view.session.cancel.set()
+                    if view.dialog.IsModal():
+                        view.dialog.EndModal(wx.ID_CANCEL)
+
+            def localized_ready(view):
+                localized['view'] = view
+                timers.append(wx.CallLater(25, poll_localized))
+
+            try:
+                ui.show_transcription(frame, service=FixtureService(root), on_ready=localized_ready)
+                if errors:
+                    raise AssertionError('\n'.join(errors))
+                check('Ukrainian native transcription modal closes cleanly', localized['complete'])
+                path = Path(public_directory) / 'Український-проєкт.json'
+                loaded = subtitles.load_project(path)
+
+                def localized_editor_ready(view):
+                    subtitle_state['view'] = view
+                    try:
+                        view.controller.accept_open(path, loaded)
+                        view.refresh()
+                        check('Ukrainian native timed subtitle editor is owned and named',
+                              view.dialog.GetParent() is frame and view.dialog.IsModal()
+                              and view.dialog.GetTitle() == 'Редактор субтитрів із часовими мітками'
+                              and view.dialog.GetName() == 'Редактор субтитрів із часовими мітками')
+                        check('Ukrainian native subtitle controls expose translated accessible names',
+                              {key: field.GetName() for key, field in view.fields.items()} == {
+                                  'start': 'Початок, години:хвилини:секунди.мілісекунди',
+                                  'end': 'Кінець, години:хвилини:секунди.мілісекунди',
+                                  'speakers': 'Позначення мовців через крапку з комою; необов’язково',
+                                  'text': 'Текст сегмента субтитрів',
+                                  'find': 'Пошук тексту або мовця'}
+                              and view.cues.GetName() == 'Сегменти субтитрів із часовими мітками'
+                              and view.status.GetName() == 'Стан редактора субтитрів')
+                        check('Ukrainian native editor reopens exact edited values without an engine',
+                              view.fields['text'].GetValue() == 'Виправлений текст.'
+                              and view.fields['start'].GetValue() == '00:00:00.250'
+                              and view.fields['end'].GetValue() == '00:00:01.600'
+                              and view.fields['speakers'].GetValue() == 'Олена; Speaker 2'
+                              and not view.controller.dirty)
+                        press(view, 'close')
+                        localized['editor_complete'] = view.session.closed
+                    except Exception:
+                        errors.append(traceback.format_exc())
+                        view.session.cancel.set()
+                        if view.dialog.IsModal():
+                            view.dialog.EndModal(wx.ID_CANCEL)
+
+                editor.open_subtitle_editor(frame, loaded[0], frame=frame,
+                    private_root=root, on_ready=localized_editor_ready)
+                if errors:
+                    raise AssertionError('\n'.join(errors))
+                check('Ukrainian native saved subtitle editor closes cleanly', localized['editor_complete'])
+            finally:
+                frame.ui_language = 'en'
+
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
             state['active'] = False
@@ -445,6 +541,7 @@ def run_native(*, source=False):
             check('native close completed after the synthetic operation acknowledged cancellation',
                   state['complete'] and service.stopped.is_set())
             subtitle_probe()
+            ukrainian_probe()
             if errors:
                 raise AssertionError('\n'.join(errors))
         finally:
@@ -466,7 +563,7 @@ def run_native(*, source=False):
             settled.set()
     return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',
                 mode='source' if source else 'installed',
-                scope='Actual Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures.')
+                scope='Actual English and Ukrainian Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures.')
 
 
 def main():
