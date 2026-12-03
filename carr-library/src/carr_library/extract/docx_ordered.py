@@ -79,8 +79,15 @@ def extract_docx(data: bytes):
         elif isinstance(block, Table):
             if block._tbl.xpath('.//w:gridSpan | .//w:vMerge | .//w:tbl'):
                 raise ValueError('complex table requires review')
+            # A row's cell iterator does not enforce the declared table grid.
+            # Without this check a ragged row can acquire misleading locators.
+            grids = block._tbl.xpath('./w:tblGrid')
+            columns = len(block._tbl.xpath('./w:tblGrid/w:gridCol'))
+            if len(grids) != 1 or not columns or not block._tbl.tr_lst:
+                raise ValueError('nonrectangular table requires review')
             for j, row in enumerate(block.rows, 1):
-                if row.grid_cols_before or row.grid_cols_after:
+                if (row.grid_cols_before or row.grid_cols_after
+                        or len(row._tr.tc_lst) != columns):
                     raise ValueError('nonrectangular table requires review')
                 for k, cell in enumerate(row.cells, 1):
                     for n, paragraph in enumerate(cell.paragraphs, 1):
