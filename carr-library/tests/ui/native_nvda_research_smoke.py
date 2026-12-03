@@ -874,6 +874,12 @@ def main():
                 # Open the standalone production Reading Desk through its actual
                 # main-window accelerator. Its optional native chooser is driven
                 # with keys; no reader factory, job or handler is replaced.
+                def main_owns_native_focus():
+                    focus = wx.Window.FindFocus()
+                    return (focus is not None and wx.GetTopLevelParent(focus) is frame
+                            and foreground() == frame.GetHandle())
+                yield from wait(main_owns_native_focus,
+                                "normal subtitle close restores main-window keyboard focus")
                 yield from wait(lambda: not frame.working and frame.book.GetPage(1).ready
                     and frame.book.GetPage(1).workspace == workspace,
                     "Books and Collections is ready for the source reader")
