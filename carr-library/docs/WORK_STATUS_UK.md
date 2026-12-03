@@ -419,3 +419,17 @@ DONE — три вузькі виправлення та їх source review:
 DONE: [eca26358136e03ddb7bd32270c90a51643cdb2b9](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/eca26358136e03ddb7bd32270c90a51643cdb2b9) опубліковано19:18:39UTC у complete-final. [Source map](../acceptance/whole-product-20261203-0f16/final-eca-source-map.json), [незалежні3189 leaves](../acceptance/whole-product-20261203-0f16/final-eca-tree-review.json) і[receiver review](../acceptance/whole-product-20261203-0f16/final-eca-receiver-review.json): рівно4 QA paths від0aa, production code йworkflows незмінні. Cache-only a7db залишився неопублікованим ізамінений цим повним candidate.
 
 Нові actual push/branch/source/attempt1 runs: CARR47183570037, NVDA47183570123, voices47183570097, editions47183570073. На eca вже DONE [voices](../acceptance/whole-product-20261203-0f16/voices-eca-actual.json)96/4+15native і[native commands](../acceptance/whole-product-20261203-0f16/native-commands-eca-actual.json)317/10+16reports; це нові original executions. Інші scopes IN_PROGRESS. Original0aa integrated продовжується окремо й не використовується як eca evidence. Verified CORE M, private77/15 та owner17 ZIP лишаються UNBOUND; ручні/фізичні оцінки й підпис видавця не приписані automated PASS.
+
+## 3 грудня 2026 — усі п’ять окремих eca scopes фактично DONE
+
+[Індекс усіх п’яти результатів і шести повних журналів](../acceptance/whole-product-20261203-0f16/final-eca-bounded-gates-index.json) прив’язаний до exact eca / root bf4f477 / product8351cd3 / complete-final / attempt1. Попередні source PASS не перенесено.
+
+| Статус | Завершена перевірка | Фактичний результат |
+|---|---|---|
+| DONE | NVDA EN/UK | [Run47183570123](../acceptance/whole-product-20261203-0f16/nvda-eca-actual.json):144 actual NVDA observations та68 LiveReader checks; source union390 cases у14 модулях. |
+| DONE | Українські голоси | [Run47183570097](../acceptance/whole-product-20261203-0f16/voices-eca-actual.json):96 cases у4 модулях та15 native phases. |
+| DONE | Бібліографічні видання | [Run47183570073](../acceptance/whole-product-20261203-0f16/editions-eca-actual.json):74 cases у4 модулях та31 EN+31 UK native checks. |
+| DONE | Native commands іrecovery | [Job144529213292](../acceptance/whole-product-20261203-0f16/native-commands-eca-actual.json):317 cases у10 модулях та16 PASS reports;13 числових reports містять554 checks. |
+| DONE | Повний portable cohort | [Job144529213736](../acceptance/whole-product-20261203-0f16/portable-eca-actual.json):7378 унікальних PASS,265 повних модулів,0 fail/skip/deselect. Main255/6471 + HTTP/TLS4/138 + runner1/26 + mixed5/743. Виправлені resources55, desktop probe29 та MusicGen65 пройдені. |
+
+IN_PROGRESS: integrated Windows144529213975 іstandard installer144529214104 уCARR47183570037. Native етап7, де раніше зупинивсяCIM observer, фактично SUCCESS; етапи8–11 теж SUCCESS, lifecycle12 виконується. Внутрішній MusicGen setup/generation ще не прийнятий до його terminal original report. Фінальний9-file artifact, verified CORE M, private77/15 та owner17 ще не отримані; ці п’ять DONE не перейменовують увесь продукт наPASS. Категорії source cases, native observations іповторені cohorts не підсумовано.
