@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import hashlib
 import importlib.util
@@ -264,7 +265,9 @@ class Boundaries(unittest.TestCase):
 
     def test_success_settles_family_before_log_streams_close(self):
         command, events, streams, _ = self.commands()
-        path = self.invoke(command)
+        with mock.patch('builtins.print') as emitted:
+            path = self.invoke(command)
+        emitted.assert_not_called()
         self.assertEqual(events, ['spawn', 'poll', 'stop'])
         self.assertTrue(all(stream.closed for stream in streams))
         self.assertEqual(path.read_bytes(), b'full original output\n')
@@ -313,13 +316,15 @@ class Boundaries(unittest.TestCase):
     def test_primary_failure_survives_cleanup_and_receipt_failures(self):
         first = ValueError('first operation failure')
         command, events, _, _ = self.commands(poll_error=first, stop_error=OSError('stop diagnostic'))
-        with mock.patch.object(producer, 'write_json', side_effect=OSError('receipt failed')):
+        with mock.patch.object(producer, 'write_json', side_effect=OSError('receipt failed')), \
+                mock.patch('builtins.print', side_effect=OSError('primary log failed')):
             with self.assertRaises(ValueError) as caught:
                 self.invoke(command)
         self.assertIs(caught.exception, first)
         self.assertIn('stop', events)
         self.assertTrue(any('stop diagnostic' in note for note in first.__notes__))
         self.assertTrue(any('receipt failed' in note for note in first.__notes__))
+        self.assertTrue(any('primary log failed' in note for note in first.__notes__))
 
     def test_pending_cleanup_is_settled_before_stream_release_and_still_fails(self):
         command, events, streams, Pending = self.commands()
@@ -337,12 +342,54 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(command.rows[0]['status'], 'FAIL')
 
     def test_nonzero_exit_retains_original_full_log_and_cannot_pass(self):
-        command, events, _, _ = self.commands(code=7)
-        with self.assertRaisesRegex(RuntimeError, 'status 7'):
-            self.invoke(command)
+        command, events, streams, _ = self.commands(code=7)
+        start, stop, settle, pending = command.helpers
+        stderr = b'\xff\xfe original non-UTF8 compiler output\r\n'
+        def with_stderr(*args, **kwargs):
+            child = start(*args, **kwargs)
+            kwargs['stderr'].write(stderr)
+            return child
+        command.helpers = with_stderr, stop, settle, pending
+        output = io.StringIO()
+        with mock.patch('sys.stdout', output):
+            with self.assertRaisesRegex(RuntimeError, 'status 7'):
+                self.invoke(command)
         self.assertEqual(command.rows[0]['exit_code'], 7)
         self.assertIn('stop', events)
-        self.assertEqual((self.root / 'logs/00-synthetic.stdout.log').read_bytes(), b'full original output\n')
+        self.assertTrue(all(stream.closed for stream in streams))
+        out_path = self.root / 'logs/00-synthetic.stdout.log'
+        err_path = self.root / 'logs/00-synthetic.stderr.log'
+        self.assertEqual(out_path.read_bytes(), b'full original output\n')
+        self.assertEqual(err_path.read_bytes(), stderr)
+        lines = output.getvalue().splitlines()
+        self.assertEqual(len(lines), 1)
+        prefix = 'OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC '
+        self.assertTrue(lines[0].startswith(prefix))
+        observed = json.loads(lines[0][len(prefix):])
+        self.assertEqual(observed['command']['status'], 'FAIL')
+        self.assertEqual(observed['command']['exit_code'], 7)
+        stdout = observed['streams']['stdout']
+        self.assertEqual(stdout, dict(path=out_path.name, bytes=21,
+            sha256=hashlib.sha256(b'full original output\n').hexdigest(),
+            content_status='FULL_UTF8', text='full original output\n'))
+        error = observed['streams']['stderr']
+        self.assertEqual(error['content_status'], 'FULL_BASE64')
+        self.assertEqual(base64.b64decode(error['base64'], validate=True), stderr)
+        self.assertEqual(error['bytes'], len(stderr))
+        self.assertEqual(error['sha256'], hashlib.sha256(stderr).hexdigest())
+        # A larger original remains untouched and fully hashed, but its body
+        # is not copied into an unbounded primary log.
+        with mock.patch.object(producer, 'MAX_PRIMARY_DIAGNOSTIC', 4):
+            bounded = producer.command_log_observation(out_path)
+        self.assertEqual(bounded, dict(path=out_path.name, bytes=21,
+            sha256=stdout['sha256'], content_status='NOT_EMITTED_SIZE_BOUND'))
+        self.assertEqual(out_path.read_bytes(), b'full original output\n')
+        # One unavailable observation must not hide the other original stream.
+        with mock.patch('sys.stdout', io.StringIO()) as destination:
+            producer.emit_failed_command_diagnostic(command.rows[0], self.root / 'absent.log', err_path)
+        partial = json.loads(destination.getvalue()[len(prefix):])
+        self.assertEqual(partial['streams']['stdout']['content_status'], 'OBSERVATION_FAILED')
+        self.assertEqual(partial['streams']['stderr']['sha256'], error['sha256'])
 
     def test_log_bound_failure_still_settles_process(self):
         command, events, _, _ = self.commands()

@@ -7,6 +7,7 @@ All native artifacts remain observations until separately admitted.
 from __future__ import annotations
 
 import argparse
+import base64
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -38,6 +39,7 @@ PRODUCT_SOURCE = 'c0bbd74f553e238af8c39d2030144f75dd8e7620'
 SOURCE_PATHS = ('carr-library/src', 'carr-library/bootstrap', 'carr-library/packaging',
                 'carr-library/scripts', 'carr-library/tests', 'carr-library/pyproject.toml')
 MAX_LOG = 32 * 1024**2
+MAX_PRIMARY_DIAGNOSTIC = 256 * 1024
 MAX_SOURCE_FILE = 128 * 1024**2
 MIN_FREE = 8 * 1024**3
 MAX_EXPANDED = 2 * 1024**3
@@ -217,6 +219,56 @@ def load_process_helpers(product):
     return start_owned_process, stop_owned_process, wait_for_cleanup, AudioCleanupPending
 
 
+def command_log_observation(path):
+    """Read one settled original stream; bounded literal output is never executed."""
+    path = plain(path)
+    before = path.stat()
+    def identity(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    if before.st_size > MAX_LOG:
+        raise ValueError('The original command diagnostic exceeds its full-log bound.')
+    hashed, count, payload = hashlib.sha256(), 0, bytearray()
+    with closing_primary(path.open('rb')) as stream:
+        if identity(os.fstat(stream.fileno())) != identity(before):
+            raise ValueError('The original command diagnostic changed on open.')
+        while block := stream.read(1024**2):
+            count += len(block)
+            if count > MAX_LOG or count > before.st_size:
+                raise ValueError('The original command diagnostic grew during observation.')
+            hashed.update(block)
+            if before.st_size <= MAX_PRIMARY_DIAGNOSTIC:
+                payload.extend(block)
+        if count != before.st_size or identity(os.fstat(stream.fileno())) != identity(before):
+            raise ValueError('The original command diagnostic changed during observation.')
+    if identity(path.stat()) != identity(before):
+        raise ValueError('The original command diagnostic pathname changed.')
+    result = dict(path=path.name, bytes=count, sha256=hashed.hexdigest(),
+                  content_status='NOT_EMITTED_SIZE_BOUND')
+    if count <= MAX_PRIMARY_DIAGNOSTIC:
+        try:
+            result.update(content_status='FULL_UTF8', text=bytes(payload).decode('utf-8'))
+        except UnicodeDecodeError:
+            result.update(content_status='FULL_BASE64',
+                          base64=base64.b64encode(payload).decode('ascii'))
+    return result
+
+
+def emit_failed_command_diagnostic(row, stdout, stderr):
+    """Keep each failed tool's original observations in one inert ASCII JSON line."""
+    value = dict(schema='res02-omnivoice-command-diagnostic/1', command=dict(row),
+                 streams={})
+    for label, path in (('stdout', stdout), ('stderr', stderr)):
+        try:
+            value['streams'][label] = command_log_observation(path)
+        except BaseException as error:
+            # Still attempt the other original stream. This observer grants no
+            # success verdict and does not replace the command's first failure.
+            value['streams'][label] = dict(path=path.name, content_status='OBSERVATION_FAILED',
+                error_type=type(error).__name__, error=str(error))
+    print('OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC ' +
+          json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
+
+
 class Commands:
     def __init__(self, directory, helpers, deadline, *, minimum_free=512 * 1024**2):
         self.directory, self.helpers, self.deadline = Path(directory), helpers, deadline
@@ -293,6 +345,12 @@ class Commands:
                     else:
                         first.add_note('Secondary command receipt failure: ' + repr(error))
                 if first is not None:
+                    try:
+                        output.flush()
+                        errors.flush()
+                        emit_failed_command_diagnostic(row, out_path, err_path)
+                    except BaseException as diagnostic:
+                        first.add_note('Secondary primary-log diagnostic failure: ' + repr(diagnostic))
                     raise first
         return out_path
 

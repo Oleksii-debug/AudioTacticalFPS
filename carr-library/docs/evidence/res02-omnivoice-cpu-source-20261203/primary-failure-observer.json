@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "status": "SOURCE_OBSERVER_PREPARED_EXECUTION_PENDING",
+  "parent_commit": "69b78a401864a01bdd46ab78bce096c3f81fc579",
+  "original_run": 47112079785,
+  "original_native_job": 144276123366,
+  "original_result": "FAIL_AT_BUILD_A_CONFIGURE",
+  "diagnostic_collector": {
+    "commit": "cb0c1f72083f85b74d676b89659dcf14de120565",
+    "run": 47115714908,
+    "status_at_preparation": "QUEUED"
+  },
+  "change": {
+    "scope": "Emit exact bounded observations only for an already failed owned command, after existing cleanup",
+    "full_log_byte_bound": 33554432,
+    "maximum_literal_bytes_per_stream": 262144,
+    "framing": "One ASCII JSON line prefixed OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC",
+    "complete_utf8": "Exact decoded text with original bytes and SHA256",
+    "complete_non_utf8": "Exact base64 with original bytes and SHA256",
+    "larger_stream": "Full bounded original is hashed and retained; its body is explicitly not emitted",
+    "individual_observation_failure": "Record OBSERVATION_FAILED and still attempt the other stream",
+    "printing_failure": "Attach a note; preserve the original command exception",
+    "compiler_flags": "UNCHANGED",
+    "source_tool_pins": "UNCHANGED",
+    "native_ownership": "UNCHANGED",
+    "command_receipt_shape": "UNCHANGED",
+    "success_verdict": "UNCHANGED",
+    "workflow": "UNCHANGED"
+  },
+  "source_contracts": {
+    "methods": 39,
+    "extended": [
+      "success emits no diagnostic",
+      "nonzero exit retains exact stdout/nonUTF8stderr and hashes",
+      "literal cap does not truncate retained file",
+      "one unavailable stream does not hide the other",
+      "primary exception survives cleanup/receipt/primary-log failures"
+    ]
+  },
+  "execution": {
+    "portable": "NOT_RUN",
+    "actual_compile": "NOT_RUN",
+    "native_abi": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN"
+  }
+}
