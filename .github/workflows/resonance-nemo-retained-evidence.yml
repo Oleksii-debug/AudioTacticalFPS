@@ -38,7 +38,7 @@ jobs:
           SOURCES = json.loads("[{\"label\":\"nemo-original-native-model-card\",\"workflow\":\"a4079159a3da9e2af880ba89ab591439bff41451\",\"product\":\"a4079159a3da9e2af880ba89ab591439bff41451\",\"run\":47012519215,\"job\":143933709419,\"artifact\":15680150453,\"name\":\"res07-native-diarization-a4079159a3da9e2af880ba89ab591439bff41451\",\"size\":524792,\"sha256\":\"2dfe6f239ddcc5d946e2847681960a77670bbe7a887f02dfe9d66805a8b6c307\",\"roots\":[],\"required\":[\"model-card.md\",\"prepare-report.json\",\"report.json\"],\"selected\":[\"model-card.md\",\"prepare-report.json\",\"report.json\",\"OpenMDW-1.1.txt\"]}]")
           MAX_METADATA = 128 * 1024
           MAX_FILE, MAX_TOTAL = 32 * 1024**2, 256 * 1024**2
-          JSON_LIMIT, TEXT_TAIL, MAX_DISPLAY = 512 * 1024, 32 * 1024, 2 * 1024**2
+          JSON_LIMIT, TEXT_TAIL, MAX_DISPLAY = 512 * 1024, 64 * 1024, 2 * 1024**2
 
           def require(condition, message):
               if not condition:
