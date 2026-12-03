@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "product": {
-    "commit": "c034269e998ea9632d5b2a9899f12aab557b3a2a",
-    "tree": "b8e0234970a408deb6c54ce6bcc639553ff11b96",
-    "source_tree": "0147a05aef4156b528e4cd45ba5efd368b8bcb9c",
+    "commit": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+    "tree": "e455bdb5ab3344798fc4259098c387fc750e4ef9",
+    "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "011d1eeff6c0721a71201848bb98a08d028baf7c"
   },
@@ -1209,5 +1209,43 @@
     "publication": "UNREFERENCED; root must review before an expected-head update after the original run is complete.",
     "primary_new_strict_runner_blob": "011d1eeff6c0721a71201848bb98a08d028baf7c",
     "mixed_observer_contract_tests": "Nine full stdlib methods, including actual isolated pytest subprocesses for complete expected native skip, wrong reason, unexpected skip, missing node, omitted call, teardown error and XPASS."
+  },
+  "resource_slot_union": {
+    "source_candidate": "2cd071c12fa40bc7a1487559168c45d67cffb53e",
+    "fixture_candidate": "9f42cb409167ad893aa964cb9222a9787418af51",
+    "coherent_source": {
+      "commit": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+      "tree": "e455bdb5ab3344798fc4259098c387fc750e4ef9",
+      "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "011d1eeff6c0721a71201848bb98a08d028baf7c"
+    },
+    "source_execution": "NOT_RUN",
+    "previous_failed_source_run": 47160063345,
+    "previous_linux_job": 144444747649,
+    "previous_linux_failures": [
+      {
+        "suite": "tests/packaging/test_ci_check.py",
+        "passed": 49,
+        "failed": 2,
+        "skipped": 0
+      },
+      {
+        "suite": "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "passed": 19,
+        "failed": 20,
+        "skipped": 0
+      }
+    ],
+    "all_prior_291_modules_retained": true,
+    "new_complete_module": "tests/operations/test_res12_reusable_lock_slots.py",
+    "new_regression_cases": 19,
+    "unique_modules": 292,
+    "linux_modules": 264,
+    "windows_modules": 289,
+    "strict_ci_runner_unchanged": true,
+    "all_mixed_nodes_and_reasons_unchanged": true,
+    "independent_review": "Root plus semantic_quality for native slots; root plus readiness_inventory for two stale fixtures",
+    "application_build_install": "NOT_RUN"
   }
 }
