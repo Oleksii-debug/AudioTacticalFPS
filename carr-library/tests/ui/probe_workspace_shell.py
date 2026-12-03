@@ -13,6 +13,10 @@ class Control:
         self.selection, self.value = -1, ''
         self.destroyed = self.focused = self.hidden = False
         self.name, self.label = '', kw.get('label', '')
+        self.parent = args[0] if args and isinstance(args[0], Control) else None
+        self.children, self.style = [], kw.get('style', 0)
+        if self.parent is not None:
+            self.parent.children.append(self)
     def SetSizer(self, x): pass
     def SetName(self, x): self.name = x
     def SetLabel(self, x): self.label = x
@@ -57,6 +61,7 @@ def load():
         setattr(wx, name, Control)
     for name in ('VERTICAL', 'EXPAND', 'TE_READONLY', 'EVT_BUTTON', 'EVT_CLOSE', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
         setattr(wx, name, 1)
+    wx.TE_MULTILINE = 2
     wx.MessageBox = lambda *args: 0
     pkg = ModuleType('shell_probe')
     pkg.__path__ = []
@@ -92,6 +97,27 @@ class Tests(unittest.TestCase):
     def open(self, i):
         self.f.choice.SetSelection(i)
         self.f.open_selected()
+    def test_landing_labels_precede_controls_across_languages(self):
+        children = self.f.host.children
+        self.assertIs(children[children.index(self.f.choice) - 1], self.f.scope_caption)
+        self.assertIs(children[children.index(self.f.status) - 1], self.f.status_caption)
+        controls = [self.f.choice, *(button for button, _ in self.f._shell_buttons), self.f.status]
+        self.assertEqual([child for child in children if child in controls], controls)
+        original_order = children[:]
+        for language, scope_name, status_name in (
+                ('en', 'Library and research topic', 'Library operation status'),
+                ('uk', 'Бібліотека й тема дослідження', 'Стан операцій бібліотеки'),
+                ('en', 'Library and research topic', 'Library operation status')):
+            self.switch(language)
+            self.assertEqual(self.f.scope_caption.label, scope_name)
+            self.assertEqual(self.f.choice.name, scope_name)
+            self.assertEqual(self.f.status_caption.label, status_name)
+            self.assertEqual(self.f.status.name, status_name)
+            self.assertEqual(children, original_order)
+
+    def test_read_only_status_is_multiline_for_native_tab_navigation(self):
+        self.assertEqual(self.f.status.style, M.wx.TE_READONLY | M.wx.TE_MULTILINE)
+
     def test_tabs_and_identity(self):
         self.open(0)
         self.assertEqual(self.f.active, ('a', 't'))
