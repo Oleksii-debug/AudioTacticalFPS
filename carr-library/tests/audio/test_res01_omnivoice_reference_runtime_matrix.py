@@ -1,0 +1,133 @@
+"""RES-01: actual synthetic WAV admission and per-component runtime tamper matrix.
+
+This uses real PCM/container parsing and real file hashing, but substitutes
+fixture bytes for the unavailable native binaries. It does not qualify speech,
+speaker similarity, noise handling, or native inference.
+"""
+from array import array
+from hashlib import sha256
+from pathlib import Path
+import random
+import sys
+import wave
+
+import pytest
+
+from carr_library.audio import kx47_omnivoice as omni
+from carr_library.audio.ffmpeg import measure_peak
+from carr_library.audio.model_manifest import ModelManifestError
+from carr_library.audio.voice_profiles import quality_warnings
+from carr_library.runtime_settings import EngineProfileStore
+
+RATE = 24000
+
+
+def write_pcm(path, frames, *, rate=RATE, channels=1, signal="tone"):
+    if signal == "noise":
+        rng = random.Random(20261203)
+        samples = array("h", (rng.randint(-6000, 6000) for _ in range(frames * channels)))
+    elif signal == "clipped":
+        samples = array("h", [32767, -32768]) * ((frames * channels + 1) // 2)
+        del samples[frames * channels:]
+    else:
+        samples = array("h", [0 if signal == "silent" else 4000]) * (frames * channels)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((channels, 2, rate, frames, "NONE", "not compressed"))
+        stream.writeframes(samples.tobytes())
+    return path
+
+
+@pytest.mark.parametrize("frames,rate,channels,accepted", [
+    (3 * RATE - 1, RATE, 1, False),
+    (3 * RATE, RATE, 1, True),
+    (30 * RATE, RATE, 1, True),
+    (30 * RATE + 1, RATE, 1, False),
+    (3 * 16000, 16000, 1, False),
+    (3 * RATE, RATE, 2, False),
+], ids=["below-min", "min", "max", "above-max", "wrong-rate", "stereo"])
+def test_direct_omnivoice_reference_geometry(tmp_path, frames, rate, channels, accepted):
+    ref = write_pcm(tmp_path / "референс.wav", frames, rate=rate, channels=channels)
+    if accepted:
+        omni._reference(ref)
+    else:
+        with pytest.raises(ValueError):
+            omni._reference(ref)
+
+
+@pytest.mark.parametrize("signal,warning,accepted", [
+    ("silent", "silent_reference", False),
+    ("clipped", "clipped_reference", True),
+    ("noise", None, True),
+])
+def test_direct_reference_admission_is_not_acoustic_qualification(tmp_path, signal, warning, accepted):
+    ref = write_pcm(tmp_path / "ref.wav", 3 * RATE, signal=signal)
+    warnings = quality_warnings(measure_peak(ref))
+    assert warnings == (() if warning is None else (warning,))
+    # Direct OmniVoice admission is deliberately structural plus non-silence;
+    # full-scale peaks and noise are not evidence of usable speech. The
+    # separate managed-review route exposes warnings and requires listening.
+    if accepted:
+        omni._reference(ref)
+    else:
+        with pytest.raises(ValueError, match="silent"):
+            omni._reference(ref)
+
+
+@pytest.fixture
+def local_registration(tmp_path, monkeypatch):
+    root, library = tmp_path / "toolkit", tmp_path / "library"
+    root.mkdir()
+    library.mkdir()
+    hashes = {}
+    for component in omni._ASSETS:
+        asset = root / component
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        data = (b"language_id\tlanguage_name\nja\tJapanese\npl\tPolish\n"
+                if component == omni._CATALOG else component.encode("utf-8"))
+        asset.write_bytes(data)
+        hashes[component] = sha256(data).hexdigest()
+    monkeypatch.setattr(omni, "_ASSETS", hashes)
+    monkeypatch.setattr(omni, "_interpreter", lambda root: Path(sys.executable).resolve())
+    ref = write_pcm(tmp_path / "reference.wav", 3 * RATE)
+    manifest = omni.prepare_profile(
+        ref, "Український контрольний текст.", root, tmp_path / "profile",
+        name="Synthetic fixture", languages=("ja", "pl"), device="CPU", authorized=True,
+    )
+    store = EngineProfileStore(library)
+    registered = store.register(manifest)
+    engine = omni.OmniVoiceEngine(store, registered)
+    return root, engine, ref, manifest
+
+
+@pytest.mark.parametrize("component", tuple(omni._ASSETS), ids=lambda name: Path(name).name)
+def test_every_runtime_pin_blocks_cache_and_worker_until_restored(
+        local_registration, tmp_path, monkeypatch, component):
+    root, engine, ref, manifest = local_registration
+    before = engine.cache_identity(engine.voice_id)
+    source_bytes = ref.read_bytes()
+    manifest_bytes = manifest.read_bytes()
+    asset = root / component
+    original = asset.read_bytes()
+    # Same-size mutation: neither length nor the declared hash is updated.
+    asset.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+    calls = []
+
+    def unexpected_worker(*args, **kwargs):
+        calls.append(True)
+        pytest.fail("Changed runtime must not launch its worker")
+
+    monkeypatch.setattr(omni, "_run", unexpected_worker)
+    with pytest.raises(ModelManifestError, match="file changed"):
+        engine.cache_identity(engine.voice_id)
+    target = tmp_path / "take.wav"
+    with pytest.raises(ModelManifestError, match="file changed"):
+        engine.synthesize("今日は。", target, voice=engine.voice_id, language="ja")
+    assert not calls and not target.exists()
+    assert not list(tmp_path.glob(".omnivoice-render-*"))
+    assert ref.read_bytes() == source_bytes
+    assert manifest.read_bytes() == manifest_bytes
+    assert (manifest.parent / "sample.wav").read_bytes() == source_bytes
+    asset.write_bytes(original)
+    assert engine.cache_identity(engine.voice_id) == before
