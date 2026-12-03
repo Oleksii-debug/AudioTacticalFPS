@@ -95,23 +95,44 @@ def _verify_export_pcm(path, frames, intervals, *, master=None):
             require(audible, 'A stem or chapter interval is digitally silent.')
 
 
+def _completion_names(folder, records):
+    """Admit portable file identities before touching any listed payload."""
+    from carr_library.audio.paths import filename_component
+
+    require(type(records) is list, 'Invalid completion inventory.')
+    names, folded = set(), {'complete.json'}
+    for row in records:
+        require(type(row) is dict, 'Invalid completion entry.')
+        name = filename_component(row.get('name'))
+        key = name.casefold()
+        require(key not in folded, 'Unsafe or duplicate completion entry.')
+        require(type(row.get('size')) is int and row['size'] >= 0
+                and type(row.get('sha256')) is str
+                and re.fullmatch(r'[0-9a-f]{64}', row['sha256']),
+                'Invalid completion file identity.')
+        names.add(name)
+        folded.add(key)
+    require({path.name for path in folder.iterdir()} == names | {'complete.json'},
+            'Completion directory inventory mismatch.')
+    return names
+
+
 def verify_render(result, expected, *, stem_label='Narrator'):
     # The existing dry-stem probe keeps its strict default. Callers with a
     # typed pre-master plan must supply that plan's exact expected label.
     require(result['status'] == 'complete', 'Incomplete render.')
     folder = Path(result['output']).parent
     require(Path(result['output']).name == 'master.mp3', 'Unexpected output format.')
-    manifest = read_json(folder / 'complete.json')
-    names = set()
+    from carr_library.audio.jobs import verified_reader
+
+    with verified_reader(folder / 'complete.json') as stream:
+        manifest = json.load(stream)
+    names = _completion_names(folder, manifest['files'])
     for row in manifest['files']:
-        name = row['name']
-        require(type(name) is str and Path(name).name == name and name not in {'.', '..'}
-                and name not in names and '/' not in name and '\\' not in name,
-                'Unsafe or duplicate completion entry.')
-        names.add(name)
-        path = folder / name
-        require(path.is_file() and not path.is_symlink() and path.stat().st_size == row['size']
-                and sha(path) == row['sha256'], 'Completion file mismatch.')
+        with verified_reader(folder / row['name']) as stream:
+            require(os.fstat(stream.fileno()).st_size == row['size']
+                    and hashlib.file_digest(stream, 'sha256').hexdigest() == row['sha256'],
+                    'Completion file mismatch.')
     require({'master.wav', 'master.mp3', 'timeline.json', 'subtitles.srt'} <= names,
             'Missing master or timeline files.')
     with wave.open(str(folder / 'master.wav'), 'rb') as audio:
@@ -453,8 +474,9 @@ class CountingRegistry:
     def cache_identity(self, *args, **kwargs):
         return self.registry.cache_identity(*args, **kwargs)
 
-    def segment_limit(self, voice):
-        return self.registry.segment_limit(voice)
+    def segment_limit(self, voice, *, cancelled=lambda: False):
+        from carr_library.audio.engines import speech_segment_limit
+        return speech_segment_limit(self.registry, voice, cancelled=cancelled)
 
     def synthesize(self, text, output, *, voice, language, **kwargs):
         result = self.registry.synthesize(text, output, voice=voice, language=language, **kwargs)

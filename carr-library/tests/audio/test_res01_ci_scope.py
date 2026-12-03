@@ -11,7 +11,7 @@ SHARED = {
     PRODUCT + "pyproject.toml",
     PRODUCT + "src/carr_library/runtime_settings.py",
     *(PRODUCT + "src/carr_library/audio/" + name + ".py" for name in (
-        "engines", "jobs", "models", "model_manifest", "voice_profiles", "ffmpeg",
+        "engines", "jobs", "paths", "models", "model_manifest", "voice_profiles", "ffmpeg",
         "kx47_voice_profile", "kx47_named_voice", "kx47_omnivoice", "openvoice_npz",
     )),
 }
