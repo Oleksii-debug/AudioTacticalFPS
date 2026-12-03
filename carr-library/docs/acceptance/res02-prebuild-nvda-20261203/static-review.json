@@ -1,0 +1,80 @@
+{
+  "schema": "resonance-prebuild-nvda-static-review/1",
+  "status": "STATIC_REVIEW_ONLY",
+  "base_tree": "601972f5214d4e54e432f3827b38aa0b15e6a3fc",
+  "base_workflow_blob": "4fb7d660dcb476d41494a4892091489aec6c55ab",
+  "proposed_workflow_sha256": "e96fe9fe4dc88c828cd9ff5012dc79d5fcf3f7751dc748a91523af646d964cda",
+  "proposal": "Require complete UK/EN source and isolated-wheel reader NVDA before any final launcher/bundle command; retain all previous gates",
+  "diagnostic_harness_blob": "7f806423574c389dc09e54cd58f5eaf16c54bd52",
+  "diagnostic_contract_blob": "283882998c2fa53f498d01535893413a7f2df182",
+  "diagnostic_cases": 14,
+  "checks": {
+    "observation_contract_before_acquisition": true,
+    "acquisition_before_full_four_mode_gate": true,
+    "full_four_mode_gate_before_model": true,
+    "all_main_build_calls_after_gate": true,
+    "auxiliary_requires_main": true,
+    "source_setup_ui_test_retained": true,
+    "managed_loopback_source_and_installed_retained": true,
+    "original_workflow_restored_byte_identical": true,
+    "original_final_evidence_upload_always_retained": true,
+    "no_new_continue_on_error": true
+  },
+  "construction_commands": [
+    {
+      "job": "integrated-desktop",
+      "line": 903,
+      "command": "python packaging/native-launcher/build_launcher.py --zig $launcherCompiler --toolchain-archive $launcherArchive --output-dir $launcherOutput --build-probe",
+      "ordering": "After mandatory prebuild NVDA step in the same job"
+    },
+    {
+      "job": "integrated-desktop",
+      "line": 948,
+      "command": "& $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $baseBundle | Tee-Object 'ci-results/full-bundle-build.json'",
+      "ordering": "After mandatory prebuild NVDA step in the same job"
+    },
+    {
+      "job": "integrated-desktop",
+      "line": 950,
+      "command": "& $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --audio-dir $env:CARR_CI_AUDIO_DIR --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $baseBundle | Tee-Object 'ci-results/full-bundle-build.json'",
+      "ordering": "After mandatory prebuild NVDA step in the same job"
+    },
+    {
+      "job": "integrated-desktop",
+      "line": 1669,
+      "command": "& $env:CARR_PYTHON -B packaging/build_windows_bundle.py --wheel $wheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $env:CARR_CI_OCR_DIR --ocr-source-archive $ocrSource --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $source --output $core 2>&1 | Tee-Object ci-results/full-transfer-build.txt",
+      "ordering": "After mandatory prebuild NVDA step in the same job"
+    },
+    {
+      "job": "native-local-preinstall",
+      "line": 2820,
+      "command": "python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core",
+      "ordering": "Job requires integrated-desktop success"
+    }
+  ],
+  "source_nvda_version": "2026.3.1",
+  "retained_packaged_nvda_version": "2026.3.2",
+  "acquisition_donor": {
+    "ref": "645601e0f50b934dab9d022476bb3c43b6822ed4",
+    "path": ".github/workflows/res02-actual-nvda.yml"
+  },
+  "evidence_directory": "carr-library/ci-results/prebuild-nvda/",
+  "evaluation": {
+    "yaml_parser": "NOT_RUN",
+    "powershell_parser": "NOT_RUN",
+    "source_contract_execution": "NOT_RUN",
+    "actual_prebuild_nvda": "NOT_RUN",
+    "final_build": "NOT_RUN"
+  },
+  "limitation": "Original source/isolated-wheel NVDA Ctrl+R failure in both locales remains unresolved; this change preserves and strengthens failure gating only.",
+  "whole_run_acceptance": "All existing terminal jobs remain required, including native-local-preinstall after integrated-desktop; no skipped legacy gate qualifies.",
+  "nonconstruction_reference": [
+    {
+      "job": "integrated-desktop",
+      "line": 977,
+      "command": "spec = importlib.util.spec_from_file_location('bundle_sbom_source', project / 'packaging/build_windows_bundle.py')",
+      "ordering": "After mandatory prebuild NVDA step in the same job",
+      "kind": "metadata helper import; no bundle construction call"
+    }
+  ]
+}

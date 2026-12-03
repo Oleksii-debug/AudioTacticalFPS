@@ -106,6 +106,77 @@ class SentencePieceProcessor:
     assert ResourceBroker.for_app(app.root).snapshot()['leases'] == []
 
 
+
+def _application_layout(tmp_path, monkeypatch, *, checkout=False):
+    """Synthetic interpreter paths only; no installed/native-runtime claim."""
+    bundle = tmp_path / 'application'
+    environment = bundle / '.venv'
+    runtime = bundle / 'runtime'
+    runtime.mkdir(parents=True)
+    environment.mkdir()
+    marker = runtime / 'layout-fixture.txt'
+    marker.write_bytes(b'Synthetic application layout, not a Python runtime.')
+    atomic_json(bundle / 'bundle-manifest.json', {
+        'schema': 1, 'target': 'Windows x64 / CPython 3.11',
+        'bundled_native_runtime': False,
+        'files': {'runtime/layout-fixture.txt': digest(marker.read_bytes())}})
+    product = tmp_path / 'checkout' / 'src' if checkout else environment / 'Lib' / 'site-packages'
+    module = product / 'carr_library' / 'assistant' / 'translation_setup.py'
+    module.parent.mkdir(parents=True)
+    module.write_text('# Synthetic package location only.\n', encoding='utf-8')
+    monkeypatch.setattr(sys, 'prefix', str(environment))
+    monkeypatch.setattr(sys, 'base_prefix', str(runtime))
+    monkeypatch.setattr(setup, '__file__', str(module))
+    return SimpleNamespace(bundle=bundle, environment=environment, product=product)
+
+
+@pytest.mark.parametrize('placement', ['bundle', 'environment', 'source-with-bundle', 'source', 'library'])
+def test_setup_refuses_program_and_library_overlap_before_download(tmp_path, monkeypatch, placement):
+    approved = setup.plan()
+    library = tmp_path / 'library'
+    library.mkdir()
+    layout = _application_layout(tmp_path, monkeypatch,
+                                 checkout=placement in ('source-with-bundle', 'source'))
+    if placement == 'source':
+        # Genuine discovery sees no enclosing bundle in source mode. Retain the
+        # pre-existing source boundary instead of widening it to the checkout.
+        plain_python = tmp_path / 'unbundled-python'
+        plain_python.mkdir()
+        monkeypatch.setattr(sys, 'prefix', str(plain_python))
+        monkeypatch.setattr(sys, 'base_prefix', str(plain_python))
+    parents = {'bundle': layout.bundle, 'environment': layout.environment,
+               'source-with-bundle': layout.product, 'source': layout.product, 'library': library}
+    destination = parents[placement] / 'new-owner-runtime'
+    monkeypatch.setattr(setup, '_download', lambda *a, **k: pytest.fail('download before path admission'))
+    monkeypatch.setattr(setup.os, 'add_dll_directory',
+                        lambda *a, **k: pytest.fail('path admission must not activate DLLs'), raising=False)
+    with pytest.raises(ValueError, match='outside the library and application'):
+        setup.install(library, destination, approved, approved=True)
+    assert not destination.exists()
+    assert not list(destination.parent.glob('.translation-*'))
+    assert not (library / 'runtime' / 'resources').exists()
+
+
+def test_setup_rejects_invalid_discovered_bundle_before_download(tmp_path, monkeypatch):
+    approved = setup.plan()
+    library = tmp_path / 'library'
+    library.mkdir()
+    layout = _application_layout(tmp_path, monkeypatch)
+    manifest = layout.bundle / 'bundle-manifest.json'
+    invalid = json.loads(manifest.read_text(encoding='utf-8'))
+    invalid['bundled_native_runtime'] = True
+    atomic_json(manifest, invalid)
+    destination = tmp_path / 'external-owner-runtime'
+    monkeypatch.setattr(setup, '_download', lambda *a, **k: pytest.fail('download before bundle admission'))
+    monkeypatch.setattr(setup.os, 'add_dll_directory',
+                        lambda *a, **k: pytest.fail('path admission must not activate DLLs'), raising=False)
+    with pytest.raises(ValueError, match='declared native runtime supplement is missing'):
+        setup.install(library, destination, approved, approved=True)
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.translation-*'))
+    assert not (library / 'runtime' / 'resources').exists()
+
+
 def test_owned_server_starts_health_checks_and_releases_actual_port_and_resources(installed):
     current = installed
     before = current.manager.providers.profiles()
@@ -284,7 +355,10 @@ def test_second_runtime_registration_keeps_both_profiles_and_exact_re_registrati
     assert installed.manager.health()['profile_id'] == second.id
 
 
-def test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it(installed, monkeypatch):
+@pytest.mark.parametrize('layout', ['ordinary', 'installed'])
+def test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it(installed, monkeypatch, layout):
+    if layout == 'installed':
+        _application_layout(installed.root.parent, monkeypatch)
     # The download transport supplies only the existing synthetic fixture's
     # exact pinned bytes. Publication, wheel admission and registration are real.
     observed = []

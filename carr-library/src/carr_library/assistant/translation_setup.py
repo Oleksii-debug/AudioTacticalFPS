@@ -263,9 +263,18 @@ def install(library_root, destination, approved_plan, *, approved=False,
     _stop(cancelled)
     library_root = checked_directory(library_root)
     output = local_path(destination, must_exist=False)
-    product = Path(__file__).absolute().parents[2]
+    products = [Path(__file__).absolute().parents[2]]
+    # Keep the source-package boundary even when a checkout runs through a
+    # bundled interpreter, and also protect that interpreter's whole bundle.
+    from ..native_runtime import _discover, _bundle_admission
+    bundle = _discover()
+    if bundle is not None:
+        _, outer_digest = _bundle_admission(bundle)
+        if outer_digest is not None:
+            products.append(bundle)
     if (output.is_relative_to(library_root) or library_root.is_relative_to(output)
-            or output.is_relative_to(product) or product.is_relative_to(output)):
+            or any(output.is_relative_to(product) or product.is_relative_to(output)
+                   for product in products)):
         raise ValueError('Choose a new model folder outside the library and application.')
     if os.path.lexists(output):
         raise FileExistsError('Choose a new model folder; existing files are never replaced.')
