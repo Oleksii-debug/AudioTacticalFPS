@@ -1,0 +1,530 @@
+{
+  "schema": "resonance-acestep-shift-comparison-acceptance/1",
+  "status": "DIAGNOSTIC_COMPLETE_QUIET_OUTPUT_UNRESOLVED",
+  "workflow_conclusion": "SUCCESS",
+  "scope": "ONE_INFERENCE_SHIFT_COMPARISON",
+  "diagnostic_commit": "4e6381a0a3f547e98290d6756e8d225ee4112b63",
+  "diagnostic_tree": "48f0e0b6af4073ef9856e5cc7bbc3925aef36d56",
+  "product_commit": "763b4589646bb92a1cfdcfecb939874535f32a58",
+  "product_tree": "4cd8b84137fd054684780d70d4d48ef72e5e97f2",
+  "upstream_commit": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "run_id": 47220553464,
+  "job_id": 144661348429,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47220553464",
+  "worker_sha256": "000a4f8e5b870cb802fbfb153eeeac9688cdec691f0717d09bb64418cd09e212",
+  "source_gate": {
+    "run_id": 47219164658,
+    "passed_per_os": 94,
+    "failed": 0,
+    "skipped": 0,
+    "evidence_commit": "47371ed35d69e9dde1661169448b028b2b0871d5"
+  },
+  "baseline": {
+    "run_id": 47212496426,
+    "job_id": 144633300384,
+    "evidence_commit": "adf08c120ac5849b840db0cd0b32c747578061af",
+    "shift": 1,
+    "peak_pcm16": 9
+  },
+  "historical_failed_observation": {
+    "job_id": 144484092936,
+    "run_id": 47171021658,
+    "status": "FAIL"
+  },
+  "actual": {
+    "observation": "OBSERVED",
+    "errors": [],
+    "original_worker_returned": true,
+    "mechanical_inference_status": "PASS",
+    "actual_inferences": 1,
+    "worker": {
+      "returncode": 0,
+      "elapsed_seconds": 89.96800000000007,
+      "owned_cleanup_completed": true,
+      "total_stderr_bytes": 13687,
+      "retained_bytes": 13687,
+      "tail_sha256": "e0f20a57ae6170cf3e914db14c7a5d5a215766f222afddca98e0c745f7efd23b",
+      "stderr_tail": "\u001b[32m2026-12-03 22:51:06.487\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.training.lora_injection\u001b[0m:\u001b[36m<module>\u001b[0m:\u001b[36m74\u001b[0m - \u001b[33m\u001b[1mPEFT library not installed. LoRA training will not be available.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.487\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.training.lora_utils\u001b[0m:\u001b[36m<module>\u001b[0m:\u001b[36m17\u001b[0m - \u001b[33m\u001b[1mPEFT library not installed. LoRA training will not be available.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.487\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.training.lokr_utils\u001b[0m:\u001b[36m<module>\u001b[0m:\u001b[36m24\u001b[0m - \u001b[33m\u001b[1mLyCORIS library not installed. LoKr training/inference unavailable. Install with: pip install lycoris-lora\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.487\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.training.data_module\u001b[0m:\u001b[36m<module>\u001b[0m:\u001b[36m25\u001b[0m - \u001b[33m\u001b[1mLightning not installed. Training module will not be available.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.503\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.training.trainer\u001b[0m:\u001b[36m<module>\u001b[0m:\u001b[36m29\u001b[0m - \u001b[33m\u001b[1mLightning Fabric not installed. Training will use basic training loop.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.503\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.training.trainer\u001b[0m:\u001b[36m<module>\u001b[0m:\u001b[36m40\u001b[0m - \u001b[33m\u001b[1mbitsandbytes not installed. Using standard AdamW.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m645\u001b[0m - \u001b[33m\u001b[1m================================================================================\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m646\u001b[0m - \u001b[33m\u001b[1m\\u26a0\\ufe0f GPU NOT DETECTED - DIAGNOSTIC INFORMATION\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m647\u001b[0m - \u001b[33m\u001b[1m================================================================================\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m725\u001b[0m - \u001b[33m\u001b[1m\\u26a0\\ufe0f PyTorch build type: CPU-only\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m726\u001b[0m - \u001b[33m\u001b[1m\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m727\u001b[0m - \u001b[33m\u001b[1mYou have installed a CPU-only version of PyTorch!\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m728\u001b[0m - \u001b[33m\u001b[1m\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m729\u001b[0m - \u001b[33m\u001b[1mFor NVIDIA GPUs:\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m730\u001b[0m - \u001b[33m\u001b[1m  pip install torch --index-url https://download.pytorch.org/whl/cu121\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m731\u001b[0m - \u001b[33m\u001b[1m\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m732\u001b[0m - \u001b[33m\u001b[1mFor AMD GPUs with ROCm:\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m733\u001b[0m - \u001b[33m\u001b[1m  Windows: See requirements-rocm.txt for detailed instructions\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m734\u001b[0m - \u001b[33m\u001b[1m  Linux: pip install torch --index-url https://download.pytorch.org/whl/rocm6.0\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m737\u001b[0m - \u001b[33m\u001b[1m\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m738\u001b[0m - \u001b[33m\u001b[1mFor more information, see README.md section 'AMD / ROCm GPUs'\u001b[0m\r\n\u001b[32m2026-12-03 22:51:06.534\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.gpu_config\u001b[0m:\u001b[36m_log_gpu_diagnostic_info\u001b[0m:\u001b[36m740\u001b[0m - \u001b[33m\u001b[1m================================================================================\u001b[0m\r\n\u001b[32m2026-12-03 22:51:11.381\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.init_service_loader\u001b[0m:\u001b[36m_load_main_model_from_checkpoint\u001b[0m:\u001b[36m174\u001b[0m - \u001b[1m[initialize_service] Attempting to load model with attention implementation: sdpa\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.097\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.mlx_vae_init\u001b[0m:\u001b[36m_init_mlx_vae\u001b[0m:\u001b[36m37\u001b[0m - \u001b[1m[MLX-VAE] MLX not available on this platform; skipping.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.128\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.inference\u001b[0m:\u001b[36mgenerate_music\u001b[0m:\u001b[36m662\u001b[0m - \u001b[1m[generate_music] LLM usage decision: thinking=False, use_cot_caption=False, use_cot_language=False, use_cot_metas=False, need_lm_for_cot=False, llm_initialized=False, use_lm=False\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.128\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music\u001b[0m:\u001b[36mgenerate_music\u001b[0m:\u001b[36m313\u001b[0m - \u001b[1m[generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.128\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music\u001b[0m:\u001b[36mgenerate_music\u001b[0m:\u001b[36m329\u001b[0m - \u001b[1m[generate_music] Starting generation...\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.128\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music\u001b[0m:\u001b[36mgenerate_music\u001b[0m:\u001b[36m332\u001b[0m - \u001b[1m[generate_music] Preparing inputs...\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.143\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.progress\u001b[0m:\u001b[36m_start_diffusion_progress_estimator\u001b[0m:\u001b[36m179\u001b[0m - \u001b[1m[progress] No timing history \\x97 using fallback estimate (2.5s/step for batch_size=1).  This will self-calibrate after the first generation.\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m119\u001b[0m - \u001b[1m\r\n======================================================================\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m120\u001b[0m - \u001b[1m\\U0001f50d [DEBUG] DiT TEXT ENCODER INPUT (Inference)\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m121\u001b[0m - \u001b[1m======================================================================\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m122\u001b[0m - \u001b[1mtext_prompt:\r\n# Instruction\r\nFill the audio semantic mask based on the given conditions:\r\n\r\n# Caption\r\nOriginal instrumental music, no vocals, calm mood, 90 beats per minute. Gentle instrumental piano with a simple melody and no vocals.\r\n\r\n# Metas\r\n- bpm: 90\r\n- timesignature: 4\r\n- keyscale: C major\r\n- duration: 10 seconds\r\n<|endoftext|>\r\n\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m123\u001b[0m - \u001b[1m======================================================================\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m124\u001b[0m - \u001b[1mlyrics_text:\r\n# Languages\r\nunknown\r\n\r\n# Lyric\r\n[Instrumental]<|endoftext|>\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.222\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_text\u001b[0m:\u001b[36m_prepare_text_conditioning_inputs\u001b[0m:\u001b[36m125\u001b[0m - \u001b[1m======================================================================\r\n\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.270\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_embed\u001b[0m:\u001b[36mpreprocess_batch\u001b[0m:\u001b[36m110\u001b[0m - \u001b[1m[preprocess_batch] Inferring prompt embeddings...\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.903\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.conditioning_embed\u001b[0m:\u001b[36mpreprocess_batch\u001b[0m:\u001b[36m113\u001b[0m - \u001b[1m[preprocess_batch] Inferring lyric embeddings...\u001b[0m\r\n\u001b[32m2026-12-03 22:51:43.997\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.service_generate_execute\u001b[0m:\u001b[36m_execute_service_generate_diffusion\u001b[0m:\u001b[36m173\u001b[0m - \u001b[1m[service_generate] Generating audio... (DiT backend: PyTorch (cpu))\u001b[0m\r\n\u001b[32m2026-12-03 22:51:55.670\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.service_generate_execute\u001b[0m:\u001b[36m_execute_service_generate_diffusion\u001b[0m:\u001b[36m276\u001b[0m - \u001b[1m[service_generate] DiT diffusion via PyTorch (cpu)...\u001b[0m\r\n\u001b[32m2026-12-03 22:51:58.800\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.models.common.dcw_correction\u001b[0m:\u001b[36m__init__\u001b[0m:\u001b[36m98\u001b[0m - \u001b[1m[DCW] Active \\x97 mode=double, scaler=0.0500, high_scaler=0.0200, wavelet='haar'\u001b[0m\r\n\u001b[32m2026-12-03 22:52:01.732\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.models.common.dcw_loader\u001b[0m:\u001b[36m_try_import\u001b[0m:\u001b[36m39\u001b[0m - \u001b[33m\u001b[1mDCW is enabled but 'pytorch_wavelets' is not installed. Install with `pip install pytorch_wavelets PyWavelets` to use Differential Correction in Wavelet domain. Falling back to no-op for this generation.\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.587\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_prepare_generate_music_decode_state\u001b[0m:\u001b[36m42\u001b[0m - \u001b[1m[generate_music] Model generation completed. Decoding latents...\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.602\u001b[0m | \u001b[34m\u001b[1mDEBUG   \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_prepare_generate_music_decode_state\u001b[0m:\u001b[36m64\u001b[0m - \u001b[34m\u001b[1m[generate_music] pred_latents: torch.Size([1, 250, 64]), dtype=torch.float32\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.602\u001b[0m | \u001b[34m\u001b[1mDEBUG   \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_prepare_generate_music_decode_state\u001b[0m:\u001b[36m65\u001b[0m - \u001b[34m\u001b[1m[generate_music] time_costs: {'encoder_time_cost': 3.0736048221588135, 'diffusion_time_cost': 20.79042387008667, 'diffusion_per_step_time_cost': 2.5988029837608337, 'total_time_cost': 23.864028692245483, 'offload_time_cost': 0.0}\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m127\u001b[0m - \u001b[1m[generate_music] Decoding latents with VAE...\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[34m\u001b[1mDEBUG   \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m136\u001b[0m - \u001b[34m\u001b[1m[generate_music] Before VAE decode: allocated=0.00GB, max=0.00GB\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m154\u001b[0m - \u001b[1m[generate_music] Effective free VRAM before VAE decode: 0.00 GB\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[33m\u001b[1mWARNING \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m159\u001b[0m - \u001b[33m\u001b[1m[generate_music] Only 0.00 GB free VRAM; auto-enabling CPU VAE decode\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m165\u001b[0m - \u001b[1m[generate_music] Moving VAE to CPU for decode (ACESTEP_VAE_ON_CPU=1)...\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m172\u001b[0m - \u001b[1m[generate_music] Using tiled VAE decode to reduce VRAM usage...\u001b[0m\r\n\u001b[32m2026-12-03 22:52:19.603\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.vae_decode\u001b[0m:\u001b[36mtiled_decode\u001b[0m:\u001b[36m56\u001b[0m - \u001b[1m[tiled_decode] chunk_size=256, offload_wav_to_cpu=True, latents_shape=torch.Size([1, 64, 250])\u001b[0m\r\n\u001b[32m2026-12-03 22:52:27.710\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m190\u001b[0m - \u001b[1m[generate_music] Restoring VAE to original device after CPU decode path...\u001b[0m\r\n\u001b[32m2026-12-03 22:52:27.836\u001b[0m | \u001b[34m\u001b[1mDEBUG   \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_decode\u001b[0m:\u001b[36m_decode_generate_music_pred_latents\u001b[0m:\u001b[36m193\u001b[0m - \u001b[34m\u001b[1m[generate_music] After VAE decode: allocated=0.00GB, max=0.00GB\u001b[0m\r\n\u001b[32m2026-12-03 22:52:30.245\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_payload\u001b[0m:\u001b[36m_build_generate_music_success_payload\u001b[0m:\u001b[36m38\u001b[0m - \u001b[1m[generate_music] VAE decode completed. Preparing audio tensors...\u001b[0m\r\n\u001b[32m2026-12-03 22:52:30.245\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36macestep.core.generation.handler.generate_music_payload\u001b[0m:\u001b[36m_build_generate_music_success_payload\u001b[0m:\u001b[36m50\u001b[0m - \u001b[1m[generate_music] Done! Generated 1 audio tensors.\u001b[0m\r\n\u001b[32m2026-12-03 22:52:30.466\u001b[0m | \u001b[34m\u001b[1mDEBUG   \u001b[0m | \u001b[36macestep.audio_utils\u001b[0m:\u001b[36msave_audio\u001b[0m:\u001b[36m319\u001b[0m - \u001b[34m\u001b[1m[AudioSaver] Saved audio to D:\\a\\_temp\\ace-diffusion-owned-work\\actual-audio\\ten-seconds.music-work\\.ace-step-f4j9iy27\\e9e5d479-50e4-12a3-a4c9-9e98f9992d15.wav (wav, 48000Hz)\u001b[0m\r\n",
+      "worker_sha256": "000a4f8e5b870cb802fbfb153eeeac9688cdec691f0717d09bb64418cd09e212",
+      "diagnostic_bootstrap_sha256": "988c4d9c0712fe2961a7591573bdfcc696428819690bcf5b5a3ca40fbf6cae94",
+      "scope": "ACTUAL_ORIGINAL_OWNED_PROCESS_WITH_SOURCE_BOUND_DIAGNOSTIC_BOOTSTRAP"
+    },
+    "elapsed_seconds": 314.23400000000004,
+    "runtime_manifest_sha256": "e9db089127adf9433f7278241a083e5009ade83b0a7dc52b3813729ceb576d2b",
+    "runtime_unchanged": true,
+    "audio_runtime_unchanged": true
+  },
+  "generation": {
+    "audio_cover_strength": 1,
+    "cfg_interval_end": 1,
+    "cfg_interval_start": 0,
+    "cover_noise_strength": 0,
+    "dcw_enabled": true,
+    "dcw_high_scaler": 0.02,
+    "dcw_mode": "double",
+    "dcw_scaler": 0.05,
+    "dcw_wavelet": "haar",
+    "diffusion_guidance_scale": 1,
+    "infer_method": "ode",
+    "infer_steps": 8,
+    "repaint_mask_present": false,
+    "retake_variance": 0,
+    "sampler_mode": "euler",
+    "seed": [
+      42
+    ],
+    "shift": 3,
+    "use_adg": false,
+    "velocity_ema_factor": 0,
+    "velocity_norm_threshold": 0
+  },
+  "loading": {
+    "dit": {
+      "attention_implementation": "sdpa",
+      "checkpoint_keys": 677,
+      "checkpoint_keys_absent_in_loaded_model": [],
+      "devices": [
+        "cpu"
+      ],
+      "dtype_pairs": {
+        "BF16 -> torch.float32": 677
+      },
+      "dtypes": [
+        "torch.float32"
+      ],
+      "key_shape_match": true,
+      "loaded_keys": 677,
+      "loaded_keys_absent_in_checkpoint": [],
+      "loaded_weight_value_equality": "NOT_ATTESTED",
+      "loading_info_requested": false,
+      "matched_keys": 677,
+      "mismatched_shapes": [],
+      "training_modules": []
+    },
+    "text": {
+      "checkpoint_keys": 310,
+      "checkpoint_keys_absent_in_loaded_model": [],
+      "devices": [
+        "cpu"
+      ],
+      "dtype_pairs": {
+        "BF16 -> torch.float32": 310
+      },
+      "dtypes": [
+        "torch.float32"
+      ],
+      "key_shape_match": true,
+      "loaded_keys": 310,
+      "loaded_keys_absent_in_checkpoint": [],
+      "loaded_weight_value_equality": "NOT_ATTESTED",
+      "loading_info_requested": false,
+      "matched_keys": 310,
+      "mismatched_shapes": [],
+      "training_modules": []
+    }
+  },
+  "conditioning_comparison": {
+    "same_task": true,
+    "same_batch": true,
+    "same_noise": true,
+    "same_original_silence": true,
+    "same_key_shape_metadata": true,
+    "same_preprocessing": false,
+    "same_conditioning": false,
+    "changed_tensor_hashes": [
+      {
+        "path": "preprocessed.0.text_embeddings.sha256",
+        "baseline": "4ba5b4080c1c90e7538eb092991c53c8f9bca54f797de5b11745ff187398e69a",
+        "candidate": "034ebdfbf0c6b06e16c957a48d184b8028d5b3edddf935ce7dde83bf58a91a9f"
+      },
+      {
+        "path": "conditions.0.encoder_states.sha256",
+        "baseline": "611ae16e4567158424e6e21f365012b269e5c1611d7786f271fad003173d6b46",
+        "candidate": "97a84a568dafd8cb51984f76eba0568f92d7959a533bf07185912ad0a7e79f6c"
+      },
+      {
+        "path": "conditions.1.encoder_states.sha256",
+        "baseline": "611ae16e4567158424e6e21f365012b269e5c1611d7786f271fad003173d6b46",
+        "candidate": "97a84a568dafd8cb51984f76eba0568f92d7959a533bf07185912ad0a7e79f6c"
+      }
+    ],
+    "numeric_statistic_differences": 29,
+    "maximum_absolute_statistic_difference": 0.000019073486328125,
+    "groups": [
+      {
+        "key": "preprocessed.0.text_embeddings",
+        "count": 9,
+        "max_abs": 0.000019073486328125,
+        "largest": [
+          {
+            "path": "preprocessed.0.text_embeddings.statistics.overall.minimum",
+            "baseline": -32.964603424072266,
+            "candidate": -32.96458435058594,
+            "absolute": 0.000019073486328125
+          },
+          {
+            "path": "preprocessed.0.text_embeddings.statistics.overall.peak",
+            "baseline": 32.964603424072266,
+            "candidate": 32.96458435058594,
+            "absolute": 0.000019073486328125
+          },
+          {
+            "path": "preprocessed.0.text_embeddings.statistics.temporal_ac_rms.maximum",
+            "baseline": 10.266382405491475,
+            "candidate": 10.266382127555199,
+            "absolute": 2.779362766602844e-7
+          }
+        ]
+      },
+      {
+        "key": "conditions.0.encoder_states",
+        "count": 10,
+        "max_abs": 0.000003814697265625,
+        "largest": [
+          {
+            "path": "conditions.0.encoder_states.statistics.overall.maximum",
+            "baseline": 54.59181213378906,
+            "candidate": 54.5918083190918,
+            "absolute": 0.000003814697265625
+          },
+          {
+            "path": "conditions.0.encoder_states.statistics.overall.minimum",
+            "baseline": -58.404117584228516,
+            "candidate": -58.40411376953125,
+            "absolute": 0.000003814697265625
+          },
+          {
+            "path": "conditions.0.encoder_states.statistics.overall.peak",
+            "baseline": 58.404117584228516,
+            "candidate": 58.40411376953125,
+            "absolute": 0.000003814697265625
+          }
+        ]
+      },
+      {
+        "key": "conditions.1.encoder_states",
+        "count": 10,
+        "max_abs": 0.000003814697265625,
+        "largest": [
+          {
+            "path": "conditions.1.encoder_states.statistics.overall.maximum",
+            "baseline": 54.59181213378906,
+            "candidate": 54.5918083190918,
+            "absolute": 0.000003814697265625
+          },
+          {
+            "path": "conditions.1.encoder_states.statistics.overall.minimum",
+            "baseline": -58.404117584228516,
+            "candidate": -58.40411376953125,
+            "absolute": 0.000003814697265625
+          },
+          {
+            "path": "conditions.1.encoder_states.statistics.overall.peak",
+            "baseline": 58.404117584228516,
+            "candidate": 58.40411376953125,
+            "absolute": 0.000003814697265625
+          }
+        ]
+      }
+    ],
+    "scope": "Comparison of retained hashes and reported statistics only; not an elementwise difference bound and not attribution of a cause."
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "t": 1,
+      "baseline_t": 1,
+      "temporal_ac_rms": 1.0011215523348058,
+      "predicted_clean_correlation": 0.5677144093472144,
+      "predicted_clean_rmse": 0.8869159696401467,
+      "euler_residual_rmse": null
+    },
+    {
+      "step": 2,
+      "t": 0.9545454382896423,
+      "baseline_t": 0.875,
+      "temporal_ac_rms": 0.9660507836088325,
+      "predicted_clean_correlation": 0.9790489254635196,
+      "predicted_clean_rmse": 0.20328712518807907,
+      "euler_residual_rmse": 2.484093820781367e-8
+    },
+    {
+      "step": 3,
+      "t": 0.8999999761581421,
+      "baseline_t": 0.75,
+      "temporal_ac_rms": 0.9150540155983969,
+      "predicted_clean_correlation": 0.9942236099527646,
+      "predicted_clean_rmse": 0.1091699126708724,
+      "euler_residual_rmse": 2.349233265222221e-8
+    },
+    {
+      "step": 4,
+      "t": 0.8333333134651184,
+      "baseline_t": 0.625,
+      "temporal_ac_rms": 0.8519755072386362,
+      "predicted_clean_correlation": 0.9966176601530162,
+      "predicted_clean_rmse": 0.1089543469530578,
+      "euler_residual_rmse": 2.2302912415718797e-8
+    },
+    {
+      "step": 5,
+      "t": 0.75,
+      "baseline_t": 0.5,
+      "temporal_ac_rms": 0.7700654942256551,
+      "predicted_clean_correlation": 0.996603699561756,
+      "predicted_clean_rmse": 0.110908916443748,
+      "euler_residual_rmse": 2.0972714511014e-8
+    },
+    {
+      "step": 6,
+      "t": 0.6428571343421936,
+      "baseline_t": 0.375,
+      "temporal_ac_rms": 0.6657955089182952,
+      "predicted_clean_correlation": 0.9975631203747247,
+      "predicted_clean_rmse": 0.11617515557114624,
+      "euler_residual_rmse": 2.0516172892316187e-8
+    },
+    {
+      "step": 7,
+      "t": 0.5,
+      "baseline_t": 0.25,
+      "temporal_ac_rms": 0.5213258045206552,
+      "predicted_clean_correlation": 0.9977463064641058,
+      "predicted_clean_rmse": 0.11410157354210533,
+      "euler_residual_rmse": 2.0161513677785725e-8
+    },
+    {
+      "step": 8,
+      "t": 0.30000001192092896,
+      "baseline_t": 0.125,
+      "temporal_ac_rms": 0.31796465725459316,
+      "predicted_clean_correlation": 0.9974795263211074,
+      "predicted_clean_rmse": 0.11571391239099431,
+      "euler_residual_rmse": 2.3815131813619268e-8
+    }
+  ],
+  "generated": {
+    "sha256": "2f750a5372d8f900ce5c9a40c8e0f042cc715d59c53d5e77fe7af94f1f0a53e5",
+    "bytes": 64000,
+    "shape": [
+      1,
+      250,
+      64
+    ],
+    "dtype": "torch.float32",
+    "overall": {
+      "ac_rms": 1.0546432989685468,
+      "elements": 16000,
+      "maximum": 1.8796749114990234,
+      "mean": -0.20499402486361215,
+      "minimum": -6.91806697845459,
+      "nonzero_elements": 16000,
+      "peak": 6.91806697845459,
+      "rms": 1.0743812350786115
+    },
+    "temporal_ac_rms": {
+      "channels": 64,
+      "maximum": 0.12621939280246175,
+      "median": 0.056891081952437327,
+      "minimum": 0.036344795653695285,
+      "root_mean_square": 0.06620137990157555
+    },
+    "versus_original_silence": {
+      "correlation": 0.9974795263176011,
+      "elements": 16000,
+      "maximum_absolute_difference": 0.6451287269592285,
+      "rmse": 0.11571391233264573
+    }
+  },
+  "authored_wave": {
+    "sha256": "85caf73b0ff96c9cfe85bbd4c251346b3b7de07942b178accaa51a0e3e2f2d6b",
+    "bytes": 3840088,
+    "format": "FLOAT",
+    "sample_rate": 48000,
+    "frames": 480000,
+    "channels": 2,
+    "channel_correlation": 0.7786864833868996,
+    "per_channel": [
+      {
+        "mean": 0.0011345896252751117,
+        "nonzero_samples": 480000,
+        "peak": 0.0012739850208163261,
+        "peak_dbfs": -57.89671356583844,
+        "peak_pcm16_equivalent": 41.745941162109375,
+        "rms": 0.0011346090209927938,
+        "rms_dbfs": -58.90307535581384,
+        "derived_ac_rms": 0.00000663420954654866,
+        "derived_ac_dbfs": -103.56421630157482,
+        "derivation": "sqrt(recorded_rms^2 - recorded_mean^2); no sample changes"
+      },
+      {
+        "mean": 0.0004967076386499684,
+        "nonzero_samples": 480000,
+        "peak": 0.00108629884198308,
+        "peak_dbfs": -59.281013668598675,
+        "peak_pcm16_equivalent": 35.59584045410156,
+        "rms": 0.0004967295654715855,
+        "rms_dbfs": -66.07759979832251,
+        "derived_ac_rms": 0.0000046672176253656275,
+        "derived_ac_dbfs": -106.61883896283312,
+        "derivation": "sqrt(recorded_rms^2 - recorded_mean^2); no sample changes"
+      }
+    ],
+    "arithmetic_channel_mean": {
+      "mean": 0.0008156486319625401,
+      "nonzero_samples": 480000,
+      "peak": 0.000908121932297945,
+      "peak_dbfs": -60.837116708676575,
+      "peak_pcm16_equivalent": 29.757339477539062,
+      "rms": 0.0008156661051486182,
+      "rms_dbfs": -61.76975168686561,
+      "derived_ac_rms": 0.0000053389386542055966,
+      "derived_ac_dbfs": -105.45090138540058,
+      "derivation": "sqrt(recorded_rms^2 - recorded_mean^2); no sample changes"
+    },
+    "arithmetic_channel_mean_scope": "diagnostic (L+R)/2, not an asserted FFmpeg mixing coefficient"
+  },
+  "pcm_output": {
+    "peak_pcm16": 7,
+    "frames": 480000,
+    "sample_rate": 48000,
+    "channels": 1,
+    "sha256": "84d646f8739ad9884fe07d853eff48fee1a0554b28439ed16b0de6bc1813c992",
+    "receipt_sha256": "c68755347cacbb46d9a518176142faa652a112d6a98f90190ea39fa43ec91856"
+  },
+  "result": {
+    "quiet_output_resolved": false,
+    "interpretation": "The documented recommended shift=3 profile does not resolve the near-silent result. The final predicted latent approaches the original silence latent, and the original authored FLOAT waveform has very low temporal AC RMS before PCM conversion.",
+    "comparison_limit": "Only the requested generation parameter shift changed. Task/batch/token IDs, initial noise, original silence and registered model key/shape inventory match exactly. Three conditioning tensor hashes and 29 aggregate statistics differ slightly; this does not itself establish the cause.",
+    "loaded_weight_value_equality": "NOT_ATTESTED",
+    "listening": "NOT_RUN",
+    "quality": "NOT_ATTESTED",
+    "production_cancel_resume_export_acceptance": "NOT_RUN",
+    "product_qualification": "NOT_RUN",
+    "distribution": "NOT_CLEARED"
+  },
+  "configuration_authority": {
+    "revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+    "inference_document": {
+      "path": "docs/en/INFERENCE.md",
+      "blob": "76fa0cc727261cfa4061c32cc9d1b3a824272895"
+    },
+    "tutorial": {
+      "path": "docs/en/Tutorial.md",
+      "blob": "8cdef731aed1fc0fa41b21b8374235d5c949ff92"
+    },
+    "meaning": "Shift 1 is a supported turbo profile; shift 3 is recommended and requires explicit selection. This experiment does not establish that shift 1 was invalid or that shift 3 cures silence."
+  },
+  "artifact": {
+    "id": 15782902402,
+    "name": "ace-turbo-shift3-comparison-4e6381a0a3f547e98290d6756e8d225ee4112b63-1",
+    "size_in_bytes": 4839406,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15782902402",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15782902402/zip",
+    "expired": false,
+    "created_at": "2026-12-03T22:55:43Z",
+    "expires_at": "2026-12-10T22:55:41Z",
+    "updated_at": "2026-12-03T22:55:43Z",
+    "digest": "sha256:bfe82759935dbaec8f4648022c36a681590d8e0d23355f11c28165fd4734d792",
+    "workflow_run": {
+      "id": 47220553464,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/acestep-turbo-shift3-comparison-20261203",
+      "head_sha": "4e6381a0a3f547e98290d6756e8d225ee4112b63"
+    }
+  },
+  "exact_raw_evidence": [
+    {
+      "path": "source-contract.json",
+      "bytes": 1408,
+      "sha256": "490dda36b5f3a5cd2b011e3ebefe584df96d89350d8bd43c7aa57bf07cd33ce4"
+    },
+    {
+      "path": "source.json",
+      "bytes": 178,
+      "sha256": "27d4c965a04a03111b01b7d52186cda4ea65ed33fff8f95ff75ac958ca439a60"
+    },
+    {
+      "path": "initial-resources.json",
+      "bytes": 286,
+      "sha256": "ba5e31f2816165648a58bce1e4b6bf927fbcd314b6c82b16136def930e6a12c3"
+    },
+    {
+      "path": "diffusion-authored/diffusion-child.json",
+      "bytes": 553125,
+      "sha256": "8edbc4958c5ebc608f65df716719574c2f2d9da030d05eb5ab422441b3012f3a"
+    },
+    {
+      "path": "diffusion-authored/load-dit.json",
+      "bytes": 439641,
+      "sha256": "6901b9eee77ba73eb53849dacd6010b96ced459749b45e20ab7156774e4a5711"
+    },
+    {
+      "path": "diffusion-authored/load-text.json",
+      "bytes": 193095,
+      "sha256": "1ae7d06203e39c47d0aa6eb466687b8085bc8fc40bf6d141adeb6a1e17c9e6e2"
+    },
+    {
+      "path": "product-wheel.json",
+      "bytes": 338,
+      "sha256": "34c23dce7f46ca6384ce6f0a79cc65f1295099af74c758447cf896b0aba1e449"
+    },
+    {
+      "path": "execution-contracts.json",
+      "bytes": 5642,
+      "sha256": "82e269cb4422b8467d7b9dc707f3215efb0cbf3380e4d8ea0c836d873683e848"
+    },
+    {
+      "path": "prepare-runtime.json",
+      "bytes": 238,
+      "sha256": "492dd15b096c742d0f38df3f326cc20ebc396029f46d7e3c515d88fb8ff90c1c"
+    },
+    {
+      "path": "native-imports.json",
+      "bytes": 66637,
+      "sha256": "0f608e1d445173884337d78fc48ec513662ad4932c93a0f78c41fc3558be2543"
+    },
+    {
+      "path": "pcm-files.json",
+      "bytes": 531,
+      "sha256": "3447645b20e2961cdcdbfafe2f8a2acc4241b11cab40e293f723f4c4a437ef46"
+    },
+    {
+      "path": "imports-firewall.json",
+      "bytes": 7693,
+      "sha256": "9d1dd7a74c8b0786dbcfde07549811165b0ab96063f604085418e4f907d4429a"
+    },
+    {
+      "path": "prepare-complete.json",
+      "bytes": 581,
+      "sha256": "6a7c5ef846ac07642112c517734c32af15489f259933555463be3039d4513a1d"
+    },
+    {
+      "path": "actual-inference.json",
+      "bytes": 20304,
+      "sha256": "544a9a79837bad915c45ecd3c4df6c276556f211326c3a5ddc56064c30727031"
+    },
+    {
+      "path": "actual-worker-observations.json",
+      "bytes": 18235,
+      "sha256": "9638e3f6ddd69143e409b3eedf9bc7a608f2cd6dae2eee006e9f5955db2d14ae"
+    },
+    {
+      "path": "render-firewall.json",
+      "bytes": 7627,
+      "sha256": "eac5bec8c7212d957f0b87d0b5d868f643fe99eebcfcba5f735847266d3e4a5f"
+    },
+    {
+      "path": "diffusion-observation.json",
+      "bytes": 655300,
+      "sha256": "f630453a7d2610d38af3f4898abc50dbbd50ea95341a2210e55218ea0e3d0b8e"
+    }
+  ],
+  "raw_recovery": {
+    "inline_json": "Complete JSON strings decoded from the original job log and independently matched to recorded length and SHA256.",
+    "full_summary": "The always-inline summary was omitted at the aggregate display bound. The earlier complete pretty-printed summary in the SAME original job log was recovered with timestamp prefixes removed, preserving its original indentation/final LF; all 655300 bytes match recorded f630453a7d2610d38af3f4898abc50dbbd50ea95341a2210e55218ea0e3d0b8e.",
+    "binary_scope": "The uploaded Actions artifact retains the actual authored FLOAT WAV, PCM output and fixed caption activation tensors; no binary artifact has been executed or re-synthesized during evidence extraction."
+  }
+}
