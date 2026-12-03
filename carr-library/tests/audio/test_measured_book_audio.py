@@ -289,3 +289,61 @@ def test_actual_zip64_directory_below_32bit_sentinel_is_bounded_and_accepted(com
     end = struct.unpack('<4s4H2IH', raw[-22:])
     assert end[-2] != 0xffffffff
     assert measured_audio.inspect(output)['publication_id'] == receipt['id']
+
+
+def test_exact_manifest_json_types_in_actual_measured_archive(completed, tmp_path):
+    """Keep JSON integers and booleans distinct, including nested source copies."""
+    from copy import deepcopy
+
+    output = tmp_path / 'exact-types.zip'
+    split(completed, output)
+    accepted = measured_audio.inspect(output)
+    original_hash = sha256(output.read_bytes()).hexdigest()
+    cases = ('index-bool', 'index-float', 'start-bool', 'start-float',
+             'source-offset-float', 'partial-line-int', 'nested-source-index-bool',
+             'nested-source-size-float', 'receipt-size-float', 'reordered', 'untouched')
+    for case in cases:
+        manifest = deepcopy(accepted)
+        content = manifest['content']
+        first = content['parts'][0]
+        line = next(line for part in content['parts'] for line in part['source_lines'])
+        assert first['index'] == 1 and first['start_frame'] == 0
+        assert type(line['source_start']) is int and type(line['partial_line']) is bool
+        if case == 'index-bool':
+            first['index'] = True
+        elif case == 'index-float':
+            first['index'] = 1.0
+        elif case == 'start-bool':
+            first['start_frame'] = False
+        elif case == 'start-float':
+            first['start_frame'] = 0.0
+        elif case == 'source-offset-float':
+            line['source_start'] = float(line['source_start'])
+        elif case == 'partial-line-int':
+            line['partial_line'] = int(line['partial_line'])
+        elif case == 'nested-source-index-bool':
+            assert content['source']['book']['part']['index'] == 1
+            content['source']['book']['part']['index'] = True
+        elif case == 'nested-source-size-float':
+            artifact = content['source']['artifacts'][0]
+            artifact['size'] = float(artifact['size'])
+        elif case == 'receipt-size-float':
+            identity = manifest['parts'][0]['identity']
+            identity['size'] = float(identity['size'])
+        elif case == 'reordered':
+            manifest['content'] = dict(reversed(list(content.items())))
+        changed = tmp_path / (case + '.zip')
+        with ZipFile(output) as source, ZipFile(changed, 'x', compression=ZIP_STORED) as target:
+            for member in source.infolist():
+                raw = source.read(member.filename)
+                if member.filename == 'manifest.json':
+                    raw = json.dumps(manifest, ensure_ascii=False, allow_nan=False).encode('utf-8')
+                target.writestr(member.filename, raw)
+        before = sha256(changed.read_bytes()).hexdigest()
+        if case in ('reordered', 'untouched'):
+            assert measured_audio.inspect(changed) == accepted
+        else:
+            with pytest.raises(ValueError, match='Measured ranges|Invalid measured part receipt'):
+                measured_audio.inspect(changed)
+        assert sha256(changed.read_bytes()).hexdigest() == before
+    assert sha256(output.read_bytes()).hexdigest() == original_hash
