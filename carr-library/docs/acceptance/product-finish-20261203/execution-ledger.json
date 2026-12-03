@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T09:29:42Z",
+  "updated_utc": "2026-12-03T09:38:29Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
   "completed": [
@@ -158,6 +158,23 @@
           "deselected": 0,
           "receipt": "main-8178-linux.json",
           "scope_note": "Includes the three actual stopped-import recovery cases on composed 8178/Linux; all earlier cases overlap and audio rollback changes are absent."
+        },
+        {
+          "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+          "run_id": 47057419232,
+          "job_id": 144084180482,
+          "status": "DONE",
+          "passing_cases": 5315,
+          "non_overlapping_modules": 196,
+          "strict_modules": 191,
+          "strict_cases": 4568,
+          "complete_mixed_modules": 5,
+          "complete_mixed_cases": 747,
+          "failed": 0,
+          "skipped": 0,
+          "deselected": 0,
+          "receipt": "main-final-linux.json",
+          "scope_note": "Exact final production source, including all nine audio rollback regressions and all 37 import-publication cases with three real stopped-worker journal recoveries. Windows/installed acceptance remains separate; do not sum overlapping runs."
         }
       ]
     },
@@ -327,12 +344,21 @@
           "skipped": 0
         },
         "integrated_windows": {
-          "status": "QUEUED",
-          "job_id": 144084180461
+          "status": "IN_PROGRESS",
+          "job_id": 144084180461,
+          "observed_utc": "2026-12-03T09:38:29Z",
+          "current_stage": "Prepare the sealed local FFmpeg runtime before audio regressions"
         },
         "linux": {
-          "status": "QUEUED",
-          "job_id": 144084180482
+          "status": "DONE",
+          "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+          "job_id": 144084180482,
+          "receipt": "main-final-linux.json",
+          "source_cases": 5315,
+          "source_modules": 196,
+          "failed": 0,
+          "skipped": 0,
+          "deselected": 0
         }
       }
     },

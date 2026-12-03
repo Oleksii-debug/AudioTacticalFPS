@@ -245,3 +245,10 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія | Результат і межі |
 |---|---|---|---|
 | `DONE` | Нативні клавіатурні команди, поточні чернетки й відновлення на фінальному product source | Source `5932694f`; [run 47057419232 / job 144084180049](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47057419232/job/144084180049) | [Первинний receipt](acceptance/product-finish-20261203/main-final-native-commands.json) і [повний журнал](acceptance/product-finish-20261203/main-final-native-commands-original.log): 10 повних модулів / 302 PASS, 0 FAIL/SKIP; усі 13 native-етапів успішні. Усі 507 production-файлів тотожні owner `241`. Ці випадки повторюють уже названі обсяги й не додаються як нові унікальні. Повний installed main, Linux, owner archive та actual NVDA залишаються окремими умовами. |
+
+
+## 3 грудня 2026 — фактичне фінальне Linux-приймання
+
+| Статус | Робота | Ревізія | Результат і межі |
+|---|---|---|---|
+| `DONE` | Повний фінальний Linux-прогін publication/recovery/resources/assistant | Source `5932694f`; [run 47057419232 / job 144084180482](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47057419232/job/144084180482) | [Первинний receipt](acceptance/product-finish-20261203/main-final-linux.json) і [оригінальний журнал](acceptance/product-finish-20261203/main-final-linux-original.log): **196 різних модулів / 5 315 PASS; 0 FAIL, SKIP або deselected**. Усі дев’ять audio rollback випадків і повний 37-case import-publication модуль виконані, зокрема cancel/crash/timeout та справжній hot journal. Root незалежно перечитав первинний журнал і звірив 12 потрібних результатів. Windows/installed, owner ZIP та actual NVDA цим результатом не закриваються. Числа попередніх прогонів не додаються до цього підсумку. |
