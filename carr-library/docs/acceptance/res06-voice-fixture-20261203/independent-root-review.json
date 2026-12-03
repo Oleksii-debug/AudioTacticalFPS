@@ -1,0 +1,56 @@
+{
+  "schema": "resonance.res06-root-independent-review/1",
+  "status": "PASS",
+  "totals": {
+    "files": 7,
+    "test_functions": 55,
+    "assertions": 111
+  },
+  "runtime_and_bootstrap_verified_equal": 547,
+  "strict_original_logs_read": true,
+  "strict_counts": {
+    "offline": 393,
+    "numeric_loopback": 4,
+    "fail": 0,
+    "skip": 0
+  },
+  "current_109_selector_plan_unchanged": true,
+  "changes": [
+    {
+      "path": "carr-library/tests/assistant/test_res06_catalogue_refresh.py",
+      "postimage": "cf7d4430e079a23e5c5d15ce4ca08f870f5036c2",
+      "sha256": "54a3db6e7d3c54e6956fab6ee63afec117a82a0d054b9a3d95e8cb87e98403c2"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_concrete_sapi_voice.py",
+      "postimage": "bd69b428c63b90c477f4c5dcdc5889830f5aab92",
+      "sha256": "f7491ca95c2281dea9e1864b6f0cbe0f1c6495ad4be564a9ad62087595139ea5"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_control_admission.py",
+      "postimage": "af8faf18187227a38a9feb285542d39a447f1b28",
+      "sha256": "7d5adb30435a4b086b1dc026ab4902dd1da4810fb7cb13d003e8a880f019b222"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_language_admission.py",
+      "postimage": "8523012e4138f725a6f1aa4cbfa6f5895c5fa5c0",
+      "sha256": "bdbf8635c5c4201b7563db677e22b0896eefc2bdb5e5cdbd6a5545e16077a891"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_queue_catalogue_admission.py",
+      "postimage": "2114e829ae335800829effd667106fbaaefa4a1c",
+      "sha256": "e483b7badfe886d6aa4127bdc0ebaf39098f0a7b63f50343594f1bb69ba977a1"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_review_voice_binding.py",
+      "postimage": "5a811590835687047b087ab1f5a0da14665ca759",
+      "sha256": "b4bd7f4f13a4b508768baf0377a7a459662cc30832fab07b804b91f223cf5ab3"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_bound_parser_language.py",
+      "postimage": "062a6c593f3081d0cb40cf9f00b1096b51a88c35",
+      "sha256": "dec744e9c201e93a00d060d89a47e33b0c5491c29a87d1a70e2fb37155a7e095"
+    }
+  ],
+  "notes": "Synthetic SAPI alias remains bound to separate engine. Role defaults satisfy actual Role contract; tests/assertions untouched. Runtime admission never weakened."
+}

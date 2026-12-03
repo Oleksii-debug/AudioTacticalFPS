@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 from carr_library.audio.production import parse_script
 
 BUDGET = 2 * 1024**2
@@ -21,8 +21,8 @@ class Catalogue:
 
     def voices(self, *, cancelled=lambda: False):
         self.reads += 1
-        return (SimpleNamespace(id=VOICE, languages=('en',), available=True,
-                                controls=self.controls),)
+        return (Voice(id=VOICE, name=VOICE, engine=self.id, languages=('en',),
+                      available=True, controls=self.controls),)
 
 
 def setup(tmp_path, monkeypatch, controls):

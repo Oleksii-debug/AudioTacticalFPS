@@ -1,0 +1,15 @@
+--- a/carr-library/tests/assistant/test_res09_structured_export_cancellation.py
++++ b/carr-library/tests/assistant/test_res09_structured_export_cancellation.py
+@@ -36,9 +36,10 @@
+         if cancelled():
+             raise InterruptedError('fixture stopped')
+         return value
+-    def parts(section):
++    section_parts = structure.section_parts
++    def parts(section, *, splitter=None):
+         calls.append('parts')
+-        return (section['text'],)
++        return section_parts(section, splitter=splitter)
+     def hash_text(value):
+         seen.append(value)
+         if (stage == 'receipt_first' and len(seen) == 2
