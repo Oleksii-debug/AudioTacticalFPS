@@ -1,0 +1,256 @@
+name: Resonance private supplied ASR owner delivery
+run-name: Exact supplied ASR ZIP and installed Windows consumer / ${{ github.sha }}
+
+on:
+  push:
+    branches: [resonance/supplied-asr-owner-kit-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-supplied-asr-owner.yml
+      - carr-library/scripts/prepare_supplied_asr_owner_pack.py
+      - carr-library/scripts/qualify_supplied_asr_owner_pack.py
+      - carr-library/scripts/qualify_supplied_asr_owner_pack.ps1
+      - carr-library/scripts/materialize_supplied_asr_inputs.py
+      - carr-library/scripts/bind_supplied_asr_owner_handoff.py
+      - carr-library/scripts/prepare_owner_engine_core.ps1
+      - carr-library/scripts/qualify_musicgen_owner_kit.py
+      - carr-library/scripts/publish_owner_draft.py
+      - carr-library/packaging/supplied-asr-owner-inputs.json
+      - carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt
+      - carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_EN.txt
+      - carr-library/tests/packaging/test_supplied_asr_owner_inputs.py
+      - carr-library/tests/packaging/test_owner_draft_delivery.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-supplied-asr-owner-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  supplied-asr-windows:
+    runs-on: windows-2022
+    timeout-minutes: 220
+    permissions:
+      contents: write
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      DO_NOT_TRACK: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Preserve the admitted source bytes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Exact checkout byte configuration failed.' }
+
+      - name: Exact private qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+
+      - name: Separate current immutable application
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+          path: application
+          persist-credentials: false
+
+      - name: Select the preparation host only
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+
+      - name: Check exact tooling and complete private-input contracts before access
+        id: source
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $project = Join-Path $root 'carr-library'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          if (Test-Path -LiteralPath $control) { throw 'The private control output must be new.' }
+          New-Item -ItemType Directory $control | Out-Null
+          foreach ($relative in @('scripts/prepare_owner_engine_core.ps1','scripts/qualify_supplied_asr_owner_pack.ps1')) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project $relative), [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if (@($parseErrors).Count -ne 0) { throw 'A private owner PowerShell source did not parse.' }
+          }
+          $check = @'
+          import ast, importlib.util, os, pathlib, shutil, subprocess, sys, unittest
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          assert sys.version_info[:3] == (3, 11, 9)
+          git = pathlib.Path(shutil.which('git')).resolve(strict=True)
+          def committed(relative):
+              raw = (root / relative).read_bytes()
+              expected = subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root),
+                                                  'show', os.environ['GITHUB_SHA'] + ':' + relative], timeout=20)
+              assert raw == expected, relative
+              return raw
+          assert subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root), 'rev-parse', 'HEAD'],
+                                         text=True, timeout=20).strip() == os.environ['GITHUB_SHA']
+          subprocess.check_call([str(git), '--no-replace-objects', '-C', str(root), 'diff', '--exit-code', 'HEAD', '--'])
+          files = (
+              'scripts/prepare_supplied_asr_owner_pack.py', 'scripts/qualify_supplied_asr_owner_pack.py',
+              'scripts/materialize_supplied_asr_inputs.py', 'scripts/bind_supplied_asr_owner_handoff.py',
+              'scripts/qualify_musicgen_owner_kit.py', 'scripts/publish_owner_draft.py',
+              'scripts/prepare_owner_engine_core.ps1', 'scripts/qualify_supplied_asr_owner_pack.ps1',
+              'packaging/supplied-asr-owner-inputs.json', 'packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt',
+              'packaging/SUPPLIED_ASR_OWNER_SETUP_EN.txt',
+              'tests/packaging/test_supplied_asr_owner_inputs.py', 'tests/packaging/test_owner_draft_delivery.py',
+          )
+          for name in files:
+              raw = committed('carr-library/' + name)
+              if name.endswith('.py'):
+                  ast.parse(raw, filename=name, feature_version=(3, 11))
+                  compile(raw, name, 'exec', dont_inherit=True)
+          for name, marker in (('scripts/prepare_owner_engine_core.ps1', '$checkSourceWheel'),
+                               ('scripts/qualify_supplied_asr_owner_pack.ps1', '$checkTools')):
+              raw = (root / 'carr-library' / name).read_text(encoding='utf-8')
+              prefix = marker + " = @'\n"
+              assert raw.count(prefix) == 1
+              embedded = raw.split(prefix, 1)[1].split("\n'@", 1)[0]
+              ast.parse(embedded, filename=marker, feature_version=(3, 11))
+              compile(embedded, marker, 'exec', dont_inherit=True)
+          for index, (relative, count) in enumerate((
+                  ('tests/packaging/test_owner_draft_delivery.py', 13),
+                  ('tests/packaging/test_supplied_asr_owner_inputs.py', 8))):
+              spec = importlib.util.spec_from_file_location('private_asr_contract_' + str(index),
+                                                           root / 'carr-library' / relative)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases() == count
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and not result.skipped and result.testsRun == count
+          print('PASS: exact source, both PowerShell blocks, complete13+8 private-boundary contracts')
+          '@
+          $check | & python -I -B -X utf8 - $root
+          if ($LASTEXITCODE -ne 0) { throw 'The complete private input source gate failed.' }
+
+      - name: Install only the existing public preparation tools
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $requirements = Join-Path $env:GITHUB_WORKSPACE 'application/carr-library/packaging/supplied-asr-build-requirements.txt'
+          python -I -B -m pip --isolated install --only-binary=:all: -r $requirements uv==0.13.9 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { throw 'The unchanged public ASR build tooling failed.' }
+
+      - name: Materialize only the two exact anonymously hidden owner inputs
+        timeout-minutes: 8
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          & python -I -B -X utf8 "$root/carr-library/scripts/materialize_supplied_asr_inputs.py" --qualification-root $root --qualification-commit $env:GITHUB_SHA --output "$env:RUNNER_TEMP/resonance-asr-owner-inputs" --receipt "$control/input-receipt.json" *> "$control/private-input-reader.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The private inputs were not admitted; no worker was executed.' }
+          Write-Output 'PASS: two exact private inputs materialized; worker execution remains pending.'
+
+      - name: Build and install the exact sealed CORE18 through its ordinary offline route
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          & "$root/carr-library/scripts/prepare_owner_engine_core.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -Work "$env:RUNNER_TEMP/resonance-asr-owner-core" -Evidence "$env:RUNNER_TEMP/resonance-asr-owner-core-evidence" -Stage Prepare *> "$control/private-core-controller.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact current CORE preparation failed.' }
+          Write-Output 'PASS: exact current CORE18 installed and source-bound.'
+
+      - name: Prepare the original supplied companion and verify its complete moved ZIP copy
+        timeout-minutes: 85
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          $inputs = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-inputs'
+          & python -I -B -X utf8 "$root/carr-library/scripts/prepare_supplied_asr_owner_pack.py" --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --qualification-root $root --qualification-commit $env:GITHUB_SHA --worker "$inputs/private-asr-current-host-checkpoint-2026-11-27.zip" --natural-checkpoint "$inputs/res07-small-natural-fleurs-checkpoint-292ae64.zip" --work "$env:RUNNER_TEMP/resonance-asr-owner-work" --evidence "$env:RUNNER_TEMP/resonance-asr-owner-evidence" *> "$control/private-preparation-controller.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The complete supplied companion assembly failed; its diagnostics remain private.' }
+          Write-Output 'PASS: exact supplied companion ZIP independently extracted and moved before selection.'
+
+      - name: Run manual Ukrainian and automatic recognition in the actual installed application
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          & "$root/carr-library/scripts/qualify_supplied_asr_owner_pack.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/application/carr-library" -QualificationRoot $root -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-asr-owner-core" -CoreEvidence "$env:RUNNER_TEMP/resonance-asr-owner-core-evidence" -Work "$env:RUNNER_TEMP/resonance-asr-owner-work" -Evidence "$env:RUNNER_TEMP/resonance-asr-owner-evidence" *> "$control/private-consumer-controller.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The installed supplied-ASR consumer failed; preserve its private diagnostics.' }
+          Write-Output 'PASS: both language modes and all24 accepted exports under native egress denial.'
+
+      - name: Bind only the complete passed owner delivery
+        id: ready
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          & python -I -B -X utf8 "$root/carr-library/scripts/bind_supplied_asr_owner_handoff.py" --stage ready --qualification-root $root --qualification-commit $env:GITHUB_SHA --work "$env:RUNNER_TEMP/resonance-asr-owner-work" --evidence "$env:RUNNER_TEMP/resonance-asr-owner-evidence" --core-evidence "$env:RUNNER_TEMP/resonance-asr-owner-core-evidence" --control $control --handoff "$env:RUNNER_TEMP/resonance-asr-owner-ready" *> "$control/private-ready-binder.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The ready private ASR handoff was not admitted.' }
+          Write-Output 'PASS: ready ZIP, two guides and same-run owner qualification are bound.'
+
+      - name: Deliver the verified ready component only to a private owner draft
+        timeout-minutes: 12
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          $publisher = Join-Path $root 'carr-library/scripts/publish_owner_draft.py'
+          $actual = (git --no-replace-objects -C $root hash-object $publisher).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The actual draft-only publisher changed.' }
+          & python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 52d8e377992ac68c86cf598cdc3f69d15e66c726 --artifact-dir "$env:RUNNER_TEMP/resonance-asr-owner-ready" --manifest "$control/ready-draft-manifest.json" --receipt "$control/private-ready-publisher.json" *> "$control/private-ready-publisher.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The private ready-component delivery did not complete.' }
+          $receipt = Get-Content -LiteralPath "$control/private-ready-publisher.json" -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.assets.Count -ne 4) { throw 'The complete private ASR delivery receipt differs.' }
+          @{ status='PRIVATE_ASR_DELIVERED'; release_id=$receipt.id; files=4; verified_exports=24 } | ConvertTo-Json -Compress
+
+      - name: Preserve complete diagnostics and exports without any public artifact
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        id: diagnostics
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          & python -I -B -X utf8 "$root/carr-library/scripts/bind_supplied_asr_owner_handoff.py" --stage diagnostics --qualification-root $root --qualification-commit $env:GITHUB_SHA --work "$env:RUNNER_TEMP/resonance-asr-owner-work" --evidence "$env:RUNNER_TEMP/resonance-asr-owner-evidence" --core-evidence "$env:RUNNER_TEMP/resonance-asr-owner-core-evidence" --control $control --handoff "$env:RUNNER_TEMP/resonance-asr-owner-diagnostics" *> "$env:RUNNER_TEMP/resonance-asr-diagnostic-binder.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The private diagnostics could not be sealed.' }
+          Write-Output 'PASS: private run diagnostics sealed; this does not change the workload verdict.'
+
+      - name: Retain diagnostics only in a separately hidden owner draft
+        if: ${{ !cancelled() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 12
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          $publisher = Join-Path $root 'carr-library/scripts/publish_owner_draft.py'
+          $actual = (git --no-replace-objects -C $root hash-object $publisher).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The diagnostic draft publisher changed.' }
+          & python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 52d8e377992ac68c86cf598cdc3f69d15e66c726 --artifact-dir "$env:RUNNER_TEMP/resonance-asr-owner-diagnostics" --manifest "$control/diagnostic-draft-manifest.json" --receipt "$control/private-diagnostic-publisher.json" *> "$control/private-diagnostic-publisher.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The private diagnostic retention did not complete.' }
+          $receipt = Get-Content -LiteralPath "$control/private-diagnostic-publisher.json" -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.assets.Count -ne 1) { throw 'The private diagnostic receipt differs.' }
+          @{ status='PRIVATE_ASR_DIAGNOSTICS_RETAINED'; release_id=$receipt.id; product_acceptance='NOT_INFERRED' } | ConvertTo-Json -Compress

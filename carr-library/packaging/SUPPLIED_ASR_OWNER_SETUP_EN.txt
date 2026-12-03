@@ -1,0 +1,28 @@
+Resonance — ready local Whisper Small runtime for Windows
+
+Extract the delivery
+1. Download the complete Resonance-Whisper-Small-Windows.zip and extract it into a separate permanent folder.
+2. Keep the complete installation folder together. Do not run files directly from the ZIP or install additional packages inside this runtime.
+3. No separate Python installation, model download or compiler is needed. This runtime contains the reviewed Windows Python3.11.18, local Small model, dependencies and original license notices.
+
+Select it in Resonance
+1. Open “Local speech transcription”.
+2. Choose “Choose runtime manifest...” and select installation\runtime-manifest.json from the extracted delivery.
+3. Select model small, device cpu, compute type int8 and “Transcribe in the original language”.
+4. Ukrainian and English are admitted; “Detect language” leaves language selection to the local worker.
+5. For a saved choice, open “Engine settings...”, review and register this manifest, then use “Pick saved runtime...”.
+
+Run a first job
+1. Choose “Add audio/video files...”, select the recordings and choose the required TXT, SRT, VTT and JSON output formats.
+2. Choose “Prepare retained inputs”. Successful preparation freezes the job settings.
+3. Review them and choose “Start prepared job”.
+4. After completion, use “Verify outputs” and “Export verified outputs...”. Select a new directory outside installation and the library.
+5. Use “Edit reading copy” or “Edit timed subtitles...” for corrections. The original accepted results remain separately preserved.
+
+Keep or move the runtime
+Do not edit installation: Resonance verifies its complete manifest before execution. To move it, stop the current job, move the whole folder and explicitly select the manifest at its new location. A saved registration is not automatically relocated. Completed transcripts and retained source copies belong to the library.
+
+Provenance and qualification
+The provenance and notices directories and dependency license files are preserved. This private owner handoff contains owner-supplied source and grants no permission to publish it.
+The preparation receipt inside installation records assembly only. The separate Owner-ASR-Qualification.json accompanies the delivery after this exact extracted ZIP has actually run through the installed Windows application.
+Small can make errors in names, numbers, short excerpts and mixed-language passages. Review transcripts and timings. A check on three short public recordings does not certify accuracy for arbitrary recordings.
