@@ -1,0 +1,16 @@
+{
+  "source": "1d086c5204eb47d405c037ca39333d9cc2460060",
+  "command": [
+    "/tmp/res11-generic-handoff-venv-20261203/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "-c",
+    "import sys,runpy,importlib.metadata as m; from pathlib import Path; assert not list(m.distributions(name=\"universal-research-library\")); root=Path('/dev/shm/resonance-composed-root-20261203/carr-library'); sys.path[:0]=[str(root/\"src\"),str(root)]; import carr_library; assert Path(carr_library.__file__).resolve()==root/\"src/carr_library/__init__.py\"; sys.argv=[\"research-library\",\"--self-test\"]; runpy.run_module(\"carr_library\",run_name=\"__main__\",alter_sys=True)"
+  ],
+  "cwd": "/dev/shm/resonance-composed-root-20261203/carr-library",
+  "source_execution": true,
+  "application_install": "NOT_RUN",
+  "application_build": "NOT_RUN"
+}

@@ -1,0 +1,342 @@
+RUN: required suite: scripts/qualification/res07/test_score_observation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/root-resonance-151c05-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+scripts/qualification/res07/test_score_observation.py::test_independent_metrics PASSED [  5%]
+scripts/qualification/res07/test_score_observation.py::test_empty_and_absent_are_distinct PASSED [ 10%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[media_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 15%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[duration_ms-True] PASSED [ 21%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[duration_ms-999] PASSED [ 26%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[role-reference] PASSED [ 31%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[origin-independent_review] PASSED [ 36%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[text-42] PASSED [ 42%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[cues-value6] PASSED [ 47%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[speakers-None] PASSED [ 52%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[schema-wrong] PASSED [ 57%]
+scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[extra-1] PASSED [ 63%]
+scripts/qualification/res07/test_score_observation.py::test_strict_json["role":"hypothesis"] PASSED [ 68%]
+scripts/qualification/res07/test_score_observation.py::test_strict_json["unused":NaN] PASSED [ 73%]
+scripts/qualification/res07/test_score_observation.py::test_strict_json["unused":1e999] PASSED [ 78%]
+scripts/qualification/res07/test_score_observation.py::test_media_changed PASSED [ 84%]
+scripts/qualification/res07/test_score_observation.py::test_cancelled PASSED [ 89%]
+scripts/qualification/res07/test_score_observation.py::test_surrogate_rejected PASSED [ 94%]
+scripts/qualification/res07/test_score_observation.py::test_symlink_rejected PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rn7pmxkx/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     scripts/qualification/res07/test_score_observation.py::test_independent_metrics
+0.00s setup    scripts/qualification/res07/test_score_observation.py::test_independent_metrics
+0.00s setup    scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[speakers-None]
+0.00s setup    scripts/qualification/res07/test_score_observation.py::test_empty_and_absent_are_distinct
+0.00s setup    scripts/qualification/res07/test_score_observation.py::test_reject_mismatches[media_sha256-0000000000000000000000000000000000000000000000000000000000000000]
+============================== 19 passed in 0.06s ==============================
+PASS: scripts/qualification/res07/test_score_observation.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.27
+RUN: required suite: scripts/qualification/res07/test_supplied_json_observation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/root-resonance-151c05-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+scripts/qualification/res07/test_supplied_json_observation.py::test_text_only PASSED [  3%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_explicit_cues PASSED [  7%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_mapping[mapping0] PASSED [ 10%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_mapping[mapping1] PASSED [ 14%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_mapping[mapping2] PASSED [ 17%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_mapping[mapping3] PASSED [ 21%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_mapping[mapping4] PASSED [ 25%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_mapping[mapping5] PASSED [ 28%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_digest_mismatch[expected_media_sha256] PASSED [ 32%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_digest_mismatch[expected_output_sha256] PASSED [ 35%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[-1-0.5] PASSED [ 39%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[0.7-0.7] PASSED [ 42%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[0.8-0.7] PASSED [ 46%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[0.9-2.001] PASSED [ 50%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[True-1.5] PASSED [ 53%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[0.9001-0.9002] PASSED [ 57%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_reject_bad_timing[0.05-0.7] PASSED [ 60%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_bad_duration[0] PASSED [ 64%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_bad_duration[-1] PASSED [ 67%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_bad_duration[True] PASSED [ 71%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_bad_duration[nan] PASSED [ 75%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_bad_duration[inf] PASSED [ 78%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_duplicate_key PASSED [ 82%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_silence PASSED [ 85%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_cancellation PASSED [ 89%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_composed_pcm_scoring PASSED [ 92%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_aligned_timing_scoring PASSED [ 96%]
+scripts/qualification/res07/test_supplied_json_observation.py::test_bad_unicode PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uhyl6_r9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     scripts/qualification/res07/test_supplied_json_observation.py::test_composed_pcm_scoring
+0.00s call     scripts/qualification/res07/test_supplied_json_observation.py::test_aligned_timing_scoring
+0.00s call     scripts/qualification/res07/test_supplied_json_observation.py::test_text_only
+0.00s setup    scripts/qualification/res07/test_supplied_json_observation.py::test_text_only
+0.00s setup    scripts/qualification/res07/test_supplied_json_observation.py::test_explicit_cues
+============================== 28 passed in 0.07s ==============================
+PASS: scripts/qualification/res07/test_supplied_json_observation.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.26
+RUN: required suite: scripts/qualification/res07/test_score_batch_observations.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/root-resonance-151c05-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 44 items
+
+scripts/qualification/res07/test_score_batch_observations.py::test_pooled_wer_separate_languages_and_silence PASSED [  2%]
+scripts/qualification/res07/test_score_batch_observations.py::test_der_and_cue_timing_use_pooled_denominators PASSED [  4%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[id] PASSED [  6%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[language] PASSED [  9%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[mode] PASSED [ 11%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[condition] PASSED [ 13%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[extra] PASSED [ 15%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[duplicate] PASSED [ 18%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[no_cases] PASSED [ 20%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[pin] PASSED [ 22%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[path] PASSED [ 25%]
+scripts/qualification/res07/test_score_batch_observations.py::test_invalid_manifest_is_rejected[alias] PASSED [ 27%]
+scripts/qualification/res07/test_score_batch_observations.py::test_expected_digest_is_checked_before_scoring[media] PASSED [ 29%]
+scripts/qualification/res07/test_score_batch_observations.py::test_expected_digest_is_checked_before_scoring[reference] PASSED [ 31%]
+scripts/qualification/res07/test_score_batch_observations.py::test_expected_digest_is_checked_before_scoring[hypothesis] PASSED [ 34%]
+scripts/qualification/res07/test_score_batch_observations.py::test_manifest_pin_and_strict_json PASSED [ 36%]
+scripts/qualification/res07/test_score_batch_observations.py::test_changed_earlier_case_cannot_be_returned PASSED [ 38%]
+scripts/qualification/res07/test_score_batch_observations.py::test_changed_manifest_cannot_be_returned PASSED [ 40%]
+scripts/qualification/res07/test_score_batch_observations.py::test_cancelled_before_processing PASSED [ 43%]
+scripts/qualification/res07/test_score_batch_observations.py::test_aggregate_byte_budget PASSED [ 45%]
+scripts/qualification/res07/test_score_batch_observations.py::test_video_requires_decoder_before_scoring PASSED [ 47%]
+scripts/qualification/res07/test_score_batch_observations.py::test_real_mov_pcm_video_batch PASSED [ 50%]
+scripts/qualification/res07/test_score_batch_observations.py::test_separate_provenance_groups_are_not_certification PASSED [ 52%]
+scripts/qualification/res07/test_score_batch_observations.py::test_cancellation_at_final_pool_is_not_success PASSED [ 54%]
+scripts/qualification/res07/test_score_batch_observations.py::test_mutation_during_aggregation_cannot_return_success PASSED [ 56%]
+scripts/qualification/res07/test_score_batch_observations.py::test_repeated_inputs_are_explicitly_counted PASSED [ 59%]
+scripts/qualification/res07/test_score_batch_observations.py::test_processing_budget_counts_repeated_inputs PASSED [ 61%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_depth_rejected_before_decode[33-annotation] PASSED [ 63%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_depth_rejected_before_decode[33-supplied] PASSED [ 65%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_depth_rejected_before_decode[33-batch] PASSED [ 68%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_depth_rejected_before_decode[1500-annotation] PASSED [ 70%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_depth_rejected_before_decode[1500-supplied] PASSED [ 72%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_depth_rejected_before_decode[1500-batch] PASSED [ 75%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_quoted_brackets_do_not_count_as_depth[annotation] PASSED [ 77%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_quoted_brackets_do_not_count_as_depth[supplied] PASSED [ 79%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_quoted_brackets_do_not_count_as_depth[batch] PASSED [ 81%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_accepts_exact_depth_limit PASSED [ 84%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_batch_rejects_nonfinite_unicode_or_duplicate[1e999] PASSED [ 86%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_batch_rejects_nonfinite_unicode_or_duplicate[NaN] PASSED [ 88%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_batch_rejects_nonfinite_unicode_or_duplicate["\ud800"] PASSED [ 90%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_batch_rejects_nonfinite_unicode_or_duplicate[{"x":0,"x":1}] PASSED [ 93%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_cancellation_inside_preflight PASSED [ 95%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_escape_across_scan_block PASSED [ 97%]
+scripts/qualification/res07/test_score_batch_observations.py::test_qualification_json_normalizes_decoder_recursion_failure PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-34yxnm9e/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.24s call     scripts/qualification/res07/test_score_batch_observations.py::test_real_mov_pcm_video_batch
+0.01s setup    scripts/qualification/res07/test_score_batch_observations.py::test_manifest_pin_and_strict_json
+0.01s setup    scripts/qualification/res07/test_score_batch_observations.py::test_aggregate_byte_budget
+0.01s call     scripts/qualification/res07/test_score_batch_observations.py::test_changed_earlier_case_cannot_be_returned
+0.01s call     scripts/qualification/res07/test_score_batch_observations.py::test_cancellation_at_final_pool_is_not_success
+============================== 44 passed in 0.45s ==============================
+PASS: scripts/qualification/res07/test_score_batch_observations.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+RUN: required suite: scripts/qualification/res07/test_verify_subtitle_exports.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/root-resonance-151c05-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 88 items
+
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_exact_unicode_and_overlap PASSED [  1%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[txt-\u041f\u0440\u0438\u0432\u0456\u0442-\u041f\u0440\u0438\u0432e\u0442] PASSED [  2%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[txt-world!-world] PASSED [  3%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[txt-world!-World!] PASSED [  4%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-00:00:00,100-00:00:00,102] PASSED [  5%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-00:00:00,600-00:00:00,099] PASSED [  6%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-00:00:01,500-00:00:02,001] PASSED [  7%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-00:00:00,500-00:00:00,050] PASSED [  9%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-\n2\r-\n3\r] PASSED [ 10%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-\u041f\u0440\u0438\u0432\u0456\u0442-<i>\u041f\u0440\u0438\u0432\u0456\u0442</i>] PASSED [ 11%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-world!-] PASSED [ 12%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-00:00:00,100-00:00:00.100] PASSED [ 13%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[srt-00:00:00,100-00:60:00,100] PASSED [ 14%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-WEBVTT-WEBVT] PASSED [ 15%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-WEBVTT\n\n-WEBVTT\n] PASSED [ 17%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-00:00.100-00:00,100] PASSED [ 18%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-00:00.600-00:00.100] PASSED [ 19%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-00:01.500-00:02.001] PASSED [ 20%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-world!-world?] PASSED [ 21%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-\u041f\u0440\u0438\u0432\u0456\u0442-\u041f\u0440\u0438\u0432\u0456\u0442 &amp;] PASSED [ 22%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-00:00.600-00:00.600 align:start] PASSED [ 23%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_wrong_bytes_even_with_correct_hash[vtt-\n\n00:00.500-\n\nNOTE extra\n\n00:00.500] PASSED [ 25%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_one_ms_rounding[srt-00:00:00,100-00:00:00,101] PASSED [ 26%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_one_ms_rounding[vtt-00:00.100-00:00.099] PASSED [ 27%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_digest_pin[media] PASSED [ 28%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_digest_pin[txt] PASSED [ 29%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_digest_pin[srt] PASSED [ 30%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_digest_pin[vtt] PASSED [ 31%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_digest_pin[json] PASSED [ 32%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_false_duration[0] PASSED [ 34%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_false_duration[1.9] PASSED [ 35%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_false_duration[2.1] PASSED [ 36%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_false_duration[True] PASSED [ 37%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_false_duration[nan] PASSED [ 38%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_silence PASSED [ 39%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_bom_and_numeric_vtt PASSED [ 40%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_cancel PASSED [ 42%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_change_after_parsing PASSED [ 43%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_text_and_txt_cannot_collude_against_segments PASSED [ 44%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_invalid_raw[vtt-WEBVTT] PASSED [ 45%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_invalid_raw[vtt-WEBVTT\nNOTE x] PASSED [ 46%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_invalid_raw[srt-1\n00:00:00,000 --> 00:00:00,001\n\xff] PASSED [ 47%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_invalid_raw[vtt-WEBVTT\n\n00:00.000 --> 00:00.001\na\x00] PASSED [ 48%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_ffprobe_independent_timing PASSED [ 50%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_four_exports_bound_to_real_decoded_video[aac.mp4] PASSED [ 51%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_four_exports_bound_to_real_decoded_video[pcm.mov] PASSED [ 52%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_requires_explicit_both_decoders[both] PASSED [ 53%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_requires_explicit_both_decoders[ffmpeg] PASSED [ 54%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_requires_explicit_both_decoders[ffprobe] PASSED [ 55%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_exports_reject_truncated_audio PASSED [ 56%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_exports_reject_wrong_json_duration[1.9] PASSED [ 57%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_exports_reject_wrong_json_duration[2.1] PASSED [ 59%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_exports_reject_wrong_srt_payload PASSED [ 60%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_export_media_change_after_decode PASSED [ 61%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_decoder_options_not_accepted_for_wav PASSED [ 62%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x00] PASSED [ 63%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x0b] PASSED [ 64%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x0c] PASSED [ 65%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x1c] PASSED [ 67%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x7f] PASSED [ 68%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x80] PASSED [ 69%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x85] PASSED [ 70%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\x9f] PASSED [ 71%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\ud800] PASSED [ 72%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_rejects_controls_before_normalization[\udfff] PASSED [ 73%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_c1_payload[\x80-srt] PASSED [ 75%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_c1_payload[\x80-vtt] PASSED [ 76%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_c1_payload[\x85-srt] PASSED [ 77%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_c1_payload[\x85-vtt] PASSED [ 78%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_c1_payload[\x9f-srt] PASSED [ 79%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_c1_payload[\x9f-vtt] PASSED [ 80%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[srt-\x0b] PASSED [ 81%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[srt-\x0c] PASSED [ 82%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[srt-\x1c] PASSED [ 84%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[srt-\x85] PASSED [ 85%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[vtt-\x0b] PASSED [ 86%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[vtt-\x0c] PASSED [ 87%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[vtt-\x1c] PASSED [ 88%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_subtitle_rejects_control_only_structure[vtt-\x85] PASSED [ 89%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_plain_keeps_valid_multilingual_text PASSED [ 90%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_valid_bom_crlf_and_unicode[srt] PASSED [ 92%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_valid_bom_crlf_and_unicode[vtt] PASSED [ 93%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_valid_silence[srt-] PASSED [ 94%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_valid_silence[vtt-WEBVTT\n\n] PASSED [ 95%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_pinned_exports_cannot_hide_nel_as_whitespace[txt] PASSED [ 96%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_pinned_exports_cannot_hide_nel_as_whitespace[json] PASSED [ 97%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_pinned_exports_cannot_hide_nel_as_whitespace[srt] PASSED [ 98%]
+scripts/qualification/res07/test_verify_subtitle_exports.py::test_pinned_exports_cannot_hide_nel_as_whitespace[vtt] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ctwcn2xm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.23s setup    scripts/qualification/res07/test_verify_subtitle_exports.py::test_four_exports_bound_to_real_decoded_video[aac.mp4]
+0.20s call     scripts/qualification/res07/test_verify_subtitle_exports.py::test_ffprobe_independent_timing
+0.19s call     scripts/qualification/res07/test_verify_subtitle_exports.py::test_four_exports_bound_to_real_decoded_video[aac.mp4]
+0.16s call     scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_exports_reject_wrong_json_duration[2.1]
+0.15s call     scripts/qualification/res07/test_verify_subtitle_exports.py::test_video_export_media_change_after_decode
+============================== 88 passed in 1.71s ==============================
+PASS: scripts/qualification/res07/test_verify_subtitle_exports.py: junit_passed=88, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.88
+RUN: required suite: scripts/qualification/res07/test_score_pcm_observation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/root-resonance-151c05-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+scripts/qualification/res07/test_score_pcm_observation.py::test_bound_metrics PASSED [  6%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_false_duration_rejected_before_metrics[1] PASSED [ 12%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_false_duration_rejected_before_metrics[999] PASSED [ 18%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_false_duration_rejected_before_metrics[1001] PASSED [ 25%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_false_duration_rejected_before_metrics[3500] PASSED [ 31%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_change_between_passes[reference] PASSED [ 37%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_change_between_passes[media] PASSED [ 43%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_change_between_passes[duration] PASSED [ 50%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_cancelled_between_passes PASSED [ 56%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_cancelled_after_scoring PASSED [ 62%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_strict_annotation_retained PASSED [ 68%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_not_pcm_rejected PASSED [ 75%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_silence_and_missing_metrics PASSED [ 81%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_hypothesis_change_during_pcm_verification[\u041f\u0440\u0438\u0432\u0456\u0442 world] PASSED [ 87%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_hypothesis_change_during_pcm_verification[] PASSED [ 93%]
+scripts/qualification/res07/test_score_pcm_observation.py::test_hypothesis_change_during_pcm_verification[other output] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mjgr1lck/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     scripts/qualification/res07/test_score_pcm_observation.py::test_change_between_passes[reference]
+0.00s call     scripts/qualification/res07/test_score_pcm_observation.py::test_bound_metrics
+0.00s setup    scripts/qualification/res07/test_score_pcm_observation.py::test_bound_metrics
+0.00s call     scripts/qualification/res07/test_score_pcm_observation.py::test_false_duration_rejected_before_metrics[1]
+0.00s call     scripts/qualification/res07/test_score_pcm_observation.py::test_change_between_passes[media]
+============================== 16 passed in 0.07s ==============================
+PASS: scripts/qualification/res07/test_score_pcm_observation.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28
+RUN: required suite: scripts/qualification/res07/test_score_video_observation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/root-resonance-151c05-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 38 items
+
+scripts/qualification/res07/test_score_video_observation.py::test_actual_aac_timeline PASSED [  2%]
+scripts/qualification/res07/test_score_video_observation.py::test_declared_duration_cannot_replace_actual_timeline[1] PASSED [  5%]
+scripts/qualification/res07/test_score_video_observation.py::test_declared_duration_cannot_replace_actual_timeline[1401] PASSED [  7%]
+scripts/qualification/res07/test_score_video_observation.py::test_declared_duration_cannot_replace_actual_timeline[1403] PASSED [ 10%]
+scripts/qualification/res07/test_score_video_observation.py::test_declared_duration_cannot_replace_actual_timeline[2000] PASSED [ 13%]
+scripts/qualification/res07/test_score_video_observation.py::test_declared_duration_cannot_replace_actual_timeline[1408] PASSED [ 15%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_ambiguous_streams_rejected[offset-stream start] PASSED [ 18%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_ambiguous_streams_rejected[multi-exactly one] PASSED [ 21%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_ambiguous_streams_rejected[silent_video-exactly one] PASSED [ 23%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_exact_metadata[duration_ts-None] PASSED [ 26%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_exact_metadata[duration_ts-True] PASSED [ 28%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_exact_metadata[duration_ts--1] PASSED [ 31%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_exact_metadata[time_base-0/1] PASSED [ 34%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_exact_metadata[time_base-1/0] PASSED [ 36%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_exact_metadata[start_pts-None] PASSED [ 39%]
+scripts/qualification/res07/test_score_video_observation.py::test_cancel_and_mutation PASSED [ 42%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[aac16-16000-1-1402-22432] PASSED [ 44%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[aac48-48000-2-750-36000] PASSED [ 47%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[pcm16-16000-1-1402-22432] PASSED [ 50%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[pcm24-48000-2-750-36000] PASSED [ 52%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_faststart_truncation_not_certified_by_header PASSED [ 55%]
+scripts/qualification/res07/test_score_video_observation.py::test_actual_unsupported_codec_is_not_silently_accepted PASSED [ 57%]
+scripts/qualification/res07/test_score_video_observation.py::test_decode_budget_is_enforced_before_decoder PASSED [ 60%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[sample_rate-0] PASSED [ 63%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[sample_rate-\uff11\uff16\uff10\uff10\uff10] PASSED [ 65%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[sample_rate-1e4] PASSED [ 68%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[sample_rate-16000] PASSED [ 71%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[channels-True] PASSED [ 73%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[channels-3] PASSED [ 76%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[index-True] PASSED [ 78%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[index--1] PASSED [ 81%]
+scripts/qualification/res07/test_score_video_observation.py::test_invalid_decode_geometry[index-1] PASSED [ 84%]
+scripts/qualification/res07/test_score_video_observation.py::test_fractional_declared_frames_are_rejected PASSED [ 86%]
+scripts/qualification/res07/test_score_video_observation.py::test_cancellation_between_probe_and_decode PASSED [ 89%]
+scripts/qualification/res07/test_score_video_observation.py::test_hypothesis_change_during_video_verification[-False] PASSED [ 92%]
+scripts/qualification/res07/test_score_video_observation.py::test_hypothesis_change_during_video_verification[-True] PASSED [ 94%]
+scripts/qualification/res07/test_score_video_observation.py::test_hypothesis_change_during_video_verification[another output-False] PASSED [ 97%]
+scripts/qualification/res07/test_score_video_observation.py::test_hypothesis_change_during_video_verification[another output-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4si0svkb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.57s setup    scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[aac16-16000-1-1402-22432]
+0.41s setup    scripts/qualification/res07/test_score_video_observation.py::test_actual_aac_timeline
+0.25s call     scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[pcm16-16000-1-1402-22432]
+0.18s call     scripts/qualification/res07/test_score_video_observation.py::test_actual_faststart_truncation_not_certified_by_header
+0.17s call     scripts/qualification/res07/test_score_video_observation.py::test_actual_decoded_sample_frames[aac16-16000-1-1402-22432]
+============================== 38 passed in 3.19s ==============================
+PASS: scripts/qualification/res07/test_score_video_observation.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.40
+Required suites complete: 6; passed=6; failed=0
