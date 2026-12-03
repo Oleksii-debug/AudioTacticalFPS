@@ -11,6 +11,12 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — Dordiai native child і точність вибраного профілю
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрям1. Явний manifest-bound native child; відмова від baseline або іншого native profile до публікації; окрема cache revision | [Перевірений c7](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c7c0ae41d3fa669a77d64b4dd56be9fd4583e460), [вузький receiver](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/fb19338124f0b31fc6e5b8e889b573c27cde96c3) | [Докази](acceptance/res01-dordiai-native-child-20261203/README_UK.md): Linux76 PASS,0FAIL/SKIP (включно36нових), приватний незмінений owner protocol11 PASS із синтетичною акустикою. Додатковий receiver-прогін NOT_COMPLETED(signal9/втрата environment), новий PASS не переноситься. Native Windows, actual model/listening і full-product приймання NOT_RUN. |
+
 ## 2 грудня 2026 — цілісна source-інтеграція та Windows-приймання
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
