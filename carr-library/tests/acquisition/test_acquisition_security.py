@@ -634,3 +634,103 @@ def test_completion_marker_cannot_publish_mutable_staging_aliases(tmp_path, monk
     assert receipt['source_url'] == source
     assert not app.browse(workspace)
     assert list(tmp_path.glob('.carr-acquire-*')) == []
+
+
+
+def _isbn_response():
+    return json.dumps({'status': 'ok', 'message-type': 'work-list',
+        'message': {'total-results': 1, 'items-per-page': 10,
+                    'items': [{'DOI': '10.5555/isbn-record', 'title': ['Deposited book'],
+                               'ISBN': ['9780306406157']}]}}).encode('utf-8')
+
+
+def test_isbn_uses_the_actual_scoped_dns_http_boundary_and_one_fixed_query():
+    from carr_library.acquisition.providers import lookup_isbn
+    response = Response(_isbn_response(), piece_size=17)
+    boundary = Boundary(response)
+    result = lookup_isbn('0306406152', transport=boundary.transport(consent(timeout=60.0)), consent=True)
+    assert result.records[0].doi == '10.5555/isbn-record'
+    assert boundary.resolutions == [(HOST, 443, socket.SOCK_STREAM)]
+    url, remaining, addresses = boundary.opens[0]
+    assert url == 'https://api.crossref.org/works?filter=isbn%3A9780306406157&rows=10'
+    assert 0 < remaining <= 60 and addresses == (PUBLIC,)
+    assert response.closed and all(0 < size <= 65536 for size in response.read_sizes)
+    assert len(boundary.opens) == 1
+
+
+def test_isbn_still_requires_the_exact_crossref_host_before_any_socket_boundary():
+    from carr_library.acquisition.providers import lookup_isbn
+    boundary = Boundary()
+    wrong = NetworkConsent(True, 'metadata', ('api.unpaywall.org',))
+    with pytest.raises(DENIED):
+        lookup_isbn('9780306406157', transport=boundary.transport(wrong), consent=True)
+    assert boundary.resolutions == boundary.opens == []
+
+
+def test_isbn_redirect_cannot_follow_an_unapproved_metadata_or_download_host():
+    from carr_library.acquisition.providers import lookup_isbn
+    response = Response(status=302, headers={'Location': 'https://publisher.example/metadata'})
+    boundary = Boundary(response)
+    with pytest.raises(DENIED):
+        lookup_isbn('9780306406157', transport=boundary.transport(), consent=True)
+    assert len(boundary.opens) == 1 and response.closed
+    assert all(row[0] == HOST for row in boundary.resolutions)
+
+
+def test_isbn_real_response_cancellation_closes_the_boundary_without_followup():
+    from threading import Event
+    from carr_library.acquisition.providers import lookup_isbn
+    stop = Event()
+    response = Response(_isbn_response(), on_read=stop.set, piece_size=17)
+    boundary = Boundary(response)
+    with pytest.raises(InterruptedError):
+        lookup_isbn('9780306406157', transport=boundary.transport(), consent=True, cancelled=stop.is_set)
+    assert response.closed and len(boundary.opens) == 1
+
+
+def test_openalex_uses_the_actual_public_pinned_http_boundary_without_keys():
+    from carr_library.acquisition.providers import lookup_doi
+    raw = json.dumps({'id': 'https://openalex.org/W123', 'doi': 'https://doi.org/10.1234/exact',
+                      'title': 'Exact public metadata'}).encode('utf-8')
+    response = Response(raw, piece_size=7)
+    boundary = Boundary(response)
+    transport = boundary.transport(consent(approved_hosts=('api.openalex.org',)))
+    result = lookup_doi('openalex', '10.1234/exact', transport=transport, consent=True)
+    assert result.title == 'Exact public metadata' and result.raw_json == raw
+    assert result.raw_sha256 == sha256(raw).hexdigest()
+    assert boundary.resolutions == [('api.openalex.org', 443, socket.SOCK_STREAM)]
+    assert len(boundary.opens) == 1 and boundary.opens[0][0] == (
+        'https://api.openalex.org/works/https://doi.org/10.1234%2Fexact')
+    assert boundary.opens[0][2] == (PUBLIC,) and response.closed
+    assert transport.requests == 1 and all(size <= 4097 for size in response.read_sizes)
+
+
+@pytest.mark.parametrize('failure', ('unapproved-host', 'foreign-redirect', 'rate-limit', 'deadline', 'cancel'))
+def test_openalex_does_not_broaden_metadata_permissions_or_wait_budgets(failure):
+    from carr_library.acquisition.providers import provider_request
+    request_value = provider_request('openalex', '10.1234/exact')
+    now = [0.0]
+    cancelled = [False]
+    def consume():
+        if failure == 'deadline': now[0] = 31.0
+        if failure == 'cancel': cancelled[0] = True
+    if failure == 'foreign-redirect':
+        responses = [Response(status=302, headers={'Location': 'https://content.openalex.org/private.pdf'})]
+    elif failure == 'rate-limit':
+        responses = [Response(status=429, headers={'Retry-After': '1'}) for _ in range(3)]
+    else:
+        responses = [Response(b'{"public":"data"}', on_read=consume)]
+    boundary = Boundary(*responses)
+    permission = consent(approved_hosts=(HOST,) if failure == 'unapproved-host' else ('api.openalex.org',))
+    transport = boundary.transport(permission, clock=lambda: now[0],
+                                   sleeper=lambda seconds: now.__setitem__(0, now[0] + seconds))
+    expected = TimeoutError if failure == 'deadline' else InterruptedError if failure == 'cancel' else ValueError
+    with pytest.raises(expected):
+        transport(request_value, cancelled=lambda: cancelled[0])
+    if failure == 'unapproved-host':
+        assert boundary.resolutions == boundary.opens == []
+    else:
+        assert boundary.resolutions and all(item[0] == 'api.openalex.org' for item in boundary.resolutions)
+        assert len(boundary.opens) == (3 if failure == 'rate-limit' else 1)
+        assert all('content.openalex.org' not in item[0] for item in boundary.opens)
+    assert transport.deadline == 30.0

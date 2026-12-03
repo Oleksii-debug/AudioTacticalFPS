@@ -14,7 +14,8 @@ import weakref
 from ..keyboard_preferences import KeymapStore
 from ..research.export_file import write_export
 from .export_destination import approve_export_destination
-from .builtin_keyboard_commands import MAIN_COMMANDS, builtin_commands, plain_caption
+from .builtin_keyboard_commands import (MAIN_COMMANDS, LEGACY_MAIN_COMMAND_PATHS,
+                                        builtin_commands, plain_caption)
 from .command_registry import CommandRegistry, normalize_shortcut
 from .keyboard_labels import command_label, dialog_text, interface_language, matches_command
 
@@ -657,12 +658,19 @@ def _complete_menu_registry(frame, registry, pending):
             continue
         parts = command.identity.split('/')
         identity = explicit.get(binding.item.GetId()) or known.get(
-            (plain_caption(parts[0]), plain_caption(parts[-1])))
+            (plain_caption(parts[0]), plain_caption(binding.label)))
         if identity is None:
             identity = 'menu.' + sha256(command.identity.encode('utf-8')).hexdigest()[:24]
             registry.register(CommandSpec(identity, command.label, 'main', command.shortcut))
         legacy[command.identity] = identity
         discovered.append((identity, binding.item))
+    for old_path, identity in LEGACY_MAIN_COMMAND_PATHS:
+        live = [item for registered, item in discovered if registered == identity]
+        if not live:
+            continue
+        if len(live) != 1 or old_path in legacy and legacy[old_path] != identity:
+            raise ValueError('A historical command path has no unique live command.')
+        legacy[old_path] = identity
     return discovered, legacy
 
 
