@@ -122,6 +122,12 @@ jobs:
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_studio_pcm_reopen.py tests/audio/test_res04_scene_export_admission.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_player.py 2>&1 | Tee-Object studio-source-results/strict-studio-player-reopen.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require retained output integrity, book provenance and render budget polling
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_budget_guard.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_output_inventory.py 2>&1 | Tee-Object studio-source-results/strict-retained-output.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact-frame lossless conversion and actual processor ownership
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
