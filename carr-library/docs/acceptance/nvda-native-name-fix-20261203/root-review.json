@@ -1,0 +1,97 @@
+{
+  "schema": "root-owner-129e-nvda-cause-and-probe-review/1",
+  "status": "ACCEPT_SOURCE_FIX_AFTER_RAW_CAUSE_CONFIRMED",
+  "owner": {
+    "source": "129e52fc16df1382660f80e934ced8bdfb8f4670",
+    "tree": "1797bf011dbf84d268eeccc1d9af644f2f4d5f30",
+    "run": 47181457424,
+    "job": 144521574647,
+    "status": "FAILURE",
+    "en_passed": 33,
+    "uk_passed_before_failure": 30,
+    "source_groups": [
+      {
+        "modules": 67,
+        "passed": 2434
+      },
+      {
+        "modules": 4,
+        "passed": 173
+      },
+      {
+        "modules": 11,
+        "passed": 355
+      },
+      {
+        "modules": 7,
+        "passed": 579
+      }
+    ],
+    "delivery": "NOT_CREATED_RETENTION_SKIPPED",
+    "failure_evidence": "2f9dd3a5bae65f0f490f18ad07eea478971d20e1"
+  },
+  "collector": {
+    "controller": "57612e376dbb4f83134c464f3cc1b7aacf210416",
+    "run": 47186488443,
+    "job": 144539779711,
+    "all_3_steps_success": true,
+    "raw_zip_bytes": 3513008,
+    "raw_zip_sha256": "019143b0c0c44076ea06335283abd8db44a927a5eddc71d70e16f50bda10f1e2",
+    "direct_primary_bytes": 1415051,
+    "direct_primary_sha256": "4794c9c1c3f4b5eeb632111ff94c6be21fff24969fe17d4df492717a96a27b61",
+    "direct_primary_blob": "6e7425b32f9cd41633585983f8078d8bece739cf",
+    "decoded_report_bytes": 1038553,
+    "decoded_report_sha256": "3191f0c09e0dde70ad3469ff1d17f765439d7b722b0ebbd8d9ab405bce57fd57",
+    "decoded_report_blob": "7f0d486ec284185e5610572e68368b2e6b6295c3",
+    "original_members": {
+      "installed-nvda-en/nvda-observations.jsonl": {
+        "bytes": 261480,
+        "sha256": "49cfabfc42965f460720c2111e09ec54afa591540f19fa04110e7ef8e7029e5f"
+      },
+      "installed-nvda-en/result.json": {
+        "bytes": 83954,
+        "sha256": "13a26503929c6239ec4537bbb3d749b94a69c304546ef809f1fb5d624da3f65f"
+      },
+      "installed-nvda-uk/nvda-observations.jsonl": {
+        "bytes": 310209,
+        "sha256": "e7b5d806116bef706de724a97af654ee1985a098409754c8678ca243813556ba"
+      },
+      "installed-nvda-uk/result.json": {
+        "bytes": 83740,
+        "sha256": "a1ba267cf655bcc3eea2333d326a0ab141863befe7651bd4f90cb565a40e7c88"
+      }
+    },
+    "root_independent_original_reconstruction_and_rehash": true
+  },
+  "confirmed_cause": {
+    "probe_wx_expected_name": "Запропонувати план локальною моделлю",
+    "native_accessible_name": "Запропонувати план локальною моделлю (M)",
+    "same_process_id": 5980,
+    "observed_native_role": "BUTTON",
+    "required_spoken_name_and_button_present": true,
+    "raw_event_sequences": [
+      509,
+      510,
+      511,
+      512
+    ],
+    "mismatch": "Exact native-focus predicate expected the mnemonic-stripped wx name; Windows/NVDA exposes the visible mnemonic suffix.",
+    "product_ui_defect_shown": false,
+    "original_owner_status_reclassified": false
+  },
+  "source_fix": {
+    "path": "carr-library/scripts/windows_nvda_smoke.py",
+    "old_blob": "3faa8423be4445df7012df0403fff2022dc49822",
+    "new_blob": "2befc099f707a3f42e2a4c36fd5f108f757c51e0",
+    "new_bytes": 44663,
+    "exact_inverse_two_edits": true,
+    "expected_name_basis": "Independently fixed label oracle, already checked against actual visible label; remove only mnemonic ampersand.",
+    "observed_name_normalization": false,
+    "exact_native_name_pid_and_speech_required": true,
+    "wx_23_controls_preserved": true,
+    "deadline_seconds": 20,
+    "full_phases_per_language": 33,
+    "production_application_changed": false,
+    "new_native_execution": "NOT_RUN"
+  }
+}

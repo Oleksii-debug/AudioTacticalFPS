@@ -466,6 +466,7 @@ def run_scenario(args, *, installed=None):
 
         def assistant_navigation(label, target_key, *, backward=False, fill=False, expected=None):
             target_name = assistant_controls[target_key].GetName()
+            native_target_name = assistant_observations[target_key]["label"].replace("&", "")
             step = wait(label, lambda: False,
                         (target_name, "button") if expected is None else expected)
             state = dict(tabs=0, pending_tab=None, pending_edit=None)
@@ -500,7 +501,7 @@ def run_scenario(args, *, installed=None):
                         return False
                 if key == target_key and (not fill or edited == set(fill_values)):
                     return any(row.get("kind") == "focus"
-                               and row.get("focus", {}).get("name") == target_name
+                               and row.get("focus", {}).get("name") == native_target_name
                                and row.get("focus", {}).get("process_id") == os.getpid()
                                for row in all_rows()[step["start"]:])
                 if state["tabs"] >= 32:
