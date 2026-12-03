@@ -795,13 +795,26 @@ def _musicgen_native_picker_probe(*, folder=False):
         ctypes.cast(destination, ctypes.POINTER(ctypes.c_uint32))[0] = state["owner_pid"] if handle == 20 else state["pid"]
         return 1
 
-    packets = []
+    packets, unicode_packets = [], []
 
     def send_input(count, events, size):
+        if events[0].payload.keyboard.flags == 0x0004:
+            assert count == len(events) and count % 2 == 0 and size == 40
+            keyboard = [(event.kind, event.payload.keyboard.vk, event.payload.keyboard.scan,
+                         event.payload.keyboard.flags) for event in events]
+            assert all(down[:3] == up[:3] and down[:2] == (1, 0)
+                       and (down[3], up[3]) == (0x0004, 0x0006)
+                       for down, up in zip(keyboard[::2], keyboard[1::2]))
+            unicode_packets.append(keyboard)
+            typed = b"".join(row[2].to_bytes(2, "little") for row in keyboard[::2]).decode("utf-16-le")
+            pattern.CurrentValue += typed
+            state["dialog_filename"] = pattern.CurrentValue
+            return count
         assert count == 2 and size == 40
         packets.append([(event.kind, event.payload.keyboard.vk, event.payload.keyboard.flags)
                         for event in events])
         if state["send_count"] == 2 and not state["keep_open"]:
+            state["accepted_filename"] = state.get("dialog_filename", "music.wav")
             state["closed"] = True
         return state["send_count"]
 
@@ -816,7 +829,8 @@ def _musicgen_native_picker_probe(*, folder=False):
     controls.user.GetWindowThreadProcessId = pid
     controls.user.SendInput = Mock(side_effect=send_input)
     return SimpleNamespace(module=module, controls=controls, window=window, field=field,
-                           pattern=pattern, path=path, state=state, packets=packets, values=values)
+                           pattern=pattern, path=path, state=state, packets=packets, values=values,
+                           unicode_packets=unicode_packets)
 
 
 @pytest.mark.parametrize("save", (False, True), ids=("open", "save"))
@@ -1374,3 +1388,137 @@ def test_musicgen_native_button_matching_never_normalizes_profile_field_names():
     assert controls.one(object(), controls.types.UIA_EditControlTypeId,
                         ("Music (I)",), "profile name") is rows[0]
     assert rows[0].CurrentName == "Music (I)" and controls.actions == []
+
+
+@pytest.mark.parametrize("path", [
+    r"D:\target\relocated-musicgen.wav",
+    r"D:\Київ Ω 🎵\новий.wav",
+], ids=("ascii-path", "utf16-surrogate-path"))
+def test_musicgen_save_replaces_prefilled_filename_through_native_keyboard(path):
+    fixture = _musicgen_native_picker_probe()
+    fixture.state["dialog_filename"] = "music.wav"
+    fixture.pattern.CurrentValue = "music.wav"
+    values = []
+    original_set = fixture.pattern.SetValue
+
+    def set_value(value):
+        values.append(value)
+        original_set(value)  # UIA Value alone does not update the dialog's filename state.
+
+    fixture.pattern.SetValue = set_value
+    fixture.controls.picker("Native picker", path, save=True)
+    assert values == [path, ""]
+    assert fixture.state["accepted_filename"] == path
+    assert fixture.state["closed"] is True and fixture.controls.active_picker is None
+    assert len(fixture.unicode_packets) == 1
+    packets = fixture.unicode_packets[0]
+    assert len(packets) == len(path.encode("utf-16-le"))
+    units = [packet[2] for packet in packets[::2]]
+    assert b"".join(unit.to_bytes(2, "little") for unit in units).decode("utf-16-le") == path
+    assert all(packet[0:2] == (1, 0) for packet in packets)
+    assert [packet[3] for packet in packets] == [0x0004, 0x0006] * len(units)
+    assert fixture.packets == [[(1, 0x0D, 0), (1, 0x0D, 2)]]
+    assert fixture.controls.user.SendInput.call_count == 2
+    entry = next(action for action in fixture.controls.actions
+                 if action["action"] == "native-unicode-save-filename")
+    assert entry["value"] == path and entry["input_events"] == 2 * entry["utf16_units"]
+    assert fixture.controls.actions[-1]["action"] == "native-return-file-picker"
+
+
+@pytest.mark.parametrize("boundary", (
+    "foreign-field", "foreign-window", "read-only", "disabled-field",
+    "missing-focus", "foreign-foreground", "different-owned-window",
+))
+def test_musicgen_save_rechecks_owned_target_after_clearing_before_unicode_input(boundary):
+    import os
+
+    fixture = _musicgen_native_picker_probe()
+    original_set = fixture.pattern.SetValue
+
+    def set_value(value):
+        original_set(value)
+        if value != "":
+            return
+        if boundary == "foreign-field":
+            fixture.field.CurrentProcessId = os.getpid() + 1000
+        elif boundary == "foreign-window":
+            fixture.window.CurrentProcessId = os.getpid() + 1000
+        elif boundary == "read-only":
+            fixture.pattern.CurrentIsReadOnly = True
+        elif boundary == "disabled-field":
+            fixture.field.CurrentIsEnabled = False
+        elif boundary == "missing-focus":
+            fixture.field.CurrentHasKeyboardFocus = False
+        elif boundary == "foreign-foreground":
+            fixture.state["pid"] = os.getpid() + 1000
+        else:
+            fixture.state["foreground"] = 11
+
+    fixture.pattern.SetValue = set_value
+    with pytest.raises(AssertionError):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.unicode_packets == fixture.packets == []
+    assert fixture.controls.active_picker["window"] == 10 and not fixture.state["closed"]
+
+
+@pytest.mark.parametrize("partial", (False, True), ids=("no-input", "partial-input"))
+def test_musicgen_save_refuses_incomplete_unicode_batch_without_enter(partial):
+    fixture = _musicgen_native_picker_probe()
+
+    def incomplete(count, events, size):
+        assert size == 40 and count == len(fixture.path.encode("utf-16-le"))
+        assert all(event.payload.keyboard.vk == 0 for event in events)
+        return count - 1 if partial else 0
+
+    fixture.controls.user.SendInput.side_effect = incomplete
+    with pytest.raises(AssertionError, match="every Unicode keyboard event"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert fixture.controls.user.SendInput.call_count == 1
+    assert fixture.packets == [] and not fixture.state["closed"]
+    assert fixture.controls.active_picker["window"] == 10
+    assert not any(action["action"] == "native-return-file-picker" for action in fixture.controls.actions)
+
+
+def test_musicgen_save_refuses_uncleared_filename_before_unicode_input():
+    fixture = _musicgen_native_picker_probe()
+    original_set = fixture.pattern.SetValue
+    fixture.pattern.SetValue = lambda value: original_set(value) if value else None
+    with pytest.raises(AssertionError, match="did not retain its entered value"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.pattern.CurrentValue == fixture.path
+    assert fixture.controls.active_picker["window"] == 10 and not fixture.state["closed"]
+
+
+@pytest.mark.parametrize("boundary", ("incomplete-value", "lost-focus"))
+def test_musicgen_save_waits_for_exact_committed_text_under_same_focus_guard(boundary):
+    fixture = _musicgen_native_picker_probe()
+    original_send = fixture.controls.user.SendInput.side_effect
+
+    def changed_after_input(count, events, size):
+        result = original_send(count, events, size)
+        if boundary == "incomplete-value":
+            fixture.pattern.CurrentValue = fixture.path[:-1]
+        else:
+            fixture.field.CurrentHasKeyboardFocus = False
+        return result
+
+    fixture.controls.user.SendInput.side_effect = changed_after_input
+    expected_error = TimeoutError if boundary == "incomplete-value" else AssertionError
+    with pytest.raises(expected_error):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert len(fixture.unicode_packets) == 1 and fixture.packets == []
+    assert fixture.controls.user.SendInput.call_count == 1
+    assert fixture.controls.active_picker["window"] == 10 and not fixture.state["closed"]
+
+
+def test_musicgen_open_does_not_use_save_filename_clear_or_unicode_input():
+    fixture = _musicgen_native_picker_probe()
+    original_set = fixture.pattern.SetValue
+    fixture.pattern.SetValue = Mock(side_effect=original_set)
+    fixture.controls.picker("Native picker", fixture.path)
+    fixture.pattern.SetValue.assert_called_once_with(fixture.path)
+    assert fixture.unicode_packets == []
+    assert fixture.packets == [[(1, 0x0D, 0), (1, 0x0D, 2)]]
+    assert fixture.controls.user.SendInput.call_count == 1

@@ -22,7 +22,7 @@ import time
 import traceback
 import zipfile
 
-PROBE_BLOB = "fa8717137797a6f7b8ced2db65fbb862347952d3"
+PROBE_BLOB = "92e97d2d438e6529a01ae99fd4310945bed5c60e"
 BASE_SOURCE = "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6"
 MODES = ("open", "save", "folder", "chain", "cleanup-file", "cleanup-folder", "save-default")
 CHILD_SECONDS = 120
