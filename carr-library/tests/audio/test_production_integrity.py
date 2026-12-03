@@ -141,6 +141,50 @@ def test_mutation_during_real_ffmpeg_processing_is_not_published(tmp_path, monke
     assert set(tmp_path.iterdir()) == {source}
 
 
+def test_caught_mutation_during_real_ffmpeg_can_only_publish_unchanged_source(tmp_path, monkeypatch):
+    source = audio.silence(tmp_path / 'source.wav', 800, sample_rate=8000)
+    original = audio.run_ffmpeg
+    before = source.read_bytes()
+    output = tmp_path / 'output.wav'
+    attempted = []
+
+    def mutate():
+        offset = audio.wav_info(source).data_offset
+        with source.open('r+b') as stream:
+            stream.seek(offset)
+            stream.write(b'\x01\x00' * 1600)
+
+    def change_after_read(*args, **kwargs):
+        result = original(*args, **kwargs)
+        attempted.append(True)
+        if os.name == 'nt':
+            # The native payload lease denies writers, including after the
+            # external decoder exits but before the derivative is published.
+            with pytest.raises(PermissionError):
+                mutate()
+            assert source.read_bytes() == before
+        else:
+            mutate()
+        return result
+
+    monkeypatch.setattr(audio, 'run_ffmpeg', change_after_read)
+    if os.name == 'nt':
+        assert audio.process_voice(source, output, ffmpeg=FFMPEG, sample_rate=8000) == output
+        info = audio.wav_info(output)
+        assert (info.frames, info.rate, info.channels) == (800, 8000, 2)
+        assert source.read_bytes() == before
+        # The same write must work after the lease is released: a permanent
+        # filesystem permission failure cannot satisfy the admission test.
+        mutate()
+        assert source.read_bytes() != before
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            audio.process_voice(source, output, ffmpeg=FFMPEG, sample_rate=8000)
+        assert not output.exists()
+        assert source.read_bytes() != before
+    assert attempted == [True]
+
+
 def test_existing_project_storage_is_counted_before_render(tmp_path):
     old = tmp_path / 'music-jobs' / 'old'
     old.mkdir(parents=True)
