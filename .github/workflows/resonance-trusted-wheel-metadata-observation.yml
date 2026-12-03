@@ -1,0 +1,169 @@
+name: Exact reviewed trusted-wheel metadata observation
+
+on:
+  push:
+    branches: ['resonance/trusted-wheel-metadata-20261203']
+    paths: ['.github/workflows/resonance-trusted-wheel-metadata-observation.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-trusted-wheel-metadata-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source/carr-library
+    env:
+      SOURCE_SHA: 17cbd7dd836cc150cc33b55b524d477c9d838a75
+      SOURCE_TREE: c11d106994aa5847a96b4e8ae40077d9e9480a86
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the original review and write only the exact two-wheel hash lock
+        run: |
+          $ErrorActionPreference='Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:SOURCE_SHA -or $LASTEXITCODE -ne 0 -or
+              (git rev-parse 'HEAD^{tree}').Trim() -cne $env:SOURCE_TREE -or $LASTEXITCODE -ne 0) { throw 'The exact original source changed.' }
+          $work=Join-Path $env:RUNNER_TEMP 'reviewed-trusted-wheel-metadata'
+          if (Test-Path -LiteralPath $work) { throw 'Use a new ordinary read-only diagnostic workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $work 'wheels') | Out-Null
+          "TRUSTED_METADATA_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $env:TRUSTED_METADATA_WORK=$work
+          $prepare=@'
+          import hashlib,json,os,pathlib,struct,sys
+          assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
+          root=pathlib.Path.cwd()
+          fixed={
+              'packaging/trusted-client-dependencies.json':'64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7',
+              'packaging/audit_wheel_license_evidence.py':'0d81f3d9aa8acc9b094852eb9f93f2553bd9f28c',
+              'packaging/build_windows_bundle.py':'8a15fa2d26c33e2abc7a9c9c63a7239b1a6c50bc',
+          }
+          for name,expected in fixed.items():
+              raw=(root/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected
+          review=json.loads((root/'packaging/trusted-client-dependencies.json').read_bytes())
+          wanted={
+              'securesystemslib':('1.6.0','1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e'),
+              'tuf':('7.0.1','d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c'),
+          }
+          rows=[row for row in review['dependencies'] if row['name'] in wanted]
+          assert len(rows)==2 and {row['name'] for row in rows}==set(wanted)
+          assert all((row['version'],row['sha256'])==wanted[row['name']] for row in rows)
+          lock=''.join(row['name']+'=='+row['version']+' --hash=sha256:'+row['sha256']+'\n' for row in rows)
+          work=pathlib.Path(os.environ['TRUSTED_METADATA_WORK'])
+          with (work/'two-wheels.lock').open('xb') as stream: stream.write(lock.encode('ascii'))
+          with (work/'admitted.json').open('xb') as stream:
+              stream.write((json.dumps({'sources':fixed,'selected':rows},sort_keys=True)+'\n').encode())
+          print(json.dumps({'status':'EXACT_TWO_ORIGINAL_WHEELS','source_commit':os.environ['SOURCE_SHA'],
+              'source_tree':os.environ['SOURCE_TREE'],'selected':rows,'installation':'NOT_RUN'}))
+          '@
+          $prepare | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'The original selected review or immutable source differs.' }
+      - name: Download only the original two hash-matched wheels without dependencies or installation
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 -m pip --isolated download --index-url https://pypi.org/simple --no-cache-dir --disable-pip-version-check --only-binary=:all: --no-deps --require-hashes --timeout 30 --retries 1 --dest (Join-Path $env:TRUSTED_METADATA_WORK 'wheels') --requirement (Join-Path $env:TRUSTED_METADATA_WORK 'two-wheels.lock')
+          if ($LASTEXITCODE -ne 0) { throw 'The two original hash-required wheel downloads failed.' }
+      - name: Read original METADATA and execute the unchanged original notice-function source closure
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference='Stop'
+          $inspect=@'
+          import ast,email.policy,hashlib,json,os,pathlib,re,stat,types
+          from email.parser import BytesParser
+          from zipfile import ZipFile
+          from urllib.parse import unquote,urlsplit
+          root=pathlib.Path.cwd()
+          work=pathlib.Path(os.environ['TRUSTED_METADATA_WORK'])
+          admitted=json.loads((work/'admitted.json').read_bytes())
+          def source(name):
+              raw=(root/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==admitted['sources'][name]
+              return ast.parse(raw,filename=name)
+          def exact_definitions(tree,names,constants=()):
+              body=[]
+              found=set()
+              for node in tree.body:
+                  if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)) and node.name in names:
+                      body.append(node); found.add(node.name)
+                  elif isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name) and node.targets[0].id in constants:
+                      body.append(node); found.add(node.targets[0].id)
+              assert found==set(names)|set(constants)
+              return ast.fix_missing_locations(ast.Module(body=body,type_ignores=[]))
+          bnames={'_archive_path_keys','reject_archive_aliases','notice_text_candidate','_notice_source_is_pinned','sha256'}
+          bscope={'re':re,'stat':stat,'hashlib':hashlib,'urlsplit':urlsplit,'unquote':unquote}
+          exec(compile(exact_definitions(source('packaging/build_windows_bundle.py'),bnames),'original-builder-notice-functions','exec'),bscope)
+          bundle=types.SimpleNamespace(**{name:bscope[name] for name in bnames})
+          anames={'_safe_notice_path','_notice_text_candidate','_reviewed_notice_encoding','_license_members'}
+          constants={'MAX_LICENSE_BYTES','MAX_LICENSE_FILES','MAX_LICENSE_TOTAL','REVIEWED_NOTICE_ENCODINGS'}
+          ascope={'re':re,'stat':stat,'sha256':hashlib.sha256,'PurePosixPath':pathlib.PurePosixPath,'ZipFile':ZipFile,'bundle':bundle}
+          exec(compile(exact_definitions(source('packaging/audit_wheel_license_evidence.py'),anames,constants),'original-auditor-notice-functions','exec'),ascope)
+          wheel_dir=work/'wheels'
+          assert {path.name for path in wheel_dir.iterdir()}=={row['filename'] for row in admitted['selected']}
+          records=[]
+          for row in admitted['selected']:
+              path=wheel_dir/row['filename']; before=path.stat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and not path.is_symlink()
+              assert not getattr(before,'st_file_attributes',0)&0x400 and 0<before.st_size<=8*1024**2
+              raw=path.read_bytes()
+              assert len(raw)==before.st_size and hashlib.sha256(raw).hexdigest()==row['sha256']
+              metadata_name=row['name'].replace('-','_')+'-'+row['version']+'.dist-info/METADATA'
+              with ZipFile(path) as archive:
+                  assert len(archive.infolist())<=4096 and archive.namelist().count(metadata_name)==1
+                  info=archive.getinfo(metadata_name)
+                  assert not info.is_dir() and 0<info.file_size<=128*1024
+                  metadata_raw=archive.read(info)
+              metadata=BytesParser(policy=email.policy.default).parsebytes(metadata_raw)
+              names=metadata.get_all('Name',[])
+              assert len(names)==1 and re.sub(r'[-_.]+','-',names[0]).lower()==row['name'] and metadata.get_all('Version')==[row['version']]
+              declared,missing,notices=ascope['_license_members'](path,metadata)
+              expected=sorted(tuple(item) for item in row['license_files'])
+              actual=sorted((item['path'],item['sha256'],item['bytes']) for item in notices)
+              after=path.stat()
+              assert (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)==(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)
+              assert hashlib.sha256(path.read_bytes()).hexdigest()==row['sha256']
+              record={'name':row['name'],'version':row['version'],'filename':path.name,'bytes':before.st_size,'sha256':row['sha256'],
+                  'metadata_path':metadata_name,'metadata_bytes':len(metadata_raw),'metadata_sha256':hashlib.sha256(metadata_raw).hexdigest(),
+                  'fields':{field:metadata.get_all(field,[]) for field in ('Metadata-Version','Name','Version','License','License-Expression','License-File','Classifier')},
+                  'all_headers':list(metadata.raw_items()),'metadata_utf8':metadata_raw.decode('utf-8'),
+                  'declared_license_files':declared,'missing_license_files':missing,'original_auditor_license_members':notices,
+                  'complete_reviewed_notice_inventory_matches':actual==expected,
+                  'all_notices_readable_and_nonblank':all(item['nonblank'] and item['text_candidate'] for item in notices)}
+              records.append(record)
+              print(json.dumps({'kind':'original_wheel_metadata','record':record},ensure_ascii=True,sort_keys=True))
+          report={'schema':'resonance-reviewed-trusted-wheel-metadata/1','source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],
+              'review_blob':admitted['sources']['packaging/trusted-client-dependencies.json'],'original_auditor_blob':admitted['sources']['packaging/audit_wheel_license_evidence.py'],
+              'source_function_execution':'EXACT_ORIGINAL_NOTICE_FUNCTIONS_WITH_ORIGINAL_DEPENDENCY_FREE_HELPERS',
+              'installation':'NOT_RUN','native_execution':'NOT_RUN','model_acquisition':'NONE','legal_clearance':'NOT_ATTESTED','records':records}
+          encoded=(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+'\n').encode('ascii')
+          assert len(encoded)<=512*1024
+          with (work/'metadata-observation.json').open('xb') as stream: stream.write(encoded)
+          print(json.dumps({'kind':'metadata_receipt','bytes':len(encoded),'sha256':hashlib.sha256(encoded).hexdigest(),'wheels':len(records)}))
+          assert len(records)==2 and all(not record['missing_license_files'] and record['complete_reviewed_notice_inventory_matches'] and record['all_notices_readable_and_nonblank'] for record in records)
+          '@
+          $inspect | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'The actual producer metadata or complete original notice evidence differs.' }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { throw 'The passive observation changed source.' }
