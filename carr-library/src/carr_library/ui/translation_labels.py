@@ -1,6 +1,15 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Set up local translator...': 'Налаштувати локальний перекладач…',
+    'Check the selected Qwen model at {endpoint}? No selected text is sent. '
+    'English/Ukrainian are adapter directions, not independently qualified language quality.':
+        'Перевірити вибрану модель Qwen за адресою {endpoint}? Вибраний текст не надсилатиметься. '
+        'Англійська й українська — напрями адаптера, а не підтвердження якості перекладу.',
+    'The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
+    'model bytes and language quality are not attested by this request.':
+        'Вибрана модель Qwen повідомила про готовність. Збережено напрями англійська/українська; '
+        'цей запит не підтверджує файли моделі або якість перекладу.',
     'Translation — selected text derivatives': 'Переклад — похідні версії вибраного тексту',
     'Translation workspace': 'Робоче вікно перекладу',
     'Translation &connection; Google Basic, Advanced or local':

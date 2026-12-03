@@ -80,6 +80,21 @@ models. After successful verification, choose the reported executable through
 runtime directory with its notices. Existing configured runtimes can be selected
 through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
 
+## Managed local English/Ukrainian translation
+
+Open the Translation workspace and choose **Set up local translator...**.
+After explicit consent, setup downloads and verifies the owner-local MADLAD
+model and inference components outside the application and library. Start the
+saved runtime, return to Translation, fetch its language inventory and choose
+English to Ukrainian or Ukrainian to English. Closing the main Translation
+workspace stops its owned server while retaining prepared files and accepted
+results. The model has known language errors; review its output against the
+original. See [the Ukrainian setup guide](LOCAL_TRANSLATION_SETUP_UK.md) for
+keyboard steps, resource needs, resume and recovery. The Windows package includes
+the same guide as **LOCAL_TRANSLATION_SETUP_UK.txt**. See
+[the local protocol guide](LOCAL_TRANSLATION_ADAPTER.md) for separately managed
+LibreTranslate-compatible servers.
+
 ## Installation from a source checkout
 
 Use Python 3.11 or later. From the `carr-library` directory:

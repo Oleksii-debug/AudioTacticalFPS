@@ -70,6 +70,8 @@ def test_voice_setup_receives_only_the_explicit_current_library(installed):
 @pytest.mark.parametrize('component,index', [
     ('audio', 0), ('audio', 1), ('audio', 2),
     ('ukrainian_voices', 0), ('ukrainian_voices', 1), ('ukrainian_voices', 2),
+    *[(component, index) for component in ('local_model_setup', 'local_model_start')
+      for index in range(6)],
 ])
 def test_changed_helper_or_source_lock_never_starts_a_process(installed, component, index):
     root, library, calls, _ = installed
@@ -136,4 +138,26 @@ def test_non_windows_desktop_has_a_clear_error(installed, monkeypatch):
     monkeypatch.setattr(setup, 'sys', SimpleNamespace(platform='linux', prefix=str(root / '.venv')))
     with pytest.raises(RuntimeError, match='installed Windows application'):
         setup.launch_component_setup('audio')
+    assert calls == []
+
+
+@pytest.mark.parametrize('component,action', [
+    ('local_model_setup', '--interactive'),
+    ('local_model_start', '--start-interactive'),
+])
+def test_model_commands_use_verified_controller_and_preserve_readable_console(installed, component, action):
+    root, _, calls, process = installed
+    assert setup.launch_component_setup(component) is process
+    assert calls == [(
+        [str(root / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+         str(root / 'tools/qwen-setup/setup_local_model.py'), action, '--pause'],
+        {'cwd': str(root), 'shell': False, 'close_fds': True, 'creationflags': 0x10},
+    )]
+
+
+@pytest.mark.parametrize('component', ['local_model_setup', 'local_model_start'])
+def test_model_commands_refuse_an_unrelated_library_argument(installed, component):
+    _, library, calls, _ = installed
+    with pytest.raises(ValueError, match='does not select'):
+        setup.launch_component_setup(component, library_root=library)
     assert calls == []

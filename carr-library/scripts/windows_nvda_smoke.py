@@ -208,44 +208,61 @@ def run_scenario(args, *, installed=None):
                  (frame.book.GetPage(0).advanced_builder.GetName(), "button"))
         yield do("Shift+Tab returns to the search edit", lambda: keys("SHIFT", "TAB"),
                  lambda: focus_name() == query.GetName(), (query.GetName(), "edit"))
+        # Fixed acceptance captions are independent of the application's translator.
+        # A translated product field must actually be named and spoken in that language.
+        reader_captions = {
+            "Read a book": "Вибір книжки для читання",
+            "Read book — Resonance fixture": "Читання книжки — Resonance fixture",
+            "Full source page or text segment": "Повна сторінка або фрагмент тексту джерела",
+            "Go to reading position": "Перехід до місця читання",
+            "Reading operation status": "Стан операції читання",
+            "Add page bookmark": "Додавання закладки сторінки",
+            "Page bookmarks": "Закладки сторінок",
+            "Reader keyboard guide": "Посібник з клавіатури читача",
+            "Page bookmark saved.": "Закладку сторінки збережено.",
+        }
+
+        def reader_caption(message):
+            return reader_captions[message] if args.ui_language == "uk" else message
+
         help_title = "Посібник з керування клавіатурою" if args.ui_language == "uk" else "Keyboard guide"
         yield do("F1 opens the main keyboard guide", lambda: keys("F1"),
                  lambda: modal(help_title) is not None, (help_title,))
         yield do("Escape closes the main guide", lambda: keys("ESC"),
                  lambda: modal(help_title) is None)
         yield do("Ctrl+R opens the real book chooser", lambda: keys("CTRL", "R"),
-                 lambda: modal("Read a book") is not None, ("Read a book", "Resonance fixture"))
+                 lambda: modal(reader_caption("Read a book")) is not None, (reader_caption("Read a book"), "Resonance fixture"))
         yield do("Enter opens the selected source reader", lambda: keys("ENTER"),
-                 lambda: modal("Read book") is not None and focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment", "Resonance fixture text"))
+                 lambda: modal(reader_caption("Read book — Resonance fixture")) is not None and focus_name() == reader_caption("Full source page or text segment"),
+                 (reader_caption("Full source page or text segment"), "Resonance fixture text"))
         yield do("Ctrl+G opens reading position", lambda: keys("CTRL", "G"),
-                 lambda: modal("Go to reading position") is not None, ("Go to reading position",))
+                 lambda: modal(reader_caption("Go to reading position")) is not None, (reader_caption("Go to reading position"),))
         yield do("Invalid reading position remains accessible",
                  lambda: (keys("CTRL", "A"), write_text("0"), keys("ENTER")),
-                 lambda: focus_name() == "Reading operation status", ("Reading operation status",))
+                 lambda: focus_name() == reader_caption("Reading operation status"), (reader_caption("Reading operation status"),))
         yield do("Ctrl+G can recover after validation", lambda: keys("CTRL", "G"),
-                 lambda: modal("Go to reading position") is not None, ("Go to reading position",))
+                 lambda: modal(reader_caption("Go to reading position")) is not None, (reader_caption("Go to reading position"),))
         yield do("A valid position returns to original text",
                  lambda: (keys("CTRL", "A"), write_text("1"), keys("ENTER")),
-                 lambda: focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment", "Resonance fixture text"))
+                 lambda: focus_name() == reader_caption("Full source page or text segment"),
+                 (reader_caption("Full source page or text segment"), "Resonance fixture text"))
         yield do("Ctrl+B opens named bookmark", lambda: keys("CTRL", "B"),
-                 lambda: modal("Add page bookmark") is not None, ("Add page bookmark",))
+                 lambda: modal(reader_caption("Add page bookmark")) is not None, (reader_caption("Add page bookmark"),))
         yield do("Bookmark saves through real keyboard input",
                  lambda: (keys("CTRL", "A"), write_text("NVDA keyboard bookmark"), keys("ENTER")),
-                 lambda: focus_name() == "Reading operation status", ("Page bookmark saved",))
+                 lambda: focus_name() == reader_caption("Reading operation status"), (reader_caption("Page bookmark saved."),))
         yield do("Ctrl+Shift+B reads the saved bookmark", lambda: keys("CTRL", "SHIFT", "B"),
-                 lambda: modal("Page bookmarks") is not None, ("Page bookmarks", "NVDA keyboard bookmark"))
+                 lambda: modal(reader_caption("Page bookmarks")) is not None, (reader_caption("Page bookmarks"), "NVDA keyboard bookmark"))
         yield do("Escape from bookmarks restores source focus", lambda: keys("ESC"),
-                 lambda: modal("Page bookmarks") is None and focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment",))
+                 lambda: modal(reader_caption("Page bookmarks")) is None and focus_name() == reader_caption("Full source page or text segment"),
+                 (reader_caption("Full source page or text segment"),))
         yield do("F1 opens contextual reader keyboard guide", lambda: keys("F1"),
-                 lambda: modal("Reader keyboard guide") is not None, ("Reader keyboard guide",))
+                 lambda: modal(reader_caption("Reader keyboard guide")) is not None, (reader_caption("Reader keyboard guide"),))
         yield do("Escape from reader guide restores source focus", lambda: keys("ESC"),
-                 lambda: modal("Reader keyboard guide") is None and focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment",))
+                 lambda: modal(reader_caption("Reader keyboard guide")) is None and focus_name() == reader_caption("Full source page or text segment"),
+                 (reader_caption("Full source page or text segment"),))
         yield do("Escape closes reader and returns to main desktop", lambda: keys("ESC"),
-                 lambda: modal("Read book") is None and frame.IsEnabled())
+                 lambda: modal(reader_caption("Read book — Resonance fixture")) is None and frame.IsEnabled())
 
         # Reproduce the actual Windows label-association regression through the
         # production Search Center. SetName alone is not the acceptance signal:

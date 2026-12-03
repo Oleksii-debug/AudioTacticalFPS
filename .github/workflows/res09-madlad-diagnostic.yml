@@ -2,14 +2,15 @@ name: RES-09 MADLAD CPU candidate (diagnostic only)
 
 on:
   push:
-    branches: [res09/madlad-finalization-20261203]
+    branches: [res09/madlad-finalization-20261203, res09/managed-finalization-20261203, resonance/res14-owner-local-final-20261203]
 permissions:
   contents: read
 concurrency:
-  group: res09-madlad-finalization-20261203
+  group: res09-madlad-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   runtime:
+    if: github.ref == 'refs/heads/res09/madlad-finalization-20261203'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -134,5 +135,106 @@ jobs:
         with:
           name: res09-madlad-evidence-${{ github.sha }}
           path: res09-madlad-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+
+  managed_runtime:
+    if: github.ref == 'refs/heads/res09/managed-finalization-20261203' || github.ref == 'refs/heads/resonance/res14-owner-local-final-20261203'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare declared product dependencies without building or installing the application
+        run: |
+          set -euo pipefail
+          umask 077
+          stage="$RUNNER_TEMP/res09-managed"
+          evidence="$GITHUB_WORKSPACE/res09-managed-evidence"
+          mkdir -p "$stage/home" "$evidence"
+          echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
+          echo "RES09_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          git -C product rev-parse HEAD > "$evidence/product-commit.txt"
+          git -C product rev-parse HEAD:carr-library > "$evidence/product-tree.txt"
+          test "$(cat "$evidence/product-commit.txt")" = "$GITHUB_SHA"
+          python -m venv "$stage/client"
+          python - "$evidence/client-requirements.txt" <<'PY'
+          import sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('product/carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              requirements.extend(project['optional-dependencies'][group])
+          Path(sys.argv[1]).write_text('\n'.join(dict.fromkeys(requirements)) + '\n', encoding='utf-8')
+          PY
+          "$stage/client/bin/python" -m pip install -r "$evidence/client-requirements.txt" --report "$evidence/client-install.json"
+          "$stage/client/bin/python" -m pip check
+          "$stage/client/bin/python" -m pip list --format=json > "$evidence/client-packages.json"
+      - name: Exercise explicit product-owned pinned model and runtime setup
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/product/carr-library/src:$GITHUB_WORKSPACE/product/carr-library"
+          "$RES09_STAGE/client/bin/python" product/carr-library/scripts/res09_managed_runtime_probe.py setup \
+            --library-root "$RES09_STAGE/library" --runtime-root "$RES09_STAGE/owner-local-runtime" \
+            --output "$RES09_EVIDENCE" --source-sha "$GITHUB_SHA" --port 5091 --allow-download \
+            2>&1 | tee "$RES09_EVIDENCE/setup.log"
+      - name: Exercise owned start, health, unchanged full fixture, stop, restart and durable resume offline
+        run: |
+          set -euo pipefail
+          stage="$RES09_STAGE"
+          evidence="$RES09_EVIDENCE"
+          cat > "$stage/inside.sh" <<'SH'
+          set -euo pipefail
+          ip -br addr
+          ip route
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+          cd "$PRODUCT/carr-library"
+          "$STAGE/client/bin/python" scripts/res09_managed_runtime_probe.py run \
+            --library-root "$STAGE/library" --output "$EVIDENCE" --allow-loopback
+          SH
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
+      - name: Independently verify unchanged complete runtime inventory after execution
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -n "${RES09_STAGE:-}" && test -f "$RES09_EVIDENCE/managed-setup.json"; then
+            export PYTHONPATH="$GITHUB_WORKSPACE/product/carr-library/src:$GITHUB_WORKSPACE/product/carr-library"
+            "$RES09_STAGE/client/bin/python" - "$RES09_STAGE/owner-local-runtime/manifest.json" "$RES09_EVIDENCE" <<'PY'
+          import json, sys
+          from pathlib import Path
+          from carr_library.audio.model_manifest import LocalModelManifest
+          from carr_library.assistant.translation_setup import review_parameters
+          output = Path(sys.argv[2])
+          prepared = json.loads((output / 'managed-setup.json').read_text(encoding='utf-8'))
+          manifest = LocalModelManifest.load(Path(sys.argv[1]), expected_sha256=prepared['manifest_sha256'])
+          report = manifest.verify(require_complete=True, require_unlinked=True)
+          review_parameters(manifest)
+          with (output / 'independent-final-inventory.json').open('x', encoding='utf-8') as stream:
+              json.dump({'status': 'INVENTORY_PASS', 'manifest_sha256': manifest.manifest_sha256, **report}, stream, indent=2)
+              stream.write('\n')
+          PY
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-managed-evidence-${{ github.sha }}
+          path: res09-managed-evidence/
           if-no-files-found: warn
           retention-days: 7

@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 import sys
 
+import pytest
+
 from carr_library.ui import engine_settings as ui
 from carr_library.ui.transcription_dialog import TranscriptionSession
 from tests.ui.test_transcription_dialog import Control, Frame
@@ -105,8 +107,11 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 1
-    assert registered.call_args.args[1].command_id == 'engines.local'
+    assert len(menu.items) == registered.call_count == 5
+    assert [call.args[1].command_id for call in registered.call_args_list] == [
+        'engines.local', 'engines.audio_setup', 'engines.ukrainian_setup',
+        'engines.local_model_setup', 'engines.local_model_start',
+    ]
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -166,3 +171,39 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     controller.render(cancelled=cancelled)
     admission.assert_called_once_with(library, cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+@pytest.mark.parametrize('component', [
+    'audio', 'ukrainian_voices', 'local_model_setup', 'local_model_start',
+])
+def test_component_menu_passes_current_library_only_to_voice_setup(tmp_path, monkeypatch, component):
+    from carr_library.ui import local_component_setup
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path / 'current-library'), report=Mock())
+    launch = Mock()
+    monkeypatch.setattr(local_component_setup, 'launch_component_setup', launch)
+    ui.show_component_setup(frame, component)
+    expected = {'library_root': frame.library.root} if component == 'ukrainian_voices' else {}
+    launch.assert_called_once_with(component, **expected)
+    assert frame.report.call_count == 1
+    assert 'Opening' in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('state', ['working', '_closing'])
+def test_component_commands_cannot_start_while_working_or_closing(tmp_path, monkeypatch, state):
+    from carr_library.ui import local_component_setup
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path), report=Mock(), **{state: True})
+    launch = Mock()
+    monkeypatch.setattr(local_component_setup, 'launch_component_setup', launch)
+    ui.show_component_setup(frame, 'local_model_start')
+    launch.assert_not_called()
+
+
+def test_component_launcher_failure_is_reported_in_ukrainian_without_success(tmp_path, monkeypatch):
+    from carr_library.ui import local_component_setup
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path), report=Mock(), ui_language='uk')
+    monkeypatch.setattr(local_component_setup, 'launch_component_setup', Mock(side_effect=ValueError(
+        'A local setup helper changed. Repair the application before continuing.')))
+    ui.show_component_setup(frame, 'local_model_setup')
+    message = frame.report.call_args.args[0]
+    assert 'Не вдалося' in message and 'Відновіть програму' in message
+    assert 'Opening' not in message and 'Відкриваємо' not in message

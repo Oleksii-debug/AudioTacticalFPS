@@ -852,7 +852,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd"):
+                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
+                     "SetupLocalModel.cmd", "StartLocalModel.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -884,6 +885,18 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(HERE / name), voice_setup / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES.md"),
                         staged / "UKRAINIAN_VOICES.txt")
+        # Only the reviewed optional controller and notices enter the core.
+        # The model and native runtime are prepared in a new external folder.
+        model_setup = staged / "tools" / "qwen-setup"
+        model_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_model.py"), model_setup / "setup_local_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN_LICENSE.txt", "QWEN_MODEL_CARD.md"):
+            shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
+        for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP_UK.md"),
+                        staged / "LOCAL_TRANSLATION_SETUP_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

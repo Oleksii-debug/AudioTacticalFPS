@@ -286,6 +286,39 @@ def show_engine_settings(frame, *, parent=None):
     return EngineSettingsDialog(frame, parent=parent).show()
 
 
+_COMPONENT_ACTIONS = (
+    ('audio', 'engines.audio_setup', 'Set up local audio', 'Set up local &audio...',
+     'Opening local audio setup. Review and confirm in its window; close it after setup finishes.'),
+    ('ukrainian_voices', 'engines.ukrainian_setup', 'Set up Ukrainian voices', 'Set up &Ukrainian voices...',
+     'Opening Ukrainian voice setup for the current library. Confirm in its window, then refresh voices in the reader.'),
+    ('local_model_setup', 'engines.local_model_setup', 'Set up local model', 'Set up local &model...',
+     'Opening local model setup. Review the licenses and confirm the download in its window.'),
+    ('local_model_start', 'engines.local_model_start', 'Start local model', 'Start local mo&del...',
+     'Opening local model start. Choose qwen-runtime.json and confirm there. Keep its window open while using the model; Ctrl+C stops it.'),
+)
+
+
+def show_component_setup(frame, component, event=None):
+    from .local_component_setup import launch_component_setup
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    try:
+        selected = next((row for row in _COMPONENT_ACTIONS if row[0] == component), None)
+        if selected is None:
+            raise ValueError('Choose a supported local component.')
+        options = {'library_root': frame.library.root} if component == 'ukrainian_voices' else {}
+        launch_component_setup(component, **options)
+    except (OSError, ValueError, RuntimeError) as error:
+        frame.report(translate('The component command could not start. Check this installation and try again.')
+                     + '\n' + translate(str(error)))
+    else:
+        frame.report(translate(selected[4]))
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -301,5 +334,10 @@ def install_engine_settings_actions(frame):
     item = menu.Append(wx.ID_ANY, 'Local engine &profiles...')
     frame.Bind(wx.EVT_MENU, action, item)
     register_menu_command(frame, CommandSpec('engines.local', 'Local engine profiles', 'main'), item)
+    for component, command, caption, label, message in _COMPONENT_ACTIONS:
+        item = menu.Append(wx.ID_ANY, label)
+        frame.Bind(wx.EVT_MENU,
+            lambda event, component=component: show_component_setup(frame, component, event), item)
+        register_menu_command(frame, CommandSpec(command, caption, 'main'), item)
     frame.engine_settings_actions = action
     return action
