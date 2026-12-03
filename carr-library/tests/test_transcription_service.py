@@ -123,7 +123,9 @@ if mode == 'unicode_diagnostics':
     # This is the real redirected stream. No reconfigure/codec substitution
     # hides the Windows legacy-codepage failure exercised by this peer.
     print(text, flush=True)
-    write(job / 'unicode-streams.json', dict(
+    # The observation is test tooling, outside both the sealed runtime and
+    # the managed job's strict retained inventory.
+    write(Path(__file__).parent.parent / (job.name + '.unicode-streams.json'), dict(
         text=text, isolated=sys.flags.isolated, ignore_environment=sys.flags.ignore_environment,
         utf8_mode=sys.flags.utf8_mode, stdout_encoding=sys.stdout.encoding,
         locale_encoding=locale.getencoding()))
@@ -518,7 +520,7 @@ def test_real_isolated_child_preserves_unicode_diagnostics_with_legacy_stream_en
     identity = app.prepare([source], manifest, settings, title=title)
     original = source.read_bytes()
     result = app.run(identity, manifest, timeout=10)
-    observation = read_json(app._job(identity) / 'unicode-streams.json')
+    observation = read_json(manifest.parent.parent / (identity + '.unicode-streams.json'))
     assert observation['text'] == expected
     assert observation['isolated'] == observation['ignore_environment'] == 1
     assert observation['utf8_mode'] == 1
