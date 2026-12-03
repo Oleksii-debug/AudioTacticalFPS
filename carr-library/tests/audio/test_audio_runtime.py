@@ -8,6 +8,13 @@ from carr_library.audio.runtime import (ARCHIVE_MEMBERS, FFMPEG_ARCHIVE_SHA256, 
                                         bundled_ffmpeg, resolve_ffmpeg, verify_runtime)
 
 
+
+@pytest.fixture(autouse=True)
+def isolated_saved_audio_selection(tmp_path, monkeypatch):
+    from carr_library.audio import local_runtime
+    monkeypatch.setattr(local_runtime, 'preference_file', lambda: tmp_path / 'preferences/local-audio.json')
+
+
 def test_full_runtime_preserves_every_reviewed_publisher_file():
     lock = json.loads((Path(__file__).resolve().parents[2] /
                        'packaging/audio-runtime/source-lock.json').read_text())

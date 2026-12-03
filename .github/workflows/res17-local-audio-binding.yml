@@ -1,0 +1,109 @@
+name: RES-17 local audio selection
+on:
+  push:
+    branches:
+      - resonance/res17-local-audio-binding-20261203
+      - carr/v3-acceptance-resonance-final-20261203
+permissions:
+  contents: read
+jobs:
+  installed:
+    name: Installed local component / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Require syntax of every changed Python file before package acquisition
+        run: |
+          set -euo pipefail
+          mkdir -p local-audio-results
+          python -I -B -c 'import ast; from pathlib import Path; paths=["src/carr_library/audio/runtime.py","packaging/setup_local_audio.py","src/carr_library/ui/engine_settings.py","src/carr_library/ui/engine_settings_labels.py","tests/audio/test_audio_runtime.py","tests/packaging/test_local_audio_setup.py","tests/ui/test_engine_settings.py","src/carr_library/audio/local_runtime.py","src/carr_library/ui/local_audio_settings.py","tests/audio/test_local_audio_runtime.py","tests/ui/test_local_audio_settings.py","scripts/windows_local_audio_selection_smoke.py","scripts/windows_dialog_locale_smoke.py","src/carr_library/audio/engines.py"]; [(ast.parse(Path(p).read_bytes(), filename=p), print(p)) for p in paths]' | tee local-audio-results/changed-source-syntax.txt
+      - name: Install exact selected source and test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p local-audio-results
+          git rev-parse HEAD | tee local-audio-results/tested-commit.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          else
+            python -c "import pathlib,subprocess,sys,tomllib; deps=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['dependencies']; subprocess.check_call([sys.executable,'-m','pip','install','--only-binary=:all:',*deps])"
+          fi
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --no-deps .
+          python -m pip check
+          python -m pip list --format=json > local-audio-results/dependencies.json
+      - name: Verify installed identity and all required component cases
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 \
+            tests/audio/test_audio_runtime.py \
+            tests/audio/test_local_audio_runtime.py \
+            tests/packaging/test_local_audio_setup.py \
+            tests/packaging/test_offline_runtime_policy.py \
+            tests/ui/test_engine_settings.py \
+            tests/ui/test_local_audio_settings.py \
+            2>&1 | tee local-audio-results/installed-tests.txt
+      - name: Prepare and select the actual pinned Windows audio component
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -c "import os; from carr_library.audio.local_runtime import preference_file; assert not os.path.lexists(preference_file()), 'Refuse to replace an existing runner selection.'"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-local-audio-selection'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          'YES' | python -I -B packaging/setup_local_audio.py --interactive --activate --archive $archive --output $audioBin 2>&1 | Tee-Object local-audio-results/native-setup.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual native save reopen processing and forget without an environment override
+        if: runner.os == 'Windows'
+        timeout-minutes: 7
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioBin = Join-Path $env:RUNNER_TEMP 'carr-local-audio-selection/audio-runtime'
+          python -I -B scripts/windows_local_audio_selection_smoke.py --runtime $audioBin --output local-audio-results/native-selection.json 2>&1 | Tee-Object local-audio-results/native-selection.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact textual evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: local-audio-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            carr-library/local-audio-results/*.txt
+            carr-library/local-audio-results/*.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,60 @@
+# Реальний перший запуск із NVDA
+
+Цей окремий Windows gate запускає wheel саме перевірюваного commit та справжній
+NVDA 2026.3.2. Він використовує незмінені SystemTestSpy plugin і capture synth із
+того самого офіційного commit NVDA. Клавіші проходять через NVDA input gesture
+framework до операційної системи й програми. UI Automation лише читає фактичний
+фокус, доступні назви, ролі та значення; тест не викликає UIA Invoke/SetValue,
+обробники програми чи штучні wx events.
+
+## Що перевіряє gate
+
+- Чистий запуск встановленого wheel без source-shadowing; кожен упакований Python
+  файл порівнюється з exact checkout через чинний installed acceptance verifier.
+- Ctrl+N, створення бібліотеки з назвою й описом, Ctrl+I, реальний native file picker,
+  імпорт синтетичного TXT.
+- Ctrl+R, відновлюваний перегляд імпортованого джерела, читання точної початкової
+  фрази самим NVDA у звичайному й голосовому reader.
+- Tab-навігація до названих controls; реальні speech sequences NVDA повинні
+  містити доступне ім’я та роль відповідного button/combo/edit.
+- Свіжий inventory, явний поточний English Windows SAPI voice, точна locale
+  en-US, Prepare і виміряний результат справжнього SAPI.
+- Клавіатурні Read aloud, Pause і Stop. Pause перевіряє реальний sequence intent
+  між уривками; це не доказ акустичної паузи пристрою.
+- Нормальне закриття процесу, повторний запуск, свіже підтвердження exact voice,
+  відновлення en-US без автоматичного старту, повторне явне Prepare і Stop.
+- Незмінність тексту в обох reader, початкового TXT та passive preference bytes
+  під час reopen/refresh.
+- Окремі installed regression suites покривають exact automatic route locale,
+  concurrency/CAS, malformed state, hardlink refusal, backup/restore, чинні
+  voice controls, discovery and checkpoint authority.
+
+## Межі висновку
+
+Captured speech — це справжні вихідні текстові sequences NVDA, які офіційний spy
+synth фіксує замість акустичного відтворення. Manual NVDA acceptance, physical
+listening, acoustic quality і physical playback/resume залишаються NOT_RUN.
+Фактичні WinMM devices записуються окремо. Сценарій використовує English
+interface і встановлений English SAPI; він не доводить наявність українського
+чи інших мовних голосів. Жодний unavailable voice не замінюється автоматично.
+
+До завершення Windows run цей gate є реалізованою перевіркою зі статусом pending,
+а не отриманим PASS.
+
+## Походження інструментів
+
+- [NV Access release 2026.3.2](https://github.com/nvaccess/nvda/releases/tag/release-2026.3.2)
+- [NVDA exact source](https://github.com/nvaccess/nvda/tree/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42)
+- [SystemTestSpy](https://github.com/nvaccess/nvda/tree/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/tests/system/libraries/SystemTestSpy)
+- [NVDA command-line options](https://api.nvaccess.org/documentation/userGuide.html#CommandLineOptions)
+- [RobotRemoteServer protocol implementation](https://github.com/robotframework/PythonRemoteServer/tree/v1.1.1)
+
+inputs.json pins installer/wheel SHA256 and exact byte counts. Upstream plugin,
+synth, profile and license retain exact Git blob identity and bytes; the receipt
+also records their SHA256. A new private CI directory is mandatory. An existing
+NVDA instance or occupied localhost spy port causes refusal. Cleanup acts only
+on the still-owned application/NVDA processes.
+
+The workflow uploads JSON/text receipts and the synthetic speech transcript.
+NVDA executables, Python runtimes, voice files, models and the private fixture
+library are not uploaded or added to the product bundle.

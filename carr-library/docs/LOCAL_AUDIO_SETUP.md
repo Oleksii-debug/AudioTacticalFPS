@@ -2,11 +2,14 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, or the current core and semantic dependency locks.
 
 After installing the core application, run **SetupLocalAudio.cmd**. Review the
 archive URL, exact SHA-256, download size and new external output directory.
-Only the exact confirmation **YES** starts preparation. Closing the prompt,
+Only the exact confirmation **YES** starts preparation and selects the verified
+runtime for this user on this computer. Reader, book audio and Audio Studio then
+find it without environment variables or command-line setup. The plan states
+this before confirmation. Closing the prompt,
 entering any other answer, or running the Python helper without an action flag
 leaves the runtime unprepared.
 
@@ -24,8 +27,9 @@ From an installed application directory:
     .venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --output C:\LocalRuntimes\FFmpeg-Reviewed
 
 This prints a plan. Add --interactive to require YES or --download to explicitly
-download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
-form and accepts --output and --archive arguments.
+download and prepare without a prompt. Those helper commands prepare files only
+unless --activate is also supplied. SetupLocalAudio.cmd uses --interactive
+--activate and accepts --output and --archive arguments.
 
 To reuse the exact already-downloaded archive without any network access:
 
@@ -37,11 +41,26 @@ LOCALAPPDATA\Resonance\runtimes. It checks the space needed for the archive,
 independent preparation, final retained files and a free-space reserve.
 
 Setup creates no model or voice registrations and never changes a library.
-When byte verification succeeds, open **Audio Studio → Production → Choose
-FFmpeg executable** and choose runtime\ffmpeg.exe in the reported directory.
-FFprobe remains beside it; retain the whole directory, including licenses and
-documentation. Existing application runtime checks still apply when audio is
-actually used.
+The saved FFmpeg choice is a separate, bounded preference in this user's local
+application configuration directory, outside the installed program and every
+portable project or library backup. It binds the exact pinned build and the
+reviewed manifest. All runtime files are reverified before use; a missing,
+changed or invalid saved component refuses use with a correction message.
+An explicit executable selection or CARR_FFMPEG remains authoritative. There
+is no silent fallback from a broken saved choice to another executable.
+
+To inspect, replace or forget the choice, open **Tools → Local engine profiles
+→ Local audio component**. Choose runtime\ffmpeg.exe from the complete prepared
+folder, wait for verification, then **Save reviewed choice**. **Forget saved
+choice** asks for confirmation and removes only the selection; it keeps the
+runtime, books and exports. File verification runs on a worker; Stop and Close
+wait for that operation to settle. The native controls have English and
+Ukrainian labels and keyboard mnemonics.
+
+FFprobe remains beside FFmpeg; retain the whole directory, including licenses
+and documentation. Choosing an executable only in **Audio Studio → Production**
+remains local to that Studio controller; use Local audio component for the
+shared persistent choice.
 
 ## Boundaries and failure recovery
 
@@ -51,10 +70,14 @@ settings are not used. The desktop does not invoke this downloader. No user
 document, recording, credential or API profile is sent.
 
 Setup does not execute FFmpeg or claim native audio qualification. It does not
-download speech/music weights. A failed or interrupted operation does not
-change engine settings or replace an existing destination. Retain any created
-directory for review; an intact downloaded archive can be reused with --archive
-and a new output directory.
+download speech/music weights. A failed or interrupted preparation never replaces an existing runtime
+destination. Saving a selection rechecks the reviewed manifest and complete
+runtime while retaining its files, requires the unchanged prior preference,
+and uses the existing guarded atomic publisher. A stopped verification or a
+concurrent new choice cannot overwrite that choice. If publication reports an
+ambiguous durability failure, inspect the current Local audio component status;
+do not assume the previous preference was restored. Retain prepared files for
+review; an intact archive can be reused with --archive and a new output folder.
 
 A managed installation holds its existing application lease while this
 entrypoint runs, so an update cannot replace its executing setup helper.

@@ -13,6 +13,8 @@
 
 ## 3 грудня 2026 — зведення поточного owner та перевіреного assembly
 
+До того самого кандидата включено source `c85b4811e9f99cceed6725db7965a6eca90a17d9` (пасивні voice/language preferences, повний backup, UK/EN читалка й actual NVDA harness) та `c9a839e68c034176efeade2934101ff9bea8b136` (стала явна локальна FFmpeg-прив’язка, налаштування й registry). Piper adapter revision 6 з поточного owner збережено. Із `029a521bf78c3f11533bb542a65242d02a818d0d` окремо взято лише відмову same-file/no-op publication та ACE-Step receipt revision з повними тестами; provider deadlines і конкуруючі preference stores не перенесено. Усі нові runtime/native результати тут `IN_PROGRESS`: один exact final branch запускає повний CARR gate й окремі installed FFmpeg/NVDA gates. До існуючих CARR перевірок додано 31 відсутній повний зачеплений набір, без вилучення попередніх випадків.
+
 Після базового двобатьківського merge `0639744b5c5072ece8b25b8b026d39214e9fe773` окремим frozen input додано owner `f8267d0ebb407498207475b14e1a0ceffa37fa4f` (актуальний `929b4a3` і точний fixture fix керованої черги). Прийняті #902 provenance/network-deny hunks, MiniLM license/provenance, вибір конкретного видання й нові Piper guards збережено. Єдиний source overlap `_tree` узгоджено без зміни зовнішньої інструкції SAPI/FFmpeg. Незалежний review виявив відступ нового cancellation рядка під час API-відновлення; його виправлено до кваліфікації. Цей проміжний commit не позначався PASS.
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |

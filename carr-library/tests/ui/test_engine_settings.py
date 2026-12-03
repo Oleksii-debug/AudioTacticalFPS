@@ -18,7 +18,7 @@ def view_fixture(tmp_path):
     for name in ('list', 'name', 'details', 'status'):
         setattr(view, name, Control(''))
     view.buttons = {name: Control() for name in
-        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}
+        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'audio', 'close')}
     view.session = TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock())
     def finish():
