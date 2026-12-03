@@ -261,3 +261,10 @@ Production application modules в цій двофайловій зміні не 
 | `IN_PROGRESS` | Фінальні Windows installed та standard EXE gates | Усі ці результати мають точні f8f source/root/product/run/artifact identities та нові full raw logs. Повний CARR і його standard installer ще виконуються; ordinary EXE, FINAL CORE M, private77/15 та whole owner assembly цими окремими PASS не замінюються. |
 
 Це фактичні нові виконання, а не перенесення counts чи PASS зі старих ревізій. Фізичне прослуховування й manual NVDA лишаються окремими видами приймання.
+
+## 3 грудня 2026 — portable f8f завершено
+
+| Статус | Робота | Фактичне приймання |
+|---|---|---|
+| DONE | Напрям 16. Повний переносний код exact f8f | [CARR job144334680722](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47129411965/job/144334680722) SUCCESS. [Повний результат](acceptance/whole-product-20261203-0f16/carr-f8f-portable-actual.json): 264 цілі модулі,7048 unique cases,0fail/error/skip та0duplicate passing nodes.259 strict JUnit summaries/6305 cases +5 complete assistant modules/743 cases; collected=selected=passed, deselected=[] у кожному. Всі module counts звірені з actual node IDs. |
+| IN_PROGRESS | Два Windows jobs фінального CARR | Native installed/standard EXE та integrated desktop ще виконуються. Portable PASS не використовується як доказ встановленого Windows EXE, final CORE M або private join. |
