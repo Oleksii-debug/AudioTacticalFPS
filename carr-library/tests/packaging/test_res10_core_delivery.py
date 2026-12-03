@@ -292,8 +292,13 @@ def _rich_profile(prepared, monkeypatch, *, model=True, launcher=True, spelling=
         selected_package = core._module("res10_private_package")
         original_package_load = selected_package.module
         original_core_load = core._module
+        selected_delivery = original_package_load("create_delivery")
+        # The archive publisher independently reloads its trusted verifier.
+        # Keep that real verifier on the same explicit synthetic fixture pin.
+        monkeypatch.setattr(selected_delivery, "_trusted_installer", lambda: verifier)
         monkeypatch.setattr(selected_package, "module",
-                            lambda name: verifier if name == "install_windows" else original_package_load(name))
+                            lambda name: verifier if name == "install_windows" else
+                            selected_delivery if name == "create_delivery" else original_package_load(name))
         monkeypatch.setattr(core, "_module", lambda name:
                             verifier if name == "install_windows" else
                             selected_package if name == "res10_private_package" else original_core_load(name))
