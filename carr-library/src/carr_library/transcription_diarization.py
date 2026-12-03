@@ -77,6 +77,37 @@ def _host_platform():
     raise ValueError('Select a supported local Windows or Linux diarization runtime.')
 
 
+def _require_avx_features(query):
+    # Microsoft IsProcessorFeaturePresent: PF_XSAVE_ENABLED=17,
+    # PF_AVX_INSTRUCTIONS_AVAILABLE=39, PF_AVX2_INSTRUCTIONS_AVAILABLE=40.
+    # Unknown features fail closed. This is not a full x86-64-v3 certificate.
+    if not all(bool(query(feature)) for feature in (17, 39, 40)):
+        raise ValueError('The local native diarization runtime requires available XSAVE, AVX and AVX2 support.')
+
+
+def _cpu_preflight(host):
+    if host == 'windows-x86_64':
+        import ctypes
+        from ctypes import wintypes
+        query = ctypes.WinDLL('kernel32', use_last_error=True).IsProcessorFeaturePresent
+        query.argtypes, query.restype = [wintypes.DWORD], wintypes.BOOL
+        _require_avx_features(query)
+        return
+    # Read the kernel's advertised usable features, not a vendor/model name.
+    # The bounded read also refuses an unavailable or incomplete capability view.
+    try:
+        with Path('/proc/cpuinfo').open('rb') as stream:
+            raw = stream.read(8 * 1024**2 + 1)
+    except OSError as error:
+        raise ValueError('Cannot confirm native AVX/AVX2 support on this Linux host.') from error
+    if len(raw) > 8 * 1024**2:
+        raise ValueError('The Linux CPU capability view exceeds its read bound.')
+    flags = [set(line.split(b':', 1)[1].split()) for line in raw.splitlines()
+             if line.split(b':', 1)[0].strip() == b'flags' and b':' in line]
+    if not flags or any(not {b'xsave', b'avx', b'avx2'} <= row for row in flags):
+        raise ValueError('The local native diarization runtime requires available XSAVE, AVX and AVX2 support.')
+
+
 def _milliseconds(token):
     if not _TIME.fullmatch(token):
         raise ValueError('Native RTTM requires bounded nonnegative millisecond timings.')
@@ -216,8 +247,10 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
     if progress is not None:
         progress('verifying')
     runtime = inspect_runtime(manifest, expected_sha256=expected_manifest_sha256, cancelled=stopped)
-    if runtime.platform != _host_platform():
+    host = _host_platform()
+    if runtime.platform != host:
         raise ValueError('The selected diarization runtime belongs to another operating system.')
+    _cpu_preflight(host)
     media = local_path(media)
     source_info = regular(media)
     if not 0 < source_info.st_size <= MAX_JOB_BYTES:
