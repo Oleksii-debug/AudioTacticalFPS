@@ -36,6 +36,7 @@ on:
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
       - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_measured_book_audio.py'
+      - 'carr-library/tests/audio/test_res03_measured_mapping_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/pyproject.toml'
@@ -69,6 +70,7 @@ on:
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
       - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_measured_book_audio.py'
+      - 'carr-library/tests/audio/test_res03_measured_mapping_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
@@ -195,6 +197,17 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/measured-exact-types.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 1, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Stop measured PCM mapping review at exact cancellation boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_measured_mapping_cancel.py --junitxml=res03-source-results/measured-mapping-cancel.xml 2>&1 | tee res03-source-results/measured-mapping-cancel.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/measured-mapping-cancel.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 8, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Bind dialogue PCM bytes to exact master receipt

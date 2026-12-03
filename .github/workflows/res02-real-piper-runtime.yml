@@ -1,11 +1,11 @@
 name: RES-02 real registered Ukrainian Piper runtime
 on:
   push:
-    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203]
+    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203, resonance/piper-runtime-reader-555a5a7-authority, resonance/piper-runtime-reader-27f6dbc-accepted]
 permissions:
   contents: read
 concurrency:
-  group: res02-piper-f1c8c1b5571a6af9199716b653fc20662f468d69
+  group: res02-piper-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   native:
@@ -15,7 +15,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      QUALIFICATION_SHA: 9dfc8b87e363c694185e92fa494c8a18801b9d46
+      QUALIFICATION_SHA: ${{ github.ref_name == 'resonance/piper-runtime-qualification-f1c8c1-20261203' && '9dfc8b87e363c694185e92fa494c8a18801b9d46' || github.sha }}
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -44,7 +44,7 @@ jobs:
           New-Item -ItemType Directory $evidence | Out-Null
           "PIPER_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           $product = (Resolve-Path 'product/carr-library').Path
-          "PYTHONPATH=$(Join-Path $product 'src')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "PYTHONPATH=$(Join-Path $product 'src');$product" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "PIPER_PRODUCT=$product" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           $source = (git -C product rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $source -ne $env:QUALIFICATION_SHA) { throw 'Exact product checkout required.' }
@@ -59,11 +59,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Attest the real reader and vendored ingest imports before model setup
+        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
+        run: |
+          python -B -c "import os; from pathlib import Path; from carr_library import application; from bootstrap.vendor.cairn_extractors import hasher; root = Path(os.environ['PIPER_PRODUCT']).resolve(strict=True); assert Path(application.__file__).resolve(strict=True) == root / 'src/carr_library/application.py'; assert Path(hasher.__file__).resolve(strict=True) == root / 'bootstrap/vendor/cairn_extractors/hasher.py'; print('PASS: exact application and vendored ingest imports')" 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-source-imports.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise consent and sealed user-setup file admission
         run: |
           python -B -m unittest discover -s diagnostic/carr-library/tests/packaging -p test_local_piper_setup.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'user-setup-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m unittest discover -s diagnostic/carr-library/tests/packaging -p test_windows_bundle.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'sealed-setup-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate the synthetic reader PCM evidence contract
+        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
+        run: |
+          python -B -m unittest discover -s diagnostic/carr-library/tests/reader -p test_res02_piper_reader_probe.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-evidence-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the explicit public model and complete private Windows runtime
         env:
@@ -82,10 +92,19 @@ jobs:
         run: |
           python -B diagnostic/carr-library/scripts/res02_piper_runtime_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'inference.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual registered Piper across imported reader source, stop and reopen
+        timeout-minutes: 12
+        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python -B -u diagnostic/carr-library/scripts/res02_piper_reader_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'reader-inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-inference.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res02-real-piper-9dfc8b-${{ github.run_id }}
+          name: res02-real-piper-${{ env.QUALIFICATION_SHA }}-${{ github.run_id }}
           path: piper-runtime-evidence/
           if-no-files-found: warn
           retention-days: 14

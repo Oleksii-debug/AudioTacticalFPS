@@ -1,8 +1,10 @@
 """Opt-in RES-06 handoff for a previously registered local OmniVoice profile.
 
 Use an isolated RES-01 test library, never the owner's everyday library.
-No model download, LLM inference, network service, upload or native GUI test.
-The proposal is a labelled synthetic JSON fixture; --execute-render is explicit.
+No model download, external service, upload or native GUI test.
+Default: labelled synthetic JSON. Optional: one approved local model request.
+Only an exact synthetic fixture is eligible for the automated test handoff.
+--execute-render is explicit; human review and listening remain separate.
 """
 import argparse
 import json
@@ -18,7 +20,91 @@ from res01_omnivoice_acceptance import (
 BUDGET = 512 * 1024**2
 
 
-def prepare_handoff(app, registry, ffmpeg, voice, languages, output):
+def validate_exact_fixture(reviewed, scope, original, voice, languages):
+    """Test oracle only: reject any unexpected model operation before submission."""
+    from carr_library.assistant import Plan
+
+    require(isinstance(reviewed, Plan) and reviewed.scope == scope
+            and len(reviewed.steps) == 1 and reviewed.steps[0].tool == 'audio.plan',
+            'Expected one editable audio.plan in the selected scope.')
+    args = reviewed.steps[0].arguments
+    require(set(args) <= {'text', 'input_kind', 'title', 'voice_ids', 'language'}
+            and args.get('input_kind') == 'script' and args.get('text') == original,
+            'Model changed the exact fixture or supplied unsupported arguments.')
+    require(args.get('voice_ids', [voice]) == [voice]
+            and args.get('language', languages[0]) == languages[0],
+            'Model substituted the selected voice or default language.')
+    return reviewed
+
+
+def validate_fixture_plan(plan, voice, languages, *, edited=False):
+    """Independently bind the parsed draft to the authorized dry fixture."""
+    from carr_library.audio.models import Line
+
+    require(plan.original_script == script_for(voice, languages, edited=edited)
+            and plan.input_kind == 'script' and plan.output_format == 'mp3'
+            and plan.sample_rate == 24000 and plan.export_stems is True,
+            'Typed plan changed the fixture source or output settings.')
+    require(len(plan.roles) == 1 and len(plan.scenes) == 2,
+            'Typed plan changed the fixture roles or scenes.')
+    role = plan.roles[0]
+    require(role.name == 'Narrator' and role.voice == voice and role.language == languages[0]
+            and (role.pan, role.rate, role.pitch, role.volume) == (0, 0, 0, 1)
+            and not role.effects and not plan.master_effects and plan.master_mix == 1
+            and not plan.markers, 'Typed plan changed the fixture voice or processing.')
+    expected = (CASES[languages[0]][0], CASES[languages[1]][int(edited)])
+    for scene, language, spoken, title in zip(plan.scenes, languages, expected,
+            ('First chapter', 'Second chapter')):
+        require(scene.title == title and len(scene.events) == 1 and not scene.clips
+                and scene.music is None and scene.minimum_duration == 0,
+                'Typed plan changed the dry fixture scene.')
+        line = scene.events[0]
+        require(isinstance(line, Line) and line.role == role.name and line.text == spoken
+                and (line.language or role.language) == language and not line.literal
+                and line.selected_take is None and line.delivery is None,
+                'Typed plan changed the fixture dialogue, language or delivery.')
+    return plan
+
+
+def review_local_fixture(service, scope, original, voice, languages, profile_id):
+    """Use the ordinary loopback gateway, never a fixture response or fallback."""
+    from uuid import uuid4
+    from carr_library.assistant.llm import local_plan_request, propose_local_plan
+    from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
+
+    store = ProfileStore(service.app.root / 'api-connections.json')
+    profile = next((p for p in store.profiles() if p.id == profile_id), None)
+    require(profile is not None and profile.local and profile.provider == 'openai-compatible'
+            and profile.capabilities == ('llm',) and profile.credential_ref is None,
+            'Select an existing credential-free local LLM profile in the isolated library.')
+    instruction = ('Create only an editable Audio Studio draft using audio.plan. '
+                   'Use input_kind=script. Copy the following JSON-encoded script exactly, '
+                   'including its final newline, role, voice ID and language directive. '
+                   'Do not render, add steps, change output settings or alter the text. Script: '
+                   + json.dumps(original, ensure_ascii=False))
+    request_hash = local_plan_request(instruction).fingerprint(profile)
+    identity = uuid4().hex
+    ledger = BudgetLedger(service.app.root / 'api-operations.sqlite')
+    approval = JobApproval(identity, profile.fingerprint, (request_hash,), allow_loopback=True)
+    before = service.store.identities()
+    reviewed = propose_local_plan(service, ProviderGateway(ledger), profile, instruction, scope,
+                                  approval=approval, operation_id=identity, profile_store=store)
+    require(service.store.identities() == before, 'Local proposal created an assistant job.')
+    validate_exact_fixture(reviewed, scope, original, voice, languages)
+    rows = ledger.report(identity)
+    require(len(rows) == 1 and rows[0]['state'] == 'complete'
+            and rows[0]['estimate_micros'] == 0 and rows[0]['request_hash'] == request_hash
+            and re.fullmatch(r'[0-9a-f]{64}', rows[0]['output_sha256'] or ''),
+            'Local model receipt is incomplete.')
+    return reviewed, {'proposal': 'LOCAL_ENDPOINT', 'model_planning': 'ENDPOINT_PASS',
+                      'selected_model': profile.model, 'model_profile_fingerprint': profile.fingerprint,
+                      'model_request_sha256': request_hash, 'model_response_sha256': rows[0]['output_sha256'],
+                      'model_runtime_identity': 'NOT_VERIFIED', 'model_generation_parameters': 'NOT_VERIFIED',
+                      'model_call_count': 1, 'model_estimate_micros': 0}
+
+
+def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
+                    local_model_profile=None, proposal_receipt=None):
     from carr_library.assistant import AssistantService, Scope
     from carr_library.assistant.llm import parse_local_proposal
     from carr_library.assistant.production import LocalProduction
@@ -48,11 +134,20 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output):
                            'arguments': {'text': original, 'input_kind': 'script',
                                          'title': 'Local profile handoff'}}]}
     wire = json.dumps(proposal, ensure_ascii=False)
-    reviewed = service.review(parse_local_proposal(wire, scope))
-    # Refusal is represented by discarding this review without submitting it.
+    if local_model_profile is None:
+        reviewed = service.review(parse_local_proposal(wire, scope))
+        receipt = {'proposal': 'SYNTHETIC_JSON', 'model_planning': 'NOT_RUN'}
+    else:
+        reviewed, receipt = review_local_fixture(
+            service, scope, original, voice, languages, local_model_profile)
+    # This fixture is preauthorized by the test operator, not by the model.
+    # A declined review creates no job. Re-review the same plan, not a second model call.
     require(service.store.identities() == before and not list(agent.iterdir())
             and not list(manual.iterdir()), 'Review performed an operation.')
-    reviewed = service.review(parse_local_proposal(wire, scope))
+    reviewed = service.review(reviewed)
+    validate_exact_fixture(reviewed, scope, original, voice, languages)
+    if proposal_receipt is not None:
+        proposal_receipt.update(receipt)
     require(service.store.identities() == before, 'Second review submitted a job.')
     job = service.submit(reviewed)
     report = service.run(job)
@@ -60,7 +155,7 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output):
     row = current_studio_result(service, studio_results(service.get(job)), 0)
     require(row['rendered'] is False and not list(agent.iterdir())
             and not list(manual.iterdir()), 'Plan handoff rendered audio.')
-    plan = ProductionPlan.from_dict(row['production_plan'])
+    plan = validate_fixture_plan(ProductionPlan.from_dict(row['production_plan']), voice, languages)
     studio = StudioController.from_production_plan(
         app.root, plan, studio_defaults=row.get('studio_defaults'))
     require(studio.plan() == plan and studio.script == original, 'Studio changed the reviewed plan.')
@@ -69,7 +164,7 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output):
     saved = studio.save(output / 'project.json')
     saved_sha = sha(saved)
     reopened = StudioController(private_root=app.root, registry=registry, ffmpeg=ffmpeg).open(saved)
-    edited_plan = reopened.plan()
+    edited_plan = validate_fixture_plan(reopened.plan(), voice, languages, edited=True)
     require(edited_plan == studio.plan() and reopened.result is None, 'Reopen changed the edited plan.')
     require(edited_plan.original_script == edited and sha(source) == source_sha,
             'Edited or original source changed.')
@@ -82,14 +177,20 @@ def render_checked(handoff, voice, languages):
     from carr_library.assistant import Plan, Step
     from carr_library.assistant.studio_handoff import current_studio_result, studio_results
     studio, service, scope, job, row, source, source_sha, saved, saved_sha = handoff
-    plan = studio.plan()
+    plan = validate_fixture_plan(studio.plan(), voice, languages, edited=True)
+    require(studio.output_dir is not None and not list(studio.output_dir.iterdir())
+            and not list(scope.output_root.iterdir()), 'Render destinations are not empty.')
     try:
         studio.render(cancelled=lambda: True)
     except InterruptedError:
         pass
     else:
         raise ValueError('Cancelled render completed.')
-    require(studio.result is None and not list(scope.output_root.iterdir()), 'Cancellation published output.')
+    require(studio.result is None and not list(scope.output_root.iterdir())
+            and not list(studio.output_dir.iterdir()), 'Cancellation published output.')
+    require(sha(source) == source_sha and sha(saved) == saved_sha
+            and current_studio_result(service, studio_results(service.get(job)), 0) == row,
+            'Cancellation mutated the source, saved project or approved proposal.')
     result = studio.render()
     expected = [CASES[languages[0]][0], CASES[languages[1]][1]]
     stem_label = 'Narrator (pre-master)' if plan.render_schema_version >= 3 else 'Narrator'
@@ -130,7 +231,12 @@ def main():
     for name in ('isolated-library', 'authorized', 'personal-noncommercial',
                  'reference-is-monolingual', 'execute-render'):
         parser.add_argument('--' + name, action='store_true')
+    parser.add_argument('--local-model-profile', help='Saved credential-free local LLM profile ID')
+    parser.add_argument('--authorize-local-proposal', action='store_true',
+                        help='Permit one zero-cost loopback request containing the synthetic script and local voice ID')
     args = parser.parse_args()
+    require(bool(args.local_model_profile) == args.authorize_local_proposal,
+            'Select a local model and explicitly authorize its one request together.')
     require(os.name == 'nt', 'Use the reviewed local Windows OmniVoice runtime.')
     require(args.isolated_library and args.authorized and args.personal_noncommercial
             and args.reference_is_monolingual, 'Explicit isolated-library, consent and terms attestations required.')
@@ -167,10 +273,12 @@ def main():
     initial_identity = registry.cache_identity(engine.voice_id)
     binary_sha = sha(binary)
     output.mkdir()
-    handoff = prepare_handoff(LibraryApp(private), registry, binary, engine.voice_id, args.languages, output)
+    proposal_receipt = {}
+    handoff = prepare_handoff(LibraryApp(private), registry, binary, engine.voice_id, args.languages, output,
+                              local_model_profile=args.local_model_profile, proposal_receipt=proposal_receipt)
     receipt = {'source_sha': source_sha, 'engine': ENGINE, 'profile_manifest_sha256': profile.manifest_sha256,
                'ffmpeg_sha256': binary_sha, 'target_languages': args.languages, 'reference_language': args.reference_language,
-               'proposal': 'SYNTHETIC_JSON', 'model_planning': 'NOT_RUN', 'handoff': 'PASS',
+               **proposal_receipt, 'handoff': 'PASS', 'human_review': 'NOT_RUN',
                'manual_render': 'NOT_RUN', 'direct_render': 'NOT_RUN', 'listening': 'NOT_RUN',
                'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     if args.execute_render:

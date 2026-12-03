@@ -386,3 +386,70 @@ def test_exact_chapter_master_pcm(tmp_path, frames, fault):
     else:
         with pytest.raises(ValueError, match='Chapter PCM differs'):
             verify()
+
+
+@pytest.mark.parametrize('fault', [
+    None, 'case-alias', 'alternate-stream', 'trailing-dot', 'trailing-space',
+    'device', 'duplicate', 'marker', 'boolean-size', 'negative-size',
+    'uppercase-hash', 'bad-row', 'missing-on-disk', 'unlisted-on-disk',
+    'non-list',
+])
+def test_portable_completion_inventory(tmp_path, fault):
+    (tmp_path / 'complete.json').write_text('{}', encoding='utf-8')
+    (tmp_path / 'master.wav').write_bytes(b'PCM')
+    (tmp_path / 'master.mp3').write_bytes(b'copy')
+    records = [{'name': name, 'size': (tmp_path / name).stat().st_size,
+                'sha256': probe.sha(tmp_path / name)}
+               for name in ('master.wav', 'master.mp3')]
+    aliases = {'case-alias': 'MASTER.WAV', 'alternate-stream': 'master.wav:other',
+               'trailing-dot': 'master.wav.', 'trailing-space': 'master.wav ',
+               'device': 'NUL.wav', 'duplicate': 'master.wav', 'marker': 'complete.json'}
+    if fault in aliases:
+        records.append(dict(records[0], name=aliases[fault]))
+    elif fault == 'boolean-size':
+        records[0]['size'] = True
+    elif fault == 'negative-size':
+        records[0]['size'] = -1
+    elif fault == 'uppercase-hash':
+        records[0]['sha256'] = records[0]['sha256'].upper()
+    elif fault == 'bad-row':
+        records.append('not a file identity')
+    elif fault == 'missing-on-disk':
+        (tmp_path / 'master.mp3').unlink()
+    elif fault == 'unlisted-on-disk':
+        (tmp_path / 'unexpected.wav').write_bytes(b'extra')
+    elif fault == 'non-list':
+        records = {'files': records}
+    if fault is None:
+        assert probe._completion_names(tmp_path, records) == {'master.wav', 'master.mp3'}
+    else:
+        with pytest.raises(ValueError):
+            probe._completion_names(tmp_path, records)
+
+
+@pytest.mark.parametrize('when', ['never', 'before', 'during'])
+def test_observer_forwards_segment_cancellation(when):
+    state = {'stop': when == 'before'}
+    calls = []
+
+    def cancelled():
+        return state['stop']
+
+    class RegistryWithCancellation:
+        def segment_limit(self, voice, *, cancelled):
+            calls.append(voice)
+            assert cancelled is callback
+            if when == 'during':
+                state['stop'] = True
+                assert cancelled()
+            return 400
+
+    callback = cancelled
+    wrapper = probe.CountingRegistry(RegistryWithCancellation())
+    if when == 'never':
+        assert wrapper.segment_limit('local-abc:voice', cancelled=callback) == 400
+    else:
+        with pytest.raises(InterruptedError, match='cancelled'):
+            wrapper.segment_limit('local-abc:voice', cancelled=callback)
+    assert calls == ([] if when == 'before' else ['local-abc:voice'])
+    assert wrapper.calls == []
