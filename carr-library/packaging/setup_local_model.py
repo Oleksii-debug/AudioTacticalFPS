@@ -391,6 +391,15 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def _ready():
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    # b6000 binds HTTP before loading its model. /v1/models is deliberately
+    # available then, with meta:null; /health remains 503 until the model is
+    # ready. Wait for that state before enforcing the unchanged model contract.
+    with opener.open(ENDPOINT + '/health', timeout=1) as response:
+        if response.status != 200:
+            return False
+        health = response.read(MAX_SMALL + 1)
+    if len(health) > MAX_SMALL or _decode(health) != {'status': 'ok'}:
+        raise ValueError('The local model returned an incompatible readiness response.')
     with opener.open(ENDPOINT + '/v1/models', timeout=1) as response:
         if response.status != 200:
             return False
