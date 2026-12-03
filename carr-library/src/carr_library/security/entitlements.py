@@ -167,8 +167,15 @@ class OperationLease:
     sequence: int
 
 
+def _require_envelope_bytes(raw):
+    # The verified representation must be the exact bytes hashed and saved.
+    if type(raw) is not bytes or len(raw) > MAX_ENVELOPE:
+        raise TrustError('Expected bounded, immutable signed entitlement bytes.')
+
+
 def verify_envelope(raw: bytes, policy: TrustPolicy, *, now: int,
                     allow_expired=False, expected_nonce=None, historical=False) -> Entitlement:
+    _require_envelope_bytes(raw)
     value = json_value(raw, maximum=MAX_ENVELOPE)
     if (type(value) is not dict or set(value) != {'version', 'kind', 'key_id', 'payload', 'signature'}
             or type(value['version']) is not int or value['version'] != 1
@@ -317,6 +324,7 @@ class EntitlementStore:
     def accept(self, raw, *, reviewed_digest=None, accepted_terms=None, expected_nonce=None,
                guard=lambda: None):
         guard()
+        _require_envelope_bytes(raw)
         automatic = expected_nonce is not None
         digest = hashlib.sha256(raw).hexdigest()
         if not automatic and reviewed_digest != digest:
