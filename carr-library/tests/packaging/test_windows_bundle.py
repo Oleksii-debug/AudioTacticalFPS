@@ -78,6 +78,8 @@ class WindowsBundleTests(unittest.TestCase):
             "tools/piper-setup/setup_local_piper.py": ROOT / "packaging/setup_local_piper.py",
             "tools/piper-setup/prepare_native_runtime.py": ROOT / "packaging/prepare_native_runtime.py",
             "tools/piper-setup/native-runtime/source-lock.json": ROOT / "packaging/native-runtime/source-lock.json",
+            "tools/piper-setup/native-runtime/pe-compatibility.json": ROOT / "packaging/native-runtime/pe-compatibility.json",
+            "tools/piper-setup/native-runtime/README.txt": ROOT / "packaging/native-runtime/README.txt",
         }
         expected.update({"tools/piper-setup/runtime-notices/" + path.name: path
                          for path in (ROOT / "packaging/runtime-notices").iterdir()})

@@ -35,6 +35,20 @@ MODEL_REVISION = '0f820d155f56c1eff931a0089e248431b2194181'
 MODEL_PREFIX = 'uk/uk_UA/ukrainian_tts/medium/'
 MODEL_NAMES = ('uk_UA-ukrainian_tts-medium.onnx',
                'uk_UA-ukrainian_tts-medium.onnx.json', 'MODEL_CARD')
+# Exact immutable upstream tree and raw-file identities were independently
+# checked before admitting this setup flow. No Hub client or model discovery
+# dependency is required in either installed application profile.
+MODEL_ASSETS = {
+    MODEL_NAMES[0]: (76735663,
+        '7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f',
+        '355c89e8df1efc9df0fe0ce63e240196d6fd711e'),
+    MODEL_NAMES[1]: (2002,
+        '4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55',
+        'c13f1ec4dff625299bc5607f8d4b1a35f8bcb9d0'),
+    MODEL_NAMES[2]: (266,
+        'cb77fd7742b78f3bdfd2457c7ef712cfb153193af3b21325821df4ca8d8030de',
+        '1543557c937670df86ce66e29ecce1ecb462e471'),
+}
 PIPER_URL = ('https://github.com/OHF-Voice/piper1-gpl/releases/download/v1.8.0/'
              'piper_tts-1.8.0-cp39-abi3-win_amd64.whl')
 PIPER_SHA256 = '5da9bfdb05dfe15da3536859d422e605483ffa6d2b3ec2c5b9593bae6b5aa6a4'
@@ -50,7 +64,8 @@ DEPENDENCIES = {
     'pathvalidate': ('3.3.1', '5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f'),
 }
 DOWNLOAD_HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com',
-                            'objects.githubusercontent.com', 'conda.anaconda.org'))
+                            'objects.githubusercontent.com', 'conda.anaconda.org',
+                            'huggingface.co', 'us.aws.cdn.hf.co'))
 
 
 def plan():
@@ -133,40 +148,25 @@ def _outside_installation(value):
     return output
 
 
-def _model(stage, cache):
-    from huggingface_hub import HfApi, hf_hub_download
-    api = HfApi(token=False)
-    information = api.model_info(MODEL_REPO, revision=MODEL_REVISION,
-                                 files_metadata=True, token=False)
-    if information.sha != MODEL_REVISION:
-        raise ValueError('The public model repository resolved to another revision.')
-    selected = {row.rfilename: row for row in information.siblings}
+def _model(stage):
     destination = stage / 'voices'
     destination.mkdir()
     records = {}
     for name in MODEL_NAMES:
-        relative = MODEL_PREFIX + name
-        row = selected[relative]
-        maximum = 80 * 1024**2 if name.endswith('.onnx') else 64 * 1024
-        if not 0 < row.size <= maximum:
-            raise ValueError('The selected model asset exceeds its byte budget.')
-        source = Path(hf_hub_download(MODEL_REPO, relative, revision=MODEL_REVISION,
-                                     cache_dir=cache, token=False))
+        size, expected, upstream_blob = MODEL_ASSETS[name]
         target = destination / name
-        shutil.copyfile(source, target)
-        if target.stat().st_size != row.size:
-            raise ValueError('The downloaded model asset has a different size.')
+        url = f'https://huggingface.co/{MODEL_REPO}/resolve/{MODEL_REVISION}/{MODEL_PREFIX}{name}'
+        _download(url, target, expected, size, exact_bytes=size)
         checksum = digest_file(target)
-        if row.lfs is not None:
-            if checksum != row.lfs.sha256:
-                raise ValueError('The model differs from its upstream LFS SHA-256.')
-        else:
+        if checksum != expected:
+            raise ValueError('The downloaded model asset changed after verification.')
+        if not name.endswith('.onnx'):
             raw = target.read_bytes()
             git_blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
-            if git_blob != row.blob_id:
+            if git_blob != upstream_blob:
                 raise ValueError('The model metadata differs from its exact upstream Git blob.')
-        records[name] = dict(bytes=row.size, sha256=checksum, upstream_blob=row.blob_id,
-                             upstream_lfs_sha256=None if row.lfs is None else row.lfs.sha256)
+        records[name] = dict(bytes=size, sha256=checksum, upstream_blob=upstream_blob,
+                             upstream_lfs_sha256=expected if name.endswith('.onnx') else None)
     config = json.loads((destination / MODEL_NAMES[1]).read_text(encoding='utf-8'))
     if (config['phoneme_type'] != 'text' or config['num_speakers'] != 3
             or config['audio']['sample_rate'] != 22050
@@ -263,7 +263,7 @@ def prepare(output):
             '--require-hashes', '--no-compile', '--target', str(stage / 'Lib'),
             '-r', str(requirements), '--report', str(scratch / 'pip-install.json')],
             check=True, timeout=900, env=environment)
-        assets = _model(stage, scratch / 'model-cache')
+        assets = _model(stage)
         checks = (
             'import importlib.metadata as m,json,pathlib,sys; '
             'names=("piper-tts","onnxruntime","numpy","flatbuffers","packaging","protobuf","pathvalidate"); '

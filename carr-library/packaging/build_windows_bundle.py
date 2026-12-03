@@ -868,8 +868,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         (speech_setup / "native-runtime").mkdir(parents=True)
         for name in ("setup_local_piper.py", "prepare_native_runtime.py"):
             shutil.copyfile(regular(HERE / name), speech_setup / name)
-        shutil.copyfile(regular(HERE / "native-runtime" / "source-lock.json"),
-                        speech_setup / "native-runtime" / "source-lock.json")
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            speech_setup / "native-runtime" / name)
         speech_notices = speech_setup / "runtime-notices"
         speech_notices.mkdir()
         for source_notice in sorted((HERE / "runtime-notices").iterdir()):
