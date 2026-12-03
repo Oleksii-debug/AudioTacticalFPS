@@ -23,6 +23,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from ..application import LibraryApp
+from ..backup_capacity import capacity
 from ..ingest.writer_guard import writer_lease
 from ._files import (
     TrustError, directory, file_info, json_bytes, json_value, locked,
@@ -39,7 +40,7 @@ from .schema_transition_package import download_transition_package
 from .schema_transition_pairing import create_pairing
 from .schema_transition_records import _hash, _inputs, _object, _separate
 from .schema_transition_snapshot import (
-    MAX_DATABASE, catalog_snapshot, file_snapshot, payload_snapshot)
+    catalog_snapshot, file_snapshot, payload_snapshot)
 from .updates import Release, _cancel
 
 
@@ -74,10 +75,13 @@ def _sync(*directories):
         raise first
 
 
-def _copy_database(source, target, expected, check):
+def _copy_database(source, target, expected, check, *, capacity_profile=None):
     """Create only a new exact copy; interrupted or foreign targets stay kept."""
+    maximum = capacity(capacity_profile)['database']
+    if type(expected['bytes']) is not int or not 0 < expected['bytes'] <= maximum:
+        raise TrustError('The retained database exceeds the selected capacity profile.')
     if os.path.lexists(target):
-        if file_snapshot(target, MAX_DATABASE, check) != expected:
+        if file_snapshot(target, maximum, check) != expected:
             raise TrustError('A retained database copy has unexpected bytes; keep it for review.')
         # A previous interrupted attempt may have completed bytes but failed
         # durability. Re-establish it before reusing that exact retained copy.
@@ -96,7 +100,7 @@ def _copy_database(source, target, expected, check):
             failure = _record_failure(failure, 'syncing a retained database copy', error)
         if failure is not None:
             raise failure
-        if file_snapshot(target, MAX_DATABASE, check) != expected:
+        if file_snapshot(target, maximum, check) != expected:
             raise TrustError('A retained database copy changed during durability checking.')
         return
     before = file_info(source)
@@ -141,7 +145,7 @@ def _copy_database(source, target, expected, check):
             primary = _record_failure(primary, 'syncing the database-copy directory', error)
     if primary is not None:
         raise primary
-    if file_snapshot(target, MAX_DATABASE, check) != expected:
+    if file_snapshot(target, maximum, check) != expected:
         raise TrustError('The completed database copy changed.')
 
 
@@ -150,11 +154,11 @@ def _image(snapshot):
 
 
 
-def _live_image(root, check):
+def _live_image(root, check, *, capacity_profile=None):
     """Observe the closed live main file only while preserving any sidecars."""
-    before = _database_identity(root)
-    result = file_snapshot(root / 'library.sqlite', MAX_DATABASE, check)
-    if _database_identity(root) != before:
+    before = _database_identity(root, capacity_profile=capacity_profile)
+    result = file_snapshot(root / 'library.sqlite', capacity(capacity_profile)['database'], check)
+    if _database_identity(root, capacity_profile=capacity_profile) != before:
         raise TrustError('The live catalog changed during its closed-file observation.')
     return result
 
@@ -163,12 +167,12 @@ def _namespace(inputs):
     return {key: list(value) for key, value in inputs['namespace'].items()}
 
 
-def _catalog_value(value, version):
+def _catalog_value(value, version, *, capacity_profile=None):
     _object(value, ('schema', 'fingerprint', 'bytes', 'sha256', 'legacy_sha256',
                     'legacy_rows'), 'catalog observation')
     if (type(value['schema']) is not int or value['schema'] != version
             or value['fingerprint'] != {5: SOURCE_FINGERPRINT, 6: DESTINATION_FINGERPRINT}[version]
-            or type(value['bytes']) is not int or not 100 <= value['bytes'] <= MAX_DATABASE
+            or type(value['bytes']) is not int or not 100 <= value['bytes'] <= capacity(capacity_profile)['database']
             or type(value['legacy_rows']) is not list or len(value['legacy_rows']) > 1024):
         raise TrustError('Invalid canonical catalog observation.')
     _hash(value['sha256'])
@@ -239,6 +243,8 @@ class ManagedSchemaTransition:
                 or self.root.stat().st_dev != self.root.parent.stat().st_dev):
             raise TrustError('Program recovery must share the managed program filesystem.')
         self.reviewer, self.policy = reviewer, reviewer.policy
+        capacity(reviewer.capacity_profile)
+        self.capacity_profile = reviewer.capacity_profile
         self.anchor, self.adapter = anchor, adapter
         self.idle_lease, self.clock = idle_lease, clock
         self.health_runner = WindowsStagedHealthRunner() if health_runner is None else health_runner
@@ -250,13 +256,14 @@ class ManagedSchemaTransition:
              binding['bridge_source_commit']) !=
             (self.policy.product, self.policy.channel, self.policy.current_build,
              self.reviewer.bridge_source_commit)
+                or binding['capacity_profile'] != self.capacity_profile
                 or inputs['live'] != self.data or inputs['update_work'] != self.work):
             raise TrustError('The paired transition belongs to another bridge or library.')
 
     def _start(self, pairing, before, check):
         inputs = _inputs(self.root, pairing.path, pairing.sha256)
         self._binding(inputs)
-        staged = catalog_snapshot(inputs['staged_root'], 5, check)
+        staged = catalog_snapshot(inputs['staged_root'], 5, check, capacity_profile=self.capacity_profile)
         if _image(staged) != dict(bytes=inputs['prepared']['staged']['database_bytes'],
                                  sha256=inputs['prepared']['staged']['database_sha256']):
             raise TrustError('The prepared V5 stage changed before journaling.')
@@ -264,8 +271,9 @@ class ManagedSchemaTransition:
             transaction=inputs['pairing']['transaction'], program_root=str(self.root),
             live_root=str(self.data), update_work=str(self.work), pairing_sha256=pairing.sha256,
             before=json_value(before.encode()), namespace=_namespace(inputs),
-            staged_v5=staged, preserved_payload=payload_snapshot(inputs['staged_root'], check),
-            live_payload=payload_snapshot(self.data, check))
+            staged_v5=staged, preserved_payload=payload_snapshot(inputs['staged_root'], check,
+                capacity_profile=self.capacity_profile),
+            live_payload=payload_snapshot(self.data, check, capacity_profile=self.capacity_profile))
         digest = _publish_record(self.work, JOURNAL, record)
         return dict(record=record, inputs=inputs, before=before, phase='prepared',
                     sequence=0, last_sha256=digest, output=None, health_sha256=None)
@@ -274,7 +282,7 @@ class ManagedSchemaTransition:
         if phase not in _PHASES[state['phase']]:
             raise TrustError('Invalid paired transition journal step.')
         if output is not None:
-            _catalog_value(output, 6)
+            _catalog_value(output, 6, capacity_profile=self.capacity_profile)
         output = state['output'] if output is None else output
         health_sha256 = state['health_sha256'] if health_sha256 is None else health_sha256
         value = dict(schema=1, kind='carr-managed-schema-transition-step',
@@ -299,7 +307,7 @@ class ManagedSchemaTransition:
                 or (record['program_root'], record['live_root'], record['update_work']) !=
                    (str(self.root), str(self.data), str(self.work))):
             raise TrustError('Unsupported or retargeted paired transition journal.')
-        _catalog_value(record['staged_v5'], 5)
+        _catalog_value(record['staged_v5'], 5, capacity_profile=self.capacity_profile)
         _payload_value(record['preserved_payload'])
         _payload_value(record['live_payload'])
         work = self.data.parent / ('.resonance-schema-' + record['transaction'])
@@ -332,7 +340,7 @@ class ManagedSchemaTransition:
                     or value['phase'] not in _PHASES[state['phase']]):
                 raise TrustError('Invalid paired recovery history.')
             if value['output'] is not None:
-                _catalog_value(value['output'], 6)
+                _catalog_value(value['output'], 6, capacity_profile=self.capacity_profile)
                 _hash(value['health_sha256'])
             elif value['health_sha256'] is not None:
                 raise TrustError('Health identity lacks its validated staged catalog.')
@@ -376,9 +384,10 @@ class ManagedSchemaTransition:
             plan_sha256=binding['plan_sha256'], application_sha256=binding['application']['sha256'])
         if type(health['schema']) is not int or any(health[key] != value for key, value in expected.items()):
             raise TrustError('B health is not bound to the exact program/data transaction.')
-        after = catalog_snapshot(inputs['staged_root'], 6, check)
+        after = catalog_snapshot(inputs['staged_root'], 6, check, capacity_profile=self.capacity_profile)
         before = state['record']['staged_v5']
-        payload = payload_snapshot(inputs['staged_root'], check)
+        payload = payload_snapshot(inputs['staged_root'], check,
+                capacity_profile=self.capacity_profile)
         if (health['staged'] != after or health['preserved_payload'] != payload
                 or payload != state['record']['preserved_payload']
                 or (after['legacy_sha256'], after['legacy_rows']) !=
@@ -408,22 +417,22 @@ class ManagedSchemaTransition:
         inputs, old = state['inputs'], state['inputs']['intent']['source_database']
         original = dict(bytes=old['bytes'], sha256=old['sha256'])
         self._unchanged_inputs(state, writer, installation)
-        if (_live_image(self.data, check) != original
-                or payload_snapshot(self.data, check) != state['record']['live_payload']):
+        if (_live_image(self.data, check, capacity_profile=self.capacity_profile) != original
+                or payload_snapshot(self.data, check, capacity_profile=self.capacity_profile) != state['record']['live_payload']):
             raise TrustError('The live V5 library changed before data publication.')
         _copy_database(self.data / 'library.sqlite', inputs['work'] / 'original-v5.sqlite',
-                       original, check)
+                       original, check, capacity_profile=self.capacity_profile)
         candidate = inputs['work'] / 'publish-v6.sqlite'
         _copy_database(inputs['staged_root'] / 'library.sqlite', candidate,
-                       _image(state['output']), check)
+                       _image(state['output']), check, capacity_profile=self.capacity_profile)
         self._event(state, 'publishing-data')
         self._unchanged_inputs(state, writer, installation)
         check()
-        if _live_image(self.data, check) != original:
+        if _live_image(self.data, check, capacity_profile=self.capacity_profile) != original:
             raise TrustError('The live V5 catalog changed before its atomic replacement.')
         os.replace(candidate, self.data / 'library.sqlite')
         _sync(self.data, inputs['work'])
-        if catalog_snapshot(self.data, 6, check) != state['output']:
+        if catalog_snapshot(self.data, 6, check, capacity_profile=self.capacity_profile) != state['output']:
             raise TrustError('The published database differs from the validated staged copy.')
         self._event(state, 'data-published')
 
@@ -434,22 +443,24 @@ class ManagedSchemaTransition:
         inputs, old = state['inputs'], state['inputs']['intent']['source_database']
         original = dict(bytes=old['bytes'], sha256=old['sha256'])
         live = self.data / 'library.sqlite'
-        current = _live_image(self.data, check)
+        current = _live_image(self.data, check, capacity_profile=self.capacity_profile)
         if current != original:
             if state['output'] is None or current != _image(state['output']):
                 raise TrustError('Unexpected live database edits require review; no old snapshot was restored.')
             retained = inputs['work'] / 'original-v5.sqlite'
-            if file_snapshot(retained, MAX_DATABASE, check) != original:
+            if file_snapshot(retained, capacity(self.capacity_profile)['database'], check) != original:
                 raise TrustError('The genuine original V5 bytes are unavailable or changed.')
-            _copy_database(live, inputs['work'] / 'failed-v6.sqlite', current, check)
+            _copy_database(live, inputs['work'] / 'failed-v6.sqlite', current, check,
+                           capacity_profile=self.capacity_profile)
             candidate = inputs['work'] / 'rollback-v5.sqlite'
-            _copy_database(retained, candidate, original, check)
+            _copy_database(retained, candidate, original, check,
+                           capacity_profile=self.capacity_profile)
             writer.check(self.data)
-            if _live_image(self.data, check) != current:
+            if _live_image(self.data, check, capacity_profile=self.capacity_profile) != current:
                 raise TrustError('The live database changed during rollback; retain every version.')
             os.replace(candidate, live)
         _sync(self.data, inputs['work'])
-        if _live_image(self.data, check) != original:
+        if _live_image(self.data, check, capacity_profile=self.capacity_profile) != original:
             raise TrustError('The V5 rollback did not retain the exact original database bytes.')
         self._observe_v5(state)
         writer.check(self.data)
@@ -461,7 +472,8 @@ class ManagedSchemaTransition:
         if os.path.lexists(self.data / '.restore-incomplete'):
             raise TrustError('The live V5 library has incomplete restore state.')
         with TemporaryDirectory(prefix='.recovery-v5-', dir=state['inputs']['work']) as tmp:
-            return _observe_library(self.data, Path(tmp) / 'catalog.sqlite', lambda: False)
+            return _observe_library(self.data, Path(tmp) / 'catalog.sqlite', lambda: False,
+                                    capacity_profile=self.capacity_profile)
 
     def _verify_restored_a(self, state):
         inputs = state['inputs']
@@ -502,7 +514,8 @@ class ManagedSchemaTransition:
 
     def apply(self, repository, reviewed, *, cancelled=lambda: False):
         _require_bridge(self.policy, self.reviewer.bridge_source_commit)
-        if type(reviewed) is not SchemaTransitionReview or reviewed.library.root != self.data:
+        if (type(reviewed) is not SchemaTransitionReview or reviewed.library.root != self.data
+                or reviewed.capacity_profile != self.capacity_profile):
             raise TrustError('The reviewed library does not match this transition.')
         check = lambda: _cancel(cancelled)
         with locked(self.work, '.update.lock'), self.idle_lease(), \
@@ -533,7 +546,8 @@ class ManagedSchemaTransition:
             # Never construct B on the live root. The genuine V5 constructor
             # borrows only the already-issued same-process writer capability.
             with TemporaryDirectory(prefix='.bridge-observation-', dir=self.data.parent) as tmp:
-                observed = _observe_library(self.data, Path(tmp) / 'live.sqlite', cancelled)
+                observed = _observe_library(self.data, Path(tmp) / 'live.sqlite', cancelled,
+                                            capacity_profile=self.capacity_profile)
             if observed != admitted.review.library:
                 raise TrustError('The live V5 data changed before its genuine bridge constructor.')
             app = LibraryApp(self.data, writer_owner=writer)
@@ -599,7 +613,8 @@ class ManagedSchemaTransition:
                     raise TrustError('A committed transition cannot be recorded as rolled back.')
                 # New V6 edits are allowed: do not compare to the migration hash
                 # or project old rows against the retained V5 baseline.
-                catalog_snapshot(self.data, 6, lambda: None, require_empty_edition=False)
+                catalog_snapshot(self.data, 6, lambda: None, require_empty_edition=False,
+                                 capacity_profile=self.capacity_profile)
                 if not self.adapter.health(self.root, state['inputs']['stage'], release):
                     raise TrustError('Committed B needs reviewed program recovery; current V6 data was retained.')
                 if state['phase'] == 'complete':

@@ -19,6 +19,7 @@ from .schema_transition import _database_identity
 from .schema_transition_data import PreparedTransitionData, _publish_record, _review_binding
 from .schema_transition_package import require_verified_transition_package
 from .schema_transition_records import _inputs, _separate
+from .schema_transition_snapshot import backup_profile_manifest
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ def create_pairing(admitted, prepared, program_root, update_work, *,
         raise TrustError('Prepared transition paths changed.')
     with adapter.maintenance.installation_lease(program, exclusive=True, owner=installation_owner), \
             exclusive_writer(live, owner=writer_owner):
-        if _database_identity(live) != admitted.review.library.file_identity:
+        if _database_identity(live, capacity_profile=admitted.review.capacity_profile) != admitted.review.library.file_identity:
             raise TrustError('The live catalog changed before program/data pairing.')
         original = adapter.verify_current(program)
         bridge = adapter.maintenance.bundle(program / 'app', original['bundle_sha256'],
@@ -69,7 +70,12 @@ def create_pairing(admitted, prepared, program_root, update_work, *,
                                     ('bundle_sha256', 'setup_sha256', 'owner_sha256')}):
             raise TrustError('Program capture and data preparation belong to different transactions.')
         adapter._read_wrapper(program, previous / 'wrapper', wrapper_sha256)
+        selected_manifest = backup_profile_manifest(prepared.backup_root,
+            prepared.backup_manifest_sha256, lambda: writer_owner.check(live),
+            capacity_profile=admitted.review.capacity_profile)
         manifest = verify_backup(prepared.backup_root, prepared.backup_manifest_sha256)
+        if manifest != selected_manifest:
+            raise TrustError('The paired backup changed after selected-profile admission.')
         if manifest['schema_version'] != 5 or manifest['schema_fingerprint'] != expected['source_fingerprint']:
             raise TrustError('Pairing requires the verified pre-B canonical V5 backup.')
         value = dict(schema=1, kind='carr-managed-schema-pairing', phase='PREPARED_V5_ONLY',

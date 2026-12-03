@@ -6,7 +6,7 @@ actual ordinary LibraryApp migration and installed-child admission have their
 own V6-lineage suite. These tests build/install no application and claim no
 native setup, installed B health or physical crash qualification.
 """
-from copy import deepcopy
+from contextlib import closing
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -60,9 +60,10 @@ class SyntheticBChild:
             LibraryApp(self.live)
         inputs = _inputs(program, pairing, pairing_sha256)
         staged = inputs['staged_root']
-        before = catalog_snapshot(staged, 5, no_check)
+        profile = inputs['pairing']['binding']['capacity_profile']
+        before = catalog_snapshot(staged, 5, no_check, capacity_profile=profile)
         with exclusive_writer(staged):
-            with sqlite3.connect(staged / 'library.sqlite') as db:
+            with closing(sqlite3.connect(staged / 'library.sqlite')) as db, db:
                 db.execute("ALTER TABLE academic_reference ADD COLUMN edition TEXT NOT NULL DEFAULT '' CHECK(length(edition)<=4000)")
                 db.execute('PRAGMA user_version=6')
                 if self.mode == 'changed-private-note':
@@ -70,7 +71,7 @@ class SyntheticBChild:
             if self.mode == 'changed-source':
                 source = next((staged / 'originals').iterdir())
                 source.write_bytes(source.read_bytes() + b' altered')
-        after = catalog_snapshot(staged, 6, no_check)
+        after = catalog_snapshot(staged, 6, no_check, capacity_profile=profile)
         if self.mode not in ('changed-private-note',):
             assert after['legacy_sha256'] == before['legacy_sha256']
         receipt = setup_receipt(inputs['stage'], __import__(
@@ -95,7 +96,7 @@ class SyntheticBChild:
             backup_manifest_sha256=inputs['prepared']['backup']['manifest_sha256'],
             plan_sha256=pair['binding']['plan_sha256'],
             application_sha256=target['sha256'], program=program_identity, staged=after,
-            preserved_payload=payload_snapshot(staged, no_check))
+            preserved_payload=payload_snapshot(staged, no_check, capacity_profile=profile))
         if self.mode == 'receipt-token':
             value['transaction'] = '0' * 32
         elif self.mode == 'receipt-stage':
@@ -177,7 +178,7 @@ def test_success_publishes_only_db_after_independent_health_and_commits_last(pai
     assert d.child.calls == 1 and d.anchor.load().sequence == 2
     assert (d.app.root.stat().st_dev, d.app.root.stat().st_ino) == root_identity
     assert payload_bytes(d.app.root) == d.old_payload
-    with sqlite3.connect(d.app.database) as db:
+    with closing(sqlite3.connect(d.app.database)) as db, db:
         assert db.execute('PRAGMA user_version').fetchone()[0] == 6
         assert db.execute('SELECT notes, edition FROM academic_reference WHERE id=?',
                           (d.reference.id,)).fetchone() == ('Keep this exact private note', '')
@@ -255,7 +256,7 @@ def test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6(pair
     assert state['phase'] == 'rolled-back'
     if moment != 'before-replace':
         retained = state['inputs']['work'] / 'failed-v6.sqlite'
-        with sqlite3.connect(retained) as db:
+        with closing(sqlite3.connect(retained)) as db, db:
             assert db.execute('PRAGMA user_version').fetchone()[0] == 6
 
 
@@ -269,7 +270,7 @@ def test_fresh_recovery_reads_pending_v6_without_constructing_old_library_app(pa
     monkeypatch.setattr(d.transition, '_rollback', lost)
     with pytest.raises(TrustError):
         d.transition.apply(d.repository.root, d.review)
-    with sqlite3.connect(d.app.database) as db:
+    with closing(sqlite3.connect(d.app.database)) as db, db:
         assert db.execute('PRAGMA user_version').fetchone()[0] == 6
     assert d.adapter.maintenance.marker(d.root)['state'] == 'updating'
     d.anchor.fail = False
@@ -322,7 +323,7 @@ def test_committed_recovery_preserves_new_edition_and_private_note_edits(paired,
         d.transition.apply(d.repository.root, d.review)
     assert d.anchor.load().sequence == 2
     assert d.adapter.maintenance.marker(d.root)['state'] == 'complete'
-    with sqlite3.connect(d.app.database) as db:
+    with closing(sqlite3.connect(d.app.database)) as db, db:
         db.execute('UPDATE academic_reference SET edition=?, notes=? WHERE id=?',
                    ('2nd edition — new user value', 'A newer private V6 note', d.reference.id))
     edited = d.app.database.read_bytes()
@@ -345,7 +346,7 @@ def test_unexpected_precommit_v6_edits_are_retained_for_review_not_overwritten(p
     d = paired
 
     def changed(expected, replacement, *, guard):
-        with sqlite3.connect(d.app.database) as db:
+        with closing(sqlite3.connect(d.app.database)) as db, db:
             db.execute("UPDATE academic_reference SET notes='Unexpected but retained V6 edit'")
         raise TrustError('Explicit protected commit refusal after an outside write')
 
@@ -404,7 +405,7 @@ def test_recovery_history_cannot_silently_skip_a_publication_phase(paired):
 
 def test_closed_wal_source_rolls_back_to_its_exact_genuine_v5_bytes(paired):
     d = paired
-    with sqlite3.connect(d.app.database) as db:
+    with closing(sqlite3.connect(d.app.database)) as db, db:
         assert db.execute('PRAGMA journal_mode=WAL').fetchone()[0] == 'wal'
     assert d.app.database.read_bytes()[18:20] == b'\x02\x02'
     assert not any(Path(str(d.app.database) + suffix).exists()
@@ -465,7 +466,7 @@ def test_rolled_back_terminal_status_rechecks_real_a_and_current_v5(paired, chan
     if change == 'program':
         (d.root / 'app/version.txt').write_text('Changed program identity')
     elif change == 'data-schema':
-        with sqlite3.connect(d.app.database) as db:
+        with closing(sqlite3.connect(d.app.database)) as db, db:
             db.execute('PRAGMA user_version=6')
     elif change == 'wrapper':
         (d.root / 'unins000.dat').write_bytes(b'Changed uninstaller identity')
@@ -492,3 +493,26 @@ def test_rolled_back_terminal_validation_keeps_later_valid_v5_user_edits(paired)
     assert d.app.database.read_bytes() == before
     with d.app.read(d.workspace) as db:
         assert AcademicLibrary(db, d.workspace).get(d.reference.id) == changed
+
+
+def test_explicit_large_profile_is_bound_through_package_backup_pairing_and_recovery(paired, clock):
+    data = paired
+    reviewer = LocalSchemaTransitionReviewer(data.reviewer.cache.parent / 'large-transition-cache',
+        data.reviewer.policy, bridge_source_commit='1' * 40, capacity_profile='large-source-v1')
+    reviewed = reviewer.review(data.repository.root, 'transition.json', data.app.root)
+    transaction = ManagedSchemaTransition(data.app.root, data.root, data.transition.work,
+        reviewer, data.anchor, data.adapter, idle_lease=idle, health_runner=data.child, clock=clock)
+    result = transaction.apply(data.repository.root, reviewed)
+    assert result['status'] == 'complete' and result['schema'] == 6
+    state = transaction._load()
+    assert state['inputs']['pairing']['binding']['capacity_profile'] == 'large-source-v1'
+    manifest = json.loads((state['inputs']['backup_root'] / 'manifest.json').read_text('utf-8'))
+    assert manifest['version'] == 6 and manifest['capacity_profile'] == 'large-source-v1'
+    assert manifest['schema_version'] == 5
+    current = data.app.database.read_bytes()
+    # The original ordinary-profile coordinator cannot adopt the new profile
+    # from a journal or backup. It must be selected explicitly on recovery too.
+    with pytest.raises(TrustError, match='another bridge or library'):
+        data.transition.recover()
+    assert data.app.database.read_bytes() == current
+    assert transaction.recover()['status'] == 'complete'

@@ -15,6 +15,7 @@ import re
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from ..application import LibraryApp
+from ..backup_capacity import capacity
 from ..ingest.writer_guard import exclusive_writer
 from ..library_backup import create_backup, restore_backup, verify_backup
 from ..storage import revisions
@@ -23,6 +24,7 @@ from ._files import TrustError, directory, json_bytes, sync_directory
 from .schema_transition import (
     ApplicationTargetReview, DESTINATION_FINGERPRINT, LibrarySchemaObservation,
     MIGRATION, SOURCE_FINGERPRINT, SchemaTransitionReview, _notes, _observe_library)
+from .schema_transition_snapshot import backup_profile_manifest
 from .updates import _cancel, relative_path
 
 
@@ -70,12 +72,13 @@ def _review_binding(review, root):
                    for value in (review.product, review.channel))):
         raise TrustError('The reviewed application binding is invalid.')
     _notes(application.notes)
+    capacity(review.capacity_profile)
     return dict(plan_target=review.plan_target, plan_sha256=review.plan_sha256,
         product=review.product, channel=review.channel, migration=review.migration,
         bridge_source_commit=review.bridge_source_commit, bridge_build=review.bridge_build,
         source_schema=5, source_fingerprint=SOURCE_FINGERPRINT,
         destination_schema=6, destination_fingerprint=DESTINATION_FINGERPRINT,
-        application=asdict(review.application))
+        application=asdict(review.application), capacity_profile=review.capacity_profile)
 
 
 def _record_failure(primary, stage, error):
@@ -167,7 +170,8 @@ def prepare_transition_data(app, review, work_root, *, writer_owner, cancelled=l
         # Observing an independent byte copy never constructs B or invokes its
         # backup API. The original must still equal the explicit prior review.
         with TemporaryDirectory(prefix='.transition-observation-', dir=parent) as temporary:
-            observed = _observe_library(root, Path(temporary) / 'source.sqlite', cancelled)
+            observed = _observe_library(root, Path(temporary) / 'source.sqlite', cancelled,
+                                        capacity_profile=review.capacity_profile)
         if observed != review.library:
             raise TrustError('The live library changed after transition review.')
         _cancel(cancelled)
@@ -183,18 +187,24 @@ def prepare_transition_data(app, review, work_root, *, writer_owner, cancelled=l
         intent_digest = _publish_record(work, 'intent.json', intent)
         _cancel(cancelled)
         backup = work / 'backup-v5'
-        digest = create_backup(app, backup, writer_owner=writer_owner, cancelled=cancelled)
+        digest = create_backup(app, backup, writer_owner=writer_owner, cancelled=cancelled,
+                               capacity_profile=review.capacity_profile)
         writer_owner.check(root)
         _cancel(cancelled)
-        verify_backup(backup, digest)
+        selected_manifest = backup_profile_manifest(backup, digest, lambda: _cancel(cancelled),
+                                                    capacity_profile=review.capacity_profile)
+        if verify_backup(backup, digest) != selected_manifest:
+            raise TrustError('The complete backup changed after its selected-profile admission.')
         staged = restore_backup(backup, work / 'staged-data', digest, cancelled=cancelled)
         _cancel(cancelled)
         # The restored copy is still V5. Only a later authenticated B health
         # process may migrate this separate root using its normal writer guard.
         with TemporaryDirectory(prefix='.transition-observation-', dir=work) as temporary:
             base = Path(temporary)
-            current = _observe_library(root, base / 'live.sqlite', cancelled)
-            staged_observation = _observe_library(staged, base / 'staged.sqlite', cancelled)
+            current = _observe_library(root, base / 'live.sqlite', cancelled,
+                                       capacity_profile=review.capacity_profile)
+            staged_observation = _observe_library(staged, base / 'staged.sqlite', cancelled,
+                                                  capacity_profile=review.capacity_profile)
         if current != observed:
             raise TrustError('The live library changed during transition data preparation.')
         writer_owner.check(root)

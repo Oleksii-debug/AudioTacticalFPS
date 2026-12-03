@@ -13,6 +13,7 @@ from pathlib import Path
 import shutil
 from tempfile import mkdtemp
 
+from ..backup_capacity import capacity
 from ._files import TrustError, directory, file_info, locked, sync_directory
 from .schema_transition import (
     DESTINATION_FINGERPRINT, MAX_PLAN_BYTES, MIGRATION, SOURCE_FINGERPRINT,
@@ -40,6 +41,7 @@ class VerifiedTransitionPackage:
                 or self._proof[1] is not self.review or self._proof[2] is not self.package):
             raise TrustError('Obtain the transition package through its fresh TUF admission.')
         require_verified_package(self.package)
+        capacity(self.review.capacity_profile)
         app, release = self.review.application, self.package.release
         if ((release.product, release.channel, release.target, release.length,
              release.sha256, release.version, release.build, release.source_commit,
@@ -116,7 +118,7 @@ def download_transition_package(reviewer, repository, reviewed, *, cancelled=lam
     if cache.is_relative_to(root) or root.is_relative_to(cache):
         raise TrustError('Transition package cache and live library must be separate.')
     cache = directory(cache, create=True)
-    before = _database_identity(root)
+    before = _database_identity(root, capacity_profile=reviewer.capacity_profile)
     if shutil.disk_usage(cache).free < before[2] + MAX_PLAN_BYTES + 16 * 1024**2:
         raise TrustError('Not enough space to revalidate the reviewed library.')
     client = LocalRepositoryClient(cache, reviewer.policy)
@@ -124,7 +126,8 @@ def download_transition_package(reviewer, repository, reviewed, *, cancelled=lam
         temporary = Path(mkdtemp(prefix='.transition-package-', dir=cache))
         failure = result = None
         try:
-            observation = _observe_library(root, temporary / 'schema.sqlite', cancelled)
+            observation = _observe_library(root, temporary / 'schema.sqlite', cancelled,
+                                           capacity_profile=reviewer.capacity_profile)
             updater = client._updater(repository, cancelled)
             updater.refresh()
             _cancel(cancelled)
@@ -135,11 +138,11 @@ def download_transition_package(reviewer, repository, reviewed, *, cancelled=lam
                 reviewer.policy.product, reviewer.policy.channel, MIGRATION,
                 reviewer.bridge_source_commit, reviewer.policy.current_build,
                 5, SOURCE_FINGERPRINT, 6, DESTINATION_FINGERPRINT,
-                app_review, observation, plan['notes'])
+                app_review, observation, plan['notes'], reviewer.capacity_profile)
             if fresh != reviewed:
                 raise TrustError('The transition or library changed after review; review it again.')
             package = _download(updater, info, release, client.downloads, temporary, cancelled)
-            if _database_identity(root) != observation.file_identity:
+            if _database_identity(root, capacity_profile=reviewer.capacity_profile) != observation.file_identity:
                 raise TrustError('The library changed while downloading the transition package.')
             _cancel(cancelled)
             result = VerifiedTransitionPackage(fresh, package, (_TRANSITION_VERIFIED, fresh, package))
