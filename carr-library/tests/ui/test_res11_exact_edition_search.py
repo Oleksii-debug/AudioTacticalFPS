@@ -67,6 +67,9 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     from carr_library.ui import literal_static_text
     literal_update = Mock(wraps=literal_static_text.set_literal_static_text)
     monkeypatch.setattr(literal_static_text, 'set_literal_static_text', literal_update)
+    from carr_library.ui import accessible_edit_name
+    native_name = Mock(wraps=accessible_edit_name.set_accessible_edit_name)
+    monkeypatch.setattr(accessible_edit_name, 'set_accessible_edit_name', native_name)
     panel = scoped.panel
     panel.frame.ui_language = language
     label = panel.field_labels['Search words or phrase']
@@ -77,6 +80,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     label.SetLabelText.assert_called_once_with(expected)
     literal_update.assert_called_once_with(label, expected)
     panel.query.SetName.assert_called_once_with(expected)
+    native_name.assert_called_once_with(panel.query, expected)
     assert panel._selected_edition == scoped.selected
     panel.query.SetFocus.reset_mock()
 
@@ -91,6 +95,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     assert panel.field_labels['Search words or phrase'] is label
     label.SetLabelText.assert_called_with(expected)
     literal_update.assert_called_with(label, expected)
+    native_name.assert_called_with(panel.query, expected)
     panel.query.SetName.assert_called_with(expected)
     assert panel._selected_edition is None
     panel.query.ChangeValue.assert_not_called()
@@ -102,6 +107,9 @@ def test_literal_source_title_does_not_become_a_native_mnemonic(scoped, language
     from carr_library.ui import literal_static_text
     literal_update = Mock(wraps=literal_static_text.set_literal_static_text)
     monkeypatch.setattr(literal_static_text, 'set_literal_static_text', literal_update)
+    from carr_library.ui import accessible_edit_name
+    native_name = Mock(wraps=accessible_edit_name.set_accessible_edit_name)
+    monkeypatch.setattr(accessible_edit_name, 'set_accessible_edit_name', native_name)
     panel = scoped.panel
     panel.frame.ui_language = language
     row = replace(scoped.selected, title='Однакова назва — Prameň & AT&T {title}')
@@ -113,6 +121,7 @@ def test_literal_source_title_does_not_become_a_native_mnemonic(scoped, language
     label.SetLabel.assert_not_called()
     literal_update.assert_called_once_with(label, expected)
     panel.query.SetName.assert_called_once_with(expected)
+    native_name.assert_called_once_with(panel.query, expected)
     assert panel._selected_edition == row
 
 
