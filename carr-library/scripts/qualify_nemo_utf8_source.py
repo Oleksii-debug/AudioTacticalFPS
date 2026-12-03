@@ -458,6 +458,21 @@ def powershell(context, script, values, evidence, stem):
 
         row['file_before'] = snapshot()
         environment = dict(os.environ, **values)
+        removed = []
+        # A pwsh -> Python -> Windows PowerShell launch otherwise inherits PS7
+        # module paths. Let the actual Windows PowerShell construct its own
+        # normal module path; do not modify the parent environment or policy.
+        for key in tuple(environment):
+            if key.upper() == 'PSMODULEPATH':
+                value = environment.pop(key)
+                raw_value = value.encode('utf-8')
+                require(len(removed) < 8 and len(raw_value) <= 128 * 1024,
+                        'Inherited PowerShell module-path evidence exceeds its bound.')
+                removed.append(dict(name=key, value=value, bytes=len(raw_value),
+                                    sha256=sha256(raw_value).hexdigest()))
+        row['module_search_environment'] = dict(
+            rule='REMOVE_CASE_INSENSITIVE_PSMODULEPATH_FROM_CHILD_ONLY',
+            removed=removed, passed_to_child=False, parent_environment_changed=False)
         command = [executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
             "$ErrorActionPreference='Stop';[Console]::OutputEncoding="
             "New-Object System.Text.UTF8Encoding($false);" + script]
@@ -498,7 +513,20 @@ def powershell(context, script, values, evidence, stem):
 def signature(context, path, evidence, stem):
     before = file_row(path, context.utility.MAX_PE_BYTES)
     result, process = powershell(context,
-        "$s=Get-AuthenticodeSignature -LiteralPath $env:NEMO_UTF8_EXE;"
+        "try{Import-Module -Name Microsoft.PowerShell.Security -ErrorAction Stop;"
+        "$commands=@(Get-Command -Name Get-AuthenticodeSignature "
+        "-Module Microsoft.PowerShell.Security -CommandType Cmdlet -ErrorAction Stop);"
+        "if($commands.Count -ne 1){throw 'Require the exact Security signature cmdlet'};"
+        "$command=$commands[0];"
+        "[Console]::Error.WriteLine('NEMO_SIGNATURE_MODULE '+"
+        "(@{pshome=$PSHOME;version=$PSVersionTable.PSVersion.ToString();"
+        "module_path=$command.Module.Path;module_version=$command.Module.Version.ToString();"
+        "command=$command.Name;process_module_path=$env:PSModulePath}|ConvertTo-Json -Compress))"
+        "}catch{$original=$_;try{"
+        "[Console]::Error.WriteLine('NEMO_SIGNATURE_IMPORT_ERROR '+$original.Exception.ToString());"
+        "[Console]::Error.WriteLine('NEMO_SIGNATURE_IMPORT_RECORD '+$original.ToString())"
+        "}catch{};throw $original};"
+        "$s=& $command -LiteralPath $env:NEMO_UTF8_EXE;"
         "@{path=$env:NEMO_UTF8_EXE;status=[string]$s.Status;"
         "signer_present=($null -ne $s.SignerCertificate);"
         "timestamp_present=($null -ne $s.TimeStamperCertificate);"

@@ -116,13 +116,26 @@ class DiagnosticContracts(unittest.TestCase):
                 self.assertEqual(os.fstat(streams[-1].fileno()).st_ino,
                                  executable.stat().st_ino)
                 self.assertEqual(options['timeout'], 30)
+                self.assertFalse(any(key.upper() == 'PSMODULEPATH'
+                                     for key in options['env']))
+                self.assertEqual(options['env']['NEMO_PROBE_VALUE'], 'retained explicit value')
+                self.assertEqual(options['env']['NEMO_PARENT_VALUE'], 'retained parent value')
                 calls.append(argv)
                 return SimpleNamespace(returncode=0), {'exit_code': 0}
+            parent_values = {key: value for key, value in os.environ.items()
+                             if key.upper() != 'PSMODULEPATH'}
+            parent_values.update(SystemRoot=str(root / 'foreign'),
+                                 PSModulePath=r'C:\Program Files\PowerShell\7\Modules',
+                                 NEMO_PARENT_VALUE='retained parent value')
             with patch.object(probe, 'native_system_directory', return_value=system), \
                     patch.object(utility, '_open_reader', side_effect=opened), \
                     patch.object(probe, 'run_record', side_effect=command), \
-                    patch.dict(os.environ, {'SystemRoot': str(root / 'foreign')}):
-                result, receipt = probe.powershell(context, 'inert script', {}, root, 'system-ok')
+                    patch.dict(os.environ, parent_values, clear=True):
+                parent_environment = dict(os.environ)
+                result, receipt = probe.powershell(context, 'inert script',
+                    {'pSmOdUlEpAtH': r'C:\explicit\PowerShell7\Modules',
+                     'NEMO_PROBE_VALUE': 'retained explicit value'}, root, 'system-ok')
+                self.assertEqual(dict(os.environ), parent_environment)
             self.assertEqual(len(calls), 1)
             self.assertTrue(streams[-1].closed)
             row = receipt['system_executable']
@@ -132,6 +145,18 @@ class DiagnosticContracts(unittest.TestCase):
             self.assertFalse(row['observed_before']['general_owned_input_admissible'])
             self.assertEqual(row['file_before'], row['file_after'])
             self.assertEqual(row['file_before']['sha256'], sha256(original).hexdigest())
+            environment = row['module_search_environment']
+            self.assertFalse(environment['passed_to_child'])
+            self.assertFalse(environment['parent_environment_changed'])
+            self.assertEqual(len(environment['removed']), 2)
+            self.assertEqual({entry['value'] for entry in environment['removed']},
+                             {r'C:\Program Files\PowerShell\7\Modules',
+                              r'C:\explicit\PowerShell7\Modules'})
+            for entry in environment['removed']:
+                self.assertEqual(entry['name'].upper(), 'PSMODULEPATH')
+                raw = entry['value'].encode('utf-8')
+                self.assertEqual(entry['bytes'], len(raw))
+                self.assertEqual(entry['sha256'], sha256(raw).hexdigest())
 
             def attempt_change(context, argv, evidence, stem, **options):
                 self.assertFalse(streams[-1].closed)
