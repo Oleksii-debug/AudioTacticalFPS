@@ -1,0 +1,615 @@
+{
+  "status": "FAIL",
+  "ui_language": "en",
+  "nvda_ui_language": "en",
+  "manual_listening": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "speech_output": "text",
+  "requested_synth": "silence",
+  "acceptance_scope": "native keyboard and NVDA generated text; audio synthesis excluded",
+  "speech_observation": "NVDA pre_speech with unchanged bundled No speech driver",
+  "checks": [
+    "initial evidence load",
+    "initial unsaved research note",
+    "Search Center accelerator",
+    "native accelerator opens the production Search Center",
+    "initial query focus",
+    "NVDA speech: dialog and search input",
+    "Shift+Tab to libraries",
+    "NVDA speech: selected source library",
+    "the current library alone starts checked",
+    "Space unchecks source",
+    "NVDA speech: unchecked source state",
+    "Space checks source",
+    "NVDA speech: checked source state",
+    "Tab returns to query",
+    "typed query",
+    "source search and result focus",
+    "NVDA speech: source result identity",
+    "Tab to source details",
+    "NVDA speech: read-only details name",
+    "details contain the exact immutable quotation",
+    "source details are native read-only text",
+    "Native bounded selection: exact quotation in native details",
+    "NVDA speech: exact quotation in native details",
+    "Tab to source context",
+    "fresh original context",
+    "context reading focus",
+    "NVDA speech: original context window",
+    "original context is unmodified and read-only",
+    "Native bounded selection: original English and Ukrainian source text",
+    "NVDA speech: original English and Ukrainian source text",
+    "context closes to exact result",
+    "NVDA speech: result after context dismissal",
+    "native Tab delivery",
+    "native Tab delivery",
+    "native Tab delivery",
+    "three Tab keys reach the verified quotation action",
+    "verified copy completes and restores selected result"
+  ],
+  "failures": [
+    "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 515, in step\n    predicate, label, seconds = next(driver)\n                                ^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 472, in sequence\n    check(\"native copy publishes the exact source quotation\",\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 277, in check\n    raise AssertionError(name)\nAssertionError: native copy publishes the exact source quotation\n",
+    "NVDA keyboard acceptance exceeded 180 seconds."
+  ],
+  "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+  "windows": "Windows-10-10.0.20348-SP0",
+  "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+  "source_override": null,
+  "origins": {
+    "carr_library.application": {
+      "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+      "sha256": "f7c2f32862d5b6fd49b1acda5c937da083e8c59b1ff1b996fc413d290c231a37"
+    },
+    "carr_library.ui.desktop_app": {
+      "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+      "sha256": "01ced53cf14e41201ff43fdb3390d45199bd7a3b8647db8697fc3bb0fc72d0d6"
+    },
+    "carr_library.ui.federated_search": {
+      "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+      "sha256": "c6af79ae95861a91cc9271ff2b648be117c51ffd1fedd7c91d78f53c997c044e"
+    }
+  },
+  "nvda": {
+    "sequence": 2,
+    "kind": "ready",
+    "pid": 7524,
+    "monotonic": 1190.2465096,
+    "nvda_version": "2026.3.2",
+    "synth": "silence",
+    "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\owner-install-results\\research-nvda\\en\\profile",
+    "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\owner-install-results\\research-nvda\\en\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+    "executable_path": "D:\\a\\_temp\\owner-research-nvda\\portable\\nvda.exe"
+  },
+  "nvda_profile_sha256": "c3531f39c701def166b2a8e98a4aa9f8568dc80cf2cdc27c873c39a095f9077f",
+  "observer_sha256": "73ac96c113e9757a55cb7f0f0e17d121db2c7cac6ed0c2630d718b4f00a79664",
+  "speech_assertions": [
+    {
+      "name": "dialog and search input",
+      "required_text": [
+        "Research Search Center",
+        "Search query (Enter starts search)"
+      ],
+      "sequences": [
+        14,
+        17
+      ],
+      "actual_text": [
+        "Research Search Center dialog Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.",
+        "Search query (Enter starts search) edit blank"
+      ]
+    },
+    {
+      "name": "selected source library",
+      "required_text": [
+        "NVDA synthetic library"
+      ],
+      "sequences": [
+        18,
+        21,
+        23,
+        25
+      ],
+      "actual_text": [
+        "Libraries to search (Space selects) list",
+        "NVDA synthetic library check box not selected checked",
+        "NVDA synthetic library check box not selected checked",
+        "NVDA synthetic library check box checked"
+      ]
+    },
+    {
+      "name": "unchecked source state",
+      "required_text": [
+        "not checked"
+      ],
+      "sequences": [
+        27
+      ],
+      "actual_text": [
+        "not checked"
+      ]
+    },
+    {
+      "name": "checked source state",
+      "required_text": [
+        "checked"
+      ],
+      "sequences": [
+        29
+      ],
+      "actual_text": [
+        "checked"
+      ]
+    },
+    {
+      "name": "source result identity",
+      "required_text": [
+        "NVDA source title",
+        "NVDA synthetic author"
+      ],
+      "sequences": [
+        35,
+        37,
+        40
+      ],
+      "actual_text": [
+        "edit read only multi line 1 results. NVDA synthetic library: 1. Up to 50 results per library. Results are grouped by selected library, not ranked across libraries. This request inspected 1 segments in 1 of 1 ",
+        "Results — grouped by source library list",
+        "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Unknown edition | Segment 1 (unpaginated) | Verified source"
+      ]
+    },
+    {
+      "name": "read-only details name",
+      "required_text": [
+        "Selected source details, excerpt and verification status"
+      ],
+      "sequences": [
+        42
+      ],
+      "actual_text": [
+        "Selected source details, excerpt and verification status edit read only multi line Library: NVDA synthetic library\r\n"
+      ]
+    },
+    {
+      "name": "exact quotation in native details",
+      "required_text": [
+        "Railway libraries support academic research."
+      ],
+      "sequences": [
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58
+      ],
+      "actual_text": [
+        "literal source match",
+        "n:\r\nliteral source match selected",
+        "\r\nRetrieval informatio selected",
+        "NVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n selected",
+        "Citation:\r\n selected",
+        "\r\n selected",
+        "Railway libraries support academic research.\r\n selected",
+        "Railway libraries support academic research.\r\n\r\nCitation:\r\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n\r\nRetrieval information:\r\nliteral source match selected"
+      ]
+    },
+    {
+      "name": "original context window",
+      "required_text": [
+        "Verified original source context"
+      ],
+      "sequences": [
+        64,
+        67
+      ],
+      "actual_text": [
+        "Verified original source context dialog",
+        "edit read only multi line Library: NVDA synthetic library\r\n"
+      ]
+    },
+    {
+      "name": "original English and Ukrainian source text",
+      "required_text": [
+        "Railway libraries support academic research.",
+        "Український оригінал"
+      ],
+      "sequences": [
+        68,
+        70,
+        72
+      ],
+      "actual_text": [
+        "Railway libraries support academic research. Український оригінал залишається незмінним.",
+        "\r\nRailway libraries support academic research. Український оригінал залишається незмінним. selected",
+        "NVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n selected"
+      ]
+    },
+    {
+      "name": "result after context dismissal",
+      "required_text": [
+        "NVDA source title"
+      ],
+      "sequences": [
+        75,
+        77,
+        79
+      ],
+      "actual_text": [
+        "Research Search Center dialog Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.",
+        "Results — grouped by source library list",
+        "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Unknown edition | Segment 1 (unpaginated) | Verified source"
+      ]
+    }
+  ],
+  "native_reading_selections": [
+    {
+      "name": "exact quotation in native details",
+      "hwnd": 131902,
+      "extension_steps": 6,
+      "selected_text": "Railway libraries support academic research.\n\nCitation:\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\n\nRetrieval information:\nliteral source match"
+    },
+    {
+      "name": "original English and Ukrainian source text",
+      "hwnd": 66426,
+      "extension_steps": 1,
+      "selected_text": "\nRailway libraries support academic research. Український оригінал залишається незмінним."
+    }
+  ],
+  "keyboard_events": [
+    {
+      "key": 70,
+      "modifiers": 3
+    },
+    {
+      "key": 9,
+      "modifiers": 4
+    },
+    {
+      "key": 313,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "typed_ascii": "Railway"
+    },
+    {
+      "key": 13,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "event": "key_down",
+      "key": 308,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 312,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 312,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 308,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 322,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "event": "key_up",
+      "key": 322,
+      "wx_accepted": true,
+      "hwnd": 131902
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    },
+    {
+      "event": "key_down",
+      "key": 308,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_down",
+      "key": 312,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 312,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 308,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_down",
+      "key": 322,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_down",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_down",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 315,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 306,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "event": "key_up",
+      "key": 322,
+      "wx_accepted": true,
+      "hwnd": 66426
+    },
+    {
+      "key": 27,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    }
+  ],
+  "speech_event_count": 40
+}
