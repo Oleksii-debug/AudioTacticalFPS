@@ -42,6 +42,20 @@ def document(variant):
         omitted = OxmlElement('w:gridAfter')
         omitted.set(qn('w:val'), '1')
         row.get_or_add_trPr().append(omitted)
+    elif variant in ('duplicate_before', 'duplicate_after', 'duplicate_row_properties',
+                     'explicit_zero_offsets'):
+        properties = row.get_or_add_trPr()
+        name = 'w:gridAfter' if variant == 'duplicate_after' else 'w:gridBefore'
+        first = OxmlElement(name)
+        first.set(qn('w:val'), '0')
+        properties.append(first)
+        second = OxmlElement('w:gridAfter' if variant == 'explicit_zero_offsets' else name)
+        second.set(qn('w:val'), '0' if variant == 'explicit_zero_offsets' else '1')
+        if variant == 'duplicate_row_properties':
+            duplicate = OxmlElement('w:trPr')
+            properties.addnext(duplicate)
+            properties = duplicate
+        properties.append(second)
     stream = BytesIO()
     doc.save(stream)
     return stream.getvalue()
@@ -49,15 +63,17 @@ def document(variant):
 
 @pytest.mark.parametrize('variant', ['short', 'long', 'empty_grid', 'missing_grid',
                                     'duplicate_grid', 'empty_row', 'empty_table',
-                                    'omitted_column'])
+                                    'omitted_column', 'duplicate_before', 'duplicate_after',
+                                    'duplicate_row_properties'])
 def test_ambiguous_grid_requires_review(variant):
     with pytest.raises(ValueError, match='nonrectangular table requires review'):
         extract_docx(document(variant))
 
 
-def test_rectangular_unicode_preview(tmp_path):
+@pytest.mark.parametrize('variant', ['normal', 'explicit_zero_offsets'])
+def test_rectangular_unicode_preview(tmp_path, variant):
     path = tmp_path / 'Ревізія_ľščť.docx'
-    data = document('normal')
+    data = document(variant)
     path.write_bytes(data)
     result = extract_docx(path.read_bytes())
     assert result['status'] == 'review_required'

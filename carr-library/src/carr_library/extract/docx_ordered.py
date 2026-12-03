@@ -89,7 +89,12 @@ def extract_docx(data: bytes):
             if len(grids) != 1 or not columns or not block._tbl.tr_lst:
                 raise ValueError('nonrectangular table requires review')
             for j, row in enumerate(block.rows, 1):
-                if (row.grid_cols_before or row.grid_cols_after
+                # python-docx reads the first matching row property. Reject
+                # conflicting or repeated declarations before using its view.
+                if (len(row._tr.xpath('./w:trPr')) > 1
+                        or len(row._tr.xpath('./w:trPr/w:gridBefore')) > 1
+                        or len(row._tr.xpath('./w:trPr/w:gridAfter')) > 1
+                        or row.grid_cols_before or row.grid_cols_after
                         or len(row._tr.tc_lst) != columns):
                     raise ValueError('nonrectangular table requires review')
                 for k, cell in enumerate(row.cells, 1):
