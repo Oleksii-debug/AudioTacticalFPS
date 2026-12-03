@@ -384,3 +384,48 @@ def test_changed_python_host_dll_is_rejected_without_replacement(assembly, monke
         assembly.module.build(**assembly.args)
     assert observed["changed_hash"] != assembly.module.NATIVE.HOST_DLLS["vcruntime140.dll"]
     assert not assembly.args["output"].exists()
+
+
+def test_public_probe_preserves_os_rows_and_accepts_bundled_prerequisites(monkeypatch, tmp_path):
+    probe = load("public_probe_native_closure_test", ROOT / "scripts/public_windows_asr_probe.py")
+    rows = []
+    for name in ("msvcrt.dll", "ucrtbase.dll", "msvcp_win.dll"):
+        flags = probe.native_module_flags(name)
+        assert flags == {"windows_baseline_crt": True, "vc_or_openmp": False}
+        rows.append({"name": name, "path": "Windows/System32/" + name,
+                     "sha256": "a" * 64, "in_bundled_runtime": False, **flags})
+    for name in ("msvcp140.dll", "vcruntime140_1.dll", "libiomp5md.dll"):
+        flags = probe.native_module_flags(name)
+        assert flags == {"windows_baseline_crt": False, "vc_or_openmp": True}
+        rows.append({"name": name, "path": "acquired/runtime/" + name,
+                     "sha256": "b" * 64, "in_bundled_runtime": True, **flags})
+    monkeypatch.setattr(probe, "loaded_modules", lambda runtime: rows)
+    report = {}
+    probe.require_bundled_native_modules(report, tmp_path, phase="synthetic_observation")
+    assert report["loaded_native_modules"] == rows
+    assert report["loaded_vc_or_openmp_all_bundled"] is True
+    assert report["external_vc_or_openmp_modules"] == []
+    assert report["native_closure_observations"][0]["loaded_native_modules"] == rows
+
+
+@pytest.mark.parametrize("name", ["MSVCP140_1.DLL", "libomp.dll"])
+def test_public_probe_rejects_borrowed_prerequisite_even_with_identical_bytes(monkeypatch, tmp_path, name):
+    probe = load("public_probe_external_native_test", ROOT / "scripts/public_windows_asr_probe.py")
+    flags = probe.native_module_flags(name)
+    assert flags["vc_or_openmp"] and not flags["windows_baseline_crt"]
+    # Matching bytes cannot authorize a different loader origin. Both rows stay
+    # visible in the failed observation, including the borrowed prerequisite.
+    rows = [
+        {"name": name, "path": "acquired/runtime/" + name, "sha256": "c" * 64,
+         "in_bundled_runtime": True, **flags},
+        {"name": name, "path": "Windows/System32/" + name, "sha256": "c" * 64,
+         "in_bundled_runtime": False, **flags},
+    ]
+    monkeypatch.setattr(probe, "loaded_modules", lambda runtime: rows)
+    report = {}
+    with pytest.raises(ValueError, match="loaded outside"):
+        probe.require_bundled_native_modules(report, tmp_path, phase="synthetic_observation")
+    assert report["loaded_native_modules"] == rows
+    assert report["external_vc_or_openmp_modules"] == [rows[1]]
+    assert report["loaded_vc_or_openmp_all_bundled"] is False
+    assert report["native_closure_observations"][0]["loaded_native_modules"] == rows
