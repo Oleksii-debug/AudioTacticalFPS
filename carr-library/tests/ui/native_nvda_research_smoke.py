@@ -73,6 +73,67 @@ def list_item_observed(rows, *, event_kind, process_id, window_handle,
                     for row in scoped))
 
 
+def edit_text_observed(rows, *, event_kind, process_id, window_handle,
+                       caption, required):
+    """Require the actual edit's captured utterance, not its accessible value."""
+    if not caption or not required or any(not part for part in required):
+        return False
+    text = " ".join(row.get("text", "") for row in rows
+                    if row.get("kind") == event_kind
+                    and row.get("focus", {}).get("process_id") == process_id
+                    and row["focus"].get("window_handle") == window_handle
+                    and row["focus"].get("role") == "EDITABLETEXT"
+                    and row["focus"].get("name") == caption)
+    return all(part.casefold() in text.casefold() for part in required)
+
+
+def native_caret_line(control):
+    # Phoenix returns (success, column, line), not a two-value coordinate pair.
+    success, _column, line = control.PositionToXY(control.GetInsertionPoint())
+    return line if success else -1
+
+
+def native_edit_line_actions(control, value):
+    """Visit every actual MSW display line once without changing its text."""
+    line_count = control.GetNumberOfLines()
+    if not 0 < line_count <= 128:
+        raise AssertionError("The native fixture has an unexpected line count.")
+
+    def require_line(index):
+        if (control.GetValue() != value or control.GetNumberOfLines() != line_count
+                or native_caret_line(control) != index):
+            raise AssertionError("Native caret reading skipped a line or changed its source.")
+
+    for index in range(line_count):
+        require_line(index)
+        yield "report", index
+        if index + 1 < line_count:
+            yield "down", index + 1
+    require_line(line_count - 1)
+
+
+def press_nvda_current_line(wx, simulator, foreground, control, actions):
+    """Send the pinned desktop NVDA command to this foreground edit only."""
+    def require_owner():
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        if focus != control or owner is None or foreground() != owner.GetHandle():
+            raise RuntimeError("The tested edit does not own native foreground input.")
+
+    require_owner()
+    try:
+        if not simulator.KeyDown(wx.WXK_INSERT):
+            raise RuntimeError("Windows did not accept the NVDA modifier key.")
+        require_owner()
+        if not simulator.Char(wx.WXK_UP):
+            raise RuntimeError("Windows did not accept the NVDA current-line command.")
+    finally:
+        # Release the owned modifier even after delivery fails or focus changes.
+        if not simulator.KeyUp(wx.WXK_INSERT):
+            raise RuntimeError("Windows did not release the NVDA modifier key.")
+    actions.append({"key": wx.WXK_UP, "nvda_modifier": wx.WXK_INSERT})
+
+
 def start_nvda(root, profile, log, requested_synth):
     executable = root / "nvda.exe"
     if not executable.is_file():
@@ -598,6 +659,74 @@ def main():
                     key + " NVDA observes the actual list caption and focused item")
                 yield from speech(key, [caption, spoken_value], key + " list and selected row")
 
+            def read_edit_text(control, key, caption, parts, label):
+                # release-2026.3.2 caps both selection announcements at 512
+                # characters. Its No speech driver also has no Say All index
+                # callbacks. NVDA+Up reads the first native caret line. Each
+                # following real Down invokes NVDA's caret_moveByLine script,
+                # which reads that new line without repeating the NVDA command.
+                # https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/globalCommands.py
+                check(key + " reading starts on the intended edit",
+                      wx.Window.FindFocus() == control)
+                before = control.GetValue()
+                press(ord("A"), wx.MOD_CONTROL)
+                yield from wait(lambda: wx.Window.FindFocus() == control
+                                and control.GetStringSelection() == before
+                                and control.GetSelection()[0] == 0,
+                                key + " full native selection")
+                check(key + " caret reading keeps the intended edit focused",
+                      wx.Window.FindFocus() == control)
+                press(wx.WXK_HOME, wx.MOD_CONTROL)
+                yield from wait(lambda: wx.Window.FindFocus() == control
+                                and control.GetSelection() == (0, 0),
+                                key + " native caret returns to source start")
+                check(key + " native selection and caret keep the exact field value",
+                      control.GetValue() == before)
+                mark(key)
+                deadline = monotonic() + 12
+
+                def remaining():
+                    seconds = deadline - monotonic()
+                    if seconds <= 0:
+                        raise TimeoutError("NVDA speech: " + label)
+                    return seconds
+
+                def scoped_rows(mark_name):
+                    return [row for row in speech_since(mark_name)
+                            if row.get("focus", {}).get("window_handle") == control.GetHandle()
+                            and row["focus"].get("role") == "EDITABLETEXT"
+                            and row["focus"].get("name") == caption
+                            and row.get("text", "").strip()]
+
+                for action, index in native_edit_line_actions(control, before):
+                    check(key + " caret traversal keeps the intended edit focused",
+                          wx.Window.FindFocus() == control)
+                    if action == "report":
+                        line_key = key + f"_line_{index}"
+                        if index == 0:
+                            mark(line_key)
+                            press_nvda_current_line(wx, simulator, foreground, control, actions)
+                        yield from wait(lambda: bool(scoped_rows(line_key)),
+                                        key + f" NVDA reports native line {index}", remaining())
+                    else:
+                        check(key + " native Down keeps the exact field value",
+                              control.GetValue() == before)
+                        previous = control.GetInsertionPoint()
+                        mark(key + f"_line_{index}")
+                        press(wx.WXK_DOWN)
+                        yield from wait(lambda: wx.Window.FindFocus() == control
+                            and control.GetInsertionPoint() > previous
+                            and native_caret_line(control) == index,
+                            key + " Down advances exactly one native caret line", remaining())
+                yield from wait(lambda: edit_text_observed(speech_since(key),
+                    event_kind=event_kind, process_id=os.getpid(),
+                    window_handle=control.GetHandle(), caption=caption, required=parts),
+                    "NVDA speech from the intended edit: " + label, remaining())
+                yield from speech(key, parts, label)
+                check(key + " native reading stops on the last line with the exact field value",
+                      wx.Window.FindFocus() == control and control.GetValue() == before
+                      and native_caret_line(control) == control.GetNumberOfLines() - 1)
+
             def observe_edit(control, key, caption, *, value=None):
                 yield from enter_observed_control(control, key)
                 yield from speech(key, [caption], key + " editable-text control name")
@@ -605,9 +734,8 @@ def main():
                       named_edit_observed(control, caption, key))
                 if value is not None:
                     check(key + " retains the expected content", control.GetValue() == value)
-                    mark(key + "_text")
-                    press(ord("A"), wx.MOD_CONTROL)
-                    yield from speech(key + "_text", [value], key + " selected native text")
+                    yield from read_edit_text(control, key + "_text", caption, [value],
+                                              key + " native text")
 
             def show_transcription_fixture():
                 secondary_scope()
@@ -696,12 +824,8 @@ def main():
                       named_edit_observed(details, captions["details"], "details"))
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
-                mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("excerpt", [QUOTE], "exact quotation in native details")
+                yield from read_edit_text(details, "excerpt", captions["details"], [QUOTE],
+                                          "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")
@@ -714,9 +838,9 @@ def main():
                 check("NVDA names the actual original-context reader",
                       named_edit_observed(reader, captions["context"], "context"))
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
-                mark("context_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
+                yield from read_edit_text(reader, "context_text", captions["context"],
+                                          [QUOTE, "Український оригінал"],
+                                          "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["context"]) is None and not frame.working
@@ -927,22 +1051,19 @@ def main():
                 check("reading location retains the selected title and author",
                       "NVDA source title" in source_location.GetValue()
                       and "NVDA synthetic author" in source_location.GetValue())
-                mark("reader_location_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("reader_location_text", ["source title", "synthetic author"],
-                                  "standalone reader location metadata")
+                yield from read_edit_text(source_location, "reader_location_text", captions["reader_location"],
+                                          ["source title", "synthetic author"],
+                                          "standalone reader location metadata")
                 yield from observe_edit(source_text, "reader_source_return", captions["reader_source"])
-                mark("reader_exact_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("reader_exact_text", [QUOTE, "Український оригінал"],
-                                  "standalone reader selected original English and Ukrainian text")
+                yield from read_edit_text(source_text, "reader_exact_text", captions["reader_source"],
+                                          [QUOTE, "Український оригінал"],
+                                          "standalone reader original English and Ukrainian text")
                 check("reader text selection leaves the original native value exact",
                       source_text.GetValue() == RAW_SOURCE)
                 yield from observe_edit(reader_status, "reader_status", captions["reader_status"])
-                mark("reader_status_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("reader_status_text", ["Source location loaded", "resume saved"],
-                                  "standalone reader completed operation status")
+                yield from read_edit_text(reader_status, "reader_status_text", captions["reader_status"],
+                                          ["Source location loaded", "resume saved"],
+                                          "standalone reader completed operation status")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(reader_title) is None and not frame.working,
                                 "normal Escape closes Reading Desk")

@@ -215,7 +215,7 @@ def test_native_source_job_output_and_status_labels_precede_their_controls(langu
     for kind in (*sorted(native), 'BoxSizer', 'WrapSizer', 'FlexGridSizer'):
         setattr(wx, kind, Mock(side_effect=lambda *args, kind=kind, **kwargs: make(kind, *args, **kwargs)))
     view = object.__new__(ui.TranscriptionDialog)
-    view.wx, view.dialog = wx, object()
+    view.wx, view.dialog = wx, Mock(spec=('SetSizer', 'SetEscapeId'))
     view.frame = SimpleNamespace(ui_language=language)
     view.t = translator(language)
     view.fields, view.buttons = {}, {}
