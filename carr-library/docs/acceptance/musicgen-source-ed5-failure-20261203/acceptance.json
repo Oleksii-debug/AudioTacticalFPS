@@ -1,0 +1,65 @@
+{
+  "schema": "resonance.musicgen-original-source-failure/1",
+  "workflow_commit": "ed5ab565fb55500c8a492882f7c487ff99470b0f",
+  "run_id": 47070924071,
+  "job_id": 144129829180,
+  "github_conclusion": "failure",
+  "source_python": "Linux CPython 3.11.18",
+  "consumer": {
+    "source_commit": "015634f90392dd5081eae4bc027d66b1f2e7b276",
+    "suite": "scripts/check_musicgen_model_setup.py",
+    "collected": 25,
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "subtests_passed": 29,
+    "pytest_exit": 0,
+    "strict_runner_pass": true,
+    "status": "SOURCE_CASES_PASS"
+  },
+  "assembler": {
+    "source_commit": "27f9ff6b713de8b30ef355509bd9628e26f3dc7c",
+    "suite": "scripts/check_musicgen_companion_package.py",
+    "collected": 19,
+    "passed": 18,
+    "failed": 1,
+    "skipped": 0,
+    "subtests_passed": 21,
+    "pytest_exit": 1,
+    "strict_runner_pass": false,
+    "status": "SOURCE_CASES_FAIL",
+    "failed_case": "CompanionContracts.test_hardlinked_input_and_cancellation_are_refused",
+    "expected_regex": "independent-file",
+    "observed_exception": "ValueError: Installation paths must be plain, unlinked local files and directories.",
+    "diagnosis": "The actual existing plain-file guard rejects the hardlinked input before the later independent-file size/link check. The refusal remains intact; the fixture expected a later error message."
+  },
+  "collector": {
+    "status": "FAIL",
+    "diagnosis": "The workflow's anchored ^collected regex missed the actual pytest line collecting ... collected N items and therefore falsely classified the successful consumer population. Its strict runner PASS, exit zero and 25 actual cases are retained above; the overall workflow remains failed."
+  },
+  "correction": {
+    "fixture_blob": "a034085d2dedca729054136624aef30397dba56b",
+    "prior_revised_fixture_blob": "3d91f76fb92df486d0103fea169e0c377496e11f",
+    "scope": "One expected-message line; all26 revised cases, hardlink refusal, cancellation and no-output assertions preserved.",
+    "execution": "NOT_RUN"
+  },
+  "raw_log": {
+    "file": "original-job.log",
+    "bytes": 76880,
+    "sha256": "75d78df92f967b2321af103233e8c9ee8d73f0b9043ed86136e62ee43030d502"
+  },
+  "artifact": {
+    "id": 15708877278,
+    "reported_bytes": 5399,
+    "reported_sha256": "74fba33c5ce05a889ca005a78cba4b64c017d783f3fe8ddf4c2c2c9404d220c5",
+    "independent_zip_hash": "NOT_RUN"
+  },
+  "boundaries": {
+    "runtime_build": "NOT_RUN",
+    "models": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "installed_windows": "NOT_RUN",
+    "revised_70f_sources": "NOT_QUALIFIED_BY_THIS_OLD_RUN",
+    "junit": "Canonical ci_check consumed and removed its temporary XML; original stdout is retained."
+  }
+}
