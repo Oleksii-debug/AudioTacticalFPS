@@ -1,0 +1,280 @@
+name: Resonance complete Windows package
+
+on:
+  push:
+    branches: ['resonance/owner-delivery-*', 'resonance/final-product-20261203']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-complete-delivery-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  complete-package:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        shell: bash
+        working-directory: .
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Build exact application and dependency wheelhouse
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-complete-delivery'
+          New-Item -ItemType Directory $work | Out-Null
+          $evidence = Join-Path $work 'evidence'
+          $wheels = Join-Path $work 'wheelhouse'
+          $application = Join-Path $work 'application'
+          New-Item -ItemType Directory $evidence, $wheels, $application | Out-Null
+          "DELIVERY_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "DELIVERY_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong checkout.' }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir $application .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $application -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected one source-bound application wheel.' }
+          python -m pip install --no-index --no-deps --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-index --no-deps $app[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zstd = Join-Path $work 'zstandard-0.25.0-cp311-cp311-win_amd64.whl'
+          Invoke-WebRequest 'https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl' -OutFile $zstd
+          if ((Get-Item $zstd).Length -ne 506183 -or (Get-FileHash $zstd -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2') { throw 'The build-only zstandard wheel differs from the reviewed bytes.' }
+          python -m pip install --no-index --no-deps $zstd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_local_native_setup.py tests/packaging/test_ci_microsoft_runtime.py tests/packaging/test_windows_bundle.py tests/packaging/test_delivery_archive.py 2>&1 | Tee-Object (Join-Path $evidence 'packaging-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare reviewed MiniLM and OCR with corresponding sources
+        timeout-minutes: 15
+        run: |
+          $work = $env:DELIVERY_WORK
+          $model = Join-Path $work 'model/minilm'
+          $modelManifest = Join-Path $work 'model/minilm-manifest.json'
+          $acquire = @'
+          import importlib.util, json, pathlib, shutil, sys
+          from huggingface_hub import hf_hub_download
+          spec = importlib.util.spec_from_file_location('complete_delivery_model', pathlib.Path('packaging/model_bundle.py').absolute())
+          helper = importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
+          target, manifest = map(pathlib.Path, sys.argv[1:])
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper.FILES):
+              source = hf_hub_download(helper.REPO, name, revision=helper.REVISION,
+                                       cache_dir=target.parent / 'cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper.seal(target)
+          helper._publish_manifest(manifest, proof)
+          print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(proof['hashes'])}))
+          '@
+          $env:HF_HUB_OFFLINE = '0'
+          try {
+            $acquire | python -I -B - $model $modelManifest | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'model-acquisition.json')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $env:HF_HUB_OFFLINE = '1'
+          }
+          python -I -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output (Join-Path $work 'ocr') --source-archive (Join-Path $work 'ocr-corresponding-source.tar') --download 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'ocr-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build the native launcher and exact optional spelling component
+        timeout-minutes: 12
+        run: |
+          $work = $env:DELIVERY_WORK
+          $archive = Join-Path $work 'zig-x86_64-windows-0.14.1.zip'
+          Invoke-WebRequest 'https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c' -or (Get-Item $archive).Length -ne 82229343) { throw 'Zig archive identity mismatch.' }
+          $tools = Join-Path $work 'launcher-tools'
+          Expand-Archive $archive -DestinationPath $tools
+          $launcher = Join-Path $work 'launcher'
+          python packaging/native-launcher/build_launcher.py --zig (Join-Path $tools 'zig-x86_64-windows-0.14.1/zig.exe') --toolchain-archive $archive --output-dir $launcher --build-probe 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'launcher-build.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcher 'ResearchLibrary.exe') --child (Join-Path $launcher 'windows_child_probe.exe') --report (Join-Path $env:DELIVERY_EVIDENCE 'launcher-probe.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spelling = Join-Path $work 'spelling'
+          New-Item -ItemType Directory $spelling | Out-Null
+          $upstream = Join-Path $spelling 'spylls-0.1.7-py2.py3-none-any.whl'
+          Invoke-WebRequest 'https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl' -OutFile $upstream
+          if ((Get-Item $upstream).Length -ne 1509482 -or (Get-FileHash $upstream -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776') { throw 'Spelling wheel identity mismatch.' }
+          python scripts/repack_spellcheck.py $upstream (Join-Path $spelling 'spylls-0.1.7+carr.1-py2.py3-none-any.whl') 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'spelling-component.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Seal the complete transferable package
+        timeout-minutes: 10
+        run: |
+          $work = $env:DELIVERY_WORK
+          $pin = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $pythonArchive = Join-Path $work 'windows-python.tar.gz'
+          Invoke-WebRequest $pin.download.url -OutFile $pythonArchive
+          if ((Get-FileHash $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.download.sha256) { throw 'Pinned Python archive mismatch.' }
+          $app = @(Get-ChildItem -LiteralPath (Join-Path $work 'application') -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected one application wheel.' }
+          $core = Join-Path $work 'Universal-Research-Library'
+          python -I -B packaging/build_windows_bundle.py --wheel $app[0].FullName --wheelhouse (Join-Path $work 'wheelhouse') --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir (Join-Path $work 'model/minilm') --model-manifest (Join-Path $work 'model/minilm-manifest.json') --ocr-dir (Join-Path $work 'ocr') --ocr-source-archive (Join-Path $work 'ocr-corresponding-source.tar') --launcher-dir (Join-Path $work 'launcher') --spellcheck-wheel (Join-Path $work 'spelling/spylls-0.1.7+carr.1-py2.py3-none-any.whl') --source-commit $env:GITHUB_SHA --output $core 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'complete-package-build.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $core 'bundle-manifest.json') (Join-Path $env:DELIVERY_EVIDENCE 'package-manifest.json')
+          "DELIVERY_CORE=$core" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Prepare the official prerequisite on this disposable Windows runner
+        timeout-minutes: 12
+        env:
+          CARR_DISPOSABLE_WINDOWS_CI: '1'
+        run: |
+          python -I -B scripts/ci_prepare_microsoft_runtime.py --output (Join-Path $env:DELIVERY_EVIDENCE 'microsoft-prerequisite') --source-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run shipped Setup and actual installed application with network blocked
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $core = $env:DELIVERY_CORE
+          $target = Join-Path $env:DELIVERY_WORK 'installed acceptance copy'
+          Copy-Item -LiteralPath $core -Destination $target -Recurse
+          $installed = Join-Path $target '.venv/Scripts/python.exe'
+          $programs = @((Join-Path $target 'runtime/python.exe'), (Join-Path $target 'runtime/pythonw.exe'), $installed, (Join-Path $target '.venv/Scripts/pythonw.exe'), (Join-Path $target 'ResearchLibrary.exe'), (Join-Path $target 'ocr/bin/tesseract.exe'))
+          $rules = @()
+          $profiles = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              $name = 'resonance-complete-install-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            $setup = @'
+          import os, pathlib, subprocess, sys
+          target, evidence = map(pathlib.Path, sys.argv[1:])
+          command = pathlib.Path(os.environ['SystemRoot']) / 'System32/cmd.exe'
+          result = subprocess.run([str(command), '/d', '/c', '.\\Setup.cmd'], cwd=target,
+                                  input='\n', text=True, encoding='utf-8', errors='replace',
+                                  capture_output=True, timeout=1200)
+          (evidence / 'shipped-setup.txt').write_text(result.stdout + result.stderr, encoding='utf-8')
+          print(result.stdout, end=''); print(result.stderr, end='', file=sys.stderr)
+          if result.returncode:
+              raise SystemExit(result.returncode)
+          if not (target / '.venv/.installation-complete').is_file():
+              raise RuntimeError('The shipped setup did not complete the offline installation.')
+          '@
+            $setup | python -I -B - $target $env:DELIVERY_EVIDENCE
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $target 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-launchers.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m carr_library.native_checks --bundle-root $target 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-native-checks.json')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $env:DELIVERY_EVIDENCE 'installed-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-ocr-controls.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installed_desktop_smoke.py --bundle $target --source-commit $env:GITHUB_SHA --report (Join-Path $env:DELIVERY_EVIDENCE 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-desktop.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $nativeEntry = Start-Process -FilePath (Join-Path $target 'ResearchLibrary.exe') -ArgumentList '--self-test' -WorkingDirectory $target -PassThru -Wait
+            if ($nativeEntry.ExitCode -ne 0) { throw ('Native launcher self-test failed: ' + $nativeEntry.ExitCode) }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+            foreach ($profile in $profiles) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+
+      - name: Verify the transferable inventory and archive union
+        timeout-minutes: 10
+        run: |
+          $core = $env:DELIVERY_CORE
+          $archives = Join-Path $env:DELIVERY_WORK 'verified archives'
+          python -I -B packaging/create_delivery.py --bundle $core --source-commit $env:GITHUB_SHA --output $archives 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'delivery-creation.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $archives 'delivery-verification.json') $env:DELIVERY_EVIDENCE
+          $verify = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          core, target, evidence = map(pathlib.Path, sys.argv[1:4])
+          source_commit = sys.argv[4]
+          raw = (evidence / 'package-manifest.json').read_bytes()
+          document = json.loads(raw)
+          assert (core / 'bundle-manifest.json').read_bytes() == raw
+          assert (target / 'bundle-manifest.json').read_bytes() == raw
+          spec = importlib.util.spec_from_file_location('delivery_installer', pathlib.Path('packaging/install_windows.py').absolute())
+          verifier = importlib.util.module_from_spec(spec); spec.loader.exec_module(verifier)
+          verifier.verify(core, manifest_bytes=raw); verifier.verify(target, manifest_bytes=raw)
+          assert document['source_commit'] == source_commit
+          assert all(document.get(flag) is True for flag in ('bundled_python', 'bundled_model', 'bundled_ocr', 'bundled_launcher'))
+          assert document.get('bundled_native_runtime', False) is False
+          assert document.get('bundled_audio_runtime', False) is False
+          assert not (core / '.venv').exists()
+          assert (target / '.venv/.installation-complete').is_file()
+          assert {p.relative_to(core).as_posix() for p in core.rglob('*') if p.is_file()} == set(document['files']) | {'bundle-manifest.json'}
+          native = json.loads((evidence / 'installed-native-checks.json').read_text(encoding='utf-8-sig'))
+          assert native['status'] == native['windows_execution'] == 'PASS'
+          assert native['semantic']['status'] == native['semantic']['inference'] == 'PASS'
+          assert native['ocr']['status'] == 'PASS'
+          assert json.loads((evidence / 'installed-desktop.json').read_bytes())['status'] == 'PASS'
+          assert json.loads((evidence / 'installed-ocr-controls.json').read_bytes())['result'] == 'PASS'
+          report = dict(status='PASS', source_commit=source_commit, manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                        sealed_files=len(document['files']), original_core_unchanged=True, shipped_setup='PASS',
+                        actual_offline_install='PASS', actual_native_desktop='PASS', model_inference='PASS',
+                        installed_ocr='PASS', corresponding_ocr_sources_included=True,
+                        supplemental_native_payload_transferred=False, ffmpeg_payload_transferred=False,
+                        application_authenticode='UNSIGNED', nvda='NOT_RUN')
+          (evidence / 'complete-package-qualification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          '@
+          $verify | python -I -B - $core (Join-Path $env:DELIVERY_WORK 'installed acceptance copy') $env:DELIVERY_EVIDENCE $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload the complete one-extraction Windows product
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-x64-${{ github.sha }}
+          path: ${{ env.DELIVERY_CORE }}/
+          include-hidden-files: true
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Preserve bounded qualification evidence
+        if: ${{ always() && env.DELIVERY_EVIDENCE != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-complete-package-evidence-${{ github.sha }}
+          path: |
+            ${{ env.DELIVERY_EVIDENCE }}/*.json
+            ${{ env.DELIVERY_EVIDENCE }}/*.txt
+            ${{ env.DELIVERY_EVIDENCE }}/microsoft-prerequisite/*.json
+            ${{ env.DELIVERY_EVIDENCE }}/microsoft-prerequisite/*.txt
+          if-no-files-found: warn
+          retention-days: 7
