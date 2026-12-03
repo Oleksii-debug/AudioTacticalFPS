@@ -1,0 +1,199 @@
+{
+  "schema": "resonance-res09-windows-managed-runtime-e6-evidence/1",
+  "status": "DONE_SCOPED_WINDOWS_MANAGED_RUNTIME",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "source_tree": "58ca2e9eead43b476586833b800a9d31a1caf6c0",
+  "workflow": {
+    "path": ".github/workflows/res09-managed-windows.yml",
+    "git_blob": "9f1fcc4b5b73415697925da1b530992b79ab965a"
+  },
+  "run_id": 47106487988,
+  "run_attempt": 1,
+  "job_id": 144253566509,
+  "primary_job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47106487988/job/144253566509",
+  "job_conclusion": "success",
+  "all_steps_success": 12,
+  "source_boundary_tests": {
+    "complete_tests": 18,
+    "failures": 0,
+    "skips": 0,
+    "primary_lines": [
+      175,
+      197
+    ]
+  },
+  "actual": {
+    "status": "WINDOWS_MANAGED_RUNTIME_PASS",
+    "application_origin": "source-checkout",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "model": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+    "model_revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+    "wheel_profile": "windows-cp311",
+    "exact_inputs": 9,
+    "input_download_bytes": 2997651500,
+    "component_python": "3.11.18",
+    "python_archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "runtime_manifest_sha256": "b99987e30455ffb5bd73eea66c336a2838cd1d7746411a0256e1455e8a7ca83e",
+    "profile_id": "78fb933fe7904dcca85ad87ee03a92de",
+    "setup_elapsed_seconds": 46.625,
+    "runtime_elapsed_seconds": 714.547,
+    "full_fixture_posts": {
+      "en-uk": 41,
+      "uk-en": 41
+    },
+    "separate_restart_job_posts": 2,
+    "restart_result": "Mandatory final binding reads RESTART_RESUME_PASS with calls [GET, POST, POST], STOPPED at both stop points, closed port and released leases.",
+    "stop_scope": "Clean stop/restart/resume verified. In-flight cancellation remains SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY.",
+    "manifest_identity": "Mandatory final binding requires runtime-manifest-before.json == runtime-manifest-after.json. Member bytes were not downloaded.",
+    "reported_file_digests": {
+      "managed_runtime_json": "c19934b7e74919da265c0783de534777a662fd96e1bd9f6c55fc6d73c004ea35",
+      "interpreter_fixture_json": "b240b6436556035412627f1ebc5aaad22cb6bb32fc1d32da6ae03255c39104dc",
+      "full_fixture_json": "62729303efee2da5d4e3ae81cea5d600fe7e5d2733249c04635826c1a46857af",
+      "restart_job_json": "6a82a48e1a5084306c23630b9b7411fa274ec7437b116c47ff9cda5b2c81f211"
+    },
+    "native_modules": {
+      "first_start": {
+        "schema": "res09-windows-worker-modules/1",
+        "status": "PASS",
+        "phase": "full-fixture",
+        "pid": 5660,
+        "observer": "EnumProcessModulesEx/GetModuleFileNameExW",
+        "native_manifest_sha256": "a47664107c3e7eef7965ca991450782a34f08d723b9fe7081593aaf7ab7e0e3c",
+        "native_source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+        "modules": {
+          "msvcp140.dll": {
+            "status": "PRIVATE_PATH_AND_SHA256_PASS",
+            "path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\native-runtime\\bin\\MSVCP140.dll",
+            "expected_path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\native-runtime\\bin\\msvcp140.dll",
+            "bytes": 652136,
+            "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+          },
+          "msvcp140_1.dll": {
+            "status": "NOT_LOADED",
+            "expected_path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\native-runtime\\bin\\msvcp140_1.dll",
+            "expected_sha256": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9"
+          },
+          "vcruntime140.dll": {
+            "status": "PRIVATE_PATH_AND_SHA256_PASS",
+            "path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\runtime\\VCRUNTIME140.dll",
+            "expected_path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\runtime\\vcruntime140.dll",
+            "bytes": 124544,
+            "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+          },
+          "vcruntime140_1.dll": {
+            "status": "PRIVATE_PATH_AND_SHA256_PASS",
+            "path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\runtime\\VCRUNTIME140_1.dll",
+            "expected_path": "D:\\a\\_temp\\res09-managed-47106487988-1\\pinned-interpreter-fixture\\runtime\\vcruntime140_1.dll",
+            "bytes": 49792,
+            "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+          }
+        }
+      },
+      "restarted_observation": "Mandatory final binder separately requires restarted native observer PASS and private path plus SHA for MSVCP140/VCRUNTIME140/VCRUNTIME140_1. Restart raw report not downloaded.",
+      "caveat": "MSVCP140_1 is NOT_LOADED in the printed first-start observation; no claim that every optional DLL was loaded."
+    }
+  },
+  "network": {
+    "boundary": "Four owned Python/pythonw executables; numeric IPv4 127/8 remains available, every other IPv4 and all IPv6 blocked.",
+    "actual_readback": "Get-NetFirewallRule -PolicyStore ActiveStore, enabled profiles, exact executable paths, Block/Outbound/enabled state checked before and after inference.",
+    "numeric_address_checks": {
+      "count": 8,
+      "status": "PASS",
+      "normalization": "Observed Windows dotted IPv4 netmasks are compared by exact numeric address-set equality, not raw spelling."
+    },
+    "negative_control": {
+      "address": "1.1.1.1:443",
+      "status": "REFUSED",
+      "error_type": "PermissionError"
+    },
+    "cleanup": "Mandatory binding requires firewall-cleanup PASS after restoring previous profile state and removing all owned rules.",
+    "isolation_limit": "Rule coverage is the four owned interpreters on the disposable Windows runner; no universal host sandbox claim."
+  },
+  "limits": {
+    "known_professional_quality": "FAIL",
+    "linguistic_quality": "NOT_REVIEWED_THIS_RUN",
+    "human_review": "NOT_RUN",
+    "distribution": "NOT_CLEARED",
+    "nvda": "NOT_RUN",
+    "in_flight_stop": "SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY",
+    "final_installed_owner_bundle": "SEPARATE_REQUIRED_GATE",
+    "full_product": "NOT_DECLARED_DONE"
+  },
+  "primary_json_ranges": {
+    "interpreter_fixture": [
+      320,
+      320
+    ],
+    "setup": [
+      440,
+      541
+    ],
+    "runtime": [
+      642,
+      724
+    ],
+    "qualification": [
+      794,
+      794
+    ]
+  },
+  "artifact": {
+    "id": 15725020210,
+    "name": "res09-managed-windows-e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+    "size_bytes": 290142,
+    "sha256": "36d90d98833541882bbd00af03d8120cfb0f907c96c38e5f3f9e1dc235e90b30",
+    "expired": false,
+    "verification": "Primary upload log and API metadata agree; binary archive and member download verification NOT_RUN."
+  },
+  "representation": [
+    "Complete decoded primary job log is retained byte-for-byte as returned by GitHub.",
+    "All log-extracted JSON is reconstructed from primary printed objects, with timestamps removed. It is not presented as original artifact member bytes.",
+    "Claims about unread restart, firewall and manifest reports are attributed to the exact mandatory binder that completed successfully, not to independent member-byte inspection."
+  ],
+  "evidence_files": [
+    {
+      "path": "job-144253566509.log",
+      "blob": "62765a8430f138229aa6f782a4b97608ca3dccd9",
+      "bytes": 90095,
+      "sha256": "fd8c35580ea01eb5c4932b3f9a9107e3f5fb2ca750bbd2875c2ffb54c2cbcda4"
+    },
+    {
+      "path": "interpreter-fixture.log-extracted.json",
+      "blob": "763841162848d1f0cd91eb277603c2bb12978582",
+      "bytes": 1292,
+      "sha256": "6c54fb67bee22bd935e0edb9af6f368455430429eccd32a046435218f5ad7579"
+    },
+    {
+      "path": "setup.log-extracted.json",
+      "blob": "3b07baa2c5ae2e1dca16e6ead594aa5cea98055c",
+      "bytes": 5456,
+      "sha256": "26351d0c3fc5f6cf2ac584701e3c73917959110355dddb3ac4852bc3ba915525"
+    },
+    {
+      "path": "runtime.log-extracted.json",
+      "blob": "e852798fdd512e2d35138985546a17b21b57d29e",
+      "bytes": 4484,
+      "sha256": "de029be5a23ba3a0700dd2222c6f0bca7ff827705b26a60c2a28e44482d1c5c3"
+    },
+    {
+      "path": "qualification.log-extracted.json",
+      "blob": "82bcfa455ded991de2acd7e5711518a8c0a45342",
+      "bytes": 765,
+      "sha256": "db7d11054039c8e14b432dcb3f96d67885a5b8a2d75ade7f80a93f0a9f695f55"
+    },
+    {
+      "path": "firewall.log-extracted.json",
+      "blob": "dd11ceb02d462afdd4cb145cc0d11d9da762a9f3",
+      "bytes": 10724,
+      "sha256": "8c653d86a59cb2b35119cd135b1f912483534779b2d05515568252a05e07b140"
+    },
+    {
+      "path": "artifacts-api.json",
+      "blob": "79aee1138e6b5d5ad45441587aa0eb25accf7769",
+      "bytes": 820,
+      "sha256": "714fe544dd657a753498a8f757ab09eab308a7a0c4d9e2cf50df7a900b974462"
+    }
+  ]
+}
