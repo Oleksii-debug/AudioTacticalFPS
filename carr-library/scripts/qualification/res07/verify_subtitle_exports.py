@@ -14,13 +14,20 @@ from verify_pcm_observation import verify_pcm_observation
 from score_video_observation import MAX_FIXTURE, probe_snapshot
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
+# Reject before whitespace normalization or structural parsing; NEL (U+0085)
+# and other control characters must not disappear into an apparently exact match.
+_INVALID_TEXT = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff]')
+
+
+def _reject_controls(value):
+    if _INVALID_TEXT.search(value):
+        raise ValueError('Unexpected control or invalid Unicode in transcript text.')
 
 
 def _plain(value):
     if not isinstance(value, str):
         raise ValueError('Expected plain transcript text.')
-    if any(ord(c) < 32 and c not in '\t\r\n' for c in value) or '\x7f' in value:
-        raise ValueError('Unexpected control in transcript text.')
+    _reject_controls(value)
     return ' '.join(value.split())
 
 
@@ -42,7 +49,10 @@ def parse_plain_subtitles(raw, format, *, cancelled=lambda: False):
     if format not in ('srt', 'vtt'):
         raise ValueError('Choose SRT or VTT.')
     check(cancelled)
-    text = raw.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
+    text = raw.decode('utf-8-sig')
+    _reject_controls(text)
+    check(cancelled)
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
     if format == 'vtt':
         lines = text.split('\n')
         if len(lines) < 2 or lines[0] != 'WEBVTT' or lines[1].strip():

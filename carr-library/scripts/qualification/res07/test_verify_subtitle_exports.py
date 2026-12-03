@@ -240,3 +240,63 @@ def test_video_decoder_options_not_accepted_for_wav(exports, export_videos):
     _, ffprobe, ffmpeg = export_videos
     with pytest.raises(ValueError, match='require MOV or MP4'):
         verify(exports, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+@pytest.mark.parametrize('bad', ['\x00', '\x0b', '\x0c', '\x1c', '\x7f', '\x80', '\x85', '\x9f', '\ud800', '\udfff'])
+def test_plain_rejects_controls_before_normalization(bad):
+    from verify_subtitle_exports import _plain
+    with pytest.raises(ValueError):
+        _plain('Привіт' + bad + 'world!')
+
+
+@pytest.mark.parametrize('format', ['srt', 'vtt'])
+@pytest.mark.parametrize('bad', ['\x80', '\x85', '\x9f'])
+def test_subtitle_rejects_c1_payload(format, bad):
+    header = ('1\n00:00:00,100 --> 00:00:00,600\n' if format == 'srt'
+              else 'WEBVTT\n\n00:00.100 --> 00:00.600\n')
+    with pytest.raises(ValueError):
+        parse_plain_subtitles((header + 'Привіт' + bad + 'world!\n').encode(), format)
+
+
+@pytest.mark.parametrize('bad', ['\x0b', '\x0c', '\x1c', '\x85'])
+@pytest.mark.parametrize('format', ['srt', 'vtt'])
+def test_subtitle_rejects_control_only_structure(format, bad):
+    raw = bad if format == 'srt' else 'WEBVTT\n' + bad + '\n'
+    with pytest.raises(ValueError):
+        parse_plain_subtitles(raw.encode(), format)
+
+
+def test_plain_keeps_valid_multilingual_text():
+    from verify_subtitle_exports import _plain
+    assert _plain('  Привіт\tworld!\r\nЇжак  café 😀  ') == 'Привіт world! Їжак café 😀'
+
+
+@pytest.mark.parametrize('format', ['srt', 'vtt'])
+def test_valid_bom_crlf_and_unicode(format):
+    header = ('1\r\n00:00:00,100 --> 00:00:00,600\r\n' if format == 'srt'
+              else 'WEBVTT\r\n\r\n00:00.100 --> 00:00.600\r\n')
+    raw = ('\ufeff' + header + 'Привіт\tworld! 😀\r\n').encode()
+    assert parse_plain_subtitles(raw, format) == [(100, 600, 'Привіт world! 😀')]
+
+
+@pytest.mark.parametrize('format,raw', [('srt', b''), ('vtt', b'WEBVTT\n\n')])
+def test_valid_silence(format, raw):
+    assert parse_plain_subtitles(raw, format) == []
+
+
+@pytest.mark.parametrize('format', ['txt', 'json', 'srt', 'vtt'])
+def test_pinned_exports_cannot_hide_nel_as_whitespace(exports, format):
+    files = exports[1]
+    # An independently pinned but corrupted export must not qualify as exact.
+    if format == 'json':
+        meta = json.loads(files['json'].read_bytes())
+        meta['text'] = meta['text'].replace(' ', '\x85')
+        files['json'].write_text(json.dumps(meta), encoding='utf-8')
+    elif format == 'txt':
+        files['txt'].write_bytes(files['txt'].read_bytes().replace(b' ', '\x85'.encode()))
+    elif format == 'srt':
+        files['srt'].write_bytes(files['srt'].read_bytes().replace('Привіт'.encode(), 'Привіт\x85'.encode()))
+    else:
+        files['vtt'].write_bytes(files['vtt'].read_bytes().replace('Привіт'.encode(), 'Привіт\x85'.encode()))
+    with pytest.raises(ValueError):
+        verify(exports)
