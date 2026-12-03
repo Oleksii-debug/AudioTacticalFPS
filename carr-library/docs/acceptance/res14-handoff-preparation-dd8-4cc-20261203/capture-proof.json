@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "PREPARED_NOT_EXECUTED",
+  "captured_at_utc": "2026-12-03 13:11:42 UTC",
+  "application": {
+    "commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+    "tree": "b4f4193c48ca139a1ac6a7812dc67226df32ad97",
+    "run": 47107258303,
+    "job": 144256239462,
+    "qualification": "IN_PROGRESS"
+  },
+  "bootstrap": {
+    "commit": "4cc3e6eb2d28863608d5b5506af6020dd3fea0a5",
+    "tree": "0ae016848a2100c4c208e1fe5f034678bfa01189",
+    "run": 47112730008,
+    "job": 144275471175,
+    "qualification": "IN_PROGRESS"
+  },
+  "helper": {
+    "path": "prepare_final_handoff.py",
+    "bytes": 9130,
+    "sha256": "98119b0e5dd1cd2a0dc991efe82852d93b4f80582d548ab7d782c028dc11099b",
+    "changed_literals": 2,
+    "validation_body_unchanged": true,
+    "actual_execution": "NOT_RUN",
+    "change_scope": "Only wrapper SHA and run ID changed from helper f36b86504db5ebde3dcf51f49a40b9a28d7003af; all thirteen required PASS gates, source pins and validation/flattening remain unchanged"
+  },
+  "predecessor": {
+    "bootstrap": "989b12ffad6fc02f1adb1f1179d3ec5ab1f5ea90",
+    "run": 47107583642,
+    "outcome": "FAIL before Unicode helper due to two Python path results in fixture",
+    "source_tests": "78 PASS / 0 FAIL / 0 SKIP",
+    "parser": "PASS",
+    "declined_cmd": "PASS",
+    "evidence": "13a14f1efc5fbd3088c37e28341f8c100e7f2d05"
+  },
+  "artifact_admission": "NOT_RUN",
+  "delivery": "NOT_RUN",
+  "local_materialization": "NOT_RUN after executor outage"
+}
