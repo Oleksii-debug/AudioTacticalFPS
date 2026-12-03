@@ -350,7 +350,7 @@ class _GroupedTextExpectation:
 def run(job):
     config_path = job / 'job_config.json'
     raw = bounded_bytes(config_path, MAX_RESULT_BYTES)
-    config = json.loads(raw)
+    config = strict_worker_json(raw)
     run_id = config['run_id']
     if not re.fullmatch('[0-9a-f]{32}', run_id):
         raise ValueError('The transcription run ID is invalid.')
@@ -367,7 +367,7 @@ def run(job):
     manifest_bytes = bounded_bytes(Path(config['runtime_manifest']), 16 * 1024**2)
     if sha256(manifest_bytes).hexdigest() != config['runtime_manifest_sha256']:
         raise ValueError('The reviewed transcription runtime changed.')
-    manifest = json.loads(manifest_bytes)
+    manifest = strict_worker_json(manifest_bytes)
     prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
     model_files = {name[len(prefix):]: value for name, value in manifest['files'].items() if name.startswith(prefix)}
     model_digest = sha256(canonical(model_files)).hexdigest()
@@ -399,15 +399,20 @@ def run(job):
         worker.status = status
         worker.run()
         ensure_active(job)
-        final = json.loads(bounded_bytes(worker.status_file, 1024**2))
-        if (final.get('state') != 'завершено' or final.get('done') != len(items)
-                or final.get('total') != len(items) or final.get('failed') != 0 or final.get('active_count') != 0):
+        final = strict_worker_json(bounded_bytes(worker.status_file, 1024**2))
+        counts = {'done': len(items), 'total': len(items), 'failed': 0, 'active_count': 0}
+        if (final.get('state') != 'завершено'
+                or any(type(final.get(name)) is not int or final[name] != value
+                       for name, value in counts.items())):
             raise RuntimeError('The supplied worker did not complete every requested input.')
         selected = selected_outputs(worker, supplied, items, settings, groups, job)
         for row in inputs:
             verify_input(row, job)
         if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
             raise ValueError('The transcription selection changed during the current run.')
+        if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
+            raise ValueError('The reviewed transcription runtime changed during the current run.')
+        ensure_active(job)
 
         published = result_root / run_id
         published.mkdir(mode=0o700)
@@ -429,6 +434,9 @@ def run(job):
             inputs=[dict(row, effective_settings=settings, model_sha256=model_digest,
                          runtime_sha256=config['runtime_manifest_sha256']) for row in inputs],
             outputs=records)
+        ensure_active(job)
+        if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
+            raise ValueError('The reviewed transcription runtime changed before completion publication.')
         ensure_active(job)
         checksum = publish_json(job / 'logs/completion-v1.json', {
             'schema': PROTOCOL, 'payload': payload, 'sha256': sha256(canonical(payload)).hexdigest()})

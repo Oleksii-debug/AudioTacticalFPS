@@ -1,4 +1,4 @@
-"""Actual installed Windows transcription controls; no inference qualification.
+"""Actual Windows transcription controls; no inference qualification.
 
 The native UI is driven with a synthetic in-memory service so this probe never
 loads the supplied private worker, private recordings, or model assets. Real
@@ -15,7 +15,7 @@ from time import monotonic
 import traceback
 
 
-def run_native():
+def run_native(*, source=False):
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -48,8 +48,13 @@ def run_native():
     event_loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(event_loop)
     check('actual Windows wx controls', wx.Platform == '__WXMSW__')
-    check('transcription UI loaded from installed package',
-          'site-packages' in [part.casefold() for part in Path(ui.__file__).parts])
+    if source:
+        expected = Path(__file__).resolve().parents[1] / 'src/carr_library/ui/transcription_dialog.py'
+        check('transcription UI loaded from exact source checkout',
+              Path(ui.__file__).resolve() == expected.resolve())
+    else:
+        check('transcription UI loaded from installed package',
+              'site-packages' in [part.casefold() for part in Path(ui.__file__).parts])
 
     class FixtureService:
         """Only the presentation of already captured public fixture values."""
@@ -220,19 +225,21 @@ def run_native():
             app.ProcessPendingEvents()
             settled.set()
     return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',
+                mode='source' if source else 'installed',
                 scope='Actual Windows controls and lifecycle with a public synthetic presentation fixture.')
 
 
 def main():
     parser = ArgumentParser()
     parser.add_argument('--native', action='store_true')
+    parser.add_argument('--source', action='store_true', help='Require exact checkout instead of installed package.')
     parser.add_argument('--output', type=Path)
     options = parser.parse_args()
     if not options.native or os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Actual Windows native mode is required.'}))
         return 77
     try:
-        result = run_native()
+        result = run_native(source=options.source)
     except Exception:
         result = {'status': 'FAIL', 'error': traceback.format_exc(), 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}
     if options.output is not None:
