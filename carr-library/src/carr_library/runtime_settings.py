@@ -25,7 +25,7 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
 ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
-                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'))
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'opus-mt'))
 SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
@@ -229,6 +229,9 @@ class EngineProfileStore:
             adapter = PiperEngine(manifest.asset(executable), manifest.path)
             if adapter.manifest.manifest_sha256 != manifest.manifest_sha256:
                 raise ModelManifestError('The local engine manifest changed during admission.')
+        if manifest.engine == 'opus-mt':
+            from .assistant.translation_runtime import validate_runtime
+            validate_runtime(manifest)
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
             profile_parameters(manifest, cancelled=cancelled)

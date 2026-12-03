@@ -242,7 +242,7 @@ class LocalModelManifest:
             raise ModelManifestError('Unsupported model manifest fields.')
         actual_engine = _text(raw.get('engine'), 'engine')
         if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth',
-                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'}:
+                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'opus-mt'}:
             raise ModelManifestError('Unsupported local model engine.')
         if engine is not None and actual_engine != engine:
             raise ModelManifestError('The model manifest belongs to another engine.')

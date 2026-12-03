@@ -111,7 +111,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                    style=wx.TE_MULTILINE | wx.TE_READONLY)
     buttons = {}
     for entries in (
-            [('settings', 'AI/API &connections'), ('languages', '&Fetch languages'),
+            [('engines', 'Local translation en&gine...'), ('settings', 'AI/API &connections'), ('languages', '&Fetch languages'),
              ('preview', '&Preview'), ('run', 'T&ranslate / resume'), ('pause', 'Pa&use')],
             [('new', '&New translation'), ('jobs', 'Saved &jobs'), ('charges', 'Charge &history'),
              ('export', '&Export derivative'), ('close', 'Cl&ose')]):
@@ -158,7 +158,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         if 0 <= index < len(profiles) and profiles[index].provider == LOCAL_TRANSLATION_PROVIDER:
             rate.Enable(False)
             budget.Enable(False)
-        for name in ('settings', 'languages', 'preview'):
+        for name in ('engines', 'settings', 'languages', 'preview'):
             buttons[name].Enable(editable)
         for name in ('new', 'jobs', 'run'):
             buttons[name].Enable(not busy)
@@ -179,11 +179,13 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                          if rows and all('targets' in row for row in rows) else None)
         target_rows = [row for row in rows if row.get('target', True)
                        and (local_targets is None or row['language'] in local_targets)]
-        source_codes = ['auto'] + [row['language'] for row in source_rows]
+        owned = bool(profiles and profile().id.startswith('local-opus-'))
+        source_codes = ([] if owned else ['auto']) + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
-        source.SetItems([t('auto — detect source language')] +
+        source.SetItems(([] if owned else [t('auto — detect source language')]) +
                         [row['language'] + ' — ' + row['name'] for row in source_rows])
-        source.SetSelection(0)
+        if source_codes:
+            source.SetSelection(0)
         target.SetItems([row['language'] + ' — ' + row['name'] for row in target_rows])
         if target_codes:
             target.SetSelection(target_codes.index('uk') if 'uk' in target_codes else 0)
@@ -257,6 +259,15 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def stopped():
         return (cancel.is_set() or frame.cancel_event.is_set() or frame.library is not scoped_library
                 or Path(frame.library.root).absolute() != service.root)
+
+    def engines(event):
+        try:
+            from .engine_settings import show_engine_settings
+            show_engine_settings(frame, parent=dialog)
+            load_profiles()
+            controls()
+        except Exception as exc:
+            report(str(exc))
 
     def settings(event):
         try:
@@ -513,7 +524,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         alive = False
         dialog.EndModal(wx.ID_CLOSE)
 
-    handlers = {'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
+    handlers = {'engines': engines, 'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
                 'pause': lambda event: cancel.set(), 'new': new, 'jobs': jobs,
                 'charges': charges, 'export': export, 'close': close}
     for name, handler in handlers.items():

@@ -81,8 +81,10 @@ class TranslationService:
             raise ValueError('Translation must use this library\'s existing connection profiles.')
         if gateway is None:
             with exclusive_writer(self.root):
+                from .translation_runtime import ManagedTranslationTransport
                 gateway = ProviderGateway(BudgetLedger(self.root / 'api-operations.sqlite'),
-                                          vault=self.profiles.vault)
+                                          vault=self.profiles.vault,
+                                          transport=ManagedTranslationTransport(self.root))
         if Path(gateway.ledger.path).absolute() != self.root / 'api-operations.sqlite':
             raise ValueError('Translation must use this library\'s existing provider ledger.')
         self.gateway = gateway
@@ -93,8 +95,13 @@ class TranslationService:
         return [info.st_dev, info.st_ino]
 
     def available_profiles(self):
-        return tuple(profile for profile in self.profiles.profiles()
-                     if profile.provider in TRANSLATION_PROVIDERS)
+        from .translation_runtime import registered_profiles
+        manual = tuple(profile for profile in self.profiles.profiles()
+                       if profile.provider in TRANSLATION_PROVIDERS)
+        managed = registered_profiles(self.root)
+        if any(row.id.startswith('local-opus-') for row in manual):
+            raise ValueError('Owned translation identifiers belong to local engine registrations.')
+        return managed + manual
 
     def _current_profile(self, profile):
         if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
