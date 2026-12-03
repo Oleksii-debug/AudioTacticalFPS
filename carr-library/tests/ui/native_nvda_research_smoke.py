@@ -43,6 +43,24 @@ def read_events(path):
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
 
 
+def _stop_native_probe(wx, gui, timers):
+    """Unwind modal callbacks and request exit from the actual outer loop."""
+    for timer in timers:
+        timer.Stop()
+    for window in list(wx.GetTopLevelWindows()):
+        try:
+            if isinstance(window, wx.Dialog) and window.IsModal():
+                window.EndModal(wx.ID_CANCEL)
+        except RuntimeError:
+            # Native dialog destruction can finish while enumerating windows.
+            continue
+    # ExitMainLoop is a no-op while a modal loop is active. ScheduleExit is
+    # explicitly valid for a started outer loop that is temporarily inactive.
+    main_loop = gui.GetMainLoop()
+    if main_loop is not None:
+        main_loop.ScheduleExit(1)
+
+
 def start_nvda(root, profile, log, requested_synth):
     executable = root / "nvda.exe"
     if not executable.is_file():
@@ -175,13 +193,7 @@ def main():
 
         def fail(reason):
             failures.append(reason)
-            for window in list(wx.GetTopLevelWindows()):
-                try:
-                    if isinstance(window, wx.Dialog) and window.IsModal():
-                        window.EndModal(wx.ID_CANCEL)
-                except RuntimeError:
-                    pass
-            gui.ExitMainLoop()
+            _stop_native_probe(wx, gui, timers)
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -552,6 +564,8 @@ def main():
             timers.append(wx.CallLater(300, step))
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
             gui.MainLoop()
+            for timer in timers:
+                timer.Stop()
             report["keyboard_events"] = actions
             report["speech_event_count"] = len([r for r in read_events(events_path)
                                                 if r["kind"] == event_kind])
