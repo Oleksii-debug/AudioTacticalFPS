@@ -102,6 +102,17 @@ def test_read_only_plan_keeps_hash_url_and_native_execution_out_of_main_flow(pre
     assert not prepared.requests and not list(prepared.external.iterdir())
 
 
+def test_help_cancels_the_setup_launcher_without_authorizing_installation(prepared, monkeypatch, capsys):
+    monkeypatch.setattr(setup, '_bundle', lambda: pytest.fail('Help must not prepare installation.'))
+    monkeypatch.setattr(setup, '_native_check', lambda: pytest.fail('Help must not load native libraries.'))
+    monkeypatch.setattr('builtins.input', lambda _: pytest.fail('Help must not request download consent.'))
+    assert setup.main(['--interactive', '--help']) == 130
+    assert setup.main(['-h']) == 0
+    assert '--interactive' in capsys.readouterr().out
+    assert not prepared.requests and not list(prepared.external.iterdir())
+    assert not (prepared.root / '.venv').exists()
+
+
 def test_details_are_available_in_the_read_only_plan(prepared, capsys):
     assert setup.main(['--details']) == 0
     output = capsys.readouterr().out
