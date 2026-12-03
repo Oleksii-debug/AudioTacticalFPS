@@ -1,0 +1,12 @@
+FAIL: test_real_file_change_and_link_cannot_reuse_an_old_file_observation (test_nvda_vbcable_receipt.VbCableActualFileTests.test_real_file_change_and_link_cannot_reuse_an_old_file_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\test_nvda_vbcable_receipt.py", line 344, in test_real_file_change_and_link_cannot_reuse_an_old_file_observation
+    cable.actual_file(observation)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\nvda_vbcable_receipt.py", line 243, in actual_file
+    require(value.absolute() == resolved and value.is_file() and not value.is_symlink(),
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\nvda_vbcable_receipt.py", line 38, in require
+    raise AssertionError(message)
+AssertionError: A current VBCABLE evidence file moved or became a link.
+
+----------------------------------------------------------------------

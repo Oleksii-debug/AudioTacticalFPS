@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "source_commit": "4e8b60c9616e19542386171ba6f4d8de9ec5fee9",
+  "workflow_run": 47072717321,
+  "job_id": 144135963642,
+  "conclusion": "failure",
+  "python_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_vbcable_receipt.py",
+      "test_windows_prerequisite_command.py"
+    ],
+    "tests": 135,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN",
+    "passed": 134
+  },
+  "powershell_contracts": {
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "SOURCE_ONLY_BOUNDARY_STUBS"
+  },
+  "product_source": {
+    "modules": [
+      {
+        "module": "tests/ui/test_reading_desk_accessibility.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.95
+      },
+      {
+        "module": "tests/ui/test_reader_keymap_context.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.83
+      },
+      {
+        "module": "tests/ui/test_reader_command_dispatch.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 12.39
+      },
+      {
+        "module": "tests/ui/test_reading_desk_actions.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 20.23
+      },
+      {
+        "module": "tests/ui/test_federated_labels.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 11.12
+      },
+      {
+        "module": "tests/ui/test_literal_static_text.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.53
+      },
+      {
+        "module": "tests/ui/test_federated_search.py",
+        "passed": 198,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 54.97
+      }
+    ],
+    "passed": 332,
+    "failed": 0,
+    "skipped": 0
+  },
+  "failure": {
+    "test": "VbCableActualFileTests.test_real_file_change_and_link_cannot_reuse_an_old_file_observation",
+    "phase": "initial positive actual_file call",
+    "message": "A current VBCABLE evidence file moved or became a link.",
+    "source_line": 344,
+    "diagnosis": "The positive temporary-file fixture supplies an unresolved root to the existing strict canonical-path admission. The exact raw/resolved path strings were not logged; no specific alias spelling is asserted here."
+  },
+  "native_provider_steps": "SKIPPED_AFTER_SOURCE_CONTRACT_FAILURE",
+  "native_wdk": "NOT_RUN",
+  "driver_installation": "NOT_RUN",
+  "nvda_execution": "NOT_RUN",
+  "wasapi_native_capture": "NOT_RUN",
+  "cleanup_step": {
+    "conclusion": "success",
+    "qualification": "No preparation receipt/device had been created; this is not an observed installed-driver cleanup."
+  },
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "artifacts": [
+    {
+      "id": 15708446490,
+      "name": "res02-nvda-source-4e8b60c9616e19542386171ba6f4d8de9ec5fee9-1",
+      "size_in_bytes": 14083,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15708446490",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15708446490/zip",
+      "expired": false,
+      "created_at": "2026-12-03T10:27:02Z",
+      "expires_at": "2026-12-10T10:27:01Z",
+      "updated_at": "2026-12-03T10:27:02Z",
+      "digest": "sha256:7e34f6363ae6aa38fbb0e7745e398e7d190fb91c77e93990076221ab77443d89",
+      "workflow_run": {
+        "id": 47072717321,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-nvda-source-composed-20261203",
+        "head_sha": "4e8b60c9616e19542386171ba6f4d8de9ec5fee9"
+      }
+    }
+  ],
+  "local_archive_hash_crc": "NOT_RUN"
+}
