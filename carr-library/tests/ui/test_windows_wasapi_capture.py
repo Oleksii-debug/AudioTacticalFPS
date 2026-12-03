@@ -377,6 +377,23 @@ class WasapiContracts(unittest.TestCase):
                 self.assertTrue(owned.closed)
                 self.assertTrue(any("secondary close" in note for note in caught.exception.__notes__))
 
+    def test_wav_close_failure_alone_rejects_an_otherwise_complete_capture(self):
+        owned = self.path.open("x+b", buffering=0)
+        class Broken:
+            def __getattr__(self, name):
+                return getattr(owned, name)
+            def close(self):
+                owned.close()
+                raise OSError("primary close failure")
+        sink = capture._WaveSink(self.path, capture.MixFormat.parse(pcm()))
+        with patch.object(Path, "open", return_value=Broken()):
+            with self.assertRaisesRegex(OSError, "primary close failure"):
+                with sink:
+                    sink.write(sample_packet().data)
+        self.assertTrue(owned.closed)
+        self.assertGreater(sink.wav_bytes, sink.audio_bytes)
+        self.assertEqual(len(sink.wav_sha256), 64)
+
     def test_limits_reject_ambiguous_or_unbounded_requests(self):
         for endpoint, seconds, size in (("", 1, 1), ("id\0tail", 1, 1),
             ("id", float("nan"), 1), ("id", 181, 1), ("id", True, 1),
