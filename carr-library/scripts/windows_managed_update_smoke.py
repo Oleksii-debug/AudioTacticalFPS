@@ -35,6 +35,117 @@ from carr_library.audio.capture_types import AudioCleanupPending
 HERE = Path(__file__).resolve().parent
 
 
+INSTALLED_DATA_CHECK = r'''
+from contextlib import closing
+import hashlib
+import importlib
+import json
+import os
+from pathlib import Path
+import runpy
+import sqlite3
+import sys
+
+checkout, program, data, output = map(Path, sys.argv[1:5])
+stage, source_commit, wanted_schema, baseline_path = sys.argv[5:9]
+wanted_schema = int(wanted_schema)
+checkout, program = checkout.resolve(strict=True), program.resolve(strict=True)
+venv = program / '.venv'
+if (not sys.flags.isolated or Path(sys.prefix).resolve() != venv.resolve()
+        or not Path(sys.executable).resolve().is_relative_to(venv.resolve())):
+    raise RuntimeError('The data check must execute the selected installed interpreter.')
+roots = {name: Path(importlib.import_module(name).__file__).resolve().parent
+         for name in ('carr_library', 'bootstrap')}
+if any(not path.is_relative_to(venv) or 'site-packages' not in path.parts
+       for path in roots.values()):
+    raise RuntimeError('The data check imported a package outside the selected installation.')
+namespace = {}
+exec(runpy.run_path(str(checkout / 'scripts/ci_check.py'))['INSTALLED_IDENTITY'], namespace)
+verified = namespace['verify_packaged_python'](checkout, roots)
+from carr_library.application import LibraryApp
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, SCHEMAS, _schema_signature
+if CURRENT_SCHEMA_VERSION != wanted_schema or max(SCHEMAS) != wanted_schema:
+    raise RuntimeError('This qualification requires matching actual application data schemas.')
+original = 'Original immutable Ukrainian source. Незмінне джерело.'.encode('utf-8')
+original_sha = hashlib.sha256(original).hexdigest()
+def schema():
+    with closing(sqlite3.connect((data / 'library.sqlite').resolve(strict=True).as_uri()
+                                + '?mode=ro', uri=True)) as db:
+        version = db.execute('PRAGMA user_version').fetchone()[0]
+        signature = hashlib.sha256(json.dumps(_schema_signature(db), ensure_ascii=True,
+            separators=(',', ':')).encode('utf-8')).hexdigest()
+    if version != wanted_schema:
+        raise RuntimeError('The existing library has a different schema; do not migrate it in this probe.')
+    return version, signature
+before = None
+if stage == 'installed-A-created-data':
+    if os.path.lexists(data):
+        raise RuntimeError('Use a new synthetic library for installed A.')
+    app = LibraryApp(data)
+    workspace = app.create_workspace('Managed native update')
+    imported = app.add_text(workspace, 'Original immutable source', original.decode('utf-8'))
+    if imported.get('state') != 'complete':
+        raise RuntimeError('Installed A did not complete the real synthetic import.')
+else:
+    if stage not in ('restored-A-read-data', 'installed-B-read-data'):
+        raise RuntimeError('Unknown installed-data qualification stage.')
+    baseline = json.loads(Path(baseline_path).read_text(encoding='utf-8'))
+    before = schema()
+    if before != (baseline['data_schema'], baseline['schema_signature_sha256']):
+        raise RuntimeError('The library schema changed before the installed application opened it.')
+    workspace = baseline['workspace']
+    app = LibraryApp(data)
+found = app.search(workspace, 'immutable')
+if not found or found[0].quote != 'immutable':
+    raise RuntimeError('The selected installed application could not read the original source.')
+with app.read(workspace) as db:
+    row = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
+                     (workspace, found[0].edition_id)).fetchone()
+if row is None or tuple(row) != (original_sha,) or app.assets.resolve(original_sha).read_bytes() != original:
+    raise RuntimeError('The source catalog or original bytes changed.')
+after = schema()
+if before is not None and after != before:
+    raise RuntimeError('The installed application changed the library schema.')
+result = dict(schema=1, status='PASS', stage=stage, source_commit=source_commit,
+    interpreter=str(Path(sys.executable).resolve()), program=str(program), data=str(data.resolve()),
+    verified_python_files=verified, data_schema=after[0], schema_signature_sha256=after[1],
+    workspace=workspace, edition=found[0].edition_id, revision=found[0].revision,
+    original_sha256=original_sha, quote=found[0].quote)
+if before is not None and any(result[key] != baseline[key] for key in
+        ('workspace', 'edition', 'revision', 'original_sha256', 'quote')):
+    raise RuntimeError('The selected installed application opened different retained source data.')
+with output.open('x', encoding='utf-8') as stream:
+    json.dump(result, stream, ensure_ascii=True, sort_keys=True, indent=2)
+    stream.write('\n')
+'''
+
+
+def _source_checkout(path, expected_commit):
+    path = Path(path).resolve(strict=True)
+    actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=path, text=True).strip()
+    if actual != expected_commit:
+        raise RuntimeError('The installed-data check has the wrong exact source checkout.')
+    return path
+
+
+def _installed_data_check(standard, root, data, report, checkout, source_commit, stage, *, baseline=None):
+    receipt = report / (stage + '.json')
+    standard.owned_process([root / 'app/.venv/Scripts/python.exe', '-I', '-B', '-X', 'utf8', '-c',
+        INSTALLED_DATA_CHECK, checkout, root / 'app', data, receipt, stage, source_commit,
+        str(max(SCHEMAS)), receipt if baseline is None else baseline], cwd=data.parent,
+        log=report / (stage + '.log'), timeout=300)
+    # owned_process has joined the entire family and released native handles
+    # before the host or the next installed application may open this library.
+    value = json_value(read_bytes(receipt, 128 * 1024), maximum=128 * 1024)
+    if (type(value) is not dict or value.get('schema') != 1 or value.get('status') != 'PASS'
+            or value.get('stage') != stage or value.get('source_commit') != source_commit
+            or value.get('data_schema') != max(SCHEMAS)
+            or type(value.get('verified_python_files')) is not int
+            or value['verified_python_files'] < 1):
+        raise RuntimeError('Missing exact installed-application data evidence.')
+    return value
+
+
 def _load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
@@ -111,13 +222,21 @@ def _check_source(app, workspace):
         raise RuntimeError('The original synthetic research source was not preserved.')
 
 
-def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
+def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report, *,
+          same_schema_source_a=None, same_schema_source_b=None):
     if os.name != 'nt':
         raise RuntimeError('This acceptance requires real Windows; there is no substitute skip.')
     import carr_library
     package_root = Path(carr_library.__file__).resolve()
     if package_root.is_relative_to(HERE.parent / 'src'):
         raise RuntimeError('Run this gate through the installed host wheel, outside the app being replaced.')
+    same_schema = same_schema_source_a is not None or same_schema_source_b is not None
+    if same_schema:
+        if same_schema_source_a is None or same_schema_source_b is None or max(SCHEMAS) != 6:
+            raise RuntimeError('The separate same-schema qualification requires both exact V6 sources.')
+        same_schema_source_a = _source_checkout(same_schema_source_a, source_a)
+        same_schema_source_b = _source_checkout(same_schema_source_b, source_b)
+    installed_data = []
     standard = _load('carr_managed_native_standard_probe', HERE / 'windows_standard_installer_smoke.py')
     target_builder = _load('carr_managed_native_target_builder',
         HERE.parent / 'packaging/windows_installer/create_update_target.py')
@@ -146,12 +265,19 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
                             '/LOG=' + str(report / 'install-A.log')],
         cwd=work, log=report / 'install-A-process.log', timeout=1800)
     standard.inspect_shortcuts(root, report)
-    app = LibraryApp(work / 'original synthetic research')
-    workspace = app.create_workspace('Managed native update')
-    imported = app.add_text(workspace, 'Original immutable source',
-                            'Original immutable Ukrainian source. Незмінне джерело.')
-    if imported.get('state') != 'complete':
-        raise RuntimeError('The real synthetic research import did not complete.')
+    data = work / 'original synthetic research'
+    if same_schema:
+        seeded = _installed_data_check(standard, root, data, report, same_schema_source_a,
+                                       source_a, 'installed-A-created-data')
+        installed_data.append(seeded)
+        app, workspace = LibraryApp(data), seeded['workspace']
+    else:
+        app = LibraryApp(data)
+        workspace = app.create_workspace('Managed native update')
+        imported = app.add_text(workspace, 'Original immutable source',
+                                'Original immutable Ukrainian source. Незмінне джерело.')
+        if imported.get('state') != 'complete':
+            raise RuntimeError('The real synthetic research import did not complete.')
     _check_source(app, workspace)
     native = WindowsManagedSetupAdapter(maintenance)
     native.verify_current(root)
@@ -233,6 +359,10 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
         _check_source(app, workspace)
         standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'],
             cwd=work, log=report / 'restored-A-native-check.log', timeout=300)
+        if same_schema:
+            installed_data.append(_installed_data_check(standard, root, data, report,
+                same_schema_source_a, source_a, 'restored-A-read-data',
+                baseline=report / 'installed-A-created-data.json'))
         print('MANAGED_STAGE commit-real-B', flush=True)
         accepted = transaction.apply(package)
         if accepted['status'] != 'complete' or anchor.load().sequence != 2:
@@ -249,6 +379,10 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
         _check_source(app, workspace)
         standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'],
             cwd=work, log=report / 'installed-B-native-check.log', timeout=300)
+        if same_schema:
+            installed_data.append(_installed_data_check(standard, root, data, report,
+                same_schema_source_b, source_b, 'installed-B-read-data',
+                baseline=report / 'installed-A-created-data.json'))
         # Existing helper uses a fixed output filename, so use its own new folder.
         shortcut_report = report / 'B-shortcuts'
         shortcut_report.mkdir()
@@ -275,6 +409,12 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
             live_app_exclusion='PASS', full_wrapper_rollback='PASS', actual_backup_restore='PASS',
             update='PASS', repair='PASS', uninstall='PASS', user_source_preserved='PASS',
             production_publisher='NOT_CONFIGURED', authenticode='NOT_CLAIMED', nvda='NOT_RUN')
+        if same_schema:
+            if [row['stage'] for row in installed_data] != [
+                    'installed-A-created-data', 'restored-A-read-data', 'installed-B-read-data']:
+                raise RuntimeError('Incomplete actual installed-application data sequence.')
+            result.update(same_schema_installed_data='PASS', data_schema=6,
+                          data_schema_migration='NOT_CLAIMED', installed_data=installed_data)
         (report / 'managed-update.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n',
                                                   encoding='utf-8')
         return result
@@ -301,9 +441,13 @@ def main(argv=None):
     parser.add_argument('--source-b', required=True)
     parser.add_argument('--work', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--same-schema-source-a', type=Path)
+    parser.add_argument('--same-schema-source-b', type=Path)
     args = parser.parse_args(argv)
     result = probe(args.setup_a.absolute(), args.build_a.absolute(), args.prepared_b.absolute(),
-                   args.source_a, args.source_b, args.work.absolute(), args.report.absolute())
+                   args.source_a, args.source_b, args.work.absolute(), args.report.absolute(),
+                   same_schema_source_a=args.same_schema_source_a,
+                   same_schema_source_b=args.same_schema_source_b)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 
