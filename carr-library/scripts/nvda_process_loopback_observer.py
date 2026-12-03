@@ -248,7 +248,9 @@ def sequence_record(sequence, *, owned, commands, stop_function, next_line_funct
             item["role"] = "unadmitted_callback"
             if getattr(callback, "__func__", None) is stop_function:
                 item.update(role="selected_say_all_stop", owner_token=str(id(callback.__self__)))
-            elif type(callback) is types.FunctionType and callback.__code__ in nested:
+            elif (type(callback) is types.FunctionType
+                  and any(callback.__code__ is code for code in nested)
+                  and callback.__globals__ is next_line_function.__globals__):
                 cells = dict(zip(callback.__code__.co_freevars,
                                  (cell.cell_contents for cell in (callback.__closure__ or ()))))
                 if callback.__name__ == "_onLineReached" and "self" in cells:

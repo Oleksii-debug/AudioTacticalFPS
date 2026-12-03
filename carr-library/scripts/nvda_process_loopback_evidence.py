@@ -312,7 +312,7 @@ def verify_original_pcm(capture, wav):
 
 
 def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, marker,
-                  after_sequence, expected_origins):
+                  after_sequence, expected_origins, gesture_window):
     """Require actual script, queued nonce, synth/index/done, then interval PCM."""
     unsigned(nvda_pid, maximum=2**32 - 1)
     unsigned(target_pid, maximum=2**32 - 1)
@@ -324,6 +324,14 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
             "The fresh complete synthetic source/marker is invalid.")
     code_origins(expected_origins)
     frequency = native_sequence(events, nvda_pid, target_pid)
+    require(type(gesture_window) is dict and set(gesture_window) == {"before_qpc", "after_qpc"},
+            "The original native keyboard dispatch QPC observations are absent.")
+    for value in gesture_window.values():
+        qpc_bounds(value)
+        require(decimal(value["frequency"]) == frequency, "The actual caller/NVDA QPC frequencies differ.")
+    gesture_before = decimal(gesture_window["before_qpc"]["ticks"])
+    gesture_after = decimal(gesture_window["after_qpc"]["ticks"])
+    require(gesture_before <= gesture_after, "The native keyboard dispatch clock reversed.")
     require(events[0].get("code_origins") == expected_origins
             and events[-1].get("code_origins") == expected_origins,
             "The concrete selected NVDA code origins changed.")
@@ -381,6 +389,8 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
         candidates.append(row)
     require(len(candidates) == 1, "Require exactly one actual selected say-all queued nonce.")
     queued = candidates[0]
+    require(gesture_before <= decimal(queued["qpc"]["ticks"]) <= gesture_after + 10 * frequency,
+            "The actual script queue is outside the requested keyboard action budget.")
     synths = [row for row in events if row["sequence"] > queued["sequence"]
               and row["kind"] == "synth" and text_parts(row).count(marker) == 1]
     require(len(synths) == 1, "Require one matching actual synthesizer sequence.")
