@@ -374,7 +374,7 @@ class TranscriptionService:
                         # Release only at the launch boundary; the child owns execution.
                         preparation.close()
                         check_cancelled(run_cancelled)
-                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
+                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
                                                       cwd=job, env=environment)
                         execution.callback(stop_owned_process, process)
