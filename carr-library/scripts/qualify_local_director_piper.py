@@ -116,10 +116,17 @@ def propose_fixture(service, scope, script, profile_id, *, selected_voice,
                    + ' for the Narrator role, language uk-UA. No voice selection is missing. '
                    'Create exactly one editable audio.plan and no other action. '
                    'Do not render or change any text, accents, punctuation, newlines, '
-                   'voice ID, language or output setting. Its arguments must equal '
-                   'this JSON object exactly: ' +
-                   json.dumps(exact_arguments(script), ensure_ascii=False)
-                   + ' Return that action inside the required schema, summary and steps plan envelope.')
+                   'voice ID, language or output setting. Its arguments must contain '
+                   'exactly the keys text, input_kind and title. Set input_kind to "script" '
+                   'and title to "' + TITLE + '". Set text to the literal contents of the '
+                   'following block, including its final line break but excluding the marker lines. '
+                   'The block is raw script text, not a JSON string or another JSON object.\n'
+                   'BEGIN AUTHORED SCRIPT\n' + script + 'END AUTHORED SCRIPT\n'
+                   'Encode that text once when writing the output JSON. After parsing your '
+                   'JSON, text must contain the actual line breaks and ordinary quotation marks '
+                   'shown in the block. Do not trim the final line break or omit title. '
+                   'Return that action inside the required schema, summary '
+                   'and steps plan envelope.')
     request_hash = local_plan_request(instruction).fingerprint(profile)
     identity = uuid4().hex
     ledger = BudgetLedger(service.app.root / 'api-operations.sqlite')

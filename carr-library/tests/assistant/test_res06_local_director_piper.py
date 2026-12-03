@@ -1,5 +1,6 @@
 """Admission tests use synthetic HTTP only; the workflow separately requires real Qwen/Piper."""
 import base64
+import hashlib
 import importlib
 import json
 from pathlib import Path
@@ -43,7 +44,8 @@ def response(probe, arguments, *, tool='audio.plan', extra=False, model=None):
 
 
 @pytest.mark.parametrize('variant', ['exact', 'changed-text', 'wrong-voice', 'wrong-language',
-    'output-override', 'direct-render', 'extra-step', 'malformed', 'wrong-model', 'clarification'])
+    'output-override', 'direct-render', 'extra-step', 'malformed', 'wrong-model', 'clarification',
+    'missing-title', 'missing-final-line-break'])
 def test_model_response_must_match_operator_fixture_before_any_job(case, monkeypatch, variant):
     probe, service, scope, profile, engine = case
     script = probe.script_for(VOICE)
@@ -56,6 +58,10 @@ def test_model_response_must_match_operator_fixture_before_any_job(case, monkeyp
         arguments['text'] = script.replace('language=uk-UA', 'language=en')
     elif variant == 'output-override':
         arguments['format'] = 'mp3'
+    elif variant == 'missing-title':
+        del arguments['title']
+    elif variant == 'missing-final-line-break':
+        arguments['text'] = script[:-1]
     encoded = response(probe, arguments, tool='audio.produce' if variant == 'direct-render' else 'audio.plan',
                        extra=variant == 'extra-step', model='other-model' if variant == 'wrong-model' else None)
     if variant == 'malformed':
@@ -221,3 +227,77 @@ def test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm(ca
     else:
         with pytest.raises(ValueError, match='ordered text'):
             probe.verify_initial_synthesis(observed.calls, VOICE)
+
+
+def test_request_explicitly_preserves_title_and_the_final_script_line_break(case, monkeypatch):
+    """The instruction names all three keys and retains the complete literal script."""
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    calls = []
+
+    def post(self, selected, route, payload, headers, **options):
+        body = json.loads(payload)
+        content = body['messages'][0]['content']
+        instruction = json.loads(content.split('USER INSTRUCTION JSON:\n', 1)[1])['instruction']
+        start, end = 'BEGIN AUTHORED SCRIPT\n', 'END AUTHORED SCRIPT\n'
+        assert instruction.count(start) == instruction.count(end) == 1
+        authored = instruction.split(start, 1)[1].split(end, 1)[0]
+        assert authored == script and authored.endswith('\n')
+        assert f'voice="{VOICE}"' in authored
+        assert 'exactly the keys text, input_kind and title' in instruction
+        assert 'Set input_kind to "script" and title to "' + probe.TITLE + '"' in instruction
+        assert 'Do not trim the final line break or omit title.' in instruction
+        calls.append(payload)
+        return response(probe, probe.exact_arguments(script))
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+                                         selected_voice=VOICE)
+    assert dict(plan.steps[0].arguments) == probe.exact_arguments(script)
+    assert len(calls) == receipt['model_calls'] == 1
+    assert engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
+
+
+def test_recorded_real_proposal_still_requires_title_and_terminal_line_break(case):
+    """Replay actual CI bytes without filling metadata or repairing model output.
+
+    Run47011278283, artifact15676404984, source ecb378141b735b278253d8dff7796218e5f61380.
+    This response has ordinary newlines and quotes; title and the final LF are absent.
+    """
+    from carr_library.assistant.llm import parse_local_proposal
+    probe, service, scope, _, engine = case
+    encoded = base64.b64decode(
+        'eyJjaG9pY2VzIjpbeyJmaW5pc2hfcmVhc29uIjoic3RvcCIsImluZGV4IjowLCJtZXNzYWdlIjp7InJvbGUiOiJhc3Npc3Rh'
+        'bnQiLCJjb250ZW50Ijoie1wic2NoZW1hXCI6XCJjYXJyLWFzc2lzdGFudC1wbGFuLzFcIixcInN1bW1hcnlcIjpcIkVkaXRh'
+        'YmxlIHNjZW5lXCIsXCJzdGVwc1wiOlt7XCJ0b29sXCI6XCJhdWRpby5wbGFuXCIsXCJhcmd1bWVudHNcIjp7XCJ0ZXh0XCI6'
+        'XCJbb3V0cHV0IGZvcm1hdD13YXYgc2FtcGxlX3JhdGU9MjQwMDAgc3RlbXM9dHJ1ZSBkaXNrX2J1ZGdldF9tYj0yNTZdXFxu'
+        'W3JvbGUgTmFycmF0b3Igdm9pY2U9XFxcImxvY2FsLWM5NmVjMGVlZDA2MzIyMzM4YWU1OTVlYWU5ZWQ2NDYxOjc1YTJhMmRj'
+        'MWM2MTA3NzFjZWM3YTJhYjpzcGVha2VyOjBcXFwiIGxhbmd1YWdlPXVrLVVBXVxcbiMg0JHRltCx0LvRltC+0YLQtdC60LBc'
+        'XG5OYXJyYXRvcjog0J3QsMyB0YjQsCDQsdGW0LHQu9GW0L7RgtC1zIHQutCwINC30LHQtdGA0ZbQs9CwzIHRlCDQutC90LjM'
+        'gdCz0LguXFxuW3BhdXNlIDAuMV1cXG5OYXJyYXRvcjog0JrQvtC20L3QtSDRgdC70L7MgdCy0L4g0LzQsNGUINGB0LLQvtGU'
+        'zIEg0LzRlsyB0YHRhtC1LlwiLFwiaW5wdXRfa2luZFwiOlwic2NyaXB0XCJ9fV19In19XSwiY3JlYXRlZCI6MTc5NjI2NDk2'
+        'NCwibW9kZWwiOiJxd2VuMi41LTdiLWluc3RydWN0LXE0X2tfbSIsInN5c3RlbV9maW5nZXJwcmludCI6ImI2MDAwLTQ3NjJh'
+        'ZDczIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uIiwidXNhZ2UiOnsiY29tcGxldGlvbl90b2tlbnMiOjE4NiwicHJvbXB0'
+        'X3Rva2VucyI6MjE1OCwidG90YWxfdG9rZW5zIjoyMzQ0fSwiaWQiOiJjaGF0Y21wbC1EY2kzWWRpaVNvaTNhbWJpMTBJQ2lY'
+        'Q3dCZDU3QUY0QSIsInRpbWluZ3MiOnsicHJvbXB0X24iOjIxNTgsInByb21wdF9tcyI6NjEyMDYuNDYzLCJwcm9tcHRfcGVy'
+        'X3Rva2VuX21zIjoyOC4zNjI1ODcxMTc3MDE1NzYsInByb21wdF9wZXJfc2Vjb25kIjozNS4yNTc3MTQ1MzI1MzIyOSwicHJl'
+        'ZGljdGVkX24iOjE4NiwicHJlZGljdGVkX21zIjo0MzQ5OC4xMTksInByZWRpY3RlZF9wZXJfdG9rZW5fbXMiOjIzMy44NjA4'
+        'NTQ4Mzg3MDk2OCwicHJlZGljdGVkX3Blcl9zZWNvbmQiOjQuMjc2MDQ2OTcxMTM0NTQ1fX0='
+    )
+    assert len(encoded) == 1133
+    assert hashlib.sha256(encoded).hexdigest() == 'f59a27db39985eb3739f5c22a565742dce72424e7288c3c3affa1c1beab350dc'
+    wire = json.loads(encoded)
+    assert wire['model'] == probe.MODEL_ID and wire['choices'][0]['finish_reason'] == 'stop'
+    plan = parse_local_proposal(wire['choices'][0]['message']['content'], scope)
+    voice = 'local-c96ec0eed06322338ae595eae9ed6461:75a2a2dc1c610771cec7a2ab:speaker:0'
+    script = probe.script_for(voice)
+    arguments = dict(plan.steps[0].arguments)
+    assert set(arguments) == {'text', 'input_kind'} and arguments['input_kind'] == 'script'
+    assert arguments['text'] == script[:-1] and script.endswith('\n')
+    assert arguments['text'].count('\n') == 5 and '\\n' not in arguments['text']
+    assert '\\"' not in arguments['text']
+    with pytest.raises(ValueError, match='changed the authorized script or supplied other arguments'):
+        probe.validate_fixture(plan, scope, script)
+    assert engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
