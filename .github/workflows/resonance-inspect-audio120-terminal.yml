@@ -1,0 +1,180 @@
+name: Inspect original audio120 terminal summary
+on:
+  push:
+    branches: [resonance/inspect-audio120-terminal-20261203-764ac38]
+    paths: [.github/workflows/resonance-inspect-audio120-terminal.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact failed audio job log without executing its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import codecs
+          from collections import deque
+          import re
+          import time
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import xml.etree.ElementTree as ET
+          import zipfile
+          
+          REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
+          RUN = 47195643280
+          JOB = 144572859504
+          SOURCE = "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+          MAX_BYTES = 64 * 1024**2
+          USER_AGENT = "Resonance-audio120-terminal-evidence-inspection"
+          deadline = time.monotonic() + 180
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in original evidence.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in original evidence.")
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": USER_AGENT}
+          base = "https://api.github.com/repos/" + REPOSITORY
+          
+          def api_json(path):
+              try:
+                  with opener.open(Request(base + path, headers=headers), timeout=30) as response:
+                      require(response.status == 200, "Original metadata status is not successful.")
+                      data = response.read(1024**2 + 1)
+              except (HTTPError, URLError, TimeoutError, OSError):
+                  raise RuntimeError("Original metadata could not be retrieved.") from None
+              require(len(data) <= 1024**2, "Original metadata exceeds its bounded size.")
+              return json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=bad_constant)
+          
+          run = api_json("/actions/runs/" + str(RUN))
+          require(run["id"] == RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1
+                  and run["status"] == "completed" and run["conclusion"] == "failure"
+                  and run["path"] == ".github/workflows/carr-audio.yml",
+                  "Original run does not match the failed complete audio gate.")
+          job = api_json("/actions/jobs/" + str(JOB))
+          require(job["id"] == JOB and job["run_id"] == RUN and job["head_sha"] == SOURCE
+                  and job["status"] == "completed" and job["conclusion"] == "failure"
+                  and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",
+                  "Original job identity differs.")
+          steps = {row["number"]: row for row in job["steps"]}
+          require(all(steps[number]["conclusion"] == "success" for number in range(1, 15))
+                  and steps[15]["name"] == "Run provider safety, source integrity and audio recovery regressions"
+                  and steps[15]["conclusion"] == "failure",
+                  "Original native/source step outcomes differ.")
+          request = Request(base + "/actions/jobs/" + str(JOB) + "/logs", headers=headers)
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub log API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The log redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": USER_AGENT})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original log object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub log API could not be reached.") from None
+          finally:
+              del token
+              headers.pop("Authorization", None)
+          checksum, total, line_count = hashlib.sha256(), 0, 0
+          decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+          pending = ""
+          tail = deque(maxlen=100)
+          summaries = deque(maxlen=64)
+          last_cases = deque(maxlen=3)
+          truncated_lines = 0
+          ansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+          stamp = re.compile(r"^\d{4}-\d\d-\d\dT[0-9:.]+Z ")
+          def retain(line):
+              global line_count, truncated_lines
+              line_count += 1
+              text = ansi.sub("", stamp.sub("", line.rstrip("\r")))
+              if len(text) > 4096:
+                  truncated_lines += 1
+                  text = text[:4096] + " [bounded display; full bytes included in log digest]"
+              tail.append(text)
+              if (re.search(r"={3}.+(?:passed|failed|skipped|subtests?|collected)", text)
+                      or re.search(r"\b\d+ subtests? passed\b", text)
+                      or text.startswith(("collected ", "Required suites complete:", "Audio source gate:"))):
+                  summaries.append({"line": line_count, "text": text})
+              if "CASE_END " in text or "CASE_START " in text:
+                  last_cases.append({"line": line_count, "text": text})
+          try:
+              with response:
+                  require(response.status == 200, "The original log status is not successful.")
+                  while True:
+                      require(time.monotonic() < deadline, "The bounded original log read deadline expired.")
+                      chunk = response.read(1024**2)
+                      if not chunk:
+                          break
+                      total += len(chunk)
+                      require(total <= MAX_BYTES, "The original log exceeds its byte allowance.")
+                      checksum.update(chunk)
+                      pending += decoder.decode(chunk)
+                      while "\n" in pending:
+                          line, pending = pending.split("\n", 1)
+                          retain(line)
+                      require(len(pending) <= MAX_BYTES, "The original log line exceeds its whole-read bound.")
+                  pending += decoder.decode(b"", final=True)
+                  if pending:
+                      retain(pending)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original log download did not complete.") from None
+          require(total > 0 and line_count > 0, "The original job log is empty.")
+          report = {
+              "schema": "resonance-audio120-original-terminal-inspection/1",
+              "inspection": "COMPLETE_READ_ONLY_LOG",
+              "repository": REPOSITORY, "run_id": RUN, "job_id": JOB, "source_commit": SOURCE,
+              "run_attempt": run["run_attempt"], "original_job_conclusion": job["conclusion"],
+              "original_regression_step": steps[15],
+              "full_log_bytes": total, "full_log_sha256": checksum.hexdigest(),
+              "full_log_lines": line_count, "full_log_read_to_eof": True,
+              "bounded_display_truncated_lines": truncated_lines,
+              "terminal_summaries": list(summaries), "last_case_events": list(last_cases),
+              "tail": list(tail), "new_tests_or_native_execution": "NOT_RUN",
+              "original_junit_receipt": "05992206a0b26982043368a1f7a9be4f322f00df",
+              "observed_junit_case_records": 22965, "declared_junit_tests": 22999,
+              "counter_explanation": "NOT_INFERRED_BY_READER",
+          }
+          rendered = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)
+          rendered = rendered.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          require(json.loads(rendered) == report, "The escaped read-only output changed its meaning.")
+          print(rendered)
+          PY
