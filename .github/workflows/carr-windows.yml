@@ -710,6 +710,7 @@ jobs:
             'tests/storage/test_finish_workspace_integrity.py',
             'tests/extract/test_docx_hidden_styles.py',
             'tests/packaging/test_windows_bundle.py',
+            'tests/packaging/test_ocr_language_detector_inventory.py',
             'tests/packaging/test_full_bundle_evidence.py',
             'tests/conversion/test_reading_handoff.py',
             'tests/assistant/test_res09_local_header_budget.py',
@@ -725,6 +726,7 @@ jobs:
             'tests/audio/test_res12_stage_close.py',
             'tests/audio/test_publication_alias.py',
             'tests/audio/test_res03_stem_inventory.py',
+            'tests/audio/test_res03_receipt_provenance.py',
             'tests/audio/test_res08_aac_cache_upgrade.py',
             'tests/audio/test_res08_aac_mov_timescale.py',
             'tests/audio/test_dordiai_output_identity.py',
@@ -1025,7 +1027,9 @@ jobs:
           if (Test-Path -LiteralPath $localAudioPlan) { throw 'Plan-only local audio setup created an output directory.' }
           & $installedPython -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
+          & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle --local-model-helpers 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $sourceCommit --report ci-results/full-bundle-installed-desktop.json 2>&1 | Tee-Object 'ci-results/full-bundle-installed-desktop.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # This probe imports wx first: hold the application's verified DLL
           # directory handle before loading that native extension.
@@ -1234,6 +1238,10 @@ jobs:
           # Keep the shared workflow list intact while exercising the additive
           # contents reader in this same installed-package/native-runtime process.
           contents_suites = ['tests/reader/test_ebook_contents.py',
+                            'tests/test_installed_setup.py',
+                            'tests/ui/test_engine_settings.py',
+                            'tests/audio/test_res03_receipt_provenance.py',
+                            'tests/packaging/test_ocr_language_detector_inventory.py',
                             'tests/test_transcription_receipt.py',
                             'tests/test_transcription_service.py',
                             'tests/test_res07_runtime_finalization.py',
@@ -1917,6 +1925,7 @@ jobs:
             tests/audio/test_res12_stage_close.py \
             tests/audio/test_publication_alias.py \
             tests/audio/test_res03_stem_inventory.py \
+            tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_res08_aac_cache_upgrade.py \
             tests/audio/test_res08_aac_mov_timescale.py \
             tests/audio/test_dordiai_output_identity.py \
