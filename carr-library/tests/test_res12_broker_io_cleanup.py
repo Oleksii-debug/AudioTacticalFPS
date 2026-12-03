@@ -149,3 +149,21 @@ def test_receipt_sync_primary(tmp_path, monkeypatch):
     _assert_primary(caught, primary)
     assert len(calls) == 1 and not lease._lock.held
     assert coordinator.snapshot()['leases'] == []
+
+
+def test_release_does_not_repeat_native_release(tmp_path, monkeypatch):
+    coordinator = _coordinator(tmp_path)
+    original = NativeLock.release
+    calls = []
+
+    def release(lock):
+        if lock.path.parent == coordinator.leases_root:
+            calls.append(lock.path)
+        original(lock)
+
+    monkeypatch.setattr(NativeLock, 'release', release)
+    with coordinator.reserve(models.ResourceRequest(), operation_id='translate') as lease:
+        assert lease._lock.held
+    assert calls == [lease._lock.path]
+    assert lease._released and not lease._lock.held
+    assert coordinator.snapshot()['leases'] == []
