@@ -11,6 +11,7 @@ on:
       - carr-library/src/**
       - carr-library/tests/**
       - carr-library/scripts/windows_audio_effects_smoke.py
+      - carr-library/scripts/windows_recording_smoke.py
       - .github/workflows/res04-studio-source.yml
   workflow_dispatch:
 
@@ -122,6 +123,12 @@ jobs:
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_studio_pcm_reopen.py tests/audio/test_res04_scene_export_admission.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_player.py 2>&1 | Tee-Object studio-source-results/strict-studio-player-reopen.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require clip consolidation, short trims and silent sidechain contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained output integrity, book provenance and render budget polling
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
@@ -184,6 +191,22 @@ jobs:
           python -B scripts/windows_audio_effects_smoke.py --native --source 2>&1 | Tee-Object studio-source-results/native-effects.txt
           if ($LASTEXITCODE -ne 0) { $failures += 1 }
           if ($failures -ne 0) { throw "$failures native control probes failed." }
+      - name: Exercise actual native recording keys and synthetic capture
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          $expected = python -c "from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256; print(FFMPEG_WINDOWS_SHA256)"
+          if ($LASTEXITCODE -ne 0 -or $expected -notmatch '^[0-9a-f]{64}
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res04-studio-source-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/studio-source-results/
+          if-no-files-found: warn
+          retention-days: 7
+) { throw 'Pinned FFmpeg identity unavailable.' }
+          python -B scripts/windows_recording_smoke.py --source --ffmpeg $env:CARR_FFMPEG --expected-ffmpeg-sha256 $expected 2>&1 | Tee-Object studio-source-results/native-recording.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
