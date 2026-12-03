@@ -1,0 +1,151 @@
+{
+  "kind": "bounded-voice-registration-presentation-source-review-packet",
+  "base_app": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "sha": "4379d7786e022a61288b113b748ce5a791b4b433",
+      "sha256": "119a4f392a482f7f2a805f858b4c934d191e6a5f31f01e1462a59fbe51b9a773",
+      "characters": 7312,
+      "baseline": "b89d10ce2fff141daa321d03bcd2cd231390c94c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "sha": "95e9f1c0eb5044adfcf3343056231fbf7bc66580",
+      "sha256": "7c436818f04bc1e3c1e7d20c3d854c968a2adb561fb3d0c21d32e0c66bb1454c",
+      "characters": 4880,
+      "baseline": "a5dca76e81675b77990abe0e0dc59137cb45825c"
+    },
+    {
+      "path": "carr-library/tests/ui/test_kx47_dialog_language.py",
+      "sha": "47f3a411d95b2728303c80ff61681be867836852",
+      "sha256": "20aa828f1e9ebea0e20229954c6c7d12123bf262eb4a0eb4dc005fd49efdc45f",
+      "characters": 18657,
+      "baseline": null
+    }
+  ],
+  "transforms": [
+    [
+      [
+        "from .research_actions import NativeDialogs\n",
+        "from .research_actions import NativeDialogs, localize_dialog_buttons\nfrom .studio_dialog_language import dialog_translator\n\n\n_UK = {\n    'Choose or register a local carrier voice before preparing an OpenVoice voice.':\n        'Перед підготовкою голосу OpenVoice виберіть або зареєструйте локальний базовий голос.',\n    'Select one installed carrier for each language you want to use.':\n        'Виберіть один установлений базовий голос для кожної потрібної мови.',\n    'Voice carriers by language': 'Базові голоси за мовами',\n    'Select exactly one carrier voice for each language you want to register.':\n        'Виберіть рівно один базовий голос для кожної мови, яку хочете зареєструвати.',\n    'Choose a folder separate from the library to hold the new profile':\n        'Виберіть папку поза бібліотекою для нового профілю',\n    'Name the local OpenVoice voice': 'Назва локального голосу OpenVoice',\n    'Voice name in the voice list': 'Назва голосу в списку голосів',\n    'New folder for this voice revision': 'Нова папка для цієї версії голосу',\n    'Keep the private voice profile in a folder separate from the library.':\n        'Зберігайте приватний голосовий профіль у папці поза бібліотекою.',\n    'Confirm that you may use these recordings to clone the speaker’s voice for local synthesis.':\n        'Підтвердьте, що маєте дозвіл використовувати ці записи для клонування голосу мовця й локального синтезу.',\n    'Confirm that you may use this voice embedding for local synthesis.':\n        'Підтвердьте, що маєте дозвіл використовувати цей вектор голосу для локального синтезу.',\n    'Local voice permission': 'Дозвіл на локальне використання голосу',\n    '&Yes': 'Так (&Y)',\n    '&No': 'Ні (&N)',\n    'OpenVoice voice registered. Reload the local voice list to choose {name} for {languages}. Manifest saved at {path}':\n        'Голос OpenVoice зареєстровано. Оновіть список локальних голосів і виберіть {name} для мов {languages}. Маніфест збережено: {path}',\n    'Registering the local OpenVoice profile': 'Реєстрація локального профілю OpenVoice',\n    'Finding installed carrier voices': 'Пошук установлених базових голосів',\n}\n"
+      ],
+      [
+        "    wx, window, dialogs = studio.wx, studio.dialog, NativeDialogs()\n",
+        "    wx, window, dialogs = studio.wx, studio.dialog, NativeDialogs()\n    t = dialog_translator(window, _UK)\n"
+      ],
+      [
+        "raise ValueError('Choose or register a local carrier voice before preparing an OpenVoice voice.')",
+        "raise ValueError(t('Choose or register a local carrier voice before preparing an OpenVoice voice.'))"
+      ],
+      [
+        "choices = wx.MultiChoiceDialog(window, 'Select one installed carrier for each language you want to use.',\n            'Voice carriers by language', choices=[f'{language} — {row.name}' for language, row in pairs])\n        try:\n",
+        "choices = wx.MultiChoiceDialog(window, t('Select one installed carrier for each language you want to use.'),\n            t('Voice carriers by language'), choices=[f'{language} — {row.name}' for language, row in pairs])\n        try:\n            localize_dialog_buttons(choices, window, wx)\n"
+      ],
+      [
+        "raise ValueError('Select exactly one carrier voice for each language you want to register.')",
+        "raise ValueError(t('Select exactly one carrier voice for each language you want to register.'))"
+      ],
+      [
+        "picker = wx.DirDialog(window, 'Choose a folder separate from the library to hold the new profile',",
+        "picker = wx.DirDialog(window, t('Choose a folder separate from the library to hold the new profile'),"
+      ],
+      [
+        "fields = dialogs.fields(window, 'Name the local OpenVoice voice', (\n            ('name', 'Voice name in the voice list', 'Local OpenVoice voice', False),\n            ('folder', 'New folder for this voice revision', 'openvoice-profile', False),",
+        "fields = dialogs.fields(window, t('Name the local OpenVoice voice'), (\n            ('name', t('Voice name in the voice list'), 'Local OpenVoice voice', False),\n            ('folder', t('New folder for this voice revision'), 'openvoice-profile', False),"
+      ],
+      [
+        "raise ValueError('Keep the private voice profile in a folder separate from the library.')",
+        "raise ValueError(t('Keep the private voice profile in a folder separate from the library.'))"
+      ],
+      [
+        "        source = 'these recordings to clone the speaker’s voice' if recordings is not None else 'this voice embedding'\n        check = wx.MessageDialog(window, f'Confirm that you may use {source} for local synthesis.',\n                                 'Local voice permission', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)\n        try:\n",
+        "        permission = ('Confirm that you may use these recordings to clone the speaker’s voice for local synthesis.'\n                      if recordings is not None else\n                      'Confirm that you may use this voice embedding for local synthesis.')\n        check = wx.MessageDialog(window, t(permission),\n                                 t('Local voice permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)\n        try:\n            check.SetYesNoLabels(t('&Yes'), t('&No'))\n"
+      ],
+      [
+        "            studio._message('OpenVoice voice registered. Reload the local voice list to choose '\n                            + profile.name + ' for ' + ', '.join(sorted(carriers))\n                            + '. Manifest saved at ' + profile.manifest_path, focus=True)\n",
+        "            studio._message(t('OpenVoice voice registered. Reload the local voice list to choose {name} for {languages}. Manifest saved at {path}',\n                              name=profile.name, languages=', '.join(sorted(carriers)), path=profile.manifest_path), focus=True)\n"
+      ],
+      [
+        "studio._run('Registering the local OpenVoice profile', work, finished)",
+        "studio._run(t('Registering the local OpenVoice profile'), work, finished)"
+      ],
+      [
+        "studio._run('Finding installed carrier voices', scan, choose)",
+        "studio._run(t('Finding installed carrier voices'), scan, choose)"
+      ]
+    ],
+    [
+      [
+        "from .research_actions import NativeDialogs\n",
+        "from .research_actions import NativeDialogs\nfrom .studio_dialog_language import dialog_translator\n\n\n_UK = {\n    'Register a local OmniVoice GGUF voice': 'Реєстрація локального голосу OmniVoice GGUF',\n    'Voice name in the voice list': 'Назва голосу в списку голосів',\n    'New folder for this voice revision': 'Нова папка для цієї версії голосу',\n    'Exact transcript in the reference language': 'Дослівний текст мовою еталонного запису',\n    'Target language codes, separated by commas': 'Коди мов синтезу через кому',\n    'Local device, CPU or explicit Vulkan device': 'Локальний пристрій: CPU або явно вказаний пристрій Vulkan',\n    'Choose a private parent folder separate from the library':\n        'Виберіть приватну батьківську папку поза бібліотекою',\n    'Keep the private voice profile in a folder separate from the library.':\n        'Зберігайте приватний голосовий профіль у папці поза бібліотекою.',\n    'Confirm permission for this speaker reference and personal noncommercial use of the local GGUF weights.':\n        'Підтвердьте дозвіл на використання цього еталонного запису мовця та особисте некомерційне використання локальних ваг моделі GGUF.',\n    'Local voice permission': 'Дозвіл на локальне використання голосу',\n    '&Yes': 'Так (&Y)',\n    '&No': 'Ні (&N)',\n    'OmniVoice voice registered. Reload the local voice list and select {name} for the role. Manifest saved at {path}':\n        'Голос OmniVoice зареєстровано. Оновіть список локальних голосів і виберіть {name} для ролі. Маніфест збережено: {path}',\n    'Checking and registering the local OmniVoice GGUF profile':\n        'Перевірка й реєстрація локального профілю OmniVoice GGUF',\n}\n"
+      ],
+      [
+        "    wx, window = studio.wx, studio.dialog\n",
+        "    wx, window = studio.wx, studio.dialog\n    t = dialog_translator(window, _UK)\n"
+      ],
+      [
+        "fields = NativeDialogs().fields(window, 'Register a local OmniVoice GGUF voice', (\n        ('name', 'Voice name in the voice list', 'Local OmniVoice voice', False),\n        ('folder', 'New folder for this voice revision', 'omnivoice-profile', False),\n        ('transcript', 'Exact transcript in the reference language', '', True),\n        ('languages', 'Target language codes, separated by commas', 'uk, en', False),\n        ('device', 'Local device, CPU or explicit Vulkan device', 'CPU', False),",
+        "fields = NativeDialogs().fields(window, t('Register a local OmniVoice GGUF voice'), (\n        ('name', t('Voice name in the voice list'), 'Local OmniVoice voice', False),\n        ('folder', t('New folder for this voice revision'), 'omnivoice-profile', False),\n        ('transcript', t('Exact transcript in the reference language'), '', True),\n        ('languages', t('Target language codes, separated by commas'), 'uk, en', False),\n        ('device', t('Local device, CPU or explicit Vulkan device'), 'CPU', False),"
+      ],
+      [
+        "picker = wx.DirDialog(window, 'Choose a private parent folder separate from the library',",
+        "picker = wx.DirDialog(window, t('Choose a private parent folder separate from the library'),"
+      ],
+      [
+        "raise ValueError('Keep the private voice profile in a folder separate from the library.')",
+        "raise ValueError(t('Keep the private voice profile in a folder separate from the library.'))"
+      ],
+      [
+        "    check = wx.MessageDialog(window,\n        'Confirm permission for this speaker reference and personal noncommercial use of the local GGUF weights.',\n        'Local voice permission', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)\n    try:\n",
+        "    check = wx.MessageDialog(window,\n        t('Confirm permission for this speaker reference and personal noncommercial use of the local GGUF weights.'),\n        t('Local voice permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)\n    try:\n        check.SetYesNoLabels(t('&Yes'), t('&No'))\n"
+      ],
+      [
+        "        studio._message('OmniVoice voice registered. Reload the local voice list and select '\n                        + profile.name + ' for the role. Manifest saved at ' + profile.manifest_path, focus=True)\n",
+        "        studio._message(t('OmniVoice voice registered. Reload the local voice list and select {name} for the role. Manifest saved at {path}',\n                          name=profile.name, path=profile.manifest_path), focus=True)\n"
+      ],
+      [
+        "studio._run('Checking and registering the local OmniVoice GGUF profile', work, finished)",
+        "studio._run(t('Checking and registering the local OmniVoice GGUF profile'), work, finished)"
+      ]
+    ]
+  ],
+  "inverses_restore_exact_baselines": true,
+  "remote_readback": [
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_kx47_dialog_language.py",
+      "match": true
+    }
+  ],
+  "preserved": [
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "work_bytes_identical": true,
+      "explicit_no_default": true,
+      "only_id_yes_continues": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "work_bytes_identical": true,
+      "explicit_no_default": true,
+      "only_id_yes_continues": true
+    }
+  ],
+  "tests": {
+    "path": "carr-library/tests/ui/test_kx47_dialog_language.py",
+    "expected_parameter_cases": 40,
+    "status": "NOT_RUN",
+    "fixture_reuse": "tests.ui.test_voice_corpus_dialog_language.Control,parent,studio",
+    "native": "NOT_RUN"
+  },
+  "scope": "Local dictionaries and owning-frame dialog_translator only. Raw engine arguments, values, work logic, paths, consent styles, language codes, resource and cancel settings remain unchanged. Shared translator/backend/renderer/main refs untouched.",
+  "review": "Pending independent peer review and actual complete module execution."
+}

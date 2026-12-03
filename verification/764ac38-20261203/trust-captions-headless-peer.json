@@ -1,0 +1,38 @@
+{
+  "schema": "resonance-trust-caption-and-headless-contract-independent-review/1",
+  "reviewer": "release_state",
+  "base_application": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "prior_security_presentation_review": "92f28dde3e312916751699a2d9886d9ff6ff64da",
+  "ui": {
+    "prior_localized_blob": "314b9cfab31fb148834c2ff2fa8b3cd2f3102b93",
+    "candidate": "b85f13a082e21158cffb9a0df69b2c0c2c37661f",
+    "sha256": "e9c3d13a13e4191e7fca612fafe49ecdf225c577175e0d8b96c44cce5730c5d8",
+    "only_insertions": [
+      "        layout.Add(wx.StaticText(self, label=tr('Signed permission and owner terms')), 0, wx.ALL, 8)\n",
+      "        layout.Add(wx.StaticText(self, label=tr('License and update status')), 0, wx.ALL, 8)\n",
+      "    layout.Add(wx.StaticText(dialog, label=tr('Verified update details')), 0, wx.ALL, 8)\n"
+    ],
+    "inverse_exact": true
+  },
+  "headless_tests": {
+    "candidate": "1a9d4b221052f823fa57ad9c48d960467a3822ea",
+    "sha256": "e98a5b3aa51a6ebcd53fdfd5f9ce643c455b64b7041d81516d62dcadb5e13761",
+    "expected_parameter_cases": 36,
+    "collection": "NOT_RUN",
+    "execution": "NOT_RUN"
+  },
+  "controller": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185",
+  "controller_tests": "78cf22881b8ebbff5f830d3f67d250bad3679a23",
+  "checks": [
+    "All three new captions are ordinary same-parent StaticText siblings created immediately before the existing read-only multiline control. Existing SetName, values, focusable control order and all original source lines remain.",
+    "Fake wx supplies the constructors, constants, stock-button lookup, control state, checkbox callback, modal result queue and context-manager destruction used by the actual module.",
+    "Module loading uses a distinct qualified module name and monkeypatched wx. carr_library.ui has a real zero-byte __init__.py (blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391), so find_spec(...).origin is a file and adjacent trust_status.py selection is valid.",
+    "Current CommandSpec is wx-independent, and keyboard_settings imports wx lazily. No missing top-level fake-wx API was found.",
+    "Constructor and callback tests preserve private-mode authority absence, avoid UI-thread vault reads, require both explicit import controls, preserve cancel/path/filter/renewal callbacks, and keep raw terms/release notes/template values literal.",
+    "The canonical menu and automatic renewal host block remain byte-identical to the pre-localization source.",
+    "KX47 pair reviewed in b024565153d1d17c49e4b9ce60e91d67951e8ba2 touches separate production/test paths; both use the unchanged existing translation helper."
+  ],
+  "verdict": "No concrete source/API blocker found; ready for the authorized source CI.",
+  "native_msaa_uia_nvda": "NOT_RUN; the separate actual native probe remains required for native acceptance.",
+  "scope": "Read-only source/hash/inverse review. No Python execution, source/ref mutation or security authority change."
+}

@@ -1,0 +1,111 @@
+{
+  "status": "SOURCE_REVIEW_ONLY",
+  "execution": "NOT_RUN",
+  "parent_qualification_commit": "8ae0384ba7d6e9c312c4eeccc99eb71fea0e9c32",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "candidate": {
+    ".github/workflows/resonance-native-accessibility.yml": "356f8a1a6ae74efead972c3c6c1382db70b6daca",
+    "carr-library/scripts/qualify_native_accessibility.ps1": "a34aaf82c4dd5a696c19603d34db54a5699eec3a"
+  },
+  "original_failure": {
+    "status": "OBSERVED_FAILURE",
+    "application_commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+    "qualification_commit": "bcc7c48800e4113792d9dcbad7d08600807bd7a6",
+    "run_id": 47087034429,
+    "job_id": 144185753953,
+    "raw_log_blob": "b1afccfbd88db8743f415d38934b92afb421259d",
+    "raw_log_chars": 77870,
+    "actual_failure": "Installed identity preflight executed build-only packaging/source_wheel.py inside the sealed CORE runtime. That verifier imports packaging.utils and packaging.version; packaging is absent from the existing 18-pin runtime. ModuleNotFoundError: No module named 'packaging'.",
+    "position": "Require actual installed controls and generated NVDA speech: before native controls, in embedded checkInstalled.",
+    "observed_before_failure": [
+      "Exact checkout and qualification syntax",
+      "Sealed core assembly",
+      "Shipped native preparation route",
+      "NVDA input acquisition",
+      "Offline installed CORE native dependency check and existing self-test invoked by installer"
+    ],
+    "native_controls": "NOT_RUN",
+    "nvda_generated_speech": "NOT_RUN",
+    "application_change_required": "NONE established by this failure",
+    "host_python": "3.11.9",
+    "installed_python": "3.11.18",
+    "artifact": {
+      "id": 15713931850,
+      "bytes": 3939,
+      "sha256": "afbdff38b4a6848ecca52e33bce754650cbdf578d53032ae410ea982cf5e3b95",
+      "expires": "2026-12-10"
+    },
+    "corrective_scope": "Qualification only: keep the original full source-wheel verifier on the build host and consume immutable checksum-bound JSON in the isolated installed interpreter. Preserve all original Python/wheel/native/offline/deadline checks."
+  },
+  "script_transforms": [
+    {
+      "before": "Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue\n$checkInstalled = @'\n",
+      "after": "Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue\n# source_wheel.py is build tooling and uses packaging from the build host.\n# The sealed CORE runtime verifies its immutable JSON result with stdlib only.\n$sourceProof = Join-Path (Resolve-Path ci-results).Path 'native-current-source-wheel-before.json'\n$checkSourceWheel = @'\nimport hashlib, json, pathlib, runpy, subprocess, sys\nbundle = pathlib.Path(sys.argv[1]).resolve(strict=True)\nproject = pathlib.Path.cwd().resolve(strict=True)\ncommit = sys.argv[2]\ntarget = pathlib.Path(sys.argv[3]).resolve()\nassert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode\nassert sys.version_info[:2] == (3, 11)\nassert commit == '79a7a49197f9400184aceb567b2a54c003c2b473'\nassert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit\nassert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'\nmanifest_bytes = (bundle / 'bundle-manifest.json').read_bytes()\nmanifest = json.loads(manifest_bytes)\nassert manifest['source_commit'] == commit\nwheels = [name for name in manifest['files'] if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]\nassert len(wheels) == 1\nwheel = (bundle / wheels[0]).resolve(strict=True)\nassert wheel.is_relative_to(bundle) and wheel.is_file()\nverifier = project / 'packaging/source_wheel.py'\nproof = runpy.run_path(str(verifier))['verify_application_wheel'](wheel, project.parent, commit)\nassert proof['source_commit'] == commit\nassert proof['wheel_sha256'] == manifest['files'][wheels[0]]\nassert proof['source_tree'] == manifest['source_tree'] == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'\nproof.update(status='PASS', wheel_relative=wheels[0],\n             manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),\n             verifier_sha256=hashlib.sha256(verifier.read_bytes()).hexdigest())\ntarget.write_text(json.dumps(proof, indent=2, sort_keys=True) + '\\n', encoding='utf-8')\nprint(json.dumps(proof, sort_keys=True))\n'@\n$checkSourceWheel | & python -I -B -X utf8 - $bundle $source $sourceProof 2>&1 | Tee-Object ci-results/native-current-source-wheel-before.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n$sourceProofHash = (Get-FileHash -LiteralPath $sourceProof -Algorithm SHA256).Hash.ToLowerInvariant()\n$checkInstalled = @'\n",
+      "count": 1
+    },
+    {
+      "before": "target = pathlib.Path(sys.argv[3]).resolve()\nassert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode\nassert pathlib.Path(sys.prefix)",
+      "after": "target = pathlib.Path(sys.argv[3]).resolve()\nproof_bytes = pathlib.Path(sys.argv[4]).resolve(strict=True).read_bytes()\nassert hashlib.sha256(proof_bytes).hexdigest() == sys.argv[5]\nassert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode\nassert pathlib.Path(sys.prefix)",
+      "count": 1
+    },
+    {
+      "before": "wheel = bundle / wheels[0]\nproof = runpy.run_path(str(project / 'packaging/source_wheel.py'))['verify_application_wheel'](wheel, project.parent, commit)\nassert proof['wheel_sha256'] == manifest['files'][wheels[0]]",
+      "after": "wheel = (bundle / wheels[0]).resolve(strict=True)\nassert wheel.is_relative_to(bundle) and wheel.is_file()\nproof = json.loads(proof_bytes)\nassert proof['status'] == 'PASS' and proof['source_commit'] == commit\nassert proof['wheel_relative'] == wheels[0]\nassert proof['manifest_sha256'] == hashlib.sha256(manifest_bytes).hexdigest()\nassert proof['verifier_sha256'] == hashlib.sha256((project / 'packaging/source_wheel.py').read_bytes()).hexdigest()\nassert proof['wheel_sha256'] == hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest['files'][wheels[0]]",
+      "count": 1
+    },
+    {
+      "before": "              installed_python_files=457, installed_wheel_members=count,",
+      "after": "              source_wheel_proof_sha256=hashlib.sha256(proof_bytes).hexdigest(),\n              installed_python_files=457, installed_wheel_members=count,",
+      "count": 1
+    },
+    {
+      "before": "(Join-Path (Resolve-Path ci-results).Path 'native-current-installed-before.json') 2>&1",
+      "after": "(Join-Path (Resolve-Path ci-results).Path 'native-current-installed-before.json') $sourceProof $sourceProofHash 2>&1",
+      "count": 1
+    },
+    {
+      "before": "(Join-Path (Resolve-Path ci-results).Path 'native-current-installed-after.json') 2>&1",
+      "after": "(Join-Path (Resolve-Path ci-results).Path 'native-current-installed-after.json') $sourceProof $sourceProofHash 2>&1",
+      "count": 1
+    },
+    {
+      "before": "  if ((Get-FileHash ci-results/native-current-installed-before.json -Algorithm SHA256).Hash -ne (Get-FileHash ci-results/native-current-installed-after.json -Algorithm SHA256).Hash) { throw 'Installed candidate or sealed manifest changed during native observation.' }\n",
+      "after": "  if ((Get-FileHash ci-results/native-current-installed-before.json -Algorithm SHA256).Hash -ne (Get-FileHash ci-results/native-current-installed-after.json -Algorithm SHA256).Hash) { throw 'Installed candidate or sealed manifest changed during native observation.' }\n  $sourceProofAfter = Join-Path (Resolve-Path ci-results).Path 'native-current-source-wheel-after.json'\n  $checkSourceWheel | & python -I -B -X utf8 - $bundle $source $sourceProofAfter 2>&1 | Tee-Object ci-results/native-current-source-wheel-after.txt\n  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n  if ((Get-FileHash -LiteralPath $sourceProofAfter -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceProofHash) { throw 'Exact committed source-wheel verification changed during native observation.' }\n  if ((Get-FileHash -LiteralPath $sourceProof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sourceProofHash) { throw 'The source-wheel proof changed during native observation.' }\n",
+      "count": 1
+    }
+  ],
+  "workflow_transforms": [
+    {
+      "before": "for name in ('checkInstalled', 'runInstalledResearch'):",
+      "after": "for name in ('checkSourceWheel', 'checkInstalled', 'runInstalledResearch'):",
+      "count": 1
+    },
+    {
+      "before": "embedded_python_blocks=2, execution='syntax only'",
+      "after": "embedded_python_blocks=3, execution='syntax only'",
+      "count": 1
+    }
+  ],
+  "inverse_byte_identity": true,
+  "preserved": [
+    "All 457 installed Python files",
+    "All 544 installed wheel members",
+    "Full original source_wheel verification against exact committed source, now twice on build host",
+    "Exact commit and tree",
+    "Sealed CORE dependency inventory",
+    "Application and NVDA firewall/cleanup",
+    "Every original native action and deadline",
+    "Application source tree unchanged"
+  ],
+  "added": [
+    "Checksummed source-wheel proof JSON consumed by installed stdlib code",
+    "Manifest, wheel and verifier byte bindings checked by installed interpreter",
+    "Before/after host source-wheel proof equality",
+    "Initial CPython3.11 syntax checks for all3 embedded blocks"
+  ],
+  "limitations": [
+    "No local executor available; syntax and actual installed/native observations remain pending CI",
+    "The originally queued8ae qualification retains its original behavior and evidence"
+  ]
+}

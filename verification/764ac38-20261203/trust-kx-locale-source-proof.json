@@ -1,0 +1,331 @@
+{
+  "status": "SOURCE_REVIEWED_CANDIDATE",
+  "execution": "NOT_RUN",
+  "base_application": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "base_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185",
+      "baseline": "5aedd123d6d915677e68c53408f18efeb2e47184"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b85f13a082e21158cffb9a0df69b2c0c2c37661f",
+      "baseline": "723e983a3ded2d7975521e945c385e3390149771"
+    },
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78cf22881b8ebbff5f830d3f67d250bad3679a23",
+      "baseline": "0f639d22177d8ee79eb20fcbefc1f025ed395960"
+    },
+    {
+      "path": "carr-library/tests/ui/test_trust_status_language.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a9d4b221052f823fa57ad9c48d960467a3822ea",
+      "baseline": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4379d7786e022a61288b113b748ce5a791b4b433",
+      "baseline": "b89d10ce2fff141daa321d03bcd2cd231390c94c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95e9f1c0eb5044adfcf3343056231fbf7bc66580",
+      "baseline": "a5dca76e81675b77990abe0e0dc59137cb45825c"
+    },
+    {
+      "path": "carr-library/tests/ui/test_kx47_dialog_language.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47f3a411d95b2728303c80ff61681be867836852",
+      "baseline": null
+    }
+  ],
+  "controller_transforms": [
+    {
+      "before": "\ndef _date(value):\n",
+      "after": "\ndef _source_message(message, **values):\n    return message.format(**values) if values else message\n\n\ndef _date(value):\n"
+    },
+    {
+      "before": "    def status_text(self):\n        status = self.entitlement.status() if self.entitlement is not None else private_status()\n        lines = [status.message]\n        if self.entitlement is not None:\n            lines.extend([f'Grant sequence: {status.sequence}', f'Valid until: {_date(status.expires_at)}'])\n        if self.refresh is not None:\n            lines.append(self.refresh.message)\n        if self._notice is not None:\n            lines.append(self._notice)\n        lines.append('Signed offline update checks are available.' if self.updates is not None\n                     else 'No signed update source has been configured for this installation.')\n        lines.append('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.')\n        return '\\n\\n'.join(lines)\n\n",
+      "after": "    def status_text(self, *, translate=_source_message):\n        status = self.entitlement.status() if self.entitlement is not None else private_status()\n        lines = [translate(status.message)]\n        if self.entitlement is not None:\n            lines.extend([translate('Grant sequence: {sequence}', sequence=status.sequence),\n                          translate('Valid until: {date}', date=translate(_date(status.expires_at)))])\n        if self.refresh is not None:\n            lines.append(translate(self.refresh.message))\n        if self._notice is not None:\n            lines.append(translate(self._notice))\n        lines.append(translate('Signed offline update checks are available.' if self.updates is not None\n                     else 'No signed update source has been configured for this installation.'))\n        lines.append(translate('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.'))\n        return '\\n\\n'.join(lines)\n\n"
+    },
+    {
+      "before": "    def preview_file(self, path):\n",
+      "after": "    def preview_file(self, path, *, translate=_source_message):\n"
+    },
+    {
+      "before": "        description = '\\n'.join((\n            f\"Product: {review['product']}\", f\"Profile: {review['profile']}\",\n            f\"Grant sequence: {review['sequence']}\",\n            f\"Features: {', '.join(review['features']) or 'None'}\",\n            f\"Valid until: {_date(review['expires_at'])}\",\n            f\"Offline grace until: {_date(review['offline_until'])}\",\n            f\"Revoked: {'Yes' if review['revoked'] else 'No'}\",\n            f\"Owner policy: {review['policy_version']}\",\n            f\"Terms identity: {review['terms_sha256']}\",\n            '', 'Terms supplied by the owner:', terms,\n            '', 'Reading, export, backups, recovery and prior outputs remain available.'))\n",
+      "after": "        description = '\\n'.join((\n            translate('Product: {product}', product=review['product']),\n            translate('Profile: {profile}', profile=review['profile']),\n            translate('Grant sequence: {sequence}', sequence=review['sequence']),\n            translate('Features: {features}', features=', '.join(review['features']) or translate('None')),\n            translate('Valid until: {date}', date=translate(_date(review['expires_at']))),\n            translate('Offline grace until: {date}', date=translate(_date(review['offline_until']))),\n            translate('Revoked: {revoked}', revoked=translate('Yes' if review['revoked'] else 'No')),\n            translate('Owner policy: {policy}', policy=review['policy_version']),\n            translate('Terms identity: {digest}', digest=review['terms_sha256']),\n            '', translate('Terms supplied by the owner:'), terms,\n            '', translate('Reading, export, backups, recovery and prior outputs remain available.')))\n"
+    },
+    {
+      "before": "    def check_renewal(self, *, cancelled=lambda: False):\n",
+      "after": "    def check_renewal(self, *, cancelled=lambda: False, translate=_source_message):\n"
+    },
+    {
+      "before": "        return self.status_text()\n",
+      "after": "        return self.status_text(translate=translate)\n"
+    },
+    {
+      "before": "\ndef release_text(release):\n    return '\\n'.join((\n        f'Product: {release.product}', f'Channel: {release.channel}',\n        f'Version: {release.version}; build {release.build}',\n        f'Source commit: {release.source_commit}', f'Data schema: {release.data_schema}',\n        f'Target: {release.target}', f'Bytes: {release.length}',\n        f'Package SHA256: {release.sha256}', '', release.notes,\n        '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.'))\n",
+      "after": "\ndef release_text(release, *, translate=_source_message):\n    return '\\n'.join((\n        translate('Product: {product}', product=release.product),\n        translate('Channel: {channel}', channel=release.channel),\n        translate('Version: {version}; build {build}', version=release.version, build=release.build),\n        translate('Source commit: {commit}', commit=release.source_commit),\n        translate('Data schema: {schema}', schema=release.data_schema),\n        translate('Target: {target}', target=release.target),\n        translate('Bytes: {bytes}', bytes=release.length),\n        translate('Package SHA256: {digest}', digest=release.sha256), '', release.notes,\n        '', translate('This action prepares the verified package. It does not interrupt open work or replace the running application.')))\n"
+    }
+  ],
+  "ui_transforms": [
+    {
+      "before": "from .keyboard_settings import register_menu_command\n",
+      "after": "from .keyboard_settings import register_menu_command\nfrom .studio_dialog_language import dialog_translator\n"
+    },
+    {
+      "before": "    def __init__(self, parent, review):\n",
+      "after": "    def __init__(self, parent, review):\n        tr = dialog_translator(parent, _UK)\n"
+    },
+    {
+      "before": "    def __init__(self, frame, controller, *, status_text=None):\n",
+      "after": "    def __init__(self, frame, controller, *, status_text=None):\n        tr = dialog_translator(frame, _UK)\n"
+    },
+    {
+      "before": "        self.frame, self.controller = frame, controller\n",
+      "after": "        self.frame, self.controller = frame, controller\n        self._tr = tr\n"
+    },
+    {
+      "before": "controller.status_text() if controller.entitlement is None",
+      "after": "controller.status_text(translate=tr) if controller.entitlement is None"
+    },
+    {
+      "before": "        def add(label, callback):\n",
+      "after": "        def add(label, callback):\n            label = tr(label)\n"
+    },
+    {
+      "before": "    def on_import(self, event=None):\n",
+      "after": "    def on_import(self, event=None):\n        tr = self._tr\n"
+    },
+    {
+      "before": "    def on_refresh(self, event=None):\n",
+      "after": "    def on_refresh(self, event=None):\n        tr = self._tr\n"
+    },
+    {
+      "before": "    def on_update(self, event=None):\n",
+      "after": "    def on_update(self, event=None):\n        tr = self._tr\n"
+    },
+    {
+      "before": "def show_permission_review(frame, controller, review):\n",
+      "after": "def show_permission_review(frame, controller, review):\n    tr = dialog_translator(frame, _UK)\n"
+    },
+    {
+      "before": "def show_update_review(frame, controller, repository, release):\n",
+      "after": "def show_update_review(frame, controller, repository, release):\n    tr = dialog_translator(frame, _UK)\n"
+    },
+    {
+      "before": "def _read_status(frame, controller):\n",
+      "after": "def _read_status(frame, controller):\n    tr = dialog_translator(frame, _UK)\n"
+    },
+    {
+      "before": "lambda: self.controller.preview_file(path),",
+      "after": "lambda: self.controller.preview_file(path, translate=tr),"
+    },
+    {
+      "before": "lambda: self.controller.check_renewal(cancelled=self.frame.cancel_event.is_set),",
+      "after": "lambda: self.controller.check_renewal(cancelled=self.frame.cancel_event.is_set, translate=tr),"
+    },
+    {
+      "before": "value=release_text(release),",
+      "after": "value=release_text(release, translate=tr),"
+    },
+    {
+      "before": "frame.run_job('Read signed client status', controller.status_text,",
+      "after": "frame.run_job('Read signed client status', lambda: controller.status_text(translate=tr),"
+    },
+    {
+      "before": "        done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)\n            + '\\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))",
+      "after": "        done=lambda package: frame.report(tr('Verified update package prepared: {path}\\n'\n            'The running application and open work are unchanged. Use the owner-provided installation procedure for activation.',\n            path=str(package.path))))"
+    },
+    {
+      "before": "'Review signed permission'",
+      "after": "tr('Review signed permission')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Signed permission and owner terms'",
+      "after": "tr('Signed permission and owner terms')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'I reviewed the permission and terms above'",
+      "after": "tr('I reviewed the permission and terms above')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Accept reviewed permission and terms'",
+      "after": "tr('Accept reviewed permission and terms')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Import this signed permission'",
+      "after": "tr('Import this signed permission')",
+      "all_occurrences": 2
+    },
+    {
+      "before": "'Cancel'",
+      "after": "tr('Cancel')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'License and signed updates'",
+      "after": "tr('License and signed updates')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Choose Refresh license status to verify the saved permission.'",
+      "after": "tr('Choose Refresh license status to verify the saved permission.')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'License and update status'",
+      "after": "tr('License and update status')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Close'",
+      "after": "tr('Close')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Choose the signed permission file'",
+      "after": "tr('Choose the signed permission file')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'JSON documents (*.json)|*.json'",
+      "after": "tr('JSON documents (*.json)|*.json')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Verify signed permission file'",
+      "after": "tr('Verify signed permission file')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'The signed permission could not be verified. Check its publisher, product, device, validity and matching terms.'",
+      "after": "tr('The signed permission could not be verified. Check its publisher, product, device, validity and matching terms.')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Check signed renewal'",
+      "after": "tr('Check signed renewal')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.'",
+      "after": "tr('Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Choose the signed offline repository folder'",
+      "after": "tr('Choose the signed offline repository folder')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Check signed offline update'",
+      "after": "tr('Check signed offline update')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Import reviewed signed permission'",
+      "after": "tr('Import reviewed signed permission')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'The reviewed signed permission was imported. Use Help, License and signed updates to read its current status.'",
+      "after": "tr('The reviewed signed permission was imported. Use Help, License and signed updates to read its current status.')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'The permission could not be imported. The previous verified permission remains available for recovery.'",
+      "after": "tr('The permission could not be imported. The previous verified permission remains available for recovery.')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Review signed update'",
+      "after": "tr('Review signed update')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Verified update details'",
+      "after": "tr('Verified update details')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Download verified package'",
+      "after": "tr('Download verified package')",
+      "all_occurrences": 2
+    },
+    {
+      "before": "'Prepare signed update package'",
+      "after": "tr('Prepare signed update package')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Read signed client status'",
+      "after": "tr('Read signed client status')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "'Signed client status is unavailable. Reading, saving, export, backup and recovery remain available.'",
+      "after": "tr('Signed client status is unavailable. Reading, saving, export, backup and recovery remain available.')",
+      "all_occurrences": 1
+    },
+    {
+      "before": "    layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)\n",
+      "after": "    dialog.FindWindow(wx.ID_CANCEL).SetLabel(tr('Cancel'))\n    dialog.FindWindow(wx.ID_CANCEL).SetName(tr('Cancel'))\n    layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)\n"
+    },
+    {
+      "before": "\n\nclass GrantReviewDialog(wx.Dialog):",
+      "after": "\n\n# Translate only application-owned chrome and templates. Signed data, owner\n# terms, release notes, paths and identifiers remain verbatim.\n_UK = {\n    \"Review signed permission\": \"Перегляд підписаного дозволу\",\n    \"Signed permission and owner terms\": \"Підписаний дозвіл та умови власника\",\n    \"I reviewed the permission and terms above\": \"Я ознайомився з наведеними дозволом та умовами\",\n    \"Accept reviewed permission and terms\": \"Погодитися з переглянутими дозволом та умовами\",\n    \"Import this signed permission\": \"Імпортувати цей підписаний дозвіл\",\n    \"Cancel\": \"Скасувати\",\n    \"License and signed updates\": \"Ліцензія й підписані оновлення\",\n    \"Choose Refresh license status to verify the saved permission.\": \"Виберіть «Оновити стан ліцензії», щоб перевірити збережений дозвіл.\",\n    \"License and update status\": \"Стан ліцензії й оновлень\",\n    \"Refresh license status\": \"Оновити стан ліцензії\",\n    \"Import signed permission file\": \"Імпортувати файл підписаного дозволу\",\n    \"Check renewal now\": \"Перевірити поновлення зараз\",\n    \"Check offline update repository\": \"Перевірити автономне сховище оновлень\",\n    \"Close\": \"Закрити\",\n    \"Choose the signed permission file\": \"Виберіть файл підписаного дозволу\",\n    \"JSON documents (*.json)|*.json\": \"Документи JSON (*.json)|*.json\",\n    \"Verify signed permission file\": \"Перевірка файла підписаного дозволу\",\n    \"The signed permission could not be verified. Check its publisher, product, device, validity and matching terms.\": \"Не вдалося перевірити підписаний дозвіл. Перевірте видавця, продукт, пристрій, строк дії та відповідність умов.\",\n    \"Check signed renewal\": \"Перевірка підписаного поновлення\",\n    \"Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.\": \"Поновлення скасовано або недоступне. Останній перевірений дозвіл і доступ до наявної роботи збережено.\",\n    \"Choose the signed offline repository folder\": \"Виберіть папку підписаного автономного сховища\",\n    \"Check signed offline update\": \"Перевірка підписаного автономного оновлення\",\n    \"Import reviewed signed permission\": \"Імпортування переглянутого підписаного дозволу\",\n    \"The reviewed signed permission was imported. Use Help, License and signed updates to read its current status.\": \"Переглянутий підписаний дозвіл імпортовано. Щоб прочитати поточний стан, відкрийте «Довідка», «Ліцензія й підписані оновлення».\",\n    \"The permission could not be imported. The previous verified permission remains available for recovery.\": \"Не вдалося імпортувати дозвіл. Попередній перевірений дозвіл залишається доступним для відновлення.\",\n    \"Review signed update\": \"Перегляд підписаного оновлення\",\n    \"Verified update details\": \"Відомості про перевірене оновлення\",\n    \"Download verified package\": \"Завантажити перевірений пакет\",\n    \"Prepare signed update package\": \"Підготовка пакета підписаного оновлення\",\n    \"Verified update package prepared: {path}\\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.\": \"Перевірений пакет оновлення підготовлено: {path}\\nЗапущена програма й відкрита робота залишаються без змін. Для застосування скористайтеся процедурою встановлення від власника.\",\n    \"Read signed client status\": \"Читання стану підписаного клієнта\",\n    \"Signed client status is unavailable. Reading, saving, export, backup and recovery remain available.\": \"Стан підписаного клієнта недоступний. Читання, збереження, експорт, резервне копіювання й відновлення залишаються доступними.\",\n    \"Private perpetual installation. Local operation does not require an account or periodic connection. Reading, export, backups, recovery and existing outputs remain available.\": \"Приватна безстрокова версія. Локальна робота не потребує облікового запису чи періодичного підключення. Читання, експорт, резервні копії, відновлення й наявні результати залишаються доступними.\",\n    \"No managed grant has been approved. Reading, export, backup and recovery remain available.\": \"Керований дозвіл ще не затверджено. Читання, експорт, резервне копіювання й відновлення залишаються доступними.\",\n    \"A signed revocation stops new managed operations. Existing work and data access remain available.\": \"Підписане відкликання зупиняє нові керовані операції. Наявна робота й доступ до даних залишаються доступними.\",\n    \"The signed entitlement is valid.\": \"Підписаний дозвіл чинний.\",\n    \"Refresh is unavailable or overdue. The signed offline grace remains valid.\": \"Поновлення недоступне або прострочене. Підписаний пільговий строк автономної роботи ще діє.\",\n    \"The managed entitlement needs renewal. Reading, export, backup, recovery and prior outputs remain available.\": \"Керований дозвіл потребує поновлення. Читання, експорт, резервне копіювання, відновлення й попередні результати залишаються доступними.\",\n    \"Signed client state requires review or owner recovery. Reading, export, backup and recovery remain available.\": \"Стан підписаного клієнта потребує перевірки або відновлення власником. Читання, експорт, резервне копіювання й відновлення залишаються доступними.\",\n    \"Signed offline update checks are available.\": \"Перевірка підписаних автономних оновлень доступна.\",\n    \"No signed update source has been configured for this installation.\": \"Для цього встановлення не налаштовано джерела підписаних оновлень.\",\n    \"Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.\": \"Оновлення й поновлення не позбавляють доступу до читання, експорту, резервних копій, відновлення чи попередніх результатів.\",\n    \"The signed permission was imported. Its automatic renewal schedule needs attention.\": \"Підписаний дозвіл імпортовано. Розклад його автоматичного поновлення потребує уваги.\",\n    \"Automatic renewal has not run.\": \"Автоматичне поновлення ще не виконувалося.\",\n    \"Renewal requires explicit review. The last verified entitlement is retained.\": \"Поновлення потребує явного перегляду. Останній перевірений дозвіл збережено.\",\n    \"Renewal review acknowledged by another client. The last verified entitlement is retained.\": \"Інший клієнт підтвердив перегляд поновлення. Останній перевірений дозвіл збережено.\",\n    \"Checking the configured authority in the background.\": \"Фонова перевірка налаштованого органу видачі дозволів.\",\n    \"Automatic renewal could not start. The last verified entitlement is retained.\": \"Не вдалося розпочати автоматичне поновлення. Останній перевірений дозвіл збережено.\",\n    \"Renewal was not sent because its safety state could not be saved.\": \"Запит поновлення не надіслано, оскільки не вдалося зберегти його захисний стан.\",\n    \"The signed entitlement was refreshed without changing accepted terms.\": \"Підписаний дозвіл поновлено без зміни погоджених умов.\",\n    \"The authority response needs explicit review. The last verified entitlement is retained.\": \"Відповідь органу видачі дозволів потребує явного перегляду. Останній перевірений дозвіл збережено.\",\n    \"Renewal was cancelled. The last verified entitlement is retained.\": \"Поновлення скасовано. Останній перевірений дозвіл збережено.\",\n    \"Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.\": \"Поновлення тимчасово недоступне. Заплановано повторну спробу з обмеженнями; останній перевірений дозвіл збережено.\",\n    \"Renewal finished, but its outcome could not be saved. Review client settings.\": \"Поновлення завершено, але не вдалося зберегти результат. Перевірте налаштування клієнта.\",\n    \"Renewal review acknowledged. The last verified entitlement is retained.\": \"Перегляд поновлення підтверджено. Останній перевірений дозвіл збережено.\",\n    \"Automatic renewal needs attention. The last verified permission is retained.\": \"Автоматичне поновлення потребує уваги. Останній перевірений дозвіл збережено.\",\n    \"Grant sequence: {sequence}\": \"Порядковий номер дозволу: {sequence}\",\n    \"Valid until: {date}\": \"Чинний до: {date}\",\n    \"No expiry\": \"Без обмеження строку\",\n    \"Product: {product}\": \"Продукт: {product}\",\n    \"Profile: {profile}\": \"Профіль: {profile}\",\n    \"Features: {features}\": \"Можливості: {features}\",\n    \"None\": \"Немає\",\n    \"Offline grace until: {date}\": \"Пільговий строк автономної роботи до: {date}\",\n    \"Revoked: {revoked}\": \"Відкликано: {revoked}\",\n    \"Yes\": \"Так\",\n    \"No\": \"Ні\",\n    \"Owner policy: {policy}\": \"Політика власника: {policy}\",\n    \"Terms identity: {digest}\": \"Контрольна сума умов: {digest}\",\n    \"Terms supplied by the owner:\": \"Умови, надані власником:\",\n    \"Reading, export, backups, recovery and prior outputs remain available.\": \"Читання, експорт, резервні копії, відновлення й попередні результати залишаються доступними.\",\n    \"Channel: {channel}\": \"Канал: {channel}\",\n    \"Version: {version}; build {build}\": \"Версія: {version}; збірка {build}\",\n    \"Source commit: {commit}\": \"Коміт вихідного коду: {commit}\",\n    \"Data schema: {schema}\": \"Версія структури даних: {schema}\",\n    \"Target: {target}\": \"Цільовий пакет: {target}\",\n    \"Bytes: {bytes}\": \"Байтів: {bytes}\",\n    \"Package SHA256: {digest}\": \"SHA256 пакета: {digest}\",\n    \"This action prepares the verified package. It does not interrupt open work or replace the running application.\": \"Ця дія готує перевірений пакет. Вона не перериває відкриту роботу й не замінює запущену програму.\"\n}\n\n\nclass GrantReviewDialog(wx.Dialog):"
+    },
+    {
+      "before": "        self.text = wx.TextCtrl(self, value=review.description, style=wx.TE_MULTILINE | wx.TE_READONLY)\n",
+      "after": "        layout.Add(wx.StaticText(self, label=tr('Signed permission and owner terms')), 0, wx.ALL, 8)\n        self.text = wx.TextCtrl(self, value=review.description, style=wx.TE_MULTILINE | wx.TE_READONLY)\n"
+    },
+    {
+      "before": "        self.text = wx.TextCtrl(self, value=status_text, style=wx.TE_MULTILINE | wx.TE_READONLY)\n",
+      "after": "        layout.Add(wx.StaticText(self, label=tr('License and update status')), 0, wx.ALL, 8)\n        self.text = wx.TextCtrl(self, value=status_text, style=wx.TE_MULTILINE | wx.TE_READONLY)\n"
+    },
+    {
+      "before": "    text = wx.TextCtrl(dialog, value=release_text(release, translate=tr), style=wx.TE_MULTILINE | wx.TE_READONLY)\n",
+      "after": "    layout.Add(wx.StaticText(dialog, label=tr('Verified update details')), 0, wx.ALL, 8)\n    text = wx.TextCtrl(dialog, value=release_text(release, translate=tr), style=wx.TE_MULTILINE | wx.TE_READONLY)\n"
+    }
+  ],
+  "controller_original_tests_retained": true,
+  "controller_added_cases": 7,
+  "headless_trust_cases_expected": 36,
+  "headless_voice_cases_expected": 40,
+  "independent_reviews": [
+    "92f28dde3e312916751699a2d9886d9ff6ff64da",
+    "8521e211ddf3d7c993bbe28201bb545e102873bb",
+    "b024565153d1d17c49e4b9ce60e91d67951e8ba2"
+  ],
+  "kx47_transform_packet": "751df1a85b62bfd4a4b122f332a8088fee4f4f45",
+  "native_probe_extension": "IN_PREPARATION; not included in this source checkpoint",
+  "preserved": [
+    "Canonical English menu registrations and command IDs",
+    "Raw signed owner terms and update release notes",
+    "Explicit grant and voice permission controls",
+    "All backend import/renewal/download/renderer/input semantics",
+    "All existing tests"
+  ],
+  "root_exact_inverse_verification": true
+}

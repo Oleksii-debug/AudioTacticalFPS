@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "application_repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "workflow_path": ".github/workflows/resonance-fast-native-contracts.yml",
+  "workflow_git_blob": "74a9da0c15882a77b508ae0518458b5d771300dd",
+  "workflow_bytes": 13666,
+  "proposed_qualification_branch": "resonance/fast-native-contracts-79a7-20261203-764ac38",
+  "canonical_setup_workflow_blob": "01af05b2cdd306a324b559d438286cca869273ab",
+  "reviewed_setup_commands": [
+    "pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock",
+    "pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0",
+    "pip install --no-deps .",
+    "pip install '.[test,sync]'"
+  ],
+  "source_binding": "exact HEAD/tree; git diff HEAD; five fixed source/gate blobs, SHA256 and byte counts before/after",
+  "runner_matrix": [
+    "windows-2022",
+    "ubuntu-24.04"
+  ],
+  "python": "3.11 x64 selected by the same immutable setup-python action as canonical source CI; actual host recorded",
+  "source_modules": {
+    "tests/ui/test_audio_native_probe_policy.py": 33,
+    "tests/audio/test_dordiai_native_child.py": 49
+  },
+  "ci_check_git_blob": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+  "ci_check_policy_unchanged": {
+    "sequential": true,
+    "per_module_timeout_seconds": 600,
+    "child_stream_bound_bytes": 16777216,
+    "require_all_collected": true,
+    "no_skip_xfail_xpass_deselection": true,
+    "network_policy": "offline",
+    "source_mode": true
+  },
+  "job_timeout_minutes": 35,
+  "test_step_timeout_minutes": 22,
+  "receipt_acceptance": "exactly two unique complete PASS summaries with 33 and 49 cases, all failures/skips/pytest exits zero; outer ci_check exit zero; exactly one successful two-suite completion; source unchanged",
+  "retention": "full combined required-suite output, interpreter and dependency metadata, before/after source proofs and strict qualification JSON",
+  "qualification_execution": "NOT_RUN",
+  "yaml_and_shell_execution": "NOT_RUN",
+  "gui_nvda": "NOT_RUN",
+  "private_engine_models": "NOT_RUN",
+  "ref_mutation": "NONE",
+  "readback_equal": true,
+  "exact79_module_and_runner_bindings": true,
+  "run_blocks": 6,
+  "max_run_chars": 3524,
+  "run_block_chars": [
+    2251,
+    1660,
+    847,
+    426,
+    447,
+    3524
+  ]
+}

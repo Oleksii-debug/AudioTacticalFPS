@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "scope": "Independent source-only review of exact fast native source contracts workflow",
+  "workflow_blob": "74a9da0c15882a77b508ae0518458b5d771300dd",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "verdict": "NO_CONCRETE_STATIC_BLOCKER_FOUND",
+  "execution": "NOT_RUN",
+  "reviewed_source_blobs": {
+    "carr-library/scripts/ci_check.py": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+    "carr-library/src/carr_library/audio/dordiai_worker.py": "c8476256ff6b2ab038ef53a4cff200acafc7f614",
+    "carr-library/tests/audio/test_dordiai_native_child.py": "a553ed74f3b29c1e485f0a3e6f42b90d306931f4",
+    "carr-library/tests/ui/probe_catalog_quality_providers.py": "b99373dfc40558a732aae67e9600eb3f9e678f27",
+    "carr-library/tests/ui/test_audio_native_probe_policy.py": "98492286dd138d2a86bf21b3c2425c127c88e12e"
+  },
+  "findings": [
+    "Both complete modules are invoked in source mode, with no skip or failure admission.",
+    "The unchanged checker retains600-second per-module timeout,16MiB output stream limits and offline policy.",
+    "Expected33/49 output rows and final complete-suite marker match the actual checker format; duplicate/missing/count-mismatched rows cannot pass.",
+    "Windows captures the native Python exit code immediately after Tee-Object; Linux captures both PIPESTATUS values.",
+    "Exact Git HEAD/tree and tracked-source differences bracket execution; the five focused files have independent Git-blob/SHA256 receipts.",
+    "Platform venvs and dependencies match the existing source gates. No models or native GUI results are asserted.",
+    "Always-run preservation fails closed if before/run evidence is absent; artifacts retain original bounded logs."
+  ],
+  "limitations": [
+    "No local syntax/PowerShell/GitHub execution was performed in this review.",
+    "Expected counts remain gate requirements until actual runs complete.",
+    "The source tests do not replace native MSAA/UIA/NVDA or owner model qualification."
+  ]
+}

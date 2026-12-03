@@ -1,0 +1,30 @@
+{
+  "status": "OBSERVED_FAILURE",
+  "application_commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+  "qualification_commit": "bcc7c48800e4113792d9dcbad7d08600807bd7a6",
+  "run_id": 47087034429,
+  "job_id": 144185753953,
+  "raw_log_blob": "b1afccfbd88db8743f415d38934b92afb421259d",
+  "raw_log_chars": 77870,
+  "actual_failure": "Installed identity preflight executed build-only packaging/source_wheel.py inside the sealed CORE runtime. That verifier imports packaging.utils and packaging.version; packaging is absent from the existing 18-pin runtime. ModuleNotFoundError: No module named 'packaging'.",
+  "position": "Require actual installed controls and generated NVDA speech: before native controls, in embedded checkInstalled.",
+  "observed_before_failure": [
+    "Exact checkout and qualification syntax",
+    "Sealed core assembly",
+    "Shipped native preparation route",
+    "NVDA input acquisition",
+    "Offline installed CORE native dependency check and existing self-test invoked by installer"
+  ],
+  "native_controls": "NOT_RUN",
+  "nvda_generated_speech": "NOT_RUN",
+  "application_change_required": "NONE established by this failure",
+  "host_python": "3.11.9",
+  "installed_python": "3.11.18",
+  "artifact": {
+    "id": 15713931850,
+    "bytes": 3939,
+    "sha256": "afbdff38b4a6848ecca52e33bce754650cbdf578d53032ae410ea982cf5e3b95",
+    "expires": "2026-12-10"
+  },
+  "corrective_scope": "Qualification only: keep the original full source-wheel verifier on the build host and consume immutable checksum-bound JSON in the isolated installed interpreter. Preserve all original Python/wheel/native/offline/deadline checks."
+}

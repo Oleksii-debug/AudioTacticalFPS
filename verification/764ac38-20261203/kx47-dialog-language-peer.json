@@ -1,0 +1,72 @@
+{
+  "kind": "independent-kx47-dialog-presentation-source-review",
+  "base_app": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "packet": "751df1a85b62bfd4a4b122f332a8088fee4f4f45",
+  "reviewer": "release_state",
+  "verdict": "No concrete source/API blocker found",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "baseline": "b89d10ce2fff141daa321d03bcd2cd231390c94c",
+      "candidate": "4379d7786e022a61288b113b748ce5a791b4b433",
+      "sha256": "119a4f392a482f7f2a805f858b4c934d191e6a5f31f01e1462a59fbe51b9a773"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "baseline": "a5dca76e81675b77990abe0e0dc59137cb45825c",
+      "candidate": "95e9f1c0eb5044adfcf3343056231fbf7bc66580",
+      "sha256": "7c436818f04bc1e3c1e7d20c3d854c968a2adb561fb3d0c21d32e0c66bb1454c"
+    },
+    {
+      "path": "carr-library/tests/ui/test_kx47_dialog_language.py",
+      "baseline": null,
+      "candidate": "47f3a411d95b2728303c80ff61681be867836852",
+      "sha256": "20aa828f1e9ebea0e20229954c6c7d12123bf262eb4a0eb4dc005fd49efdc45f"
+    }
+  ],
+  "transforms": [
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "transforms": 12,
+      "sha256": "119a4f392a482f7f2a805f858b4c934d191e6a5f31f01e1462a59fbe51b9a773",
+      "declared_sha256": "119a4f392a482f7f2a805f858b4c934d191e6a5f31f01e1462a59fbe51b9a773",
+      "source_reconstructs": true,
+      "inverse_exact": true,
+      "work_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "transforms": 8,
+      "sha256": "7c436818f04bc1e3c1e7d20c3d854c968a2adb561fb3d0c21d32e0c66bb1454c",
+      "declared_sha256": "7c436818f04bc1e3c1e7d20c3d854c968a2adb561fb3d0c21d32e0c66bb1454c",
+      "source_reconstructs": true,
+      "inverse_exact": true,
+      "work_exact": true
+    }
+  ],
+  "template_checks": [
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "template_pairs": 17,
+      "exact_fields": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "template_pairs": 14,
+      "exact_fields": true
+    }
+  ],
+  "confirmed": [
+    "Both complete work() bodies are byte-identical; resource reservations, cancellation, exact manifest hash registration, authority flag and engine arguments are unchanged.",
+    "Permission controls retain YES_NO|NO_DEFAULT|ICON_QUESTION and only wx.ID_YES can continue. Existing try/finally modal destruction is retained.",
+    "New translations affect stable application text only. Editable defaults, reference transcript, paths, language codes, device and carrier IDs remain literal. Template values are formatted once.",
+    "dialog_translator captures the owning frame language; unknown languages keep English. Existing localize_dialog_buttons preserves stock modal IDs and sets accessible names using accessible_caption.",
+    "Current NativeDialogs.fields creates an immediate StaticText before each TextCtrl. The candidate reuses this established native association rather than adding SetName-only custom fields.",
+    "All 40 expected parameter cases were read, including grant refusal/close, cancellation at each input stage, parent overlap and duplicate-language guards. Existing Control,parent,studio fixture and helper APIs match the candidate callers."
+  ],
+  "case_count_expected": 40,
+  "case_count_collected": null,
+  "execution": "NOT_RUN",
+  "native_accessibility": "NOT_RUN",
+  "limitations": "JavaScript text/hash/inverse checks and complete source/API review only; no Python compilation, collection, model execution or native Windows claim. No source/ref mutations."
+}

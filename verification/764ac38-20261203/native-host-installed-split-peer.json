@@ -1,0 +1,77 @@
+{
+  "schema": "resonance-native-host-installed-verifier-independent-review/1",
+  "reviewer": "release_state",
+  "base_qualification_commit": "8ae0384ba7d6e9c312c4eeccc99eb71fea0e9c32",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "packet": "b6a5078b10ebbecc755d39c15c79373636e13edc",
+  "script": {
+    "blob": "a34aaf82c4dd5a696c19603d34db54a5699eec3a",
+    "sha256": "e99cab1744b800d22fc82444f231a71ea28a550a1d0fae9aa4b150461d772d34"
+  },
+  "workflow": {
+    "blob": "356f8a1a6ae74efead972c3c6c1382db70b6daca",
+    "sha256": "73743c6b6d92d7bd340b5d388a79d8bda63e2edc45bc063e441ca84c9f3f0f51"
+  },
+  "inverse_checks": [
+    {
+      "name": "script",
+      "transforms": 7,
+      "forward": true,
+      "inverse": true
+    },
+    {
+      "name": "workflow",
+      "transforms": 2,
+      "forward": true,
+      "inverse": true
+    }
+  ],
+  "original_failure": {
+    "status": "OBSERVED_FAILURE",
+    "application_commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+    "qualification_commit": "bcc7c48800e4113792d9dcbad7d08600807bd7a6",
+    "run_id": 47087034429,
+    "job_id": 144185753953,
+    "raw_log_blob": "b1afccfbd88db8743f415d38934b92afb421259d",
+    "raw_log_chars": 77870,
+    "actual_failure": "Installed identity preflight executed build-only packaging/source_wheel.py inside the sealed CORE runtime. That verifier imports packaging.utils and packaging.version; packaging is absent from the existing 18-pin runtime. ModuleNotFoundError: No module named 'packaging'.",
+    "position": "Require actual installed controls and generated NVDA speech: before native controls, in embedded checkInstalled.",
+    "observed_before_failure": [
+      "Exact checkout and qualification syntax",
+      "Sealed core assembly",
+      "Shipped native preparation route",
+      "NVDA input acquisition",
+      "Offline installed CORE native dependency check and existing self-test invoked by installer"
+    ],
+    "native_controls": "NOT_RUN",
+    "nvda_generated_speech": "NOT_RUN",
+    "application_change_required": "NONE established by this failure",
+    "host_python": "3.11.9",
+    "installed_python": "3.11.18",
+    "artifact": {
+      "id": 15713931850,
+      "bytes": 3939,
+      "sha256": "afbdff38b4a6848ecca52e33bce754650cbdf578d53032ae410ea982cf5e3b95",
+      "expires": "2026-12-10"
+    },
+    "corrective_scope": "Qualification only: keep the original full source-wheel verifier on the build host and consume immutable checksum-bound JSON in the isolated installed interpreter. Preserve all original Python/wheel/native/offline/deadline checks."
+  },
+  "verdict": "No concrete source/API/control-flow blocker found",
+  "checks": [
+    "The original complete source_wheel verifier remains unchanged and runs on the Windows build host, where the workflow explicitly installs packaging. No dependency is added to the sealed core runtime.",
+    "The installed interpreter consumes JSON only after checking its command-line SHA256; it verifies source commit/tree, source verifier hash, manifest bytes, actual wheel bytes and manifest wheel hash before accepting the host result.",
+    "All457 declared installed Python files and all544 non-RECORD installed wheel members remain independently verified inside the isolated installed interpreter.",
+    "Both installed invocations receive the same immutable proof path/hash. Equal installed before/after records, a complete repeated host source-wheel check and unchanged original proof bytes are mandatory before final PASS.",
+    "The original source_wheel return values are deterministic counts, Git identities, project identities and the exact parsed wheel digest; repeated proof equality does not compare timestamps or temporary output paths.",
+    "All original native actions, real provider/NVDA probes, source-versus-installed reporting, program firewall/profile cleanup and deadlines are byte-identical outside the seven specified regions.",
+    "The existing syntax gate now explicitly parses and compiles checkSourceWheel, checkInstalled and runInstalledResearch as Python3.11 source; no native observation is replaced by this syntax stage.",
+    "Actual newline literals in the emitted JSON writer were inspected; the proof JSON ends with a newline, not a literal backslash sequence."
+  ],
+  "execution": {
+    "powershell_parse": "NOT_RUN",
+    "python_compile": "NOT_RUN",
+    "installed_or_native": "NOT_RUN"
+  },
+  "scope": "Read-only exact source and inverse review; no application/ref mutation."
+}

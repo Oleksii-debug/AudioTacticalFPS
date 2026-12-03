@@ -1,0 +1,154 @@
+{
+  "schema": "resonance-trust-presentation-independent-source-review-v1",
+  "reviewer": "release_state",
+  "base_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "files": {
+    "controller": {
+      "baseline_blob": "5aedd123d6d915677e68c53408f18efeb2e47184",
+      "candidate_blob": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185",
+      "sha256": "72afa7b2fa6feda222fc429ea392f3f96fb06175c485da89d5818db0be408ceb"
+    },
+    "ui": {
+      "baseline_blob": "723e983a3ded2d7975521e945c385e3390149771",
+      "candidate_blob": "314b9cfab31fb148834c2ff2fa8b3cd2f3102b93",
+      "sha256": "0466606222ee3e1cc4d1c1c90575c9efb3713124b7752fd96051a2524e0f55f4"
+    },
+    "controller_tests": {
+      "baseline_blob": "0f639d22177d8ee79eb20fcbefc1f025ed395960",
+      "candidate_blob": "78cf22881b8ebbff5f830d3f67d250bad3679a23",
+      "sha256": "969f42856142aac0db5bca67daf4876614854ed91f7639e8260ba3510b82654e",
+      "original_complete_prefix_unchanged": true,
+      "appended_cases_expected": 7
+    }
+  },
+  "verdict": "No concrete security or callback-threading regression found in the reviewed localization changes.",
+  "checks": {
+    "unchanged_methods": [
+      "__init__",
+      "import_review",
+      "check_repository",
+      "download_review"
+    ],
+    "renewal_only_signature_and_final_presentation_forwarding": true,
+    "menu_and_idle_host_block_byte_identical": true,
+    "translation_entries": 79,
+    "all_template_field_sets_equal": true,
+    "templated_messages": [
+      {
+        "source": "Verified update package prepared: {path}\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.",
+        "fields": [
+          "path"
+        ]
+      },
+      {
+        "source": "Grant sequence: {sequence}",
+        "fields": [
+          "sequence"
+        ]
+      },
+      {
+        "source": "Valid until: {date}",
+        "fields": [
+          "date"
+        ]
+      },
+      {
+        "source": "Product: {product}",
+        "fields": [
+          "product"
+        ]
+      },
+      {
+        "source": "Profile: {profile}",
+        "fields": [
+          "profile"
+        ]
+      },
+      {
+        "source": "Features: {features}",
+        "fields": [
+          "features"
+        ]
+      },
+      {
+        "source": "Offline grace until: {date}",
+        "fields": [
+          "date"
+        ]
+      },
+      {
+        "source": "Revoked: {revoked}",
+        "fields": [
+          "revoked"
+        ]
+      },
+      {
+        "source": "Owner policy: {policy}",
+        "fields": [
+          "policy"
+        ]
+      },
+      {
+        "source": "Terms identity: {digest}",
+        "fields": [
+          "digest"
+        ]
+      },
+      {
+        "source": "Channel: {channel}",
+        "fields": [
+          "channel"
+        ]
+      },
+      {
+        "source": "Version: {version}; build {build}",
+        "fields": [
+          "build",
+          "version"
+        ]
+      },
+      {
+        "source": "Source commit: {commit}",
+        "fields": [
+          "commit"
+        ]
+      },
+      {
+        "source": "Data schema: {schema}",
+        "fields": [
+          "schema"
+        ]
+      },
+      {
+        "source": "Target: {target}",
+        "fields": [
+          "target"
+        ]
+      },
+      {
+        "source": "Bytes: {bytes}",
+        "fields": [
+          "bytes"
+        ]
+      },
+      {
+        "source": "Package SHA256: {digest}",
+        "fields": [
+          "digest"
+        ]
+      }
+    ]
+  },
+  "findings": [
+    "dialog_translator resolves the owning frame locale before returning its formatting closure; callbacks used in background jobs perform no wx access.",
+    "Raw signed envelope bytes, signature/digest arguments, owner terms and release notes remain unchanged. Translation wraps application templates while identifiers, paths and policy values are inserted once as literal formatting values.",
+    "The default callback preserves source messages and normal formatting. Default English byte compatibility is covered by the appended original-format cases but has not been executed in this review.",
+    "Explicit acceptance/cancellation, trust-store verification, update download, renewal timing and authority are unchanged."
+  ],
+  "existing_native_gap": "The three existing read-only multiline trust/review TextCtrls still lack preceding StaticText captions in candidate314b. Root was informed; SetName-only assertions would not prove native MSAA names. This is separate from the security/presentation review.",
+  "execution": {
+    "compile": "NOT_RUN",
+    "controller_tests": "NOT_RUN",
+    "native_ui": "NOT_RUN"
+  }
+}

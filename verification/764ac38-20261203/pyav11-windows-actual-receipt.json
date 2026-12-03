@@ -1,0 +1,167 @@
+{
+  "schema": "resonance-pyav11-actual-windows-primary-observation-v1",
+  "qualification": {
+    "branch": "resonance/pyav11-windows-20261203-764ac38",
+    "commit": "0535674ff4c82150907ea85058972683ab4cf7ba",
+    "run_id": 47075970758,
+    "job_id": 144147173374,
+    "job_conclusion": "success",
+    "os": "Microsoft Windows Server2022 x64",
+    "python": "3.11.9",
+    "visual_studio": "2022 Developer Command Prompt17.14.45"
+  },
+  "raw_log": {
+    "blob": "f27f9a252dee597d6a91c2544107ca8e787f0e97",
+    "sha256": "26e82caccf54e27b193f462cda67d8dd06775aca58acb102925e7dfd2be27e53"
+  },
+  "actual_stages": [
+    {
+      "utc": "2026-12-03T11:16:15.7398715Z",
+      "event": "START",
+      "stage": "create-build-environment"
+    },
+    {
+      "utc": "2026-12-03T11:16:19.1841813Z",
+      "event": "COMPLETED",
+      "stage": "create-build-environment"
+    },
+    {
+      "utc": "2026-12-03T11:16:19.1885395Z",
+      "event": "START",
+      "stage": "install-build-tools"
+    },
+    {
+      "utc": "2026-12-03T11:16:20.8976589Z",
+      "event": "COMPLETED",
+      "stage": "install-build-tools"
+    },
+    {
+      "utc": "2026-12-03T11:16:20.8977321Z",
+      "event": "START",
+      "stage": "build-tools-pip-check"
+    },
+    {
+      "utc": "2026-12-03T11:16:21.4028768Z",
+      "event": "COMPLETED",
+      "stage": "build-tools-pip-check"
+    },
+    {
+      "utc": "2026-12-03T11:16:23.2412228Z",
+      "event": "START",
+      "stage": "compiler-version"
+    },
+    {
+      "utc": "2026-12-03T11:16:23.8515751Z",
+      "event": "COMPLETED",
+      "stage": "compiler-version"
+    },
+    {
+      "utc": "2026-12-03T11:16:23.8519053Z",
+      "event": "START",
+      "stage": "build-av11"
+    },
+    {
+      "utc": "2026-12-03T11:17:03.6747359Z",
+      "event": "COMPLETED",
+      "stage": "build-av11"
+    },
+    {
+      "utc": "2026-12-03T11:17:03.6749216Z",
+      "event": "START",
+      "stage": "delvewheel-repair"
+    },
+    {
+      "utc": "2026-12-03T11:17:10.8032873Z",
+      "event": "COMPLETED",
+      "stage": "delvewheel-repair"
+    },
+    {
+      "utc": "2026-12-03T11:17:10.8034530Z",
+      "event": "START",
+      "stage": "delvewheel-show"
+    },
+    {
+      "utc": "2026-12-03T11:17:11.3085745Z",
+      "event": "COMPLETED",
+      "stage": "delvewheel-show"
+    },
+    {
+      "utc": "2026-12-03T11:17:11.7112549Z",
+      "event": "START",
+      "stage": "create-clean-runtime"
+    },
+    {
+      "utc": "2026-12-03T11:17:14.6305926Z",
+      "event": "COMPLETED",
+      "stage": "create-clean-runtime"
+    },
+    {
+      "utc": "2026-12-03T11:17:14.6314582Z",
+      "event": "START",
+      "stage": "install-clean-runtime"
+    },
+    {
+      "utc": "2026-12-03T11:17:16.5408331Z",
+      "event": "COMPLETED",
+      "stage": "install-clean-runtime"
+    },
+    {
+      "utc": "2026-12-03T11:17:16.5408813Z",
+      "event": "START",
+      "stage": "runtime-pip-check"
+    },
+    {
+      "utc": "2026-12-03T11:17:16.9449965Z",
+      "event": "COMPLETED",
+      "stage": "runtime-pip-check"
+    },
+    {
+      "utc": "2026-12-03T11:17:16.9451797Z",
+      "event": "START",
+      "stage": "native-import-decode"
+    },
+    {
+      "utc": "2026-12-03T11:17:18.0521909Z",
+      "event": "COMPLETED",
+      "stage": "native-import-decode"
+    }
+  ],
+  "source": {
+    "script_blob": "e179d0a66b1fc4090b03bae594bdca89eb5bddd6",
+    "script_sha256": "b448e65335a606f42ab8c496aa9c72bca46da8eeceea7fea6afc6594f4624114",
+    "lock_blob": "97c05be18c18df3c3ea27f8a51e9d5e65f4a7001",
+    "lock_sha256": "fa9b7758db2aae827b25987a832181b23417d379d79877e9085b1ac635d17c86"
+  },
+  "evidence": {
+    "artifact_id": 15712838638,
+    "bytes": 67538,
+    "github_reported_sha256": "e8f995ec0870687852b00239b85432ed1611e3803d3c1113ffd6f58d767965b7",
+    "reported_files": 31,
+    "member_level_independent_inspection": "PENDING",
+    "full_report_printed_in_original_log": false
+  },
+  "inference_from_fail_closed_source": "The successful native-import-decode process and qualification step require exact clean-runtime PyAV/NumPy distributions, every installed repaired-wheel member, deterministic WAV decode and FLAC encode/decode, and all seven FFmpeg families loaded from the clean runtime. Exact per-member receipts have not yet been independently unpacked by this observation.",
+  "reader": {
+    "commit": "3abccff78ad223c767f9785a87487afaef86ccc8",
+    "tree": "0ca68002319080112538e95e18cd362fdaa1a0ef",
+    "workflow_blob": "6c554483cdd290747f20cc38126e6795970c7434",
+    "run_id": 47095808890,
+    "status": "queued",
+    "tree_verification": {
+      "status": "EXACT_ONE_FILE_UNION",
+      "base": "6a06aa1c7332673e36e3a61008c1d4079b9305bf",
+      "tree": "0ca68002319080112538e95e18cd362fdaa1a0ef",
+      "leaves": 3115,
+      "path": ".github/workflows/resonance-inspect-pyav11.yml",
+      "blob": "6c554483cdd290747f20cc38126e6795970c7434"
+    },
+    "scope": "Original evidence only; no build, installation, model acquisition or native rerun."
+  },
+  "boundaries": {
+    "application55_changed": false,
+    "model_acquisition": false,
+    "musicgen_inference": "NOT_RUN",
+    "native_binary_redistribution": "NOT_QUALIFIED",
+    "shipped_runtime_version_changed": false
+  }
+}

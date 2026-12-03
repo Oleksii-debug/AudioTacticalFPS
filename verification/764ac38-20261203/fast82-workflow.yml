@@ -1,0 +1,229 @@
+name: Resonance fast native source contracts
+run-name: Native source contracts / 79a7a49197f9 / ${{ github.sha }}
+
+on:
+  push:
+    branches: [resonance/fast-native-contracts-79a7-20261203-764ac38]
+    paths: [.github/workflows/resonance-fast-native-contracts.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  required-source-contracts:
+    name: SOURCE contracts / ${{ matrix.os }} / 33 provider and 49 native-child cases
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Check out only the exact application candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 79a7a49197f9400184aceb567b2a54c003c2b473
+          path: application
+          persist-credentials: false
+
+      - name: Set up the existing CPython 3.11 source-test host
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Bind the complete source tree and both unchanged required modules
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'application'
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'resonance-fast-native-evidence'
+          evidence.mkdir(exist_ok=False)
+          expected_commit = '79a7a49197f9400184aceb567b2a54c003c2b473'
+          expected_tree = '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
+          expected = {
+              'carr-library/scripts/ci_check.py': '1dbe916f0a915bc60e405c68296e4f17c41d027b',
+              'carr-library/src/carr_library/audio/dordiai_worker.py': 'c8476256ff6b2ab038ef53a4cff200acafc7f614',
+              'carr-library/tests/audio/test_dordiai_native_child.py': 'a553ed74f3b29c1e485f0a3e6f42b90d306931f4',
+              'carr-library/tests/ui/probe_catalog_quality_providers.py': 'b99373dfc40558a732aae67e9600eb3f9e678f27',
+              'carr-library/tests/ui/test_audio_native_probe_policy.py': '98492286dd138d2a86bf21b3c2425c127c88e12e',
+          }
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=root, text=True, encoding='utf-8').strip()
+          if git('rev-parse', 'HEAD') != expected_commit or git('rev-parse', 'HEAD^{tree}') != expected_tree:
+              raise RuntimeError('The application checkout is not the exact reviewed candidate.')
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], cwd=root, check=True)
+          files = {}
+          for name, expected_blob in expected.items():
+              raw = (root / name).read_bytes()
+              actual_blob = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              if actual_blob != expected_blob or git('rev-parse', 'HEAD:' + name) != expected_blob:
+                  raise RuntimeError('A required source or gate file differs: ' + name)
+              files[name] = dict(git_blob=actual_blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          receipt = dict(schema=1, scope='SOURCE required contracts; no GUI, NVDA or model acceptance',
+              source_commit=expected_commit, source_tree=expected_tree,
+              qualification_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],
+              run_attempt=os.environ['GITHUB_RUN_ATTEMPT'], runner_os=os.environ['RUNNER_OS'],
+              python=sys.version, files=files)
+          (evidence / 'source-before.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True))
+
+      - name: Prepare the existing Windows locked source-test environment
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: application/carr-library
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $environment = Join-Path $env:RUNNER_TEMP 'resonance-fast-native-python'
+          if (Test-Path $environment) { throw 'The source-test environment already exists.' }
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "QUAL_REQUIRED_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-fast-native-evidence'
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'pip-check.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content -Encoding utf8 (Join-Path $evidence 'installed-packages.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -c "import json,platform,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11) and sys.prefix!=sys.base_prefix; print(json.dumps(dict(python=sys.version,platform=platform.platform(),executable=sys.executable,base_executable=sys._base_executable,prefix=sys.prefix,base_prefix=sys.base_prefix)))" | Set-Content -Encoding utf8 (Join-Path $evidence 'test-interpreter.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the existing Linux source-test dependencies in a fresh environment
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: application/carr-library
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          environment="$RUNNER_TEMP/resonance-fast-native-python"
+          test ! -e "$environment"
+          python -m venv "$environment"
+          python="$environment/bin/python"
+          echo "QUAL_REQUIRED_PYTHON=$python" >> "$GITHUB_ENV"
+          evidence="$RUNNER_TEMP/resonance-fast-native-evidence"
+          "$python" -m pip install '.[test,sync]'
+          "$python" -m pip check 2>&1 | tee "$evidence/pip-check.txt"
+          "$python" -m pip list --format=json > "$evidence/installed-packages.json"
+          "$python" -I -B -X utf8 -c "import json,platform,struct,sys; assert sys.platform=='linux' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11) and sys.prefix!=sys.base_prefix; print(json.dumps(dict(python=sys.version,platform=platform.platform(),executable=sys.executable,base_executable=sys._base_executable,prefix=sys.prefix,base_prefix=sys.base_prefix)))" > "$evidence/test-interpreter.json"
+
+      - name: Require both complete Windows source modules without skips
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: application/carr-library
+        timeout-minutes: 22
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-fast-native-evidence'
+          & $env:QUAL_REQUIRED_PYTHON -B -X utf8 scripts/ci_check.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_dordiai_native_child.py 2>&1 | Tee-Object (Join-Path $evidence 'required.txt')
+          $result = $LASTEXITCODE
+          [string]$result | Set-Content -Encoding utf8 (Join-Path $evidence 'required-exit.txt')
+          exit $result
+
+      - name: Require both complete Linux source modules without skips
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: application/carr-library
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/resonance-fast-native-evidence"
+          set +e
+          "$QUAL_REQUIRED_PYTHON" -B -X utf8 scripts/ci_check.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_dordiai_native_child.py 2>&1 | tee "$evidence/required.txt"
+          results=("${PIPESTATUS[@]}")
+          set -e
+          result="${results[0]}"
+          if [ "${results[1]}" -ne 0 ]; then result="${results[1]}"; fi
+          printf '%s\n' "$result" > "$evidence/required-exit.txt"
+          exit "$result"
+
+      - name: Preserve the unchanged-source proof and strict 33 plus 49 verdict
+        if: always()
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, re, subprocess
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'application'
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'resonance-fast-native-evidence'
+          before = json.loads((evidence / 'source-before.json').read_bytes())
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=root, text=True, encoding='utf-8').strip()
+          if git('rev-parse', 'HEAD') != before['source_commit'] or git('rev-parse', 'HEAD^{tree}') != before['source_tree']:
+              raise RuntimeError('The exact source revision changed during qualification.')
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], cwd=root, check=True)
+          after = {}
+          for name, expected in before['files'].items():
+              raw = (root / name).read_bytes()
+              actual = dict(git_blob=hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest(),
+                            bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              if actual != expected:
+                  raise RuntimeError('Required source changed during qualification: ' + name)
+              after[name] = actual
+          (evidence / 'source-after.json').write_text(json.dumps(dict(source_commit=before['source_commit'],
+              source_tree=before['source_tree'], files=after), indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          expected_cases = {'tests/ui/test_audio_native_probe_policy.py': 33,
+                            'tests/audio/test_dordiai_native_child.py': 49}
+          raw = (evidence / 'required.txt').read_bytes()
+          if len(raw) > 72 * 1024 * 1024:
+              raise RuntimeError('Required-suite receipt exceeds the unchanged two-module stream allowance.')
+          log = raw.decode('utf-8-sig')
+          exit_code = int((evidence / 'required-exit.txt').read_text(encoding='utf-8-sig').strip())
+          pattern = r'^(PASS|FAIL): (tests/[^:\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=([0-9.]+)\r?$'
+          rows = re.findall(pattern, log, re.M)
+          checks = []
+          for row in rows:
+              verdict, name, passed, failed, skipped, pytest_exit, elapsed = row
+              checks.append(dict(module=name, verdict=verdict, junit_passed=int(passed),
+                  failed=int(failed), skipped=int(skipped), pytest_exit=int(pytest_exit),
+                  elapsed_seconds=float(elapsed)))
+          ok = (exit_code == 0 and len(rows) == len(expected_cases)
+                and len({row[1] for row in rows}) == len(expected_cases)
+                and {row[1] for row in rows} == set(expected_cases)
+                and all(row[0] == 'PASS' and int(row[2]) == expected_cases[row[1]]
+                        and row[3:6] == ('0', '0', '0') for row in rows)
+                and len(re.findall(r'^Required suites complete: 2; passed=2; failed=0\r?$', log, re.M)) == 1)
+          receipt = dict(schema=1, status='SOURCE_REQUIRED_CASES_PASS' if ok else 'FAIL',
+              source_commit=before['source_commit'], source_tree=before['source_tree'],
+              qualification_commit=before['qualification_commit'], run_id=before['run_id'],
+              run_attempt=before['run_attempt'], runner_os=before['runner_os'],
+              source_unchanged=True, scope='SOURCE required contracts; synthetic child and provider policy',
+              required_modules=expected_cases, expected_cases=82, ci_check_exit=exit_code, checks=checks,
+              ci_check_log_sha256=hashlib.sha256(raw).hexdigest(),
+              unchanged_per_module_timeout_seconds=600, gui_and_nvda='NOT_RUN', engine_models='NOT_RUN')
+          (evidence / 'qualification.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True))
+          if not ok:
+              raise SystemExit('The complete 33 plus 49 source cases did not all pass.')
+
+      - name: Retain source-specific receipts and complete required-suite output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-source-contracts-${{ runner.os }}-79a7a49197f9-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resonance-fast-native-evidence/
+          if-no-files-found: error
+          retention-days: 7
