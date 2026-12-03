@@ -280,6 +280,39 @@ def probe(setup, build_evidence, work, report):
     owned_process([launcher, '--check-installation'], cwd=work,
                   log=report / 'installed-native-check.log', timeout=300)
 
+    # Exercise the exact managed installation before repair changes its files.
+    # These are the same ordinary EXE/model/language probes used for the local
+    # installation; every child remains in the existing owned private Job.
+    source = Path(__file__).resolve().parents[1]
+    native_report = report / 'ordinary-native-launcher.json'
+    desktop_report = report / 'desktop-first-run.json'
+    owned_process([python, '-I', '-B', '-X', 'utf8',
+                   source / 'packaging/native-launcher/probe_installed_windows.py',
+                   '--bundle-root', root / 'app', '--report', native_report],
+                  cwd=source, log=report / 'ordinary-native-launcher.log', timeout=180)
+    native = json.loads(native_report.read_bytes())
+    if (native.get('status') != 'passed'
+            or native.get('launcher_sha256') != sha(launcher)
+            or native.get('actual_installed_app_self_test_verified') is not True
+            or native.get('ordinary_launch', {}).get('status') != 'PASS'
+            or native['ordinary_launch'].get('ui_language') != 'en'):
+        raise RuntimeError('The exact managed installation did not pass ordinary EXE startup.')
+    owned_process([python, '-I', '-B', '-X', 'utf8',
+                   source / 'scripts/windows_installed_desktop_smoke.py',
+                   '--bundle', root / 'app', '--source-commit', record['source_commit'],
+                   '--report', desktop_report],
+                  cwd=source, log=report / 'desktop-first-run.log', timeout=220)
+    desktop = json.loads(desktop_report.read_bytes())
+    manifest = json.loads((root / 'app/bundle-manifest.json').read_bytes())
+    expected_semantic = 'PASS' if manifest.get('bundled_model') else 'NOT_INCLUDED'
+    if (desktop.get('status') != 'PASS' or desktop.get('source_commit') != record['source_commit']
+            or desktop.get('manifest_sha256') != record['bundle_manifest_sha256']
+            or desktop.get('semantic_inference') != expected_semantic
+            or desktop.get('saved_language') != 'uk'
+            or desktop.get('ordinary_launch', {}).get('status') != 'PASS'
+            or desktop['ordinary_launch'].get('ui_language') != 'uk'):
+        raise RuntimeError('The managed desktop did not preserve its model and chosen language on ordinary restart.')
+
     # Populate an actual SQLite library through the installed wheel, outside all
     # program files. This fixture contains only original synthetic text.
     library = work / 'external synthetic user library'
@@ -367,6 +400,9 @@ def probe(setup, build_evidence, work, report):
         native_launcher_prelaunch_lease=True, live_job_preserved=True,
         repair_retains_modified_and_foreign_files=True, actual_repair=True,
         actual_uninstall=True, populated_library_bytes_preserved=True,
+        actual_ordinary_native_launch=True, actual_saved_ukrainian_restart=True,
+        desktop_semantic_inference=desktop['semantic_inference'],
+        ordinary_launch_sha256=sha(native_report), desktop_first_run_sha256=sha(desktop_report),
         authenticode_verified=False, nvda_verified=False,
         unprivileged_account_qualification='NOT_RUN',
         native_network_trace='NOT_RUN', release_status='unsigned-private-candidate')

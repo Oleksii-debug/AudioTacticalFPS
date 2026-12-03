@@ -131,6 +131,8 @@ jobs:
             'tests/operations/test_portable_policy_location.py',
             'tests/packaging/test_native_launcher_bundle.py',
             'tests/packaging/test_standard_installer.py',
+            'tests/packaging/test_install_system_runtime.py',
+            'tests/packaging/test_installed_desktop_probe.py',
             'tests/audio/test_capture_ownership.py',
             'tests/audio/test_owned_audio_processes.py',
             'tests/ingest/test_worker_process_ownership.py',
@@ -150,6 +152,7 @@ jobs:
             'tests/reader/test_pacing.py',
             'tests/reader/test_book_source.py',
             'tests/reader/test_speech_normalization.py',
+            'tests/reader/test_res02_long_language_route.py',
             'tests/ui/test_speech_preparation.py',
             'tests/ui/test_speech_preparation_hooks.py',
             'tests/ui/test_paced_reading.py',
@@ -289,8 +292,12 @@ jobs:
         run: |
           & $env:CARR_PYTHON -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-reader-appearance.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/native-speech-preparation.txt'
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --output ci-results/native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/native-speech-preparation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --ui-language uk --output ci-results/native-speech-preparation-uk.json 2>&1 | Tee-Object 'ci-results/native-speech-preparation-uk.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $speechUk = Get-Content -LiteralPath 'ci-results/native-speech-preparation-uk.json' -Raw | ConvertFrom-Json
+          if ($speechUk.status -ne 'PASS' -or $speechUk.ui_language -ne 'uk' -or $speechUk.package_mode -ne 'installed') { throw 'The installed Ukrainian speech-preparation controls did not pass.' }
           & $env:CARR_PYTHON -I -B scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-incremental-backup.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -397,6 +404,8 @@ jobs:
         timeout-minutes: 4
         run: |
           & $env:CARR_PYTHON -I -B scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-results/citation-styles-native.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 tests/ui/native_trust_status_smoke.py --native 2>&1 | Tee-Object 'ci-results/trust-about-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Exercise installed native translation approval and immutable derivatives
@@ -527,6 +536,13 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
+            'tests/audio/test_cache_retained_readers.py',
+            'tests/audio/test_ffmpeg_resources.py',
+            'tests/audio/test_res12_chunk_admission.py',
+            'tests/assistant/test_artifact_retained_reader.py',
+            'tests/test_component_notices.py',
+            'tests/security/test_trust_presentation.py',
+            'tests/ui/test_about_dialog.py',
             'tests/audio/test_audio_runtime.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
@@ -1003,10 +1019,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-spelling-review.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -X utf8 tests/ui/native_trust_status_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-trust-about-native.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-reader-appearance.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --ui-language uk --output ci-results/full-bundle-native-speech-preparation-uk.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation-uk.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $speechUk = Get-Content -LiteralPath 'ci-results/full-bundle-native-speech-preparation-uk.json' -Raw | ConvertFrom-Json
+          if ($speechUk.status -ne 'PASS' -or $speechUk.ui_language -ne 'uk' -or $speechUk.package_mode -ne 'installed') { throw 'The installed Ukrainian speech-preparation controls did not pass.' }
           & $installedPython -I -B scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-incremental-backup.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-progress.txt'
@@ -1226,6 +1248,7 @@ jobs:
                             'tests/reader/test_pacing.py',
                             'tests/reader/test_book_source.py',
                             'tests/reader/test_speech_normalization.py',
+                            'tests/reader/test_res02_long_language_route.py',
                             'tests/ui/test_speech_preparation.py',
                             'tests/ui/test_speech_preparation_hooks.py',
                             'tests/ui/test_paced_reading.py',
@@ -1255,6 +1278,13 @@ jobs:
                             'tests/audio/test_recording_monitor.py',
                             'tests/audio/test_playback_devices.py',
                             'tests/ui/test_reader_playback_controls.py',
+                            'tests/audio/test_cache_retained_readers.py',
+                            'tests/audio/test_ffmpeg_resources.py',
+                            'tests/audio/test_res12_chunk_admission.py',
+                            'tests/assistant/test_artifact_retained_reader.py',
+                            'tests/test_component_notices.py',
+                            'tests/security/test_trust_presentation.py',
+                            'tests/ui/test_about_dialog.py',
                             'tests/audio/test_media_conversion.py',
                             'tests/storage/test_media_conversion_backup.py',
                             'tests/ui/test_media_conversion.py',
@@ -1399,7 +1429,7 @@ jobs:
       # Evidence and public source wheel: no model, native DLLs, OCR source payload, or user documents
       # are uploaded. NVDA and final-download identity remain separate acceptance.
       - name: Build pinned standard setup and execute actual install, repair and uninstall
-        timeout-minutes: 20
+        timeout-minutes: 25
         shell: pwsh
         working-directory: carr-library
         run: |
@@ -1496,6 +1526,12 @@ jobs:
         run: |
           & $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-v3-reading.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --output keyboard-results/native-speech-preparation-en.json 2>&1 | Tee-Object 'keyboard-results/native-speech-preparation-en.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --ui-language uk --output keyboard-results/native-speech-preparation-uk.json 2>&1 | Tee-Object 'keyboard-results/native-speech-preparation-uk.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $speechUk = Get-Content -LiteralPath 'keyboard-results/native-speech-preparation-uk.json' -Raw | ConvertFrom-Json
+          if ($speechUk.status -ne 'PASS' -or $speechUk.ui_language -ne 'uk' -or $speechUk.package_mode -ne 'source') { throw 'The source Ukrainian speech-preparation controls did not pass.' }
 
       - name: Exercise installed native document formats and accessible reading
         timeout-minutes: 3
@@ -1662,6 +1698,8 @@ jobs:
             tests/operations/test_portable_policy_location.py \
             tests/packaging/test_native_launcher_bundle.py \
             tests/packaging/test_standard_installer.py \
+            tests/packaging/test_install_system_runtime.py \
+            tests/packaging/test_installed_desktop_probe.py \
             tests/audio/test_capture_ownership.py \
             tests/audio/test_owned_audio_processes.py \
             tests/ingest/test_worker_process_ownership.py \
@@ -1684,6 +1722,14 @@ jobs:
             tests/audio/test_recording_monitor.py \
             tests/audio/test_playback_devices.py \
             tests/ui/test_reader_playback_controls.py \
+            tests/audio/test_cache_retained_readers.py \
+            tests/audio/test_ffmpeg_resources.py \
+            tests/audio/test_res12_chunk_admission.py \
+            tests/assistant/test_artifact_retained_reader.py \
+            tests/test_component_notices.py \
+            tests/security/test_trust_presentation.py \
+            tests/ui/test_about_dialog.py \
+            tests/audio/test_sapi_native_worker_admission.py \
             tests/audio/test_media_conversion.py \
             tests/storage/test_media_conversion_backup.py \
             tests/ui/test_media_conversion.py \
@@ -1701,6 +1747,7 @@ jobs:
             tests/reader/test_pacing.py \
             tests/reader/test_book_source.py \
             tests/reader/test_speech_normalization.py \
+            tests/reader/test_res02_long_language_route.py \
             tests/ui/test_speech_preparation.py \
             tests/ui/test_speech_preparation_hooks.py \
             tests/ui/test_paced_reading.py \
@@ -1853,9 +1900,9 @@ jobs:
           retention-days: 7
 
   native-local-preinstall:
-    name: Windows x64 / semantic and OCR delivery with local native preparation
+    name: Windows x64 / complete semantic, OCR and native installer delivery
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         shell: pwsh
@@ -1879,7 +1926,7 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
-      - name: Assemble the sealed FULL dependency profile, MiniLM and pinned OCR sources
+      - name: Assemble the sealed FULL profile, MiniLM, OCR and native launcher
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force ci-results | Out-Null
@@ -1946,10 +1993,36 @@ jobs:
           } finally {
             $env:HF_HUB_OFFLINE = '1'
           }
+          # Reuse the canonical source-owned launcher and its pinned compiler.
+          $launcherLock = Get-Content packaging/native-launcher/toolchain.lock.json -Raw | ConvertFrom-Json
+          $toolchain = $launcherLock.'x86_64-windows'
+          $launcherArchive = Join-Path $work 'zig-x86_64-windows-0.14.1.zip'
+          $launcherTools = Join-Path $work 'launcher-tools'
+          $launcherOutput = Join-Path $work 'launcher'
+          Invoke-WebRequest -Uri $toolchain.url -OutFile $launcherArchive
+          if ((Get-Item $launcherArchive).Length -ne $toolchain.bytes -or (Get-FileHash $launcherArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $toolchain.sha256) { throw 'Pinned launcher toolchain mismatch.' }
+          Expand-Archive -LiteralPath $launcherArchive -DestinationPath $launcherTools
+          $launcherCompiler = Join-Path $launcherTools 'zig-x86_64-windows-0.14.1/zig.exe'
+          python -B packaging/native-launcher/build_launcher.py --zig $launcherCompiler --toolchain-archive $launcherArchive --output-dir $launcherOutput --build-probe 2>&1 | Tee-Object ci-results/delivery-launcher-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcherOutput 'ResearchLibrary.exe') --child (Join-Path $launcherOutput 'windows_child_probe.exe') --report ci-results/delivery-launcher-process.json 2>&1 | Tee-Object ci-results/delivery-launcher-process.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The existing repacker removes all unreviewed dictionary data. Only
+          # its exact code-only component joins the selected production wheels.
+          $spellingRoot = Join-Path $work 'spelling'
+          $spellingUpstreamRoot = Join-Path $spellingRoot 'upstream'
+          $spellingOptional = Join-Path $spellingRoot 'optional'
+          New-Item -ItemType Directory -Force $spellingUpstreamRoot, $spellingOptional | Out-Null
+          $spellingUpstream = Join-Path $spellingUpstreamRoot 'spylls-0.1.7-py2.py3-none-any.whl'
+          python -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          python -B scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object ci-results/delivery-spelling-component.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $core = Join-Path $work 'core'
           $source = (git rev-parse HEAD).Trim()
           $applicationWheel = $app[0].FullName
-          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $archive --model-dir $model --model-manifest $modelManifest --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core
+          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $archive --model-dir $model --model-manifest $modelManifest --ocr-dir $ocr --ocr-source-archive $ocrSource --launcher-dir $launcherOutput --spellcheck-wheel $spellingWheel --source-commit $source --output $core
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Prepare with the shipped bootstrap before any application environment exists
@@ -2002,6 +2075,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object ci-results/native-installed-launchers.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report ci-results/native-installed-launcher.json 2>&1 | Tee-Object ci-results/native-installed-launcher.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $commit = (git rev-parse HEAD).Trim()
             & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $commit --report ci-results/native-installed-desktop.json 2>&1 | Tee-Object ci-results/native-installed-desktop.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -2013,7 +2088,7 @@ jobs:
             $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 tests/e2e/test_semantic_runtime.py tests/extract/test_ocr_language_detection.py tests/packaging/test_ocr_language_detector_inventory.py 2>&1 | Tee-Object ci-results/native-installed-models.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; desktop='PASS'; semantic_inference='PASS'; ocr_language_detection='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json
+            @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; ordinary_native_launch='PASS'; desktop='PASS'; semantic_inference='PASS'; ocr_language_detection='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
             foreach ($profile in $profilesBefore) {
@@ -2031,7 +2106,26 @@ jobs:
           & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private $private --evidence $evidence --installed-program $prepared 2>&1 | Tee-Object 'ci-results/ukrainian-voice-installed.log'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Create the verified semantic and OCR delivery
+      - name: Build and qualify standard setup from the unchanged transferable core
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $core = Join-Path $work 'core'
+          $installed = Join-Path $work 'prepared/.venv/Scripts/python.exe'
+          $compiler = Join-Path $work 'inno'
+          $setup = Join-Path $work 'standard-setup'
+          $report = Join-Path (Resolve-Path 'ci-results').Path 'delivery-standard-installer'
+          $manifest = (Get-FileHash -LiteralPath (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory $compiler
+          & $installed -I -B -X utf8 packaging/windows_installer/build_setup.py --bundle $core --bundle-manifest-sha256 $manifest --output $setup --iscc (Join-Path $compiler 'tools/ISCC.exe') --toolchain-receipt (Join-Path $compiler 'toolchain-receipt.json') 2>&1 | Tee-Object ci-results/delivery-standard-installer-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $setup 'setup-build.json') -Destination (Join-Path $report 'setup-build.json')
+          Copy-Item -LiteralPath (Join-Path $compiler 'toolchain-receipt.json') -Destination (Join-Path $report 'toolchain-receipt.json')
+
+      - name: Create the verified complete installer and transferable core
         timeout-minutes: 15
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2042,7 +2136,7 @@ jobs:
           $source = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $deliver = @'
-          import hashlib, importlib.util, json, pathlib, sys
+          import hashlib, importlib.util, json, os, pathlib, sys
           project = pathlib.Path.cwd()
           core, prepared, destination = map(pathlib.Path, sys.argv[1:4])
           commit = sys.argv[4]
@@ -2065,11 +2159,11 @@ jobs:
           require(source_manifest['source_tree'] == local_manifest['source_tree'],
                   'Prepared installation changed the source tree.')
           require(all(source_manifest.get(name) is True and local_manifest.get(name) is True
-                      for name in ('bundled_python', 'bundled_model', 'bundled_ocr')),
-                  'Transfer requires the tested Python, MiniLM and OCR profile with its corresponding sources.')
+                      for name in ('bundled_python', 'bundled_model', 'bundled_ocr', 'bundled_launcher')),
+                  'Transfer requires the tested Python, MiniLM, OCR and source-owned native launcher profile.')
           require(all(source_manifest.get(name, False) is False for name in
-                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_launcher')),
-                  'This delivery profile excludes supplemental native/audio/launcher payloads.')
+                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio')),
+                  'This delivery profile excludes supplemental native and audio payloads.')
           # Reuse the exact-profile preservation rule reviewed in PR1424: local
           # preparation may add the native supplement, never change the core selection.
           ignored = {'files', 'bundled_native_runtime'}
@@ -2090,6 +2184,7 @@ jobs:
           prepared_digest = hashlib.sha256(local_raw).hexdigest()
           qualification = json.loads((project / 'ci-results/native-preinstall-qualification.json').read_bytes())
           desktop = json.loads((project / 'ci-results/native-installed-desktop.json').read_bytes())
+          native = json.loads((project / 'ci-results/native-installed-launcher.json').read_bytes())
           voices = json.loads((project / 'ci-results/ukrainian-voice-installed/installed-ukrainian-voices.json').read_bytes())
           require(voices.get('status') == 'PASS' and voices.get('commit') == commit and
                   voices.get('helper_layout') == 'actual-prepared-installed-bundle' and
@@ -2098,11 +2193,21 @@ jobs:
           require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
                   all(qualification.get(name) == 'PASS' for name in
                       ('offline_install', 'native_dependencies', 'self_test', 'launchers',
-                       'semantic_inference', 'ocr_language_detection')),
+                       'ordinary_native_launch', 'semantic_inference', 'ocr_language_detection')),
                   'Actual installation, native launch, semantic inference and OCR detector gates must pass first.')
+          require(native.get('status') == 'passed' and native.get('actual_installed_app_self_test_verified') is True
+                  and native.get('launcher_sha256') == original_files['ResearchLibrary.exe']
+                  and native.get('checks') == ['--check-installation', '--self-test']
+                  and native.get('ordinary_launch', {}).get('status') == 'PASS'
+                  and native['ordinary_launch'].get('ui_language') == 'en',
+                  'The exact native launcher must open its real installed English desktop without arguments.')
           require(desktop.get('status') == 'PASS' and desktop.get('source_commit') == commit and
-                  desktop.get('manifest_sha256') == prepared_digest and len(desktop.get('checks', [])) == 8,
-                  'The actual Ukrainian desktop qualification must match this prepared manifest.')
+                  desktop.get('manifest_sha256') == prepared_digest and
+                  desktop.get('semantic_inference') == 'PASS' and desktop.get('saved_language') == 'uk' and
+                  desktop.get('model_manifest_sha256') == original_files['models/minilm-manifest.json'] and
+                  desktop.get('ordinary_launch', {}).get('status') == 'PASS' and
+                  desktop['ordinary_launch'].get('ui_language') == 'uk' and len(desktop.get('checks', [])) == 14,
+                  'The actual desktop must execute its bundled model and retain Ukrainian on ordinary EXE restart.')
           require((prepared / '.venv/.installation-complete').is_file(),
                   'The prepared installation is incomplete.')
           require(not (core / '.venv').exists(), 'The transferred core must remain uninstalled.')
@@ -2116,6 +2221,8 @@ jobs:
           require(original_files.get('models/MODEL_LICENSE.txt') ==
                   hashlib.sha256((project / 'packaging/MODEL_LICENSE.txt').read_bytes()).hexdigest(),
                   'The model must retain the current reviewed attribution and complete license.')
+          require('spelling-component.json' in original_files,
+                  'The delivered program must include its separately reviewed code-only spelling component.')
           sys.path.insert(0, str(project / 'src'))
           from carr_library.semantic import APPROVED_MANIFEST, verify_model_bundle
           verify_model_bundle(core / 'models/minilm', core / 'models/minilm-manifest.json')
@@ -2126,6 +2233,44 @@ jobs:
           require(proof['source_tree'] == source_manifest['source_tree'] and
                   proof['wheel_sha256'] == original_files[apps[0]],
                   'The transferred application differs from the exact tested source.')
+          # The primary EXE must carry this identical transferable core. Reuse
+          # the canonical opaque-target guard; never infer eligibility from a
+          # successful private-native installation or from an archive checksum.
+          setup = core.parent / 'standard-setup'
+          standard_destination = core.parent / 'standard-delivery'
+          target = load('windows_installer/create_update_target')
+          setup_raw, setup_receipt, setup_exe = target._checked_source(setup, commit)
+          standard_report = project / 'ci-results/delivery-standard-installer'
+          standard_raw = target.builder.maintenance.read(standard_report / 'result.json', 128 * 1024)
+          standard = verifier._decode_metadata(standard_raw)
+          standard_gates = (
+              'actual_inno_install', 'actual_offline_runtime_bootstrap', 'per_user_start_menu',
+              'per_user_repair_uninstall_registration', 'fresh_shortcut_collision_refused',
+              'uninstaller_wrapper_removed', 'native_launcher_prelaunch_lease', 'live_job_preserved',
+              'repair_retains_modified_and_foreign_files', 'actual_repair', 'actual_uninstall',
+              'populated_library_bytes_preserved', 'actual_ordinary_native_launch',
+              'actual_saved_ukrainian_restart',
+          )
+          require(type(standard) is dict and type(standard.get('schema')) is int and standard['schema'] == 1
+                  and standard.get('status') == 'PASS' and standard.get('source_commit') == commit
+                  and standard.get('setup_sha256') == setup_receipt['setup_sha256']
+                  and standard.get('bundle_manifest_sha256') == setup_receipt['bundle_manifest_sha256'] == core_digest
+                  and all(standard.get(gate) is True for gate in standard_gates)
+                  and standard.get('desktop_semantic_inference') == 'PASS',
+                  'Actual standard install, ordinary startup, persisted language, repair and uninstall must match this exact core.')
+          require(standard.get('release_status') == 'unsigned-private-candidate'
+                  and standard.get('authenticode_verified') is False and standard.get('nvda_verified') is False
+                  and standard.get('unprivileged_account_qualification') == 'NOT_RUN'
+                  and standard.get('native_network_trace') == 'NOT_RUN',
+                  'The standard installation proof must preserve its actual qualification scope.')
+          for name, key in (('ordinary-native-launcher.json', 'ordinary_launch_sha256'),
+                            ('desktop-first-run.json', 'desktop_first_run_sha256')):
+              body = target.builder.maintenance.read(standard_report / name, 256 * 1024)
+              require(hashlib.sha256(body).hexdigest() == standard.get(key),
+                      'A retained standard first-launch observation changed after acceptance.')
+          # This function rechecks every sealed payload file, compiler receipt,
+          # installer hash, template and helper, including both transfer refusals.
+          standard_target = target.create_update_target(setup, commit, standard_destination)
           # The unchanged publisher rejects native/FFmpeg payloads, requires the
           # OCR source archive, and verifies every member of both delivery ZIPs.
           result = publisher.create_delivery(core, commit, destination)
@@ -2137,7 +2282,7 @@ jobs:
                           for key in ('sha256', 'bytes', 'entries', 'payload_bytes')),
                       'Published archives differ from their exact delivery verification.')
           receipt = dict(
-              schema=1, status='PASS', scope='Windows FULL dependencies, semantic MiniLM and OCR with explicit local native preparation',
+              schema=1, status='PASS', scope='Windows FULL dependencies, MiniLM, OCR, native EXE and qualified standard installation',
               source_commit=commit, source_tree=source_manifest['source_tree'],
               transferred_manifest_sha256=core_digest,
               locally_prepared_manifest_sha256=prepared_digest,
@@ -2147,7 +2292,10 @@ jobs:
               local_native_preparation='PASS', offline_installation='PASS',
               native_dependencies='PASS', actual_ukrainian_desktop='PASS',
               actual_ukrainian_desktop_checks=len(desktop['checks']),
-              launchers='PASS', archive_union_verification='PASS',
+              launchers='PASS', ordinary_native_launch='PASS', saved_ukrainian_restart='PASS',
+              native_launcher_sha256=original_files['ResearchLibrary.exe'],
+              standard_install_repair_uninstall='PASS', spelling_component='INCLUDED_CODE_ONLY',
+              archive_union_verification='PASS',
               ukrainian_voice_setup='PASS', ukrainian_voices=3,
               ukrainian_voice_physical_listening='NOT_RUN',
               nvda='NOT_RUN', signed_release='NOT_RUN',
@@ -2164,15 +2312,78 @@ jobs:
                       'START_HERE_UK.txt', 'delivery-verification.json', 'core-installation-qualification.json'}
           require({path.name for path in destination.iterdir()} == expected,
                   'Delivery must contain only the two verified ZIPs, instructions and receipts.')
+          # Expose one directly runnable installer in the primary download. The
+          # canonical target has already admitted the exact opaque EXE. Copy it
+          # without alteration and read back the held output before upload.
+          with publisher._file(setup_exe) as incoming, (standard_destination / 'ResonanceSetup.exe').open('x+b') as outgoing:
+              setup_digest, setup_size = publisher._stream(incoming, lambda: False,
+                  destination=outgoing, limit=setup_receipt['setup_bytes'])
+              outgoing.flush()
+              os.fsync(outgoing.fileno())
+              outgoing.seek(0)
+              copied_digest, copied_size = publisher._stream(outgoing, lambda: False,
+                  limit=setup_receipt['setup_bytes'])
+          require((setup_digest, setup_size) == (copied_digest, copied_size) ==
+                  (setup_receipt['setup_sha256'], setup_receipt['setup_bytes']),
+                  'The directly downloadable installer differs from the qualified setup.')
+          require(target._checked_source(setup, commit)[0] == setup_raw,
+                  'The standard setup inputs changed while composing the final download.')
+          final_guide = (project / 'docs/INSTALL_STANDARD_UK.txt').read_bytes()
+          core_proof = (destination / 'core-installation-qualification.json').read_bytes()
+          for name, body in (('setup-build.json', setup_raw),
+                             ('standard-installer-qualification.json', standard_raw),
+                             ('core-installation-qualification.json', core_proof),
+                             ('START_HERE_UK.txt', final_guide)):
+              publisher._write_verified_bytes(standard_destination / name, body, lambda: False)
+          standard_delivery = dict(
+              schema=1, status='PASS', kind='qualified-standard-windows-installer',
+              source_commit=commit, source_tree=source_manifest['source_tree'],
+              installer='ResonanceSetup.exe', setup_sha256=setup_digest, setup_bytes=setup_size,
+              bundle_manifest_sha256=core_digest, first_party_wheel_sha256=proof['wheel_sha256'],
+              model_manifest_sha256=original_files['models/minilm-manifest.json'],
+              native_launcher_sha256=original_files['ResearchLibrary.exe'],
+              actual_standard_lifecycle='PASS', ordinary_native_launch='PASS',
+              saved_ukrainian_restart='PASS', desktop_semantic_inference='PASS',
+              actual_installed_ukrainian_voices=3,
+              standard_qualification_sha256=hashlib.sha256(standard_raw).hexdigest(),
+              core_qualification_sha256=hashlib.sha256(core_proof).hexdigest(),
+              instructions_sha256=hashlib.sha256(final_guide).hexdigest(),
+              guarded_target_sha256=standard_target['sha256'],
+              supplemental_native_payload='NOT_INCLUDED', ffmpeg_payload='NOT_INCLUDED',
+              nvda='NOT_RUN', authenticode_verified=False, physical_voice_listening='NOT_RUN')
+          publisher._write_verified_bytes(standard_destination / 'standard-delivery-verification.json',
+              (json.dumps(standard_delivery, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8'),
+              lambda: False)
+          require({path.name for path in standard_destination.iterdir()} == {
+              'managed-update.zip', 'target-build.json', 'ResonanceSetup.exe', 'setup-build.json',
+              'standard-installer-qualification.json', 'core-installation-qualification.json',
+              'START_HERE_UK.txt', 'standard-delivery-verification.json'},
+              'The standard delivery contains unexpected files.')
+          print(json.dumps(standard_delivery, ensure_ascii=False, sort_keys=True, indent=2))
           print(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True))
           '@
           $deliver | python -I -B -X utf8 - $core $prepared $destination $source 2>&1 | Tee-Object ci-results/transferable-core-delivery.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Make the verified semantic and OCR package available to download
+      - name: Make the qualified standard Windows product available to download
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Resonance-Windows-semantic-ocr-${{ github.sha }}
+          name: Resonance-Windows-complete-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/ResonanceSetup.exe
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/START_HERE_UK.txt
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/setup-build.json
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-installer-qualification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/core-installation-qualification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-delivery-verification.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Retain the verified portable semantic and OCR package separately
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-semantic-ocr-core-${{ github.sha }}
           path: |
             ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Application-*.zip
             ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Sources-*.zip
