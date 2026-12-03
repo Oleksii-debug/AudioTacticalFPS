@@ -1,47 +1,18 @@
 """Stop must not invalidate an independently retained, strict production receipt."""
 from hashlib import sha256
 from pathlib import Path
-from types import SimpleNamespace
-import json
-import wave
 
 import pytest
 
 from carr_library.audio import production
 from carr_library.audio.jobs import RenderCancelled
 from tests.audio.test_production import FFMPEG, ToneEngine
+from tests.audio.test_res04_completed_output_set import ARTIFACTS, make_output
 
 
-# Receipt fixture copied from #852's completed-output regression; the wider
-# output-snapshot feature is outside this focused Stop/recovery change.
+# Reuse the current receipt fixture with a typed plan so Stop checks reach
+# their intended hash boundaries after the independent stem admission.
 RATES = (8000, 44100, 96000)
-ARTIFACTS = ('master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta',
-             'chapter-000001.wav', 'stem-001.wav', 'stem-002.wav')
-TARGETS = ('complete.json', *ARTIFACTS[:-1])
-
-
-def make_output(directory, rate, chapters=1):
-    plan = SimpleNamespace(output_format='wav', sample_rate=rate, export_stems=True,
-                           scenes=tuple(range(chapters)))
-    names = [*ARTIFACTS[:-2], *(f'chapter-{i:06d}.wav' for i in range(2, chapters+1)),
-             *ARTIFACTS[-2:]]
-    records = []
-    for name in names:
-        path = directory / name
-        if path.suffix == '.wav':
-            with wave.open(str(path), 'wb') as stream:
-                stream.setparams((2, 2, rate, 17, 'NONE', 'not compressed'))
-                stream.writeframes(b'\x11\x00\x22\x00' * 17)
-        else:
-            path.write_bytes(b'synthetic production metadata\n')
-        data = path.read_bytes()
-        records.append(dict(name=name, size=len(data), sha256=sha256(data).hexdigest()))
-    receipt = dict(schema_version=1, run_key='test-run', status='complete', output_name='master.wav',
-                   sample_rate=rate, frames=17, duration_seconds=17/rate,
-                   stem_names=list(ARTIFACTS[-2:]), files=records)
-    (directory/'complete.json').write_text(json.dumps(receipt), encoding='utf-8')
-    return plan, receipt
-
 
 
 def hashes(directory):
