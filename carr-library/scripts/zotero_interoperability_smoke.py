@@ -64,10 +64,15 @@ def prepare_return_items(imported, source_format):
     require(source_format in ("csl-json", "ris", "bibtex"), "Unexpected source format.")
     require(type(imported) is list and all(type(item) is dict for item in imported),
             "Zotero import must return item objects.")
-    parents = [item for item in imported if item.get("itemType") == "document"]
+    # The pinned RIS translator imports generic TY GEN as journalArticle.
+    # This is its fallback, not a publication-type fact supplied by the source
+    # catalog. Keep the actual type unchanged and metadata unverified.
+    parent_type = "journalArticle" if source_format == "ris" else "document"
+    parents = [item for item in imported if item.get("itemType") == parent_type]
     notes = [item for item in imported if item.get("itemType") == "note"]
     require(len(parents) == 2 and len(parents) + len(notes) == len(imported),
-            "Zotero must retain exactly two generic source documents and their notes.")
+            "Zotero must retain exactly two sources of its pinned " + source_format
+            + " import type " + parent_type + " and their notes.")
     require(all(type(item.get("key")) is str and item["key"]
                 and "parentItem" not in item and item.get("notes", []) == []
                 for item in parents), "Zotero returned an ambiguous parent item.")

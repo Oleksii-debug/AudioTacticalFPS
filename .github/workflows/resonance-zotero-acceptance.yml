@@ -89,6 +89,65 @@ jobs:
           for name, receipt in receipts.items():
               (output / name).write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
           PY
+      - name: Read the exact qualification commit with the standard checkout credential
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: resonance-zotero-qualification-source
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Stage only the reviewed external acceptance harness
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          product = os.environ['PRODUCT_SOURCE_COMMIT']
+          qualification = os.environ['GITHUB_SHA']
+          checkout = Path(os.environ['GITHUB_WORKSPACE']) / 'resonance-zotero-qualification-source'
+          git_command = ['git', '-C', str(checkout)]
+          if subprocess.check_output(git_command + ['rev-parse', 'HEAD'], text=True).strip() != qualification:
+              raise SystemExit('The acceptance checkout differs from the workflow commit.')
+          paths = (
+              'carr-library/scripts/zotero_interoperability_smoke.py',
+              'carr-library/tests/test_zotero_interoperability_smoke.py',
+          )
+          allowed = set(paths) | {'.github/workflows/resonance-zotero-acceptance.yml'}
+          changed = subprocess.check_output(
+              git_command + ['diff', '--name-only', '--no-renames', product, qualification],
+              text=True).splitlines()
+          if set(changed) != allowed:
+              raise SystemExit('Qualification contains unexpected differences from the frozen product.')
+          root = Path(os.environ['RUNNER_TEMP']) / 'resonance-zotero-harness'
+          root.mkdir(exist_ok=False)
+          staged = []
+          for relative in paths:
+              entry = subprocess.check_output(
+                  git_command + ['ls-tree', qualification, '--', relative],
+                  text=True).strip().split(None, 3)
+              if len(entry) != 4 or entry[0:2] != ['100644', 'blob'] or entry[3] != relative:
+                  raise SystemExit('The acceptance harness is not an exact regular source blob.')
+              blob = entry[2]
+              size = int(subprocess.check_output(git_command + ['cat-file', '-s', blob], text=True))
+              if not 0 < size <= 256 * 1024:
+                  raise SystemExit('The acceptance harness exceeds its source-file budget.')
+              data = subprocess.check_output(git_command + ['cat-file', 'blob', blob])
+              if len(data) != size:
+                  raise SystemExit('The staged acceptance blob has an unexpected size.')
+              target = root / Path(relative).relative_to('carr-library')
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              staged.append(dict(path=relative, blob=blob, size=size, sha256=sha256(data).hexdigest()))
+          receipt = dict(product_source_commit=product, qualification_commit=qualification,
+                         unchanged_product_checkout=True, staged_acceptance_files=staged,
+                         changed_paths=changed)
+          output = Path(os.environ['RUNNER_TEMP']) / 'resonance-zotero-qualification'
+          (output / 'acceptance-harness.json').write_text(
+              json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          PY
       - name: Install the exact current application wheel
         working-directory: carr-library
         run: |
@@ -97,8 +156,8 @@ jobs:
           python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 pytest==9.0.2
           python -m pip install --no-build-isolation .
           python -m pip check
-          python -m py_compile scripts/zotero_interoperability_smoke.py
-          python -m pytest -q tests/catalog/test_bibliographic_metadata.py tests/catalog/test_bibliography.py tests/catalog/test_reference_exchange.py tests/catalog/test_ris_preview.py tests/research/test_bibtex_import.py tests/reader/test_evidence_export.py tests/test_zotero_interoperability_smoke.py
+          python -m py_compile "$RUNNER_TEMP/resonance-zotero-harness/scripts/zotero_interoperability_smoke.py"
+          python -m pytest -q -c pyproject.toml tests/catalog/test_bibliographic_metadata.py tests/catalog/test_bibliography.py tests/catalog/test_reference_exchange.py tests/catalog/test_ris_preview.py tests/research/test_bibtex_import.py tests/reader/test_evidence_export.py "$RUNNER_TEMP/resonance-zotero-harness/tests/test_zotero_interoperability_smoke.py"
       - name: Prepare the unmodified pinned upstream Zotero translator runtime
         run: |
           set -euo pipefail
@@ -117,8 +176,34 @@ jobs:
             set -euo pipefail
             ip link set lo up
             exec "$1" -I -B "$2" --zotero-root "$3" --source-root "$4" --output "$5"
-          ' _ "$RESONANCE_TEST_PYTHON" "$GITHUB_WORKSPACE/carr-library/scripts/zotero_interoperability_smoke.py" "$RUNNER_TEMP/resonance-zotero" "$GITHUB_WORKSPACE/carr-library" "$RUNNER_TEMP/resonance-zotero-results"
+          ' _ "$RESONANCE_TEST_PYTHON" "$RUNNER_TEMP/resonance-zotero-harness/scripts/zotero_interoperability_smoke.py" "$RUNNER_TEMP/resonance-zotero" "$GITHUB_WORKSPACE/carr-library" "$RUNNER_TEMP/resonance-zotero-results"
           git diff --exit-code HEAD -- .
+      - name: Retain bounded actual import and result diagnostics
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          output = Path(os.environ['RUNNER_TEMP']) / 'resonance-zotero-results'
+          names = ['result.json']
+          names += [prefix + format + '.json'
+                    for prefix in ('zotero-import-', 'literal-zotero-import-')
+                    for format in ('csl-json', 'ris', 'bibtex')]
+          for name in names:
+              path = output / name
+              if not path.is_file():
+                  print(json.dumps(dict(diagnostic=name, present=False)), flush=True)
+                  continue
+              with path.open('rb') as stream:
+                  data = stream.read(16 * 1024 + 1)
+              print(json.dumps(dict(
+                  diagnostic=name, present=True, byte_size=path.stat().st_size,
+                  truncated=len(data) > 16 * 1024,
+                  text=data[:16 * 1024].decode('utf-8', errors='replace')),
+                  ensure_ascii=True), flush=True)
+          PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
