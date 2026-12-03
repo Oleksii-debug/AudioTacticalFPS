@@ -2,9 +2,11 @@
 from contextlib import contextmanager, closing
 from importlib.metadata import version
 from pathlib import Path
+import os
 import re
 import stat
 import sys
+import threading
 
 LOCK_NAME = '.carr-ingest-writer.lock'
 
@@ -15,6 +17,52 @@ class WriterGuardError(ValueError):
 
 class WriterBusy(WriterGuardError):
     pass
+
+
+# The token is an in-process borrow of this exact native lock, not serialized
+# authority. State is kept outside the otherwise attribute-free token.
+_writer_states = {}
+_writer_states_lock = threading.RLock()
+
+
+def _writer_state(owner):
+    with _writer_states_lock:
+        state = _writer_states.get(owner) if type(owner) is _HeldWriter else None
+        if (state is None or state[2] != os.getpid()
+                or state[3] != threading.get_ident() or not state[1].is_locked):
+            raise WriterGuardError('the actual writer lease is not held by this process and thread')
+        return state
+
+
+def _node_identity(path):
+    info = path.lstat()
+    return info.st_dev, info.st_ino
+
+
+class _HeldWriter:
+    """Only writer_lease can issue a live same-thread/root native-lock borrow."""
+    __slots__ = ()
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError('a live writer lease cannot be serialized or copied')
+
+    @property
+    def root(self):
+        return self.check(_writer_state(self)[0])
+
+    def check(self, root):
+        state = _writer_state(self)
+        try:
+            root = _private_root(root)
+            if root != state[0] or _node_identity(root) != state[4]:
+                raise WriterGuardError('the writer lease belongs to another library root')
+            path = root / LOCK_NAME
+            _regular_if_present(path, empty=True)
+            if _node_identity(path) != state[5]:
+                raise WriterGuardError('the owned writer lock file changed')
+        except OSError as error:
+            raise WriterGuardError('the owned writer namespace is unavailable') from error
+        return root
 
 
 def _private_root(root):
@@ -37,8 +85,8 @@ def _regular_if_present(path, *, empty=False):
 
 
 @contextmanager
-def exclusive_writer(root, *, timeout=0):
-    """Serialize cooperating writers using the same private local root.
+def writer_lease(root, *, timeout=0):
+    """Own the native writer lock and issue one non-transferable borrow token.
 
     All callers must use this guard before opening a writable database. Local
     trusted stable directories only; never use network filesystems. Direct
@@ -67,7 +115,37 @@ def exclusive_writer(root, *, timeout=0):
         # filelock can switch to a soft lock if flock is not supported.
         if type(lock) is not expected:
             raise WriterGuardError('native hard file locking unavailable')
-        yield root
+        _regular_if_present(path, empty=True)
+        owner = _HeldWriter()
+        state = (root, lock, os.getpid(), threading.get_ident(),
+                 _node_identity(root), _node_identity(path))
+        with _writer_states_lock:
+            _writer_states[owner] = state
+        try:
+            yield owner
+        finally:
+            # Revoke borrows before releasing the underlying OS lock.
+            with _writer_states_lock:
+                _writer_states.pop(owner, None)
+
+
+@contextmanager
+def exclusive_writer(root, *, timeout=0, owner=None):
+    """Preserve the existing Path-yielding guard, or borrow its actual owner.
+
+    Borrowing never acquires a second lock or releases the outer native lock.
+    Other threads/processes, roots, forged tokens and expired owners fail.
+    Ordinary callers still acquire an independent non-reentrant writer guard.
+    """
+    if type(timeout) not in (int, float) or not 0 <= timeout <= 30:
+        raise WriterGuardError('timeout must be between 0 and 30 seconds')
+    if owner is not None:
+        if type(owner) is not _HeldWriter:
+            raise WriterGuardError('an actual live writer lease is required')
+        yield owner.check(root)
+        return
+    with writer_lease(root, timeout=timeout) as held:
+        yield held.root
 
 
 @contextmanager

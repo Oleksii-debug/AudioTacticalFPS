@@ -92,16 +92,39 @@ preserved separately in unreferenced commit
 That reproduction established the actual existing managed transition gap;
 this candidate only starts closing its admission layer.
 
+## Data ownership layer
+
+The follow-up source adds `writer_lease(root)`, which yields an opaque live
+token backed by the existing pinned native FileLock. An issued registry binds
+the token to the exact root/lock identities, process, thread and still-held
+lock. Tokens have no mutable fields and cannot be copied or serialized.
+Expired, forged, foreign-root and foreign-thread borrows are refused.
+
+The existing `exclusive_writer(root)` still yields a Path and acquires an
+independent, non-reentrant lock. Its optional `owner` can borrow only that
+actual live token without reacquiring or releasing the outer OS lock.
+`create_backup(..., writer_owner=owner)` uses that explicit borrow; default
+backup calls keep their prior behavior. On this genuine V5 source it therefore
+takes a schema5 snapshot while the coordinator retains one native writer owner.
+
+The accompanying tests exercise actual independent-process contention through
+nested borrows, exceptions and backup/return; cross-thread/serialization/root
+refusal; real V5 source/reference/private-note preservation; checked backup and
+separate restore; cancellation; and the original unowned backup route.
+**These new ownership/backup tests also remain NOT_RUN during the outage.**
+No native-lock or backup PASS is inferred from the implementation.
+
+This token is cooperative local coordination, not a hostile-filesystem lock,
+durable authority or protected update state. The later coordinator must keep
+its context alive and recheck ownership before each mutation.
+
 ## Next production layer
 
-Implement a same-process/thread borrowed **data writer ownership** token, as
-strictly bounded as the existing installation lease token. Factor a V5 backup
-primitive that can run under that owned lease, retaining V5 bytes before any
-B constructor. Do not release/reacquire ownership between snapshot and mutation.
-
-Then add a separate managed program/data journal using the existing wrapper
-capture and maintenance marker. Stage V6 on a copy; keep ordinary startup
-blocked through B health, live database publication and protected-anchor
-commit. Before commit, owned failure recovery must restore both prior program
-and genuine V5 data. After commit, automatic downgrade must never discard later
-V6 edits. Neither ownership nor this coordinator is implemented here.
+Add a separate managed program/data journal using the existing wrapper capture
+and maintenance marker. Start with the genuine V5 application and take its
+checked pre-migration backup under the new owner before any B constructor.
+Stage V6 on a copy; keep ordinary startup blocked through B health, live database
+publication and protected-anchor commit. Before commit, owned failure recovery
+must restore both prior program and genuine V5 data. After commit, automatic
+downgrade must never discard later V6 edits. That coordinator, its persistent
+ownership/recovery proof and a built bridge release are not implemented here.

@@ -804,7 +804,8 @@ def _sync_directory(path):
 
 
 def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
-                  max_sidecar_bytes=MAX_SIDECAR_BYTES, cancelled=lambda: False):
+                  max_sidecar_bytes=MAX_SIDECAR_BYTES, cancelled=lambda: False,
+                  writer_owner=None):
     """Back up every library to a fresh folder and return its manifest SHA256.
 
     The host's explicit Backup action authorizes all-workspace inclusion. The
@@ -815,10 +816,15 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
     Active audio jobs and other assistant executions are refused. The assistant
     can snapshot its own durable checkpoint using its actual native job guard.
     File and total-byte budgets are caller-controlled; audio is copied in chunks.
+    A supplied writer_owner must be the actual live same-process/thread lease
+    for this root. Borrowing retains the outer lock across snapshot and return;
+    it does not authorize migration, overwrite restore, or another data path.
     """
     _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
     destination = _destination(destination, app.root)
-    with exclusive_writer(app.root), _locked_sidecars(app.root, max_sidecar_files, cancelled=cancelled) as check_projects:
+    writer = (exclusive_writer(app.root) if writer_owner is None
+              else exclusive_writer(app.root, owner=writer_owner))
+    with writer, _locked_sidecars(app.root, max_sidecar_files, cancelled=cancelled) as check_projects:
         _plain(app.database)
         if os.path.lexists(app.root / INCOMPLETE):
             raise RestoreError('the source library restore is incomplete')
