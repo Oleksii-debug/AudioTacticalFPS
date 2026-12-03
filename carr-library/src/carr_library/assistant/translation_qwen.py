@@ -6,6 +6,7 @@ evidence. The source is never edited to repair a model response.
 """
 from collections import Counter
 import json
+import math
 import re
 
 ADAPTER = 'qwen-local-translation'
@@ -125,8 +126,26 @@ def _unique(pairs):
 def _decode(raw):
     if type(raw) is not bytes or not 0 < len(raw) <= MAX_RESPONSE:
         raise ValueError('The Qwen response exceeds its byte allowance.')
-    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
-                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite response.')))
+    try:
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite response.')))
+    except RecursionError:
+        raise ValueError('The Qwen response exceeds its JSON nesting allowance.') from None
+    # JSON escapes can hide lone surrogates, and a valid numeric spelling can
+    # overflow a Python float. Validate extensions as well as consumed fields.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if type(item) is str:
+            item.encode('utf-8', errors='strict')
+        elif type(item) is float and not math.isfinite(item):
+            raise ValueError('Non-finite response.')
+        elif type(item) is dict:
+            pending.extend(item)
+            pending.extend(item.values())
+        elif type(item) is list:
+            pending.extend(item)
+    return value
 
 
 def response(raw, *, operation, text='', source='auto', target='en'):
@@ -149,6 +168,7 @@ def response(raw, *, operation, text='', source='auto', target='en'):
         model = value['data'][0]
         if (type(model) is not dict or model.get('id') != MODEL or model.get('object') != 'model'
                 or model.get('owned_by') != 'llamacpp' or type(model.get('meta')) is not dict
+                or type(model['meta'].get('vocab_type')) is not int
                 or model['meta'].get('vocab_type') != 2
                 or type(model['meta'].get('n_ctx_train')) is not int
                 or model['meta']['n_ctx_train'] < CONTEXT_TOKENS):
