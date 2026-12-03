@@ -20,11 +20,13 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
+from types import SimpleNamespace
 import traceback
 
 
@@ -175,11 +177,18 @@ def main():
         import carr_library.application as app_module
         import carr_library.ui.desktop_app as desktop_module
         import carr_library.ui.federated_search as federated_module
+        import carr_library.ui.checked_list_accessibility as checked_module
+        import carr_library.ui.academic_library_dialog as academic_module
+        import carr_library.ui.word_citations_dialog as word_module
+        import carr_library.ui.ocr_model_manager as ocr_module
+        from carr_library.citations.bibliography_workbench import BibliographyWorkbench, StylePreview
+        from carr_library.extract.ocr_model_store import OcrModelStore
         from carr_library.application import LibraryApp
         from carr_library.ui.desktop_app import DesktopFrame
 
         checkout = Path(__file__).resolve().parents[2]
-        modules = (app_module, desktop_module, federated_module)
+        modules = (app_module, desktop_module, federated_module, checked_module,
+                   academic_module, word_module, ocr_module)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -234,6 +243,12 @@ def main():
         def spoken(mark_name, required):
             text = " ".join(row["text"] for row in speech_since(mark_name))
             return all(part.casefold() in text.casefold() for part in required)
+
+        def affirmative_checked(mark_name):
+            # A "not checked" utterance must never satisfy the checked oracle.
+            return any(re.search(r"\bchecked\b",
+                                 re.sub(r"\bnot\s+checked\b", "", row["text"].casefold()))
+                       for row in speech_since(mark_name))
 
         def press(code, modifiers=wx.MOD_NONE):
             focus = wx.Window.FindFocus()
@@ -301,12 +316,91 @@ def main():
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
+            academic = academic_module.AcademicController(library, workspace)
+            reference = academic.create({"title": "NVDA bibliography source", "authors": ("Олена",)})
+            reference_snapshot = academic.export(identity=reference.id, format="csl-json", include_notes=False)
+            style_preview = StylePreview(workspace, reference.id,
+                sha256(reference_snapshot.encode("utf-8")).hexdigest(),
+                "apa", "en-US", "literal", (reference.title,), None)
+            workbench = BibliographyWorkbench(academic)
             frame = DesktopFrame(library, ui_language=args.ui_language)
             frame._open_workspace(workspace, topic)
             frame.SetSize((1180, 980))
             gui.SetTopWindow(frame)
             frame.Show()
             frame.Raise()
+
+
+            def secondary_scope():
+                if frame.library is not library or frame.active != (workspace, topic):
+                    raise RuntimeError("The live research scope changed before opening a native checklist.")
+
+            def dialog_action(key, factory):
+                def show():
+                    secondary_scope()
+                    dialog = factory()
+                    state[key + "_dialog"] = dialog
+                    try:
+                        return dialog.ShowModal()
+                    finally:
+                        dialog.Destroy()
+                return show
+
+            def check_dialog(key, show, find_dialog, get_control, *, cancel_result):
+                # These are actual production dialogs over isolated fixture
+                # metadata. We only change local selections and then cancel;
+                # no Word operation, import, approval or model install is run.
+                state[key + "_closed"] = False
+                def present():
+                    try:
+                        state[key + "_return"] = show()
+                    except BaseException:
+                        fail(traceback.format_exc())
+                    finally:
+                        state[key + "_closed"] = True
+                wx.CallAfter(present)
+                yield from wait(lambda: find_dialog() is not None
+                                and find_dialog().IsShown(), key + " native dialog")
+                dialog = find_dialog()
+                control = get_control(dialog)
+                check(key + " uses its actual checked-state provider",
+                      isinstance(control, wx.CheckListBox)
+                      and bool(getattr(control, "_research_checked_accessible", None)))
+                for _ in range(24):
+                    if wx.Window.FindFocus() == control:
+                        break
+                    previous = wx.Window.FindFocus()
+                    press(wx.WXK_TAB)
+                    yield from wait(lambda: wx.Window.FindFocus() != previous,
+                                    key + " native Tab focus delivery", 3)
+                check(key + " checklist is reachable by Tab", wx.Window.FindFocus() == control)
+                press(wx.WXK_HOME)
+                yield from wait(lambda: control.GetSelection() == 0, key + " first native item")
+                check(key + " has no automatic first-item approval", not control.IsChecked(0))
+                item_name = control.GetString(0)
+                for checked in (True, False):
+                    phase = key + ("_checked" if checked else "_unchecked")
+                    mark(phase)
+                    press(wx.WXK_SPACE)
+                    yield from wait(lambda: control.IsChecked(0) == checked,
+                                    key + " Space updates the owned native value")
+                    yield from speech(phase, ["checked" if checked else "not checked"],
+                                      key + (" checked" if checked else " unchecked"))
+                    if checked:
+                        yield from wait(lambda: affirmative_checked(phase),
+                                        key + " affirmative checked announcement")
+                    check(key + " NVDA sees the exact item and checked state " + str(checked),
+                          any(row["focus"]["role"] == "CHECKBOX"
+                              and row["focus"]["name"] == item_name
+                              and ("CHECKED" in row["focus"]["states"]) == checked
+                              for row in speech_since(phase)))
+                check(key + " selection returns to its original unchecked state",
+                      tuple(control.GetCheckedItems()) == ())
+                press(wx.WXK_ESCAPE)
+                yield from wait(lambda: state[key + "_closed"], key + " native Escape")
+                check(key + " closes without an operation or approval",
+                      state[key + "_return"] == cancel_result)
+                report.setdefault("checklist_dialogs", []).append(key)
 
             def sequence():
                 yield from wait(lambda: not frame.working and frame.evidence is not None
@@ -341,10 +435,20 @@ def main():
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: not libraries.IsChecked(0), "Space unchecks source")
                 yield from speech("unchecked", ["not checked"], "unchecked source state")
+                check("NVDA observes an actual unchecked checkbox item",
+                      any(row["focus"]["role"] == "CHECKBOX"
+                          and "CHECKED" not in row["focus"]["states"]
+                          for row in speech_since("unchecked")))
                 mark("checked")
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: libraries.IsChecked(0), "Space checks source")
                 yield from speech("checked", ["checked"], "checked source state")
+                yield from wait(lambda: affirmative_checked("checked"),
+                                "NVDA explicitly announces the checked state")
+                check("NVDA observes the actual checked checkbox state",
+                      any(row["focus"]["role"] == "CHECKBOX"
+                          and "CHECKED" in row["focus"]["states"]
+                          for row in speech_since("checked")))
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
                 type_query("Railway")
@@ -417,6 +521,45 @@ def main():
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
+                _, _, import_dialog, _, _, _ = academic_module._native_types()
+                import_preview = academic.preview(json.dumps([{
+                    "type": "document", "title": "NVDA import preview source",
+                    "author": [{"literal": "Олена"}]
+                }], ensure_ascii=False).encode("utf-8"), "csl-json")
+                yield from check_dialog("bibliography_import",
+                    dialog_action("bibliography_import",
+                        lambda: import_dialog(frame, academic, import_preview)),
+                    lambda: state.get("bibliography_import_dialog"),
+                    lambda dialog: dialog.entries, cancel_result=wx.ID_CANCEL)
+                yield from check_dialog("word_references",
+                    dialog_action("word_references",
+                        lambda: word_module.create_word_citation_dialog(
+                            frame, workbench, style_preview,
+                            executor=frame.executor, guard=secondary_scope)),
+                    lambda: state.get("word_references_dialog"),
+                    lambda dialog: dialog.references, cancel_result=wx.ID_CANCEL)
+                pinpoint_title = word_module.dialog_translator(frame, word_module.WORD_UK)(
+                    "Recheck changed Word pinpoints")
+                pinpoint_review = SimpleNamespace(
+                    labels=("NVDA individual pinpoint source",),
+                    explanation="Synthetic source occurrence for native checkbox acceptance.")
+                yield from check_dialog("word_pinpoints",
+                    lambda: word_module._review_pinpoint_rows(wx, frame, pinpoint_review),
+                    lambda: modal(pinpoint_title), lambda dialog: dialog.pinpoints,
+                    cancel_result=False)
+                yield from check_dialog("ocr_models",
+                    dialog_action("ocr_models",
+                        lambda: ocr_module.create_ocr_model_manager(
+                            frame, OcrModelStore(root / "empty-ocr-packs"), executor=frame.executor)),
+                    lambda: state.get("ocr_models_dialog"),
+                    lambda dialog: dialog.entries, cancel_result=wx.ID_CANCEL)
+                check("cancelled checklist dialogs preserve the original draft and source evidence",
+                      frame.evidence.note.GetValue() == DRAFT
+                      and library.evidence(workspace, topic) == before_evidence
+                      and library.assets.resolve(imported["asset"]).read_bytes() == before_source
+                      and tuple(academic.list()) == (reference,))
+                report["word_automation"] = "NOT_RUN"
+                report["checklist_approvals_and_installs"] = "NOT_RUN"
                 captured = read_events(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth

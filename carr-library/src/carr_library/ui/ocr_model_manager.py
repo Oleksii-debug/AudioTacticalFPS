@@ -420,6 +420,8 @@ def create_ocr_model_manager(parent, store=None, *, catalogue=None, executor=Non
             self.profile.Bind(wx.EVT_CHOICE, self.profile_changed)
             self.search.Bind(wx.EVT_TEXT, self.filter_changed)
             self.entries.Bind(wx.EVT_CHECKLISTBOX, self.selection_changed)
+            from .checked_list_accessibility import install_checked_list_accessibility
+            install_checked_list_accessibility(self.entries)
             self.entries.Bind(wx.EVT_LISTBOX, self.highlight_changed)
             for button, handler in ((self.select_button, self.select_shown),
                                     (self.clear_button, self.clear_selection),

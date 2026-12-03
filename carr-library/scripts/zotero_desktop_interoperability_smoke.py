@@ -235,6 +235,19 @@ class LocalDesktop:
                 self.process.wait(timeout=15)
 
 
+def returned_metadata(payload, format):
+    from carr_library.catalog.reference_exchange import preview_references
+    hints = preview_references(payload.encode("utf-8"), format=format)
+    require(len(hints) == 2 and all(h.titles == (TITLE,) for h in hints),
+            "Desktop round-trip did not preserve the exact Unicode title.")
+    require({h.editions for h in hints} == {("First",), ("Second",)},
+            "Desktop round-trip did not preserve distinct editions.")
+    require(all(h.volumes == ("II",) and h.languages == ("uk",)
+                and h.authors == ("Олена",) and not h.metadata_verified for h in hints),
+            "Desktop round-trip changed volume/language/author or promoted metadata approval.")
+    return hints
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--zotero-executable", type=Path, required=True)
@@ -260,7 +273,8 @@ def main():
         report["application_commit"] = subprocess.check_output(
             ["git", "-C", str(source.parent), "rev-parse", "HEAD"], text=True).strip()
         report["source_sha256"] = {}
-        for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py"):
+        for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py",
+                         "catalog/bibliographic_metadata.py", "catalog/ris_preview.py"):
             require(digest(installed / relative) == digest(source / "src/carr_library" / relative),
                     "Installed source identity differs: " + relative)
             report["source_sha256"][relative] = digest(installed / relative)
@@ -278,9 +292,15 @@ def main():
             client = LocalDesktop(executable, profile, data, port, log)
             report["runtime"] = client.start()
             report["native_zotero_window"] = "PASS"
+            ris_header, _ = json.JSONDecoder().raw_decode(
+                (data / "translators/RIS.js").read_text(encoding="utf-8-sig").lstrip())
+            require(ris_header.get("displayOptions", {}).get("exportNotes") is True,
+                    "The actual bundled Zotero RIS export must retain its default notes option.")
+            report["ris_export_notes_default"] = True
             initial, _ = client.request("/api/users/0/items/top?format=json")
             initial_keys = {row["key"] for row in json.loads(initial)}
             imported_keys = set()
+            keys_by_format = {}
             with TemporaryDirectory(prefix="resonance-desktop-interchange-") as work:
                 library = LibraryApp(Path(work) / "library")
                 workspace = library.create_workspace("Synthetic desktop interchange")
@@ -317,24 +337,18 @@ def main():
                     require(len(keys) == 2 and not keys.intersection(initial_keys | imported_keys),
                             "Desktop import merged editions or reused an unrelated item.")
                     imported_keys.update(keys)
+                    keys_by_format[format] = keys
                     (output / ("desktop-import-" + format + ".json")).write_text(imported, encoding="utf-8")
+                    return_format = "ris" if format == "bibtex" else "csl-json"
+                    api_format = "ris" if return_format == "ris" else "csljson"
+                    extension = ".ris" if return_format == "ris" else ".json"
                     exported, status = client.request("/api/users/0/items?" + urlencode({
-                        "itemKey": ",".join(sorted(keys)), "format": "csljson"}))
+                        "itemKey": ",".join(sorted(keys)), "format": api_format}))
                     require(status == 200, "The real desktop did not export its saved items.")
-                    (output / ("desktop-returned-" + format + ".json")).write_text(exported, encoding="utf-8")
-                    hints = preview_references(exported.encode("utf-8"), format="csl-json")
-                    require(len(hints) == 2 and all(h.titles == (TITLE,) for h in hints),
-                            "Desktop round-trip did not preserve the exact Unicode title.")
-                    require({h.editions for h in hints} == {("First",), ("Second",)},
-                            "Desktop round-trip did not preserve distinct editions.")
-                    require(all(h.volumes == ("II",) and h.languages == ("uk",)
-                                and not h.metadata_verified for h in hints),
-                            "Desktop round-trip changed volume/language or promoted metadata approval.")
-                    csl_items = json.loads(exported)
-                    require(all(any(a.get("literal") == "Олена" or a.get("family") == "Олена"
-                                    for a in item.get("author", [])) for item in csl_items),
-                            "Desktop round-trip lost the Cyrillic author.")
+                    (output / ("desktop-returned-" + format + extension)).write_text(exported, encoding="utf-8")
+                    returned_metadata(exported, return_format)
                     report["formats"][format] = {"status": "PASS", "keys": sorted(keys),
+                                                  "returned_format": return_format,
                                                   "returned_preview": "PASS",
                                                   "source_approval": "UNCHANGED"}
                 require(library.evidence(workspace, topic) == evidence_before
@@ -368,9 +382,24 @@ def main():
                 "itemKey": ",".join(sorted(imported_keys)), "format": "json"}))
             require({row["key"] for row in json.loads(returned)} == imported_keys,
                     "Actual desktop restart did not recover all imported items.")
+            persisted = []
+            for format, keys in keys_by_format.items():
+                return_format = "ris" if format == "bibtex" else "csl-json"
+                api_format = "ris" if return_format == "ris" else "csljson"
+                extension = ".ris" if return_format == "ris" else ".json"
+                exported, status = client.request("/api/users/0/items?" + urlencode({
+                    "itemKey": ",".join(sorted(keys)), "format": api_format}))
+                require(status == 200, "Restarted desktop could not export its persisted metadata.")
+                (output / ("desktop-returned-after-restart-" + format + extension)).write_text(
+                    exported, encoding="utf-8")
+                persisted.extend(returned_metadata(exported, return_format))
+            require(len(persisted) == 6
+                    and sum(h.editions == ("First",) for h in persisted) == 3
+                    and sum(h.editions == ("Second",) for h in persisted) == 3,
+                    "Restart lost one of the six persisted edition identities.")
             client.stop()
             report["database_sha256"] = digest(database)
-            report["checks"].append("actual desktop restart recovered all imported items")
+            report["checks"].append("actual desktop restart recovered all six items and exact metadata")
             report["status"] = "PASS"
     except BaseException:
         report["failures"].append(traceback.format_exc())

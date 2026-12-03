@@ -21,7 +21,7 @@ from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
                    publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity,
-                   _finish_owned_stage)
+                   _finish_owned_stage, _close_stage_resource)
 from .studio_document import document_output_settings
 
 
@@ -501,16 +501,20 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         primary = None
         try:
             # Keep ownership of the ZIP descriptor if wrapping the stream fails.
-            try:
+            with _close_stage_resource(fd, label='Staging descriptor', close=os.close):
                 info = os.fstat(fd)
                 owner = (info.st_dev, info.st_ino)
-                with os.fdopen(fd, 'w+b', closefd=False) as staged_stream:
-                    with zipfile.ZipFile(staged_stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+                with _close_stage_resource(os.fdopen(fd, 'w+b', closefd=False),
+                        label='Staging stream') as staged_stream:
+                    with _close_stage_resource(
+                        zipfile.ZipFile(staged_stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True),
+                        label='Snapshot archive') as archive:
                         for number, (name, path) in enumerate(sorted(paths.items()), 1):
                             check_cancelled(cancelled)
                             checksum, size = hashlib.sha256(), 0
                             with verified_reader(path, expected_identity=before[name]) as original, \
-                                    archive.open(name, 'w', force_zip64=True) as output:
+                                    _close_stage_resource(archive.open(name, 'w', force_zip64=True),
+                                                          label='Snapshot member') as output:
                                 if file_identity(os.fstat(original.fileno())) != before[name]:
                                     raise ValueError('A source file changed before the snapshot was read.')
                                 native_before = stream_change_time(original)
@@ -561,8 +565,6 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                         if len(raw_manifest) > MANIFEST_BUDGET:
                             raise ValueError('Snapshot manifest exceeds its metadata budget.')
                         archive.writestr('manifest.json', raw_manifest)
-            finally:
-                os.close(fd)
             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
             check_cancelled(cancelled)
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:

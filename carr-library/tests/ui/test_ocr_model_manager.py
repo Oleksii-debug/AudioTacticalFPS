@@ -376,6 +376,10 @@ def fake_wx(monkeypatch):
     wx.callbacks = []
     wx.CallAfter = wx.callbacks.append
     monkeypatch.setitem(sys.modules, 'wx', wx)
+    # These fake controls intentionally have no native accessibility provider.
+    from carr_library.ui import checked_list_accessibility
+    monkeypatch.setattr(checked_list_accessibility, 'install_checked_list_accessibility',
+                        lambda control: False)
     return wx
 
 
