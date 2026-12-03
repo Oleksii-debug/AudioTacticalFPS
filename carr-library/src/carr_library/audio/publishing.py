@@ -894,13 +894,20 @@ class PublicationService:
             if cancelled():
                 raise InterruptedError('Dialogue playback preparation stopped.')
 
+        check()
         with project_lock(self.root):
+            check()
             path, _, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
             return path, start / info.rate, end / info.rate
 
     def export_dialogue_line(self, run_key, line_id, destination, *, approval=None,
                              cancelled=lambda: False):
         """Copy the exact measured mix frames of one line into a standalone WAV."""
+        def check():
+            if cancelled():
+                raise InterruptedError('Dialogue WAV export stopped.')
+
+        check()
         destination = Path(destination).absolute()
         if destination.suffix.casefold() != '.wav' or destination.resolve().is_relative_to(self.root):
             raise ValueError('Choose a WAV destination outside the rendered audio project.')
@@ -908,11 +915,9 @@ class PublicationService:
         if new_only:
             approval = capture_export_destination(destination, private_root=self.private_root, cancelled=cancelled)
 
-        def check():
-            if cancelled():
-                raise InterruptedError('Dialogue WAV export stopped.')
-
+        check()
         with project_lock(self.root), BytesIO() as payload:
+            check()
             path, receipt, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
             width, frames = info.channels * 2, end - start
             if frames * width > 32 * 1024**2:
