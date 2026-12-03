@@ -85,7 +85,24 @@ def wire(text, source, target):
                 'required': ['translation'], 'additionalProperties': False}}
 
 
+def _exact_identifier_matches(value):
+    for match in _IDENTIFIER.finditer(value):
+        token = match.group()
+        if '_' in token or any(char.isdigit() for char in token):
+            yield match
+
+
 def split_text(value):
+    """Current segmentation: preserve exact identifiers at forced boundaries."""
+    return _split_text(value, preserve_identifiers=True)
+
+
+def legacy_split_text(value):
+    """Historical /5 checkpoints retain their original approved boundaries."""
+    return _split_text(value, preserve_identifiers=False)
+
+
+def _split_text(value, *, preserve_identifiers):
     """Keep every source character, with separate literal boundary whitespace."""
     if type(value) is not str or not value:
         raise ValueError('Choose nonempty translation text.')
@@ -95,6 +112,8 @@ def split_text(value):
     if '\x00' in value or _contains_control(value):
         raise ValueError('The selected Qwen text contains reserved model control tokens.')
     value.encode('utf-8', errors='strict')
+    identifiers = iter(_exact_identifier_matches(value)) if preserve_identifiers else iter(())
+    identifier = next(identifiers, None)
     parts, start = [], 0
     while start < len(value):
         if value[start].isspace():
@@ -119,6 +138,15 @@ def split_text(value):
                             if value[index].isspace()), default=-1)
             if boundary > start:
                 end = boundary
+        # A forced byte-budget cut must not split a token that the receipt
+        # validator would otherwise require intact. Move to its start, or
+        # refuse an identifier that cannot fit even in an empty segment.
+        while identifier is not None and identifier.end() <= end:
+            identifier = next(identifiers, None)
+        if identifier is not None and identifier.start() < end < identifier.end():
+            end = identifier.start()
+            if end <= start:
+                raise ValueError('The exact source identifier cannot fit the Qwen input allowance.')
         while end > start and value[end - 1].isspace():
             end -= 1
         if end <= start:
@@ -224,8 +252,7 @@ def response(raw, *, operation, text='', source='auto', target='en'):
     output = result['translation']
     output.encode('utf-8', errors='strict')
     def identifiers(fragment):
-        return Counter(token for token in _IDENTIFIER.findall(fragment)
-                       if '_' in token or any(char.isdigit() for char in token))
+        return Counter(match.group() for match in _exact_identifier_matches(fragment))
     if identifiers(text) != identifiers(output):
         raise ValueError('The Qwen result changed an exact source identifier; no result was accepted.')
     return {'text': output, 'detected_source': None}

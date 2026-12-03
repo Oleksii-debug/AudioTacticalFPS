@@ -36,7 +36,9 @@ CACHE_SCHEMA = 'carr-translation-languages/1'
 ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
-QWEN_SCHEMA = 'carr-translation-job/5'
+QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
+QWEN_SCHEMA = 'carr-translation-job/6'
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
@@ -101,12 +103,17 @@ def job_parts(value):
     from .translation_structure import parts_and_mask
     profile = value.get('profile')
     return parts_and_mask(value['source_text'], value.get('structure'),
-                          splitter=profile_splitter(profile.get('provider') if type(profile) is dict else None))
+                          splitter=profile_splitter(profile.get('provider') if type(profile) is dict else None,
+                                                    schema=value.get('schema')))
 
 
-def profile_splitter(provider):
+def profile_splitter(provider, *, schema=None):
     if provider == QWEN_TRANSLATION_PROVIDER:
-        from .translation_qwen import split_text as qwen_split_text
+        from .translation_qwen import split_text as qwen_split_text, legacy_split_text
+        if schema == QWEN_LEGACY_SCHEMA:
+            return legacy_split_text
+        if schema not in (None, QWEN_SCHEMA):
+            raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
     return None
 
@@ -143,8 +150,8 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)
+    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -153,7 +160,7 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -180,7 +187,7 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+    expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] in QWEN_SCHEMAS else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
     if profile.provider != expected_provider or (not local and not profile.credential_ref):
@@ -416,7 +423,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
