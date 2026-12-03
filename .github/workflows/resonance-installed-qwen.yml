@@ -1,0 +1,145 @@
+name: Resonance installed Qwen eight-case qualification
+on:
+  push:
+    branches: [resonance/installed-qwen-cd179-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-installed-qwen.yml
+      - carr-library/scripts/qualification/res06/installed_qwen.py
+permissions:
+  contents: read
+jobs:
+  installed-qwen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_CONFIG_FILE: /dev/null
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Exact qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: qualification
+      - name: Separate immutable application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: application
+          ref: cd17990dba256cd2e2b15e6b8849153cef34ad46
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Build current source wheel and install into a private prefix
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/resonance-installed-qwen"
+          mkdir -p "$base/evidence" "$base/inputs" "$base/scratch" "$base/wheels"
+          test "$(git -C application rev-parse HEAD)" = cd17990dba256cd2e2b15e6b8849153cef34ad46
+          test "$(git -C application rev-parse HEAD^{tree})" = 4e861351af74d5d26a778a0afaf708d4fea0bc73
+          git -C qualification rev-parse HEAD > "$base/evidence/qualification-commit.txt"
+          git -C application rev-parse HEAD > "$base/evidence/application-commit.txt"
+          python -m venv "$base/build"
+          python -m venv "$base/installed"
+          "$base/build/bin/python" -B -m pip install pip==26.2.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4
+          "$base/build/bin/python" -B -m pip check
+          "$base/build/bin/python" -B -m pip wheel --no-deps --no-build-isolation --no-cache-dir \
+            --wheel-dir "$base/wheels" "$GITHUB_WORKSPACE/application/carr-library" \
+            2>&1 | tee "$base/evidence/wheel-build.log"
+          "$base/installed/bin/python" -B -m pip install pip==26.2.2 packaging==26.4 pytest==9.0.2
+          python - "$GITHUB_WORKSPACE/application/carr-library/pyproject.toml" "$base/selected-dependencies.txt" <<'PY'
+          import pathlib,sys,tomllib
+          project=tomllib.loads(pathlib.Path(sys.argv[1]).read_text())['project']
+          selected=project['dependencies']+project['optional-dependencies']['sync']
+          pathlib.Path(sys.argv[2]).write_text('\n'.join(selected)+'\n')
+          PY
+          "$base/installed/bin/python" -B -m pip install --requirement "$base/selected-dependencies.txt"
+          "$base/installed/bin/python" -B -m pip install --no-index --no-deps \
+            "$base/wheels/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+          "$base/installed/bin/python" -B -m pip check 2>&1 | tee "$base/evidence/pip-check.log"
+          "$base/installed/bin/python" -B -m pip list --format=json > "$base/evidence/installed-dependencies.json"
+          cp "$base/selected-dependencies.txt" "$base/evidence/selected-dependencies.txt"
+      - name: Provision the same public Qwen shards and official b6000 native runtime
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/resonance-installed-qwen"
+          cd "$base/inputs"
+          curl --fail --location --proto '=https' --max-time 240 --output runtime.zip \
+            'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+          test "$(stat -c %s runtime.zip)" = 13113111
+          echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+          curl --fail --location --proto '=https' --max-time 600 --output model-00001-of-00002.gguf \
+            'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
+          test "$(stat -c %s model-00001-of-00002.gguf)" = 3993201344
+          echo 'dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  model-00001-of-00002.gguf' | sha256sum -c -
+          curl --fail --location --proto '=https' --max-time 600 --output model-00002-of-00002.gguf \
+            'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+          test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+          echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+          sha256sum runtime.zip model-0000*-of-00002.gguf > "$base/evidence/input-archives.sha256"
+          # The older weight revision has no card/license files. These separate
+          # immutable official texts document the same named model's Apache-2.0
+          # license; they do not change the accepted weight revision or pins.
+          curl --fail --location --proto '=https' --max-time 60 --output "$base/evidence/model-LICENSE" \
+            'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE'
+          curl --fail --location --proto '=https' --max-time 60 --output "$base/evidence/model-README.md" \
+            'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/README.md'
+          printf '%s  %s\n' \
+            832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e "$base/evidence/model-LICENSE" \
+            b813de546b5f0a1d8c49307d428582fd649be627d9b33a60ecf807a3381af05e "$base/evidence/model-README.md" | sha256sum -c -
+          unzip -q runtime.zip -d runtime
+      - name: Reuse actual Flite and eSpeak NG render prerequisites
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/resonance-installed-qwen"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
+          ffmpeg -version > "$base/evidence/ffmpeg-version.txt"
+          ffmpeg -hide_banner -filters > "$base/evidence/ffmpeg-filters.txt" 2>&1
+          grep -w flite "$base/evidence/ffmpeg-filters.txt"
+          espeak-ng --version > "$base/evidence/espeak-version.txt"
+          dpkg-query -W ffmpeg libflite1 espeak-ng espeak-ng-data > "$base/evidence/render-packages.txt"
+          sha256sum "$(command -v ffmpeg)" "$(command -v espeak-ng)" > "$base/evidence/render-binaries.sha256"
+      - name: Actual installed profile proposal review and run with the unchanged eight-case matrix
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/resonance-installed-qwen"
+          "$base/installed/bin/python" -I -B -X utf8 \
+            "$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res06/installed_qwen.py" \
+            --source "$GITHUB_WORKSPACE/application/carr-library" \
+            --wheel "$base/wheels/universal_research_library-0.2.0.dev3-py3-none-any.whl" \
+            --inputs "$base/inputs" --evidence "$base/evidence" --scratch "$base/scratch" \
+            2>&1 | tee "$base/evidence/matrix.log"
+      - name: Preserve the six existing strict model-contract suites against installed bytes
+        if: ${{ !cancelled() }}
+        working-directory: application/carr-library
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/resonance-installed-qwen"
+          "$base/installed/bin/python" -I -B scripts/ci_check.py --installed \
+            tests/assistant/test_local_llm.py \
+            tests/assistant/test_res06_unicode_scalar_boundary.py \
+            tests/assistant/test_res06_response_envelope.py \
+            tests/assistant/test_res06_literal_mode_regression.py \
+            tests/assistant/test_res06_complex_model_replay.py \
+            tests/assistant/test_res06_json_object_planning.py \
+            2>&1 | tee "$base/evidence/installed-model-contracts.log"
+      - name: Retain only source-bound evidence and synthetic outputs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: installed-qwen-cd179-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resonance-installed-qwen/evidence/
+          if-no-files-found: error
+          retention-days: 14
