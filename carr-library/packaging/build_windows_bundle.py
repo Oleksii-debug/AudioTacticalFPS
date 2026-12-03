@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from collections.abc import Mapping
 from pathlib import Path
 import re
@@ -239,12 +240,15 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
     if (not isinstance(identities, dict) or not required <= identities.keys()
             or not identities.keys() <= allowed):
         raise ValueError("incomplete or unexpected native launcher source inventory")
+    # Source admission never authorizes fetching absent partial-clone blobs.
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     for name, expected in identities.items():
         try:
             source = subprocess.check_output([
                 "git", "--no-replace-objects", "-C", str(HERE.parent.parent), "show",
                 f"{source_commit}:carr-library/packaging/native-launcher/{name}"],
-                stderr=subprocess.PIPE, timeout=30)
+                stderr=subprocess.PIPE, timeout=30, env=environment)
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             raise ValueError("native launcher source commit cannot be verified locally") from None
         if hashlib.sha256(source).hexdigest() != expected:
