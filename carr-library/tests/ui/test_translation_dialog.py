@@ -213,3 +213,43 @@ def test_translation_installer_registers_one_semantic_command_and_keeps_override
     open_workspace.assert_not_called()  # Installing a menu does not create state or send data.
     actions.open()
     open_workspace.assert_called_once_with(frame)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('from_planner', [False, True], ids=['main-frame-default', 'modeless-planner'])
+def test_native_translation_owner_keeps_the_actual_main_frame_service_scope(
+        tmp_path, monkeypatch, language, from_planner):
+    """Execute the real dialog construction, before unrelated widget creation."""
+    import copy
+    import sys
+    from carr_library.ui import translation_dialog
+    source = Path(translation_dialog.__file__)
+    tree = ast.parse(source.read_text(encoding='utf-8'))
+    show = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                and node.name == 'show_translation')
+    constructor = next(index for index, node in enumerate(show.body)
+                       if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == 'dialog'
+                               for target in node.targets))
+    prefix = copy.deepcopy(show)
+    prefix.body = prefix.body[:constructor + 1] + [
+        ast.Return(value=ast.Tuple(elts=[ast.Name(id=name, ctx=ast.Load())
+                   for name in ('controller', 'scoped_library', 'dialog')], ctx=ast.Load()))]
+    wx = SimpleNamespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2,
+        Dialog=lambda parent, **options: SimpleNamespace(parent=parent, options=options))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    namespace = dict(vars(translation_dialog))
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[prefix], type_ignores=[])),
+                 str(source), 'exec'), namespace)
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path), ui_language=language)
+    planner = SimpleNamespace(parent=frame)
+    service = Service(tmp_path)
+    options = {'dialog_parent': planner} if from_planner else {}
+    controller, scoped_library, dialog = namespace['show_translation'](
+        frame, service=service, **options)
+    assert controller.service is service and controller.service.root == frame.library.root
+    assert scoped_library is frame.library
+    assert dialog.parent is (planner if from_planner else frame)
+    assert dialog.options['title'] == dialog_translator(frame, translation_dialog.UK)(
+        'Translation — selected text derivatives')
+    assert service.calls == []
