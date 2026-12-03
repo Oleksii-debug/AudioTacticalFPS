@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "scope": "Ubuntu source suite only; no Windows consent, installed application or final handoff acceptance",
+  "commit": "16d0ca8d3f59eca0f85ec1b0a48baaad880825e0",
+  "tree": "653b8f7c143efdd67509606aa731977c02279506",
+  "workflow_blob": "7f08484f7783385fc403bdea8648bb7c907d76e5",
+  "run": 47042197622,
+  "job": 144033061313,
+  "operating_system": "Ubuntu 24.04.5",
+  "suite": "scripts/ci_check.py tests/packaging/test_owner_bootstrap.py",
+  "result": {
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 1.54,
+    "strict_gate_seconds": 2.08
+  },
+  "source_log_first_utc": "﻿2026-12-03T07:42:27.8813995Z Current runner version: '2.338.2'",
+  "source_log_last_utc": "2026-12-03T07:42:51.0800249Z Cleaning up orphan processes",
+  "observed_utc": "2026-12-03 07:43:15 UTC",
+  "original_log_characters": 40139,
+  "artifact": {
+    "id": 15696018509,
+    "name": "res14-owner-bootstrap-source-ubuntu-24.04-16d0ca8d3f59eca0f85ec1b0a48baaad880825e0",
+    "bytes": 3354,
+    "sha256": "827769877f1f0bef9ca3935204eb1474719eb47e4a98f1ff6ead364e92770e9a",
+    "downloaded": false
+  },
+  "native_powershell": "NOT_RUN: correctly skipped on Ubuntu",
+  "actual_declined_cmd": "NOT_RUN: correctly skipped on Ubuntu",
+  "windows_source": "QUEUED at observation; job144033061764",
+  "whole_source_run": "Not complete; Windows job still queued",
+  "current_wrapper": "b2d011d49436f93f8c84256031d473e5a0e7e4ff changes only four app/run pins from this source, but receives no transferred native PASS",
+  "files": [
+    {
+      "path": "ubuntu-job.original.log",
+      "git_blob": "8985959883aaa7061f3de1d071792488a6239982",
+      "utf8_bytes": 40221
+    },
+    {
+      "path": "workflow-run.original.json",
+      "git_blob": "dff6743b5aeb08b2f9d5966a8cd82d5579a9557b",
+      "utf8_bytes": 14594
+    },
+    {
+      "path": "workflow-artifacts.tool.json",
+      "git_blob": "55230c925e28581e8f4d38453a3333dfcb6226f0",
+      "utf8_bytes": 939
+    },
+    {
+      "path": "workflow-jobs.tool.json",
+      "git_blob": "8b121bcb577b73946286464227b647e2441297d3",
+      "utf8_bytes": 2521
+    }
+  ],
+  "provenance": "Job log and generic-fetch run JSON preserve the exact returned UTF-8 text. Artifacts/jobs tool JSON is the unfiltered structured tool response serialized with two-space indentation and a final newline. No original log was reconstructed."
+}
