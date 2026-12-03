@@ -5,6 +5,7 @@ on:
       - 'resonance/res10-crash-*'
       - 'resonance/res10-journal-binding-*'
       - 'resonance/res10-journal-requal-*'
+      - 'resonance/res10-scale-*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -71,10 +72,13 @@ jobs:
             scripts/qualification/res10/test_process_death_corpus.py \
             tests/e2e/test_import_batches.py \
             tests/e2e/test_res10_batch_result_binding.py \
+            scripts/qualification/res10/test_scale_preflight.py \
             tests/ingest/test_res10_batch_journal_integrity.py \
             2>&1 | tee res10-crash-results/strict-source.txt
           test -s "${RES10_CRASH_REPORT%.json}-48.json"
           test -s "${RES10_CRASH_REPORT%.json}-96.json"
+          test -s "${RES10_CRASH_REPORT%.json}-192.json"
+          test -s "${RES10_CRASH_REPORT%.json}-preflight-5000.json"
       - name: Preserve exact qualification receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

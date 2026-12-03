@@ -62,3 +62,66 @@ def test_incomplete_matrix():
     cases, rows = fixture()
     with pytest.raises(ValueError, match='Incomplete'):
         validate_observations(cases, rows[:-1])
+
+
+@pytest.mark.parametrize('field', ['duration', 'elapsed_seconds', 'language_probability'])
+def test_integer_overflow_is_invalid_observation(field):
+    cases, rows = fixture()
+    rows[0][field] = 10**400
+    with pytest.raises(ValueError, match='metadata'):
+        validate_observations(cases, rows)
+
+
+def test_segment_cannot_extend_outside_recorded_duration():
+    cases, rows = fixture()
+    rows[0]['segments'][0]['end'] = 2.021
+    with pytest.raises(ValueError, match='boundaries'):
+        validate_observations(cases, rows)
+
+
+def test_whisper_timestamp_rounding_is_allowed():
+    cases, rows = fixture()
+    rows[0]['segments'][0]['end'] = 2.02
+    validate_observations(cases, rows)
+
+
+def test_numeric_id_type_is_not_coerced():
+    cases, rows = fixture()
+    rows[0]['id'] = float(rows[0]['id'])
+    with pytest.raises(ValueError, match='pinned case'):
+        validate_observations(cases, rows)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('reference_words', 0), ('recognized_words', -1), ('word_errors', True),
+    ('word_errors', 0), ('deletions', 3), ('insertions', 1), ('substitutions', 4),
+    ('word_errors', 1.0), ('deletions', None),
+])
+def test_aggregate_rejects_impossible_word_counts(field, value):
+    _, rows = fixture()
+    rows[0]['word_review'][field] = value
+    with pytest.raises(ValueError, match='word counts'):
+        aggregate(rows)
+
+
+def test_aggregate_rejects_duplicate_score():
+    _, rows = fixture()
+    # Same language/profile, different input: counts remain unchanged.
+    rows[4] = copy.deepcopy(rows[0])
+    with pytest.raises(ValueError, match='score matrix'):
+        aggregate(rows)
+
+
+def test_aggregate_rejects_extra_unscored_profile():
+    _, rows = fixture()
+    extra = copy.deepcopy(rows[0])
+    extra['decode_profile'] = 'other'
+    with pytest.raises(ValueError, match='score matrix'):
+        aggregate(rows + [extra])
+
+
+def test_matched_reference_word_counts_are_identical():
+    _, rows = fixture()
+    rows[0]['word_review'].update(reference_words=3, deletions=2, word_errors=2)
+    with pytest.raises(ValueError, match='matched reference'):
+        aggregate(rows)
