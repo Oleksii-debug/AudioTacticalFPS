@@ -29,8 +29,8 @@ Open **Setup.cmd** in a freshly extracted complete Windows package. Keep both
 delivery archives together and extract them into the same destination.
 
 Setup first verifies the sealed application inventory. If the required
-Microsoft Visual C++ x64 runtime is missing, it prints the exact official
-download and asks you to type **YES**. Any other answer stops before a download
+Microsoft Visual C++ x64 runtime is missing, it presents a short download plan and asks you to type **YES**.
+Use --details to display the exact source URL and SHA-256. Any other answer stops before a download
 or application installation. Research documents are not sent.
 
 The helper downloads only Microsoft Visual C++ 14.52.37029.0 from
@@ -49,7 +49,7 @@ application environment. Restart Windows and open Setup.cmd again. A restart
 request is not an installation PASS. Other Microsoft errors or cancellation
 also stop the application installation. The verified installer and Microsoft
 log remain in the newly created Resonance-Microsoft-* folder in your Windows
-temporary directory; its location is printed before downloading.
+temporary directory; its location is printed when preparation finishes or stops.
 
 After successful prerequisite preparation, the helper verifies the registered
 x64 version and loads both required C++ DLLs from the actual Windows system

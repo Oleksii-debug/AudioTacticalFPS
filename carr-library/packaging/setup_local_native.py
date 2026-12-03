@@ -483,11 +483,18 @@ def _prepare(bundle):
 
 def main(argv=None):
     global LANGUAGE, DETAILS, LAST_RECEIPT_FOLDER
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, add_help=False)
+    parser.add_argument('-h', '--help', action='store_true',
+                        help='Show these instructions without preparing or installing anything.')
     parser.add_argument('--interactive', action='store_true', help='Require YES before the official download and installation.')
     parser.add_argument('--language', choices=('uk', 'en'), default='uk', help='Language of the setup instructions.')
     parser.add_argument('--details', action='store_true', help='Show the exact source URL, hash and diagnostic details.')
     args = parser.parse_args(argv)
+    if args.help:
+        parser.print_help()
+        # Setup.cmd continues to Install.cmd only on zero. Help must not
+        # authorize that transition; direct read-only help keeps exit zero.
+        return 130 if args.interactive else 0
     LANGUAGE, DETAILS, LAST_RECEIPT_FOLDER = args.language, args.details, None
     try:
         _windows()
