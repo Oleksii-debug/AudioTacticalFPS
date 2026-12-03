@@ -6,6 +6,9 @@ installation, execution or redistribution of downloaded wheel contents.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+from contextlib import nullcontext
+from itertools import islice
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
@@ -22,6 +25,9 @@ import build_windows_bundle as bundle
 MAX_LICENSE_BYTES = 4 * 1024 * 1024
 MAX_LICENSE_FILES = 128
 MAX_LICENSE_TOTAL = 32 * 1024 * 1024
+# Scope: the locked Windows runtime wheels, not model/asset archives.
+MAX_AUDIT_WHEEL_BYTES = 1024 * 1024 * 1024
+MAX_AUDIT_WHEEL_MEMBERS = 100_000
 
 # A reviewed text encoding is not legal clearance. Bind the exception to the
 # exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
@@ -60,24 +66,55 @@ def _bounded_bytes(path, maximum):
     return raw
 
 
-def _copy_wheel_snapshot(path, snapshot):
-    """Bound the copy by its opened size; parse only hash-admitted private bytes."""
-    with bundle.regular(path).open("rb") as source, snapshot.open("xb") as target:
+def _copy_wheel_snapshot(path, snapshot=None):
+    """Hash bounded opened bytes; optionally retain the exact private snapshot."""
+    with bundle.regular(path).open("rb") as source:
         info = os.fstat(source.fileno())
         if not stat.S_ISREG(info.st_mode):
             raise ValueError("expected a regular wheel")
+        if not 0 < info.st_size <= MAX_AUDIT_WHEEL_BYTES:
+            raise ValueError("wheel exceeds audit byte budget or is empty")
         remaining = info.st_size
         digest = sha256()
-        while remaining:
-            block = source.read(min(1024 * 1024, remaining))
-            if not block:
-                raise ValueError("wheel was truncated during the evidence audit")
-            target.write(block)
-            digest.update(block)
-            remaining -= len(block)
-        if source.read(1):
-            raise ValueError("wheel grew during the evidence audit")
+        with (snapshot.open("xb") if snapshot is not None else nullcontext()) as target:
+            while remaining:
+                block = source.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise ValueError("wheel was truncated during the evidence audit")
+                if target is not None:
+                    target.write(block)
+                digest.update(block)
+                remaining -= len(block)
+            if source.read(1):
+                raise ValueError("wheel grew during the evidence audit")
     return digest.hexdigest(), info.st_size
+
+
+def _wheelhouse_entries(wheelhouse, expected_count):
+    # Bound enumeration by the admitted lock, before any wheel is copied.
+    # Path.iterdir on CPython 3.11 may materialize os.listdir first.
+    # Use scandir directly so the iterator itself is also bounded.
+    with os.scandir(wheelhouse) as directory:
+        entries = [Path(entry.path) for entry in islice(directory, expected_count + 1)]
+    if len(entries) != expected_count:
+        raise ValueError("wheelhouse inventory is incomplete or excessive")
+    return sorted(entries)
+
+
+def _preflight_wheelhouse(wheelhouse, pins):
+    seen = set()
+    rows = []
+    for path in _wheelhouse_entries(wheelhouse, len(pins)):
+        bundle.regular(path)
+        if path.suffix != ".whl":
+            raise ValueError("unexpected wheelhouse entry")
+        name, version, _build, tags = bundle.parse_wheel_filename(path.name)
+        if (name in seen or name not in pins or str(version) != pins[name][0]
+                or not tags.intersection(bundle.TAGS)):
+            raise ValueError("wheelhouse identity differs from dependency lock or target")
+        seen.add(name)
+        rows.append((path, name, version))
+    return rows
 
 
 def _notice_text_candidate(raw):
@@ -121,10 +158,14 @@ def _license_members(path, metadata):
     if len({name.casefold() for name in declared}) != len(declared):
         raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
+        members = archive.infolist()
+        if len(members) > MAX_AUDIT_WHEEL_MEMBERS:
+            raise ValueError("wheel license scan exceeds archive-member budget")
+        counts = Counter(info.filename for info in members)
         by_name = {}
         root = prefix + "licenses/"
         root_key = tuple(root.rstrip("/").casefold().split("/"))
-        for info in archive.infolist():
+        for info in members:
             name = info.filename
             # A notice can have an arbitrary leaf name inside the PEP 639 root.
             # Do not silently omit a noncanonical alias of that root on Windows.
@@ -162,14 +203,14 @@ def _license_members(path, metadata):
             if not _safe_notice_path(name):
                 raise ValueError("unsafe declared license path")
             matches = [candidate for candidate in (prefix + "licenses/" + name, prefix + name)
-                       if candidate in archive.namelist()]
+                       if candidate in counts]
             if len(matches) > 1:
                 raise ValueError("ambiguous declared license path")
             if not matches:
                 missing.append(name)
             else:
                 candidate = matches[0]
-                if archive.namelist().count(candidate) != 1:
+                if counts[candidate] != 1:
                     raise ValueError("ambiguous declared license archive member")
                 by_name[candidate] = archive.getinfo(candidate)
         if len(by_name) > MAX_LICENSE_FILES:
@@ -471,15 +512,11 @@ def audit(lock, sbom, wheelhouse, notices=None):
     bom = bundle.load_runtime_sbom(raw)
     bundle.validate_runtime_sbom(bom, pins)
     selected, inventory, license_details = {}, {}, {}
-    for path in sorted(wheelhouse.iterdir()):
-        bundle.regular(path)
-        if path.suffix != ".whl":
-            raise ValueError("unexpected wheelhouse entry")
-        name, version, _build, _tags = bundle.parse_wheel_filename(path.name)
+    for path, name, version in _preflight_wheelhouse(wheelhouse, pins):
         with tempfile.TemporaryDirectory(prefix="carr-wheel-audit-") as directory:
             snapshot = Path(directory) / path.name
             digest, size = _copy_wheel_snapshot(path, snapshot)
-            if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
+            if digest not in pins[name][1]:
                 raise ValueError("wheelhouse identity differs from dependency lock")
             actual_name, actual_version, metadata = bundle.wheel_metadata(snapshot)
             if actual_name != name or actual_version != version:
@@ -519,17 +556,17 @@ def audit(lock, sbom, wheelhouse, notices=None):
         row["notice_review_required"] = bool(missing or any(not item["text_candidate"] for item in files)
                                              or not (files or extra_notices.get(name)))
         records.append(row)
-    for path, _version, _metadata in selected.values():
+    for name, (path, _version, _metadata) in selected.items():
         try:
-            digest = bundle.sha256(bundle.regular(path))
+            digest, size = _copy_wheel_snapshot(path)
         except FileNotFoundError as exc:
             # Keep the admission error independent of OS-localized errno text.
             raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
-        if digest != inventory[path.name]:
+        if digest != inventory[path.name] or size != license_details[name][0]:
             raise ValueError("wheel bytes changed during the evidence audit")
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
-            or {path.name for path in wheelhouse.iterdir()} != set(inventory)):
+            or {path.name for path in _wheelhouse_entries(wheelhouse, len(pins))} != set(inventory)):
         raise ValueError("audit inputs changed during the evidence audit")
     return dict(schema=1, target=bundle.TARGET, lock=lock.name, lock_sha256=sha256(lock_raw).hexdigest(),
                 source_sbom=sbom.name, source_sbom_sha256=sha256(raw).hexdigest(),
