@@ -3,7 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
-from score_observation import MAX_ANNOTATION, check, read_bound, score
+from score_observation import (MAX_ANNOTATION, check, read_bound, score,
+                               decode_qualification_json)
 from verify_pcm_observation import verify_pcm_observation
 
 
@@ -11,7 +12,19 @@ def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False):
     # The first parse supplies hints only. The existing scorer subsequently
     # validates the complete strict annotation schema and all metric inputs.
     reference_hash, raw = read_bound(reference, MAX_ANNOTATION, cancelled, retain=True)
-    hints = json.loads(raw.decode('utf-8'))
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate annotation key.')
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError('Non-finite annotation number.')
+
+    hints = decode_qualification_json(raw, object_pairs_hook=unique,
+                                      parse_constant=reject_constant, cancelled=cancelled)
     if type(hints) is not dict:
         raise ValueError('Expected an observation object.')
     hypothesis_hash, _ = read_bound(hypothesis, MAX_ANNOTATION, cancelled)
