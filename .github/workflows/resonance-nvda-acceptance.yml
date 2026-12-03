@@ -15,6 +15,11 @@ concurrency:
 
 jobs:
   installed-nvda:
+    name: Installed NVDA ${{ matrix.speech_output }} observation
+    strategy:
+      fail-fast: false
+      matrix:
+        speech_output: [espeak, text]
     runs-on: windows-2022
     timeout-minutes: 25
     defaults:
@@ -22,6 +27,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
+      NVDA_SPEECH_OUTPUT: ${{ matrix.speech_output }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -78,7 +84,7 @@ jobs:
           foreach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {
             Start-Service -Name $service -ErrorAction Stop
           }
-      - name: Exercise actual NVDA speech, source text and keyboard routes in both application locales
+      - name: Exercise the explicitly selected NVDA observation scope and native keyboard in both locales
         run: |
           $ErrorActionPreference = 'Stop'
           $rules = @()
@@ -90,7 +96,7 @@ jobs:
               $rules += $rule
             }
             foreach ($language in @('en', 'uk')) {
-              python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language 2>&1 | Tee-Object "nvda-results/$language.txt"
+              python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
             git diff --exit-code HEAD -- .
@@ -98,10 +104,26 @@ jobs:
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
           }
+      - name: Expose bounded isolated native diagnostics
+        if: always()
+        run: |
+          foreach ($language in @('en', 'uk')) {
+            foreach ($relative in @('result.json', 'nvda.log', 'profile/resonance-speech.jsonl')) {
+              $diagnostic = Join-Path "nvda-results/$language" $relative
+              if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
+                [ordered]@{
+                  language = $language
+                  observation = $env:NVDA_SPEECH_OUTPUT
+                  diagnostic = $relative
+                  tail = @(Get-Content -LiteralPath $diagnostic -Tail 100)
+                } | ConvertTo-Json -Depth 4
+              }
+            }
+          }
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-nvda-${{ github.sha }}
+          name: resonance-nvda-${{ matrix.speech_output }}-${{ github.sha }}
           path: |
             carr-library/nvda-results/*.txt
             carr-library/nvda-results/*.json

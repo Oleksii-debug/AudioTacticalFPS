@@ -9,6 +9,8 @@ and refuses to run while any NVDA instance is already active. The observer sees
 the screen reader's own focus and pre-synthesizer speech events; no application
 label is substituted for speech. No real user material or external API is used.
 Automated speech output is distinct from human listening and physical devices.
+The explicit text mode observes NVDA-generated text with its bundled No speech
+output driver. It does not qualify audio synthesis or replace the eSpeak mode.
 """
 from argparse import ArgumentParser
 import ctypes
@@ -40,7 +42,7 @@ def read_events(path):
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
 
 
-def start_nvda(root, profile, log):
+def start_nvda(root, profile, log, requested_synth):
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -66,7 +68,7 @@ def start_nvda(root, profile, log):
         "[development]\n"
         "enableScratchpadDir = True\n"
         "[speech]\n"
-        "synth = espeak\n"
+        f"synth = {requested_synth}\n"
         "[[espeak]]\n"
         "rate = 100\n"
         "volume = 100\n"
@@ -79,19 +81,31 @@ def start_nvda(root, profile, log):
                                 "--log-file=" + str(log), "--log-level=12"])
     events_path = profile / "resonance-speech.jsonl"
     deadline = monotonic() + 40
-    while monotonic() < deadline:
-        ready = [row for row in read_events(events_path) if row["kind"] == "ready"]
-        if ready:
-            if len(ready) != 1 or ready[0]["nvda_version"] != NVDA_VERSION:
-                raise RuntimeError("Unexpected or duplicated NVDA observer identity: " + repr(ready))
-            if ready[0]["synth"] != "espeak":
-                raise RuntimeError("Real bundled eSpeak was not selected: " + repr(ready))
-            return process, events_path, ready[0]
-        sleep(0.1)
-    # A failed owned start is still ours to terminate; this never stops an
-    # instance which was already active before the probe.
-    subprocess.run([str(executable), "--quit"], timeout=15, check=False)
-    raise TimeoutError("NVDA did not start its speech observer within 40 seconds.")
+    try:
+        while monotonic() < deadline:
+            if process.poll() is not None:
+                raise RuntimeError(f"Owned NVDA exited during startup: {process.returncode}.")
+            ready = [row for row in read_events(events_path) if row["kind"] == "ready"]
+            if ready:
+                if (len(ready) != 1 or ready[0]["nvda_version"] != NVDA_VERSION
+                        or ready[0]["pid"] != process.pid
+                        or Path(ready[0]["executable_path"]).resolve() != executable.resolve()
+                        or Path(ready[0]["config_path"]).resolve() != profile.resolve()
+                        or Path(ready[0]["observer_path"]).resolve() !=
+                        (plugin_dir / "resonanceAcceptance.py").resolve()):
+                    raise RuntimeError("Unexpected or duplicated owned NVDA identity: " + repr(ready))
+                if ready[0]["synth"] != requested_synth:
+                    raise RuntimeError("Requested bundled NVDA driver was not selected: " + repr(ready))
+                return process, events_path, ready[0]
+            sleep(0.1)
+        raise TimeoutError("NVDA did not start its speech observer within 40 seconds.")
+    except BaseException:
+        # Startup ownership was not established. Stop this process handle only,
+        # without sending NVDA's global quit command to any unrelated process.
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=15)
+        raise
 
 
 def main():
@@ -100,13 +114,23 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ui-language", choices=("en", "uk"), default="en")
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
+                        help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    requested_synth = "espeak" if args.speech_output == "espeak" else "silence"
+    event_kind = "synth_speech" if args.speech_output == "espeak" else "generated_speech"
     report = {"status": "FAIL", "ui_language": args.ui_language,
               "nvda_ui_language": "en", "manual_listening": "NOT_RUN",
               "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN",
-              "speech_observation": "NVDA pre_synthSpeak with unchanged eSpeak driver",
+              "speech_output": args.speech_output, "requested_synth": requested_synth,
+              "acceptance_scope": ("native keyboard and NVDA synthesizer input"
+                                   if args.speech_output == "espeak" else
+                                   "native keyboard and NVDA generated text; audio synthesis excluded"),
+              "speech_observation": ("NVDA pre_synthSpeak with unchanged eSpeak driver"
+                                     if args.speech_output == "espeak" else
+                                     "NVDA pre_speech with unchanged bundled No speech driver"),
               "checks": [], "failures": []}
     process = None
     gui = frame = None
@@ -132,8 +156,10 @@ def main():
         report.update(python=sys.version, windows=platform.platform(), wx=wx.version(),
                       source_override=str(args.source) if args.source else None, origins=origins)
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
-                                                  output / "nvda.log")
+                                                  output / "nvda.log", requested_synth)
         report["nvda"] = identity
+        report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
+        report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
         failures = report["failures"]
         timers = []
         marks = {}
@@ -168,7 +194,7 @@ def main():
 
         def speech_since(mark):
             return [row for row in read_events(events_path)[marks[mark]:]
-                    if row["kind"] == "synth_speech"
+                    if row["kind"] == event_kind
                     and row.get("focus", {}).get("process_id") == os.getpid()]
 
         def mark(name):
@@ -305,7 +331,7 @@ def main():
                 check("source details are native read-only text", not details.IsEditable())
                 # Selecting text asks NVDA to announce an actual native text
                 # selection, including the source excerpt, through its normal
-                # text provider and eSpeak path.
+                # text provider and the explicitly selected observation path.
                 mark("excerpt")
                 press(ord("A"), wx.MOD_CONTROL)
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
@@ -361,9 +387,9 @@ def main():
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
                 captured = read_events(events_path)
-                check("speech came from the real NVDA process and bundled eSpeak",
-                      all(row["pid"] == identity["pid"] and row["synth"] == "espeak"
-                          for row in captured if row["kind"] == "synth_speech"))
+                check("observed text came from the owned NVDA and the requested bundled driver",
+                      all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
+                          for row in captured if row["kind"] == event_kind))
                 check("NVDA observed the application's actual native focus objects",
                       any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
                           for row in captured))
@@ -400,7 +426,7 @@ def main():
             gui.MainLoop()
             report["keyboard_events"] = actions
             report["speech_event_count"] = len([r for r in read_events(events_path)
-                                                if r["kind"] == "synth_speech"])
+                                                if r["kind"] == event_kind])
             if frame is not None:
                 frame.cancel_event.set()
                 frame.executor.shutdown(wait=True, cancel_futures=True)

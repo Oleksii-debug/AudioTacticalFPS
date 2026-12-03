@@ -9,6 +9,7 @@ material belongs in the profile. See native_nvda_research_smoke.py.
 import json
 import os
 from pathlib import Path
+import sys
 import threading
 import time
 
@@ -16,6 +17,7 @@ import api
 import core
 import globalPluginHandler
 import globalVars
+from speech.extensions import pre_speech
 import synthDriverHandler
 import versionInfo
 
@@ -28,6 +30,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._path = Path(globalVars.appArgs.configPath) / "resonance-speech.jsonl"
         self._stream = self._path.open("x", encoding="utf-8", buffering=1)
         core.postNvdaStartup.register(self._started)
+        pre_speech.register(self._generated)
         synthDriverHandler.pre_synthSpeak.register(self._speech)
         synthDriverHandler.synthDoneSpeaking.register(self._done)
         self._write("observer_loaded", nvda_version=versionInfo.version)
@@ -54,7 +57,20 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def _started(self):
         synth = synthDriverHandler.getSynth()
         self._write("ready", nvda_version=versionInfo.version,
-                    synth=synth.name if synth is not None else None)
+                    synth=synth.name if synth is not None else None,
+                    config_path=str(Path(globalVars.appArgs.configPath).resolve()),
+                    observer_path=str(Path(__file__).resolve()),
+                    executable_path=str(Path(sys.executable).resolve()))
+
+    def _generated(self, speechSequence, symbolLevel, priority):
+        # The same generated sequence also reaches NVDA Speech Viewer. This
+        # observer neither requests speech nor changes the normal sequence.
+        self._write("generated_speech",
+                    text=" ".join(item for item in speechSequence if isinstance(item, str)),
+                    commands=[type(item).__name__ for item in speechSequence
+                              if not isinstance(item, str)],
+                    synth=synthDriverHandler.getSynth().name,
+                    focus=self._object(api.getFocusObject()))
 
     def _speech(self, speechSequence):
         # This extension point runs immediately before the existing synth's
@@ -77,6 +93,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def terminate(self):
         core.postNvdaStartup.unregister(self._started)
+        pre_speech.unregister(self._generated)
         synthDriverHandler.pre_synthSpeak.unregister(self._speech)
         synthDriverHandler.synthDoneSpeaking.unregister(self._done)
         self._write("observer_stopped")
