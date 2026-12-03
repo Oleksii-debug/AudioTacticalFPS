@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: '3.11.9'
           architecture: x64
-      - name: Bind exact current source and all eight bounded observer contracts
+      - name: Bind exact current source and all ten bounded observer contracts
         env:
           ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
@@ -52,7 +52,7 @@ jobs:
           import hashlib,pathlib,struct,sys
           assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
           pins={
-            'diagnostic/.github/scripts/qwen_consent_observation.py':'6b9dfb1e86997fdc1317304cb114c018872719cd',
+            'diagnostic/.github/scripts/qwen_consent_observation.py':'657154db84521fa2cd8ea7f693c1363cc54d07b9',
             'product/carr-library/scripts/windows_local_companion_gui_smoke.py':'2791de9b993ce9ac3f583e5312af509939dabfb9',
             'product/carr-library/scripts/windows_transcription_package_gui_smoke.py':'d51461be8f08d4a849903c9e96e50b3f93a90131',
             'product/carr-library/src/carr_library/ui/translation_dialog.py':'fa4102e5165a111d5df48e854c28e3f967678a25',
@@ -65,8 +65,8 @@ jobs:
               if name.endswith('.py'): compile(raw,name,'exec')
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { throw 'Exact source or syntax failed.' }
-          python -I -B -X utf8 diagnostic/.github/scripts/qwen_consent_observation.py --selftest
-          if ($LASTEXITCODE -ne 0) { throw 'All eight observer contracts must pass with no skips or expected failures.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/qwen_consent_observation.py --selftest --product product/carr-library
+          if ($LASTEXITCODE -ne 0) { throw 'All ten observer contracts must pass with no skips or expected failures.' }
           $work = Join-Path $env:RUNNER_TEMP 'resonance-qwen-consent-observation'
           if (Test-Path -LiteralPath $work) { throw 'Use a fresh observation directory.' }
           New-Item -ItemType Directory -Path $work | Out-Null

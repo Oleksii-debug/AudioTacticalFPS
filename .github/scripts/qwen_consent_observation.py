@@ -139,6 +139,16 @@ def native_snapshot(native, dialog):
 
 
 
+def original_message_observer(path, native):
+    nodes = [node for node in ast.walk(ast.parse(source(path, UTILITY_BLOB)))
+             if isinstance(node, ast.FunctionDef) and node.name == "native_message_text"]
+    if len(nodes) != 1:
+        raise ValueError("Require the exact single original native text observer.")
+    namespace = {"native": native, "os": os}
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), "exec"), namespace)
+    return namespace["native_message_text"]
+
+
 def uia_scope(rows, root, pid):
     if type(rows) is not list or not 1 <= len(rows) <= MAX_DESCENDANTS:
         raise ValueError("The owned UIA subtree is empty or exceeds its bound.")
@@ -233,10 +243,6 @@ def run(arguments, report, persist):
     utility_path = product / "scripts/windows_local_companion_gui_smoke.py"
     utility = loaded(utility_path, UTILITY_BLOB)
     asr = loaded(product / "scripts/windows_transcription_package_gui_smoke.py", ASR_BLOB)
-    original_nodes = [node for node in ast.walk(ast.parse(source(utility_path, UTILITY_BLOB)))
-                      if isinstance(node, ast.FunctionDef) and node.name == "native_message_text"]
-    if len(original_nodes) != 1:
-        raise ValueError("Require the exact single original native text observer.")
     sys.path[:0] = [str(product / "src"), str(product)]
     from carr_library.application import LibraryApp
     from carr_library.providers import ProfileStore, ProviderProfile, QWEN_TRANSLATION_PROVIDER, BudgetLedger
@@ -255,8 +261,7 @@ def run(arguments, report, persist):
     native, gui, simulator = utility["NativeWindows"](), wx.App(False), wx.UIActionSimulator()
     native.user.IsWindow.argtypes, native.user.IsWindow.restype = [native.w.HWND], native.w.BOOL
     gui.SetExitOnFrameDelete(False)
-    old_scope = {"native": native}
-    exec(compile(ast.Module(body=original_nodes, type_ignores=[]), str(utility_path), "exec"), old_scope)
+    old_scope = original_message_observer(utility_path, native)
     report.update(python=sys.version, wx=wx.version(), product=PRODUCT_COMMIT, product_tree=PRODUCT_TREE,
                   utility_blob=UTILITY_BLOB, asr_blob=ASR_BLOB, locales={})
     done, timers, threads = threading.Event(), [], []
@@ -345,7 +350,7 @@ def run(arguments, report, persist):
                     if int(handle) not in state["handles"]:
                         state["handles"].append(int(handle))
                     snapshot = native_snapshot(native, handle)
-                    snapshot["original_static_text"] = old_scope["native_message_text"](handle)
+                    snapshot["original_static_text"] = old_scope(handle)
                     snapshot["original_scope_matched"] = ENDPOINT in snapshot["original_static_text"]
                     buttons = asr["native_consent_buttons"](native, handle)
                     snapshot["asr_buttons"] = list(map(int, buttons)) if buttons else None
@@ -456,6 +461,19 @@ def run(arguments, report, persist):
 
 
 class Contracts(unittest.TestCase):
+    product = None
+    def static_observer(self, pid):
+        from types import SimpleNamespace
+        native = SimpleNamespace(
+            user=SimpleNamespace(GetWindow=lambda handle, action: 21 if handle == 20 and action == 5 else 0),
+            process_id=lambda handle: pid,
+            text=lambda handle, class_name=False: "Static" if class_name else ENDPOINT)
+        return original_message_observer(self.product / "scripts/windows_local_companion_gui_smoke.py", native)
+    def test_exact_original_static_observer_has_its_real_globals(self):
+        self.assertEqual(self.static_observer(os.getpid())(20), ENDPOINT)
+    def test_exact_original_static_observer_refuses_a_foreign_child(self):
+        with self.assertRaises(AssertionError):
+            self.static_observer(os.getpid() + 1)(20)
     def rows(self):
         return [{"pid": 10, "hwnd": 20, "role": 50032, "name": "Approval"},
                 {"pid": 10, "hwnd": 0, "role": 50020, "name": "At " + ENDPOINT}]
@@ -494,11 +512,14 @@ def main():
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
     if args.selftest:
+        if args.product is None:
+            parser.error("--selftest requires the fixed --product source")
+        Contracts.product = args.product.resolve(strict=True)
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Contracts))
-        if (result.testsRun != 8 or result.errors or result.failures or result.skipped
+        if (result.testsRun != 10 or result.errors or result.failures or result.skipped
                 or result.expectedFailures or result.unexpectedSuccesses or not result.wasSuccessful()):
             return 1
-        print(json.dumps({"status": "PASS", "cases": 8, "native": "NOT_RUN"}))
+        print(json.dumps({"status": "PASS", "cases": 10, "native": "NOT_RUN"}))
         return 0
     if args.product is None or args.output is None:
         parser.error("--product and --output are required for actual native observation")
