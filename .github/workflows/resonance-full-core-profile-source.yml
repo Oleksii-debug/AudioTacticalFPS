@@ -1,0 +1,116 @@
+name: Resonance complete core dependency profile source qualification
+
+on:
+  push:
+    branches: ['resonance/full-core-trusted-profile-e000-20261203']
+    paths: ['carr-library/**', '.github/workflows/resonance-full-core-profile-source.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-full-core-profile-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-latest
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Bind the exact two-file core profile before dependencies
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd().parent
+          git = lambda *a: subprocess.check_output(["git", *a], cwd=root, text=True).strip()
+          if git("rev-parse", "HEAD") != os.environ["GITHUB_SHA"]:
+              raise SystemExit("Checkout identity differs from this run.")
+          files = {
+              "carr-library/packaging/res10_core_delivery.py": "9bc3c0655693407bd466470478de6117a9862efc",
+              "carr-library/tests/packaging/test_res10_core_delivery.py": "228f174e88cfb6929e8f79c00df1a516f20d2686",
+          }
+          expected = set(files) | {".github/workflows/resonance-full-core-profile-source.yml"}
+          paths = git("diff", "--name-only", "e00028fb31adfd2b868cbb4bee3a61fafe443a95", "HEAD").splitlines()
+          if len(paths) != len(expected) or set(paths) != expected:
+              raise SystemExit("Unexpected source qualification scope.")
+          evidence = pathlib.Path("ci-results/full-core-profile")
+          evidence.mkdir(parents=True)
+          rows = []
+          for name, expected_blob in files.items():
+              raw = (root / name).read_bytes()
+              actual_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              if actual_blob != expected_blob:
+                  raise SystemExit("Source blob differs: " + name)
+              ast.parse(raw, filename=name)
+              rows.append(dict(path=name, git_blob=actual_blob, sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw)))
+          value = dict(status="SOURCE_BOUND", source_commit=git("rev-parse", "HEAD"),
+                       source_tree=git("rev-parse", "HEAD^{tree}"), files=rows,
+                       installed_execution="NOT_RUN", native_payload_transfer="NOT_RUN")
+          (evidence / "source.json").write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(value, sort_keys=True))
+          PY
+      - name: Install the existing pinned source test and trust-client dependencies
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          python -m pip install --no-build-isolation '.[test,trusted-client]'
+          python -m pip check
+      - name: Require original and extended full-core publication contracts without skips
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/packaging/test_res10_core_delivery.py \
+            tests/packaging/test_res10_private_package.py \
+            tests/packaging/test_signed_update_bundle_profile.py \
+            tests/packaging/test_windows_bundle.py \
+            2>&1 | tee ci-results/full-core-profile/contracts.txt
+      - name: Retain bounded text source receipts after success or failure
+        if: always()
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("ci-results")
+          files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix in (".json", ".xml", ".txt")) if root.exists() else []
+          if len(files) > 32 or sum(p.stat().st_size for p in files) > 2 * 1024**2:
+              raise SystemExit("Source evidence exceeded its bound.")
+          for path in files:
+              raw = path.read_bytes()
+              if len(raw) > 512 * 1024:
+                  raise SystemExit("Source receipt exceeded its individual bound.")
+              print(json.dumps(dict(path=path.as_posix(), bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(), content=raw.decode("utf-8")), ensure_ascii=True))
+          PY
