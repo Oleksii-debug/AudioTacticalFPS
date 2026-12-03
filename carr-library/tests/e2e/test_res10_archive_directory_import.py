@@ -8,6 +8,7 @@ from docx import Document
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
 from tests.e2e.test_epub_import import write_epub
 
 
@@ -43,7 +44,7 @@ def test_archive_directory_rejection_and_v5_retry(tmp_path):
 
     def count_publications(scope, expected):
         with app.read(scope) as db:
-            assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+            assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
             assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
             assert db.execute('SELECT count(*) FROM revision WHERE workspace=?',

@@ -14,7 +14,7 @@ from carr_library.ui.studio_dialog_language import accessible_caption, dialog_tr
 def translator(language):
     frame = SimpleNamespace(ui_language=language)
     parent = SimpleNamespace(GetParent=lambda: frame)
-    return dialog_translator(parent, spelling._SPELLING_LABELS)
+    return dialog_translator(parent, spelling._SPELLING_LABELS | spelling.LANGUAGE_UK)
 
 
 def fields(template):
@@ -27,7 +27,8 @@ def test_fixed_control_labels_and_mnemonics(language):
     keys = (
         "Selected &dictionary file", "Review &scope", "&Words to review",
         "Suggested rep&lacement", "Current word", "Proposed correction",
-        "Spelling review status", "Choose dictionary…", "&Review spelling",
+        "Spelling review status", "Choose dictionary…", "Install dictionary...",
+        "&Review spelling",
         "&Preview correction", "&Apply reviewed correction",
         "&Undo last correction", "Cancel review", "Close",
     )
@@ -60,7 +61,33 @@ def test_templates_keep_named_parameters_and_user_values():
     assert tr("Hunspell dictionary (*.aff;*.dic)|*.aff;*.dic").split("|")[1] == "*.aff;*.dic"
 
 
-def test_fixed_translated_messages_are_wired_to_dialog():
+def test_fixed_translated_messages_are_wired_to_dialog(monkeypatch):
+    class TranslationSelected(Exception):
+        pass
+
+    observed = {}
+    parent = object()
+
+    def capture_catalog(actual_parent, catalog):
+        observed["parent"] = actual_parent
+        observed["catalog"] = catalog
+        raise TranslationSelected
+
+    def unused(*args, **kwargs):
+        raise AssertionError("No dialog action should run while selecting translations")
+
+    monkeypatch.setattr(spelling, "dialog_translator", capture_catalog)
+    with pytest.raises(TranslationSelected):
+        spelling.create_spellcheck_dialog(
+            parent, library_root=None, capture=unused, apply=unused, undo=unused,
+            guard=unused, run=unused, cancel=unused, wx_module=SimpleNamespace())
+    assert observed["parent"] is parent
+    catalog = observed["catalog"]
+    assert all(catalog.get(key) == value
+               for key, value in spelling._SPELLING_LABELS.items())
+    assert all(catalog.get(key) == value
+               for key, value in spelling.LANGUAGE_UK.items())
+    assert catalog["Install dictionary..."] == spelling.LANGUAGE_UK["Install dictionary..."]
     tree = ast.parse(inspect.getsource(spelling.create_spellcheck_dialog))
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not node.args:
@@ -70,9 +97,8 @@ def test_fixed_translated_messages_are_wired_to_dialog():
             options = (first.body, first.orelse) if isinstance(first, ast.IfExp) else (first,)
             for value in options:
                 if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                    assert value.value in spelling._SPELLING_LABELS
+                    assert value.value in catalog
     source = inspect.getsource(spelling.create_spellcheck_dialog)
-    assert "dialog_translator(parent, _SPELLING_LABELS)" in source
     assert "control.SetName(accessible_caption(label))" in source
     assert "button.SetName(accessible_caption(label))" in source
     assert "self.status.ChangeValue(tr(str(value)))" in source

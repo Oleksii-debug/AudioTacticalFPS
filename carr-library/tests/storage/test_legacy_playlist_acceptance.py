@@ -92,7 +92,7 @@ def test_historical_base_restores_real_v5_then_opens_with_current_schema(tmp_pat
     with closing(sqlite3.connect(restored / 'library.sqlite')) as db:
         assert db.execute('PRAGMA user_version').fetchone()[0] == 5
         assert schema_fingerprint(db) == fingerprint
-    app = application_module.open_existing_library(restored)
+    app = application_module.LibraryApp(restored)
     with closing(sqlite3.connect(app.database)) as db:
         assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
         assert schema_fingerprint(db) == expected_schema_fingerprint(CURRENT_SCHEMA_VERSION)

@@ -1,0 +1,324 @@
+name: RES-06 owned native Windows director and real Piper
+on:
+  push:
+    branches: [qualification/res06-windows-director-20261203-0f16]
+    paths: ['carr-library/**', '.github/workflows/res06-windows-director.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res06-windows-director-0f16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-director:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: '315532800'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '2'
+      SSLKEYLOGFILE: ''
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the exact Windows feature and prepare an installed application controller
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP "res06-windows-director-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $work) { throw 'A fresh owned qualification directory is required.' }
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "RES06_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES06_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $code = @'
+          import ast, hashlib, json, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          files = [
+              'src/carr_library/assistant/director_assets.py',
+              'src/carr_library/assistant/director_setup.py',
+              'src/carr_library/assistant/director_runtime.py',
+              'src/carr_library/ui/director_setup.py',
+              'src/carr_library/ui/assistant_dialog.py',
+              'src/carr_library/ui/assistant_dialog_labels.py',
+              'src/carr_library/ui/assistant_schedule.py',
+              'src/carr_library/ui/assistant_templates.py',
+              'src/carr_library/runtime_settings.py',
+              'src/carr_library/audio/model_manifest.py',
+              'tests/assistant/test_director_setup.py',
+              'tests/assistant/test_director_runtime.py',
+              'tests/ui/test_director_setup.py',
+              'tests/assistant/test_dialog_language.py',
+              'tests/assistant/test_dialog_lifecycle.py',
+              'tests/assistant/test_res06_final_review_admission.py',
+              'tests/assistant/test_res06_initial_preview_cancellation.py',
+              'tests/assistant/test_res06_saved_job_review.py',
+              'tests/assistant/test_planning_handlers.py',
+              'tests/assistant/test_scheduling_handlers.py',
+              'tests/assistant/test_workflow_template_handlers.py',
+              'scripts/qualify_windows_director.py',
+              'scripts/windows_director_ui_smoke.py']
+          for name in files:
+              raw = (root / name).read_bytes()
+              compile(raw, name, 'exec')
+              ast.parse(raw, filename=name, feature_version=(3, 11))
+          for name, expected in {
+              'scripts/prepare_piper_studio_runtime.py': 'e7a5da286fb1e5ba07b8cf6472544b4ddf193db3',
+              'scripts/qualify_piper_studio.py': '0eb8870fec4163b0a4e50228afb8fe3e1822d427'}.items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected
+          proof = {'schema': 'res06-windows-source/1', 'compile': 'PASS',
+              'source_commit': subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
+              'source_tree': subprocess.check_output(['git','rev-parse','HEAD^{tree}'], text=True).strip(),
+              'files': {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files},
+              'native_inference': 'NOT_RUN', 'standard_installed_product': 'NOT_RUN'}
+          pathlib.Path(sys.argv[1]).write_text(json.dumps(proof, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 - (Join-Path $evidence 'source.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $controller = Join-Path $work 'controller'
+          $wheels = Join-Path $work 'wheels'
+          $built = Join-Path $work 'application'
+          New-Item -ItemType Directory -Path $wheels, $built | Out-Null
+          python -I -B -X utf8 -m venv --copies $controller
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $controller 'Scripts/python.exe'
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Require one exact first-party application wheel.' }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES06_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require all setup, owned lifecycle and complete assistant regressions without network access
+        timeout-minutes: 8
+        run: |
+          $code = @'
+          import importlib.util, json, os, pathlib, sys
+          path = pathlib.Path('scripts/ci_check.py').absolute()
+          spec = importlib.util.spec_from_file_location('_director_ci_policy', path)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          import carr_library, bootstrap
+          identity = {}
+          exec(module.INSTALLED_IDENTITY, identity)
+          checked_files = identity['verify_packaged_python'](pathlib.Path.cwd(), {
+              'carr_library': pathlib.Path(carr_library.__file__).resolve().parent,
+              'bootstrap': pathlib.Path(bootstrap.__file__).resolve().parent})
+          sys.argv.insert(1, 'offline')
+          exec(module.NETWORK_POLICY, {})
+          import pytest
+          class Observe:
+              def __init__(self):
+                  self.collected, self.passed, self.nonpassing = [], [], []
+                  self.passing_reports = 0
+              def pytest_collection_finish(self, session):
+                  self.collected = [item.nodeid for item in session.items]
+              def pytest_runtest_logreport(self, report):
+                  if report.skipped or report.failed or hasattr(report, 'wasxfail'):
+                      self.nonpassing.append({'id': report.nodeid, 'when': report.when, 'outcome': report.outcome})
+                  if report.when == 'call' and report.passed and not hasattr(report, 'wasxfail'):
+                      self.passing_reports += 1
+                      # unittest subtests report the parent's node ID; count each collected case once.
+                      if report.nodeid not in self.passed:
+                          self.passed.append(report.nodeid)
+          observer = Observe()
+          code = pytest.main(['-q', '-p', 'no:cacheprovider', '-o', 'pythonpath=.', '--import-mode=importlib',
+              'tests/assistant/test_director_setup.py',
+              'tests/assistant/test_director_runtime.py',
+              'tests/ui/test_director_setup.py',
+              'tests/assistant/test_dialog_language.py',
+              'tests/assistant/test_dialog_lifecycle.py',
+              'tests/assistant/test_res06_final_review_admission.py',
+              'tests/assistant/test_res06_initial_preview_cancellation.py',
+              'tests/assistant/test_res06_saved_job_review.py',
+              'tests/assistant/test_planning_handlers.py',
+              'tests/assistant/test_scheduling_handlers.py',
+              'tests/assistant/test_workflow_template_handlers.py'], plugins=[observer])
+          good = (code == 0 and len(observer.collected) == len(observer.passed) == 172
+                  and len(set(observer.collected)) == 172
+                  and set(observer.collected) == set(observer.passed) and not observer.nonpassing)
+          proof = {'schema': 'res06-windows-source-tests/1', 'status': 'PASS' if good else 'FAIL',
+              'collected': observer.collected, 'passed': observer.passed, 'nonpassing': observer.nonpassing,
+              'test_count': 172, 'passed_reports': observer.passing_reports,
+              'pytest_exit': int(code), 'installed_python_files': checked_files,
+              'model_execution': 'NOT_RUN'}
+          (pathlib.Path(os.environ['RES06_EVIDENCE']) / 'source-tests.json').write_text(
+              json.dumps(proof, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+          print(json.dumps(proof, sort_keys=True))
+          raise SystemExit(0 if good else 1)
+          '@
+          $code | & $env:RES06_APP_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'source-tests.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed native assistant and director controls in English and Ukrainian
+        timeout-minutes: 5
+        run: |
+          & $env:RES06_APP_PYTHON -I -B -X utf8 scripts/windows_director_ui_smoke.py --output (Join-Path $env:RES06_EVIDENCE 'native-ui.json') 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'native-ui.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Download and verify the exact public assets through the product setup
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code = @'
+          import inspect, json, os, pathlib, sys
+          from carr_library.application import LibraryApp
+          from carr_library.assistant import director_setup
+          from carr_library.audio.model_manifest import LocalModelManifest
+          root = pathlib.Path(os.environ['RES06_WORK'])
+          library = LibraryApp(root / 'setup-library')
+          plan = director_setup.plan()
+          manifest_path = director_setup.install(library.root, root / 'director', plan, approved=True,
+              progress=lambda name, count, total: print(name, count, '/', total, flush=True))
+          manifest = LocalModelManifest.load(manifest_path, engine='qwen-local')
+          manifest.verify(require_complete=True, require_unlinked=True)
+          parameters = director_setup.review_parameters(manifest)
+          proof = {'schema': 'res06-windows-director-preparation/1', 'status': 'PREPARED_NOT_QUALIFIED',
+              'manifest': str(manifest_path), 'manifest_sha256': manifest.manifest_sha256,
+              'parameters': parameters, 'approved_plan': plan,
+              'product_setup_origin': inspect.getfile(director_setup),
+              'python': sys.executable, 'source_commit': os.environ['GITHUB_SHA']}
+          (root / 'evidence/director-preparation.json').write_text(
+              json.dumps(proof, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $code | & $env:RES06_APP_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'director-preparation.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:RES06_APP_PYTHON -I -B -X utf8 scripts/prepare_piper_studio_runtime.py --destination (Join-Path $env:RES06_WORK 'piper') 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'piper-preparation.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:RES06_APP_PYTHON -I -B -X utf8 packaging/setup_local_audio.py --output (Join-Path $env:RES06_WORK 'audio') --download 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'audio-preparation.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise owned native model proposal, real speech, recovery and explicit restart
+        timeout-minutes: 18
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $director = Get-Content (Join-Path $env:RES06_EVIDENCE 'director-preparation.json') -Raw | ConvertFrom-Json
+          $piper = Get-Content (Join-Path $env:RES06_WORK 'piper/manifest.json') -Raw | ConvertFrom-Json
+          $base = & $env:RES06_APP_PYTHON -I -B -X utf8 -c 'import sys; print(sys._base_executable)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ffmpeg = Join-Path $env:RES06_WORK 'audio/runtime/ffmpeg.exe'
+          $programs = @($env:RES06_APP_PYTHON, $base, $director.parameters.server, $ffmpeg,
+                        (Join-Path $env:RES06_WORK ('piper/' + $piper.settings.executable))) | Sort-Object -Unique
+          if ($programs.Count -ne 5) { throw 'Require exact controller/base, owned llama server, Piper and FFmpeg.' }
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All firewall profiles must remain enabled.' }
+          $names = @()
+          $rules = @()
+          try {
+            for ($index = 0; $index -lt $programs.Count; $index++) {
+              $program = (Resolve-Path -LiteralPath $programs[$index]).Path
+              $name = "Res06-Director-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filters.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Action -ne 'Block' -or $active[0].Direction -ne 'Outbound' -or $filters[0].Program -ine $program) { throw 'The exact inference program outbound block is not active.' }
+              $rules += @{name=$name; program=$program; direction='Outbound'; action='Block'; enabled=$true}
+            }
+            @{schema='res06-windows-program-egress/1'; status='ENFORCED'; scope='Five exact executable rules; not a machine-wide sandbox'; rules=$rules} | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $env:RES06_EVIDENCE 'egress.json')
+            & $env:RES06_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_director.py --manifest (Join-Path $env:RES06_WORK 'piper/manifest.json') --director-manifest $director.manifest --source-root $PWD --ffmpeg $ffmpeg --output (Join-Path $env:RES06_WORK 'actual') --timeout 900 --authorize-local-proposal 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'actual.log')
+            if ($LASTEXITCODE -ne 0) { throw 'The actual owned Windows director-to-Piper route failed.' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+            foreach ($name in @('result.json','failure.txt')) {
+              $source = Join-Path $env:RES06_WORK "actual/$name"
+              if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $env:RES06_EVIDENCE $name) }
+            }
+          }
+
+      - name: Require all actual observations without changing the original proposal criteria
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path(os.environ['RES06_EVIDENCE'])
+          def read(name):
+              return json.loads((root/name).read_text(encoding='utf-8-sig'))
+          source, tests, prepared, result, egress, native_ui = map(read,
+              ('source.json','source-tests.json','director-preparation.json','result.json','egress.json','native-ui.json'))
+          expected = {'cancel_before_model_dispatch','actual_qwen_exact_review',
+              'typed_plan_and_editable_project_reload','cancel_before_neural_synthesis',
+              'actual_piper_two_line_render','completed_render_reuse',
+              'selective_real_speech_rerender','independent_audio_restore',
+              'owned_windows_model_start','owned_model_release_before_execution',
+              'owned_model_restart_and_final_cleanup'}
+          assert source['compile'] == tests['status'] == result['status'] == result['neural_synthesis'] == 'PASS'
+          assert source['source_commit'] == prepared['source_commit'] == result['source_commit'] == os.environ['GITHUB_SHA']
+          assert tests['test_count'] == len(tests['passed']) == 172 and not tests['nonpassing']
+          assert set(tests['collected']) == set(tests['passed']) and len(set(tests['collected'])) == 172
+          assert result['owned_model_cleanup'] == 'PASS' and result['model_calls'] == 1 and result['estimated_micros'] == 0
+          assert len(result['phases']) == len(expected) and {row['name'] for row in result['phases']} == expected
+          assert all(row['status'] == 'PASS' for row in result['phases'])
+          assert len(result['actual_synthesis_calls']) == 3
+          assert result['application_origin'] == 'installed-wheel' and result['standard_installed_product'] == 'NOT_RUN'
+          assert egress['status'] == 'ENFORCED' and len(egress['rules']) == 5
+          assert native_ui['status'] == 'PASS' and native_ui['actual_library_action'] is True
+          assert native_ui['manager_boundary'] == 'inert-recording-double'
+          assert native_ui['model_inference'] == native_ui['native_server'] == native_ui['nvda_speech'] == 'NOT_RUN'
+          assert [row['language'] for row in native_ui['languages']] == ['en','uk']
+          assert all(row['status'] == 'PASS' and row['checks_count'] == 22 and not row['failures']
+                     for row in native_ui['languages'])
+          for module, record in native_ui['installed_origins'].items():
+              expected = pathlib.Path('src').joinpath(*module.split('.')).with_suffix('.py')
+              assert expected.is_file() and hashlib.sha256(expected.read_bytes()).hexdigest() == record['sha256']
+          for name, checksum in source['files'].items():
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == checksum, name
+          proof = {'schema':'res06-owned-windows-director-qualification/1','status':'PASS',
+              'source_commit':os.environ['GITHUB_SHA'],'source_tree':source['source_tree'],
+              'source_cases':172,'native_ui_checks':44,'phases':11,'model_calls':1,'piper_synthesis_calls':3,
+              'local_setup':'PASS','owned_lifecycle':'PASS','resource_release_before_execution':'PASS',
+              'editable_project_and_independent_restore':'PASS','application_origin':'installed-wheel',
+              'standard_exe_installed_product':'NOT_RUN','human_quality':'NOT_QUALIFIED',
+              'physical_audio_and_NVDA':'NOT_RUN','payload_uploads':'NONE',
+              'observations':{name:hashlib.sha256((root/name).read_bytes()).hexdigest()
+                  for name in ('source.json','source-tests.json','director-preparation.json','result.json','egress.json','native-ui.json')}}
+          (root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve bounded receipts and logs on every outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-owned-windows-director-${{ github.sha }}
+          path: ${{ runner.temp }}/res06-windows-director-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: error
+          retention-days: 14

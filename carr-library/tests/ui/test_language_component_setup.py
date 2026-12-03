@@ -155,7 +155,9 @@ def test_installed_dictionary_is_selected_then_existing_review_is_explicit(spell
 
 def test_reopened_missing_stress_choice_still_requires_real_adapter_admission(speech_view, monkeypatch):
     view = speech_view
-    source = view.state.document.pending_text
+    source = 'Україна книга'
+    view.state.document.project = new_project(source, title='Remembered missing stress runtime')
+    view.state.document.pending_text = source
     missing = view.root / 'missing-remembered-runtime'
     preferences.remember_language_component('uk-stress', missing)
     monkeypatch.setattr(ukrainian_stress, '_run',

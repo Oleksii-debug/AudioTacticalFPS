@@ -100,7 +100,7 @@ def main(argv=None):
         parser.error('The complete acceptance deadline must be between 60 and 7200 seconds.')
     required = estimate_disk_bytes(args.mib * MIB)
     import carr_library
-    from carr_library.application import open_existing_library
+    from carr_library.application import LibraryApp, open_existing_library
     from carr_library.audio import legacy_playlist, legacy_playlist_state, playlist
     from carr_library.audio.playback_processing import PlaybackControls
     from carr_library.backup_historical import DIRECTORY
@@ -168,7 +168,8 @@ def main(argv=None):
     phase('verify_actual_historical_backup', lambda: verify_backup(archive, manifest_pin, cancelled=stopping))
     restored_path = phase('restore_inert_history', lambda: restore_backup(
         archive, work / 'restored-library', manifest_pin, cancelled=stopping))
-    restored = open_existing_library(restored_path)
+    # The restored V5 copy needs an explicit current-schema migration.
+    restored = LibraryApp(restored_path)
     check('restore leaves historical queue inactive', not (restored.root / legacy_playlist_state.NAME).exists())
     historical = restored.root / DIRECTORY / manifest_pin
     raw_member = historical / 'files' / sha256(legacy_playlist_state.NAME.encode()).hexdigest()

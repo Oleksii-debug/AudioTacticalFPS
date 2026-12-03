@@ -9,10 +9,15 @@ from ..operations import ResourceRequest
 from ..progress import report_progress
 from ..runtime_settings import EngineProfileStore
 from .research_actions import NativeDialogs
+from .studio_labels import studio_text
 
 
 def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
     wx, window, dialogs = studio.wx, studio.dialog, NativeDialogs()
+    language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
+
+    def text(message, **values):
+        return studio_text(language, message, **values)
 
     def scan():
         registry = studio.controller._registry()
@@ -26,10 +31,10 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
             return
         registry, available = result
         if not available:
-            raise ValueError('Choose or register a local carrier voice before preparing an OpenVoice voice.')
+            raise ValueError(text('Choose or register a local carrier voice before preparing an OpenVoice voice.'))
         pairs = [(language, row) for row in available for language in row.languages]
-        choices = wx.MultiChoiceDialog(window, 'Select one installed carrier for each language you want to use.',
-            'Voice carriers by language', choices=[f'{language} — {row.name}' for language, row in pairs])
+        choices = wx.MultiChoiceDialog(window, text('Select one installed carrier for each language you want to use.'),
+            text('Voice carriers by language'), choices=[f'{language} — {row.name}' for language, row in pairs])
         try:
             if choices.ShowModal() != wx.ID_OK:
                 return
@@ -38,8 +43,8 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
             choices.Destroy()
         carriers = {language.casefold().replace('_', '-'): row.id for language, row in selected}
         if not carriers or len(carriers) != len(selected):
-            raise ValueError('Select exactly one carrier voice for each language you want to register.')
-        picker = wx.DirDialog(window, 'Choose a folder separate from the library to hold the new profile',
+            raise ValueError(text('Select exactly one carrier voice for each language you want to register.'))
+        picker = wx.DirDialog(window, text('Choose a folder separate from the library to hold the new profile'),
                               style=wx.DD_DIR_MUST_EXIST)
         try:
             if picker.ShowModal() != wx.ID_OK:
@@ -47,19 +52,19 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
             parent = Path(picker.GetPath())
         finally:
             picker.Destroy()
-        fields = dialogs.fields(window, 'Name the local OpenVoice voice', (
-            ('name', 'Voice name in the voice list', 'Local OpenVoice voice', False),
-            ('folder', 'New folder for this voice revision', 'openvoice-profile', False),
+        fields = dialogs.fields(window, text('Name the local OpenVoice voice'), (
+            ('name', text('Voice name in the voice list'), 'Local OpenVoice voice', False),
+            ('folder', text('New folder for this voice revision'), 'openvoice-profile', False),
         ))
         if fields is None:
             return
         destination = parent / filename_component(fields['folder'])
         store = EngineProfileStore(studio.controller.private_root)
         if destination.is_relative_to(store.library_root) or store.library_root.is_relative_to(destination):
-            raise ValueError('Keep the private voice profile in a folder separate from the library.')
+            raise ValueError(text('Keep the private voice profile in a folder separate from the library.'))
         source = 'these recordings to clone the speaker’s voice' if recordings is not None else 'this voice embedding'
-        check = wx.MessageDialog(window, f'Confirm that you may use {source} for local synthesis.',
-                                 'Local voice permission', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+        check = wx.MessageDialog(window, text(f'Confirm that you may use {source} for local synthesis.'),
+                                 text('Local voice permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
         try:
             if check.ShowModal() != wx.ID_YES:
                 return
@@ -81,10 +86,11 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
                 return store.register(manifest, expected_sha256=manifest_sha, cancelled=lease.cancelled)
 
         def finished(profile):
-            studio._message('OpenVoice voice registered. Reload the local voice list to choose '
-                            + profile.name + ' for ' + ', '.join(sorted(carriers))
-                            + '. Manifest saved at ' + profile.manifest_path, focus=True)
+            studio._message(text('OpenVoice voice registered. Reload the local voice list to choose '
+                                 '{name} for {languages}. Manifest saved at {path}',
+                                 name=profile.name, languages=', '.join(sorted(carriers)),
+                                 path=profile.manifest_path), focus=True)
 
-        studio._run('Registering the local OpenVoice profile', work, finished)
+        studio._run(text('Registering the local OpenVoice profile'), work, finished)
 
-    studio._run('Finding installed carrier voices', scan, choose)
+    studio._run(text('Finding installed carrier voices'), scan, choose)

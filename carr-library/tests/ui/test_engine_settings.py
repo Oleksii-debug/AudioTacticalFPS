@@ -18,7 +18,7 @@ def view_fixture(tmp_path):
     for name in ('list', 'name', 'details', 'status'):
         setattr(view, name, Control(''))
     view.buttons = {name: Control() for name in
-        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}
+        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'musicgen_setup', 'close')}
     view.session = TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock())
     def finish():
@@ -166,3 +166,66 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     controller.render(cancelled=cancelled)
     admission.assert_called_once_with(library, cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+def test_musicgen_setup_button_uses_only_the_idle_current_library(tmp_path, monkeypatch):
+    from carr_library.ui import musicgen_setup
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    show = Mock(return_value=None)
+    monkeypatch.setattr(musicgen_setup, 'show_musicgen_setup', show)
+    view.session.submit('Verifying', lambda: (), Mock(), kind='review')
+    assert not view.buttons['musicgen_setup'].enabled
+    view.musicgen_setup()
+    show.assert_not_called()
+    finish()
+    assert view.buttons['musicgen_setup'].enabled
+    view.musicgen_setup()
+    show.assert_called_once_with(view.frame, parent=view.dialog)
+    view.frame.library = SimpleNamespace(root=tmp_path / 'another-library')
+    view.musicgen_setup()
+    assert show.call_count == 1
+
+
+def test_saved_musicgen_profile_is_admitted_with_its_captured_identity(tmp_path):
+    from carr_library.runtime_settings import EngineProfile
+    from carr_library.ui.audio_generation import _registered_music_manifest
+    chosen = EngineProfile('a' * 32, 'MusicGen-small', 'musicgen',
+                           str(tmp_path / 'local-model.json'), 'b' * 64, True)
+    manifest = SimpleNamespace(path=tmp_path / 'local-model.json', manifest_sha256='b' * 64)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda identity: chosen),
+                            admit=Mock(return_value=SimpleNamespace(manifest=manifest)))
+    cancelled = lambda: False
+    assert _registered_music_manifest(store, chosen, cancelled=cancelled) is manifest
+    store.admit.assert_called_once_with(chosen.id, engine='musicgen', cancelled=cancelled)
+
+
+def test_changed_saved_musicgen_profile_cannot_rebind_the_queued_generation(tmp_path):
+    import pytest
+    from carr_library.runtime_settings import EngineProfile
+    from carr_library.ui.audio_generation import _registered_music_manifest
+    chosen = EngineProfile('a' * 32, 'MusicGen-small', 'musicgen',
+                           str(tmp_path / 'local-model.json'), 'b' * 64, True)
+    replacement = EngineProfile(chosen.id, chosen.name, chosen.engine,
+                                chosen.manifest_path, 'c' * 64, True)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda identity: replacement), admit=Mock())
+    with pytest.raises(ValueError, match='profile changed'):
+        _registered_music_manifest(store, chosen, cancelled=lambda: False)
+    store.admit.assert_not_called()
+    store.snapshot = lambda: SimpleNamespace(profile=lambda identity: chosen)
+    store.admit.return_value = SimpleNamespace(manifest=SimpleNamespace(
+        path=tmp_path / 'local-model.json', manifest_sha256='c' * 64))
+    with pytest.raises(ValueError, match='profile changed'):
+        _registered_music_manifest(store, chosen, cancelled=lambda: False)
+
+
+def test_saved_musicgen_picker_preserves_literal_user_names_while_translating_captions():
+    from carr_library.ui.audio_generation import _choose_saved_musicgen_profile
+    parent = object()
+    dialogs = SimpleNamespace(choose=Mock(return_value=1))
+    profiles = (SimpleNamespace(name='Music'), SimpleNamespace(name='Close'))
+    translate = lambda value: 'translated:' + value
+    assert _choose_saved_musicgen_profile(parent, dialogs, translate, profiles) == 1
+    dialogs.choose.assert_called_once_with(parent, 'translated:Saved MusicGen profile',
+        'translated:Choose a saved MusicGen profile.',
+        ('Music', 'Close', 'translated:Choose another reviewed manifest...'))

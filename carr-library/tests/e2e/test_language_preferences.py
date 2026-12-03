@@ -49,7 +49,8 @@ def test_optional_language_choices_keep_old_defaults_and_all_existing_preference
     ('ukrainian_stress_root', 'x' * 32768),
     ('ukrainian_stress_root', True),
     ('spelling_dictionary', 'WRONG_SUFFIX'),
-])
+], ids=['relative', 'unc-forward', 'unc-backslash', 'parent-escape',
+        'embedded-nul', 'overlong', 'boolean', 'wrong-suffix'])
 def test_malformed_language_choice_is_rejected_passively_without_rewriting(tmp_path, field, invalid):
     settings = tmp_path / 'settings.json'
     if invalid == 'PARENT_ESCAPE':

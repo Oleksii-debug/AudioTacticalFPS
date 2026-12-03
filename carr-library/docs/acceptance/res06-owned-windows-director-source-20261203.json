@@ -1,0 +1,63 @@
+{
+  "schema": "res06-owned-director-source-composition/1",
+  "status": "IMPLEMENTATION_DONE_QUALIFICATION_PENDING",
+  "source_parent": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+  "source_parent_tree": "15fc2596fc9cd5064419f635eb5a0eacce594269",
+  "files": {
+    "carr-library/src/carr_library/assistant/director_assets.py": "297efdf18a7cd1231641506ffe233f32d5caca9f",
+    "carr-library/src/carr_library/assistant/director_setup.py": "de7e16677008513e5e4f31a3f6d13e681499937e",
+    "carr-library/src/carr_library/assistant/director_runtime.py": "d782b96af8d2921fe08d70c51371fefd1822b25e",
+    "carr-library/src/carr_library/ui/director_setup.py": "313dc57d63d17f6cccaccc442af97807a2a170ff",
+    "carr-library/src/carr_library/runtime_settings.py": "f851b39edfd05de6c4130cba5a55a5062b0c206e",
+    "carr-library/src/carr_library/audio/model_manifest.py": "020c17afb5aca0582683b851c43b99495b464536",
+    "carr-library/tests/assistant/test_director_setup.py": "792d64eb8caa31f4896fed7cfb33a7434d0eb045",
+    "carr-library/tests/assistant/test_director_runtime.py": "6af92adddbf562fb43b2c7704bcec4e796557b42",
+    "carr-library/tests/ui/test_director_setup.py": "b28ff061f74f7e99059339de3c0951a92c22b2f2",
+    "carr-library/scripts/qualify_windows_director.py": "879e0b56fc9650a5b01ec270690303dfbefc898d",
+    ".github/workflows/res06-windows-director.yml": "91949985916bf5e96da64846ec255679882a6274",
+    "carr-library/src/carr_library/ui/assistant_dialog.py": "7e986ac988f5bd5b058c59921bbdca5721361c64",
+    "carr-library/src/carr_library/ui/assistant_schedule.py": "a25e5a90f3b3f151a7bc5840e5ce848ad31f890e",
+    "carr-library/src/carr_library/ui/assistant_templates.py": "ae9613650044359a4212e04e21843c25c4bcc63e",
+    "carr-library/src/carr_library/ui/assistant_dialog_labels.py": "ea6b8cb0bebefc5bc2980265cff7f8659c1c0ca9",
+    "carr-library/tests/assistant/test_dialog_lifecycle.py": "9b77e13dc6a57c297d6926b973eb1c48d536142f",
+    "carr-library/tests/assistant/test_res06_final_review_admission.py": "afcd609c685567f8955464743f2c93ba65c99b5e",
+    "carr-library/tests/assistant/test_res06_initial_preview_cancellation.py": "5b23dc75ece5dcc607b672b9b8d95c56bfcb8a7a",
+    "carr-library/tests/assistant/test_res06_saved_job_review.py": "667db206c4e9f54cf68c183caa7540b9b3f116ff",
+    "carr-library/tests/assistant/test_dialog_language.py": "ff38bf7bd637b07f0109296217f086ec0748b666",
+    "carr-library/scripts/windows_director_ui_smoke.py": "c20a3c0d6f00a1fabdf35286b6fb4aca03011bff",
+    "carr-library/docs/START_V3_UK.txt": "6f70c802feb73951baa298568805915d0596019b"
+  },
+  "implementation": [
+    "Native Windows x64 pinned Qwen/llama.cpp setup from the existing Assistant, with approved download and complete component inventory.",
+    "Owned process, localhost TCP PID identity, cancellation and health checks; no adoption of unrelated processes.",
+    "Explicit shared 8 GiB allowance and owned server stop before actual reviewed plan execution; cleanup on Assistant close.",
+    "Full English/Ukrainian Assistant, schedule and workflow-template presentation preserving original user data, plan authority and service calls."
+  ],
+  "source_reviews": {
+    "production": "947f08981ece4a85fcd44c733235b2cda6718b7e",
+    "consumers_and_backup": "a8be95d5139b2f6c879c0322277a5fecd7206ab1",
+    "native_probe_and_workflow_baseline": "c3fa3f07bf85eb8fd63f3b03f2951554bca643f5",
+    "final_uk": "f3d54ca27d5b76e1575bf783411c1d99925bd6fb",
+    "final_workflow_and_setup_ui": "8a6531848db85464f4dd1e2269711cb0ad7a8e79"
+  },
+  "qualification": {
+    "compile": "NOT_RUN",
+    "portable_tests": "NOT_RUN",
+    "native_controls": "NOT_RUN",
+    "native_qwen_piper_inference": "NOT_RUN",
+    "standard_exe_installed_product": "NOT_RUN",
+    "nvda_speech": "NOT_RUN",
+    "human_quality": "NOT_QUALIFIED",
+    "source_case_count": 170,
+    "source_modules": 11,
+    "compile_inventory_files": 23,
+    "native_control_checks": 44,
+    "actual_phases": 11,
+    "gate": "Require every source case with zero nonpassing/skipped/xfail outcomes, both native UI locales, original one Qwen call and three real Piper synthesis calls, independently restored project, exact installed source identities, five active executable outbound blocks, and owned final cleanup."
+  },
+  "existing_unchanged_suite": {
+    "carr-library/tests/assistant/test_planning_handlers.py": "6959200d508b31fea3aac1fd17706627f693a2d7",
+    "carr-library/tests/assistant/test_scheduling_handlers.py": "00420469ef90487fc3faa8922d10cab00e11e6d8",
+    "carr-library/tests/assistant/test_workflow_template_handlers.py": "32a8b3286dd28a07fcb6ff2f7f652a45188fa934"
+  }
+}

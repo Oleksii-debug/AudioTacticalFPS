@@ -5,7 +5,9 @@ installer verification, exact pin parsing, directory/marker writes and retry
 path are real; environment creation, package installation and Win32 are observed
 test boundaries. The production native checks must still run after installation.
 """
+import builtins
 import ctypes
+from ctypes import wintypes
 import hashlib
 import json
 import os
@@ -36,6 +38,16 @@ def installation(tmp_path, monkeypatch):
     private.write_bytes(b"existing private research")
     mod = ModuleType("installer_prerequisites")
     mod.__file__ = str(root / "install_windows.py")
+    # Scope Win32 doubles to this executed installer, including its lazy imports.
+    # Other modules must keep the real ctypes API during the same test.
+    ctypes_api = SimpleNamespace(**{**vars(ctypes), "wintypes": wintypes})
+
+    def installer_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "ctypes" and level == 0:
+            return ctypes_api
+        return builtins.__import__(name, globals, locals, fromlist, level)
+
+    mod.__dict__["__builtins__"] = {**vars(builtins), "__import__": installer_import}
     exec(compile(INSTALLER.read_bytes(), mod.__file__, "exec"), mod.__dict__)
     environment = dict(os.environ, LOCALAPPDATA=str(data.parent),
                        SYSTEMROOT=str(tmp_path / "untrusted system root"),
@@ -83,8 +95,8 @@ def installation(tmp_path, monkeypatch):
         assert kwargs == {"winmode": 0x800, "use_last_error": True}
         return kernel
 
-    monkeypatch.setattr(ctypes, "WinDLL", windll, raising=False)
-    monkeypatch.setattr(ctypes, "get_last_error", lambda: state.last_error, raising=False)
+    ctypes_api.WinDLL = windll
+    ctypes_api.get_last_error = lambda: state.last_error
 
     class Builder:
         def __init__(self, **kwargs):

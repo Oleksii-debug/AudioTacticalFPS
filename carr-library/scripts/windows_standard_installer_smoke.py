@@ -315,7 +315,8 @@ def qualify_installed_nvda(python, app_root, source, report, record, *,
 
 
 def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False,
-          nvda_exe=None, nvda_installer=None):
+          nvda_exe=None, nvda_installer=None,
+          musicgen_runtime_archive=None, musicgen_ffmpeg=None):
     if os.name != 'nt':
         raise RuntimeError('This gate requires native Windows; no skip substitutes for execution.')
     if (nvda_exe is None) != (nvda_installer is None):
@@ -323,6 +324,11 @@ def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False
     if nvda_exe is not None:
         nvda_exe = nvda_exe.resolve(strict=True)
         nvda_installer = nvda_installer.resolve(strict=True)
+    if (musicgen_runtime_archive is None) != (musicgen_ffmpeg is None):
+        raise ValueError('Both the qualified MusicGen runtime ZIP and reviewed FFmpeg are required.')
+    if musicgen_runtime_archive is not None:
+        musicgen_runtime_archive = musicgen_runtime_archive.resolve(strict=True)
+        musicgen_ffmpeg = musicgen_ffmpeg.resolve(strict=True)
     from carr_library.installation_lease import installation_lease
     record = json.loads(build_evidence.read_text(encoding='utf-8'))
     if (record.get('status') != 'BUILT_NOT_INSTALLED'
@@ -446,6 +452,69 @@ def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False
         owned_process([launcher, '--check-installation'], cwd=work,
                       log=report / 'after-nvda-native-check.log', timeout=300)
 
+    musicgen_qualification = None
+    musicgen_receipt = None
+    if musicgen_runtime_archive is not None:
+        musicgen_receipt = report / 'musicgen-installed/qualification.json'
+        musicgen_log = report / 'musicgen-installed.log'
+        try:
+            owned_process([python, '-I', '-B', '-X', 'utf8',
+                           source / 'scripts/windows_musicgen_setup_qualification.py',
+                           '--bundle', root / 'app', '--source-commit', record['source_commit'],
+                           '--bundle-manifest-sha256', record['bundle_manifest_sha256'],
+                           '--runtime-archive', musicgen_runtime_archive,
+                           '--ffmpeg', musicgen_ffmpeg,
+                           '--work', work / 'musicgen-user-qualification',
+                           '--evidence', musicgen_receipt.parent],
+                          cwd=source, log=musicgen_log, timeout=65 * 60)
+        except BaseException:
+            # Preserve the original failure when artifact storage is unavailable.
+            try:
+                for path in (musicgen_receipt, musicgen_log):
+                    if path.is_file():
+                        with path.open('rb') as stream:
+                            stream.seek(max(0, path.stat().st_size - 65536))
+                            print(stream.read(65536).decode('utf-8', errors='replace'), flush=True)
+            except Exception:
+                pass
+            raise
+        if musicgen_receipt.stat().st_size > 1024 * 1024:
+            raise RuntimeError('Installed MusicGen evidence exceeds its bound.')
+        musicgen_qualification = json.loads(musicgen_receipt.read_bytes())
+        if (musicgen_qualification.get('schema') != 'res05-standard-installed-musicgen/1'
+                or musicgen_qualification.get('status') != 'PASS'
+                or musicgen_qualification.get('application_source_commit') != record['source_commit']
+                or musicgen_qualification.get('bundle_manifest_sha256') != record['bundle_manifest_sha256']
+                or Path(musicgen_qualification.get('installed_program', '')).resolve() != (root / 'app').resolve()
+                or Path(musicgen_qualification.get('installed_python', '')).resolve() != python.resolve()
+                or any(musicgen_qualification.get(key) != 'PASS' for key in
+                       ('standard_installed_product', 'actual_native_setup', 'restarted_saved_profile_generation',
+                        'native_ffmpeg_picker', 'owned_egress_cleanup'))
+                or musicgen_qualification.get('native_runtime_admission') != ('bundled-private' if manifest.get('bundled_native_runtime') else 'system32')
+                or musicgen_qualification.get('selected_profile_name') != 'Music'
+                or musicgen_qualification.get('actual_neural_seconds') != 2
+                or musicgen_qualification.get('worker_launches') != 1
+                or musicgen_qualification.get('setup_executable_launches') != 0
+                or musicgen_qualification.get('setup_exit') != 0
+                or musicgen_qualification.get('generation_exit') != 0
+                or musicgen_qualification.get('native_program_egress') != 'ENFORCED'
+                or musicgen_qualification.get('configured_native_programs') != 5
+                or musicgen_qualification.get('actual_python_denial_probes') != 3
+                or musicgen_qualification.get('selected_archive_absent_before_restart') is not True):
+            raise RuntimeError('The exact standard installation did not qualify native MusicGen setup and restart.')
+        for name, expected in musicgen_qualification.get('observations', {}).items():
+            if name not in {'setup.json', 'generation.json', 'egress.json', 'setup.log', 'generation.log'}:
+                raise RuntimeError('Installed MusicGen reported an unexpected evidence path.')
+            if sha(musicgen_receipt.parent / name) != expected:
+                raise RuntimeError('An actual MusicGen observation changed after qualification.')
+        if set(musicgen_qualification.get('observations', {})) != {
+                'setup.json', 'generation.json', 'egress.json', 'setup.log', 'generation.log'}:
+            raise RuntimeError('Actual MusicGen evidence is incomplete.')
+        if sha(root / 'app/bundle-manifest.json') != record['bundle_manifest_sha256']:
+            raise RuntimeError('The managed bundle manifest changed during actual MusicGen acceptance.')
+        owned_process([launcher, '--check-installation'], cwd=work,
+                      log=report / 'after-musicgen-native-check.log', timeout=300)
+
     # Populate an actual SQLite library through the installed wheel, outside all
     # program files. This fixture contains only original synthetic text.
     library = work / 'external synthetic user library'
@@ -544,6 +613,9 @@ def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False
         actual_installed_nvda='PASS' if nvda_qualification is not None else 'NOT_RUN',
         nvda_qualification_sha256=sha(nvda_receipt) if nvda_receipt is not None else None,
         nvda_languages=['en', 'uk'] if nvda_qualification is not None else [],
+        actual_installed_musicgen='PASS' if musicgen_qualification is not None else 'NOT_RUN',
+        musicgen_qualification_sha256=sha(musicgen_receipt) if musicgen_receipt is not None else None,
+        musicgen_runtime_builder=musicgen_qualification['runtime_builder_binding'] if musicgen_qualification is not None else None,
         manual_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
         physical_audio='NOT_RUN', braille='NOT_RUN',
         unprivileged_account_qualification='NOT_RUN',
@@ -613,11 +685,17 @@ def main():
                         help='Reviewed portable NVDA executable for actual installed EN/UK acceptance.')
     parser.add_argument('--nvda-installer', type=Path,
                         help='The official hash-pinned installer used to prepare that portable NVDA.')
+    parser.add_argument('--musicgen-runtime-archive', type=Path,
+                        help='Qualified local MusicGen runtime ZIP for actual installed native setup/restart.')
+    parser.add_argument('--musicgen-ffmpeg', type=Path,
+                        help='Reviewed FFmpeg selected through the actual native Audio Studio picker.')
     args = parser.parse_args()
     print(json.dumps(probe(args.setup.absolute(), args.build_evidence.absolute(),
         args.work.absolute(), args.report.absolute(),
         qualify_ukrainian_voices=args.qualify_ukrainian_voices,
-        nvda_exe=args.nvda_exe, nvda_installer=args.nvda_installer), indent=2))
+        nvda_exe=args.nvda_exe, nvda_installer=args.nvda_installer,
+        musicgen_runtime_archive=args.musicgen_runtime_archive,
+        musicgen_ffmpeg=args.musicgen_ffmpeg), indent=2))
 
 
 if __name__ == '__main__':
