@@ -1,4 +1,4 @@
-name: RES-02 read original failed CPU configure diagnostics
+name: RES-02 read original failed CPU binary diagnostics
 
 on:
   push:
@@ -20,7 +20,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Read the fixed original failed configure archive
+      - name: Verify four inert binary-observer contracts
+        run: python3 -I -B -X utf8 carr-library/tests/packaging/test_original_omnivoice_binary_diagnostics.py
+      - name: Read the fixed original failed binary archive
         env:
           GH_READ_TOKEN: ${{ github.token }}
         run: python3 -I -B -X utf8 carr-library/scripts/collect_original_omnivoice_configure.py

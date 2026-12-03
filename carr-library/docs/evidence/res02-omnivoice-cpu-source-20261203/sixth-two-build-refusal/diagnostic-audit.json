@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "kind": "original-omnivoice-two-build-diagnostic-review",
+  "status": "SOURCE_REVIEW_CANDIDATE",
+  "parent": "ad44521174a7a4db356dd0ec5baebee8c880f1bc",
+  "original": {
+    "run": 47138039602,
+    "attempt": 1,
+    "head": "b37fdf23cc872857edff88ffb48814896d9dab56",
+    "tree": "8a656f0fb3306dbbdbddd6d88839f2839f64b2de",
+    "job": 144365845844,
+    "status": "FAIL",
+    "error": "ValueError: The two independently located runtime binaries differ; both are retained.",
+    "primary": {
+      "bytes": 78602,
+      "sha256": "48b3adfb7e1d6d6754df80677c0d4cff2de69fb74b6ff4364a97448e9f01ec9b"
+    },
+    "artifact": {
+      "id": 15743785236,
+      "bytes": 4718489,
+      "sha256": "a83e1774a182431421730496ff446bbdfa2df32ed0ebee418777f823fed1a299",
+      "downloaded_in_this_review": false
+    }
+  },
+  "original_portable": [
+    {
+      "os": "windows-2022",
+      "job": 144365461654,
+      "cases": 39,
+      "result": "PASS",
+      "primary_bytes": 36834,
+      "primary_sha256": "cbd2d235d847bd6d660a6755de91ad6adf078a83f4dd17c2a4b463d959b1e11b"
+    },
+    {
+      "os": "ubuntu-24.04",
+      "job": 144365462168,
+      "cases": 39,
+      "result": "PASS",
+      "primary_bytes": 36754,
+      "primary_sha256": "98d63b96b00ef9139cd357db3d2093163b3efd382e5ec6be1ceb9c1d45c9f2bc"
+    }
+  ],
+  "scope": [
+    "Hash-verified fixed original ZIP and authenticated unchanged API identity",
+    "Recompute actual original DLL PE records using unchanged reviewed parser a39cddb573a60a4a635d11c543240203e66944dd",
+    "Check two complete original build/native/layout receipts against actual retained bytes",
+    "Observe every raw-byte difference count plus bounded first64 ranges",
+    "Observe PE section/header/debug hashes and bounded ASCII/UTF16 path strings",
+    "Keep literal original selected text and binaries; no normalization or mismatch waiver"
+  ],
+  "original_native_abi": "Both build_one calls returned after strict NATIVE_ABI_PASS checks; exact original receipt fields remain to be collected",
+  "actual_collection": "NOT_RUN",
+  "four_inert_contracts": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "producer_semantics": "UNCHANGED",
+  "receiver_branch": "verification/res02-omnivoice-diagnostics-20261203",
+  "receiver_trigger": "UNCHANGED"
+}
