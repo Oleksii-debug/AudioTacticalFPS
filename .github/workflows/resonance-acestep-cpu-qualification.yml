@@ -1,10 +1,11 @@
 name: Resonance actual ACE-Step CPU Windows qualification
 on:
   push:
-    branches: [resonance/acestep-vcomp-cpu-qualification-20261203]
+    branches: [resonance/acestep-signal-observation-0eb9-20261203]
     paths:
       - .github/workflows/resonance-acestep-cpu-qualification.yml
       - .github/scripts/invoke-acestep-offline.ps1
+      - .github/scripts/observe_acestep_signal.py
       - carr-library/packaging/build_acestep_companion.py
       - carr-library/packaging/acestep-cpu-inputs.json
       - carr-library/packaging/windows-acestep-cpu-cp311.lock
@@ -76,6 +77,13 @@ jobs:
           "ACE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "ACE_WORK=$(Join-Path $env:RUNNER_TEMP 'ace-cpu-owned-work')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "ACE_COMPANION=$(Join-Path $env:RUNNER_TEMP 'Resonance-ACE-CPU')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Require fourteen real-file signal-observation contracts before any acquisition
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 diagnostic/.github/scripts/observe_acestep_signal.py --selftest 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'signal-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All fourteen unchanged-audio observation contracts are required.' }
       - name: Install pinned build tools and the exact current product wheel
         shell: pwsh
         run: |
@@ -156,7 +164,7 @@ jobs:
               'imports-socket.txt', 'imports-firewall.json',
               'native-imports.json', 'native-imports.txt', 'pcm-files.json',
               'prepare-complete.json', 'prepare-complete.txt',
-              'render-socket.txt', 'render-firewall.json',
+              'render-socket.txt', 'render-firewall.json', 'signal-stages.json', 'signal-contracts.txt',
               'actual-inference.json', 'actual-inference.txt',
               'actual-worker-observations.json',
           )

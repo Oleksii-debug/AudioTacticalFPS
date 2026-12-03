@@ -63,7 +63,7 @@ finally:
     } else {
         $prepared = Get-Content (Join-Path $Evidence 'prepare-complete.json') -Raw | ConvertFrom-Json
         if ($prepared.status -ne 'PREPARED') { throw 'Inference requires a complete sealed runtime.' }
-        & $HostPython -I -B -X utf8 $probe render --root $Companion --product $Product --manifest-sha256 $prepared.manifest_sha256 --audio $audio --output (Join-Path $Work 'actual-audio/ten-seconds.wav') --report (Join-Path $Evidence 'actual-inference.json') 2>&1 | Tee-Object (Join-Path $Evidence 'actual-inference.txt')
+        & $HostPython -I -B -X utf8 (Join-Path $Diagnostic '.github/scripts/observe_acestep_signal.py') --qualifier $probe --signals (Join-Path $Evidence 'signal-stages.json') -- render --root $Companion --product $Product --manifest-sha256 $prepared.manifest_sha256 --audio $audio --output (Join-Path $Work 'actual-audio/ten-seconds.wav') --report (Join-Path $Evidence 'actual-inference.json') 2>&1 | Tee-Object (Join-Path $Evidence 'actual-inference.txt')
     }
     if ($LASTEXITCODE -ne 0) { throw ('Actual ACE ' + $Phase + ' qualification failed.') }
 } finally {
