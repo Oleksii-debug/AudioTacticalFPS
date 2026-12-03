@@ -413,3 +413,97 @@ def test_real_owned_output_budget_stops_and_retains_bounded_diagnostics(tmp_path
                           tmp_path, lambda: False, process_api=actual_process_api(seen))
     assert seen[0].poll() is not None and seen[0]._carr_family_quiescent
     assert (tmp_path / "preparation.log").stat().st_size == 257
+
+@pytest.mark.parametrize("change", ["dll", "manifest", "missing_dll", "foreign_file"])
+def test_explicit_download_repairs_changed_native_files_and_retains_previous_bytes(
+        native_plan, tmp_path, monkeypatch, change):
+    root, setup = prepared_root(tmp_path, native_plan)
+    bridge.maintenance.install(native_plan["target"], root, native_plan["target_sha256"], setup,
+                               runner=base.synthetic_bootstrap)
+    native = root / "app/native-runtime"
+    damaged = native / "bin/msvcp140.dll"
+    if change == "dll":
+        damaged.write_bytes(b"Retain these changed ordinary native bytes.")
+    elif change == "manifest":
+        (native / "native-manifest.json").write_bytes(b'{"changed":"retain this original"}\n')
+    elif change == "missing_dll":
+        damaged.unlink()
+    else:
+        (native / "personal-note.txt").write_bytes(b"Retain this unrelated original note.")
+    previous = bridge.maintenance.inventory(native)
+    installed_before = bridge.maintenance.inventory(root)
+    core_before = bridge.maintenance.inventory(native_plan["core"])
+    allow_current_test_host(monkeypatch)
+    output, observed = tmp_path / "approved replacement", []
+
+    def original_download(command, work, cancelled, **_options):
+        observed.append(command)
+        assert "--download" in command and "reuse" not in command
+        assert Path(command[5]) == native_plan["core"].resolve(strict=True) / "tools/native-setup/setup_local_native.py"
+        assert bridge.maintenance.inventory(root) == installed_before
+        shutil.copytree(native_plan["target"], output)
+        return 123
+
+    monkeypatch.setattr(bridge, "_run_owned", original_download)
+    for approval in (False, 1, "YES"):
+        with pytest.raises(ValueError, match="supplement changed"):
+            bridge.prepare(*prepare_args(native_plan, root, setup, output), approve_download=approval)
+        assert not observed and not output.exists()
+        assert bridge.maintenance.inventory(root) == installed_before
+
+    report = bridge.prepare(*prepare_args(native_plan, root, setup, output), approve_download=True)
+    assert len(observed) == 1 and report["reused_installed_runtime"] is False
+    assert report["installed_application_modified"] is False
+    assert bridge.maintenance.inventory(root) == installed_before
+    assert bridge.maintenance.inventory(native_plan["core"]) == core_before
+    bridge.maintenance.bundle(output, native_plan["target_sha256"])
+    result = bridge.maintenance.install(output, root, native_plan["target_sha256"], setup,
+                                       runner=base.synthetic_bootstrap)
+    assert result["operation"] == "repair"
+    recovery = root.parent / result["retained_previous"]
+    assert bridge.maintenance.inventory(recovery / "app/native-runtime") == previous
+    assert bridge.maintenance.inventory(root / "app/native-runtime")[0] == native_plan["native_files"]
+    assert bridge.maintenance.owned(root, native_plan["target_sha256"], setup)["files"] == \
+        bridge.maintenance.inventory(root / "app")[0]
+
+
+def test_explicit_native_download_cannot_override_a_changed_ownership_receipt(
+        native_plan, tmp_path, monkeypatch):
+    root, setup = prepared_root(tmp_path, native_plan)
+    bridge.maintenance.install(native_plan["target"], root, native_plan["target_sha256"], setup,
+                               runner=base.synthetic_bootstrap)
+    (root / bridge.maintenance.OWNER).write_bytes(b"Retain this damaged ownership receipt.")
+    before = bridge.maintenance.inventory(root)
+    output = tmp_path / "must not prepare"
+    allow_current_test_host(monkeypatch)
+    monkeypatch.setattr(bridge, "_run_owned",
+                        lambda *_args, **_options: pytest.fail("Unowned files must not start a download."))
+    with pytest.raises(ValueError, match="owned-file manifest changed"):
+        bridge.prepare(*prepare_args(native_plan, root, setup, output), approve_download=True)
+    assert bridge.maintenance.inventory(root) == before
+    assert not output.exists()
+
+
+def test_explicit_native_download_cannot_override_a_hardlinked_native_file(
+        native_plan, tmp_path, monkeypatch):
+    root, setup = prepared_root(tmp_path, native_plan)
+    bridge.maintenance.install(native_plan["target"], root, native_plan["target_sha256"], setup,
+                               runner=base.synthetic_bootstrap)
+    native = root / "app/native-runtime/bin/msvcp140.dll"
+    original = native.read_bytes()
+    alias = tmp_path / "outside shared native file"
+    os.link(native, alias)
+    marker = (root / bridge.maintenance.MARKER).read_bytes()
+    owner = (root / bridge.maintenance.OWNER).read_bytes()
+    output = tmp_path / "must not prepare linked input"
+    allow_current_test_host(monkeypatch)
+    monkeypatch.setattr(bridge, "_run_owned",
+                        lambda *_args, **_options: pytest.fail("Linked native files must not start a download."))
+    with pytest.raises(ValueError):
+        bridge.prepare(*prepare_args(native_plan, root, setup, output), approve_download=True)
+    assert native.read_bytes() == alias.read_bytes() == original
+    assert native.stat().st_nlink == alias.stat().st_nlink == 2
+    assert (root / bridge.maintenance.MARKER).read_bytes() == marker
+    assert (root / bridge.maintenance.OWNER).read_bytes() == owner
+    assert not output.exists()
+
