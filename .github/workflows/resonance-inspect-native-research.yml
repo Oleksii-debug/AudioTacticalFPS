@@ -1,7 +1,7 @@
-name: Inspect original M2M runtime admission evidence
+name: Inspect actual M2M frozen quality outputs
 on:
   push:
-    branches: [resonance/inspect-native-research-20261203-764ac38]
+    branches: [resonance/m2m-quality-reader-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Read the exact failed-run artifact without executing its contents
+      - name: Read all64 actual quality outputs without executing archive contents
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15723602909
-          EXPECTED_SIZE = 267632
-          EXPECTED_SHA = "e7785f1d2bbbc69b72e370d981c299fffa9741b378025ba935d8b38b2b5916e9"
-          SOURCE = "b851876cb151437e64bbea4b298b2a0871a3196f"
+          ARTIFACT_ID = 15729478909
+          EXPECTED_SIZE = 2202475
+          EXPECTED_SHA = "d956018d6344b65509f6ca16dc15c4498a4268cb7a084ceee06659e9b149faa3"
+          SOURCE = "be3adae400ef31d6639aac083b0db16aada8d80c"
           
           def require(value, message):
               if not value:
@@ -86,7 +86,7 @@ jobs:
           except (OSError, TimeoutError):
               raise RuntimeError("The original artifact download did not complete.") from None
           require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
-                  "The original artifact bytes differ from the original failed native run.")
+                  "The original artifact bytes differ from the actual completed M2M run.")
           
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               entries = archive.infolist()
@@ -109,19 +109,27 @@ jobs:
                   data = archive.read(entry)
                   require(len(data) == entry.file_size, "Truncated evidence member.")
                   files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-                  if entry.filename in ("runtime/runtime-before.log", "runtime/runtime-before.json", "runtime/qualification.json", "runtime/source-binding.json"):
+                  if entry.filename in ("runtime/qualification.json", "runtime/client-qualification.json",
+                                        "runtime/conversion.json", "runtime/qualification-source.json",
+                                        "runtime/application-probe/runtime-evidence.json",
+                                        "runtime/application-probe/quality-review-en-uk.json",
+                                        "runtime/application-probe/quality-review-uk-en.json"):
                       value = data.decode("utf-8-sig")
                       require(len(data) <= 1024**2,
-                              "The selected original speech report exceeds its read-only output bound.")
+                              "The selected original quality report exceeds its read-only output bound.")
                       retained[entry.filename] = value
               print("M2M_RUNTIME_ORIGINAL_INVENTORY " + json.dumps(files, sort_keys=True), flush=True)
-              require("runtime/runtime-before.log" in retained,
-                      "The original failed runtime-admission log is missing.")
+              require({"runtime/qualification.json", "runtime/client-qualification.json",
+                       "runtime/conversion.json", "runtime/qualification-source.json",
+                       "runtime/application-probe/runtime-evidence.json",
+                       "runtime/application-probe/quality-review-en-uk.json",
+                       "runtime/application-probe/quality-review-uk-en.json"} <= set(retained),
+                      "A required original quality or execution report is missing.")
               print("M2M_RUNTIME_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47110505099,
-                  "original_status": "FAIL", "new_native_execution": "NOT_RUN",
+                  "original_qualification_commit": SOURCE, "original_run": 47122871895,
+                  "original_status": "TECHNICAL_PASS_QUALITY_NOT_REVIEWED", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
               print("M2M_RUNTIME_EVIDENCE_JSON_END", flush=True)
