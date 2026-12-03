@@ -102,6 +102,13 @@ def close_owned(process, window):
         require(process.returncode == 0, "Owned Zotero exited unexpectedly.")
         return
     if window is not None:
+        owner = wintypes.DWORD()
+        get_owner = ctypes.windll.user32.GetWindowThreadProcessId
+        get_owner.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        get_owner.restype = wintypes.DWORD
+        require(bool(get_owner(window["handle"], ctypes.byref(owner)))
+                and owner.value == process.pid,
+                "The stored window no longer belongs to the owned Zotero process.")
         close = ctypes.windll.user32.PostMessageW
         close.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
         close.restype = wintypes.BOOL
@@ -172,6 +179,7 @@ class LocalDesktop:
     def start(self):
         require(not zotero_processes(), "An existing Zotero process will not be reused or stopped.")
         require(not listeners(self.port), "The private local test port is already in use.")
+        self.window = None
         self.process = subprocess.Popen(
             [str(self.executable), "-no-remote", "-profile", str(self.profile),
              "-datadir", str(self.data), "-ZoteroDebugText"],
@@ -351,7 +359,7 @@ def main():
                     ",".join("?" for _ in imported_keys) + ")", tuple(sorted(imported_keys))).fetchall()
                 require(dict(rows) == {key: TITLE for key in imported_keys},
                         "The real Zotero SQLite database did not persist the exact imported identities.")
-            report["database_sha256"] = digest(database)
+            report["database_before_restart_sha256"] = digest(database)
             report["checks"].append("six real item keys and Unicode titles persisted in Zotero SQLite")
             first_server = client.server_id
             report["restarted_runtime"] = client.start()
@@ -361,6 +369,7 @@ def main():
             require({row["key"] for row in json.loads(returned)} == imported_keys,
                     "Actual desktop restart did not recover all imported items.")
             client.stop()
+            report["database_sha256"] = digest(database)
             report["checks"].append("actual desktop restart recovered all imported items")
             report["status"] = "PASS"
     except BaseException:
