@@ -4,18 +4,18 @@ name: RES-11 verified transferable Windows Research product
 # The existing create_delivery native/audio transfer gates remain unchanged.
 on:
   push:
-    branches: ['delivery/resonance-windows-*']
+    branches: ['delivery/resonance-windows-20261203-0f16']
 
 permissions:
   contents: read
 
 concurrency:
-  group: res11-transfer-${{ github.sha }}
-  cancel-in-progress: false
+  group: res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b
+  cancel-in-progress: true
 
 env:
-  SOURCE_SHA: 48544a950fd2d2b852ffcf6e0810b869eaf1fe3a
-  SOURCE_PRODUCT_TREE: 801141ad089b8206f55bba5b38146b1ec52debef
+  SOURCE_SHA: 83decf4ce4ad013b8e350fd16784cb72f51658ae
+  SOURCE_PRODUCT_TREE: f3ccc149afc086a9006f6646fc9abe163c81b660
 
 jobs:
   transferable-research:
@@ -101,7 +101,7 @@ jobs:
           assert nested == 1
           print('PASS: all eight actual workflow Python blocks and the model acquisition child compile.')
           '@
-          $syntax | python -I -B -
+          $syntax | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify the actual official system prerequisite before acquisition
@@ -133,7 +133,7 @@ jobs:
               json.dumps(report, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(report, indent=2))
           '@
-          $prerequisite | python -I -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'system-prerequisite.log')
+          $prerequisite | python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'system-prerequisite.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify source and prepare only build tools and separate test wheels
@@ -343,7 +343,7 @@ jobs:
               stream.write('CARR_OCR_DIR=' + str(bundle / 'ocr') + '\n')
           print(json.dumps(report, indent=2))
           '@
-          $archive | python -I -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'archive-roundtrip.log')
+          $archive | python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'archive-roundtrip.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Enforce offline installation and runtime programs
@@ -441,18 +441,18 @@ jobs:
                   print((evidence / 'offline-install.log').read_text(encoding='utf-8', errors='replace'))
           print(json.dumps(report, indent=2))
           '@
-          $setup | & (Join-Path $bundle 'runtime/python.exe') -I -B - 2>&1 |
+          $setup | & (Join-Path $bundle 'runtime/python.exe') -I -B -X utf8 - 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'shipped-setup.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B -m pip check 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-pip-check.log')
+          & $python -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-pip-check.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 |
+          & $python -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'production-native-checks.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 |
+          & $python -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'shipped-launchers.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:SOURCE_SHA --report (Join-Path $env:RES11_EVIDENCE 'installed-desktop.json') 2>&1 |
+          & $python -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:SOURCE_SHA --report (Join-Path $env:RES11_EVIDENCE 'installed-desktop.json') 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-desktop.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -463,7 +463,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $probe = Join-Path $env:GITHUB_WORKSPACE 'qualification/.github/scripts/res11_installed_research.py'
-          $arguments = @('-I', '-B', $probe, '--bundle', $env:RES11_BUNDLE,
+          $arguments = @('-I', '-B', '-X', 'utf8', $probe, '--bundle', $env:RES11_BUNDLE,
             '--source', (Get-Location).Path, '--source-commit', $env:SOURCE_SHA,
             '--work', (Join-Path $env:RES11_WORK 'research-probe'), '--evidence', $env:RES11_EVIDENCE)
           & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') @arguments 2>&1 |
@@ -480,7 +480,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
-          & $python -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RES11_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9 2>&1 |
+          & $python -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RES11_WORK 'test-wheels') pytest==9.0.2 reportlab==4.4.9 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-test-dependencies.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @('tests/e2e/test_semantic_runtime.py', 'tests/e2e/test_academic_workflow.py',
@@ -547,9 +547,9 @@ jobs:
               'collected_cases': report['collected_cases']}, indent=2))
           assert passed
           '@
-          $collect | & $python -I -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-collection.log')
+          $collect | & $python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-collection.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B scripts/ci_check.py --installed --jobs 1 @suites 2>&1 |
+          & $python -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 @suites 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-contracts.log')
           $code = $LASTEXITCODE
           $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'installed-contracts-exit.txt')
@@ -563,10 +563,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
-          & $python -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $env:RES11_BUNDLE 'ocr/tessdata') 2>&1 |
+          & $python -I -B -X utf8 scripts/ocr_catalog_smoke.py --model-directory (Join-Path $env:RES11_BUNDLE 'ocr/tessdata') 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'installed-ocr-catalogue.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 |
+          & $python -I -B -X utf8 scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-ocr-languages.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -592,10 +592,10 @@ jobs:
                   handle.close()
           '@
           $python = Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe'
-          $native | & $python -I -B - scripts/windows_academic_smoke.py 2>&1 |
+          $native | & $python -I -B -X utf8 - scripts/windows_academic_smoke.py 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-academic.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $native | & $python -I -B - tests/ui/native_notebook_search_smoke.py --native 2>&1 |
+          $native | & $python -I -B -X utf8 - tests/ui/native_notebook_search_smoke.py --native 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'native-notebook.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -699,9 +699,9 @@ jobs:
           (delivery_path / 'installed-qualification.json').write_bytes((evidence / 'qualification.json').read_bytes())
           print(json.dumps(report, indent=2))
           '@
-          & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B -c "import sys; print(sys.executable)"
+          & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B -X utf8 -c "import sys; print(sys.executable)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $verify | & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B - 2>&1 |
+          $verify | & (Join-Path $env:RES11_BUNDLE '.venv/Scripts/python.exe') -I -B -X utf8 - 2>&1 |
             Tee-Object (Join-Path $env:RES11_EVIDENCE 'qualification.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
