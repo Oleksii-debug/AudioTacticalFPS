@@ -245,7 +245,12 @@ def _segments(project, timeline, check=lambda: None):
             or type(scenes) is not list or len(scenes) != len(project.scenes)
             or type(lines) is not list or len(lines) > 100000):
         raise ValueError('The measured chapter and line graph is incomplete.')
-    expected_lines = sum(isinstance(event, Line) for scene in project.scenes for event in scene.events)
+    expected_lines = 0
+    for scene in project.scenes:
+        check()
+        for event in scene.events:
+            check()
+            expected_lines += isinstance(event, Line)
     if len(lines) != expected_lines:
         raise ValueError('Every scripted line requires one measured interval.')
     segments, chapter_rows, seen_events = [], [], set()
@@ -312,6 +317,8 @@ def _segments(project, timeline, check=lambda: None):
                                        'literal_narration', 'source_start', 'source_end', 'timing'}
                         or row['event_id'] != event.id or row['role'] != event.role or row['text'] != event.text
                         or type(row['literal_narration']) is not bool or row['literal_narration'] != event.literal
+                        or type(row['source_start']) is not type(event.source_start)
+                        or type(row['source_end']) is not type(event.source_end)
                         or row['source_start'] != event.source_start or row['source_end'] != event.source_end
                         or _integer(row['start_frame'], 'Line start') != cursor + local
                         or _integer(row['end_frame'], 'Line end') != cursor + local + frames):
@@ -368,11 +375,14 @@ def _segments(project, timeline, check=lambda: None):
             segments.append(segment)
 
         for event, begin, end in spoken:
+            check()
             append('audio-interval', segment_cursor, begin)
             append('line', begin, end, event)
             segment_cursor = end
+        check()
         append('audio-interval', segment_cursor, chapter['end_frame'])
         cursor = chapter['end_frame']
+    check()
     if not segments or line_index != len(lines):
         raise ValueError('Measured publication intervals are incomplete.')
     return chapter_rows, segments, cursor / rate
