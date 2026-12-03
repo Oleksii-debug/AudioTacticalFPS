@@ -1,4 +1,4 @@
-name: RES-13 converged source qualification da5d8d7
+name: RES-13 converged source qualification 5b09a1c
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -18,17 +18,18 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      TESTED_SHA: da5d8d7f60edf775cca2d516848c75dc73f127fb
+      TESTED_SHA: 5b09a1c2e7fed6ec25fceb87c8d165862fac292b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: da5d8d7f60edf775cca2d516848c75dc73f127fb
+          ref: 5b09a1c2e7fed6ec25fceb87c8d165862fac292b
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
           architecture: x64
       - name: Pinned source environment and identity
+        id: source_identity
         run: |
           New-Item -ItemType Directory -Force res13-convergence-results | Out-Null
           $actual = (git rev-parse HEAD).Trim()
@@ -42,14 +43,28 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
       - name: Strict combined source
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py tests/ui/test_audio_publication.py tests/ui/test_keyboard_labels.py tests/ui/test_keyboard_manager.py tests/ui/test_main_menu_language.py tests/ui/test_portable_sync.py tests/ui/test_progress_labels.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res11_exact_edition_search.py tests/reader/test_braille_export.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_workflow_templates.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
           $rc = $LASTEXITCODE
           $rc | Set-Content res13-convergence-results/exit-code.txt
           if ($rc -ne 0) { throw 'Source regression gate failed' }
+      - name: Native keyboard simulation (source only)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I tests/ui/native_keyboard_settings_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/native-keyboard.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/native-keyboard-exit.txt
+          if ($rc -ne 0) { throw "Native keyboard returned $rc; not accepted" }
+      - name: Native encrypted portable sync (source only)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I tests/ui/probe_portable_sync_native.py --native --encrypted --source . 2>&1 | Tee-Object res13-convergence-results/native-sync.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/native-sync-exit.txt
+          if ($rc -ne 0) { throw "Native sync returned $rc; not accepted" }
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-convergence-da5d8d7
+          name: res13-convergence-5b09a1c
           path: carr-library/res13-convergence-results/
           if-no-files-found: warn
