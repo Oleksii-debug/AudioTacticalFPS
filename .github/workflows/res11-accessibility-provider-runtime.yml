@@ -76,14 +76,37 @@ jobs:
           & $python -B -m pip list --format=json | Set-Content res11-provider-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require source label construction and receiver failure integrity
+        id: source-contracts
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual cross-process UIA and MSAA for search and bibliographic controls
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 8
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
           foreach ($language in @('en','uk')) {
             foreach ($probe in @('native_res11_exact_edition_smoke','native_res11_academic_edition_smoke')) {
-              & $env:CARR_SOURCE_PYTHON -B "tests/ui/$probe.py" --language $language --timeout 90 2>&1 | Tee-Object "res11-provider-results/$probe-$language.txt"
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $log = "res11-provider-results/$probe-$language.txt"
+              $code = 1
+              $exception = $null
+              try {
+                & $env:CARR_SOURCE_PYTHON -B "tests/ui/$probe.py" --language $language --timeout 90 2>&1 | Tee-Object $log
+                $code = $LASTEXITCODE
+              } catch {
+                $exception = $_.Exception.ToString()
+                $exception | Tee-Object -FilePath $log -Append
+              }
+              $outcomes += [ordered]@{ probe = $probe; language = $language; exit_code = $code; exception = $exception; log = $log }
             }
+          }
+          $outcomes | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 res11-provider-results/flow-outcomes.json
+          if ($outcomes.Count -ne 4 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'At least one required native provider flow did not complete successfully; all independent outcomes are preserved.'
           }
       - name: Preserve exact-source provider observations
         if: always()

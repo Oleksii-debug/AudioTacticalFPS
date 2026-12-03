@@ -89,9 +89,11 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
              'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
     wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+    created = []
     def control(*args, **kwargs):
         widget = Mock()
         widget.GetLabel.return_value = kwargs.get('label', '')
+        created.append(widget)
         return widget
     for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
         setattr(wx, name, Mock(side_effect=control))
@@ -131,7 +133,14 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
                          ('Result mode', p.result_mode), ('Selected result details', p.details),
                          ('Search status', p.status)):
-        control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+        expected = headings[key] if language == 'uk' else key
+        # The desktop scope update also applies the initial generic query name.
+        names = [call.args for call in control.SetName.call_args_list]
+        assert names == [(expected,)] * (2 if key == 'Search words or phrase' else 1)
+        # Sizer order and SetName alone do not label the native Windows child.
+        # Record actual constructor order through all three real panel classes.
+        index = next(i for i, item in enumerate(created) if item is control)
+        assert index > 0 and created[index - 1] is p.field_labels[key], key
     assert [call.kwargs['label'] for call in wx.StaticText.call_args_list[:5]] == (
         list(headings.values()) if language == 'uk' else list(headings))
     assert [call.kwargs['choices'] for call in wx.Choice.call_args_list[:2]] == (
@@ -157,13 +166,18 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
                                    ('language', 'Language code', 'Код мови'), ('edition', 'Edition', 'Видання')):
         p.filters[key].SetName.assert_called_once_with(ukrainian if language == 'uk' else english)
     assert [call.kwargs['label'] for call in wx.Button.call_args_list[4:]] == (
-        ['Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
+        ['Зняти обмеження за вибраним виданням',
+         'Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
          'Записати незалежну перевірку вибраної сторінки PDF', 'Відкрити файл оригінального джерела (&O)',
          'Попередня сторінка пошуку', 'Наступна сторінка пошуку'] if language == 'uk' else
-        ['Build &advanced query', 'Save selected quotation to &topic',
+        ['Clear selected edition', 'Build &advanced query', 'Save selected quotation to &topic',
          'Record independent review of selected PDF page', 'Open &original source file',
          'Previous search page', 'Next search page'])
     p.advanced_builder.SetName.assert_called_once_with('Створити розширений запит' if language == 'uk' else 'Build advanced query')
+    p.collection.MoveBeforeInTabOrder.assert_called_once_with(p.query)
+    p.query.MoveAfterInTabOrder.assert_called_once_with(p.clear_edition)
+    p.advanced_builder.MoveAfterInTabOrder.assert_called_once_with(p.query)
+    p.retrieval.MoveAfterInTabOrder.assert_called_once_with(p.advanced_builder)
 
 
 def test_selection_loss_clears_details(panel):
