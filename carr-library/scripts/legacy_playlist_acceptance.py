@@ -173,7 +173,7 @@ def main(argv=None):
     phase('verify_actual_historical_backup', lambda: verify_backup(archive, manifest_pin, cancelled=stopping))
     restored_path = phase('restore_inert_history', lambda: restore_backup(
         archive, work / 'restored-library', manifest_pin, cancelled=stopping))
-    restored = open_existing_library(restored_path)
+    restored = phase('upgrade_restored_catalog', lambda: LibraryApp(restored_path))
     check('restore leaves historical queue inactive', not (restored.root / legacy_playlist_state.NAME).exists())
     historical = restored.root / DIRECTORY / manifest_pin
     raw_member = historical / 'files' / sha256(legacy_playlist_state.NAME.encode()).hexdigest()

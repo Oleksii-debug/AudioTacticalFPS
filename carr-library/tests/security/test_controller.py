@@ -138,11 +138,22 @@ def test_schedule_observer_failure_keeps_successful_signed_import(
 
 @pytest.mark.parametrize('stop', ['cancel', 'deadline'])
 def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
-        tmp_path, signer, policy, clock, integration_context, stop):
+        tmp_path, signer, policy, clock, integration_context, stop, monkeypatch):
     entered, release, cancelled = threading.Event(), threading.Event(), threading.Event()
     store = EntitlementStore(tmp_path / 'client', policy, MemoryAnchor(), clock=clock)
     original = envelope(signer, grant(clock))
     accept(store, original)
+    expired = threading.Event()
+    if stop == 'deadline':
+        from types import SimpleNamespace
+        from carr_library.security import controller as controller_module
+        from carr_library.security import refresh as refresh_module
+        # Admit the real request before expiring its unchanged 60 ms budget.
+        # Slow vault reads and durable schedule writes are not this case's subject.
+        timeline = SimpleNamespace(monotonic=lambda: 1.0 if expired.is_set() else 0.0,
+                                   sleep=time.sleep)
+        monkeypatch.setattr(controller_module, 'time', timeline)
+        monkeypatch.setattr(refresh_module, 'time', timeline)
 
     class Provider(RenewalProvider):
         calls = 0
@@ -168,6 +179,8 @@ def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
         assert entered.wait(1)
         if stop == 'cancel':
             cancelled.set()
+        else:
+            expired.set()
         thread.join(.5)
         assert not thread.is_alive()
         assert len(outcome) == 1 and isinstance(outcome[0], (TrustError, InterruptedError))

@@ -107,3 +107,32 @@ def test_failed_historical_seeding_restores_current_schema_authority(tmp_path, m
                                    lambda: False)
     assert (application.CURRENT_SCHEMA_VERSION, library_backup.CURRENT_SCHEMA_VERSION) == current
     assert not (tmp_path / 'not-published').exists()
+
+
+def test_restored_v5_catalog_uses_normal_upgrade_before_read_only_current_open(tmp_path):
+    from hashlib import sha256
+    import json
+    from carr_library import application, library_backup
+
+    module = harness()
+    archive = tmp_path / 'genuine-v5-backup'
+    module._historical_v5_base(tmp_path / 'genuine-v5-library', archive, lambda: False)
+    manifest = (archive / 'manifest.json').read_bytes()
+    database = (archive / 'library.sqlite').read_bytes()
+    pin = sha256(manifest).hexdigest()
+    restored = library_backup.restore_backup(archive, tmp_path / 'restored-v5', pin)
+    with pytest.raises(ValueError, match='library schema has changed'):
+        application.open_existing_library(restored)
+    upgraded = application.LibraryApp(restored)
+    reopened = application.open_existing_library(restored)
+    assert upgraded.root == reopened.root == restored.resolve()
+    with reopened.read() as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == application.CURRENT_SCHEMA_VERSION
+    assert (archive / 'manifest.json').read_bytes() == manifest
+    assert (archive / 'library.sqlite').read_bytes() == database
+    assert json.loads(manifest)['schema_version'] == 5
+    current = tmp_path / 'current-rebackup'
+    current_pin = library_backup.create_backup(reopened, current)
+    library_backup.verify_backup(current, current_pin)
+    final = library_backup.restore_backup(current, tmp_path / 'final-current', current_pin)
+    assert application.open_existing_library(final).root == final.resolve()
