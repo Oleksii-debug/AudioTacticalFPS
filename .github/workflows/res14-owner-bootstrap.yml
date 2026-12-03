@@ -1,0 +1,299 @@
+name: RES-14 first-party owner bootstrap
+
+on:
+  push:
+    branches:
+      - resonance/res14-owner-bootstrap-20261203
+      - resonance/res14-owner-bootstrap-qualified-*
+  workflow_dispatch:
+    inputs:
+      application_sha:
+        description: Exact separately qualified application commit
+        required: true
+        default: 5c9d7f6fb2e9cbddb4be672ddf9f9798d9b0782a
+      qualification_run:
+        description: Successful owner-local Windows qualification run
+        required: true
+        default: '47008536038'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res14-owner-bootstrap-${{ github.sha }}-${{ github.event.inputs.qualification_run || 'source' }}
+  cancel-in-progress: false
+
+env:
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '5c9d7f6fb2e9cbddb4be672ddf9f9798d9b0782a' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47008536038' }}
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / bootstrap source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Require exact bootstrap source and complete tests
+        run: |
+          New-Item -ItemType Directory -Force owner-source-results | Out-Null
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = @'
+          import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['GITHUB_SHA']
+          assert not list(m.distributions(name='universal-research-library'))
+          selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
+                      'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
+                      'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'scripts/ci_check.py']
+          files = {}
+          for name in selected:
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+              expected = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/' + name], text=True).strip()
+              assert actual == expected, name
+              files[name] = dict(git_blob=actual, sha256=hashlib.sha256(raw).hexdigest())
+          record = dict(bootstrap_commit=head, files=files, python=sys.version, pytest=m.version('pytest'),
+                        actual_windows_bootstrap='NOT_RUN', product_installation='NOT_RUN')
+          (root / 'owner-source-results/source.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Parse the actual Windows launcher without executing downloads
+        if: runner.os == 'Windows'
+        run: |
+          $text = Get-Content -LiteralPath packaging/SetupResonance.cmd.in -Raw -Encoding UTF8
+          $line = @($text -split "\r?\n" | Where-Object { $_ -like '*powershell.exe* -NoLogo -NoProfile -Command *' })
+          if ($line.Count -ne 1 -or $line[0] -notmatch '-Command "(.*)"$') { throw 'Expected one fixed PowerShell bootstrap command.' }
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseInput($Matches[1], [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { $errors | Format-List; throw 'The Windows launcher is not valid PowerShell.' }
+      - name: Retain source receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-owner-bootstrap-source-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/owner-source-results/*
+          if-no-files-found: warn
+          retention-days: 7
+
+  owner-install:
+    name: Actual owner CMD / separately qualified application
+    needs: source
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-')
+    runs-on: windows-2022
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: bootstrap-source
+      - name: Admit the exact successful application run before obtaining its artifact
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:APPLICATION_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:QUALIFICATION_RUN -notmatch '^[0-9]+$') { throw 'Exact application SHA and numeric qualification run are required.' }
+          $headers = @{ Authorization = 'Bearer ' + $env:GH_READ_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $api = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY + '/actions/runs/' + $env:QUALIFICATION_RUN
+          $run = Invoke-RestMethod -Uri $api -Headers $headers
+          if ($run.head_sha -cne $env:APPLICATION_SHA -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.path -cne '.github/workflows/res14-owner-local-package.yml' -or $run.repository.full_name -cne $env:GITHUB_REPOSITORY) { throw 'The selected run is not successful exact owner-local Windows qualification.' }
+          $name = 'res14-owner-local-package-evidence-' + $env:APPLICATION_SHA
+          $items = (Invoke-RestMethod -Uri ($api + '/artifacts?per_page=100') -Headers $headers).artifacts
+          $selected = @($items | Where-Object { $_.name -ceq $name -and -not $_.expired })
+          if ($selected.Count -ne 1 -or $selected[0].size_in_bytes -gt 134217728 -or $selected[0].workflow_run.id -ne [long]$env:QUALIFICATION_RUN -or $selected[0].workflow_run.head_sha -cne $env:APPLICATION_SHA) { throw 'One bounded exact first-party evidence artifact is required.' }
+          New-Item -ItemType Directory -Force bootstrap-results | Out-Null
+          [ordered]@{ application_sha=$env:APPLICATION_SHA; run_id=$run.id; run_attempt=$run.run_attempt; artifact_id=$selected[0].id; artifact_digest=$selected[0].digest; status='ADMITTED_SUCCESSFUL_APPLICATION_RUN' } | ConvertTo-Json | Set-Content bootstrap-results/application-run.json -Encoding utf8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.APPLICATION_SHA }}
+          persist-credentials: false
+          path: qualified-application
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res14-owner-local-package-evidence-${{ env.APPLICATION_SHA }}
+          path: qualified-evidence
+          run-id: ${{ env.QUALIFICATION_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Generate the exact first-party handoff with the current source verifier
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application'
+          $bootstrap = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source'
+          if ((git -C $application rev-parse HEAD).Trim() -cne $env:APPLICATION_SHA -or (git -C $bootstrap rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'A source checkout differs from its selected commit.' }
+          $tools = Get-Content -LiteralPath (Join-Path $bootstrap 'carr-library/packaging/owner-bootstrap-tools.json') -Raw | ConvertFrom-Json
+          $buildLock = Join-Path $env:RUNNER_TEMP 'owner-builder.lock'
+          [IO.File]::WriteAllText($buildLock, $tools.packaging.requirement + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+          python -m pip install --no-deps --only-binary=:all: --require-hashes -r $buildLock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin = (Get-Content -LiteralPath (Join-Path $application 'carr-library/packaging/windows-python.json') -Raw | ConvertFrom-Json).download
+          $archive = Join-Path $env:RUNNER_TEMP 'owner-python.tar.gz'
+          & (Join-Path $env:SystemRoot 'System32/curl.exe') -q --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 300 --max-filesize 536870912 --output $archive $pin.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned local Python archive differs.' }
+          $wheels = @(Get-ChildItem -LiteralPath qualified-evidence -Filter 'universal_research_library-*-py3-none-any.whl' -File)
+          if ($wheels.Count -ne 1) { throw 'Expected one first-party qualified wheel.' }
+          $package = Join-Path $env:GITHUB_WORKSPACE 'owner-package'
+          python -B (Join-Path $bootstrap 'carr-library/packaging/build_owner_bootstrap.py') --application-repository $application --source-commit $env:APPLICATION_SHA --wheel $wheels[0].FullName --evidence (Join-Path $env:GITHUB_WORKSPACE 'qualified-evidence') --python-archive $archive --output $package 2>&1 | Tee-Object bootstrap-results/generator.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem -LiteralPath $package -File | ForEach-Object { [ordered]@{ name=$_.Name; bytes=$_.Length; sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() } } | ConvertTo-Json | Set-Content bootstrap-results/package-before.json -Encoding utf8
+      - name: Open the shipped CMD with no host Python or Git in PATH
+        timeout-minutes: 70
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:RESONANCE_OWNER_OUTPUT = Join-Path $env:RUNNER_TEMP 'Resonance Owner Application Ω'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'resonance-owner-profile'
+          $env:TEMP = Join-Path $env:RUNNER_TEMP 'resonance-owner-temp'
+          $env:TMP = $env:TEMP
+          New-Item -ItemType Directory $env:LOCALAPPDATA, $env:TEMP | Out-Null
+          Remove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+          $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
+          Push-Location owner-package
+          try {
+            & (Join-Path $env:SystemRoot 'System32/cmd.exe') /d /c '.\SetupResonance.cmd' --yes --english 2>&1 | Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-cmd.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          if (!(Test-Path -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -PathType Leaf)) { throw 'Owner setup did not publish its local completion receipt.' }
+          Copy-Item -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -Destination bootstrap-results/owner-installation.json
+          "OWNER_APPLICATION=$env:RESONANCE_OWNER_OUTPUT" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "OWNER_PROFILE=$env:LOCALAPPDATA" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require the real installed launchers, desktop and persistent native audio
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:LOCALAPPDATA = $env:OWNER_PROFILE
+          Remove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+          $application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application/carr-library'
+          $installed = Join-Path $env:OWNER_APPLICATION '.venv/Scripts/python.exe'
+          & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installer_launchers_smoke.py') --bundle $env:OWNER_APPLICATION 2>&1 | Tee-Object bootstrap-results/shipped-launchers.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installed_desktop_smoke.py') --bundle $env:OWNER_APPLICATION --source-commit $env:APPLICATION_SHA --report (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/installed-desktop.json') 2>&1 | Tee-Object bootstrap-results/installed-desktop.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = @'
+          import hashlib, json, os, pathlib, sys
+          import carr_library
+          from carr_library import preferences
+          from carr_library.audio import runtime
+          from carr_library.audio.capture_process import run_process
+          from carr_library.audio.capture_types import AudioBudget
+          installed = pathlib.Path(sys.executable).resolve().parents[1]
+          origin = pathlib.Path(carr_library.__file__).resolve()
+          assert origin.is_relative_to(installed / 'Lib/site-packages')
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert 'CARR_FFMPEG' not in os.environ
+          selected = preferences.selected_audio_runtime()
+          assert selected is not None and not selected.is_relative_to(installed.parent)
+          runtime.verify_runtime(selected)
+          binary = runtime.resolve_ffmpeg()
+          assert binary == selected / 'ffmpeg.exe'
+          records = {}
+          for program in ('ffmpeg', 'ffplay', 'ffprobe'):
+              result = run_process([str(selected / (program + '.exe')), '-version'],
+                  budget=AudioBudget(timeout=30, max_log_bytes=512*1024), owned_tree=True)
+              line = (result.stdout + result.stderr).decode('utf-8', 'replace').splitlines()[0]
+              assert program + ' version ' + runtime.FFMPEG_VERSION in line
+              records[program] = line
+          result = run_process([str(binary), '-hide_banner', '-nostdin', '-f', 'lavfi',
+              '-i', 'sine=frequency=440:duration=0.1', '-f', 'null', '-'],
+              budget=AudioBudget(timeout=30, max_log_bytes=512*1024), owned_tree=True)
+          assert result.returncode == 0
+          record = dict(status='PASS', source_commit=os.environ['APPLICATION_SHA'],
+                        installed_origin=str(origin), persistent_selection=str(selected),
+                        versions=records, actual_synthetic_audio='PASS', physical_listening='NOT_RUN')
+          pathlib.Path('bootstrap-results/installed-audio.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())
+          '@
+          & $installed -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bind observed owner installation to the unchanged first-party package
+        run: |
+          $code = @'
+          import hashlib, importlib.util, json, os, pathlib
+          root = pathlib.Path.cwd()
+          package = root / 'owner-package'
+          before = json.loads((root / 'bootstrap-results/package-before.json').read_text(encoding='utf-8-sig'))
+          actual = {p.name: dict(bytes=p.stat().st_size, sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in package.iterdir()}
+          assert actual == {r['name']: {k:r[k] for k in ('bytes','sha256')} for r in before}
+          script = package / 'setup_owner.py'
+          spec = importlib.util.spec_from_file_location('owner_admission', script)
+          setup = importlib.util.module_from_spec(spec)
+          exec(compile(script.read_bytes(), str(script), 'exec'), setup.__dict__)
+          _, recipe, _, _ = setup._admit(package)
+          installed = json.loads((root / 'bootstrap-results/owner-installation.json').read_bytes())
+          assert installed['status'] == 'INSTALLED' and installed['source_commit'] == recipe['source_commit'] == os.environ['APPLICATION_SHA']
+          assert recipe['bootstrap_source_commit'] == os.environ['GITHUB_SHA']
+          assert installed['core_manifest_sha256'] == recipe['core_manifest_sha256']
+          assert installed['installed_manifest_sha256'] == recipe['local_manifest_sha256']
+          assert installed['audio_preparation'] == 'PREPARED_AND_SELECTED'
+          desktop = json.loads((root / 'bootstrap-results/installed-desktop.json').read_bytes())
+          audio = json.loads((root / 'bootstrap-results/installed-audio.json').read_bytes())
+          assert desktop['status'] == 'PASS' and audio['status'] == 'PASS'
+          result = dict(schema=1, status='PASS', bootstrap_source_commit=os.environ['GITHUB_SHA'],
+              application_source_commit=recipe['source_commit'], qualification_run=int(os.environ['QUALIFICATION_RUN']),
+              recipe_sha256=hashlib.sha256((package/'owner-bootstrap.json').read_bytes()).hexdigest(),
+              core_manifest_sha256=recipe['core_manifest_sha256'], local_manifest_sha256=recipe['local_manifest_sha256'],
+              owner_cmd='PASS', installed_launchers='PASS', installed_desktop='PASS',
+              persistent_native_audio='PASS', unchanged_handoff='PASS', handoff_files=actual,
+              third_party_handoff='NONE', physical_listening='NOT_RUN', signed_release='NOT_CLAIMED')
+          (root/'bootstrap-results/bootstrap-qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())
+          print(json.dumps(result))
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish only the Windows-qualified first-party owner handoff
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-owner-setup-${{ github.sha }}-app-${{ env.APPLICATION_SHA }}
+          path: |
+            owner-package/*
+            bootstrap-results/bootstrap-qualification.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retain bounded textual diagnostics separately
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-owner-bootstrap-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            bootstrap-results/*.json
+            bootstrap-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7
