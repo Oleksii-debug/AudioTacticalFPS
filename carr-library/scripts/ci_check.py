@@ -362,6 +362,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 'installed' if installed else 'source', str(ROOT),
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
+                '-o', 'tmp_path_retention_policy=failed',
                 '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', str(path),

@@ -528,6 +528,13 @@ jobs:
           & $env:CARR_PYTHON scripts/ci_assistant_check.py --output ci-results/assistant-required 2>&1 | Tee-Object 'ci-results/assistant-required.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Install the pinned prerequisites for trust presentation tests
+        run: |
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run required integrated source workflows
         timeout-minutes: 30
         run: |
@@ -945,6 +952,8 @@ jobs:
           New-Item -ItemType Directory -Force $testWheels | Out-Null
           & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip download --only-binary=:all: --require-hashes -r packaging/trusted-client.lock --dest $testWheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $programs = @($bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
           $rulePrefix = 'CARR-offline-' + [guid]::NewGuid().ToString('N')
           $ruleNames = @()
@@ -1067,6 +1076,10 @@ jobs:
           $python = Join-Path $bundle '.venv/Scripts/python.exe'
           # Test dependencies are installed only after production installation passes.
           & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip install --no-index --find-links $testWheels --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # The optional OCR detector is qualified in its actual FULL 55-pin profile.
           # The transferable core deliberately retains its separate NumPy selection.
@@ -1673,6 +1686,7 @@ jobs:
           mkdir -p portable-shared-results
           git rev-parse HEAD > portable-shared-results/tested-commit.txt
           python -m pip install '.[test,sync]'
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python -m pip check
           python -m pip list --format=json > portable-shared-results/installed-packages.json
           python -m compileall -q src tests scripts

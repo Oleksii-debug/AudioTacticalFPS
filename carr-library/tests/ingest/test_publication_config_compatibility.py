@@ -12,6 +12,7 @@ from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.publication_identity import request_identity, validate_configuration
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
 
 
 def prepared(tmp_path):
@@ -96,7 +97,7 @@ def test_legacy_pending_and_published_receipts_survive_restore_without_old_attem
     original = source.read_bytes()
     folder = tmp_path / 'queued-backup'
     digest = create_backup(app, folder)
-    assert verify_backup(folder, digest)['schema_version'] == 5
+    assert verify_backup(folder, digest)['schema_version'] == CURRENT_SCHEMA_VERSION
     source.unlink()
     restored = LibraryApp(restore_backup(folder, tmp_path / 'restored', digest))
     rebound = worker.load_request(restored.root, planned['request_id'])
