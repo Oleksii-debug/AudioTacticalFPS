@@ -77,6 +77,14 @@ class Boundaries(unittest.TestCase):
         return dict(command_configuration=['C:/pinned/cmake.exe', '-S', source, '-B', build, *probe.avx2.cmake_options()],
                     compiler_observation=compilation), raw
 
+    def replace_fixture_json(self, path, value):
+        # Only intentionally mutable, already-created inert test data is replaced.
+        # The production write_json remains an exclusive-create publisher.
+        self.assertTrue(path.is_file() and path.is_relative_to(self.root))
+        raw = (json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2,
+                          allow_nan=False) + '\n').encode('utf-8')
+        path.write_bytes(raw)
+
     def producer_fixture(self):
         directory, qualification = old.ProducerReceiptTests.fixture(self)
         definition = probe.avx2.definition()
@@ -94,7 +102,7 @@ class Boundaries(unittest.TestCase):
             row['derivative'] = dict(kind=definition['kind'], variant=definition['variant'], definition=definition,
                 upstream=probe.expected_derivative(row['source'], 'upstream', definition),
                 ggml=probe.expected_derivative(row['ggml'], 'ggml', definition))
-            probe.producer.write_json(package / 'source-derivative.json', row['derivative'])
+            self.replace_fixture_json(package / 'source-derivative.json', row['derivative'])
             for filename in ('repack-original.cpp', 'ggml-const.patch', 'variant.json', 'capability.c'):
                 (package / filename).write_bytes((probe.avx2.DATA / filename).read_bytes())
             (package / 'repack-derived.cpp').write_bytes(
@@ -123,8 +131,8 @@ class Boundaries(unittest.TestCase):
                 probe.producer.write_json(package / ('guarded-' + mode + '.json'), guarded)
             compiled, _ = self.compile_fixture(package)
             row.update(compiled)
-            probe.producer.write_json(directory / (row['name'] + '-receipt.json'), row)
-        probe.producer.write_json(directory / 'qualification.json', qualification)
+            self.replace_fixture_json(directory / (row['name'] + '-receipt.json'), row)
+        self.replace_fixture_json(directory / 'qualification.json', qualification)
         runtime = qualification['builds'][0]['artifact']
         self.pins((runtime['bytes'], runtime['sha256']))
         return directory, qualification
@@ -349,7 +357,7 @@ class Boundaries(unittest.TestCase):
                              ('capability_binary', {'bytes': 1, 'sha256': '0' * 64}),
                              ('model_inference', 'PASS')):
             with self.subTest(key=key):
-                probe.producer.write_json(path, dict(value, **{key: changed}))
+                self.replace_fixture_json(path, dict(value, **{key: changed}))
                 with self.assertRaises(ValueError):
                     probe.validate_producer(directory)
                 path.write_bytes(original)
@@ -365,10 +373,10 @@ class Boundaries(unittest.TestCase):
         for flag in ('-mavx2', '-mfma'):
             changed = copy.deepcopy(raw)
             changed[0]['command'] = changed[0]['command'].replace(flag, '')
-            probe.producer.write_json(package / 'compile_commands.json', changed)
+            self.replace_fixture_json(package / 'compile_commands.json', changed)
             with self.subTest(flag=flag), self.assertRaises(ValueError):
                 probe.validate_compilation(package, row)
-        probe.producer.write_json(package / 'compile_commands.json', raw)
+        self.replace_fixture_json(package / 'compile_commands.json', raw)
         row['command_configuration'][-1] = '-DGGML_AVX512=ON'
         with self.assertRaises(ValueError):
             probe.validate_compilation(package, row)
