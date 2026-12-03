@@ -79,6 +79,7 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     class Panel:
         def __init__(self, parent):
             self.parent = parent
+            self.children = []
 
         def SetSizer(self, sizer):
             self.sizer = sizer
@@ -89,16 +90,31 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
              'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
     wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
-    def control(*args, **kwargs):
+    def control(kind, *args, **kwargs):
         widget = Mock()
-        widget.GetLabel.return_value = kwargs.get('label', '')
+        widget.kind = kind
+        widget.label = kwargs.get('label', '')
+        widget.GetLabel.side_effect = lambda: widget.label
+        widget.SetLabel.side_effect = lambda value: setattr(widget, 'label', value)
+        widget.SetName.side_effect = lambda value: setattr(widget, 'control_name', value)
+        widget.GetName.side_effect = lambda: widget.control_name
+        if args and isinstance(args[0], Panel):
+            siblings = args[0].children
+            siblings.append(widget)
+
+            def move(other, *, after):
+                siblings.remove(widget)
+                siblings.insert(siblings.index(other) + int(after), widget)
+
+            widget.MoveBeforeInTabOrder.side_effect = lambda other: move(other, after=False)
+            widget.MoveAfterInTabOrder.side_effect = lambda other: move(other, after=True)
         return widget
     for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
-        setattr(wx, name, Mock(side_effect=control))
+        setattr(wx, name, Mock(side_effect=lambda *a, kind=name, **kw: control(kind, *a, **kw)))
     wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
     monkeypatch.setitem(sys.modules, 'wx', wx)
     monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
-    grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+    grid = Mock(side_effect=lambda parent, *args, **kwargs: Mock(control=control('Grid', parent)))
     env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
     root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
     for filename, name in (('search_panel.py', 'SearchPanel'),
@@ -115,6 +131,19 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
                                load_context=Mock(), verified_copy=Mock())
     p = env['DesktopSearchPanel'](object(), frame, services)
+    # This records actual constructor/reordering calls, not a native reader.
+    # MSAA searches preceding native siblings for a field's static label.
+    fields = (p.collection, *p.filters.values(), p.edition_scope, p.query,
+              p.retrieval, p.result_mode, p.details, p.status)
+    for widget in fields:
+        index = p.children.index(widget)
+        assert index > 0
+        preceding = p.children[index - 1]
+        assert preceding.kind == 'StaticText', ('Native label missing', widget.GetName())
+        assert preceding.GetLabel() == widget.GetName(), ('Native label mismatch', widget.GetName())
+    focusable = [widget for widget in p.children if widget.kind != 'StaticText']
+    assert focusable[:12] == [p.collection, *p.filters.values(), p.edition_scope,
+        p.clear_edition, p.query, p.advanced_builder, p.retrieval, p.result_mode, p.go]
     model = grid.call_args.args[1]
     assert p.frame is frame and model is p.model
     assert [c.label for c in model.columns()] == (
@@ -131,7 +160,7 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
                          ('Result mode', p.result_mode), ('Selected result details', p.details),
                          ('Search status', p.status)):
-        control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+        assert control.GetName() == (headings[key] if language == 'uk' else key)
     assert [call.kwargs['label'] for call in wx.StaticText.call_args_list[:5]] == (
         list(headings.values()) if language == 'uk' else list(headings))
     assert [call.kwargs['choices'] for call in wx.Choice.call_args_list[:2]] == (
@@ -157,10 +186,10 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
                                    ('language', 'Language code', 'Код мови'), ('edition', 'Edition', 'Видання')):
         p.filters[key].SetName.assert_called_once_with(ukrainian if language == 'uk' else english)
     assert [call.kwargs['label'] for call in wx.Button.call_args_list[4:]] == (
-        ['Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
+        ['Зняти обмеження за вибраним виданням', 'Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
          'Записати незалежну перевірку вибраної сторінки PDF', 'Відкрити файл оригінального джерела (&O)',
          'Попередня сторінка пошуку', 'Наступна сторінка пошуку'] if language == 'uk' else
-        ['Build &advanced query', 'Save selected quotation to &topic',
+        ['Clear selected edition', 'Build &advanced query', 'Save selected quotation to &topic',
          'Record independent review of selected PDF page', 'Open &original source file',
          'Previous search page', 'Next search page'])
     p.advanced_builder.SetName.assert_called_once_with('Створити розширений запит' if language == 'uk' else 'Build advanced query')
