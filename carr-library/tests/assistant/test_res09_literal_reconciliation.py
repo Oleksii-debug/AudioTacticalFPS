@@ -20,7 +20,7 @@ def test_exact_identifier(value):
 
 
 @pytest.mark.parametrize('value', [
-    'Read ordinary_words-09 today.', 'Read A_B today.', 'Read QX-17 today.',
+    'Read ordinary_words-09 today.', 'Read A_B today.', 'Read QX-1 today.',
     'Read A_B-09.txt today.', 'Read /folder/A_B-09 today.',
     'Read https://example.invalid/A_B-09 today.', 'Read A_B-09@example.invalid.',
     'Read A_B-09_more today.', 'Read A_B-09-10 today.',
@@ -103,3 +103,54 @@ def test_non_line_break_keeps_same_line_links(separator):
     _, following = literals.backtick_run_links(
         value, check=lambda: None, run_limit=2, single_line=True)
     assert following == [1, None]
+
+
+
+@pytest.mark.parametrize('token', ['QX-17', 'AB-00', 'ABCDEF-123456789012', 'XYZ-123'])
+@pytest.mark.parametrize('frame', [
+    '{}', 'The key {} identifies the record; do not change it.',
+    'Ключ {} ідентифікує запис; не змінюйте його.',
+    'Read ({}).', 'Позначка «{}» залишилася.', '{}: label',
+    'Before\u00a0{}\tbetween.', 'Read {}.', 'Read [{}], then continue.',
+    'Read {}! Continue.', 'Read {}? Continue.', 'Read {}\r\nnow.',
+])
+def test_short_code_is_exact_literal(token, frame):
+    value = frame.format(token)
+    parts = literals.inline_parts(value)
+    assert ''.join(part for _, part in parts) == value
+    assert token in ''.join(part for literal, part in parts if literal)
+    assert all(token not in part for literal, part in parts if not literal)
+    # Model double corrupts any exposed identifier. Only prose may reach it.
+    output = ''.join(part if literal else part.replace(token, 'CORRUPTED') for literal, part in parts)
+    assert token in output
+
+
+@pytest.mark.parametrize('value', [
+    'QX-1', 'A-17', 'ABCDEFG-17', 'QX-1234567890123', 'Qx-17', 'qx-17',
+    'ordinary-17', 'CHAPTER-1', 'QX-17.txt', '/folder/QX-17',
+    'https://example.invalid/QX-17', 'QX-17@example.invalid', 'QX-17_more',
+    'QX-17-10', 'АQX-17', 'QX-17я', 'QX-17://example.invalid',
+    'foo.QX-17', 'QX-17/other', 'QX-17\\file', 'QX-17\u0301',
+])
+def test_does_not_expand_to_unreviewed_scope(value):
+    value = 'Read ' + value + ' now.'
+    assert literals.inline_parts(value) == ((False, value),)
+
+
+def test_shared_limit(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_IDENTIFIER_SPANS', 2)
+    with pytest.raises(ValueError, match='identifier allowance'):
+        literals.inline_parts('QX-17 A_B-09 AB-00')
+
+
+def test_code_span_and_mixed_ids_share_existing_mask():
+    value = 'Read `QX-17` and A_B-09 QX-18 now.'
+    assert literals.inline_parts(value) == (
+        (False, 'Read'), (True, ' `QX-17` '), (False, 'and'),
+        (True, ' A_B-09 QX-18 '), (False, 'now.'))
+
+
+def test_already_protected_code_not_counted_twice(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_IDENTIFIER_SPANS', 1)
+    value = 'Read `QX-17 AB-00` QX-18 now.'
+    assert ''.join(part for _, part in literals.inline_parts(value)) == value
