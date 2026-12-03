@@ -34,7 +34,7 @@ from .providers import ProviderProfile
 
 # Filled only from the reviewed actual Windows owner qualification. A selected
 # folder, newly assembled inventory or remembered record cannot extend this set.
-QUALIFIED_MANIFESTS = frozenset()
+QUALIFIED_MANIFESTS = frozenset(("695c0cc87ac48e1a8483301289e582f4e0876b5b91bcc562fb0817601e27d825",))
 DIRECTORY = "tools/planner-setup/builder"
 CONTROLLER_BLOB = "db2f32a058c6fc5c02a7a57dd4f937b9126e27cc"
 PROCESS_HELPER_BLOB = "b5ebe9e69ac0374a6708114f57648bf0804c38e0"

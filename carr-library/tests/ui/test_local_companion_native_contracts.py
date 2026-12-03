@@ -451,6 +451,7 @@ def _actual_failure_callback(observe):
     tree = ast.parse(path.read_text(encoding="utf-8"))
     probe = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "run_probe")
     failure = next(node for node in probe.body if isinstance(node, ast.FunctionDef) and node.name == "fail")
+    cleanup = next(node for node in probe.body if isinstance(node, ast.FunctionDef) and node.name == "failure_close_step")
     events = []
     window = SimpleNamespace(IsBeingDeleted=lambda: False, GetHandle=lambda: 20,
                              Close=lambda: events.append("actual-close-callback"))
@@ -463,11 +464,12 @@ def _actual_failure_callback(observe):
         events.append(("phase", label))
         state["phase"] = report["phase"] = label
     namespace = {"state": state, "report": report, "capture_panel_state": capture,
+        "approval_threads": [],
         "time": SimpleNamespace(monotonic=lambda: 10), "phase": phase,
         "native": SimpleNamespace(chooser=lambda owner, title: None),
         "translate": lambda value: value, "specification": {"chooser": "Synthetic chooser"},
         "wx": SimpleNamespace(CallAfter=lambda callback: events.append(("queued-close", callback)))}
-    exec(compile(ast.Module(body=[failure], type_ignores=[]), str(path), "exec"), namespace)
+    exec(compile(ast.Module(body=[cleanup, failure], type_ignores=[]), str(path), "exec"), namespace)
     return namespace["fail"], state, report, events, window
 
 
@@ -654,3 +656,184 @@ def test_owned_native_chooser_waits_for_visible_enabled_before_any_keyboard_inpu
     assert native.chooser(10, "Exact owned picker") == 20
     with pytest.raises(AssertionError, match="different native dialog"):
         native.chooser(10, "Different picker")
+
+
+def _observed_approval_rows():
+    # Shape observed by actual f909 on Windows2022 in both locales. This fixture
+    # verifies only the oracle; it does not claim Windows or inference execution.
+    return [
+        dict(hwnd=100, pid=10, role=50032, name="Approve supported-language discovery"),
+        dict(hwnd=101, pid=10, role=50033, name="Approve supported-language discovery"),
+        dict(hwnd=0, pid=10, role=50020,
+             name="Check the selected Qwen model at http://127.0.0.1:18089? No selected text is sent."),
+    ]
+
+
+def test_actual_taskdialog_body_shape_uses_text_provider_not_window_title():
+    rows = _observed_approval_rows()
+    assert PROBE["uia_scope"](rows, 100, 10) == rows[2]["name"]
+    rows[0]["name"] += " fabricated endpoint"
+    assert "fabricated endpoint" not in PROBE["uia_scope"](rows, 100, 10)
+
+
+@pytest.mark.parametrize("change", ("foreign_pid", "other_root", "name_type", "role_type",
+                                    "oversize_text", "empty", "too_many"))
+def test_owned_uia_body_refuses_changed_scope_or_excess_evidence(change):
+    rows = _observed_approval_rows()
+    if change == "foreign_pid":
+        rows[2]["pid"] = 11
+    elif change == "other_root":
+        rows[0]["hwnd"] = 200
+    elif change == "name_type":
+        rows[2]["name"] = None
+    elif change == "role_type":
+        rows[2]["role"] = "50020"
+    elif change == "oversize_text":
+        rows[2]["name"] = "Ω" * 16385
+    elif change == "empty":
+        rows = []
+    elif change == "too_many":
+        rows *= 44
+    with pytest.raises(ValueError):
+        PROBE["uia_scope"](rows, 100, 10)
+
+
+def _observed_native_buttons():
+    return [
+        dict(hwnd=106, pid=10, root=100, class_name="Button", control_id=0,
+             visible=True, enabled=True, title="&Yes", style=0x50000000),
+        dict(hwnd=107, pid=10, root=100, class_name="Button", control_id=0,
+             visible=True, enabled=True, title="&No", style=0x50000001),
+    ]
+
+
+def test_actual_zero_id_taskdialog_pair_requires_default_no():
+    assert PROBE["taskdialog_button_pair"](_observed_native_buttons(), 100, 10) == (106, 107)
+
+
+@pytest.mark.parametrize("change", ("foreign_pid", "other_root", "visible", "default_yes",
+                                    "not_default_no", "extra", "wrong_caption"))
+def test_taskdialog_pair_never_selects_position_or_weakened_default(change):
+    rows = _observed_native_buttons()
+    if change == "foreign_pid":
+        rows[0]["pid"] = 11
+    elif change == "other_root":
+        rows[0]["root"] = 200
+    elif change == "visible":
+        rows[1]["visible"] = False
+    elif change == "default_yes":
+        rows[0]["style"] |= 1
+    elif change == "not_default_no":
+        rows[1]["style"] &= ~1
+    elif change == "extra":
+        rows.append(dict(rows[0], hwnd=108))
+    elif change == "wrong_caption":
+        rows[1]["title"] = "&Cancel"
+    assert PROBE["taskdialog_button_pair"](rows, 100, 10) is None
+
+
+def _actual_failed_translation():
+    import os
+    from types import SimpleNamespace
+    fail, state, report, events, panel = _actual_failure_callback(lambda report: None)
+    scope = fail.__globals__
+    observed = {"prompt_alive": True, "translation_alive": True, "foreground": 100,
+                "focus": 107, "pid": os.getpid(), "read_titles": []}
+    translation = SimpleNamespace(GetHandle=lambda: 90,
+        IsBeingDeleted=lambda: not observed["translation_alive"],
+        Close=lambda: events.append("translation-close"))
+    state["translation"] = translation
+    def caption(handle, *, class_name=False):
+        observed["read_titles"].append(handle)
+        return "Button" if class_name else "Approve supported-language discovery"
+    def focus(target, window):
+        events.append(("native-focus", target, window))
+        observed["focus"] = target
+        return target
+    native = SimpleNamespace(process_id=lambda handle: observed["pid"], text=caption,
+        focus=lambda: observed["focus"],
+        chooser=lambda owner, title: 100 if owner == 90 and observed["prompt_alive"] else None,
+        require_foreground=lambda handle: None,
+        user=SimpleNamespace(GetForegroundWindow=lambda: observed["foreground"],
+            IsWindow=lambda handle: observed["prompt_alive"] if handle == 100 else True,
+            GetDlgItem=lambda handle, identifier: {6: 106, 7: 107}[identifier],
+            IsWindowVisible=lambda handle: True, IsWindowEnabled=lambda handle: True,
+            GetAncestor=lambda handle, flag: 100))
+    scope.update(native=native, frame=object(), os=os,
+        dialog_translator=lambda frame, labels: lambda text: text,
+        native_consent_buttons=PROBE["native_consent_buttons"],
+        focus_native=focus, key=lambda code, window: events.append(("native-key", code, window)))
+    scope["wx"].WXK_SPACE = 32
+    scope["wx"].WXK_ESCAPE = 27
+    return fail, state, report, events, panel, translation, observed
+
+
+def test_failure_uses_actual_no_then_waits_prompt_and_translation_return_before_panel_close():
+    fail, state, report, events, panel, translation, observed = _actual_failed_translation()
+    fail("original scope observation failed")
+    step = fail.__globals__["failure_close_step"]
+    assert ("native-key", 32, 100) in events
+    assert not any(isinstance(item, tuple) and item[0] == "queued-close" for item in events)
+    step()
+    assert events.count(("native-key", 32, 100)) == 1
+    observed.update(prompt_alive=False, foreground=90)
+    step()
+    assert ("queued-close", translation.Close) in events
+    assert ("queued-close", panel.Close) not in events
+    step()
+    assert events.count(("queued-close", translation.Close)) == 1
+    observed["translation_alive"] = False
+    step()
+    assert ("queued-close", panel.Close) in events
+    assert report["errors"] == ["original scope observation failed"]
+
+
+def test_failure_never_closes_a_provider_while_its_read_only_observer_is_live():
+    from types import SimpleNamespace
+    fail, state, report, events, _panel, _translation, _observed = _actual_failed_translation()
+    fail.__globals__["approval_threads"] = [SimpleNamespace(is_alive=lambda: True)]
+    fail("original observer timeout")
+    assert not any(isinstance(item, tuple) and item[0] in {"native-key", "queued-close"}
+                   for item in events)
+    assert report["errors"] == ["original observer timeout"]
+
+
+def test_failure_refuses_foreign_prompt_before_any_foreign_caption_or_input():
+    fail, state, report, events, _panel, _translation, observed = _actual_failed_translation()
+    observed["pid"] += 1
+    fail("original scope observation failed")
+    assert observed["read_titles"] == []
+    assert not any(isinstance(item, tuple) and item[0] in {"native-key", "queued-close"}
+                   for item in events)
+    assert report["errors"][0] == "original scope observation failed"
+    assert "foreign native prompt" in report["errors"][1]
+
+
+def test_late_failure_diagnostics_remain_bounded_and_do_not_replace_the_first_error():
+    fail, _state, report, _events, _panel = _actual_failure_callback(lambda report: None)
+    fail("first")
+    for index in range(100):
+        fail("secondary " + str(index))
+    assert report["errors"][0] == "first"
+    assert len(report["errors"]) == 8
+
+
+def test_failure_tick_drains_owned_cleanup_after_normal_aggregate_deadline():
+    import ast
+    from types import SimpleNamespace
+    path = Path(__file__).resolve().parents[2] / "scripts/windows_local_companion_gui_smoke.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    probe = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "run_probe")
+    tick = next(node for node in probe.body if isinstance(node, ast.FunctionDef) and node.name == "tick")
+    events = []
+    namespace = dict(state={"failure_cleanup": True, "failure_deadline": 160},
+        time=SimpleNamespace(monotonic=lambda: 100), global_deadline=99,
+        failure_close_step=lambda: events.append("normal-owned-cleanup"),
+        frame=SimpleNamespace(working=False), panel_closed=lambda: True,
+        native=SimpleNamespace(exited=lambda handle: True), retained_handles=[],
+        approval_threads=[], gui=SimpleNamespace(ExitMainLoop=lambda: events.append("settled-loop-exit")),
+        fail=lambda error: events.append(("unexpected-failure", error)), traceback=__import__("traceback"),
+        timers=[], wx=SimpleNamespace(CallLater=lambda *_args: events.append("unexpected-reschedule")))
+    exec(compile(ast.Module(body=[tick], type_ignores=[]), str(path), "exec"), namespace)
+    namespace["tick"]()
+    assert events == ["normal-owned-cleanup", "settled-loop-exit"]

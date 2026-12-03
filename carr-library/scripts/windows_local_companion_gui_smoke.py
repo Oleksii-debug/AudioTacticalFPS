@@ -29,6 +29,175 @@ import time
 import traceback
 
 
+# These bounded observers preserve the actually observed native TaskDialog body/buttons.
+# No handler, provider, endpoint or native input is replaced.
+MAX_DESCENDANTS = 128
+MAX_UNITS = 32768
+
+def taskdialog_button_pair(rows, handle, expected_pid):
+    """Accept the actual observed zero-ID native Yes/No shape, never positions."""
+    buttons = [row for row in rows
+               if row.get("class_name") == "Button" and row.get("pid") == expected_pid
+               and row.get("root") == handle and row.get("visible") is True
+               and row.get("enabled") is True]
+    if len(buttons) != 2 or any(row.get("control_id") != 0 for row in buttons):
+        return None
+    yes = [row for row in buttons if row.get("title") in ("&Yes", "Yes")]
+    no = [row for row in buttons if row.get("title") in ("&No", "No")]
+    if (len(yes) != 1 or len(no) != 1 or yes[0]["hwnd"] == no[0]["hwnd"]
+            or type(yes[0].get("style")) is not int or type(no[0].get("style")) is not int
+            or yes[0]["style"] & 0xF != 0 or no[0]["style"] & 0xF != 1):
+        return None  # The native No must remain BS_DEFPUSHBUTTON.
+    return yes[0]["hwnd"], no[0]["hwnd"]
+
+
+def native_taskdialog_buttons(native, handle):
+    """Read bounded same-process descendants; no focus or input is changed."""
+    c, w, user = native.c, native.w, native.user
+    callback_type = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    user.EnumChildWindows.argtypes, user.EnumChildWindows.restype = [w.HWND, callback_type, w.LPARAM], w.BOOL
+    user.GetDlgCtrlID.argtypes, user.GetDlgCtrlID.restype = [w.HWND], c.c_int
+    user.GetWindowLongPtrW.argtypes, user.GetWindowLongPtrW.restype = [w.HWND, c.c_int], c.c_ssize_t
+    rows, errors, seen = [], [], set()
+
+    @callback_type
+    def observe(window, _):
+        try:
+            window = int(window)
+            if window in seen or len(seen) >= 128:
+                errors.append("ambiguous_or_excess_descendants")
+                return False
+            seen.add(window)
+            pid = native.process_id(window)
+            if pid != os.getpid():
+                errors.append("foreign_descendant")
+                return False  # Do not read another process's title or controls.
+            kind = native.text(window, class_name=True)
+            if kind == "Button":
+                rows.append({"hwnd": window, "pid": pid, "class_name": kind,
+                    "title": native.text(window), "control_id": int(user.GetDlgCtrlID(window)),
+                    "root": int(user.GetAncestor(window, 2) or 0),
+                    "visible": bool(user.IsWindowVisible(window)),
+                    "enabled": bool(user.IsWindowEnabled(window)),
+                    "style": int(user.GetWindowLongPtrW(window, -16))})
+            return True
+        except BaseException as error:
+            errors.append(type(error).__name__)
+            return False
+
+    user.EnumChildWindows(handle, observe, 0)
+    if errors:
+        return None
+    return taskdialog_button_pair(rows, handle, os.getpid())
+
+
+def native_consent_buttons(native, handle):
+    """Readiness only: invisible or incomplete native choices remain unready."""
+    if (not handle or native.process_id(handle) != os.getpid()
+            or not native.user.IsWindowVisible(handle)
+            or not native.user.IsWindowEnabled(handle)):
+        return None
+    buttons = tuple(native.user.GetDlgItem(handle, identifier) for identifier in (6, 7))
+    if not any(buttons):
+        # Actual Windows2022 wx TaskDialog keeps both nested Button IDs at zero.
+        # The separate production-consent probe observed this in EN and UK,
+        # including the real default No, False return and owned-window cleanup.
+        return native_taskdialog_buttons(native, handle)
+    for button in buttons:
+        if (not button or native.process_id(button) != os.getpid()
+                or native.text(button, class_name=True).casefold() != "button"
+                or not native.user.IsWindowVisible(button)
+                or not native.user.IsWindowEnabled(button)
+                or native.user.GetAncestor(button, 2) != handle):
+            return None
+    return buttons
+
+
+def uia_scope(rows, root, pid):
+    if type(rows) is not list or not 1 <= len(rows) <= MAX_DESCENDANTS:
+        raise ValueError("The owned UIA subtree is empty or exceeds its bound.")
+    total = 0
+    texts = []
+    for index, row in enumerate(rows):
+        if (type(row) is not dict or row.get("pid") != pid
+                or type(row.get("hwnd")) is not int or type(row.get("role")) is not int
+                or type(row.get("name")) is not str):
+            raise ValueError("A UIA row escaped its fixed native process or shape.")
+        if index == 0 and row["hwnd"] != root:
+            raise ValueError("The UIA root is not the exact owned approval HWND.")
+        units = len(row["name"].encode("utf-16-le", errors="surrogatepass")) // 2
+        total += units
+        if units > 16384 or total > MAX_UNITS:
+            raise ValueError("Actual native provider text exceeded its observation bound.")
+        if row["role"] == 50020:  # Actual UIA Text; never substitute the window title.
+            texts.append(row["name"])
+    return "\n".join(texts)
+
+
+def observe_uia(native, handle, pid, result, done):
+    """Read only this exact subtree; no COM object crosses the MTA boundary.
+
+    https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-threading
+    """
+    import comtypes
+    import comtypes.client
+    automation = walker = root = element = child = None
+    stack, children = [], []
+    initialized = False
+    try:
+        comtypes.CoInitializeEx(0)  # COINIT_MULTITHREADED; not the wx window thread.
+        initialized = True
+        library = comtypes.client.GetModule("UIAutomationCore.dll")
+        automation = comtypes.client.CreateObject(
+            comtypes.GUID("{ff48dba4-60ef-4201-aa87-54103eef594e}"), interface=library.IUIAutomation)
+        root = automation.ElementFromHandle(handle)
+        walker = automation.RawViewWalker
+        stack = [(root, 0)]
+        rows, seen = [], set()
+        deadline = time.monotonic() + 10
+        while stack:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Owned UIA observation exceeded ten seconds.")
+            element, depth = stack.pop()
+            identity = tuple(element.GetRuntimeId())
+            if identity in seen or len(seen) >= MAX_DESCENDANTS or depth > 8:
+                raise ValueError("Owned UIA subtree is repeated or exceeds its bounds.")
+            seen.add(identity)
+            observed_pid = int(element.CurrentProcessId)
+            if observed_pid != pid:
+                raise ValueError("Do not read provider text from a foreign process.")
+            hwnd = int(element.CurrentNativeWindowHandle or 0)
+            if hwnd and (native.process_id(hwnd) != pid
+                         or int(native.user.GetAncestor(hwnd, 2) or 0) != handle):
+                raise ValueError("A provider HWND escaped the owned approval root.")
+            row = {"pid": observed_pid, "hwnd": hwnd, "role": int(element.CurrentControlType),
+                   "name": str(element.CurrentName), "class_name": str(element.CurrentClassName),
+                   "enabled": bool(element.CurrentIsEnabled), "offscreen": bool(element.CurrentIsOffscreen),
+                   "has_focus": bool(element.CurrentHasKeyboardFocus), "depth": depth}
+            rows.append(row)
+            uia_scope(rows, handle, pid)
+            children = []
+            child = walker.GetFirstChildElement(element)
+            while child:
+                if len(children) + len(seen) > MAX_DESCENDANTS:
+                    raise ValueError("Owned UIA sibling list exceeded its bound.")
+                children.append(child)
+                child = walker.GetNextSiblingElement(child)
+            stack.extend((item, depth + 1) for item in reversed(children))
+        result.update(status="OBSERVED", rows=rows, text=uia_scope(rows, handle, pid),
+                      thread=threading.get_ident(), window_thread=False)
+    except BaseException:
+        result.update(status="ERROR", error=traceback.format_exc()[-8192:])
+    finally:
+        stack.clear()
+        children.clear()
+        automation = walker = root = element = child = None
+        if initialized:
+            comtypes.CoUninitialize()
+        done.set()
+
+
+
 MODES = {
     "translation": {
         "port": 5000, "origin": "http://127.0.0.1:5000",
@@ -318,6 +487,7 @@ class NativeWindows:
             (self.user, "GetDlgItem", [w.HWND, ctypes.c_int], w.HWND),
             (self.user, "IsWindowEnabled", [w.HWND], w.BOOL),
             (self.user, "IsWindowVisible", [w.HWND], w.BOOL),
+            (self.user, "IsWindow", [w.HWND], w.BOOL),
             (self.user, "SetFocus", [w.HWND], w.HWND),
             (self.kernel, "OpenProcess", [w.DWORD, w.BOOL, w.DWORD], w.HANDLE),
             (self.kernel, "CloseHandle", [w.HANDLE], w.BOOL),
@@ -525,6 +695,8 @@ def run_probe(arguments, report, persist):
     from carr_library.native_runtime import activate_bundled_runtime
     native_runtime_handle = activate_bundled_runtime()
     import wx
+    if arguments.mode == "planner":
+        import comtypes  # Initialize GUI COM before the cached module is used on the read-only MTA.
     from carr_library.application import LibraryApp
     from carr_library.installation_lease import application_lease
     from carr_library.local_companion_settings import selected_companion, forget_companion
@@ -579,7 +751,7 @@ def run_probe(arguments, report, persist):
                 and not path.name.endswith("-controller") and path.is_dir()}
 
     initial_sessions = session_paths()
-    owned_sessions, retained_handles, timers = [], [], []
+    owned_sessions, retained_handles, timers, approval_threads = [], [], [], []
     gui_done = threading.Event()
     state = {"panel": None, "translation": None, "returned": False, "phase": "creating-desktop",
              "complete": False, "failure_cleanup": False}
@@ -641,9 +813,67 @@ def run_probe(arguments, report, persist):
                 # Exit closes this process's native JobProcess handles.
                 os._exit(124)
 
+    def failure_close_step():
+        # A live observer must settle before its owned native provider is closed.
+        if any(thread.is_alive() for thread in approval_threads):
+            return
+        prompt = state.get("failure_prompt")
+        if prompt:
+            if native.user.IsWindow(prompt):
+                return
+            state["failure_prompt"] = None
+        translation = state.get("translation")
+        window = state["panel"]
+        if translation and not translation.IsBeingDeleted():
+            foreground = native.user.GetForegroundWindow()
+            if foreground != translation.GetHandle():
+                from carr_library.ui.translation_labels import UK as translation_uk
+                prompt_t = dialog_translator(frame, translation_uk)
+                approvals = {prompt_t(label) for label in (
+                    "Approve supported-language discovery", "Approve exact text transfer")}
+                folder = prompt_t("Choose a parent folder outside the library for a NEW translation export")
+                if native.process_id(foreground) != os.getpid():
+                    raise AssertionError("Failure cleanup refused a foreign native prompt.")
+                title = native.text(foreground)
+                if title not in approvals | {folder}:
+                    raise AssertionError("Failure cleanup refused an unrelated native prompt.")
+                chooser = native.chooser(translation.GetHandle(), title)
+                if not chooser:
+                    return
+                native.require_foreground(chooser)
+                if title in approvals:
+                    pair = native_consent_buttons(native, chooser)
+                    if pair is None:
+                        return
+                    no = pair[1]
+                    focus_native(no, chooser)
+                    if native.focus() != no:
+                        return
+                    key(wx.WXK_SPACE, chooser)  # Actual No; a YES_NO dialog need not accept Escape.
+                else:
+                    key(wx.WXK_ESCAPE, chooser)
+                state["failure_prompt"] = chooser
+                return
+            if not state.get("failure_translation_close_requested"):
+                state["failure_translation_close_requested"] = True
+                wx.CallAfter(translation.Close)
+            return  # Its actual modal return/destruction precedes the owner panel's Close.
+        if window and not window.IsBeingDeleted():
+            chooser = native.chooser(window.GetHandle(), translate(specification["chooser"]))
+            if chooser:
+                native.require_foreground(chooser)
+                key(wx.WXK_ESCAPE, chooser)
+                state["failure_prompt"] = chooser
+                return
+            if not state.get("failure_panel_close_requested"):
+                state["failure_panel_close_requested"] = True
+                wx.CallAfter(window.Close)
+
     def fail(error):
         if state["failure_cleanup"]:
-            report["errors"].append(str(error)[:4096])
+            value = str(error)[:4096]
+            if len(report["errors"]) < 8 and value not in report["errors"]:
+                report["errors"].append(value)
             return
         report["errors"].append(str(error)[:16384])
         report["status"] = "FAIL"
@@ -654,32 +884,8 @@ def run_probe(arguments, report, persist):
         state["failure_cleanup"] = True
         state["failure_deadline"] = time.monotonic() + 60
         phase("waiting-for-normal-failure-cleanup")
-        window = state["panel"]
         try:
-            translation = state.get("translation")
-            if translation and not translation.IsBeingDeleted():
-                foreground = native.user.GetForegroundWindow()
-                if foreground != translation.GetHandle():
-                    # Dismiss only this modal's explicitly opened native prompt.
-                    from carr_library.ui.translation_labels import UK as translation_uk
-                    prompt_t = dialog_translator(frame, translation_uk)
-                    allowed = {prompt_t(label) for label in (
-                        "Approve supported-language discovery", "Approve exact text transfer",
-                        "Choose a parent folder outside the library for a NEW translation export")}
-                    if native.process_id(foreground) != os.getpid() or native.text(foreground) not in allowed:
-                        raise AssertionError("Failure cleanup refused an unrelated native prompt.")
-                    chooser = native.chooser(translation.GetHandle(), native.text(foreground))
-                    if chooser:
-                        native.require_foreground(chooser)
-                        simulator.Char(wx.WXK_ESCAPE)
-                wx.CallAfter(translation.Close)
-            elif window and not window.IsBeingDeleted():
-                chooser = native.chooser(window.GetHandle(), translate(specification["chooser"]))
-                if chooser:
-                    native.require_foreground(chooser)
-                    simulator.Char(wx.WXK_ESCAPE)
-            if window and not window.IsBeingDeleted():
-                wx.CallAfter(window.Close)
+            failure_close_step()
         except Exception as cleanup_error:
             report["errors"].append("Normal close request: " + str(cleanup_error)[:2048])
 
@@ -1031,30 +1237,55 @@ def run_probe(arguments, report, persist):
 
         def confirm(title, expected, accepted):
             observed = {}
+            deadline = min(global_deadline, time.monotonic() + 15)
+            def bounded_wait(predicate, label):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("The native approval exceeded its original fifteen-second bound.")
+                yield from wait(predicate, label, timeout=remaining)
             def present():
                 window = native.chooser(state["translation"].GetHandle(), translation_t(title))
-                if window:
-                    observed["window"] = window
+                pair = native_consent_buttons(native, window) if window else None
+                if window and pair:
+                    observed.update(window=window, buttons=pair)
                     return True
                 return False
-            yield from wait(present, "actual native approval: " + title)
+            yield from bounded_wait(present, "actual native approval: " + title)
             window = observed["window"]
-            value = native_message_text(window)
+            yes, no = observed["buttons"]
+            checked("native approval initially focuses No", native.focus() == no)
+            body, done = {}, threading.Event()
+            thread = threading.Thread(target=observe_uia, args=(native, window, os.getpid(), body, done),
+                                      daemon=True, name="owned-qwen-approval-uia")
+            approval_threads.append(thread)
+            rows = report.setdefault("native_approval_observations", [])
+            if len(rows) >= 6:
+                raise AssertionError("Only the six explicit synthetic approvals belong to this flow.")
+            observation = {"title": title, "window": int(window), "pid": os.getpid(),
+                           "accepted": accepted, "body": body}
+            rows.append(observation)
+            thread.start()
+            yield from bounded_wait(lambda: done.is_set() and not thread.is_alive(),
+                                    "same-process read-only native approval body")
+            if body.get("status") != "OBSERVED" or body.get("window_thread") is not False:
+                raise AssertionError("The owned native approval body was not read: " + str(body.get("error", "")))
             checked("the native approval displays its exact selected scope",
-                    all(fragment in value for fragment in expected))
-            no = native.user.GetDlgItem(window, 7)  # Standard native IDNO.
-            checked("native approval initially focuses No", bool(no) and native.focus() == no)
-            button_handle = native.user.GetDlgItem(window, 6 if accepted else 7)  # IDYES / IDNO.
+                    all(fragment in body["text"] for fragment in expected))
+            pair = native_consent_buttons(native, window)
+            checked("the exact native approval and default No remain unchanged",
+                    pair == (yes, no) and native.focus() == no)
+            button_handle = yes if accepted else no
             checked("the chosen native consent button is visible and enabled",
                     bool(button_handle) and native.user.IsWindowVisible(button_handle)
                     and native.user.IsWindowEnabled(button_handle)
                     and native.user.GetAncestor(button_handle, 2) == window
                     and native.text(button_handle, class_name=True).casefold() == "button")
             focus_native(button_handle, window)
-            yield from wait(lambda: native.focus() == button_handle, "exact native consent focus")
+            yield from bounded_wait(lambda: native.focus() == button_handle, "exact native consent focus")
             key(wx.WXK_SPACE, window)
-            yield from wait(lambda: native.user.GetForegroundWindow() == state["translation"].GetHandle(),
-                            "native approval returned to the same translation workspace")
+            yield from bounded_wait(lambda: (not native.user.IsWindow(window)
+                                    and native.user.GetForegroundWindow() == state["translation"].GetHandle()),
+                                    "native approval returned to the same translation workspace")
             checked("consent did not replace or stop the same owned model", same_owner())
 
         def set_text(label, value):
@@ -1364,11 +1595,11 @@ def run_probe(arguments, report, persist):
 
     def tick():
         try:
-            if time.monotonic() >= global_deadline:
-                raise TimeoutError("The native model GUI exceeded its aggregate deadline.")
             if state["failure_cleanup"]:
+                failure_close_step()
                 if (not frame.working and panel_closed()
-                        and all(native.exited(handle) for handle in retained_handles)):
+                        and all(native.exited(handle) for handle in retained_handles)
+                        and not any(thread.is_alive() for thread in approval_threads)):
                     gui.ExitMainLoop()
                     return
                 if time.monotonic() >= state["failure_deadline"]:
@@ -1378,6 +1609,8 @@ def run_probe(arguments, report, persist):
                     # until the independent hard watchdog closes this boundary.
                     return
             else:
+                if time.monotonic() >= global_deadline:
+                    raise TimeoutError("The native model GUI exceeded its aggregate deadline.")
                 waiting = pending["wait"]
                 if waiting is not None:
                     if waiting[0]():
@@ -1425,7 +1658,8 @@ def run_probe(arguments, report, persist):
         # Never destroy a busy dialog, clear its worker flags, adopt a server,
         # scan by process name or kill a PID to manufacture successful cleanup.
         live = [handle for handle in retained_handles if not native.exited(handle)]
-        if live or frame.working or (panel_alive() and not state["complete"]):
+        if (live or frame.working or (panel_alive() and not state["complete"])
+                or any(thread.is_alive() for thread in approval_threads)):
             report["owned_cleanup"] = "NOT_CONFIRMED"
             persist()
             # Keep the watchdog active; the failure is not a GUI PASS.
@@ -1446,6 +1680,7 @@ def run_probe(arguments, report, persist):
             checked("ordinary desktop preferences are unchanged",
                     (settings_path.read_bytes() if settings_path.exists() else None) == settings_before)
             report["session_paths"] = [str(path) for path in owned_sessions]
+            report["owned_cleanup"] = "PASS"
             gui_done.set()
     # Retain native runtime DLL directory handles through every owned child.
     del native_runtime_handle
