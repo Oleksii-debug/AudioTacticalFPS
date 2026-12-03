@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "scope": "Observed NVDA failures, exact shared Search Center defect, and bounded source correction",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original_acceptance": {
+    "run_id": 47006232335,
+    "source_sha": "623342b95cb0877fc971ac34046c50b2637fc4eb",
+    "workflow_blob": "acab9494bc8f9ebb719cf673d0d4c27630ec4944",
+    "probe_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+    "observer_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "text": {
+      "job_id": 143911984738,
+      "outcome": "FAIL",
+      "completed_checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus"
+      ],
+      "observed_failure": "NVDA speech: dialog and search input",
+      "classification": "PRODUCT_DEFECT: the correctly focused query inherited the preceding library checklist label",
+      "event_16": {
+        "sequence": 16,
+        "kind": "generated_speech",
+        "pid": 2372,
+        "monotonic": 2128.6515783,
+        "text": "Libraries to search (Space selects) edit blank",
+        "commands": [
+          "FocusLossCancellableSpeechCommand",
+          "LangChangeCommand"
+        ],
+        "synth": "silence",
+        "focus": {
+          "name": "Libraries to search (Space selects)",
+          "role": "EDITABLETEXT",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 6460,
+          "window_handle": 66320,
+          "app_name": "python"
+        }
+      },
+      "source_override": null,
+      "ui_language": "en",
+      "uk_execution": "NOT_RUN after English failure",
+      "reported_installed_origins": {
+        "carr_library.application": {
+          "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\application.py",
+          "sha256": "f7c2f32862d5b6fd49b1acda5c937da083e8c59b1ff1b996fc413d290c231a37"
+        },
+        "carr_library.ui.desktop_app": {
+          "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "sha256": "01ced53cf14e41201ff43fdb3390d45199bd7a3b8647db8697fc3bb0fc72d0d6"
+        },
+        "carr_library.ui.federated_search": {
+          "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+          "sha256": "e0521d6514380ac2bc83fdd3327c83c3a69e1a84e1b9f11cf385c05d4b4477f9"
+        }
+      },
+      "secondary_timeout": "The 180-second overall failure is preserved; it does not erase the earlier wrong accessible-name observation."
+    },
+    "espeak": {
+      "job_id": 143911984734,
+      "outcome": "FAIL",
+      "completed_checks": 0,
+      "classification": "ENVIRONMENT: no usable audio endpoint for the required eSpeak driver",
+      "observed": "nvwave could not open the specified or default audio device; eSpeak raised WinError -2147023728 and NVDA fell back to oneCore",
+      "product_gui_sequence": "NOT_RUN",
+      "ui_language": "en",
+      "uk_execution": "NOT_RUN after English failure",
+      "assertion_preserved": "The probe rejected a different synthesizer rather than accepting the fallback."
+    },
+    "artifacts": [
+      {
+        "id": 15675857885,
+        "name": "resonance-nvda-text-623342b95cb0877fc971ac34046c50b2637fc4eb",
+        "size_in_bytes": 7035,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15675857885",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15675857885/zip",
+        "expired": false,
+        "created_at": "2026-12-03T01:47:19Z",
+        "expires_at": "2026-12-10T01:47:18Z",
+        "updated_at": "2026-12-03T01:47:19Z",
+        "digest": "sha256:81b9b75e31ac4418b8a91bc1a7fab7286e5c89dac8ddb4d64111c3e67da4fef0",
+        "workflow_run": {
+          "id": 47006232335,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/accessibility-final-20261203",
+          "head_sha": "623342b95cb0877fc971ac34046c50b2637fc4eb"
+        }
+      },
+      {
+        "id": 15675762622,
+        "name": "resonance-nvda-espeak-623342b95cb0877fc971ac34046c50b2637fc4eb",
+        "size_in_bytes": 6187,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15675762622",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15675762622/zip",
+        "expired": false,
+        "created_at": "2026-12-03T01:38:19Z",
+        "expires_at": "2026-12-10T01:38:18Z",
+        "updated_at": "2026-12-03T01:38:19Z",
+        "digest": "sha256:dd003d6eda0db8d7518ed631b5deba96f81c800cfb6968368db5a59474e2a18c",
+        "workflow_run": {
+          "id": 47006232335,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/accessibility-final-20261203",
+          "head_sha": "623342b95cb0877fc971ac34046c50b2637fc4eb"
+        }
+      }
+    ]
+  },
+  "separate_first_launch": {
+    "run_id": 47006626242,
+    "source_sha": "ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d",
+    "job_id": 143913372619,
+    "outcome": "FAIL",
+    "passed_cases": 175,
+    "failed_cases": 6,
+    "skipped_cases": 0,
+    "complete_modules": 8,
+    "classification": "Test-double/source compatibility failures before actual NVDA acquisition and keyboard execution",
+    "observed": "Choice test doubles in discovery_handoff and voice_status lack GetSelection, invoked by this branch's new LiveReadingDialog.reload preference restoration",
+    "actual_nvda": "NOT_RUN",
+    "failed_live_reading_blob": "f736da4e6e425798c8abf6eb7b5a73b42e0224bb",
+    "frozen_live_reading_blob": "e4333c377372f6fc8ee508183c958bfeefb8070e",
+    "shared_release_failure_proven": false,
+    "artifacts": [
+      {
+        "id": 15676137822,
+        "name": "res13-nvda-first-run-ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d",
+        "size_in_bytes": 7656,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15676137822",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15676137822/zip",
+        "expired": false,
+        "created_at": "2026-12-03T01:45:36Z",
+        "expires_at": "2027-01-02T01:45:36Z",
+        "updated_at": "2026-12-03T01:45:36Z",
+        "digest": "sha256:44149904eb44ab0af74fe3fe3c00fb6df459413a1537a63204c3121808c81513",
+        "workflow_run": {
+          "id": 47006626242,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/res13-native-nvda-first-run-20261203",
+          "head_sha": "ac7d10c287f505cfe2bfde9ebcd832627b1e3c4d"
+        }
+      }
+    ]
+  },
+  "source_comparison": {
+    "frozen_source": "574af6221a8239b2a085cc8168567fa660caafe4",
+    "accepted_base": "c269b634b08ece7a694fd7bdb24edad7e3ef2d6d",
+    "files": [
+      {
+        "path": "src/carr_library/application.py",
+        "failed": "7ddd015488b71cb99310f7325b99aa7f3d6abb38",
+        "frozen_and_base": "6366e63900e1e14d2590d4d24abed5ec606ce580"
+      },
+      {
+        "path": "src/carr_library/ui/desktop_app.py",
+        "failed": "0fd5270ec7e7aa55446dc0f2208ee3d2e88fa5ed",
+        "frozen_and_base": "7fe91f33953df8c8892c2d2b232d2a6e819878f9"
+      },
+      {
+        "path": "src/carr_library/ui/federated_search.py",
+        "failed_and_frozen_and_base": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+        "sha256": "e0521d6514380ac2bc83fdd3327c83c3a69e1a84e1b9f11cf385c05d4b4477f9",
+        "matches_actual_installed_report": true
+      },
+      {
+        "path": "src/carr_library/ui/live_reading.py",
+        "failed_first_launch": "f736da4e6e425798c8abf6eb7b5a73b42e0224bb",
+        "frozen_and_base": "e4333c377372f6fc8ee508183c958bfeefb8070e"
+      }
+    ]
+  },
+  "cause_and_correction": {
+    "primary_sources": [
+      "https://learn.microsoft.com/en-us/windows/win32/winauto/providing-the-name-property",
+      "https://learn.microsoft.com/en-us/windows/win32/winauto/ensure-that-ui-elements-are-named-correctly"
+    ],
+    "mechanism": "MSAA resolves these controls' names from the preceding native StaticText. Eager arguments created controls before their labels; sizer placement and SetName did not repair native sibling order.",
+    "runtime_scope": "field(label, create_control), six factory call sites constructing nine controls; existing localized names, choices, selection, bindings and initial focus remain unchanged.",
+    "details_scope": "The preceding source-details StaticText now uses the existing full localized SetName caption required by the unchanged NVDA probe.",
+    "expectation_audit": "All twelve existing speech requirements were read. Query and details have the concrete caption-authority corrections; the remaining requirements use actual selected item text, checkbox states, source values, dialog title or retained note text. No further deterministic caption mismatch was found within that exact scenario.",
+    "probe_changes": [],
+    "application_scope_outside_federated_search_changed": false
+  },
+  "source_result": {
+    "local_commit": "a20eca31adc6c2a75c321d08d630e2d342d171e8",
+    "parent": "209ce51248343affa3d494990409c62dc0dc47ba",
+    "base": "574af6221a8239b2a085cc8168567fa660caafe4",
+    "tree": "4d935328c7bce185e86a90c7afa456dac446a23f",
+    "product_tree": "27c2c9b19a6694dbf4b4b99a3e5b742180fb916d",
+    "local_branch": "resonance/res11-search-label-order-20261203-0f16",
+    "working_tree_clean": true,
+    "public_blobs": {
+      "carr-library/src/carr_library/ui/federated_search.py": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+      "carr-library/tests/ui/test_federated_labels.py": "46f449769a1e98ae4e574de2cfbd969701c27ec3"
+    },
+    "changed_files": [
+      "carr-library/src/carr_library/ui/federated_search.py",
+      "carr-library/tests/ui/test_federated_labels.py"
+    ],
+    "baseline": {
+      "whole_module_cases": 44,
+      "passed": 40,
+      "failed": 4,
+      "skipped": 0
+    },
+    "details_baseline": {
+      "whole_module_cases": 44,
+      "passed": 40,
+      "failed": 4,
+      "skipped": 0
+    },
+    "final": {
+      "phase": "final",
+      "base_sha": "574af6221a8239b2a085cc8168567fa660caafe4",
+      "argv": [
+        "/workspace/scratch/90640145f6b2/resonance/.venv/bin/python",
+        "-B",
+        "scripts/verify_offline.py",
+        "--import-mode=importlib",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/home/agent/resonance-work-0f16/nvda-label-order-evidence/final.xml",
+        "tests/ui/test_federated_labels.py",
+        "tests/ui/test_federated_search.py"
+      ],
+      "cwd": "/home/agent/resonance-work-0f16/nvda-label-order-work/carr-library",
+      "exitcode": 0,
+      "timed_out": false,
+      "elapsed_seconds": 5.779,
+      "source_sha256": "f3c003f5758613abbd589f63b5b05b64bea128000ac5edc928fb325c22d9042b",
+      "test_sha256": "243c35f810c29b8843742dd5a950a975d4112d46884ee21182c95bd5a8d59866",
+      "kernel_network_deny": "scripts/verify_offline.py with C ABI self-check",
+      "cases": 242,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 242,
+      "module_cases": {
+        "tests.ui.test_federated_labels": 44,
+        "tests.ui.test_federated_search": 198
+      }
+    },
+    "test_scope": "Two complete modules; four added constructor cases exercise English/Ukrainian and current/missing active library with controlled wx objects. They check native sibling-label order, intended names, order and initial focus. These are not actual NVDA execution.",
+    "corrected_actual_nvda": "NOT_RUN pending integrated Windows job"
+  },
+  "workflow_review": {
+    "blob": "c5aea530916fb3d15b2f8ab944cd5e275594319c",
+    "base_blob": "4b5a5b4243c6031c15df44c2b1b710190585f6cb",
+    "status": "APPROVED_CONTENT_PENDING_NEW_SOURCE_PINS",
+    "added_lines": 149,
+    "replaced_lines": 3,
+    "scope": "Pinned official NVDA portable runtime outside archives; unchanged probe and observer; installed isolated Python; both locales; actual exit0/PASS and all12 speech assertions; query event-to-text binding; source/installed module hashes.",
+    "existing_gates_preserved": true,
+    "runtime_status": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "manual_listening": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN"
+  },
+  "proof_blobs": {
+    "original_jobs": {
+      "nvda_espeak_log": "a18f20d076b25eec8fa3c4672982e531773b70d1",
+      "nvda_text_log": "52f0ab01df57d467d71eea4988287c11cff4a434",
+      "nvda_firstlaunch_log": "aefe4ddafa608ed7a5373a3cd9ae66b5eeed7f36"
+    },
+    "first_fix": {
+      "baseline.log": "15e3897201f94f9454745fb7f0e3d4500d968bf6",
+      "baseline.xml": "c135d6bf589162654ee8c75889aff9744a789c5b",
+      "baseline.json": "96c87b19981e1473a55197240d10bfadf2abf6af",
+      "fixed.log": "7220adb6cd3e429987ee41925137de50343195dd",
+      "fixed.xml": "30a163b23f536e029050365a614721cc7bbaa08e",
+      "fixed.json": "439bd31b8a03135e18abe93da48416f43aaba1a6"
+    },
+    "final_fix": {
+      "details-baseline.log": "3969e35fe999121b94bef84b57c4d39b127025da",
+      "details-baseline.xml": "d1112ea0a174cefe12c19e489c76067511d5db8e",
+      "details-baseline.json": "8675206b96b9aab46d72f490dd858850fd7435ad",
+      "final.log": "a8fbf778fdd1912d6d2abb18d6d0f259c1118823",
+      "final.xml": "b475c65cbec546f23fa2365434fdad552c21818d",
+      "final.json": "e5dd34078d1610b72fe0fb0d79d7628accea2f62",
+      "source.json": "7bb6273ebf100d63b95bc6b2e84f79fb1478089f",
+      "final-source.patch": "f0dc5d8bd8d1ceb4100a905b1b5be5fa7d399d25"
+    }
+  },
+  "limitations": [
+    "No failed NVDA run has been relabelled as a successful acceptance result.",
+    "No native synthesis, physical audio, manual keyboard or human listening acceptance is claimed.",
+    "Artifact metadata and raw job diagnostics were read through GitHub; those diagnostic artifact ZIPs were not independently unpacked here.",
+    "The release integrator owns source assembly, final Windows execution and final release."
+  ]
+}

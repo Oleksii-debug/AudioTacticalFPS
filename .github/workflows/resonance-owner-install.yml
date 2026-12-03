@@ -211,6 +211,232 @@ jobs:
             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
           }
 
+      - name: Qualify installed Search Center with actual NVDA text in both languages
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Research NVDA checkout identity mismatch.' }
+          $bundle = Join-Path $env:RESONANCE_OWNER_WORK 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $env:CARR_PROGRAM_DIR = $bundle
+          $evidence = Join-Path (Resolve-Path 'owner-install-results').Path 'research-nvda'
+          if (Test-Path -LiteralPath $evidence) { throw 'Research NVDA evidence must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          $work = Join-Path $env:RUNNER_TEMP 'owner-research-nvda'
+          if (Test-Path -LiteralPath $work) { throw 'Research NVDA runtime must be new.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $portable = Join-Path $work 'portable'
+          $probe = (Resolve-Path 'tests/ui/native_nvda_research_smoke.py').Path
+          $inputs = [ordered]@{}
+          $expectedHelpers = [ordered]@{
+            'tests/ui/native_nvda_research_smoke.py' = '2bdec35262afd0207adcccdf85a766288f64c0a6'
+            'tests/ui/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
+          }
+          $paths = @($expectedHelpers.Keys) + @('src/carr_library/application.py', 'src/carr_library/ui/desktop_app.py', 'src/carr_library/ui/federated_search.py')
+          foreach ($relative in $paths) {
+            $blob = (git rev-parse "HEAD:carr-library/$relative").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -cnotmatch '^[0-9a-f]{40}$') { throw 'Research NVDA input Git identity is missing.' }
+            if ($expectedHelpers.Contains($relative) -and $blob -cne $expectedHelpers[$relative]) { throw 'The existing research NVDA probe or observer changed.' }
+            $inputs[$relative] = [ordered]@{ git_blob = $blob; sha256 = (Get-FileHash -LiteralPath $relative -Algorithm SHA256).Hash.ToLowerInvariant() }
+          }
+          git diff --exit-code HEAD -- @paths
+          if ($LASTEXITCODE -ne 0) { throw 'Research NVDA inputs differ from this exact source.' }
+          [ordered]@{ source_sha = $env:GITHUB_SHA; inputs = $inputs } | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $evidence 'inputs-before.json')
+          $manifestBefore = (Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash
+          $profilesBefore = @()
+          $rules = @()
+          $failed = $false
+          $diagnostics = @'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          for language in ("en", "uk"):
+              for relative, maximum in (("result.json", 1048576),
+                                        ("profile/resonance-speech.jsonl", 1048576),
+                                        ("nvda.log", 2097152)):
+                  path = root / language / relative
+                  if not path.is_file():
+                      print(json.dumps({"language": language, "file": relative, "status": "NOT_CREATED"}), flush=True)
+                      continue
+                  with path.open("rb") as stream:
+                      raw = stream.read(maximum + 1)
+                  if len(raw) > maximum:
+                      print(json.dumps({"language": language, "file": relative, "status": "EXCEEDS_PRINT_BOUND",
+                                        "bytes": path.stat().st_size, "retained_in_artifact": True}), flush=True)
+                      continue
+                  text = raw.decode("utf-8-sig", errors="replace")
+                  if relative != "result.json":
+                      text = "\n".join(text.splitlines()[-100:])[-64000:]
+                  print(json.dumps({"language": language, "file": relative, "bytes": len(raw),
+                                    "sha256": hashlib.sha256(raw).hexdigest(),
+                                    "actual_text": text}, ensure_ascii=False), flush=True)
+          '@
+          try {
+            $installer = Join-Path $work 'nvda_2026.3.2.exe'
+            $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+            Invoke-WebRequest -Uri $url -OutFile $installer -TimeoutSec 180
+            $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($digest -cne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e' -or (Get-Item -LiteralPath $installer).Length -ne 70215952) { throw 'Official research NVDA release identity mismatch.' }
+            $signature = Get-AuthenticodeSignature -LiteralPath $installer
+            if ($signature.Status -ne 'Valid') { throw 'The official research NVDA signature is not valid.' }
+            $setup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+            if ($setup.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $portable 'nvda.exe') -PathType Leaf)) { throw 'Portable research NVDA creation failed.' }
+            [ordered]@{
+              source_sha = $env:GITHUB_SHA; version = '2026.3.2'; source_url = $url
+              upstream_source = '4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42'
+              sha256 = $digest; bytes = 70215952
+              authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+              portable_path = $portable; observation = 'NVDA generated text; audio synthesis excluded'
+              transferred_runtime = $false
+            } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $evidence 'runtime.json')
+            $programs = @((Join-Path $bundle 'runtime/python.exe'), (Join-Path $bundle 'runtime/pythonw.exe'),
+                          $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $portable 'nvda.exe'))
+            $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "Required research runtime missing: $program" }
+              $rule = 'Resonance-owner-research-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Research runtime outbound blocks are not active.' }
+            @{status='PASS'; source_sha=$env:GITHUB_SHA; blocked_programs=$programs} | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $evidence 'firewall.json')
+            $nativeProbe = @'
+          import runpy, sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(bundle_root=sys.argv[1])
+          if handle is None:
+              raise RuntimeError("Installed native runtime was not activated.")
+          try:
+              probe = sys.argv[2]
+              sys.argv = sys.argv[2:]
+              runpy.run_path(probe, run_name="__main__")
+          finally:
+              handle.close()
+          '@
+            foreach ($language in @('en', 'uk')) {
+              & $installed -I -B -X utf8 -c $nativeProbe $bundle $probe --nvda-root $portable --output (Join-Path $evidence $language) --ui-language $language --speech-output text 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
+              $code = $LASTEXITCODE
+              $code | Set-Content (Join-Path $evidence "$language-exit.txt")
+              if ($code -ne 0) { $failed = $true }
+            }
+            $verify = @'
+          import hashlib, json, os, pathlib, sys
+          root, bundle, portable, source = map(pathlib.Path, sys.argv[1:5])
+          environment = (bundle / ".venv").resolve(strict=True)
+          site = environment / "Lib/site-packages"
+          assert pathlib.Path(sys.prefix).resolve(strict=True) == environment
+          assert pathlib.Path(sys.executable).resolve(strict=True) == (environment / "Scripts/python.exe").resolve(strict=True)
+          assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
+          assert sys.flags.isolated and sys.flags.dont_write_bytecode and sys.flags.utf8_mode
+          before = json.loads((root / "inputs-before.json").read_text(encoding="utf-8-sig"))
+          assert before["source_sha"] == os.environ["GITHUB_SHA"]
+          for relative, identity in before["inputs"].items():
+              assert hashlib.sha256((source / relative).read_bytes()).hexdigest() == identity["sha256"], relative
+          runtime = json.loads((root / "runtime.json").read_text(encoding="utf-8-sig"))
+          assert runtime["source_sha"] == os.environ["GITHUB_SHA"]
+          assert runtime["version"] == "2026.3.2" and runtime["authenticode"] == "Valid"
+          assert runtime["sha256"] == "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e"
+          assert runtime["bytes"] == 70215952 and runtime["transferred_runtime"] is False
+          executable = (portable / "nvda.exe").resolve(strict=True)
+          offline = json.loads((root / "firewall.json").read_text(encoding="utf-8-sig"))
+          assert offline["status"] == "PASS" and offline["source_sha"] == os.environ["GITHUB_SHA"]
+          assert executable in {pathlib.Path(path).resolve(strict=True) for path in offline["blocked_programs"]}
+          observer_hash = before["inputs"]["tests/ui/nvda_capture_plugin.py"]["sha256"]
+          expected = (
+              "dialog and search input", "selected source library", "unchecked source state",
+              "checked source state", "source result identity", "read-only details name",
+              "exact quotation in native details", "original context window",
+              "original English and Ukrainian source text", "result after context dismissal",
+              "result after copying source", "original unsaved research note")
+          cases = {}
+          for language, dialog, query in (
+                  ("en", "Research Search Center", "Search query (Enter starts search)"),
+                  ("uk", "Центр наукового пошуку", "Пошуковий запит (Enter запускає пошук)")):
+              folder = root / language
+              raw = (folder / "result.json").read_bytes()
+              result = json.loads(raw)
+              assert (root / (language + "-exit.txt")).read_text(encoding="utf-8-sig").strip() == "0"
+              assert result["status"] == "PASS" and not result["failures"]
+              assert result["ui_language"] == language and result["source_override"] is None
+              assert result["speech_output"] == "text" and result["requested_synth"] == "silence"
+              assert result["nvda_ui_language"] == "en"
+              for key in ("manual_listening", "physical_audio", "physical_keyboard"):
+                  assert result[key] == "NOT_RUN"
+              identity = result["nvda"]
+              assert type(identity["pid"]) is int and identity["pid"] > 0
+              assert identity["nvda_version"] == "2026.3.2" and identity["synth"] == "silence"
+              assert pathlib.Path(identity["executable_path"]).resolve(strict=True) == executable
+              assert pathlib.Path(identity["config_path"]).resolve(strict=True) == (folder / "profile").resolve(strict=True)
+              assert result["observer_sha256"] == observer_hash
+              assert result["keyboard_events"] and result["checks"] and result["speech_event_count"] > 0
+              assertions = result["speech_assertions"]
+              assert tuple(item["name"] for item in assertions) == expected
+              query_assertion = assertions[0]
+              assert query_assertion["required_text"] == [dialog, query]
+              event_raw = (folder / "profile/resonance-speech.jsonl").read_bytes()
+              events = [json.loads(line) for line in event_raw.splitlines() if line]
+              generated = [event for event in events if event["kind"] == "generated_speech"]
+              assert len(generated) >= result["speech_event_count"]
+              assert all(event["pid"] == identity["pid"] and event["synth"] == "silence" for event in generated)
+              by_sequence = {event["sequence"]: event for event in generated}
+              assert len(by_sequence) == len(generated)
+              app_pids = set()
+              previous = 0
+              speech = []
+              for item in assertions:
+                  sequence = item["sequences"]
+                  assert sequence and sequence == sorted(set(sequence)) and sequence[0] > previous
+                  previous = sequence[-1]
+                  rows = [by_sequence[number] for number in sequence]
+                  actual = [event["text"] for event in rows]
+                  assert actual == item["actual_text"]
+                  joined = " ".join(actual).casefold()
+                  assert item["required_text"] and all(part.casefold() in joined for part in item["required_text"])
+                  app_pids.update(event["focus"]["process_id"] for event in rows)
+                  speech.append({"name": item["name"], "required_text": item["required_text"],
+                                 "sequences": sequence, "actual_text": actual})
+              assert len(app_pids) == 1 and all(type(pid) is int and pid > 0 for pid in app_pids)
+              assert any(event["kind"] == "focus" and event.get("process_id") in app_pids for event in events)
+              assert events[-1]["kind"] == "observer_stopped" and events[-1]["pid"] == identity["pid"]
+              assert set(result["origins"]) == {
+                  "carr_library.application", "carr_library.ui.desktop_app", "carr_library.ui.federated_search"}
+              for module, origin in result["origins"].items():
+                  installed = pathlib.Path(origin["path"]).resolve(strict=True)
+                  relative = "src/" + module.replace(".", "/") + ".py"
+                  assert installed.is_relative_to(site.resolve(strict=True))
+                  assert not installed.is_relative_to(source.resolve(strict=True))
+                  assert hashlib.sha256(installed.read_bytes()).hexdigest() == origin["sha256"] == before["inputs"][relative]["sha256"]
+              cases[language] = {
+                  "status": "PASS", "app_pid": next(iter(app_pids)), "nvda_pid": identity["pid"],
+                  "observations": speech, "origins": result["origins"],
+                  "result_sha256": hashlib.sha256(raw).hexdigest(),
+                  "events_sha256": hashlib.sha256(event_raw).hexdigest()}
+          report = {
+              "schema": 1, "status": "PASS", "source_sha": os.environ["GITHUB_SHA"],
+              "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT", "cases": cases,
+              "inputs": before["inputs"], "nvda_runtime": runtime,
+              "audio_synthesis": "NOT_RUN", "manual_listening": "NOT_RUN",
+              "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN",
+              "official_spy_matrix": "SEPARATE_REQUIRED_GATE"}
+          text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+          (root / "acceptance.json").write_text(text, encoding="utf-8")
+          print(text, flush=True)
+          '@
+            & $installed -I -B -X utf8 -c $verify $evidence $bundle $portable (Get-Location).Path 2>&1 | Tee-Object (Join-Path $evidence 'acceptance.log')
+            if ($LASTEXITCODE -ne 0 -or $failed) { throw 'Actual installed research NVDA did not pass both complete language scenarios.' }
+            if ((Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash -cne $manifestBefore) { throw 'The installed manifest changed during research NVDA acceptance.' }
+            git diff --exit-code HEAD -- @paths
+            if ($LASTEXITCODE -ne 0) { throw 'Research NVDA changed tracked inputs.' }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+            try {
+              & $installed -I -B -X utf8 -c $diagnostics $evidence
+              if ($LASTEXITCODE -ne 0) { Write-Host 'Research NVDA diagnostic printing failed; original evidence remains in the artifact.' }
+            } catch { Write-Host ('Research NVDA diagnostic printing failed: ' + $_.Exception.Message) }
+          }
+
       - name: Archive only the unchanged transferable base after native acceptance
         timeout-minutes: 8
         run: |
