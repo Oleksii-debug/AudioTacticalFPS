@@ -231,6 +231,58 @@ def _daisy_v2_structure(content, provenance, intervals, check):
     check()
 
 
+def _daisy_v2_ncc(ncc, provenance, required, metadata, targets, check):
+    """Bind the produced navigation document to its exact passive profile."""
+    ns = '{' + XHTML + '}'
+    creator = provenance.get('creator')
+    if not isinstance(creator, str):
+        raise ValueError('DAISY v2 navigation creator is invalid.')
+    expected = required | {'ncc:depth': '2', 'ncc:multimediaType': 'audioPartText',
+                           'ncc:generator': 'Resonance'}
+    if creator:
+        expected['dc:creator'] = creator
+    if metadata != expected:
+        raise ValueError('DAISY v2 navigation metadata differs from its retained profile.')
+    if ([node.tag for node in ncc] != [ns + 'head', ns + 'body']
+            or ncc.attrib != {'lang': provenance['language'],
+                '{http://www.w3.org/XML/1998/namespace}lang': provenance['language']}
+            or (ncc.text or '').strip()):
+        raise ValueError('DAISY v2 navigation document structure is invalid.')
+    head, body = ncc
+    if ((head.text or '').strip() or (head.tail or '').strip()
+            or (body.text or '').strip() or (body.tail or '').strip()):
+        raise ValueError('DAISY v2 navigation has text outside its declared labels.')
+    expected_head = [(ns + 'title', (), provenance['title']),
+        (ns + 'meta', (('content', 'text/html; charset=utf-8'), ('http-equiv', 'Content-Type')), ''),
+        (ns + 'link', (('href', 'styles.css'), ('rel', 'stylesheet'), ('type', 'text/css')), ''),
+        (ns + 'link', (('href', 'provenance.json'), ('rel', 'related'), ('type', 'application/json')), ''),
+        (ns + 'link', (('href', 'source.html'), ('rel', 'related'), ('type', 'application/xhtml+xml')), '')]
+    expected_head.extend((ns + 'meta', (('content', value), ('name', key)), '')
+                         for key, value in expected.items())
+    actual_head = []
+    for node in head:
+        check()
+        if len(node) or (node.tail or '').strip():
+            raise ValueError('DAISY v2 navigation head has unexpected content.')
+        actual_head.append((node.tag, tuple(sorted(node.attrib.items())),
+                            (node.text or '') if node.tag == ns + 'title' else (node.text or '').strip()))
+    if sorted(actual_head) != sorted(expected_head):
+        raise ValueError('DAISY v2 navigation head differs from its retained profile.')
+    if len(body) != len(targets):
+        raise ValueError('DAISY v2 navigation chapter count differs from measured targets.')
+    for index, (node, (identity, label, interval)) in enumerate(zip(body, targets)):
+        check()
+        if (node.tag != ns + ('h1' if index == 0 else 'h2')
+                or node.attrib != {'id': identity, 'class': 'title' if index == 0 else 'chapter'}
+                or len(node) != 1 or (node.text or '').strip() or (node.tail or '').strip()):
+            raise ValueError('DAISY v2 navigation heading differs from its declared target.')
+        link = node[0]
+        if (link.tag != ns + 'a' or link.attrib != {'href': 'book.smil#' + interval}
+                or len(link) or link.text != label or (link.tail or '').strip()):
+            raise ValueError('DAISY v2 navigation link differs from its declared target.')
+    check()
+
+
 def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
     """Validate this producer's exact bounded profile; never fetch DTD/resources."""
     path = local_path(path, exists=True)
@@ -396,6 +448,8 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
                     or link is None or len(node) != 1 or ''.join(link.itertext()) != label
                     or link.get('href') != 'book.smil#' + interval):
                 raise ValueError('DAISY navigation does not target the declared measured chapter.')
+        if provenance['schema'] == 'resonance-daisy-2.02/2':
+            _daisy_v2_ncc(ncc, provenance, required, metadata, targets, check)
         smil_meta = {node.get('name'): node.get('content') for node in smil.findall('head/meta')}
         if (len(smil_meta) != len(smil_head) - 1 or smil_meta.get('dc:format') != 'Daisy 2.02'
                 or smil_meta.get('dc:identifier') != required['dc:identifier']
