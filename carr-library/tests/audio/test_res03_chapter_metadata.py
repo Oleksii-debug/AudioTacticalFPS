@@ -428,3 +428,89 @@ def test_epub_v2_exact_chapter_navigation_and_smil_graph(rendered, tmp_path, mon
     assert sha256(original.read_bytes()).hexdigest() == old_hash
     assert publishing.inspect_epub(original) == accepted
     assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('count', [1, 64, 4096])
+def test_daisy_chapter_targets_single_pass(count):
+    from carr_library.audio.daisy import _chapter_targets
+
+    class Counted(list):
+        visits = 0
+
+        def __iter__(self):
+            for row in super().__iter__():
+                self.visits += 1
+                yield row
+
+    chapters = [{'id': f'chapter-{i}', 'title': f'Розділ {i}'} for i in range(count)]
+    rows = Counted({'chapter': ch['id'], 'id': f'line-{i}-{j}'}
+                   for i, ch in enumerate(chapters) for j in range(2))
+    checks = []
+    actual = _chapter_targets({'title': 'Книга', 'chapters': chapters}, rows,
+                              lambda: checks.append(True))
+    assert actual == [('title', 'Книга', 'heading')] + [
+        (ch['id'], ch['title'], f'par-line-{i}-0') for i, ch in enumerate(chapters)]
+    assert rows.visits == 2 * count
+    assert len(checks) == 3 * count
+
+
+@pytest.mark.parametrize('stop_at', [1, 100, 8193, 9000])
+def test_daisy_chapter_target_cancellation(stop_at):
+    from carr_library.audio.daisy import _chapter_targets, AudioCancelled
+
+    chapters = [{'id': f'chapter-{i}', 'title': str(i)} for i in range(4096)]
+    rows = [{'chapter': ch['id'], 'id': f'line-{i}-{j}'}
+            for i, ch in enumerate(chapters) for j in range(2)]
+    checks = 0
+
+    def check():
+        nonlocal checks
+        checks += 1
+        if checks == stop_at:
+            raise AudioCancelled('cancelled')
+
+    with pytest.raises(AudioCancelled):
+        _chapter_targets({'title': 'Book', 'chapters': chapters}, rows, check)
+    assert checks == stop_at
+
+
+@pytest.mark.parametrize('rows,chapters,message', [
+    ([{'id': 'line-1'}], [{'id': 'chapter-1', 'title': 'One'}], 'interval chapter'),
+    ([{'id': 'line-1', 'chapter': []}], [{'id': 'chapter-1', 'title': 'One'}], 'interval chapter'),
+    ([{'id': 'line-1', 'chapter': 'chapter-1'}], [{'id': 'chapter-2', 'title': 'Two'}], 'no measured audio target'),
+    ([{'id': 'line-1', 'chapter': 'chapter-1'}], [None], 'chapter provenance'),
+])
+def test_daisy_chapter_target_invalid_provenance(rows, chapters, message):
+    from carr_library.audio.daisy import _chapter_targets
+    with pytest.raises(ValueError, match=message):
+        _chapter_targets({'title': 'Book', 'chapters': chapters}, rows, lambda: None)
+
+
+def test_daisy_real_archive_cancel_during_chapter_target_index(rendered, tmp_path, monkeypatch):
+    from carr_library.audio import daisy
+    _, _, tone, service, result = rendered
+    output = tmp_path / 'daisy-chapter-index.zip'
+    export_test_book(service, result, output, kind='daisy')
+    accepted = daisy.inspect_daisy(output)
+    original_hash = sha256(output.read_bytes()).hexdigest()
+    original_index = daisy._chapter_targets
+    stop = False
+    checks = 0
+
+    def injected(provenance, intervals, check):
+        def stop_inside_index():
+            nonlocal stop, checks
+            checks += 1
+            if checks == 2:
+                stop = True
+            check()
+        return original_index(provenance, intervals, stop_inside_index)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(daisy, '_chapter_targets', injected)
+        with pytest.raises(daisy.AudioCancelled):
+            daisy.inspect_daisy(output, cancelled=lambda: stop)
+    assert checks == 2
+    assert sha256(output.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(output) == accepted
+    assert len(tone.calls) == 2
