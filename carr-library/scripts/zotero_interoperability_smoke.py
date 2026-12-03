@@ -53,6 +53,42 @@ def git_head(path):
 
 
 
+def prepare_return_items(imported, source_format):
+    """Bind actual API child notes to their parents for the stateless exporter.
+
+    The pinned server imports flat Zotero API objects, but its export ItemGetter
+    reads the ordinary embedded notes collection. Preserve the exact returned
+    child objects and require the complete two-source graph; no metadata is
+    reconstructed from the original input or substituted into a parent field.
+    """
+    require(source_format in ("csl-json", "ris", "bibtex"), "Unexpected source format.")
+    require(type(imported) is list and all(type(item) is dict for item in imported),
+            "Zotero import must return item objects.")
+    parents = [item for item in imported if item.get("itemType") == "document"]
+    notes = [item for item in imported if item.get("itemType") == "note"]
+    require(len(parents) == 2 and len(parents) + len(notes) == len(imported),
+            "Zotero must retain exactly two generic source documents and their notes.")
+    require(all(type(item.get("key")) is str and item["key"]
+                and "parentItem" not in item and item.get("notes", []) == []
+                for item in parents), "Zotero returned an ambiguous parent item.")
+    by_key = {item["key"]: dict(item) for item in parents}
+    require(len(by_key) == 2, "Zotero merged distinct source editions.")
+    if source_format == "bibtex":
+        require(len(notes) == 2, "Both BibTeX sources must retain their actual child notes.")
+        bound = set()
+        for note in notes:
+            parent = note.get("parentItem")
+            require(type(parent) is str and parent in by_key and parent not in bound
+                    and type(note.get("note")) is str and bool(note["note"]),
+                    "Zotero returned an orphan, duplicate or invalid child note.")
+            by_key[parent]["notes"] = [dict(note)]
+            bound.add(parent)
+        require(bound == set(by_key), "A BibTeX source lost its child note.")
+    else:
+        require(not notes, "Unexpected child notes in CSL or RIS interchange.")
+    return [by_key[item["key"]] for item in parents]
+
+
 def literal_metadata_roundtrip(root, output, report):
     """Preserve literal punctuation through the actual upstream note parsers."""
     app = LibraryApp(root)
@@ -70,15 +106,14 @@ def literal_metadata_roundtrip(root, output, report):
         imported_text, _headers = post("/import", payload)
         (output / ("literal-zotero-import-" + format + ".json")).write_text(
             imported_text, encoding="utf-8")
-        items = json.loads(imported_text)
-        require(type(items) is list and len(items) == 2,
-                "Literal metadata changed the number of actual Zotero items.")
-        require(len({item["key"] for item in items}) == 2,
-                "Literal metadata merged distinct editions.")
+        items = prepare_return_items(json.loads(imported_text), format)
         return_format = "ris" if format == "bibtex" else "csl-json"
         translator = "ris" if return_format == "ris" else "csljson"
+        export_request = json.dumps(items, ensure_ascii=False)
+        (output / ("literal-zotero-export-request-" + format + ".json")).write_text(
+            export_request, encoding="utf-8")
         returned, _headers = post("/export?format=" + translator,
-                                 json.dumps(items, ensure_ascii=False), "application/json")
+                                 export_request, "application/json")
         (output / ("literal-zotero-returned-" + format + "." + return_format)).write_text(
             returned, encoding="utf-8")
         hints = preview_references(returned.encode("utf-8"), format=return_format)
@@ -186,9 +221,8 @@ def probe(server_root, source_root, output):
                     imported_text, headers = post("/import", payload)
                     (output / ("zotero-import-" + format + ".json")).write_text(
                         imported_text, encoding="utf-8")
-                    items = json.loads(imported_text)
-                    require(type(items) is list and len(items) == 2,
-                            "Zotero must import both distinct selected editions: " + format)
+                    imported_items = json.loads(imported_text)
+                    items = prepare_return_items(imported_items, format)
                     require(all(item.get("title") == "Дослідження залізниць – source study"
                                 for item in items), "Zotero changed the Unicode source title.")
                     require(len({item["key"] for item in items}) == 2,
@@ -203,8 +237,11 @@ def probe(server_root, source_root, output):
                     # Extra for the other two formats. No metadata is auto-approved.
                     return_format = "ris" if format == "bibtex" else "csl-json"
                     translator = "ris" if return_format == "ris" else "csljson"
+                    export_request = json.dumps(items, ensure_ascii=False)
+                    (output / ("zotero-export-request-" + format + ".json")).write_text(
+                        export_request, encoding="utf-8")
                     returned, returned_headers = post(
-                        "/export?format=" + translator, json.dumps(items, ensure_ascii=False),
+                        "/export?format=" + translator, export_request,
                         "application/json")
                     (output / ("zotero-returned-" + format + "." + return_format)).write_text(
                         returned, encoding="utf-8")
@@ -222,6 +259,8 @@ def probe(server_root, source_root, output):
                             "External metadata cannot approve a source quotation.")
                     report["formats"][format] = {
                         "status": "PASS", "records": len(items),
+                        "imported_objects": len(imported_items),
+                        "actual_child_notes": len(imported_items) - len(items),
                         "import_translator": headers.get("Zotero-Translator-ID"),
                         "returned_preview": "PASS", "return_format": return_format,
                         "source_approval": "UNCHANGED",
