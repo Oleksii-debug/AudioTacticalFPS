@@ -1,0 +1,86 @@
+name: RES-13 Scream signature-only diagnostic
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-scream-catalog-diagnostic.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  verify-catalog:
+    if: github.head_ref == 'res13/ci-scream-catalog-d4c688b'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Compare ordinary and explicit catalog signature validation without installation
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = Join-Path $env:GITHUB_WORKSPACE 'signature-evidence'
+          if (Test-Path -LiteralPath $out) { throw 'Expected an absent evidence directory.' }
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $revision = 'aa11ca9127c52dbd84879547ce6609b4ba02522a'
+          $pins = @(
+            @('Install/driver/x64/Scream.inf', 2467, 'fa8680796299d8e67fb3336577b92f1562974c1e90f3c81fe2ab6ad7cb0f540c'),
+            @('Install/driver/x64/Scream.sys', 37592, '2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1'),
+            @('Install/driver/x64/scream.cat', 7270, '7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737')
+          )
+          $receipt = [ordered]@{ revision=$revision; os=[Environment]::OSVersion.Version.ToString(); files=@(); authenticode=@(); signtool=$null; checks=@(); installation='NOT_RUN'; trust_policy_changes='NONE'; nvda='NOT_RUN'; wasapi='NOT_RUN' }
+          try {
+            foreach ($pin in $pins) {
+              $url = "https://raw.githubusercontent.com/duncanthrax/scream/$revision/$($pin[0])"
+              $file = Join-Path $out ([IO.Path]::GetFileName($pin[0]))
+              Invoke-WebRequest -Uri $url -OutFile $file -TimeoutSec 30
+              $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+              if ((Get-Item -LiteralPath $file).Length -ne $pin[1] -or $actual -cne $pin[2]) { throw "Pin mismatch: $($pin[0])" }
+              $receipt.files += [ordered]@{source=$url; bytes=$pin[1]; sha256=$actual}
+              $sig = Get-AuthenticodeSignature -LiteralPath $file
+              $receipt.authenticode += [ordered]@{file=[IO.Path]::GetFileName($file); status=[string]$sig.Status; message=$sig.StatusMessage; subject=if ($sig.SignerCertificate) {$sig.SignerCertificate.Subject} else {$null}}
+            }
+            $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+            $tool = $null
+            foreach ($dir in @(Get-ChildItem -LiteralPath $sdk -Directory | Where-Object Name -Match '^10\.0\.\d+\.\d+$' | Sort-Object {[version]$_.Name} -Descending)) {
+              $candidate = Join-Path $dir.FullName 'x64\signtool.exe'
+              if (!(Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
+              $sig = Get-AuthenticodeSignature -LiteralPath $candidate
+              if ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '(?:^|,\s*)O=Microsoft Corporation(?:,|$)') { $tool = $candidate; break }
+            }
+            if (!$tool) { throw 'No normally trusted installed Microsoft x64 SignTool found.' }
+            $receipt.signtool = [ordered]@{path=$tool; sha256=(Get-FileHash -LiteralPath $tool -Algorithm SHA256).Hash.ToLowerInvariant(); signer=(Get-AuthenticodeSignature -LiteralPath $tool).SignerCertificate.Subject; version=(Get-Item -LiteralPath $tool).VersionInfo.FileVersion}
+            $cat = Join-Path $out 'scream.cat'
+            $sys = Join-Path $out 'Scream.sys'
+            $inf = Join-Path $out 'Scream.inf'
+            $os = [Environment]::OSVersion.Version
+            $target = "2:$($os.Major).$($os.Minor).$($os.Build)"
+            $cases = @(
+              @{id='sys-embedded-kernel'; args=@('/kp','/v','/o',$target,$sys)},
+              @{id='catalog-kernel'; args=@('/kp','/v','/o',$target,$cat)},
+              @{id='catalog-pnp'; args=@('/pa','/v','/o',$target,$cat)},
+              @{id='sys-catalog-kernel'; args=@('/kp','/v','/o',$target,'/c',$cat,$sys)},
+              @{id='inf-catalog-kernel'; args=@('/kp','/v','/o',$target,'/c',$cat,$inf)},
+              @{id='sys-catalog-pnp'; args=@('/pa','/v','/o',$target,'/c',$cat,$sys)},
+              @{id='inf-catalog-pnp'; args=@('/pa','/v','/o',$target,'/c',$cat,$inf)}
+            )
+            foreach ($case in $cases) {
+              $argv = $case.args
+              & $tool verify @argv 2>&1 | Tee-Object -FilePath (Join-Path $out ($case.id + '.txt'))
+              $rc = $LASTEXITCODE
+              $receipt.checks += [ordered]@{id=$case.id; exit_code=$rc}
+            }
+            if (@($receipt.checks | Where-Object { $_.id -ne 'sys-embedded-kernel' -and $_.exit_code -ne 0 }).Count -ne 0) { throw 'One or more explicit catalog policy checks failed or warned.' }
+          } finally {
+            $receipt | ConvertTo-Json -Depth 7 | Set-Content -Encoding utf8 (Join-Path $out 'receipt.json')
+            $receipt | ConvertTo-Json -Depth 7
+          }
+      - name: Preserve textual observations only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-scream-catalog-signature-observations
+          path: |
+            signature-evidence/*.json
+            signature-evidence/*.txt
+          if-no-files-found: error
