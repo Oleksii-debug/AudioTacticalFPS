@@ -1,0 +1,55 @@
+name: RES-13 converged source qualification da5d8d7
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-ci-convergence-da5d8d7.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    if: github.head_ref == 'res13/ci-convergence-da5d8d7'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: da5d8d7f60edf775cca2d516848c75dc73f127fb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: da5d8d7f60edf775cca2d516848c75dc73f127fb
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-convergence-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-convergence-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Strict combined source
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/exit-code.txt
+          if ($rc -ne 0) { throw 'Source regression gate failed' }
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-convergence-da5d8d7
+          path: carr-library/res13-convergence-results/
+          if-no-files-found: warn
