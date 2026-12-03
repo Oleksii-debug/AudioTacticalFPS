@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "scope": "Observed historical Windows RES15 failures; source-only corrections",
+  "tested_source": "bf0d260c0a8c743c189e76e9f73294c9dc50da9c",
+  "workflow_run": 47015794204,
+  "job": 143944822602,
+  "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47015794204/job/143944822602",
+  "observed_outcome": "FAIL",
+  "log": {
+    "representation": "GitHub connector decoded log text re-encoded as UTF-8; original returned line endings retained",
+    "utf8_bytes": 3086987,
+    "sha256": "ba5e0a86837a0d4cc73f8a277b328e150aca85865a45053253d42f7bebf63e6f"
+  },
+  "failed_cases": 96,
+  "failed_node_ids": [
+    "tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[overwrite-restored-mtime]",
+    "tests/assistant/test_artifact_retained_reader.py::test_real_child_cannot_invalidate_budget_or_digest[before_hash-overwrite]",
+    "tests/assistant/test_artifact_retained_reader.py::test_real_child_cannot_invalidate_budget_or_digest[after_hash-overwrite]",
+    "tests/assistant/test_artifact_retained_reader.py::test_real_child_cannot_invalidate_budget_or_digest[after_hash-grow]",
+    "tests/audio/test_cache_retained_readers.py::test_late_child_writer_never_changes_an_admitted_snapshot[receipt]",
+    "tests/audio/test_cache_retained_readers.py::test_late_child_writer_never_changes_an_admitted_snapshot[audio]",
+    "tests/audio/test_cache_retained_readers.py::test_late_child_writer_never_changes_an_admitted_snapshot[midi]",
+    "tests/audio/test_cache_retained_readers.py::test_late_child_writer_never_changes_an_admitted_snapshot[music]",
+    "tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]",
+    "tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]",
+    "tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]",
+    "tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-long-title]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-wav]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-mp3]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-no-chapters]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-shared-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-last-frame]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-long-title]"
+  ],
+  "failed_modules": {
+    "tests/assistant/test_res06_artifact_receipts.py": {
+      "count": 1,
+      "examples": [
+        "test_bind_budget_and_digest_to_one_file_identity[overwrite-restored-mtime]"
+      ],
+      "errors": [
+        "PermissionError: [Errno 13] Permission denied: 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\carr-ci-289_t5ak\\\\pytest\\\\test_bind_budget_and_digest_to3\\\\output\\\\master.wav'"
+      ]
+    },
+    "tests/assistant/test_artifact_retained_reader.py": {
+      "count": 3,
+      "examples": [
+        "test_real_child_cannot_invalidate_budget_or_digest[before_hash-overwrite]",
+        "test_real_child_cannot_invalidate_budget_or_digest[after_hash-overwrite]",
+        "test_real_child_cannot_invalidate_budget_or_digest[after_hash-grow]"
+      ],
+      "errors": [
+        "assert None in (32,)"
+      ]
+    },
+    "tests/audio/test_cache_retained_readers.py": {
+      "count": 4,
+      "examples": [
+        "test_late_child_writer_never_changes_an_admitted_snapshot[receipt]",
+        "test_late_child_writer_never_changes_an_admitted_snapshot[audio]",
+        "test_late_child_writer_never_changes_an_admitted_snapshot[midi]"
+      ],
+      "errors": [
+        "AssertionError: assert [{'outcome': 'blocked', 'errno': 13, 'winerror': None}] == [{'outcome': 'blocked', 'errno': 13, 'winerror': 32}]"
+      ]
+    },
+    "tests/ui/test_search_panel_accessibility.py": {
+      "count": 4,
+      "examples": [
+        "test_desktop_constructor_passes_frame_locale_to_grid_model[en]",
+        "test_desktop_constructor_passes_frame_locale_to_grid_model[uk]",
+        "test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]"
+      ],
+      "errors": [
+        "AssertionError: Expected 'SetName' to be called once. Called 2 times."
+      ]
+    },
+    "tests/audio/test_res03_master_playback_preflight.py": {
+      "count": 84,
+      "examples": [
+        "test_valid_studio_navigation_starts_once[8000-1-wav]",
+        "test_valid_studio_navigation_starts_once[8000-1-mp3]",
+        "test_valid_studio_navigation_starts_once[8000-1-no-chapters]"
+      ],
+      "errors": [
+        "assert ['choices', 'status', NameError(\"name '_studio_text' is not defined\")] == ['choices', 'status', 'message']"
+      ]
+    }
+  },
+  "classification": {
+    "retained_writer_assertions": {
+      "cases": 8,
+      "correction": "7594143484999469482dec1decd57026c6d73947",
+      "present_in": "6698d398d3dc2d2737adaf298ee6111bfa892432",
+      "guards": "Actual denied writes, preserved bytes/digests, native replacement refusal and successful post-close writes remain required."
+    },
+    "search_constructor_fixture": {
+      "cases": 4,
+      "correction": "904e419065ffacc24bba15f465736115b3df5306",
+      "present_in": "6698d398d3dc2d2737adaf298ee6111bfa892432",
+      "guards": "Uses actual native label/field ordering, locale and Tab traversal; does not remove accessibility assertions."
+    },
+    "studio_navigation_fixture": {
+      "cases": 84,
+      "module_collected": 658,
+      "module_passed": 574,
+      "observed_error": "NameError: _studio_text is not defined",
+      "correction": "83b32f69bc42a1ba7f73d0025b5433d4d5816635",
+      "changed_scope": "One existing test module only",
+      "corrected_context": "Compile the exact production localization AST together with the extracted handler; bind real studio_labels.studio_text and the actual parent.ui_language context.",
+      "retained_case_matrix": 658,
+      "positive_locale_cases": {
+        "en": 42,
+        "uk": 42
+      },
+      "guards": "All original playback/device/queue/navigation/start-count/digest assertions and parameter decorators remain; focused success text is additionally verified."
+    }
+  },
+  "source_reviews": "Completed independently; no blocking source issue",
+  "new_execution": "NOT_RUN",
+  "native_product_acceptance": "NOT_RUN",
+  "boundary": "The original failure remains FAIL. Correcting this AST fixture does not establish a production playback defect or a new passing runtime result."
+}
