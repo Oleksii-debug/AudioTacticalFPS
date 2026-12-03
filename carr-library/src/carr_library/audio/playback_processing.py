@@ -221,7 +221,11 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
         raise ValueError('The selected playback controls exceed the temporary PCM byte allowance.')
     binary = resolve_ffmpeg(ffmpeg)
     if binary is None:
-        raise ValueError('Configure the reviewed local FFmpeg runtime before preparing playback controls.')
+        raise ValueError(
+            'Configure the reviewed local FFmpeg runtime before changing playback speed, pitch, volume or balance. '
+            'Return to the main window and choose Tools > Local engine profiles... > Local audio component... '
+            'to review and save a prepared component. Use SetupLocalAudio.cmd if its folder has not been prepared. '
+            'Basic Windows SAPI reading works with the original playback settings: speed 1, pitch 0, volume 1 and balance 0.')
     binary = Path(audio.trusted_ffmpeg(binary))
     binary_identity = file_identity(regular_file(binary))
     coordinator = broker or ResourceBroker.for_app(root, cancelled=cancelled)

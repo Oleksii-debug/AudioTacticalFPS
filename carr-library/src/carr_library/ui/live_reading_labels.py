@@ -3,6 +3,16 @@ from .studio_dialog_language import dialog_translator
 
 
 _UK = {
+    ('Configure the reviewed local FFmpeg runtime before changing playback speed, pitch, volume or balance. '
+     'Return to the main window and choose Tools > Local engine profiles... > Local audio component... '
+     'to review and save a prepared component. Use SetupLocalAudio.cmd if its folder has not been prepared. '
+     'Basic Windows SAPI reading works with the original playback settings: speed 1, pitch 0, volume 1 and balance 0.'): (
+        'Для зміни темпу, висоти, гучності або балансу відтворення налаштуйте перевірений локальний FFmpeg. '
+        'Поверніться до головного вікна й відкрийте «Інструменти» > «Профілі локальних рушіїв...» > '
+        '«Локальний аудіокомпонент...», щоб перевірити й зберегти вибраний компонент. '
+        'Якщо його папку ще не підготовлено, запустіть SetupLocalAudio.cmd. '
+        'Базове читання через Windows SAPI працює з початковими параметрами відтворення: '
+        'темп 1, висота 0, гучність 1, баланс 0.'),
     "Saved reading settings could not be loaded. Choose current voices explicitly; retained settings will not be overwritten. {error}": "Не вдалося завантажити збережені параметри читання. Виберіть доступні голоси вручну; збережені параметри не буде перезаписано. {error}",
     "{count} usable local voices found. The previously selected voice, language and automatic routes were rechecked and restored. Reading has not started. Voice controls are independent of playback speed and pitch.": "Знайдено доступних локальних голосів: {count}. Попередньо вибраний голос, мову й голоси для автоматичного перемикання перевірено та відновлено. Читання не розпочато. Параметри синтезу голосу не залежать від швидкості й висоти відтворення.",
     "Reading settings were not saved: {error}": "Параметри читання не збережено: {error}",
