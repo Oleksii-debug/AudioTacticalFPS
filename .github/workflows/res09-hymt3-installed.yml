@@ -6,6 +6,8 @@ on:
       - .github/workflows/res09-hymt3-installed.yml
       - carr-library/scripts/qualify_installed_hymt3_public.py
       - carr-library/scripts/res09_installed_hymt3_service.py
+      - carr-library/scripts/res09_installed_hymt3_observer.py
+      - carr-library/scripts/check_installed_hymt3_observer.py
 permissions:
   contents: read
 concurrency:
@@ -61,6 +63,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_installed_hymt3_public.py'
           $wrapper = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/res09_installed_hymt3_service.py'
+          $observer = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/res09_installed_hymt3_observer.py'
+          $contracts = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/check_installed_hymt3_observer.py'
           $product = Join-Path $env:GITHUB_WORKSPACE 'product'
           $workflowPath = Join-Path $env:GITHUB_WORKSPACE 'control/.github/workflows/res09-hymt3-installed.yml'
           $workflowLines = [IO.File]::ReadAllLines($workflowPath, [Text.UTF8Encoding]::new($false, $true))
@@ -92,11 +96,16 @@ jobs:
               raw = path.read_bytes()
               compile(raw, str(path), 'exec')
               if path.name == 'res09_installed_hymt3_service.py':
-                  assert hashlib.sha256(raw).hexdigest() == '063c0448e099845619bc3c338a781ebca41068259aa6d5fd0c919ac2274c0baa'
-          print('PASS: both controls parse without importing the application.')
+                  assert hashlib.sha256(raw).hexdigest() == '973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2'
+          print('PASS: all four controls parse without importing the application.')
           '@
-          $parse | python -I -B -X utf8 - $controller $wrapper
+          $parse | python -I -B -X utf8 - $controller $wrapper $observer $contracts
           if ($LASTEXITCODE -ne 0) { throw 'Source parsing failed before acquisition.' }
+          $contractOutput = @(& python -I -B -X utf8 $contracts 2>&1)
+          $contractExit = $LASTEXITCODE
+          $contractText = ($contractOutput | ForEach-Object { $_.ToString() }) -join "`n"
+          Write-Output $contractText
+          if ($contractExit -ne 0 -or $contractText -cnotmatch '(?m)^Ran 7 tests in [0-9.]+s\r?$' -or $contractText -cnotmatch '(?m)^OK\r?$') { throw 'All seven complete observer source contracts must pass before acquisition.' }
           $lines = @(& python -I -B -X utf8 $controller choose-work --product $product)
           if ($LASTEXITCODE -ne 0 -or $lines.Count -ne 1) { throw 'Exact public work-volume admission failed.' }
           $choice = [string]$lines[0] | ConvertFrom-Json

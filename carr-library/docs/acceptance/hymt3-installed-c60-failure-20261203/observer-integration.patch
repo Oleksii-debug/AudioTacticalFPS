@@ -1,0 +1,129 @@
+--- original/controller
++++ observed/controller
+@@ -1,8 +1,8 @@
+ """One public Windows source-built installation and ordinary Hy-MT3 service run.
+ 
+ This is complementary installed acceptance, not private ZIP receiving or a new
+-linguistic-quality run. The unchanged shipped setup/start and existing 09745
+-ordinary wrapper retain their current guards. Only public immutable originals
++linguistic-quality run. The unchanged shipped setup/start and original ordinary wrapper guards remain;
++a qualification-only observer retains the otherwise lost failure diagnostics. Only public immutable originals
+ are acquired; the actual application/native phase runs under the outer firewall.
+ """
+ from __future__ import annotations
+@@ -60,7 +60,10 @@
+ MAX_SOURCE_FILE = 32 * 1024**2
+ MAX_SOURCE_TOTAL = 256 * 1024**2
+ WRAPPER_NAME = "res09_installed_hymt3_service.py"
+-WRAPPER_SHA256 = "063c0448e099845619bc3c338a781ebca41068259aa6d5fd0c919ac2274c0baa"
++WRAPPER_SHA256 = "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2"
++OBSERVER_NAME = "res09_installed_hymt3_observer.py"
++OBSERVER_SHA256 = "c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664"
++OBSERVER_CHECKS = "check_installed_hymt3_observer.py"
+ LOCK_SHA256 = "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
+ SOURCE_FILE_COUNT = 3755
+ INSTALLED_PYTHON_FILES = 471
+@@ -458,14 +461,17 @@
+     commit = git(CONTROL, "rev-parse", "HEAD").decode("ascii").strip()
+     require(commit == os.environ.get("GITHUB_SHA"), "The workflow/controller revision differs.")
+     rows = {}
+-    for name in (Path(__file__).name, WRAPPER_NAME):
++    for name in (Path(__file__).name, WRAPPER_NAME, OBSERVER_NAME, OBSERVER_CHECKS):
+         relative = "carr-library/scripts/" + name
+         raw = ordinary_bytes(CONTROL / relative)
+         expected = git(CONTROL, "rev-parse", "HEAD:" + relative).decode("ascii").strip()
+         require(blob_id(raw) == expected, "Checked-out controller bytes differ.")
+         if name == WRAPPER_NAME:
+             require(hashlib.sha256(raw).hexdigest() == WRAPPER_SHA256,
+-                    "Use the exact unchanged installed service wrapper.")
++                    "Use the exact reviewed observed installed service wrapper.")
++        if name == OBSERVER_NAME:
++            require(hashlib.sha256(raw).hexdigest() == OBSERVER_SHA256,
++                    "The qualification-only observer differs.")
+         rows[relative] = {"git_blob": expected, "bytes": len(raw),
+                           "sha256": hashlib.sha256(raw).hexdigest()}
+     return {"workflow_commit": commit, "files": rows}
+--- original/wrapper
++++ observed/wrapper
+@@ -235,10 +235,18 @@
+ 
+ 
+ def qualify(helper, manifest_path, product, evidence):
++    observer_path = Path(__file__).with_name('res09_installed_hymt3_observer.py')
++    observer_raw = read(observer_path)
++    require(digest(observer_raw) == 'c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664',
++            'The qualification-only observer changed.')
++    observer_module = load_bytes('resonance_installed_hymt3_observer', observer_path, observer_raw)
++    observer = observer_module.Observation(evidence / 'diagnostics')
++    observer.install_helper(helper)
+     stopped, ready, finished = threading.Event(), threading.Event(), threading.Event()
+     ready_rows, bridge_results, bridge_errors = [], [], []
+     def on_ready(value):
+         ready_rows.append(dict(value))
++        observer.event('bridge_ready', value=dict(value))
+         ready.set()
+     def bridge():
+         try:
+@@ -271,6 +279,7 @@
+         raw = read(path)
+         require(git_blob(raw) == PROBE_BLOB, 'The unchanged application probe differs.')
+         probe = load_bytes('resonance_existing_local_translation_probe', path, raw)
++        observer.install_probe(probe)
+         report = probe.run(ready_rows[0]['endpoint'], FAMILY, evidence / 'ordinary-application')
+         require(report['status'] == 'APPLICATION_PATH_PASS'
+                 and [row['direction'] for row in report['directions']] == ['en-uk', 'uk-en']
+@@ -321,6 +330,14 @@
+                         primary = error
+                     else:
+                         primary.add_note('Native observation close: ' + repr(error))
++        try:
++            observer.finish(helper, ready=ready_rows, partial_result=result,
++                            bridge_errors=bridge_errors, primary=primary)
++        except BaseException as error:
++            if primary is None:
++                primary = error
++            else:
++                primary.add_note('Diagnostic retention: ' + repr(error))
+     if primary is not None:
+         raise primary.with_traceback(primary.__traceback__)
+     return result
+--- original/workflow
++++ observed/workflow
+@@ -6,6 +6,8 @@
+       - .github/workflows/res09-hymt3-installed.yml
+       - carr-library/scripts/qualify_installed_hymt3_public.py
+       - carr-library/scripts/res09_installed_hymt3_service.py
++      - carr-library/scripts/res09_installed_hymt3_observer.py
++      - carr-library/scripts/check_installed_hymt3_observer.py
+ permissions:
+   contents: read
+ concurrency:
+@@ -61,6 +63,8 @@
+           $ErrorActionPreference = 'Stop'
+           $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_installed_hymt3_public.py'
+           $wrapper = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/res09_installed_hymt3_service.py'
++          $observer = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/res09_installed_hymt3_observer.py'
++          $contracts = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/check_installed_hymt3_observer.py'
+           $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+           $workflowPath = Join-Path $env:GITHUB_WORKSPACE 'control/.github/workflows/res09-hymt3-installed.yml'
+           $workflowLines = [IO.File]::ReadAllLines($workflowPath, [Text.UTF8Encoding]::new($false, $true))
+@@ -92,11 +96,16 @@
+               raw = path.read_bytes()
+               compile(raw, str(path), 'exec')
+               if path.name == 'res09_installed_hymt3_service.py':
+-                  assert hashlib.sha256(raw).hexdigest() == '063c0448e099845619bc3c338a781ebca41068259aa6d5fd0c919ac2274c0baa'
+-          print('PASS: both controls parse without importing the application.')
++                  assert hashlib.sha256(raw).hexdigest() == '973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2'
++          print('PASS: all four controls parse without importing the application.')
+           '@
+-          $parse | python -I -B -X utf8 - $controller $wrapper
++          $parse | python -I -B -X utf8 - $controller $wrapper $observer $contracts
+           if ($LASTEXITCODE -ne 0) { throw 'Source parsing failed before acquisition.' }
++          $contractOutput = @(& python -I -B -X utf8 $contracts 2>&1)
++          $contractExit = $LASTEXITCODE
++          $contractText = ($contractOutput | ForEach-Object { $_.ToString() }) -join "`n"
++          Write-Output $contractText
++          if ($contractExit -ne 0 -or $contractText -cnotmatch '(?m)^Ran 7 tests in [0-9.]+s\r?$' -or $contractText -cnotmatch '(?m)^OK\r?$') { throw 'All seven complete observer source contracts must pass before acquisition.' }
+           $lines = @(& python -I -B -X utf8 $controller choose-work --product $product)
+           if ($LASTEXITCODE -ne 0 -or $lines.Count -ne 1) { throw 'Exact public work-volume admission failed.' }
+           $choice = [string]$lines[0] | ConvertFrom-Json

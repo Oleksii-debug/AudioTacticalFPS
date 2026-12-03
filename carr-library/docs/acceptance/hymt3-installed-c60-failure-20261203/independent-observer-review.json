@@ -1,0 +1,61 @@
+{
+  "schema": "resonance.installed-hymt3-observer-independent-review/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "review_scope": "Read-only bounded observation/delegation, pipe bytes, retained primary failure and finite diagnostic retention.",
+  "candidate": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "observer": {
+      "git_blob": "5296072145ba91cfc7b84d0413d5c6253c5b3503",
+      "bytes": 12446,
+      "sha256": "c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664"
+    },
+    "wrapper": {
+      "git_blob": "a48aca79021a8ea413ccbcbba98aebebd6cea4cc",
+      "bytes": 22241,
+      "sha256": "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2"
+    },
+    "contracts": {
+      "git_blob": "07f7c758c1a858f804ea0c0b7d92cafc4a20dcb5",
+      "bytes": 8223,
+      "sha256": "2b808113fd929d4f08ab5a7bbcbcc6d956e1ed3d5d195bbec452e092db6edacf",
+      "methods": 7
+    }
+  },
+  "compared": {
+    "original_wrapper": {
+      "git_blob": "09745bee0d7dd1ae8290c5bb3a522d2894703a0d",
+      "bytes": 21301,
+      "sha256": "063c0448e099845619bc3c338a781ebca41068259aa6d5fd0c919ac2274c0baa"
+    },
+    "actual_shipped_bridge": {
+      "git_blob": "4e96c1818275c7ad42d127f2b9cc6b63f106b9cc",
+      "bytes": 26186,
+      "sha256": "81dabd73ebbbabdb05f2261edea7277f667f8118bb1ef6857b76193f755b1041"
+    },
+    "unchanged_application_probe": {
+      "git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+      "bytes": 30349,
+      "sha256": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e"
+    }
+  },
+  "verified": [
+    "Local raw bytes independently hashed to all six named Git blob identities. The complete seven-method contracts source was also fetched directly from the public blob.",
+    "The wrapper differs from09745 only by observer loading/install, one ready event, probe wrapping, and final retention. Original600s readiness, joined shutdown, retained native handle settlement and error acceptance remain unchanged.",
+    "Observed NativeSession delegates actual request route/body/deadline to its exact superclass, returns the exact result and re-raises the same exception. No timeout, HTTP request, retry, model setting or returned text is replaced.",
+    "Observed CountedTransport delegates the exact profile/route/payload/headers/options to the actual CountedTransport. Its profile/wire validation, count bookkeeping and direct application transport remain.",
+    "The actual native _drain calls read1(8192) only; PipeCopy reads once from that same stream, returns exact bytes, and adds bounded observation. It does not add a second pipe reader or consume bytes ahead of the production drain.",
+    "Per stream512KiB prefix and512KiB tail are bounded, hashed and base64 encoded, with observed byte count/truncation. Request/response files have2MiB caps; event/file data share16MiB; at most160 saved files,2048 events and16 recorded observation errors, plus the finite final index.",
+    "Observation failures are recorded without replacing ordinary request results; finish restores factories and fails diagnostic acceptance when retention is incomplete. An existing qualification error remains primary and receives only a diagnostic-retention note.",
+    "The seven authored tests cover exact call-through identity/deadlines, original exception identity, pipe bytes, bounded prefix/tail, actual observed settlement, factory restoration, and retention refusal. They use tiny source fixtures; this reviewer did not run them."
+  ],
+  "material_findings": [],
+  "boundaries": {
+    "reviewer_execution": "NOT_RUN",
+    "windows_execution": "NOT_RUN",
+    "model_download_or_inference": "NOT_RUN",
+    "language_quality": "NOT_ASSESSED",
+    "product_source_changes": "NONE",
+    "existing_hy_failure_cause": "Not established by source review; this observer is intended to retain the missing actual request/native evidence.",
+    "receiver": "Existing private recipient35b760 remains inactive with core assets NULL; no source rebind or activation performed."
+  }
+}

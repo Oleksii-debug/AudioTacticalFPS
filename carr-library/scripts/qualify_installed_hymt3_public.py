@@ -1,8 +1,8 @@
 """One public Windows source-built installation and ordinary Hy-MT3 service run.
 
 This is complementary installed acceptance, not private ZIP receiving or a new
-linguistic-quality run. The unchanged shipped setup/start and existing 09745
-ordinary wrapper retain their current guards. Only public immutable originals
+linguistic-quality run. The unchanged shipped setup/start and original ordinary wrapper guards remain;
+a qualification-only observer retains the otherwise lost failure diagnostics. Only public immutable originals
 are acquired; the actual application/native phase runs under the outer firewall.
 """
 from __future__ import annotations
@@ -60,7 +60,10 @@ MAX_LOG = 16 * 1024**2
 MAX_SOURCE_FILE = 32 * 1024**2
 MAX_SOURCE_TOTAL = 256 * 1024**2
 WRAPPER_NAME = "res09_installed_hymt3_service.py"
-WRAPPER_SHA256 = "063c0448e099845619bc3c338a781ebca41068259aa6d5fd0c919ac2274c0baa"
+WRAPPER_SHA256 = "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2"
+OBSERVER_NAME = "res09_installed_hymt3_observer.py"
+OBSERVER_SHA256 = "c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664"
+OBSERVER_CHECKS = "check_installed_hymt3_observer.py"
 LOCK_SHA256 = "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
 SOURCE_FILE_COUNT = 3755
 INSTALLED_PYTHON_FILES = 471
@@ -458,14 +461,17 @@ def controller_identity():
     commit = git(CONTROL, "rev-parse", "HEAD").decode("ascii").strip()
     require(commit == os.environ.get("GITHUB_SHA"), "The workflow/controller revision differs.")
     rows = {}
-    for name in (Path(__file__).name, WRAPPER_NAME):
+    for name in (Path(__file__).name, WRAPPER_NAME, OBSERVER_NAME, OBSERVER_CHECKS):
         relative = "carr-library/scripts/" + name
         raw = ordinary_bytes(CONTROL / relative)
         expected = git(CONTROL, "rev-parse", "HEAD:" + relative).decode("ascii").strip()
         require(blob_id(raw) == expected, "Checked-out controller bytes differ.")
         if name == WRAPPER_NAME:
             require(hashlib.sha256(raw).hexdigest() == WRAPPER_SHA256,
-                    "Use the exact unchanged installed service wrapper.")
+                    "Use the exact reviewed observed installed service wrapper.")
+        if name == OBSERVER_NAME:
+            require(hashlib.sha256(raw).hexdigest() == OBSERVER_SHA256,
+                    "The qualification-only observer differs.")
         rows[relative] = {"git_blob": expected, "bytes": len(raw),
                           "sha256": hashlib.sha256(raw).hexdigest()}
     return {"workflow_commit": commit, "files": rows}

@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_service.py", line 413, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\_temp\hymt3-installed-47194678932-1\bundle\.venv\Lib\site-packages\carr_library\installation_lease.py", line 270, in guarded
+    return callback(arguments, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_service.py", line 408, in main
+    raise primary.with_traceback(primary.__traceback__)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_service.py", line 378, in main
+    report['application'] = qualify(helper, args.manifest.resolve(strict=True), product, evidence)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_service.py", line 325, in qualify
+    raise primary.with_traceback(primary.__traceback__)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\res09_installed_hymt3_service.py", line 274, in qualify
+    report = probe.run(ready_rows[0]['endpoint'], FAMILY, evidence / 'ordinary-application')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_local_runtime_probe.py", line 446, in run
+    require(service.resume(identity)['status'] == 'complete', 'Reopened job did not finish.')
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47194678932-1\bundle\.venv\Lib\site-packages\carr_library\assistant\translation.py", line 409, in resume
+    raw = self.gateway.perform(profile, request, approval=approval, operation_id=operation,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47194678932-1\bundle\.venv\Lib\site-packages\carr_library\providers.py", line 1367, in perform
+    return self._perform_reserved(profile, request, approval, operation_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\_temp\hymt3-installed-47194678932-1\bundle\.venv\Lib\site-packages\carr_library\providers.py", line 1424, in _perform_reserved
+    raise ProviderError('Provider operation did not complete. Review its uncertain charge status before retrying.') from None
+carr_library.providers.ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.
+Translator cleanup/readback: TimeoutError('timed out')

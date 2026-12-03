@@ -235,10 +235,18 @@ class NativeObservation:
 
 
 def qualify(helper, manifest_path, product, evidence):
+    observer_path = Path(__file__).with_name('res09_installed_hymt3_observer.py')
+    observer_raw = read(observer_path)
+    require(digest(observer_raw) == 'c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664',
+            'The qualification-only observer changed.')
+    observer_module = load_bytes('resonance_installed_hymt3_observer', observer_path, observer_raw)
+    observer = observer_module.Observation(evidence / 'diagnostics')
+    observer.install_helper(helper)
     stopped, ready, finished = threading.Event(), threading.Event(), threading.Event()
     ready_rows, bridge_results, bridge_errors = [], [], []
     def on_ready(value):
         ready_rows.append(dict(value))
+        observer.event('bridge_ready', value=dict(value))
         ready.set()
     def bridge():
         try:
@@ -271,6 +279,7 @@ def qualify(helper, manifest_path, product, evidence):
         raw = read(path)
         require(git_blob(raw) == PROBE_BLOB, 'The unchanged application probe differs.')
         probe = load_bytes('resonance_existing_local_translation_probe', path, raw)
+        observer.install_probe(probe)
         report = probe.run(ready_rows[0]['endpoint'], FAMILY, evidence / 'ordinary-application')
         require(report['status'] == 'APPLICATION_PATH_PASS'
                 and [row['direction'] for row in report['directions']] == ['en-uk', 'uk-en']
@@ -321,6 +330,14 @@ def qualify(helper, manifest_path, product, evidence):
                         primary = error
                     else:
                         primary.add_note('Native observation close: ' + repr(error))
+        try:
+            observer.finish(helper, ready=ready_rows, partial_result=result,
+                            bridge_errors=bridge_errors, primary=primary)
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                primary.add_note('Diagnostic retention: ' + repr(error))
     if primary is not None:
         raise primary.with_traceback(primary.__traceback__)
     return result
