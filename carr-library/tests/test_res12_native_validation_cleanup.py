@@ -81,8 +81,7 @@ def test_validation_error_survives_close_error(tmp_path, monkeypatch, phase):
             m.setattr(os, 'close', close_then_fail)
             with pytest.raises(ResourceStateError) as caught:
                 getattr(lock, phase)()
-            if phase == 'acquire':
-                assert caught.value.__cause__ is primary
+            assert caught.value.__cause__ is primary
             assert any('close also failed' in note
                        for note in getattr(caught.value, '__notes__', ()))
             assert closed == [descriptor]
