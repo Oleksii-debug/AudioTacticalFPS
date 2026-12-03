@@ -414,6 +414,29 @@ def test_complete_rebuild_survives_launcher_clock_changes(assembly, monkeypatch,
     assert second["manifest_sha256"] == first["manifest_sha256"]
 
 
+@pytest.mark.parametrize("version", ["2.3.5", "2.4.6", "9.9.9"])
+def test_shared_packages_use_one_exact_inference_profile(assembly, version):
+    inference = assembly.module.BUNDLE.read_lock(assembly.module.HERE / "windows-semantic-cp311.lock")
+    core = assembly.module.BUNDLE.read_lock(assembly.module.HERE / "windows-cp311.lock")
+    assert inference["numpy"][0] == "2.3.5"
+    assert core["numpy"][0] == "2.4.6"
+    wheel(assembly.wheels, "numpy", version, tag="cp311-cp311-win_amd64")
+    assembly.relock()
+    if version != inference["numpy"][0]:
+        with pytest.raises(ValueError, match="inference profile: numpy"):
+            assembly.module.build(**assembly.args)
+        assert not assembly.args["output"].exists()
+        return
+    assembly.module.build(**assembly.args)
+    output = assembly.args["output"]
+    preparation = json.loads((output / "provenance/preparation.json").read_text())
+    profile = output / "provenance/windows-semantic-cp311.lock"
+    assert preparation["shared_dependency_profile"] == "windows-semantic-cp311.lock"
+    assert preparation["shared_dependency_profile_sha256"] == digest(profile)
+    assert profile.read_bytes() == (assembly.module.HERE / "windows-semantic-cp311.lock").read_bytes()
+    assert "provenance/windows-semantic-cp311.lock" in dict(LocalModelManifest.load(output / "runtime-manifest.json").files)
+
+
 def test_public_probe_preserves_os_rows_and_accepts_bundled_prerequisites(monkeypatch, tmp_path):
     probe = load("public_probe_native_closure_test", ROOT / "scripts/public_windows_asr_probe.py")
     rows = []
