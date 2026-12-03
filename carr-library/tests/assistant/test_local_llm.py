@@ -346,6 +346,9 @@ def test_source_reference_uses_one_bound_request_and_retains_raw_ledger_receipt(
         'content': json.dumps(setup.result['document'])}}]}).encode('utf-8')
     def forbidden(*args, **kwargs):
         pytest.fail('Resolving a literal source reference executed or submitted a job.')
+    from carr_library.assistant.production import LocalProduction
+    setup.service = AssistantService(setup.app, production=LocalProduction(
+        setup.app.root, registry=SimpleNamespace(voices=forbidden), renderer=forbidden))
     monkeypatch.setattr(setup.service, 'submit', forbidden)
     monkeypatch.setattr(setup.service, 'run', forbidden)
     grant = approve(setup, instruction)
