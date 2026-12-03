@@ -406,3 +406,314 @@ def test_normal_rtl_unicode_names_remain_unchanged():
     name = 'أحمد محمود'
     result = parse_crossref(encoded(crossref(author=[{'name': name}])), DOI)
     assert result.authors == (name,)
+
+
+
+def _isbn_page(*records, total=None):
+    return {'status': 'ok', 'message-type': 'work-list', 'message': {
+        'total-results': len(records) if total is None else total,
+        'items-per-page': 10, 'items': list(records)}}
+
+
+@pytest.mark.parametrize('selected', (
+    'ISBN-10: 0-306-40615-2', '978-0-306-40615-7', ' 9780306406157 ', '0306406152'))
+def test_isbn_lookup_uses_the_existing_checksum_and_equivalence_key(selected):
+    from carr_library.acquisition.models import normalize_lookup_isbn
+    from carr_library.acquisition.providers import isbn_request
+    assert normalize_lookup_isbn(selected) == '9780306406157'
+    query = isbn_request(selected)
+    assert query.provider == 'crossref' and query.endpoint == 'https://api.crossref.org/works'
+    assert query.query == (('filter', 'isbn:9780306406157'), ('rows', '10'))
+
+
+def test_isbn_work_list_keeps_each_real_doi_and_exact_raw_response_without_book_or_rights_inference():
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    first = crossref(ISBN=['0-306-40615-2'], type='book', title=['Entire deposited book'])['message']
+    second = crossref(DOI='10.1234/chapter', ISBN=['9780306406157'], type='book-chapter',
+        title=['Deposited chapter'], link=[{'URL': 'https://publisher.example/chapter.pdf',
+            'content-type': 'application/pdf'}])['message']
+    raw = b'\n' + encoded(_isbn_page(first, second)) + b'\n'
+    result = parse_crossref_isbn(raw, 'ISBN 0306406152')
+    assert result.isbn == '9780306406157' and result.total_results == 2
+    assert [row.doi for row in result.records] == [DOI, '10.1234/chapter']
+    assert [row.title for row in result.records] == ['Entire deposited book', 'Deposited chapter']
+    assert result.records[0].item_type == 'book' and result.records[1].item_type == 'other'
+    for row in result.records:
+        assert row.raw_json is raw and row.raw_sha256 == sha256(raw).hexdigest()
+        assert row.source_url == 'https://api.crossref.org/works?filter=isbn%3A9780306406157&rows=10'
+    link, = result.records[1].locations
+    assert link.license == '' and link.reported_open_access is None
+    assert result.records[1].authors == ('Олексій Тест', '東京研究会')
+
+
+def test_isbn_empty_and_bounded_first_page_do_not_claim_an_exhaustive_book_database():
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    empty = parse_crossref_isbn(encoded(_isbn_page()), '9780306406157')
+    assert empty.records == () and empty.total_results == 0
+    items = [crossref(DOI=f'10.1234/chapter-{index}', ISBN=['9780306406157'])['message']
+             for index in range(10)]
+    result = parse_crossref_isbn(encoded(_isbn_page(*items, total=500)), '9780306406157')
+    assert len(result.records) == 10 and result.total_results == 500
+    assert len({row.doi for row in result.records}) == 10
+
+
+@pytest.mark.parametrize('alter', (
+    'wrong-type', 'boolean-count', 'negative-count', 'missing-items', 'partial-page',
+    'excess-items', 'duplicate-doi', 'missing-doi', 'invalid-doi', 'wrong-isbn',
+    'missing-isbn', 'bad-checksum', 'boolean-page-size', 'changed-page-size', 'not-ok'))
+def test_isbn_result_cannot_adopt_mismatching_or_incomplete_provider_identity(alter):
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    record = crossref(ISBN=['9780306406157'])['message']
+    value = _isbn_page(record)
+    message = value['message']
+    if alter == 'wrong-type': value['message-type'] = 'work'
+    elif alter == 'boolean-count': message['total-results'] = True
+    elif alter == 'negative-count': message['total-results'] = -1
+    elif alter == 'missing-items': del message['items']
+    elif alter == 'partial-page': message['total-results'] = 2
+    elif alter == 'excess-items':
+        message['items'] = [record] * 11
+        message['total-results'] = 11
+    elif alter == 'duplicate-doi':
+        message['items'] = [record, dict(record)]
+        message['total-results'] = 2
+    elif alter == 'missing-doi': del record['DOI']
+    elif alter == 'invalid-doi': record['DOI'] = 'invented-book-identifier'
+    elif alter == 'wrong-isbn': record['ISBN'] = ['9781861972712']
+    elif alter == 'missing-isbn': del record['ISBN']
+    elif alter == 'bad-checksum': record['ISBN'] = ['9780306406158']
+    elif alter == 'boolean-page-size': message['items-per-page'] = True
+    elif alter == 'changed-page-size': message['items-per-page'] = 1000
+    else: value['status'] = 'failed'
+    with pytest.raises((ValueError, TypeError)):
+        parse_crossref_isbn(encoded(value), '9780306406157')
+
+
+@pytest.mark.parametrize('query', (
+    (('filter', 'isbn:9780306406157'), ('rows', '11')),
+    (('filter', 'isbn:9780306406157,has-full-text:true'), ('rows', '10')),
+    (('filter', 'isbn:9780306406158'), ('rows', '10')),
+    (('filter', 'isbn:0306406152'), ('rows', '10')),
+    (('rows', '10'),),
+    (('filter', 'isbn:9780306406157'), ('rows', '10'), ('cursor', '*')),
+    (('filter', 'isbn:9780306406157'), ('rows', '10'), ('query', 'private text')),
+    (('filter', 'isbn:9780306406157'), ('rows', '10'), ('filter', 'isbn:9781861972712')),
+))
+def test_isbn_request_cannot_broaden_to_fuzzy_query_cursor_or_another_filter(query):
+    with pytest.raises(ValueError):
+        ProviderRequest('crossref', 'https://api.crossref.org/works', query)
+
+
+def test_isbn_cancellation_during_actual_second_record_keeps_no_partial_result(monkeypatch):
+    from threading import Event
+    from carr_library.acquisition import providers
+    stop, observed = Event(), []
+    actual = providers._crossref_record
+    def record(*args, **kwargs):
+        result = actual(*args, **kwargs)
+        observed.append(result.doi)
+        stop.set()
+        return result
+    monkeypatch.setattr(providers, '_crossref_record', record)
+    raw = encoded(_isbn_page(
+        crossref(ISBN=['9780306406157'])['message'],
+        crossref(DOI='10.1234/second', ISBN=['9780306406157'])['message']))
+    with pytest.raises(InterruptedError):
+        providers.parse_crossref_isbn(raw, '9780306406157', cancelled=stop.is_set)
+    assert observed == [DOI]
+
+
+@pytest.mark.parametrize('permission', (False, None, 1, 'true'))
+def test_isbn_lookup_denial_precedes_the_transport(permission):
+    from carr_library.acquisition.providers import lookup_isbn
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append(args)
+        raise AssertionError('No request without exact boolean consent.')
+    with pytest.raises(PermissionError):
+        lookup_isbn('9780306406157', transport=forbidden, consent=permission)
+    assert calls == []
+
+
+# OpenAlex uses the same bounded immutable preview and explicit consent boundary.
+def openalex_record(**changes):
+    location = dict(landing_page_url='https://repository.example/record',
+        pdf_url='https://repository.example/paper.pdf', is_oa=True,
+        license='cc-by', version='acceptedVersion',
+        source={'display_name': 'Synthetic journal', 'type': 'repository',
+                'host_organization_name': 'Not necessarily a publisher'})
+    value = dict(id='https://openalex.org/W123456789', doi='https://doi.org/' + DOI,
+        title='Точне джерело', display_name='Точне джерело', type='article',
+        publication_year=2024, language='uk',
+        authorships=[{'raw_author_name': 'Олексій Тест',
+                      'author': {'display_name': 'Different normalized identity'}},
+                     {'author': {'display_name': '東京研究会'}}],
+        biblio={'volume': '7', 'issue': '2', 'first_page': 'e12', 'last_page': 'e19'},
+        primary_location=location, best_oa_location=location,
+        locations=[location], locations_count=1,
+        abstract_inverted_index={'source': [1], 'Exact': [0, 2]})
+    value.update(changes)
+    return value
+
+
+def test_openalex_exact_raw_order_extent_and_per_copy_claims():
+    from carr_library.acquisition.providers import parse_openalex
+    raw = b'\n ' + encoded(openalex_record()) + b' \n'
+    result = parse_openalex(raw, 'https://doi.org/10.1234/TEST')
+    assert result.doi == DOI and result.provider == 'openalex'
+    assert result.title == 'Точне джерело'
+    assert result.authors == ('Олексій Тест', '東京研究会')
+    assert (result.year, result.item_type, result.container_title) == (
+        '2024', 'article', 'Synthetic journal')
+    assert (result.volume, result.issue, result.pages) == ('7', '2', 'e12–e19')
+    assert result.publisher == '' and result.isbn == ()
+    assert result.abstract == 'Exact source Exact'
+    assert result.raw_json == raw and result.raw_sha256 == sha256(raw).hexdigest()
+    assert result.source_url == 'https://api.openalex.org/works/https://doi.org/10.1234%2Ftest'
+    location, = result.locations  # primary and best pointers are exact duplicates
+    assert (location.version, location.license, location.reported_open_access) == (
+        'acceptedVersion', 'cc-by', True)
+    assert location.format == 'pdf' and location.host_type == 'repository'
+    assert 'raw_json=' not in repr(result)
+    assert any('metadata' in warning and 'language' in warning for warning in result.warnings)
+    assert any('not a reuse license' in warning for warning in result.warnings)
+
+
+def test_openalex_missing_fields_and_closed_copies_do_not_inherit_open_rights():
+    from carr_library.acquisition.providers import parse_openalex
+    closed = dict(pdf_url='https://publisher.example/closed.pdf', is_oa=False,
+                  version='publishedVersion', license=None)
+    unknown = dict(landing_page_url='https://repository.example/unknown')
+    result = parse_openalex(encoded(openalex_record(authorships=[], title=None,
+        display_name=None, publication_year=None, biblio={'last_page': '99'},
+        primary_location=None, best_oa_location=None, locations=[closed, unknown],
+        locations_count=2, abstract_inverted_index=None, language=None,
+        open_access={'is_oa': True, 'oa_url': 'https://elsewhere.example/free.pdf'},
+        content_urls={'pdf': 'https://content.openalex.org/works/W123.pdf?api_key=PRIVATE'},
+        is_retracted=True, is_pulled=True)), DOI)
+    assert (result.title, result.authors, result.year, result.pages, result.abstract) == ('', (), '', '', '')
+    assert [(copy.reported_open_access, copy.license, copy.format) for copy in result.locations] == [
+        (False, '', 'pdf'), (None, '', 'html')]
+    assert all('content.openalex.org' not in copy.url and 'elsewhere' not in copy.url
+               for copy in result.locations)
+    assert any('is_retracted' in warning for warning in result.warnings)
+    assert any('is_pulled' in warning for warning in result.warnings)
+    assert any('no page extent' in warning for warning in result.warnings)
+    assert 'PRIVATE' not in '\n'.join(result.warnings)
+
+
+@pytest.mark.parametrize('problem', (
+    'different-doi', 'invalid-id', 'authors-truncated', 'too-many-authors',
+    'too-many-locations', 'incomplete-locations', 'boolean-location-count',
+    'false-best-oa', 'string-oa', 'boolean-year', 'invalid-title', 'invalid-status',
+))
+def test_openalex_refuses_wrong_identity_incomplete_or_untyped_metadata(problem):
+    from carr_library.acquisition.providers import parse_openalex
+    record = openalex_record()
+    if problem == 'different-doi':
+        record['doi'] = 'https://doi.org/10.1234/other'
+        # A merged/preprint alias is not the requested publication's main DOI.
+        record['ids'] = {'doi': 'https://doi.org/' + DOI}
+        record['locations'][0]['doi'] = 'https://doi.org/' + DOI
+    elif problem == 'invalid-id': record['id'] = 'https://other.example/W123'
+    elif problem == 'authors-truncated': record['is_authors_truncated'] = True
+    elif problem == 'too-many-authors': record['authorships'] *= MAX_AUTHORS
+    elif problem == 'too-many-locations': record['locations'] *= MAX_LOCATIONS + 1
+    elif problem == 'incomplete-locations': record['locations_count'] = 2
+    elif problem == 'boolean-location-count': record['locations_count'] = True
+    elif problem == 'false-best-oa': record['best_oa_location']['is_oa'] = False
+    elif problem == 'string-oa': record['locations'][0]['is_oa'] = 'true'
+    elif problem == 'boolean-year': record['publication_year'] = True
+    elif problem == 'invalid-title': record['title'] = 7
+    elif problem == 'invalid-status': record['is_retracted'] = 'false'
+    with pytest.raises(ValueError):
+        parse_openalex(encoded(record), DOI)
+
+
+@pytest.mark.parametrize('problem', (
+    'duplicate', 'negative', 'boolean', 'gap', 'oversized-position',
+    'not-a-list', 'empty-position-list', 'excessive-output',
+))
+def test_openalex_abstract_positions_are_complete_typed_and_bounded(problem):
+    from carr_library.acquisition.providers import parse_openalex
+    values = {
+        'duplicate': {'a': [0], 'b': [0]},
+        'negative': {'a': [-1]}, 'boolean': {'a': [True]},
+        'gap': {'a': [1]}, 'oversized-position': {'a': [100_000]},
+        'not-a-list': {'a': '0'}, 'empty-position-list': {'a': []},
+        'excessive-output': {'a' * 100_000: [0, 1]},
+    }
+    with pytest.raises(ValueError):
+        parse_openalex(encoded(openalex_record(abstract_inverted_index=values[problem])), DOI)
+
+
+def test_openalex_unsafe_urls_and_missing_license_remain_explicit_claims():
+    from carr_library.acquisition.providers import parse_openalex
+    record = openalex_record()
+    copy = record['locations'][0]
+    copy['pdf_url'] = 'https://repository.example/paper.pdf?token=PRIVATE'
+    copy['license'] = None
+    result = parse_openalex(encoded(record), DOI)
+    location, = result.locations
+    assert location.url == 'https://repository.example/record' and location.format == 'html'
+    assert location.license == '' and location.reported_open_access is True
+    assert 'PRIVATE' not in '\n'.join(result.warnings)
+    assert any('unsafe' in warning for warning in result.warnings)
+    assert any('no explicit reuse license' in warning for warning in result.warnings)
+
+
+def test_openalex_cancel_during_actual_abstract_reconstruction_never_returns_preview(monkeypatch):
+    import carr_library.acquisition.providers as providers
+    original = providers._openalex_abstract
+    active = False
+    checks = 0
+    def scan(value, cancelled):
+        nonlocal active
+        active = True
+        return original(value, cancelled)
+    def cancelled():
+        nonlocal checks
+        if active:
+            checks += 1
+        return checks >= 3
+    monkeypatch.setattr(providers, '_openalex_abstract', scan)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        providers.parse_openalex(encoded(openalex_record()), DOI, cancelled=cancelled)
+    assert checks == 3
+
+
+def test_openalex_keyless_exact_request_cannot_become_search_or_credential_request():
+    request = provider_request('openalex', DOI, config=ProviderConfig(
+        crossref_mailto='private-crossref@example.org', unpaywall_email='private-unpaywall@example.org'))
+    assert request.endpoint == 'https://api.openalex.org/works/https://doi.org/10.1234%2Ftest'
+    assert request.query == ()
+    for endpoint, query in (
+        ('https://api.openalex.org/works', ()),
+        (request.endpoint, (('api_key', 'NEVER-READ'),)),
+        (request.endpoint, (('mailto', 'private@example.org'),)),
+        (request.endpoint, (('cursor', '*'),)),
+        ('https://api.openalex.org/works/W123', ()),
+        ('https://content.openalex.org/works/https://doi.org/10.1234%2Ftest', ()),
+    ):
+        with pytest.raises(ValueError):
+            ProviderRequest('openalex', endpoint, query)
+    calls = []
+    for consent in (False, 1):
+        with pytest.raises(PermissionError):
+            lookup_doi('openalex', DOI, transport=lambda *a, **k: calls.append(a), consent=consent)
+    assert calls == []
+
+
+def test_openalex_conflicting_copy_claims_are_never_coalesced_by_url():
+    from carr_library.acquisition.providers import parse_openalex
+    record = openalex_record()
+    original = record['locations'][0]
+    closed = dict(original, is_oa=False, license=None, version='publishedVersion')
+    record.update(locations=[original, closed], locations_count=2)
+    result = parse_openalex(encoded(record), DOI)
+    assert len(result.locations) == 2
+    assert {copy.url for copy in result.locations} == {original['pdf_url']}
+    assert {(copy.reported_open_access, copy.license, copy.version)
+            for copy in result.locations} == {
+                (True, 'cc-by', 'acceptedVersion'), (False, '', 'publishedVersion')}
+    assert result.locations[0].id != result.locations[1].id

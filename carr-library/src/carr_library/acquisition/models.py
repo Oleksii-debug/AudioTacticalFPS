@@ -12,19 +12,22 @@ import unicodedata
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 from ..research.academic_library import normalize_doi as _catalog_doi
+from ..research.academic_library import normalize_isbn as _catalog_isbn, _isbn_key
 
 
-PROVIDERS = ('crossref', 'unpaywall', 'europe_pmc')
+PROVIDERS = ('crossref', 'unpaywall', 'europe_pmc', 'openalex')
 PROVIDER_HOSTS = {
     'crossref': 'api.crossref.org',
     'unpaywall': 'api.unpaywall.org',
     'europe_pmc': 'www.ebi.ac.uk',
+    'openalex': 'api.openalex.org',
 }
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_TEXT = 4000
 MAX_ABSTRACT = 100_000
 MAX_AUTHORS = 100
 MAX_LOCATIONS = 100
+MAX_ISBN_RESULTS = 10
 MAX_URL = 4000
 _BIDI = frozenset('\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069')
 
@@ -35,6 +38,14 @@ def normalize_doi(value):
     if not doi:
         raise ValueError('Enter a DOI to look up.')
     return doi
+
+
+def normalize_lookup_isbn(value):
+    """Reuse catalog checksums and its equivalent ISBN-10/978-ISBN-13 key."""
+    isbn = _catalog_isbn(value)
+    if not isbn:
+        raise ValueError('Enter a checksum-valid ISBN-10 or ISBN-13 to look up.')
+    return _isbn_key(isbn)
 
 
 def text_value(value, name, maximum=MAX_TEXT, *, multiline=False):
@@ -138,15 +149,22 @@ class ProviderRequest:
                 or not isinstance(self.query, tuple) or len(self.query) > 4):
             raise ValueError('Invalid provider request.')
         path = parts.path
-        prefix = {'crossref': '/works/', 'unpaywall': '/v2/'}.get(self.provider)
-        if prefix:
+        isbn_search = self.provider == 'crossref' and path == '/works'
+        prefix = {'crossref': '/works/', 'unpaywall': '/v2/',
+                  'openalex': '/works/https://doi.org/'}.get(self.provider)
+        if isbn_search:
+            pass  # The exact bounded ISBN query is checked below.
+        elif prefix:
             if not path.startswith(prefix):
                 raise ValueError('Invalid provider endpoint.')
             normalize_doi(unquote(path[len(prefix):], errors='strict'))
         elif path != '/europepmc/webservices/rest/search':
             raise ValueError('Invalid provider endpoint.')
         allowed = {'crossref': {'mailto'}, 'unpaywall': {'email'},
-                   'europe_pmc': {'query', 'format', 'resultType', 'pageSize'}}[self.provider]
+                   'europe_pmc': {'query', 'format', 'resultType', 'pageSize'},
+                   'openalex': set()}[self.provider]
+        if isbn_search:
+            allowed = {'filter', 'rows'}
         seen = set()
         for pair in self.query:
             if (not isinstance(pair, tuple) or len(pair) != 2
@@ -154,6 +172,13 @@ class ProviderRequest:
                 raise ValueError('Invalid provider query.')
             seen.add(pair[0])
             text_value(pair[1], 'Provider query', MAX_URL)
+        if isbn_search:
+            values = dict(self.query)
+            selected = values.get('filter', '')
+            if (set(values) != {'filter', 'rows'} or not selected.startswith('isbn:')
+                    or normalize_lookup_isbn(selected[5:]) != selected[5:]
+                    or values['rows'] != str(MAX_ISBN_RESULTS)):
+                raise ValueError('Crossref ISBN lookup requires one exact ISBN and the fixed result limit.')
 
 
 @dataclass(frozen=True)
@@ -242,3 +267,22 @@ class MetadataPreview:
             object.__setattr__(self, 'raw_sha256', digest)
         elif self.raw_sha256:
             raise ValueError('A response digest requires the preserved response bytes.')
+
+
+@dataclass(frozen=True)
+class IsbnMetadataResult:
+    isbn: str
+    total_results: int
+    records: tuple[MetadataPreview, ...]
+
+    def __post_init__(self):
+        if normalize_lookup_isbn(self.isbn) != self.isbn:
+            raise ValueError('The ISBN result must use the catalog equivalence key.')
+        if (type(self.total_results) is not int or not 0 <= self.total_results <= 2**63 - 1
+                or not isinstance(self.records, tuple)
+                or len(self.records) != min(MAX_ISBN_RESULTS, self.total_results)
+                or any(not isinstance(row, MetadataPreview) or row.provider != 'crossref'
+                       or self.isbn not in tuple(normalize_lookup_isbn(value) for value in row.isbn)
+                       for row in self.records)
+                or len({row.doi for row in self.records}) != len(self.records)):
+            raise ValueError('Invalid bounded Crossref ISBN result.')

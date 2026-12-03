@@ -45,6 +45,15 @@ class AcquisitionPreview:
 
 
 @dataclass(frozen=True)
+class IsbnSearchPreview:
+    isbn: str
+    total_results: int
+    previews: tuple[AcquisitionPreview, ...]
+    coverage: str = ('Crossref DOI records with this deposited ISBN, including chapters; '
+                     'at most ten results from one response. This is not a complete book database.')
+
+
+@dataclass(frozen=True)
 class AcquisitionResult:
     path: Path
     receipt_path: Path
@@ -178,10 +187,10 @@ class AcquisitionService:
         doi = normalize_doi(doi)
         if not doi:
             raise ValueError('Enter a DOI to look up.')
-        if (not isinstance(providers, (tuple, list)) or not providers or len(providers) > 3
+        if (not isinstance(providers, (tuple, list)) or not providers or len(providers) > 4
                 or len(set(providers)) != len(providers)
                 or any(provider not in PROVIDER_HOSTS for provider in providers)):
-            raise ValueError('Select Crossref, Europe PMC, or Unpaywall once each.')
+            raise ValueError('Select Crossref, Europe PMC, Unpaywall, or OpenAlex once each.')
         providers = tuple(providers)
         config = provider_api.ProviderConfig(unpaywall_email=unpaywall_email)
         if not isinstance(unpaywall_email, str):
@@ -244,6 +253,44 @@ class AcquisitionService:
                        sum(_preview_bytes(item) for item in self._previews.values()) > 24 * 1024 * 1024):
                     self._previews.pop(next(iter(self._previews)))
             return preview
+        finally:
+            self._lookup_lock.release()
+
+    def lookup_isbn(self, workspace, isbn, *, online_allowed=False, cancelled=lambda: False):
+        """Return reviewed DOI candidates under the same preview token authority."""
+        self._scope(workspace, cancelled)
+        if online_allowed is not True:
+            raise PermissionError('Online ISBN lookup is disabled. Approve this request explicitly.')
+        from .models import normalize_lookup_isbn
+        isbn = normalize_lookup_isbn(isbn)
+        if not self._lookup_lock.acquire(blocking=False):
+            raise ValueError('An acquisition lookup is already running. Cancel it or wait for it to finish.')
+        try:
+            transport = self.transport_factory(NetworkConsent(
+                True, 'metadata', (PROVIDER_HOSTS['crossref'],), timeout=60.0))
+            result = provider_api.lookup_isbn(isbn, transport=transport,
+                consent=True, cancelled=cancelled)
+            self._scope(workspace, cancelled)
+            fetched = _utc()
+            previews = tuple(AcquisitionPreview(uuid4().hex, workspace, record.doi, record,
+                (record,), record.locations, tuple(dict.fromkeys((*record.warnings,
+                    'This DOI record has the requested deposited ISBN; it may describe a chapter rather than the complete book.',
+                    'Online metadata and access statements are provider claims; they do not verify source text or citation page numbers.'))),
+                fetched) for record in result.records)
+            # Ten exact 2 MiB responses fit within the existing 24 MiB token
+            # inventory. No second cache, store or automatic DOI request exists.
+            with self._lock:
+                pending = dict(self._previews)
+                for preview in previews:
+                    pending[preview.token] = preview
+                while (len(pending) > 128 or
+                       sum(_preview_bytes(item) for item in pending.values()) > 24 * 1024 * 1024):
+                    pending.pop(next(iter(pending)))
+                # Do not expose any new token or evict an existing preview if
+                # cancellation or workspace revocation wins before publication.
+                self._scope(workspace, cancelled)
+                self._previews = pending
+            return IsbnSearchPreview(result.isbn, result.total_results, previews)
         finally:
             self._lookup_lock.release()
 

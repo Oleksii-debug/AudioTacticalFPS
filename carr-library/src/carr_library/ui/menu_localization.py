@@ -69,7 +69,7 @@ _ACTION_UK = {
     'Review reference metadata for selected book': 'Перевірити бібліографічні дані вибраної книжки',
     'Export library or collection bibliography': 'Експортувати бібліографію бібліотеки або колекції',
     'Academic library...': 'Академічна бібліотека...',
-    'DOI lookup and open-access sources...': 'Пошук за DOI й джерела у відкритому доступі...',
+    'DOI or ISBN lookup and open-access sources...': 'Пошук за DOI або ISBN і джерела у відкритому доступі...',
     'Add selected book to academic library': 'Додати вибрану книжку до академічної бібліотеки',
     'Compare sources in active topic': 'Порівняти джерела активної теми',
     'Export research outline with subtopics': 'Експортувати план дослідження з підтемами',

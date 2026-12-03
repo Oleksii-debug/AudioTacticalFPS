@@ -1068,12 +1068,13 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
                         return
-                    path = Path(dialog.GetPath())
+                    path = dialog.GetPath()
                 finally:
                     dialog.Destroy()
                 approval = approve_export_destination(self, path, private_root=self.controller.library.root)
                 if approval is None:
                     return
+                path = approval.requested
                 self.export_to(path, format=format, identity=identity, include_notes=include_notes,
                                approval=approval)
             except Exception as exc:

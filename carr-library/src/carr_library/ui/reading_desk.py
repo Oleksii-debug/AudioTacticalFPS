@@ -183,10 +183,18 @@ class ReadingDialog:
         self.accelerators = []
         self._accelerator_ids = []
         layout = wx.BoxSizer(wx.VERTICAL)
+        # Native edit accessibility derives its label from the preceding HWND.
+        # Keep each visible label immediately before its edit in creation order.
+        self.location_label = wx.StaticText(self.dialog)
+        self.location_label.SetLabelText('Current source location and verification status')
+        layout.Add(self.location_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.location = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.location.SetName('Current source location and verification status')
         self.location.SetMinSize((-1, 90))
         layout.Add(self.location, 0, wx.EXPAND | wx.ALL, 8)
+        self.text_label = wx.StaticText(self.dialog)
+        self.text_label.SetLabelText('Full source page or text segment')
+        layout.Add(self.text_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.text = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.text.SetName('Full source page or text segment')
         layout.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -221,6 +229,9 @@ class ReadingDialog:
         self._button(bookmarks, 'Read aloud from this source...', self.read_aloud,
                      command_id='reader.speak')
         layout.Add(bookmarks, 0, wx.EXPAND | wx.ALL, 4)
+        self.status_label = wx.StaticText(self.dialog)
+        self.status_label.SetLabelText('Reading operation status')
+        layout.Add(self.status_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName('Reading operation status')
         self.status.SetMinSize((-1, 65))
@@ -389,6 +400,8 @@ class ReadingDialog:
         def show(page):
             self.location.ChangeValue(location_text(page))
             self.location.SetInsertionPoint(0)
+            self.status.ChangeValue('Current source location checked.')
+            self.status.SetInsertionPoint(0)
             self.location.SetFocus()
         self._run('Checking current source location', self.controller.where, show)
 

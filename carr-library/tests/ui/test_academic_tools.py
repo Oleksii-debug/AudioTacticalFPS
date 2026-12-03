@@ -229,3 +229,31 @@ def test_declined_scope_change_does_not_replace_the_existing_note_editor(researc
     actions.open_evidence(AcademicScope(frame.library, *frame.active), selected)
     frame._open_workspace.assert_called_once_with(research[1], research[4])
     frame.evidence.refresh.assert_not_called()
+
+
+@pytest.mark.parametrize('suffix', ['/.', '\\.'])
+def test_native_outline_picker_preserves_raw_spelling_until_actual_admission(
+        research, tmp_path, monkeypatch, suffix):
+    import sys
+    from carr_library.ui.academic_tools import AcademicDialogs
+
+    output = tmp_path / 'outline.md'
+    output.write_bytes(b'Previous research outline.')
+    picker = Mock()
+    picker.ShowModal.return_value = 1
+    picker.GetPath.return_value = str(output) + suffix
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        ID_OK=1, FD_SAVE=2, FileDialog=Mock(return_value=picker)))
+    question = Mock(return_value=True)
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+    frame, actions, dialogs = make_actions(research)
+    dialogs.save_path = AcademicDialogs().save_path
+    actions.outline()
+    if frame.jobs:
+        frame.complete()
+    assert output.read_bytes() == b'Previous research outline.'
+    assert frame.jobs == []
+    question.assert_not_called()
+    picker.Destroy.assert_called_once()
+    assert 'not an empty path or folder' in frame.report.call_args.args[0]
+    assert not list(tmp_path.glob('.research-export-*'))

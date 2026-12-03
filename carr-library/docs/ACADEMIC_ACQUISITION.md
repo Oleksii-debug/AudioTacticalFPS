@@ -1,7 +1,7 @@
-# DOI metadata and open-access acquisition
+# DOI and ISBN metadata with open-access acquisition
 
-This is the V3-08 DOI workflow in the existing Universal Research Library desktop.
-Open **Academic > DOI lookup and open-access sources**. Opening this dialog makes
+These V3-08 lookups use the existing Universal Research Library desktop.
+Open **Academic > DOI or ISBN lookup and open-access sources**. Opening this dialog makes
 no network request. Bibliographic metadata, downloaded documents and approved
 quotations remain separate.
 
@@ -9,7 +9,7 @@ quotations remain separate.
 
 1. Select the destination library. A selected local book is optional.
 2. Enter a DOI, `doi:` identifier, or a `https://doi.org/…` resolver URL.
-3. Select Crossref, Europe PMC, and/or Unpaywall. Crossref is the default.
+3. Select Crossref, Europe PMC, Unpaywall, and/or OpenAlex. Crossref is the default.
    Unpaywall requires your own contact email, held only for this dialog/request.
 4. Explicitly allow this online lookup and choose **Look up DOI**. Only the DOI
    and the optional provider contact email are sent. Source text, notes, saved
@@ -34,13 +34,37 @@ text remain focusable. Cancel stops work; closing an active dialog requests
 cancellation and waits for the worker to return. Screen-reader acceptance must
 be recorded on a real Windows/NVDA installation separately from automated tests.
 
+## Find deposited ISBN records
+
+In the same dialog, enter a checksum-valid ISBN-10 or ISBN-13 in the named ISBN
+field. Enable online access and choose **Search ISBN in Crossref**. This sends
+only the canonical ISBN to Crossref, with one exact filter and a ten-record limit;
+the DOI provider checkboxes and Unpaywall contact email do not apply to this action.
+Opening the dialog or editing the ISBN makes no request.
+
+Review the reported total and choose one returned DOI explicitly. Nothing is
+selected or saved automatically. A deposited book and its chapters can share the
+same ISBN, so compare each title and DOI before using the existing metadata
+preview, reference-save or selected-book update actions. ISBN-10 and its equivalent
+978 ISBN-13 identify the same filter; a mismatching ISBN, duplicate DOI or incomplete
+response is refused. The list contains at most ten results and has no automatic
+pagination. It describes Crossref's deposited DOI records, not a complete book
+database or every edition carrying that ISBN.
+
+A Crossref link alone still supplies no open-access permission. This search does
+not invent a DOI for an ISBN-only book or treat a chapter as the complete book.
+To review OA copies from another provider, use the selected exact DOI in the DOI
+field and explicitly approve a separate lookup with those providers. Saving an
+ISBN match keeps the same exact-DOI deduplication and source-review boundaries.
+
 ## What is available
 
 | Provider | Implemented query | Interpretation |
 | --- | --- | --- |
-| Crossref | Exact DOI `/works/{doi}` | Deposited bibliographic metadata; its links alone are not proof of open access. |
+| Crossref | Exact DOI `/works/{doi}` or explicit ISBN `/works?filter=isbn:ISBN&rows=10` | Deposited DOI metadata, including records for books and chapters; its links alone are not proof of open access. |
 | Unpaywall | Exact DOI `/v2/{doi}` with user contact email | Reported OA locations, version and license; only a reported OA PDF can be downloaded. |
 | Europe PMC | Exact DOI index search, core JSON response | Exact matching record and reported full-text locations; partial/ambiguous responses are rejected. |
+| OpenAlex | Keyless exact DOI singleton `/works/https://doi.org/{doi}` | Bounded metadata and copy-specific locations; a merged work with a different main DOI is refused. |
 
 The selected provider must return the same normalized DOI. DOI comparison folds
 ASCII A–Z only and preserves other Unicode distinctions. No best-guess title
@@ -49,18 +73,20 @@ as data, and rendered as text. An OA flag or URL is not a new license grant.
 An accepted manuscript can differ from the publisher's version and pagination.
 Publication page extent is never treated as a verified quotation pinpoint.
 
-This increment does not add ISBN searches, OpenAlex, publisher-specific login,
-paywall/DRM bypass, browser cookies, or automatic library-wide enrichment. These
-are not implied by a successful DOI lookup. No model weights or commercial API
+This workflow does not add publisher-specific login, paywall/DRM bypass, browser
+cookies, or automatic library-wide enrichment. These are not implied by a
+successful DOI or ISBN lookup. No model weights or commercial API
 calls are needed.
 
 ## Privacy, cancellation and recovery
 
 The offline core and all existing telemetry/model-offline settings remain in
-force. DOI requests and downloads each require explicit permission. Permissions
+force. DOI requests, ISBN requests and downloads each require explicit permission. Permissions
 are not remembered across dialogs or application restarts. An in-memory cache
 avoids repeated identical requests for ten minutes; a cached result still needs
 an explicitly approved lookup. The cache is local, bounded and not backed up.
+Each explicit ISBN search makes one fresh bounded request and creates only the
+existing in-memory preview tokens; it does not add a search history or cache.
 
 HTTPS hosts are exact allowlisted destinations. Credentials in URLs, non-HTTPS,
 private/loopback/link-local IPs and unapproved redirects are rejected. The actual
@@ -103,8 +129,8 @@ one DOI in exactly one library:
 research-library --data-dir LIBRARY --workspace ID --lookup-doi 10.5555/example --allow-online-doi
 ```
 
-Repeat `--doi-provider crossref`, `--doi-provider europe_pmc`, or
-`--doi-provider unpaywall` to select providers. For Unpaywall, set your own contact
+Repeat `--doi-provider crossref`, `--doi-provider europe_pmc`,
+`--doi-provider unpaywall`, or `--doi-provider openalex` to select providers. For Unpaywall, set your own contact
 email in an environment variable and name it with `--unpaywall-email-env VARIABLE`.
 No email is written to the preview, provenance receipt or application settings.
 `--save-doi-reference` saves the reviewed bibliographic proposal. JSON output
@@ -122,6 +148,24 @@ duplicate returns exit code 0; a retained download with pending/failed import
 returns 2 and a structured partial result. Validation/transfer failures return 1
 (invalid command-line combinations return argparse's 2).
 
+For a read-only ISBN list, use exactly one library and explicit ISBN permission:
+
+```text
+research-library --data-dir LIBRARY --workspace ID --lookup-isbn 9780306406157 --allow-online-isbn
+```
+
+After reviewing its titles and DOIs, select the exact DOI from a fresh result to
+save that bibliographic reference:
+
+```text
+research-library --data-dir LIBRARY --workspace ID --lookup-isbn 9780306406157 --allow-online-isbn --isbn-select-doi DOI_FROM_REVIEW --save-doi-reference
+```
+
+The JSON list reports the provider's total, returned count and limited coverage.
+It contains metadata and response digests without raw JSON or private preview
+tokens. An absent selected DOI is refused; the first result is never substituted.
+DOI provider/contact options cannot be combined with ISBN lookup.
+
 ## Upstream API evidence
 
 The implementation uses Python's standard HTTPS/JSON/process libraries and the
@@ -130,9 +174,29 @@ API behavior was checked against these primary sources on 2026-11-26:
 
 - [Crossref REST API reference](https://github.com/CrossRef/rest-api-doc)
 - [Crossref access, rate limits and caching](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/)
+- [Crossref exact metadata filters, including ISBN](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/)
 - [Unpaywall API](https://unpaywall.org/api)
 - [Unpaywall data format and OA locations](https://unpaywall.org/data-format)
 - [Europe PMC REST documentation](https://europepmc.org/RestfulWebService)
+
+The exact Crossref ISBN filter and public access contract were checked again on
+2026-12-03 against the linked primary documentation. This lookup sends no API key,
+contact email, library content or follow-up DOI request. It retains the same
+bounded transport, raw-response provenance and reviewed reference authority.
+
+OpenAlex singleton and authentication contracts were checked on 2026-12-03:
+
+- [OpenAlex single-entity requests](https://help.openalex.org/api/get-single-entities/)
+- [OpenAlex authentication and public request limits](https://help.openalex.org/api/authentication/)
+- [OpenAlex work data](https://help.openalex.org/data-reference/works/)
+
+This optional adapter makes only the selected keyless DOI request. It never reads
+an API key, creates an account, starts cursor searches or accesses the separate
+cached-content service. A requested DOI appearing only as an alias does not pass
+the exact main-DOI check. Authors and reconstructed abstracts retain their supplied
+order; malformed, incomplete or oversized responses are refused. Each location
+keeps its own version, license and access statement. Metadata language and page
+extent do not verify the downloaded source language or a quotation pinpoint.
 
 External API availability and deposited metadata quality may change. Automated
 fixtures establish our request/response contracts and failure handling, not live

@@ -171,9 +171,10 @@ def main(argv=None):
                      or args.verify_ocr_models is not None)
     operations = (args.self_test, bool(args.backup), bool(args.restore), args.document_formats,
                   args.list_libraries, args.search is not None, args.lookup_doi is not None,
+                  args.lookup_isbn is not None,
                   audio_requested(args), ocr_operation)
     if sum(bool(operation) for operation in operations) > 1:
-        parser.error('Choose one operation: desktop, self-test, backup, restore, document formats, list libraries, search, DOI lookup, audio, or OCR models.')
+        parser.error('Choose one operation: desktop, self-test, backup, restore, document formats, list libraries, search, DOI or ISBN lookup, audio, or OCR models.')
     validate_audio_arguments(args, parser)
     validate_arguments(parser, args)
     if (args.search_pages or args.search_cursor is not None or args.search_timeout is not None
@@ -195,8 +196,8 @@ def main(argv=None):
     if args.edition_id is not None and (args.search is None or not args.workspaces
                                       or len(set(args.workspaces)) != 1):
         parser.error('--edition-id requires --search and exactly one --workspace.')
-    if args.workspaces and args.search is None and args.lookup_doi is None:
-        parser.error('--workspace is used with --search or --lookup-doi.')
+    if args.workspaces and args.search is None and args.lookup_doi is None and args.lookup_isbn is None:
+        parser.error('--workspace is used with --search, --lookup-doi or --lookup-isbn.')
     native_handle = None
     try:
         if args.document_formats:
@@ -266,7 +267,7 @@ def main(argv=None):
                 model_notice = f'Local semantic model unavailable: {exc}. Literal and thematic keyword search remain available.'
         app = LibraryApp(args.data_dir, semantic_ranker=ranker)
         app.semantic_notice = ' '.join(filter(None, (location_notice, model_notice)))
-        if args.lookup_doi is not None:
+        if args.lookup_doi is not None or args.lookup_isbn is not None:
             from .acquisition.cli import run
             return run(app, args)
         if args.list_libraries:
