@@ -27,14 +27,14 @@ import time
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 API = "/repos/" + REPOSITORY
-SOURCE_COMMIT = "6150888220517f02c197899454e8545b8ce23e24"
-SOURCE_TREE = "ae26b6aaa56c977d3dac14bd7e025ba7e4270d91"
-PRODUCT_TREE = "befe7f9c8faaf4bca36b3cf059732798ec893e56"
+SOURCE_COMMIT = "e54b3d935475fa60afa397413dd9a841ba459731"
+SOURCE_TREE = "d48715aee687de6eff3873f1401ab32bf9a29ad7"
+PRODUCT_TREE = "876390494e0a9d52af9f39539d25c5afee711a4c"
 RECEIVER_BLOB = "2aad8aeacc1c22ed169573d2193fa629ba2f4e33"
-TRANSPORT_SOURCE_BLOB = "2b4eb5be7e60ce93b09c89c22ba4e6d0755b1d20"
+TRANSPORT_SOURCE_BLOB = "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d"
 # Filled from the actual four successful workflow registrations for this source.
-RUNS = {"carr": 47118570022, "nvda": 47118570049,
-        "voices": 47118569864, "editions": 47118569874}
+RUNS = {"carr": 47123850757, "nvda": 47123850630,
+        "voices": 47123850568, "editions": 47123850804}
 SOURCE_BRANCH = "resonance/res02-complete-integrated-20261203-0f16"
 # Populate only after independent observation of the actual retained artifact.
 # Required keys: id, bytes, sha256, carr_run_attempt. None cannot authorize GET.
@@ -110,7 +110,9 @@ class GitHub:
                 and checksum(expected["sha256"]), "Refusing an unbound binary request.")
         connection = self.connect("api.github.com")
         try:
-            connection.request("GET", path, headers=self.headers(binary=True))
+            # Actions archives negotiate a redirect; release assets request binary bytes.
+            binary = path.startswith(API + "/releases/assets/")
+            connection.request("GET", path, headers=self.headers(binary=binary))
             response = connection.getresponse()
             for _ in range(3):
                 if response.status == 200:

@@ -1,0 +1,64 @@
+{
+  "schema": "res02-dordiai-synthetic-child-interpreter-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "6150888220517f02c197899454e8545b8ce23e24",
+  "candidate": {
+    "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+    "baseline_blob": "abe199b96eb4b7d8676979dbd6eee5e391bc1afb",
+    "candidate_blob": "8ec04890c8d7893755b09612291a86f9720bf313"
+  },
+  "observed_failure": {
+    "raw_blob": "796f9ce52c8f33ba74c798c6f26efe4cbba9d853",
+    "platform": "win32",
+    "python": "3.11.9",
+    "interpreter": "D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe",
+    "passed": 31,
+    "failed": 5,
+    "skipped": 0,
+    "pytest_exit": 1,
+    "failed_cases": [
+      "test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it",
+      "test_second_native_spawn_is_denied_and_first_child_is_reaped",
+      "test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure]",
+      "test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel]",
+      "test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]"
+    ]
+  },
+  "primary_source": {
+    "repository": "python/cpython",
+    "tag": "v3.11.9",
+    "venv": {
+      "path": "Lib/venv/__init__.py",
+      "blob": "6bce30810882000149cde80fa79853ccd18bfd45",
+      "observed": "Windows venv executable setup copies the venv launcher; environment setup itself selects sys._base_executable."
+    },
+    "launcher": {
+      "path": "PC/launcher.c",
+      "blob": "da566a180168c5d80104e68b3595f140c4ba989f",
+      "observed": "The VENV_REDIRECT path looks for adjacent/parent pyvenv.cfg and terminates when both are absent."
+    }
+  },
+  "diagnosis": {
+    "source_fact": "The synthetic fixture copies the currently running venv executable to models/native-demo/voice-child.exe, supplies PYTHONHOME=sys.base_prefix and Python DLLs from that base, and does not provide a matching adjacent or parent venv configuration.",
+    "inference": "The copied Windows venv redirector cannot serve as the standalone child in that fixture; the missing recorded child and generic failures are consistent with the launcher contract.",
+    "limitation": "Child stderr is DEVNULL, so a particular missing-pyvenv.cfg runtime error was not captured and is not quoted as observed."
+  },
+  "review_checks": {
+    "whole_file_reverse_byte_identical": true,
+    "sole_executable_change": "sys.executable -> sys._base_executable",
+    "two_explanatory_comments_only": true,
+    "expected_cases_from_unchanged_source": 36,
+    "all_existing_assertions_parameters_deadlines_and_child_ownership_checks_unchanged": true,
+    "base_interpreter_matches_existing_pythonhome_and_copied_dlls": true,
+    "real_adapter_bridge_process_and_cleanup_still_execute": true,
+    "production_or_owner_runtime_edits": false,
+    "exclusions": "This is a public synthetic child fixture correction, not inference or qualification of any owner voice implementation."
+  },
+  "execution": {
+    "compile": "NOT_RUN",
+    "corrected_36_case_execution": "NOT_RUN",
+    "corrected_native_execution": "NOT_RUN"
+  },
+  "conclusion": "No concrete source blocker found. The minimal fixture correction preserves the complete child admission, cancellation, timeout, rejection and cleanup contract."
+}

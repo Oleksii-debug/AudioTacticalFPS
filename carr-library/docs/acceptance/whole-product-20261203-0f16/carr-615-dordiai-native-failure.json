@@ -1,0 +1,82 @@
+{
+  "schema": "resonance-dordiai-windows-fixture-triage/1",
+  "scope": "ACTUAL_FAILED_GATE_AND_SOURCE_ONLY_CORRECTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "6150888220517f02c197899454e8545b8ce23e24",
+  "source_tree": "ae26b6aaa56c977d3dac14bd7e025ba7e4270d91",
+  "run_id": 47118570022,
+  "job_id": 144296228136,
+  "job_conclusion": "failure",
+  "raw_log_blob": "796f9ce52c8f33ba74c798c6f26efe4cbba9d853",
+  "observed": {
+    "python": "CPython 3.11.9, Windows x64",
+    "environment_creation": "python -m venv $environment",
+    "test_interpreter": "D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe",
+    "complete_module": "tests/audio/test_dordiai_native_child.py",
+    "collected": 36,
+    "passed": 31,
+    "failed": 5,
+    "skipped": 0,
+    "pytest_exit": 1,
+    "elapsed_seconds": 17.88,
+    "complete_step_modules": 120,
+    "passed_step_modules": 119,
+    "failed_step_modules": 1,
+    "failures": [
+      "test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it: EngineUnavailable: rejected this local speech request",
+      "test_second_native_spawn_is_denied_and_first_child_is_reaped: observed TimeoutError instead of expected PermissionError",
+      "test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure]: native-child.json absent",
+      "test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel]: EngineUnavailable before requested child-record cancellation",
+      "test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]: EngineUnavailable before requested render timeout"
+    ],
+    "child_stderr": "NOT_CAPTURED: required protocol redirects the child stderr to DEVNULL"
+  },
+  "source_analysis": {
+    "classification": "SOURCE_SUPPORTED_FIXTURE_STARTUP_CAUSE; corrected Windows execution pending",
+    "fixture_blob": "abe199b96eb4b7d8676979dbd6eee5e391bc1afb",
+    "bridge_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+    "engine_blob": "dcc94b74cb4462f15cd8c6f66054440e13ac396c",
+    "manifest_environment_blob": "020c17afb5aca0582683b851c43b99495b464536",
+    "facts": [
+      "native_installation copies resolved sys.executable into the manifest-owned voice-child.exe.",
+      "Actual sys.executable is the CPython venv Scripts/python.exe redirector, not the base interpreter.",
+      "The synthetic directory contains the script, settings and python*.dll copied from sys.base_prefix, but no adjacent or one-level-parent pyvenv.cfg.",
+      "CPython's Windows venv implementation copies venvlauncher.exe; its VENV_REDIRECT entry requires adjacent or one-level-parent pyvenv.cfg before invoking the real interpreter.",
+      "Existing PYTHONHOME=sys.base_prefix and copied Python DLLs are appropriate for the base interpreter, but do not satisfy that venv redirector startup contract.",
+      "The product offline_environment preserves PYTHONHOME; the exact native child admission and single-launch policy need no change."
+    ],
+    "primary_sources": [
+      {
+        "repository": "python/cpython",
+        "ref": "v3.11.9",
+        "path": "Lib/venv/__init__.py",
+        "blob": "6bce30810882000149cde80fa79853ccd18bfd45"
+      },
+      {
+        "repository": "python/cpython",
+        "ref": "v3.11.9",
+        "path": "PC/launcher.c",
+        "blob": "da566a180168c5d80104e68b3595f140c4ba989f"
+      }
+    ],
+    "limitation": "The missing-pyvenv.cfg message was not printed in the actual job; the startup cause is established from the exact environment and upstream launcher code, not attributed as captured child stderr."
+  },
+  "correction": {
+    "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+    "baseline_blob": "abe199b96eb4b7d8676979dbd6eee5e391bc1afb",
+    "candidate_blob": "8ec04890c8d7893755b09612291a86f9720bf313",
+    "candidate_sha256": "4bd81143f16ae0e60124d4a4260d89c924c19d89101d4971e603a48a8c31f74c",
+    "change": "Copy resolved sys._base_executable instead of sys.executable; add two explanatory fixture comments.",
+    "reverse_byte_exact": true,
+    "all_other_bytes_unchanged": true,
+    "existing_tests": 36,
+    "new_tests": 0,
+    "product_runtime_changed": false,
+    "process_mock_added": false,
+    "guard_or_assertion_changed": false,
+    "timeout_changed": false,
+    "compile": "NOT_RUN",
+    "corrected_windows_execution": "NOT_RUN",
+    "refs_mutated": false
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "schema": "resonance-exact-source-job-outcome/1",
+  "status": "DONE",
+  "execution": "PASS",
+  "scope": "NATIVE_COMMANDS_AND_DRAFT_RECOVERY_SOURCE_AND_ISOLATED_WHEEL",
+  "recorded_at_utc": "2026-12-03 14:32:26 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "e54b3d935475fa60afa397413dd9a841ba459731",
+  "source_tree": "d48715aee687de6eff3873f1401ab32bf9a29ad7",
+  "product_tree": "876390494e0a9d52af9f39539d25c5afee711a4c",
+  "source_identity_api_verified": true,
+  "workflow_blob": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+  "workflow_run_id": 47123850757,
+  "run_attempt": 1,
+  "job": {
+    "id": 144314747603,
+    "name": "Windows x64 / native commands and draft recovery",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-03T14:16:49Z",
+    "completed_at": "2026-12-03T14:18:29Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47123850757/job/144314747603",
+    "all_job_steps_success": true
+  },
+  "environment": {
+    "os": "Microsoft Windows Server 2022",
+    "runner_image": "windows-2022",
+    "image_version": "20261123.376.1",
+    "python": "3.11.9",
+    "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+  },
+  "raw_log": {
+    "git_blob": "5db48748214d1f1f59d9ce155a82c09a725d6d2e",
+    "encoding": "UTF-8 decoded complete job log, including original BOM and line endings",
+    "bytes": 202189,
+    "sha256": "2c1d537b8894d69bfc9df12a806d6fe5fa440b7865dd8ae352cea990091551c1",
+    "truncated": false
+  },
+  "artifact": {
+    "id": 15730194294,
+    "name": "carr-keyboard-e54b3d935475fa60afa397413dd9a841ba459731-1",
+    "bytes": 28967,
+    "sha256": "ac6465999c61cd108df906f30672358079ec94fc850a63c40bb0eefac023c3ae",
+    "api_digest_matches_upload_stdout": true,
+    "expired": false,
+    "created_at": "2026-12-03T14:18:26Z",
+    "expires_at": "2026-12-10T14:18:25Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47123850757/artifacts/15730194294",
+    "binary_download": "NOT_RUN",
+    "independent_archive_crc": "NOT_RUN"
+  },
+  "counting": {
+    "whole_modules": 10,
+    "unique_passed_nodeids": 317,
+    "passed_nodeids_sha256": "b87eaaa5acdf847029ae6b1620a73770f89d797ec01a7f604e269ce3b62a0378",
+    "duplicate_nodeids": 0,
+    "junit_summary_modules": 10,
+    "junit_summary_passed": 317,
+    "junit_failed": 0,
+    "junit_skipped": 0,
+    "junit_nonzero_exits": 0,
+    "method": "GitHub timestamps and ANSI colors removed for parsing only. Count full unique PASSED node IDs; verify per-module equality with actual ci_check JUnit summary or separate platform-assistant JSON. Pytest subtests are recorded separately, never added to case total.",
+    "case_node_regex": "^(tests/.+?)\\s+PASSED(?:\\s+\\[\\s*\\d+%\\])?\\s*$",
+    "native_pass_reports": 16,
+    "separate_menu_inventory_records": 1,
+    "native_report_checks_not_added_to_pytest_cases": true
+  },
+  "junit_module_passed": {
+    "tests/ui/test_command_registry.py": 110,
+    "tests/storage/test_keyboard_preferences.py": 32,
+    "tests/ui/test_keyboard_manager.py": 44,
+    "tests/ui/test_save_all.py": 33,
+    "tests/ui/test_save_all_current_drafts.py": 3,
+    "tests/ui/test_desktop_evidence_jobs.py": 20,
+    "tests/ui/test_reader_command_dispatch.py": 32,
+    "tests/ui/test_reader_keymap_context.py": 11,
+    "tests/storage/test_evidence_drafts.py": 19,
+    "tests/ui/test_evidence_draft_recovery.py": 13
+  },
+  "actual_suite_aggregate_lines": [
+    "Required suites complete: 10; passed=10; failed=0"
+  ],
+  "limits": {
+    "whole_carr_run_or_final_installer": "NOT_ASSERTED_BY_THIS_JOB",
+    "new_model_execution_by_reviewer": "NOT_RUN",
+    "physical_audio_and_human_acceptance": "NOT_RUN",
+    "cross_job_case_totals": "NOT_SUMMED",
+    "nvda": "NOT_RUN_IN_THIS_JOB",
+    "actual_asr_or_translation_model": "NOT_RUN: transcription/recovery use synthetic fixtures and Advanced translation uses two synthetic provider requests",
+    "ordinary_installer_core_M": "NOT_ESTABLISHED_BY_ISOLATED_WHEEL_JOB"
+  },
+  "native_reports": [
+    {
+      "name": "native_import_center",
+      "status": "PASS",
+      "raw_log_start_line": 334,
+      "raw_log_end_line": 334,
+      "reported_checks": null,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_reading_copy_save_and_keyboard_preferences",
+      "status": "PASS",
+      "raw_log_start_line": 387,
+      "raw_log_end_line": 387,
+      "reported_checks": 26,
+      "reported_mode": "source",
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_speech_preparation_en",
+      "status": "PASS",
+      "raw_log_start_line": 444,
+      "raw_log_end_line": 444,
+      "reported_checks": 56,
+      "reported_mode": "source",
+      "reported_language": "en",
+      "explicit_limits": {
+        "speech_or_voice": "NOT_RUN",
+        "physical_keys": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_speech_preparation_uk",
+      "status": "PASS",
+      "raw_log_start_line": 501,
+      "raw_log_end_line": 501,
+      "reported_checks": 56,
+      "reported_mode": "source",
+      "reported_language": "uk",
+      "explicit_limits": {
+        "speech_or_voice": "NOT_RUN",
+        "physical_keys": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_document_formats",
+      "status": "PASS",
+      "raw_log_start_line": 547,
+      "raw_log_end_line": 547,
+      "reported_checks": 27,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "input_selection": "synthetic paths supplied to actual Import Center",
+        "native_file_picker_operation": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_academic_comparison",
+      "status": "PASS",
+      "raw_log_start_line": 629,
+      "raw_log_end_line": 629,
+      "reported_checks": 63,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN",
+        "os_file_picker": "NOT_EXERCISED",
+        "user_corpus": "NOT_USED"
+      }
+    },
+    {
+      "name": "native_keyboard_settings",
+      "status": "PASS",
+      "raw_log_start_line": 1199,
+      "raw_log_end_line": 1199,
+      "reported_checks": 35,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_reader_keymap",
+      "status": "PASS",
+      "raw_log_start_line": 1241,
+      "raw_log_end_line": 1241,
+      "reported_checks": 23,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_evidence_draft_recovery",
+      "status": "PASS",
+      "raw_log_start_line": 1274,
+      "raw_log_end_line": 1274,
+      "reported_checks": 14,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_save_all",
+      "status": "PASS",
+      "raw_log_start_line": 1320,
+      "raw_log_end_line": 1320,
+      "reported_checks": 27,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_measured_progress",
+      "status": "PASS",
+      "raw_log_start_line": 1374,
+      "raw_log_end_line": 1417,
+      "reported_checks": 35,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN",
+        "audio_listening": "NOT_RUN",
+        "voice_synthesis": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_historical_reading",
+      "status": "PASS",
+      "raw_log_start_line": 1464,
+      "raw_log_end_line": 1464,
+      "reported_checks": 28,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_operations_and_resources",
+      "status": "PASS",
+      "raw_log_start_line": 1483,
+      "raw_log_end_line": 1483,
+      "reported_checks": null,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "manual_nvda": "NOT_RUN",
+        "measured_hardware_capacity": "NOT_RUN"
+      }
+    },
+    {
+      "name": "native_transcription_and_timed_subtitles",
+      "status": "PASS",
+      "raw_log_start_line": 1615,
+      "raw_log_end_line": 1615,
+      "reported_checks": 111,
+      "reported_mode": "installed",
+      "reported_language": null,
+      "explicit_limits": {
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual English and Ukrainian Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures."
+      }
+    },
+    {
+      "name": "native_transcription_recovery",
+      "status": "PASS",
+      "raw_log_start_line": 1669,
+      "raw_log_end_line": 1669,
+      "reported_checks": 53,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual Windows recovery controls and current preparation over public synthetic data."
+      }
+    },
+    {
+      "name": "native_advanced_translation_and_windows_vault",
+      "status": "PASS",
+      "raw_log_start_line": 1695,
+      "raw_log_end_line": 1695,
+      "reported_checks": null,
+      "reported_mode": null,
+      "reported_language": null,
+      "explicit_limits": {
+        "approval_and_folder_picker": "injected explicit synthetic decisions",
+        "actual_google_api": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    }
+  ]
+}

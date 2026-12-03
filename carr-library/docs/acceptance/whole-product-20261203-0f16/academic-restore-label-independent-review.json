@@ -1,0 +1,421 @@
+{
+  "schema": "resonance-native-academic-label-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewed_at_utc": "2026-12-03 14:36:24 UTC",
+  "source_commit": "e54b3d935475fa60afa397413dd9a841ba459731",
+  "source_tree": "d48715aee687de6eff3873f1401ab32bf9a29ad7",
+  "product_tree": "876390494e0a9d52af9f39539d25c5afee711a4c",
+  "workflow_run_id": 47123850757,
+  "job_id": 144314747439,
+  "actual_failure_raw_blob": "7a6fbceeb344066fd17e0debe84c502a9faf80fd",
+  "actual_failure": {
+    "status": "FAIL",
+    "completed_prior_probe_checks": 35,
+    "last_prior_check": "archived references leave the default native results",
+    "failing_check": "native archive view exposes a restore action for the correct reference",
+    "actual_traceback": "scripts/windows_academic_smoke.py scenarios line303 -> check line35 -> AssertionError",
+    "raw_control_label_not_separately_printed": true,
+    "cause": "The pinned production code sets Res&tore reference for an archived selected row. The old predicate searches for contiguous Restore in raw GetLabel, which necessarily fails for that correct caption. The combined predicate also retains selected record identity; no restored-item success is inferred from this failed run."
+  },
+  "correction": {
+    "path": "carr-library/scripts/windows_academic_smoke.py",
+    "base_blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+    "candidate_blob": "c67b32f423fe807d82de96c45948766965dabe8d",
+    "production_dialog_blob": "df52b4f9afcf0e630c0590f69385c8fc3d124481",
+    "removed": "and 'Restore' in academic.actions['archive'].GetLabel())",
+    "added": "and academic.actions['archive'].GetLabelText() == 'Restore reference')",
+    "exact_reverse_restores_all_original_bytes": true,
+    "preserved": [
+      "selected().id == archived.id",
+      "real controller archive/unarchive calls",
+      "restored active metadata check",
+      "retained original asset bytes",
+      "saved source evidence ID",
+      "exact original quotation",
+      "all other source, native and lifecycle assertions"
+    ]
+  },
+  "primary_api": {
+    "url": "https://docs.wxpython.org/wx.Control.html",
+    "retrieved_reference": "turn145815001view0",
+    "semantics": "GetLabel returns the caption passed to SetLabel, including mnemonic markers. GetLabelText removes mnemonic markers. The candidate asserts the complete visible English caption rather than a substring."
+  },
+  "bounded_same_class_scan": {
+    "source": "Exact e54 recursive tree (3323 entries, untruncated) and native/probe/smoke Python paths explicitly referenced by CARR c83.",
+    "workflow_blob": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+    "fetched_native_script_count": 57,
+    "scripts_with_GetLabel": 22,
+    "GetLabel_occurrence_lines": 40,
+    "additional_concrete_mismatches_found": 0,
+    "exceptions_checked": [
+      "OCR helper comparisons intentionally pass raw mnemonic-bearing captions, or the same current GetLabel value. Exact current OCR language dialog5b446c and model managerd872 confirm those captions, including unmarked Use verified pack.",
+      "Live reader and media/transcription controls inspect mnemonic characters deliberately to require uniqueness.",
+      "Copy/Open source/translation/ebook/key settings lookups already strip mnemonic markers.",
+      "Other raw labels are diagnostic text, exact unchanged raw caption expectations, attribution equality, or native controls independently passed in this e54 commands job."
+    ],
+    "scan_limit": "Read-only search for this demonstrated GetLabel/visible-caption mismatch within the explicitly referenced native script set. This is not a claim of exhaustive UI correctness or new execution.",
+    "source_inventory": [
+      {
+        "path": "carr-library/scripts/ocr_catalog_smoke.py",
+        "blob": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+        "blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+        "GetLabel_lines": [
+          103,
+          107
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+        "blob": "abde070d4deee599f775cf8760de66fb17242056",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "blob": "d90873b757a5c725a50c61841c27c0263ec5e44f",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+        "blob": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_academic_smoke.py",
+        "blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+        "GetLabel_lines": [
+          121,
+          305
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/probe_advanced_search_native.py",
+        "blob": "c8609fc5cda1d95ac82c2c13e2a0a99a40833b01",
+        "GetLabel_lines": [
+          105,
+          337
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/probe_search_pages_native.py",
+        "blob": "e19265eadfa1dc24b324a714a18ae24228f2493b",
+        "GetLabel_lines": [
+          81,
+          190
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+        "blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_recording_smoke.py",
+        "blob": "f2e11d71e5b421711a96a53e4c21adcab5a36036",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_book_batch_smoke.py",
+        "blob": "236a58f12efafbd54768c3442ee2d647407a47b5",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+        "blob": "37b30d07aa7b1cef42a46c677117f221a2697ece",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_live_reading_smoke.py",
+        "blob": "e72c1c07988a90b61575aa976f2b259fddfb9a66",
+        "GetLabel_lines": [
+          150
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+        "blob": "3346863a11b1a2e0ebcef187021067892992fe44",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+        "blob": "d60cad8598970fc898777588ee4553d240caf50d",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+        "blob": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335",
+        "GetLabel_lines": [
+          152,
+          153
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_publication_smoke.py",
+        "blob": "d38cbe899a9556745d1c588999f699d65db7d2fd",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+        "blob": "68f5da607f059542ac020edc9cc6037491f10728",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+        "blob": "f35d456fed35d42a7c1aa1cf98b81c911d72d8b4",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+        "blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+        "blob": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+        "blob": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+        "blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+        "blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_translation_smoke.py",
+        "blob": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+        "GetLabel_lines": [
+          160
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+        "blob": "9ce5fd73738ba67cf87eced23ae7d1fa91c5abf1",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_import_center_smoke.py",
+        "blob": "8de547dc77be5e190101dfbfeb7c47d697d2f8ea",
+        "GetLabel_lines": [
+          189
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+        "blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+        "GetLabel_lines": [
+          70
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+        "blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+        "GetLabel_lines": [
+          65,
+          161,
+          236,
+          283
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_document_formats_smoke.py",
+        "blob": "bea82feb59a19138b5d946a5a9950476c5928b46",
+        "GetLabel_lines": [
+          181
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+        "blob": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/probe_source_open_native.py",
+        "blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+        "GetLabel_lines": [
+          115
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_evidence_pages_smoke.py",
+        "blob": "b27e9998350a053f56a7dd19e5c43c855bb78240",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_academic_smoke.py",
+        "blob": "36a5eedab29b80a8c59ceaa93709c1802ef7288f",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+        "blob": "f5859d555829e8186487811a16b26a020a1b79b8",
+        "GetLabel_lines": [
+          98,
+          185,
+          248
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_notebook_search_smoke.py",
+        "blob": "8a8830046719410492a88813f720a3673dd7bac8",
+        "GetLabel_lines": [
+          76,
+          79
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_ebook_reader_smoke.py",
+        "blob": "c9b31bbe54286b75aadea696fcf46f10fa66910f",
+        "GetLabel_lines": [
+          121
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_catalog_tools_smoke.py",
+        "blob": "53d29f8b4816238456c1c6375b79f193840d7063",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/probe_ebook_native.py",
+        "blob": "86ee349e64a0693fe63475246ca18bdded01d659",
+        "GetLabel_lines": [
+          83
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_reading_desk_smoke.py",
+        "blob": "91dcc1b3cb8660349618c5e4162e407332e7f3b5",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/probe_catalog_insights_native.py",
+        "blob": "c96bfacf9f5d3bf161acb13a204c56daf3c58cfd",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+        "blob": "c0b4706a6ad788580aa8f05c7658afb760144188",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_save_all_smoke.py",
+        "blob": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324",
+        "GetLabel_lines": [
+          70
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+        "blob": "848fb8f413e22dfb594947fd23d2049cf9a614c2",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_progress_smoke.py",
+        "blob": "3c232864ecec69e6777b0e746527c7a410b1d672",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_transcription_smoke.py",
+        "blob": "72cde36a2949dc1a3ad4b01c88693beca51f4d83",
+        "GetLabel_lines": [
+          246,
+          247,
+          381,
+          382,
+          540,
+          541
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+        "blob": "9c31064dbb562c510a51977b950fe2b674ad36d7",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_smoke.py",
+        "blob": "8e8756758341c3e01a8542fcbdf5535606a9411a",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/probe_portable_sync_native.py",
+        "blob": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885",
+        "GetLabel_lines": [
+          632,
+          635
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "blob": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_keyboard_settings_smoke.py",
+        "blob": "636a9db3d0f9a7591d74f2c935f314bf2664f48f",
+        "GetLabel_lines": [
+          133,
+          137
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/native_reader_keymap_smoke.py",
+        "blob": "45bcb63a6bc82767010678ec8033d677131c3b5a",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_evidence_drafts_smoke.py",
+        "blob": "a7ef69727a916a29028f6b7ecf0a4355674bbe46",
+        "GetLabel_lines": [
+          177
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+        "blob": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/tests/ui/native_operations_smoke.py",
+        "blob": "f58e0de9df4b348a976ee2fa8f8fd75168e305a9",
+        "GetLabel_lines": []
+      },
+      {
+        "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+        "blob": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8",
+        "GetLabel_lines": [
+          142
+        ]
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_desktop_smoke.py",
+        "blob": "245338272dba6f6fc634a842d7e89f0d239a9918",
+        "GetLabel_lines": []
+      }
+    ],
+    "production_ocr_checks": [
+      {
+        "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+        "blob": "5b446c08c4cb5f40fbd73da2714949a07d18c09f"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ocr_model_manager.py",
+        "blob": "d87272c912134074be2254b0fe34a9dd000783af"
+      }
+    ]
+  },
+  "execution_after_correction": "NOT_RUN",
+  "local_compile": "NOT_RUN",
+  "production_application_changed": false,
+  "reviewer_created_refs_or_runs": false
+}

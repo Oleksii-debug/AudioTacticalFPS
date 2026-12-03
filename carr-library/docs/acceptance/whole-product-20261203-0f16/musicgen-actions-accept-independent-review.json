@@ -1,0 +1,55 @@
+{
+  "schema": "res05-actions-archive-accept-header-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidates": [
+    {
+      "path": "carr-library/scripts/acquire_qualified_musicgen_runtime.py",
+      "baseline": "2b4eb5be7e60ce93b09c89c22ba4e6d0755b1d20",
+      "candidate": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d"
+    },
+    {
+      "path": "carr-library/scripts/check_musicgen_runtime_download.py",
+      "baseline": "596c2ab5f0837667213c78f898f83b7e897d2030",
+      "candidate": "37de3a8a4ea66b9787474d3c18977817d28b0d90"
+    }
+  ],
+  "scope": {
+    "source_delta": "One hunk selects octet-stream only for the existing release-asset path; Actions ZIP requests use the existing JSON Accept header to obtain the redirect.",
+    "test_delta": "One existing redirect test now runs release and Actions subtests and checks their different initial Accept headers. All other eight test methods are unchanged.",
+    "unchanged_method_count": 9,
+    "reverse_byte_equality": true
+  },
+  "primary_sources": [
+    {
+      "url": "https://docs.github.com/en/rest/actions/artifacts?apiVersion=2026-03-10#download-an-artifact",
+      "reviewed_contract": "Actions artifact download uses the GitHub JSON media type and returns a 302 redirect."
+    },
+    {
+      "url": "https://docs.github.com/en/rest/releases/assets?apiVersion=2026-03-10#get-a-release-asset",
+      "reviewed_contract": "Release asset binary retrieval uses octet-stream and may produce 200 or 302."
+    }
+  ],
+  "related_actual_evidence": {
+    "reported_current_failure": "Source 615 native installer acquisition failed with HTTP 415 at the Actions ZIP request; original raw is owned and preserved by root.",
+    "private_capability_outcome_blob": "4b3bdf635c2a0bac15781cdaa993c2acdd440e9e",
+    "private_capability_raw_blob": "5edba8e58511ff8a0b794a7c9c8d33aafaee6fbe",
+    "private_capability_scope": "Actual one-request 302 with JSON Accept; archive body not read. It does not qualify the corrected download itself."
+  },
+  "review_checks": [
+    "Same-repository and expected-size/digest admission remain before the binary request.",
+    "All source/run/attempt/artifact bindings, destination ownership, complete inventory validation, exact-byte limits, deadlines, free-space guard, and streaming SHA checks are unchanged.",
+    "The authenticated connection remains fixed to api.github.com. Redirects create fresh requests with no bearer, cookie, referer or inherited API headers.",
+    "Both test subcases check two exact GETs, complete saved bytes and hash, first-request authorization, correct initial Accept, and absence of authorization/cookie/API-version/Accept in the storage request.",
+    "Release-asset octet-stream behavior, private ASR transport, and private storage upload behavior are not changed by this public patch.",
+    "The canonical CARR caller uses this complete checker's exit status; there is no separate method-count literal requiring a workflow change."
+  ],
+  "execution": {
+    "compile": "NOT_RUN",
+    "nine_test_methods": "NOT_RUN",
+    "corrected_actual_download": "NOT_RUN",
+    "runtime_or_model_execution": "NOT_RUN"
+  },
+  "followup": "The separately maintained public final receiver must use the byte-identical corrected GitHub class and set TRANSPORT_SOURCE_BLOB to ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d before publication.",
+  "conclusion": "No concrete source blocker found. The correction selects the documented media type without weakening binary integrity or authorization boundaries."
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "res-native-academic-probe-root-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "actual_failed_run": 47123850757,
+  "actual_failed_job": 144314747439,
+  "raw_log_blob": "7a6fbceeb344066fd17e0debe84c502a9faf80fd",
+  "source_commit": "e54b3d935475fa60afa397413dd9a841ba459731",
+  "base_blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+  "production_dialog_blob": "df52b4f9afcf0e630c0590f69385c8fc3d124481",
+  "change": {
+    "old": "and 'Restore' in academic.actions['archive'].GetLabel())",
+    "new": "and academic.actions['archive'].GetLabelText() == 'Restore reference')"
+  },
+  "checks": {
+    "exact_one_line": true,
+    "production_code_unchanged": true,
+    "identity_assertion_preserved": true,
+    "all_other_actions_and_assertions_unchanged": true,
+    "label_check": "Native wx.GetLabelText strips mnemonic marker; compare the entire display label rather than an erroneous raw substring."
+  },
+  "execution": "NOT_RUN",
+  "candidate_blob": "c67b32f423fe807d82de96c45948766965dabe8d",
+  "official_api_reference": "https://docs.wxpython.org/wx.Control.html#wx.Control.GetLabelText"
+}

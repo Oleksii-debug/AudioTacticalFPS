@@ -1,0 +1,29 @@
+{
+  "schema": "res05-actions-archive-accept-root-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "baseline": "2b4eb5be7e60ce93b09c89c22ba4e6d0755b1d20",
+  "successor": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+  "tests_before": "596c2ab5f0837667213c78f898f83b7e897d2030",
+  "tests_after": "37de3a8a4ea66b9787474d3c18977817d28b0d90",
+  "original_tests": 9,
+  "successor_tests": 9,
+  "exact_api_accept_transform": true,
+  "coverage": "The existing redirect contract keeps the release asset route and adds the Actions archive route, checking the API Accept value, unchanged bytes/digest and absence of auth/Cookie/Accept/API-version on fresh storage requests.",
+  "unchanged": "Size/hash/host/TLS/time/disk limits, no retries, no execution and no credential forwarding.",
+  "primary": "https://docs.github.com/en/rest/actions/artifacts?apiVersion=2026-03-10#download-an-artifact",
+  "actual_failure": {
+    "source": "6150888220517f02c197899454e8545b8ce23e24",
+    "run": 47118570022,
+    "job": 144296228671,
+    "raw_blob": "b8fca841dba78b25a8dd7d9d2ec2ce1d9544658f",
+    "http": 415
+  },
+  "receiver_wrapper": {
+    "base": "b3898a619558a76d30cac3775856826b75667a5c",
+    "successor": "b54f6c27f800c2db344c53a1d45bde88bdaef413",
+    "transport_class_byte_identical": true,
+    "source_binding": "615_UNBOUND",
+    "artifact_binding": null
+  },
+  "execution": "NOT_RUN"
+}
