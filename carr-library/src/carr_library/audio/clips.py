@@ -34,6 +34,7 @@ class ClipClipboard:
     clip: Clip
     source_identity: tuple
     source_sha256: str
+    scope: str | None = None
 
     def __post_init__(self):
         if (not isinstance(self.root, str) or not isinstance(self.clip, Clip)
@@ -128,6 +129,7 @@ class ClipEditor:
             raise ValueError('Choose Structured production script explicitly before editing clips.')
         self.root = checked_directory(project_dir)
         self.original = script
+        self.scope = scope
         self.title, self.voice, self.language, self.input_kind = title, voice, language, input_kind
         self.output_settings = validate_output_settings({} if output_settings is None else output_settings)
         self.fingerprint = script_fingerprint(script, title=title, voice=voice,
@@ -214,12 +216,14 @@ class ClipEditor:
         source_sha = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
         root = checked_directory(self.root).stat()
         check_cancelled(cancelled)
-        return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha)
+        return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha,
+                             scope=self.scope)
 
     def _pasted(self, clipboard, *, start, cancelled):
         root = checked_directory(self.root).stat()
         if (not isinstance(clipboard, ClipClipboard) or clipboard.root != str(self.root)
-                or clipboard.root_identity != (root.st_dev, root.st_ino)):
+                or clipboard.root_identity != (root.st_dev, root.st_ino)
+                or clipboard.scope != self.scope):
             raise ValueError('Copy a retained clip in this project before pasting.')
         candidate = replace(clipboard.clip, id=uuid4().hex,
                             start=number(start, 0, MAX_CLIP_SECONDS, 'Pasted clip start'))
