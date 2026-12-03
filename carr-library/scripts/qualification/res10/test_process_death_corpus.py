@@ -147,7 +147,20 @@ def verify_scope(app, scope, cols, final, authority):
     assert len(expected_editions) == len(expected_revisions) == valid
     assert publication_ids(app, scope) == expected_revisions
     for collection in cols:
-        books = app.browse(scope, collection=collection, limit=100)
+        # Keep the actual public catalog bound, not a larger test-only limit.
+        after = None
+        books = []
+        while True:
+            page = app.browse(scope, collection=collection, limit=100, after=after)
+            if not page:
+                break
+            ids = [b.edition_id for b in page]
+            assert ids == sorted(set(ids))
+            assert after is None or ids[0] > after
+            books.extend(page)
+            assert len(books) <= valid
+            after = ids[-1]
+        assert len(books) == valid
         assert {b.edition_id for b in books} == expected_editions
         assert {b.asset for b in books} == expected_assets
     with app.read(scope) as db:
@@ -186,7 +199,7 @@ def verify_scope(app, scope, cols, final, authority):
     return expected_editions, expected_revisions
 
 
-@pytest.mark.parametrize('per_format', (12, 24))
+@pytest.mark.parametrize('per_format', (12, 24, 48))
 def test_process_death_mixed_corpus(tmp_path, per_format):
     valid = len(FORMATS) * per_format
     started = time.monotonic()
