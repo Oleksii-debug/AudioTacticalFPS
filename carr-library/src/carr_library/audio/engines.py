@@ -1101,10 +1101,24 @@ class VoiceRegistry:
         result, failures = [], []
         for engine in self.engines.values():
             try:
-                result.extend(_invoke(engine.voices, cancelled=cancelled))
+                # Stage a complete, engine-bound inventory before publishing it.
+                # A lazy adapter may fail after yielding some of its records.
+                staged, seen = [], set()
+                for voice in _invoke(engine.voices, cancelled=cancelled):
+                    _cancelled(cancelled)
+                    if (not isinstance(voice, Voice) or voice.engine != engine.id
+                            or not isinstance(voice.id, str)
+                            or not voice.id.startswith(engine.id + ':')
+                            or not voice.id.split(':', 1)[1].strip()
+                            or voice.id in seen):
+                        raise ValueError('The local engine returned an invalid voice identity.')
+                    seen.add(voice.id)
+                    staged.append(voice)
+                _cancelled(cancelled)
+                result.extend(staged)
             except InterruptedError:
                 raise
-            except (OSError, ValueError, RuntimeError, TimeoutError):
+            except (OSError, ValueError, RuntimeError, TimeoutError, TypeError):
                 failures.append({'engine': engine.id, 'available': False,
                                  'reason': 'The configured local engine could not enumerate usable voices.'})
         _cancelled(cancelled)
