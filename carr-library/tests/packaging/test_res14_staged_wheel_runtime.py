@@ -18,14 +18,25 @@ def layout(tmp_path, monkeypatch):
     spec.loader.exec_module(mod)
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
-    for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime', docs):
+    for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
+                   here / 'native-runtime', here / 'qwen-setup', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
-                 'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py'):
+                 'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
+                 'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
+                 'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
+                 'setup_local_model.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
-    for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
+    for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
+        (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
+                 'QWEN_LICENSE.txt', 'QWEN_MODEL_CARD.md'):
+        (here / 'qwen-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
+                 'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt',
+                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'
