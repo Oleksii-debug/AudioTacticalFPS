@@ -73,3 +73,45 @@ def test_only_requested_sweep_parameter_may_change():
     prior = measurement_identity(receipt(prominence=0.), RAW, 5, .25, prominence=0.)
     assert measurement_identity(receipt(prominence=.2), RAW, 5, .25,
                                 prominence=.2, previous=prior) == prior
+
+
+@pytest.mark.parametrize('runner_name', ['calibrate_retrieval', 'diagnose_prominence'])
+@pytest.mark.parametrize('drift', [False, True], ids=['valid-sweep', 'provider-drift'])
+def test_runner_admission_before_selection(monkeypatch, runner_name, drift):
+    import importlib
+    import json
+    runner = importlib.import_module(runner_name)
+
+    def fixture(prefix):
+        return json.dumps({'schema': 'carr-retrieval-gold/1',
+            'documents': [{'id': 'a', 'text': prefix+' archive'},
+                          {'id': 'b', 'text': prefix+' plant'}],
+            'queries': [{'language': 'en', 'text': prefix+' archive query', 'relevant': ['a']},
+                        {'language': 'en', 'text': prefix+' unknown query', 'relevant': []}]}).encode()
+
+    calibration, holdout = fixture('alpha'), fixture('beta')
+    calls = []
+
+    def fake(raw, model, k, *, minimum_similarity, minimum_prominence=None):
+        calls.append(raw)
+        report = receipt(k, minimum_prominence)
+        report['fixture_sha256'] = sha256(raw).hexdigest()
+        report['runtime_profile']['minimum_similarity'] = minimum_similarity
+        if drift and len(calls) == 2:
+            report['runtime_profile']['requested_provider'] = 'OtherExecutionProvider'
+        metrics = dict(recall=1., mrr=1., precision=.2, negative_false_positive_rate=0.)
+        report['modes'] = {'semantic': {'overall': metrics, 'by_language': {'en': metrics}}}
+        report['source_evidence'] = {'semantic': {'status': 'PASS', 'verified_hits': 1}}
+        return report
+
+    monkeypatch.setattr(runner, 'evaluate', fake)
+    if drift:
+        monkeypatch.setattr(runner, 'select', lambda *args, **kwargs: pytest.fail('must not select'))
+        with pytest.raises(RuntimeError, match='identity'):
+            runner.run(calibration, holdout, Path('unused'), 5)
+        assert calls == [calibration, calibration]
+    else:
+        result = runner.run(calibration, holdout, Path('unused'), 5)
+        assert calls == [calibration] * len(runner.GRID) + [holdout]
+        assert result['production_change'] is False
+        assert result['qualification'] == 'NOT_DECIDED'
