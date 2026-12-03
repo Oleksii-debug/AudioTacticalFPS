@@ -134,16 +134,23 @@ def test_legacy_complete_marker_is_upgraded_only_by_verified_exact_resume(render
     assert json.loads(marker.read_text(encoding='utf-8'))['plan_sha256'] == resumed['plan_sha256']
 
 
-def test_conflicting_complete_plan_binding_is_never_silently_repaired(rendered):
+@pytest.mark.parametrize('conflict', ['0' * 64, None, ''], ids=['other-plan', 'null-plan', 'empty-plan'])
+def test_conflicting_complete_plan_binding_is_never_silently_repaired(rendered, conflict):
     _, studio, tone, service, result = rendered
     marker = Path(result['manifest'])
     saved = json.loads(marker.read_text(encoding='utf-8'))
-    saved['plan_sha256'] = '0' * 64
+    saved['plan_sha256'] = conflict
     atomic_json(marker, saved)
     before = marker.read_bytes()
+    audio_before = Path(result['output']).read_bytes()
+    journal = studio.output_dir / 'render-journal.json'
+    journal_before = journal.read_bytes()
     with pytest.raises(ValueError, match='different typed-plan'):
         render_project(studio.plan(), studio.output_dir, engine=tone, ffmpeg=service.ffmpeg)
     assert marker.read_bytes() == before and len(tone.calls) == 2
+    assert Path(result['output']).read_bytes() == audio_before
+    assert journal.read_bytes() == journal_before
+    assert not (studio.output_dir / 'quarantine').exists()
 
 
 @pytest.mark.parametrize('change', ['plan', 'line', 'sample', 'audio'], ids=[

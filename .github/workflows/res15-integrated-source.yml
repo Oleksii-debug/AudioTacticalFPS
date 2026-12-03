@@ -3,6 +3,9 @@ name: RES-15 integrated source qualification
 on:
   push:
     branches:
+      - 'resonance/res15-qualification-*'
+      - resonance/res15-pr-6b89e8e-combined-qualification
+      - resonance/res15-7185e98-converged-receipts
       - resonance/res15-res11-res13-909-6a400ab
       - resonance/res15-957-939-vault-ebae42e
       - resonance/res15-reconcile-50c9fc8
@@ -135,7 +138,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py 2>&1 | Tee-Object res15-source-results/academic.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py tests/search/test_thematic_catalog_handoff.py 2>&1 | Tee-Object res15-source-results/academic.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Translation and UI projection
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -180,13 +183,13 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py 2>&1 | Tee-Object res15-source-results/language-receipt.txt
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/packaging/test_res15_strict_lifecycle.py tests/packaging/test_res15_unique_selection.py tests/packaging/test_res15_runner_receipt_structure.py tests/packaging/test_res15_nested_outcome_receipts.py tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py 2>&1 | Tee-Object res15-source-results/language-receipt.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current OmniVoice profile and PCM source boundaries
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py 2>&1 | Tee-Object res15-source-results/voice-receiver.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_dordiai_output_identity.py 2>&1 | Tee-Object res15-source-results/voice-receiver.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current restore admission and localized search
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -505,7 +508,7 @@ jobs:
       - name: Direct receipt gate and POSIX storage recheck
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py --junitxml=res15-linux-results/receipt-gate.xml 2>&1 | tee res15-linux-results/receipt-gate.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/packaging/test_res15_strict_lifecycle.py tests/packaging/test_res15_unique_selection.py tests/packaging/test_res15_runner_receipt_structure.py tests/packaging/test_res15_nested_outcome_receipts.py --junitxml=res15-linux-results/receipt-gate.xml 2>&1 | tee res15-linux-results/receipt-gate.txt
           python -B scripts/res15_check_junit.py res15-linux-results/receipt-gate.xml
           python -B scripts/ci_check.py tests/audio/test_res12_storage_recheck.py 2>&1 | tee res15-linux-results/storage-recheck.txt
       - name: Linux publication mutation cases including Windows-inapplicable open-stage replacement
