@@ -96,7 +96,9 @@ def test_late_child_writer_never_changes_an_admitted_snapshot(tmp_path, monkeypa
         patch.setattr(jobs, 'sha256_file', hash_then_write)
         if os.name == 'nt':
             assert cache.get(KEY) == (paths['audio'], info)
-            assert attempts == [{'outcome': 'blocked', 'errno': 13, 'winerror': 32}]
+            # Path.open uses the Windows CRT: a denied writer reports errno
+            # without a native winerror field, as the real child result records.
+            assert attempts == [{'outcome': 'blocked', 'errno': 13, 'winerror': None}]
             assert {key: path.read_bytes() for key, path in paths.items()} == original
         else:
             with pytest.raises(RuntimeError, match='changed'):

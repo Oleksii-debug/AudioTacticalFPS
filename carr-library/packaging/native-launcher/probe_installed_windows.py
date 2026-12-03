@@ -61,6 +61,36 @@ def validate_child(row, arguments, bundle, parent_pid, *, runtime=False):
                 executable=row['ExecutablePath'], arguments=arguments)
 
 
+def query_python_children(powershell, parent_pid, *, deadline, log):
+    """Observe one inventory within the caller's unchanged launch deadline."""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return []
+    command = ("$ErrorActionPreference='Stop'; "
+        "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
+        f"@(Get-CimInstance Win32_Process -Filter \"ParentProcessId = {parent_pid} AND Name = 'python.exe'\" | "
+        "Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress")
+    timeout = min(10, remaining)
+    try:
+        raw = subprocess.check_output([str(powershell), '-NoProfile', '-NonInteractive',
+                                       '-Command', command], timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # check_output kills and reaps this query process. No identity was
+        # observed; the ordinary-launch loop may retry only before its deadline.
+        log.write((json.dumps({'event': 'ordinary-process-query-timeout',
+                               'parent_pid': parent_pid, 'timeout_seconds': timeout})
+                   + '\n').encode('utf-8'))
+        log.flush()
+        return []
+    if len(raw) > 65536:
+        raise RuntimeError('The native child observation exceeds its fixed bound.')
+    rows = json.loads(raw.decode('utf-8-sig')) if raw.strip() else []
+    rows = [] if rows is None else rows if isinstance(rows, list) else [rows]
+    if len(rows) > 1:
+        raise RuntimeError('The native launcher has an unexpected child inventory.')
+    return rows
+
+
 def observe_ordinary_launch(bundle, *, language, environment, log):
     """Open the shipped EXE without switches and close only its own live window."""
     if os.name != 'nt' or language not in ('en', 'uk'):
@@ -117,21 +147,6 @@ def observe_ordinary_launch(bundle, *, language, environment, log):
     deadline = time.monotonic() + 75
     child_identity, runtime_identity, window = None, None, None
 
-    def children(parent_pid):
-        command = ("$ErrorActionPreference='Stop'; "
-            "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
-            f"@(Get-CimInstance Win32_Process -Filter \"ParentProcessId = {parent_pid} AND Name = 'python.exe'\" | "
-            "Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress")
-        raw = subprocess.check_output([str(powershell), '-NoProfile', '-NonInteractive',
-                                       '-Command', command], timeout=10)
-        if len(raw) > 65536:
-            raise RuntimeError('The native child observation exceeds its fixed bound.')
-        rows = json.loads(raw.decode('utf-8-sig')) if raw.strip() else []
-        rows = [] if rows is None else rows if isinstance(rows, list) else [rows]
-        if len(rows) > 1:
-            raise RuntimeError('The native launcher has an unexpected child inventory.')
-        return rows
-
     def close_handle(handle):
         if not kernel.CloseHandle(handle):
             raise ctypes.WinError(ctypes.get_last_error())
@@ -185,12 +200,13 @@ def observe_ordinary_launch(bundle, *, language, environment, log):
                 if process.poll() is not None:
                     raise RuntimeError('The ordinary native launcher exited before its desktop was observed.')
                 if child_identity is None:
-                    rows = children(process.pid)
+                    rows = query_python_children(powershell, process.pid, deadline=deadline, log=stream)
                     if rows:
                         child_identity = capture(rows[0], process.pid)
                 if child_identity is not None:
                     if runtime_identity is None:
-                        rows = children(child_identity['pid'])
+                        rows = query_python_children(powershell, child_identity['pid'],
+                                                     deadline=deadline, log=stream)
                         if rows:
                             runtime_identity = capture(rows[0], child_identity['pid'], runtime=True)
                     observed = []
