@@ -1,0 +1,32 @@
+{
+  "format": "resonance-musicgen-readonly-request-peer-review-v1",
+  "status": "SOURCE_REVIEW_PASS",
+  "old_shared_blob": "e5c16674100254d598d4d8ee8cf4141addb3b54f",
+  "new_shared_blob": "4bfef694841499dabf2d494d253ce0cabcdb6cd8",
+  "old_controller_blob": "cfc67379bdff73a40b92049c45ef6edf06a1e88c",
+  "new_controller_blob": "bfdae994433cec6fdeed637a9cc7f601cbf05539",
+  "original_failure": {
+    "run_id": 47101672249,
+    "job_id": 144236741714,
+    "raw_log_git_blob": "a65b7d7045da6ef55fe4f3ed6363765641136475",
+    "scope": "Owned Windows child stdin admission rejected a writable TemporaryFile."
+  },
+  "inverse": {
+    "shared": "Removing one ExitStack import and reversing exactly one request-spool block restores the old shared helper byte-for-byte.",
+    "controller": {
+      "before": "d7fb7a2b0ba5808befd8f8cb621fc4b9e69124896041cf2349df8d13a571e7eb",
+      "after": "47a0fd4caa6a9d84c5ca5afced27fc65bfd03fa8af57df65c1d8e473490ef521"
+    },
+    "controller_only_exact_shared_sha_changed": true
+  },
+  "findings": [
+    "JSON request encoding and bytes unchanged.",
+    "write_bytes closes the writer before open(rb).",
+    "The regular rb stream is readable, not writable, and begins at offset0; it satisfies the existing strict Windows stream guard.",
+    "Original start_owned_process argv/cwd/env/ownership, timeout and log caps remain unchanged.",
+    "Owned stop/wait cleanup occurs in the existing inner finally before enclosing file contexts exit.",
+    "Output/error streams close first, then ExitStack closes the input, then the private TemporaryDirectory removes its request file.",
+    "Startup failure unwinds the temporary-file contexts; no existing stream is mutated."
+  ],
+  "scope": "Read-only source/API/lifetime review only; no compilation, native runtime or model inference claimed."
+}

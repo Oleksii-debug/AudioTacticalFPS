@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "base_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "isolated_branch": "resonance/ocr-schema-fixture-20261203-764ac38",
+  "workflow": {
+    "path": ".github/workflows/res10-private-package-qualification.yml",
+    "baseline_blob": "dec26c69888befd6533ca5802e745e3df6e2ee57",
+    "candidate_blob": "8c3234139a10aada332f1e2483a54fddb3234d8c",
+    "transform": {
+      "before": "    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']\n",
+      "after": "    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*', 'resonance/ocr-schema-fixture-20261203-764ac38']\n"
+    },
+    "unique_match": true,
+    "inverse_restores_exact_baseline": true,
+    "remote_readback": "EXACT"
+  },
+  "test": {
+    "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "baseline_blob": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+    "candidate_blob": "a558ffbeac18df33a40a9d47482069f366df39a0",
+    "failure_packet": "9a0a96abdb61a524222a40e706ea27d4a2bdd0b6",
+    "peer_review": "runtime_route independently confirmed exact inverse and envelope/catalog distinction; corrected execution NOT_RUN"
+  },
+  "unchanged": "Complete original workflow body, source22 gate, all10 installed modules, native gates, deadlines, permissions, concurrency, product and locked dependencies. Only explicit isolated branch admission.",
+  "ref_mutation": "NONE"
+}

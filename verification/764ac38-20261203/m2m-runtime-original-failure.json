@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "scope": "M2M qualification preparation; no model acquisition/conversion/inference reached",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "qualification_commit": "181e0e7cb2348561c4c819637bf551b3a522d27d",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "run_id": 47104135930,
+  "metadata_job": {
+    "id": 144245286558,
+    "status": "SUCCESS"
+  },
+  "runtime_job": {
+    "id": 144247571027,
+    "status": "FAIL",
+    "step": 6,
+    "name": "Build the pinned application and prepare separate conversion and client prefixes"
+  },
+  "raw_log": {
+    "blob": "c210c2a569a145f2d8112c585277f9cfb72d0935",
+    "bytes": 49215,
+    "sha256": "4f2b7079ab510a565739f4a549150321186bc9afd493f29053ab4c19f5238c3d"
+  },
+  "failure": "The unchanged reviewed lock lacks the exact base closure",
+  "cause": {
+    "workflow_blob": "d2d514349893ee5f0808b2326fa5619a34b735c3",
+    "lock_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "pyproject_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "description": "Blank-line splitting treats contiguous exact requirement rows as one block and cannot recover the complete twelve selected names.",
+    "source_analysis": {
+      "engine": "JavaScript transcription of exact old Python split/regex; not Python execution",
+      "oldMatchedNames": [
+        "comtypes",
+        "defusedxml",
+        "cryptography"
+      ],
+      "oldSelectedNames": [
+        "defusedxml"
+      ],
+      "expectedNames": [
+        "bibtexparser",
+        "defusedxml",
+        "filelock",
+        "lxml",
+        "pillow",
+        "platformdirs",
+        "pylatexenc",
+        "pypdf",
+        "pypdfium2",
+        "python-docx",
+        "quickjs-ng",
+        "typing-extensions"
+      ]
+    }
+  },
+  "artifact_metadata": {
+    "id": 15719770767,
+    "name": "resonance-m2m100-installed-comparison",
+    "bytes": 14553,
+    "sha256": "3816adc184b6664c1b55258ccaf2869826c4bc63232965c3a03d325b13c0e4e2",
+    "zip_independently_read": false
+  },
+  "followup": "Use the unchanged application strict continuation-aware parser and an explicitly pinned same-version Linux quickjs-ng artifact; preserve server27, model8 and all runtime/corpus gates.",
+  "corrected_execution": "NOT_RUN"
+}

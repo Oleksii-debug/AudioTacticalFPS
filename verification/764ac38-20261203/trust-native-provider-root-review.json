@@ -1,0 +1,38 @@
+{
+  "schema": "resonance-trust-native-root-review/1",
+  "reviewer": "root",
+  "base": "466bf8cb7876ff72784b42ca919695eef43914df",
+  "candidate": "bcdc90f7f64d635be81a6b257f2d399f9349b21e",
+  "author_proof": "cb9118650d25022e2bf2395abc133b74a3a0bf11",
+  "workflow": "c9f48aaa2ac69ae61f2438d5cf5c91d7c9cae552",
+  "correction": "The first candidate resolved its provider from tests/tests/ui. Root caught this before publication; the corrected candidate uses parents[2] for the actual tests/ui script location.",
+  "checks": [
+    "All original10 English checks and synthetic signed-grant import remain",
+    "Additional39 checks exercise6 actual EN/UK modal dialogs",
+    "Unchanged exact providerb99373dfc40558a732aae67e9600eb3f9e678f27 verifies real native Tab, owned HWND/PID and UIA/MSAA names",
+    "Preceding StaticText, multiline readonly flags and exact text hashes checked",
+    "Actual DesktopFrame.set_interface_language used",
+    "Only native Escape cancels successful added observations; all import/download scheduling forbidden",
+    "Synthetic signed input, authority files and anchor unchanged in added scenarios",
+    "8-second provider and15-second modal deadlines with child/timer cleanup retained",
+    "Release fields, EntitlementStore.root/preview, translation callback, wx modal factory and expected provider record keys checked against current source",
+    "Workflow retains11 original full security/UI suites, OS vault test, native3-minute limit and same packages; adds two entire36/40-case modules"
+  ],
+  "workflow_transforms": [
+    {
+      "before": "branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']",
+      "after": "branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/ui-locale-candidate-20261203-764ac38]"
+    },
+    {
+      "before": "python -m compileall -q src tests/security tests/ui/native_trust_status_smoke.py",
+      "after": "python -m compileall -q src tests/security tests/ui/native_trust_status_smoke.py tests/ui/test_trust_status_language.py tests/ui/test_kx47_dialog_language.py"
+    },
+    {
+      "before": "            tests/ui/test_desktop_handlers.py \\\n",
+      "after": "            tests/ui/test_desktop_handlers.py \\\n            tests/ui/test_trust_status_language.py \\\n            tests/ui/test_kx47_dialog_language.py \\\n"
+    }
+  ],
+  "expected_native_checks": 49,
+  "source_review": "PASS",
+  "execution": "NOT_RUN"
+}

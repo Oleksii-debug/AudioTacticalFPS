@@ -1,0 +1,113 @@
+{
+  "format": "resonance-fast-native-contracts-both-platforms-v1",
+  "status": "PASS",
+  "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "source_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "qualification_commit": "dd7f6a7cf3c44cfa193fb29da464a38de6d4fab4",
+  "run_id": 47098158401,
+  "results": [
+    {
+      "job_id": 144224556588,
+      "platform": "Linux",
+      "raw_log_git_blob": "f2e8f7ca22952d39254f61da449053952c15dc60",
+      "original_receipt": {
+        "checks": [
+          {
+            "elapsed_seconds": 0.75,
+            "failed": 0,
+            "junit_passed": 33,
+            "module": "tests/ui/test_audio_native_probe_policy.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 11.52,
+            "failed": 0,
+            "junit_passed": 49,
+            "module": "tests/audio/test_dordiai_native_child.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          }
+        ],
+        "ci_check_exit": 0,
+        "ci_check_log_sha256": "7e9c45d3d952cf1b48662f86a44624f069b8478dc26133c252e4ee8b46655bec",
+        "engine_models": "NOT_RUN",
+        "expected_cases": 82,
+        "gui_and_nvda": "NOT_RUN",
+        "qualification_commit": "dd7f6a7cf3c44cfa193fb29da464a38de6d4fab4",
+        "required_modules": {
+          "tests/audio/test_dordiai_native_child.py": 49,
+          "tests/ui/test_audio_native_probe_policy.py": 33
+        },
+        "run_attempt": "1",
+        "run_id": "47098158401",
+        "runner_os": "Linux",
+        "schema": 1,
+        "scope": "SOURCE required contracts; synthetic child and provider policy",
+        "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+        "source_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+        "source_unchanged": true,
+        "status": "SOURCE_REQUIRED_CASES_PASS",
+        "unchanged_per_module_timeout_seconds": 600
+      }
+    },
+    {
+      "job_id": 144224557168,
+      "platform": "Windows",
+      "raw_log_git_blob": "bb1ba7bc5e59c3880cb9127dbb15400dcf89343b",
+      "original_receipt": {
+        "checks": [
+          {
+            "elapsed_seconds": 0.78,
+            "failed": 0,
+            "junit_passed": 33,
+            "module": "tests/ui/test_audio_native_probe_policy.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 18.45,
+            "failed": 0,
+            "junit_passed": 49,
+            "module": "tests/audio/test_dordiai_native_child.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          }
+        ],
+        "ci_check_exit": 0,
+        "ci_check_log_sha256": "7a0bb3ef7831be22100bd3303c5462f19349e8de0cbb549bd3e539aa3027ffec",
+        "engine_models": "NOT_RUN",
+        "expected_cases": 82,
+        "gui_and_nvda": "NOT_RUN",
+        "qualification_commit": "dd7f6a7cf3c44cfa193fb29da464a38de6d4fab4",
+        "required_modules": {
+          "tests/audio/test_dordiai_native_child.py": 49,
+          "tests/ui/test_audio_native_probe_policy.py": 33
+        },
+        "run_attempt": "1",
+        "run_id": "47098158401",
+        "runner_os": "Windows",
+        "schema": 1,
+        "scope": "SOURCE required contracts; synthetic child and provider policy",
+        "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+        "source_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+        "source_unchanged": true,
+        "status": "SOURCE_REQUIRED_CASES_PASS",
+        "unchanged_per_module_timeout_seconds": 600
+      }
+    }
+  ],
+  "independent_review": {
+    "full_modules_per_platform": 2,
+    "distinct_passed_cases_per_platform": 82,
+    "failed": 0,
+    "skipped": 0,
+    "duplicate_or_missing_case_record": false,
+    "source_before_after_unchanged": true
+  },
+  "scope": "Exact79 required source contracts on both platforms. Windows native-child synthetic tests ran their actual Windows branches and retained owned cleanup. No supplied private engine or model execution, native GUI or NVDA is claimed. New proposed66-case stat module remains NOT_RUN."
+}

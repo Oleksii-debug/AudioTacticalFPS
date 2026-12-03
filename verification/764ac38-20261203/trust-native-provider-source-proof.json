@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+  "baseline_blob": "466bf8cb7876ff72784b42ca919695eef43914df",
+  "candidate_blob": "bcdc90f7f64d635be81a6b257f2d399f9349b21e",
+  "candidate_sha256": "d756ea1dc1b407edb263d3efea8c0704db17932801b510f8b6bee370a866f8ce",
+  "ui_candidate_commit": "e7bb3c7d6c00dce155e460491ea70921f7605f89",
+  "ui_blob": "b85f13a082e21158cffb9a0df69b2c0c2c37661f",
+  "controller_blob": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185",
+  "provider_blob": "b99373dfc40558a732aae67e9600eb3f9e678f27",
+  "modal_donor_blob": "44bb9ac3e3b837cce40b1ba4cfafe02c558e2868",
+  "transforms": [
+    [
+      "from hashlib import sha256\n",
+      "from hashlib import sha1, sha256\n"
+    ],
+    [
+      "def main(argv=None):\n",
+      "def _provider_namespace():\n    \"\"\"Load only the unchanged reviewed native provider probe.\"\"\"\n    import runpy\n\n    path = Path(__file__).resolve().parents[2] / 'tests/ui/probe_catalog_quality_providers.py'\n    raw = path.read_bytes()\n    expected = 'b99373dfc40558a732aae67e9600eb3f9e678f27'\n    actual = sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw).hexdigest()\n    if actual != expected:\n        raise RuntimeError('The native trust provider helper differs from its reviewed Git bytes.')\n    provider = runpy.run_path(str(path))\n    if path.read_bytes() != raw:\n        raise RuntimeError('The native trust provider helper changed while it was loaded.')\n    return provider, {'git_blob': actual, 'sha256': sha256(raw).hexdigest(), 'path': str(path)}\n\n\ndef _native_readonly_dialog(wx, app, frame, *, language, scenario, title, caption,\n                            expected_value, show, provider, observations, check):\n    \"\"\"Observe one real modal through native Tab, then cancel it with Escape.\"\"\"\n    state = {'active': True, 'observer': None, 'dialog': None, 'close_requested': False}\n    errors, timers = [], []\n    deadline = time.monotonic() + 15\n    prefix = 'trust.' + language + '.' + scenario + '.'\n\n    def owned_modals():\n        return [window for window in wx.GetTopLevelWindows()\n                if isinstance(window, wx.Dialog) and window.GetParent() is frame\n                and window.GetTitle() == title]\n\n    def close_observer():\n        observer = state['observer']\n        if observer is not None:\n            try:\n                observer.close()\n            except BaseException as error:\n                observer.record['cleanup_error'] = {'type': type(error).__name__, 'message': str(error)}\n                raise\n\n    def abort(error):\n        errors.append(error)\n        try:\n            close_observer()\n        except BaseException as cleanup_error:\n            errors.append(cleanup_error)\n        for dialog in owned_modals():\n            if dialog.IsModal():\n                dialog.EndModal(wx.ID_CANCEL)\n\n    def grant_unchanged(dialog):\n        if scenario == 'grant-review':\n            check(prefix + 'permission_stays_unaccepted',\n                  not dialog.accepted.GetValue() and not dialog.import_button.IsEnabled())\n\n    def poll():\n        if not state['active']:\n            return\n        try:\n            if time.monotonic() >= deadline:\n                raise TimeoutError('Native trust accessibility did not settle before its deadline.')\n            matches = owned_modals()\n            if len(matches) != 1 or not matches[0].IsModal():\n                raise AssertionError('The production trust modal was not uniquely opened.')\n            dialog = state['dialog'] = matches[0]\n            if state['observer'] is None:\n                children = list(dialog.GetChildren())\n                found = [window for window in children\n                         if isinstance(window, wx.TextCtrl) and window.GetName() == caption]\n                check(prefix + 'readonly_multiline_control', len(found) == 1\n                      and not found[0].IsEditable()\n                      and bool(found[0].GetWindowStyleFlag() & wx.TE_READONLY)\n                      and bool(found[0].GetWindowStyleFlag() & wx.TE_MULTILINE))\n                control = state['control'] = found[0]\n                position = children.index(control)\n                check(prefix + 'preceding_native_caption', position > 0\n                      and isinstance(children[position - 1], wx.StaticText)\n                      and children[position - 1].GetLabelText() == caption)\n                check(prefix + 'exact_review_text_before_tab', control.GetValue() == expected_value)\n                grant_unchanged(dialog)\n                state['observer'] = provider['NativeControlObservation'](\n                    wx, dialog, (('details', control, caption),), observations, timeout=8)\n                state['observer'].record.update(scenario=scenario, ui_language=language,\n                    value_sha256_before=sha256(expected_value.encode('utf-8')).hexdigest(),\n                    dismissal='CANCEL_NOT_REQUESTED')\n            if not state['observer'].advance():\n                timers.append(wx.CallLater(20, poll))\n                return\n            control = state['control']\n            after = control.GetValue()\n            state['observer'].record['value_sha256_after'] = sha256(after.encode('utf-8')).hexdigest()\n            check(prefix + 'native_tab_and_providers_preserve_readonly_text',\n                  after == expected_value and not control.IsEditable())\n            grant_unchanged(dialog)\n            simulator = wx.UIActionSimulator()\n            state['close_requested'] = True\n            state['observer'].record['dismissal'] = 'NATIVE_ESCAPE_REQUESTED'\n            try:\n                if not simulator.KeyDown(wx.WXK_ESCAPE):\n                    raise RuntimeError('Windows refused the trust-dialog cancel key.')\n            finally:\n                if not simulator.KeyUp(wx.WXK_ESCAPE):\n                    raise RuntimeError('Windows refused to release the trust-dialog cancel key.')\n        except BaseException as error:\n            abort(error)\n\n    watchdog = wx.CallLater(15000, lambda: abort(\n        TimeoutError('The native trust modal exceeded its deadline.')))\n    timers.append(wx.CallLater(20, poll))\n    try:\n        show()\n    except BaseException as error:\n        abort(error)\n    finally:\n        state['active'] = False\n        watchdog.Stop()\n        for timer in timers:\n            timer.Stop()\n        try:\n            close_observer()\n        except BaseException as cleanup_error:\n            errors.append(cleanup_error)\n        finally:\n            app.Yield()\n        if errors and state['observer'] is not None:\n            print('NATIVE_TRUST_PROVIDER: ' + json.dumps(\n                state['observer'].record, ensure_ascii=True, sort_keys=True), flush=True)\n    if errors:\n        raise errors[0]\n    try:\n        check(prefix + 'native_escape_cancelled_owned_modal',\n              state['close_requested'] and not owned_modals())\n        state['observer'].record['dismissal'] = 'NATIVE_ESCAPE_CANCELLED'\n    finally:\n        if state['observer'] is not None:\n            print('NATIVE_TRUST_PROVIDER: ' + json.dumps(\n                state['observer'].record, ensure_ascii=True, sort_keys=True), flush=True)\n\n\ndef _native_trust_observations(wx, app, frame, ui, controller, path, store, check):\n    \"\"\"Keep added grant/update reviews cancel-only; the original fixture is separate.\"\"\"\n    from carr_library.security.controller import TrustController, release_text\n    from carr_library.security.updates import Release\n    from carr_library.ui.studio_dialog_language import dialog_translator\n\n    provider, helper = _provider_namespace()\n    observations, requested_jobs = [], []\n    original_run_job = frame.run_job\n\n    def forbidden_job(*args, **kwargs):\n        requested_jobs.append(str(args[0]) if args else 'unnamed')\n        raise AssertionError('The cancel-only trust observation attempted an application job.')\n\n    def authority_files():\n        return {item.relative_to(store.root).as_posix(): sha256(item.read_bytes()).hexdigest()\n                for item in sorted(store.root.rglob('*')) if item.is_file()}\n\n    signed_before = path.read_bytes()\n    authority_before, anchor_before = authority_files(), store.anchor.load()\n    release = Release(product='synthetic', channel='stable', version='0.0.0-fixture', build=2,\n        source_commit='a' * 40, data_schema=1, target='synthetic-package.zip', length=1,\n        sha256='b' * 64, notes='Synthetic release {literal} & notes.\\nNo payload or update authority is configured.')\n    frame.run_job = forbidden_job\n    primary = None\n    try:\n        for language in ('en', 'uk'):\n            frame.set_interface_language(language)\n            app.Yield()\n            check('trust.' + language + '.actual_interface_language', frame.ui_language == language)\n            tr = dialog_translator(frame, ui._UK)\n            private = TrustController()\n            status_text = private.status_text(translate=tr)\n            review = controller.preview_file(path, translate=tr)\n            update_text = release_text(release, translate=tr)\n            expected = ({\n                'status': ('Ліцензія й підписані оновлення', 'Стан ліцензії й оновлень'),\n                'grant': ('Перегляд підписаного дозволу', 'Підписаний дозвіл та умови власника'),\n                'update': ('Перегляд підписаного оновлення', 'Відомості про перевірене оновлення'),\n            } if language == 'uk' else {\n                'status': ('License and signed updates', 'License and update status'),\n                'grant': ('Review signed permission', 'Signed permission and owner terms'),\n                'update': ('Review signed update', 'Verified update details'),\n            })\n\n            def show_status():\n                with ui.TrustStatusDialog(frame, private) as dialog:\n                    dialog.ShowModal()\n\n            for scenario, key, value, show in (\n                ('trust-status', 'status', status_text, show_status),\n                ('grant-review', 'grant', review.description,\n                 lambda: ui.show_permission_review(frame, controller, review)),\n                ('update-review', 'update', update_text,\n                 lambda: ui.show_update_review(frame, controller, path.parent / 'no-update-repository', release)),\n            ):\n                title, caption = expected[key]\n                _native_readonly_dialog(wx, app, frame, language=language, scenario=scenario,\n                    title=title, caption=caption, expected_value=value, show=show,\n                    provider=provider, observations=observations, check=check)\n        check('trust.cancel_only_observations_schedule_no_import_or_download', not requested_jobs)\n        check('trust.synthetic_authority_and_signed_input_unchanged',\n              authority_files() == authority_before and store.anchor.load() == anchor_before\n              and path.read_bytes() == signed_before)\n        check('trust.native_provider_inventory_complete',\n              [(row.get('scenario'), row.get('ui_language')) for row in observations]\n              == [(scenario, language) for language in ('en', 'uk')\n                  for scenario in ('trust-status', 'grant-review', 'update-review')]\n              and all(row.get('status') == 'PASS' and row.get('native_keyboard') == 'PASS'\n                      and row.get('native_provider_names') == 'PASS'\n                      and row.get('dismissal') == 'NATIVE_ESCAPE_CANCELLED'\n                      and row.get('value_sha256_before') == row.get('value_sha256_after')\n                      for row in observations))\n        return observations, helper\n    except BaseException as error:\n        primary = error\n        raise\n    finally:\n        frame.run_job = original_run_job\n        try:\n            if frame:\n                frame.set_interface_language('en')\n        except BaseException as cleanup_error:\n            if primary is None:\n                raise\n            primary.add_note('Restoring the trust probe language also failed: ' + str(cleanup_error))\n\n\ndef main(argv=None):\n"
+    ],
+    [
+      "        frame.Show()\n        app.Yield()\n",
+      "        frame.Show()\n        frame.set_interface_language('en')\n        app.Yield()\n"
+    ],
+    [
+      "            check('Reviewed signed grant is durably verified', store.current().sequence == 1)\n            dialog.Destroy()\n",
+      "            check('Reviewed signed grant is durably verified', store.current().sequence == 1)\n            dialog.Destroy()\n            observations, provider_helper = _native_trust_observations(\n                wx, app, frame, ui, controller, path, store, check)\n"
+    ],
+    [
+      "                      'ui_module': str(Path(ui.__file__).resolve())}), flush=True)\n",
+      "                      'ui_module': str(Path(ui.__file__).resolve()),\n                      'provider_observations': observations, 'provider_helper': provider_helper,\n                      'native_languages': ['en', 'uk'], 'added_reviews': 'CANCEL_ONLY'}), flush=True)\n"
+    ]
+  ],
+  "exact_unique_transforms": 5,
+  "inverse_restores_baseline": true,
+  "remote_readback": "EXACT",
+  "baseline_english_checks": 10,
+  "added_native_inventory": [
+    [
+      "trust-status",
+      "en"
+    ],
+    [
+      "grant-review",
+      "en"
+    ],
+    [
+      "update-review",
+      "en"
+    ],
+    [
+      "trust-status",
+      "uk"
+    ],
+    [
+      "grant-review",
+      "uk"
+    ],
+    [
+      "update-review",
+      "uk"
+    ]
+  ],
+  "expected_added_checks": 39,
+  "expected_total_checks": 49,
+  "scope": {
+    "baseline": "Preserve the original synthetic-only import and all10English native checks, as root clarified.",
+    "added": "Cancel-only actual EN/UK dialogs. No update repository, payload, authority, download or extra import; unexpected application jobs fail before dispatch.",
+    "native_observer": "Unchanged exact provider helper,8-second timeout, live foreground/PID/HWND/Tab/UIA/MSAA checks.",
+    "modal": "15-second watchdog; child settled before EndModal; late timers stopped; production Escape cancellation; original assertion retained during language-restoration failure."
+  },
+  "execution": {
+    "compile": "NOT_RUN",
+    "windows": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "review": "Root independently reviewed the complete corrected route; no remaining concrete source blocker. Execution remains NOT_RUN.",
+  "supersedes": {
+    "candidate_blob": "a896bb4f4086619f479eb445696293be77693555",
+    "packet_blob": "e81c7b85ae8ebe0fae61b8f51b9de2b5843ff913",
+    "reason": "Root found that the actual native trust probe lives under tests/ui. Correct the provider project-root calculation to parents[2], not parents[1]."
+  }
+}

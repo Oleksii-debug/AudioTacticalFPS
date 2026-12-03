@@ -1,0 +1,45 @@
+{
+  "format": "resonance-dordiai-portable-stat-independent-review-v1",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "a3fde4468e6c9efec391b4ba88f844cba5c26c76",
+  "application_base": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "worker_before": "c8476256ff6b2ab038ef53a4cff200acafc7f614",
+  "worker_after": "184fb64c0e66015455abab882973db95e133a53c",
+  "tests_before": "a553ed74f3b29c1e485f0a3e6f42b90d306931f4",
+  "tests_after": "0f82709d73d6741735b55ce014affb47b43efda0",
+  "checks": {
+    "all_four_candidate_and_baseline_blobs_read": true,
+    "all_four_transforms_unique_and_exact_inverse": true,
+    "all_existing_test_source_byte_identical_prefix": true,
+    "full_module_cases_expected": 66,
+    "new_parameter_cases_expected": 17,
+    "hash_size_count_ordinary_path_no_link_parent_and_native_child_guards_unchanged": true,
+    "each_api_retains_full_before_after_ctime_stamp": true
+  },
+  "primary_source": {
+    "path_stat": {
+      "repository": "python/cpython",
+      "ref": "v3.14.5",
+      "blob": "31b2d28200c4ab8bc4a5fd50da33e76680114d9e",
+      "file": "Modules/posixmodule.c",
+      "observation": "win32_xstat replaces ctime and its nanoseconds with birthtime after the underlying path query."
+    },
+    "descriptor_stat": {
+      "repository": "python/cpython",
+      "ref": "v3.14.5",
+      "blob": "78603d40704f14de4d5ebe86eaa9612fa50f7d8a",
+      "file": "Python/fileutils.c",
+      "observation": "_Py_attribute_data_to_stat maps basic_info.ChangeTime to ctime; _Py_fstat_noraise returns that result without the path compatibility rewrite."
+    },
+    "both_complete_sources_independently_read": true
+  },
+  "fixture_review": "The added tests use real file bytes and scoped stat/fstat views. lstat(follow_symlinks=False) and unrelated paths/descriptors are untouched. The positive route expects four path snapshots and two descriptor snapshots. Negative branches retain real content hashing and reject cross-API identity changes or within-API ctime changes.",
+  "scope": {
+    "actual_historical_differing_field": "UNOBSERVED",
+    "new_compile": "NOT_RUN",
+    "full66_contracts": "NOT_RUN",
+    "corrected_owner_native": "NOT_RUN",
+    "application_ref_changed_by_reviewer": false
+  },
+  "integration_note": "If the separate fast source qualification is rebound from79a7 to this candidate, its exact expected native-child module count must move from49 to66; do not relabel the old33+49 result."
+}

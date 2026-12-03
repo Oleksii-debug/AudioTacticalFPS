@@ -1,0 +1,111 @@
+{
+  "format": "resonance-managed-update-actual-windows-evidence-v1",
+  "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "source_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "run_id": 47092054125,
+  "job_id": 144203274918,
+  "conclusion": "SUCCESS",
+  "raw_log_git_blob": "c9e9a87c33b8aa70484591e699c99081af09665d",
+  "raw_log_sha256": "2e51f952404b4cc6a42472450bbe724d93f1fc756bcfff9c9689303704ac93d4",
+  "source_contract_modules": [
+    {
+      "path": "tests/security/test_managed_registration.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.62
+    },
+    {
+      "path": "tests/packaging/test_managed_launch_boundary.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.81
+    },
+    {
+      "path": "tests/packaging/test_managed_update_native_policy.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.67
+    },
+    {
+      "path": "tests/packaging/test_native_checks.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.16
+    },
+    {
+      "path": "tests/packaging/test_windows_bundle.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.69
+    },
+    {
+      "path": "tests/packaging/test_local_audio_setup.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.74
+    },
+    {
+      "path": "tests/packaging/test_standard_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 18.59
+    },
+    {
+      "path": "tests/security/test_managed_installation.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 57.41
+    }
+  ],
+  "source_contract_cases": 277,
+  "source_contract_failures": 0,
+  "source_contract_skips": 0,
+  "native": {
+    "actual_backup_restore": "PASS",
+    "actual_inno": "PASS",
+    "actual_windows_registration": "PASS",
+    "actual_windows_vault": "PASS",
+    "authenticode": "NOT_CLAIMED",
+    "full_wrapper_rollback": "PASS",
+    "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+    "live_app_exclusion": "PASS",
+    "nvda": "NOT_RUN",
+    "production_publisher": "NOT_CONFIGURED",
+    "repair": "PASS",
+    "schema": 1,
+    "setup_a_sha256": "bbbedfdef622572c44d8e695315a1482639d9605d70f116eb9b46c1755317d63",
+    "setup_b_sha256": "c38db1795c6996c8ec280ed0d6be431a94cf4e97cd2526849947dfc5356ba89e",
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_b": "79a7a49197f9400184aceb567b2a54c003c2b473",
+    "status": "PASS",
+    "target_sha256": "e0ba32b1eb73531c32059f22b633641e09068758e6cb13abddc366bda5b54556",
+    "uninstall": "PASS",
+    "update": "PASS",
+    "user_source_preserved": "PASS"
+  },
+  "artifact": {
+    "id": 15715424378,
+    "name": "managed-update-79a7a49197f9400184aceb567b2a54c003c2b473-1",
+    "bytes": 85707,
+    "sha256": "6f3aff3f991f21d0dd0c44c415d45847760473575474ebfd7c0147c55c824bf2",
+    "inventory_origin": "GitHub artifact metadata plus original upload log",
+    "independent_zip_content_verification": "NOT_RUN"
+  },
+  "scope": "Only this exact source and actual managed upgrade workflow. No NVDA, Authenticode, production publisher or later-source result is inferred."
+}

@@ -1,0 +1,207 @@
+{
+  "format": "resonance-owned-worker-diagnostic-actual-native-failure-v1",
+  "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "run_id": 47104180049,
+  "job_id": 144245445277,
+  "qualification_commit": "90af75e0f19bc5e8d5eccfd20a5d5b3398771f21",
+  "qualification_tree": "859e93d435f8ce812a9278108a7f511d3ac2d0f7",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "status": "FAIL",
+  "source_contracts": {
+    "status": "PASS",
+    "tests": 35,
+    "failures": 0,
+    "seconds": 0.049,
+    "ast_files": 2,
+    "source_phase_original_excerpt_git_blob": "af18bf8aa94111a995432c2e9668148511b3f56f"
+  },
+  "actual_sanitized_summary": {
+    "status": "FAIL",
+    "phase": "synthesis",
+    "error": "WORKER_STREAM_CLOSED",
+    "completed_cases": 0,
+    "observed_chunks": 0,
+    "worker_processes": 2,
+    "installed_identity": true,
+    "installed_python_files": 457,
+    "registered_profile_reopened": true,
+    "outbound_negative_control": true,
+    "owned_processes_settled": false,
+    "complete_runtime_identity": false,
+    "locations": [
+      {
+        "file": "runtime_settings.py",
+        "line": 411
+      },
+      {
+        "file": "engines.py",
+        "line": 915
+      },
+      {
+        "file": "engines.py",
+        "line": 1032
+      }
+    ],
+    "worker_diagnostics": [
+      {
+        "after_stop_exit": 0,
+        "before_stop_exit": 0,
+        "before_stop_state": "EXITED",
+        "family_settled": true,
+        "locations": [],
+        "missing_module_root": "NOT_FOUND_IN_TAIL",
+        "phase": "discovery",
+        "reason": "UNCLASSIFIED",
+        "status": "OBSERVED",
+        "stderr_bytes": 0,
+        "tail_bytes": 0,
+        "tail_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "terminal_exception": "NOT_FOUND_IN_TAIL",
+        "winerror": null
+      },
+      {
+        "after_stop_exit": 1,
+        "before_stop_exit": null,
+        "before_stop_state": "RUNNING",
+        "family_settled": true,
+        "locations": [
+          {
+            "file": "dordiai_worker.py",
+            "line": 220
+          },
+          {
+            "file": "dordiai_worker.py",
+            "line": 215
+          },
+          {
+            "file": "dordiai_worker.py",
+            "line": 120
+          },
+          {
+            "file": "dordiai_worker.py",
+            "line": 94
+          }
+        ],
+        "missing_module_root": "NOT_FOUND_IN_TAIL",
+        "phase": "synthesis",
+        "reason": "NATIVE_ASSET_CHANGED",
+        "status": "OBSERVED",
+        "stderr_bytes": 971,
+        "tail_bytes": 971,
+        "tail_sha256": "e9f1e8f30aef9df2ddc1151ec907b7520ed0a8d61fbe28aeec9f4a4e7578279c",
+        "terminal_exception": "ValueError",
+        "winerror": null
+      }
+    ]
+  },
+  "job_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Preserve the exact reviewed extractor and source bytes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Check out exact owner qualification code",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Check out exact Resonance candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Require strict source-only privacy and admission contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Read only the unchanged owner-reviewed private draft input",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Install exact application bytes and locked native dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Exercise actual selected profiles, cancellation and recovery with native egress blocked",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 9
+    },
+    {
+      "name": "Emit only the strict aggregate summary",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 10
+    },
+    {
+      "name": "Remove only owned ephemeral input and private diagnostics after native settlement",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 20
+    },
+    {
+      "name": "Post Check out exact Resonance candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Post Check out exact owner qualification code",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    }
+  ],
+  "location_interpretation": "Exact current public bridge line94 rejects the tuple comparison between path.stat() and os.fstat() before reading/hash verification. The retained error class is ValueError; no accepted PCM was observed.",
+  "cause_status": "The cross-API identity mismatch is observed. The differing stat field is not present in this report; platform-specific timestamp compatibility is under primary-source investigation.",
+  "private_raw_log": {
+    "publicly_copied": false,
+    "authoritative_job_id": 144245445277,
+    "git_identity": {
+      "sha": "f9743d86df481accde870e6c7cbffa9c27c1c3c2",
+      "bytes": 67911
+    }
+  },
+  "boundaries": [
+    "Discovery exited0 and produced an empty observed stderr spool.",
+    "Synthesis exited1; the owned family was quiescent before the bounded971-byte stderr observation.",
+    "All35 source contracts passed; native acceptance did not.",
+    "Final owned-input cleanup step succeeded; aggregate complete-runtime and all-owned-process acceptance flags remain false because the workflow failed.",
+    "This does not explain or reclassify the historical older RU failure."
+  ],
+  "disclosure": "Private input hashes/IDs, payloads, catalogue/profile names and raw log/stderr text are omitted."
+}

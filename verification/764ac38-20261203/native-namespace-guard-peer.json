@@ -1,0 +1,25 @@
+{
+  "schema": "resonance-independent-source-review/v1",
+  "reviewer": "release_state",
+  "scope": "Academic installed namespace guard and13 stdlib contracts",
+  "baseline": "a4eb491ec3942caac73b5e8a44aeb29de95f6383",
+  "candidate": "27f550ef6389dd533a133e110bf271aa2d3f57b6",
+  "tests": "3bc181f64d251a94fdfc8a0625c8627b201900f0",
+  "source_sha256": "eda55d656f38e40495c2b2edcbb7625cdcd59f70174d09742dba9dd1af221b08",
+  "tests_sha256": "92b15bd36659670a9c87946dc8aabc5e58dd521721883eb764bcfad81519f066",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "checks": [
+    "Namespace accepts exactly one resolved directory at environment/Lib/site-packages/<qualified-name>, not an arbitrary prefix or omitted origin.",
+    "Ordinary files must match their exact .py/package __init__.py locations; original origin digests are rechecked before and after.",
+    "Both explicit application and qualification roots are excluded. Resolved targets outside their expected directory fail.",
+    "After reversing only the final guard call's local name, the entire native exercise, timer, async-save, cancellation, cleanup and report body from its local checks initialization is byte-identical to the original helper.",
+    "Source-mode import behavior remains unchanged; installed mode now requires application_checkout and never inserts checkout code.",
+    "The new13-case unittest module is stdlib-only, loads the guard without wx, and constructs both positive namespace and ordinary-file fixtures with explicit negative path/hash/duplication/absence cases."
+  ],
+  "caller_boundary": "The isolated qualifier wrapper must pass --application-checkout for every installed academic call; wrapper changes are being prepared by product_failures and are not part of this two-file review.",
+  "execution": {
+    "compile": "NOT_RUN",
+    "stdlib_tests": "NOT_RUN",
+    "Windows_UI": "NOT_RUN"
+  }
+}

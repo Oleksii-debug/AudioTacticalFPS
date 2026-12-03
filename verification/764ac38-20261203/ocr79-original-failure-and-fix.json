@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "kind": "Actual Windows installed OCR failure and minimal fixture correction",
+  "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "run_id": 47092053682,
+  "job_id": 144203273526,
+  "overall": "FAIL",
+  "raw_log": {
+    "git_blob": "caa80e465289a2e3917c2b9a35ae8237d88b35d8",
+    "sha256": "f5f876c0b74b87a078c920b86d7227a24318920290f3e959bf45323923d81788",
+    "characters": 228387
+  },
+  "artifact": {
+    "id": 15714777287,
+    "name": "res10-private-package-evidence-79a7a49197f9400184aceb567b2a54c003c2b473",
+    "size_in_bytes": 2817652,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15714777287",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15714777287/zip",
+    "expired": false,
+    "created_at": "2026-12-03T11:46:46Z",
+    "expires_at": "2026-12-10T11:46:44Z",
+    "updated_at": "2026-12-03T11:46:46Z",
+    "digest": "sha256:0e2777a44d488082f4cdf3e0797816615d5e91ae1662f1e7d954ca651d88c42a",
+    "workflow_run": {
+      "id": 47092053682,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-completion-764ac38-20261203",
+      "head_sha": "79a7a49197f9400184aceb567b2a54c003c2b473"
+    }
+  },
+  "strict_suites": [
+    {
+      "verdict": "PASS",
+      "module": "tests/packaging/test_res10_private_package.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 4.01
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/test_res10_ocr_empty_candidates.py",
+      "passed": 222,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.01
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/extract/test_runtime_identity.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 4.28
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/extract/test_ocr_evidence_fidelity.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 7.92
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/extract/test_automatic_ocr_native.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 13.06
+    },
+    {
+      "verdict": "FAIL",
+      "module": "tests/e2e/test_managed_ocr_import.py",
+      "passed": 6,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "elapsed_seconds": 101.94
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/e2e/test_import_batches_ocr.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 13.38
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/storage/test_pending_backup_ocr.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 12.45
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ingest/test_automatic_ocr_persistence.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 28.86
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/packaging/test_ocr_language_detector_inventory.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.34
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/e2e/test_import_worker_publication.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 272.05
+    }
+  ],
+  "native_summaries": [
+    {
+      "status": "PASS",
+      "checks": 5,
+      "native_gui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "windows_execution": "PASS"
+    },
+    {
+      "status": "PASS",
+      "checks": 9,
+      "native_gui": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "checks": 5,
+      "native_gui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "windows_execution": "PASS"
+    },
+    {
+      "status": "PASS",
+      "checks": 9,
+      "native_gui": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "checks": 4,
+      "nvda": "NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+      "checks": 8,
+      "nvda": "NOT_RUN",
+      "installed_modules": 267
+    }
+  ],
+  "failing_case": "tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+  "actual_failure": "PRAGMA user_version returned6; obsolete fixture assertion expected5. No other collected case failed or skipped.",
+  "diagnosis": {
+    "test_baseline_blob": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+    "backup_blob": "126bd51a1eb5d0e06b6268a4c5b552ece75b26f1",
+    "schema_blob": "768a3213baa01428a02e9b83929c8b7917fe6464",
+    "declared_current_schema": 6,
+    "backup_envelope": 5,
+    "fixture": "Creates ordinary current LibraryApp, not a genuine historical catalog-v5 database.",
+    "important": "Backup envelope format and catalog schema are distinct. Keep exact format-v5 checks and assert the actual declared current schema."
+  },
+  "fix": {
+    "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "candidate_blob": "a558ffbeac18df33a40a9d47482069f366df39a0",
+    "sha256": "55ae73ef7173917fb06295a763d6ad156c654721e577cb88d546901e68aa2065",
+    "transforms": [
+      [
+        "from carr_library.library_backup import create_backup, restore_backup, verify_backup\n",
+        "from carr_library.library_backup import create_backup, restore_backup, verify_backup\nfrom carr_library.storage.revisions import CURRENT_SCHEMA_VERSION\n"
+      ],
+      [
+        "        assert db.execute('PRAGMA user_version').fetchone()[0] == 5\n",
+        "        # Backup envelope version 5 retains the current catalog schema.\n        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION\n"
+      ]
+    ],
+    "inverse_restores_baseline": true,
+    "production_changed": false,
+    "corrected_module_execution": "NOT_RUN"
+  }
+}

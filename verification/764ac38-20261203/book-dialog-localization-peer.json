@@ -1,0 +1,63 @@
+{
+  "schema": "resonance-book-batch-localization-independent-review-v1",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "base_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "packet": "415e65fa7de23ad2c60337a21f3fa575cada260d",
+  "production_baseline": "7b68b7d96fca8e9b2bbfa6d64b39b4cffc65198a",
+  "candidates": [
+    {
+      "kind": "production",
+      "expected": "fc509510eb22ba8896f96a10b2bdd7829ed87377",
+      "bytes": 63958,
+      "sha256": "f14dd32dbba97322e1ee655188e704cbcbe182603e489a5c0b5c70a355e85663",
+      "git_blob": "fc509510eb22ba8896f96a10b2bdd7829ed87377"
+    },
+    {
+      "kind": "contracts",
+      "expected": "f264f52811fbb68f9d7bfa3c24d02eb15613f69d",
+      "bytes": 20053,
+      "sha256": "bb0bd52d904487765534efb041d02291bdacb27951501c5d048ae6b8df6e5524",
+      "git_blob": "f264f52811fbb68f9d7bfa3c24d02eb15613f69d"
+    }
+  ],
+  "review": {
+    "all41_transforms_apply_with_declared_counts": true,
+    "one_repeated_transform_count": 2,
+    "exact_inverse_restores_baseline": true,
+    "protected_blocks": {
+      "exact": {
+        "book_workspace": true,
+        "settings": true,
+        "controls": true,
+        "menu": true,
+        "report": true,
+        "work_bodies": true
+      },
+      "workBodyCount": 3,
+      "pairCount": 125,
+      "helpPairCount": 1,
+      "templateMismatches": []
+    },
+    "native_constructor_doubles_match_called_signatures": true,
+    "stock_picker_ids_cancel_and_literal_data_preserved": true,
+    "owned_callback_cleanup_and_declined_submission_assertions_checked": true,
+    "known_frame_language_and_unknown_fallback_match_shared_translator": true,
+    "existing_eight_case_contract_module_unchanged": true,
+    "new_test_functions": 13,
+    "expected_new_parameter_cases": 39,
+    "full_constructor_no_synthesis": true
+  },
+  "limits": {
+    "python_compile": "NOT_RUN",
+    "pytest_collection": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "native_windows_accessibility": "NOT_RUN",
+    "voice_synthesis": "NOT_RUN"
+  },
+  "notes": [
+    "Fixed templates are translated before interpolation; book/source titles, voice and language codes, paths, warnings, receipt identifiers and raw progress remain literal.",
+    "All original BookWorkspace, settings, controls, report and menu bytes and all three nested work bodies are unchanged.",
+    "Read-only report remains multiline and immediately follows its translated StaticText in creation order; no focusable order change.",
+    "Existing fixture imports are package-qualified and the complete scoped BookAudioService/library path is used; headless doubles are not claimed as native evidence."
+  ]
+}

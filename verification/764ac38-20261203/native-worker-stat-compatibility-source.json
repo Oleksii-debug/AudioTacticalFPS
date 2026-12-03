@@ -1,0 +1,114 @@
+{
+  "format": "resonance-native-child-portable-stat-candidate-v1",
+  "status": "SOURCE_REVIEW_CANDIDATE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "base_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "old_git_blob": "c8476256ff6b2ab038ef53a4cff200acafc7f614",
+      "new_git_blob": "184fb64c0e66015455abab882973db95e133a53c",
+      "old_bytes": 10649,
+      "new_bytes": 10823,
+      "transforms": [
+        {
+          "before": "    identity = lambda info: (info.st_dev, info.st_ino, info.st_size,\n                             info.st_mtime_ns, info.st_ctime_ns)\n",
+          "after": "    # Windows stat() and fstat() can expose different ctime meanings.\n    # Compare shared identity across APIs; keep each API's full stamp stable.\n    identity = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)\n    stamp = lambda info: (*identity(info), info.st_ctime_ns)\n"
+        },
+        {
+          "before": "    with path.open('rb') as stream:\n        if identity(os.fstat(stream.fileno())) != identity(before):\n",
+          "after": "    with path.open('rb') as stream:\n        opened = os.fstat(stream.fileno())\n        if identity(opened) != identity(before):\n"
+        },
+        {
+          "before": "        if identity(os.fstat(stream.fileno())) != identity(before):\n            raise ValueError('The native child asset changed during reading.')\n",
+          "after": "        if stamp(os.fstat(stream.fileno())) != stamp(opened):\n            raise ValueError('The native child asset changed during reading.')\n"
+        },
+        {
+          "before": "            or identity(_path(str(path)).stat()) != identity(before)):\n",
+          "after": "            or stamp(_path(str(path)).stat()) != stamp(before)):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "old_git_blob": "a553ed74f3b29c1e485f0a3e6f42b90d306931f4",
+      "new_git_blob": "0f82709d73d6741735b55ce014affb47b43efda0",
+      "old_bytes": 20031,
+      "new_bytes": 23556,
+      "append": "\n\ndef _native_asset_stat_views(monkeypatch, tmp_path, *, offset=1000000000,\n                             change_phase=None, change_field=None):\n    \"\"\"Use real file bytes with separately controlled path and descriptor stamps.\"\"\"\n    from carr_library.audio import dordiai_worker as native\n\n    path = tmp_path / 'public-native-asset.bin'\n    payload = b'public synthetic native asset'\n    path.write_bytes(payload)\n    record = dict(path=str(path), sha256=sha256(payload).hexdigest(), bytes=len(payload))\n    original_stat, original_fstat = Path.stat, os.fstat\n    target = original_stat(path)\n    calls = {'path': 0, 'descriptor': 0}\n\n    def changed(info, **overrides):\n        values = {key: getattr(info, key) for key in (\n            'st_dev', 'st_ino', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}\n        values['st_file_attributes'] = getattr(info, 'st_file_attributes', 0)\n        values.update(overrides)\n        return SimpleNamespace(**values)\n\n    def stat_view(candidate, *args, **kwargs):\n        info = original_stat(candidate, *args, **kwargs)\n        if candidate != path or kwargs.get('follow_symlinks') is False:\n            return info\n        calls['path'] += 1\n        # _path's first ordinary-file check and the pre-open snapshot are\n        # followed by the two final path checks, all through the real API.\n        if calls['path'] > 2 and change_phase == 'path':\n            return changed(info, **{change_field: getattr(info, change_field) + 1})\n        return info\n\n    def descriptor_view(fd):\n        info = original_fstat(fd)\n        if (info.st_dev, info.st_ino) != (target.st_dev, target.st_ino):\n            return info\n        calls['descriptor'] += 1\n        changes = {'st_ctime_ns': info.st_ctime_ns + offset}\n        if ((change_phase == 'opening' and calls['descriptor'] == 1)\n                or (change_phase == 'descriptor' and calls['descriptor'] > 1)):\n            changes[change_field] = changes.get(change_field, getattr(info, change_field)) + 1\n        return changed(info, **changes)\n\n    monkeypatch.setattr(Path, 'stat', stat_view)\n    monkeypatch.setattr(os, 'fstat', descriptor_view)\n    return native, path, record, calls\n\n\n@pytest.mark.parametrize('offset', [-1000000000, 1, 1000000000])\ndef test_native_asset_allows_stable_cross_api_ctime_views(monkeypatch, tmp_path, offset):\n    native, path, record, calls = _native_asset_stat_views(\n        monkeypatch, tmp_path, offset=offset)\n    assert native._verified(record) == path\n    assert calls == {'path': 4, 'descriptor': 2}\n\n\n@pytest.mark.parametrize('phase', ['descriptor', 'path'])\ndef test_native_asset_rejects_same_api_ctime_change(monkeypatch, tmp_path, phase):\n    native, _, record, calls = _native_asset_stat_views(\n        monkeypatch, tmp_path, change_phase=phase, change_field='st_ctime_ns')\n    with pytest.raises(ValueError, match='changed during reading|differs from its reviewed snapshot'):\n        native._verified(record)\n    assert calls['descriptor'] == 2\n\n\n@pytest.mark.parametrize('phase', ['opening', 'descriptor', 'path'])\n@pytest.mark.parametrize('field', ['st_dev', 'st_ino', 'st_size', 'st_mtime_ns'])\ndef test_native_asset_rejects_cross_api_or_later_identity_change(\n        monkeypatch, tmp_path, phase, field):\n    native, _, record, _ = _native_asset_stat_views(\n        monkeypatch, tmp_path, change_phase=phase, change_field=field)\n    with pytest.raises(ValueError, match='changed (before|during) reading|differs from its reviewed snapshot'):\n        native._verified(record)\n"
+    }
+  ],
+  "proof": {
+    "worker_each_transform_unique": true,
+    "worker_exact_inverse": true,
+    "tests_existing_prefix_exact": true,
+    "existing_cases": 49,
+    "new_cases": 17,
+    "new_full_module_cases": 66,
+    "first_party_python_file_count_unchanged": 457,
+    "packaged_non_record_member_count_unchanged": 544
+  },
+  "observed_failure": {
+    "run_id": 47104180049,
+    "job_id": 144245445277,
+    "qualification_commit": "90af75e0f19bc5e8d5eccfd20a5d5b3398771f21",
+    "public_sanitized_receipt": "2aab7b9b8e7cae2cc4c61e8432150f5cc90ebbfc",
+    "source_contracts": "35 PASS",
+    "native_result": "FAIL before first accepted PCM",
+    "exact_boundary": "dordiai_worker.py94: path.stat versus os.fstat identity before hash/read",
+    "specific_differing_field": "UNOBSERVED"
+  },
+  "primary_source": [
+    {
+      "repository": "python/cpython",
+      "ref": "v3.14.5",
+      "path": "Modules/posixmodule.c",
+      "git_blob": "31b2d28200c4ab8bc4a5fd50da33e76680114d9e",
+      "rule": "win32_xstat overwrites st_ctime and nanoseconds with st_birthtime for compatibility."
+    },
+    {
+      "repository": "python/cpython",
+      "ref": "v3.14.5",
+      "path": "Python/fileutils.c",
+      "git_blob": "78603d40704f14de4d5ebe86eaa9612fa50f7d8a",
+      "rule": "_Py_attribute_data_to_stat uses ChangeTime for st_ctime; _Py_fstat_noraise returns it without the path-stat compatibility rewrite."
+    },
+    {
+      "url": "https://github.com/python/cpython/issues/157671",
+      "rule": "Upstream report demonstrates stat/fstat ctime mismatch for the same Windows file."
+    }
+  ],
+  "accepted_same_repository_pattern": [
+    {
+      "path": "carr-library/scripts/qualification/res07/score_observation.py",
+      "git_blob": "6def34797c7170dc2b1eb417d7d0a3324483d35a"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/verify_pcm_observation.py",
+      "git_blob": "2bf5c656ed78f7e8f0307d7622619d69600c6aa8"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_file_identity_portability.py",
+      "git_blob": "132803124f101eb464576f74d2310871f50d1dab"
+    }
+  ],
+  "semantics": "Match dev/inode/size/mtime across path and descriptor APIs. Preserve exact full dev/inode/size/mtime/ctime stamps independently for the path before/after and descriptor opened/after reading. Keep every SHA256, count/size, ordinary-file, no-link/parent/path, native-child argv/cwd/environment/admission/launch and owned-cleanup guard unchanged.",
+  "regressions": {
+    "stable_cross_api_ctime_offsets": 3,
+    "same_api_ctime_changes_rejected": 2,
+    "cross_api_opening_or_later_identity_changes_rejected": 12,
+    "all_existing_native_child_cases_retained": 49
+  },
+  "scope": "Production bridge compatibility correction only. No worker/model/input change, no additional native operation, no cache or synthesized audio algorithm change. The historical exact differing field is not claimed as observed.",
+  "execution": {
+    "local_compile": "NOT_RUN",
+    "full66_contracts": "NOT_RUN",
+    "corrected_owner_native": "NOT_RUN"
+  },
+  "publication": {
+    "app_ref_mutated": false,
+    "owner_ref_rebound": false
+  },
+  "disclosure": "Only public source and sanitized failure fields; no private input identities or payload."
+}

@@ -1,0 +1,174 @@
+{
+  "schema": "resonance-installed-ocr-schema-fixture-actual-v1",
+  "status": "PASS",
+  "run_id": 47102492381,
+  "job_id": 144239565944,
+  "source_commit": "a8fce54cc8e01e47d4880deafa4562c765fee23e",
+  "source_tree": "9a03de062802f4736691f606921ef6f27bb6909f",
+  "production_base": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "production_files_unchanged": true,
+  "source_delta": [
+    "One test fixture uses CURRENT_SCHEMA_VERSION for the actual current database while retaining backup envelope version5 assertions.",
+    "Workflow adds only the isolated candidate branch trigger."
+  ],
+  "original_failure": "9a0a96abdb61a524222a40e706ea27d4a2bdd0b6",
+  "fixture_blob": "a558ffbeac18df33a40a9d47482069f366df39a0",
+  "raw_log": "f56106e7838e37b01a77ed96911114713799b329",
+  "strict_modules": [
+    {
+      "status": "PASS",
+      "module": "tests/packaging/test_res10_private_package.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.41
+    },
+    {
+      "status": "PASS",
+      "module": "tests/test_res10_ocr_empty_candidates.py",
+      "passed": 222,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.25
+    },
+    {
+      "status": "PASS",
+      "module": "tests/extract/test_runtime_identity.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.45
+    },
+    {
+      "status": "PASS",
+      "module": "tests/extract/test_ocr_evidence_fidelity.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 7.28
+    },
+    {
+      "status": "PASS",
+      "module": "tests/extract/test_automatic_ocr_native.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 12.34
+    },
+    {
+      "status": "PASS",
+      "module": "tests/e2e/test_managed_ocr_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 104.05
+    },
+    {
+      "status": "PASS",
+      "module": "tests/e2e/test_import_batches_ocr.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 12.55
+    },
+    {
+      "status": "PASS",
+      "module": "tests/storage/test_pending_backup_ocr.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 12.62
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ingest/test_automatic_ocr_persistence.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 30.59
+    },
+    {
+      "status": "PASS",
+      "module": "tests/packaging/test_ocr_language_detector_inventory.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.28
+    },
+    {
+      "status": "PASS",
+      "module": "tests/e2e/test_import_worker_publication.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 288.83
+    }
+  ],
+  "source_tests": 22,
+  "installed_tests": 346,
+  "observed": [
+    "Fresh Windows x64 CPython3.11.18 installed bundle native-library checks and retained-source workflow PASS.",
+    "457 installed first-party Python source identities before every complete installed module.",
+    "All seven real managed OCR end-to-end cases PASS including backup review publication and second restore.",
+    "Actual installed Ukrainian desktop wxMSW event loop, owned close, zero main return and SQLite integrity PASS.",
+    "Actual installed OCR dialog keyboard opt-in, exact model limits, no silent preset, manual override and Escape rejection PASS."
+  ],
+  "artifact": {
+    "id": 15717373674,
+    "bytes": 2818658,
+    "digest": "sha256:5e36edd34540bdc9a610eb2fa9b396c7f9739d04f645780a2268685398bdfc92",
+    "scope": "API/upload identity; ZIP not independently reopened"
+  },
+  "limits": {
+    "nvda": "NOT_RUN",
+    "physical_devices": "NOT_RUN",
+    "real_user_document_quality": "NOT_ESTABLISHED",
+    "multilingual_semantic": "NOT_INCLUDED"
+  },
+  "reports_summary": [
+    {},
+    {
+      "status": "ASSEMBLED_NOT_QUALIFIED"
+    },
+    {
+      "status": "PASS",
+      "checks": 5
+    },
+    {
+      "status": "PASS",
+      "checks": 9
+    },
+    {
+      "status": "PASS",
+      "checks": 5
+    },
+    {
+      "status": "PASS",
+      "checks": 9
+    },
+    {
+      "status": "PASS",
+      "checks": 4
+    },
+    {
+      "status": "PASS",
+      "checks": 8
+    },
+    {
+      "status": "PASS",
+      "checks": 26,
+      "failed_stage": null
+    }
+  ]
+}

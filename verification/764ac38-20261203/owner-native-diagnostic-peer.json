@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "scope": "Independent source-only review of qualification-only owned worker diagnostics",
+  "public_packet": "47ecf6c9091768f059fa70fb0b9ac9ecc8817ad3",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "owner_base_commit": "198a03c44617063a1983264a38e45535c3ac4826",
+  "verdict": "NO_CONCRETE_STATIC_BLOCKER_FOUND",
+  "independent_reconstruction": {
+    "base": {
+      "actual": "93009067a11fbc3aeea023cd96f5ba3c49ef4a29",
+      "expected": "93009067a11fbc3aeea023cd96f5ba3c49ef4a29"
+    },
+    "candidate": {
+      "actual": "5d3e9c68a36fd8f654055c9c15017292c2acde4f",
+      "expected": "5d3e9c68a36fd8f654055c9c15017292c2acde4f",
+      "bytes": 46100
+    },
+    "base_tests": {
+      "actual": "f7b16d1c257c1e1801d1f21b99c4bfb81fc23050",
+      "expected": "f7b16d1c257c1e1801d1f21b99c4bfb81fc23050"
+    },
+    "candidate_tests": {
+      "actual": "13410a89d810717e8ddb0678b6f98b85ff80ca12",
+      "expected": "13410a89d810717e8ddb0678b6f98b85ff80ca12",
+      "bytes": 31192
+    }
+  },
+  "helper_transforms": 9,
+  "inverse_restores_exact_baseline": true,
+  "original_contracts_retained": 27,
+  "new_contracts": 8,
+  "findings": [
+    "Only the actual delegated start_owned_process results and their exact stderr objects are registered.",
+    "Unchanged current79 engine _stream keeps the stderr TemporaryFile open while _stop settles the process family; later parent pipe-thread cleanup uses stdin/stdout, not this spool.",
+    "Diagnostic reading requires an exact quiescent-family flag and a valid native exit; it is limited to the final16KiB of a regular spool, with offset restored and unchanged size checked.",
+    "Only closed enum identifiers, bounded numeric fields, public bridge basenames/line numbers and tail hash are emitted; no raw text, paths, owner labels or model bytes appear in the new receipt.",
+    "Original stop calls, PCM observation, test verdicts, fixed runtime inputs and cleanup remain. The new tests preserve old27 bodies and cover settled/unsettled/unavailable spools, privacy, exact delegation and cleanup errors.",
+    "Worker hook restoration remains nested with trace restoration and owned-process settlement. Fixed stream-error codes preserve the original failing verdict."
+  ],
+  "limitations": [
+    "Candidate text was reconstructed and independently Git-hashed from the public packet and original owner source; candidate owner-repository fetch returned404, so this does not claim remote candidate readback.",
+    "Compilation, full35 source contracts and actual Windows runtime remain NOT_RUN in this review.",
+    "The existing observed first-UK0PCM failure is not fixed or relabeled by diagnostics."
+  ]
+}

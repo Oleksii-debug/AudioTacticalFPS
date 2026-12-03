@@ -1,0 +1,207 @@
+{
+  "schema": "resonance-source-review-localization-v1",
+  "application_base": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "base_blob": "c4490f9db1f167f500b23d864166a39650a6c0e7",
+      "key": "source_review_locale_candidate",
+      "candidate_blob": "b52a2a3bfc7833c03a9d974dce7612e6f4353ee5"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review.py",
+      "base_blob": "bfa870256a687f9a7df7e23ff2a5aa3b0fdad019",
+      "key": "source_review_locale_existing_tests",
+      "candidate_blob": "2c6306ddfe1cc9f5ec4fca23c6eef3bb06354144"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review_language.py",
+      "base_blob": null,
+      "key": "source_review_locale_new_tests",
+      "candidate_blob": "de590031e80fbe5bbf10f15472e510c1fe9c8c9d"
+    }
+  ],
+  "transforms": [
+    {
+      "before": "from ..research.topic_tree import TopicTree\n",
+      "after": "from ..research.topic_tree import TopicTree\nfrom .studio_dialog_language import dialog_translator\n",
+      "count": 1
+    },
+    {
+      "before": "\n\nclass ReviewDialog:",
+      "after": "\n\n_UK = {\n    REVIEW_GUIDANCE: \"Ця необов’язкова дія зберігає запис про незалежне порівняння людиною. Ви можете читати отриманий текст без його схвалення. Перш ніж записати результат перевірки, порівняйте весь наведений нижче текст з оригінальною сторінкою PDF. Читання того самого тексту OCR іншою програмою або збіг результатів різних засобів видобування тексту не є незалежним порівнянням. Якщо оригінал містить лише зображення, потрібен перевіряльник, здатний оглянути це зображення. Залиште сторінку неперевіреною, якщо таке порівняння недоступне або будь-який текст відрізняється. Дія «Відкрити оригінал» передає програмі читання окрему точну копію для перегляду; редагування цієї копії не змінює збережене джерело. Ця дія не підтверджує друковану нумерацію сторінок.\",\n    \"Independent PDF text review\": \"Незалежна перевірка тексту PDF\",\n    \"Independent review instructions\": \"Інструкції незалежної перевірки\",\n    \"Full extracted PDF page text\": \"Повний отриманий текст сторінки PDF\",\n    \"&Open original PDF in the default reader\": \"&Відкрити оригінал PDF у стандартній програмі читання\",\n    \"Independent reviewer's name or reference\": \"Ім’я або позначення незалежного перевіряльника\",\n    \"Independent comparison completed; the full extracted text is exact\": \"Незалежне порівняння завершено; весь отриманий текст точний\",\n    \"Confirm completed independent comparison\": \"Підтвердити завершене незалежне порівняння\",\n    \"Source review status\": \"Стан перевірки джерела\",\n    \"&Record independent text review\": \"&Записати незалежну перевірку тексту\",\n    \"&Leave unchanged\": \"З&алишити без змін\",\n    \"&Revoke review\": \"&Відкликати перевірку\",\n    \"Independent text review recorded by {reviewer}. Use Revoke selected PDF page review to withdraw it.\": \"Незалежну перевірку тексту записано: {reviewer}. Щоб відкликати її, виберіть «Відкликати перевірку вибраної сторінки PDF».\",\n    \"The earlier review was revoked. This page remains unverified; the old approval cannot be restored here.\": \"Попередню перевірку відкликано. Ця сторінка залишається неперевіреною; відновити попереднє схвалення тут неможливо.\",\n    \"Unverified. No independent text review is recorded.\": \"Не перевірено. Незалежної перевірки тексту не записано.\",\n    \"Original opened. Compare physical PDF page {page} with the full extracted text.\": \"Оригінал відкрито. Порівняйте фізичну сторінку PDF {page} з повним отриманим текстом.\",\n    \"An independent comparison must be confirmed before recording a review.\": \"Перш ніж записати перевірку, підтвердьте завершення незалежного порівняння.\",\n    \"Review left unchanged. The extracted text remains available for reading.\": \"Перевірку залишено без змін. Отриманий текст залишається доступним для читання.\",\n    \"Recording independent PDF text review\": \"Запис незалежної перевірки тексту PDF\",\n    \"Independent text review recorded. Search again to load its current status. Printed page numbering was not approved.\": \"Незалежну перевірку тексту записано. Повторіть пошук, щоб завантажити її поточний стан. Друковану нумерацію сторінок не схвалено.\",\n    \"Review not recorded: {error}\": \"Перевірку не записано: {error}\",\n    \"The selected page has no active review to revoke.\": \"Вибрана сторінка не має чинної перевірки, яку можна відкликати.\",\n    \"Revoke the independent text review for physical PDF page {page}?\\n\\nIts quotations will require review before copying or exporting. The existing approval cannot be reinstated here. Original text and research notes are kept.\": \"Відкликати незалежну перевірку тексту фізичної сторінки PDF {page}?\\n\\nПерш ніж копіювати або експортувати цитати з неї, потрібно буде перевірити їх. Відновити наявне схвалення тут неможливо. Оригінальний текст і дослідницькі нотатки збережуться.\",\n    \"Revoke selected PDF page review\": \"Відкликати перевірку вибраної сторінки PDF\",\n    \"Review left unchanged.\": \"Перевірку залишено без змін.\",\n    \"Revoking independent PDF text review\": \"Відкликання незалежної перевірки тексту PDF\",\n    \"Independent text review revoked. Search again to load its current status. Existing source text and notes were kept.\": \"Незалежну перевірку тексту відкликано. Повторіть пошук, щоб завантажити її поточний стан. Наявний текст джерела й нотатки збережено.\",\n    \"Review not revoked: {error}\": \"Перевірку не відкликано: {error}\",\n    \"Enter the independent reviewer's name or reference.\": \"Укажіть ім’я або позначення незалежного перевіряльника.\",\n    \"Select a physical PDF page in Search. TXT and DOCX sources cannot receive a PDF page review.\": \"Виберіть фізичну сторінку PDF у пошуку. Для джерел TXT і DOCX перевірка сторінки PDF недоступна.\",\n    \"The source preview changed. Open its review again.\": \"Попередній перегляд джерела змінився. Відкрийте його перевірку знову.\",\n    \"This session is only for withdrawing an independent review.\": \"Цей сеанс призначено лише для відкликання незалежної перевірки.\",\n    \"The selected source or its review status changed. Open the review again; no change was saved.\": \"Вибране джерело або стан його перевірки змінився. Відкрийте перевірку знову; жодних змін не збережено.\",\n    \"The selected source changed. Open its review again.\": \"Вибране джерело змінилося. Відкрийте його перевірку знову.\",\n    \"Confirm that an independent comparison was completed.\": \"Підтвердьте, що незалежне порівняння завершено.\",\n    \"An existing or revoked review cannot be replaced here.\": \"Замінити наявну або відкликану перевірку тут неможливо.\",\n    \"Review cancelled; no change was saved.\": \"Перевірку скасовано; жодних змін не збережено.\",\n    \"Confirm withdrawal of this independent text review.\": \"Підтвердьте відкликання цієї незалежної перевірки тексту.\",\n    \"This page has no active review to revoke.\": \"Ця сторінка не має чинної перевірки, яку можна відкликати.\",\n    \"Revocation cancelled; no change was saved.\": \"Відкликання скасовано; жодних змін не збережено.\",\n    \"The selected source belongs to another library.\": \"Вибране джерело належить до іншої бібліотеки.\",\n    \"Open Search and select a PDF result when the current operation is complete.\": \"Після завершення поточної операції відкрийте пошук і виберіть результат PDF.\",\n    \"Open the Search tab and select a PDF result first.\": \"Спочатку відкрийте вкладку пошуку й виберіть результат PDF.\",\n    \"The selected result belongs to a different library.\": \"Вибраний результат належить до іншої бібліотеки.\",\n    \"The selected result belongs to a different research topic.\": \"Вибраний результат належить до іншої дослідницької теми.\",\n    \"The library data location changed. Open the source review again.\": \"Розташування даних бібліотеки змінилося. Відкрийте перевірку джерела знову.\",\n    \"The selected result changed. Open its review again.\": \"Вибраний результат змінився. Відкрийте його перевірку знову.\",\n    \"The library or topic changed before the operation started.\": \"Бібліотека або тема змінилася до початку операції.\",\n}\n\n\ndef _page_status(page, translate):\n    if page.state == 'reviewed':\n        return translate('Independent text review recorded by {reviewer}. '\n                         'Use Revoke selected PDF page review to withdraw it.',\n                         reviewer=page.review[-2])\n    return translate(page.status)\n\n\nclass ReviewDialog:",
+      "count": 1
+    },
+    {
+      "before": "        self.wx, self.session, self.guard = wx, session, guard\n",
+      "after": "        self.wx, self.session, self.guard = wx, session, guard\n        self._tr = dialog_translator(parent, _UK)\n        tr = self._tr\n",
+      "count": 1
+    },
+    {
+      "before": "title='Independent PDF text review'",
+      "after": "title=tr('Independent PDF text review')",
+      "count": 1
+    },
+    {
+      "before": "        guidance = wx.TextCtrl(self.dialog, value=REVIEW_GUIDANCE,\n",
+      "after": "        layout.Add(wx.StaticText(self.dialog, label=tr('Independent review instructions')),\n                   0, wx.LEFT | wx.RIGHT, 8)\n        guidance = wx.TextCtrl(self.dialog, value=tr(REVIEW_GUIDANCE),\n",
+      "count": 1
+    },
+    {
+      "before": "guidance.SetName('Independent review instructions')",
+      "after": "guidance.SetName(tr('Independent review instructions'))",
+      "count": 1
+    },
+    {
+      "before": "        reader = wx.TextCtrl(self.dialog, value=session.page.preview,\n",
+      "after": "        layout.Add(wx.StaticText(self.dialog, label=tr('Full extracted PDF page text')),\n                   0, wx.LEFT | wx.RIGHT, 8)\n        reader = wx.TextCtrl(self.dialog, value=session.page.preview,\n",
+      "count": 1
+    },
+    {
+      "before": "reader.SetName('Full extracted PDF page text')",
+      "after": "reader.SetName(tr('Full extracted PDF page text'))",
+      "count": 1
+    },
+    {
+      "before": "label='&Open original PDF in the default reader'",
+      "after": "label=tr('&Open original PDF in the default reader')",
+      "count": 1
+    },
+    {
+      "before": "label='Independent reviewer\\'s name or reference'",
+      "after": "label=tr('Independent reviewer\\'s name or reference')",
+      "count": 1
+    },
+    {
+      "before": "self.reviewer.SetName('Independent reviewer\\'s name or reference')",
+      "after": "self.reviewer.SetName(tr('Independent reviewer\\'s name or reference'))",
+      "count": 1
+    },
+    {
+      "before": "label='Independent comparison completed; the full extracted text is exact'",
+      "after": "label=tr('Independent comparison completed; the full extracted text is exact')",
+      "count": 1
+    },
+    {
+      "before": "self.confirmed.SetName('Confirm completed independent comparison')",
+      "after": "self.confirmed.SetName(tr('Confirm completed independent comparison'))",
+      "count": 1
+    },
+    {
+      "before": "        self.status = wx.TextCtrl(self.dialog, value=session.page.status, style=wx.TE_READONLY)\n        self.status.SetName('Source review status')",
+      "after": "        layout.Add(wx.StaticText(self.dialog, label=tr('Source review status')),\n                   0, wx.LEFT | wx.RIGHT, 8)\n        self.status = wx.TextCtrl(self.dialog, value=_page_status(session.page, tr), style=wx.TE_READONLY)\n        self.status.SetName(tr('Source review status'))",
+      "count": 1
+    },
+    {
+      "before": "label='&Record independent text review'",
+      "after": "label=tr('&Record independent text review')",
+      "count": 1
+    },
+    {
+      "before": "label='&Leave unchanged'",
+      "after": "label=tr('&Leave unchanged')",
+      "count": 1
+    },
+    {
+      "before": "        self.status.SetValue(str(error))",
+      "after": "        self.status.SetValue(self._tr(str(error)))",
+      "count": 1
+    },
+    {
+      "before": "            self.status.SetValue('Original opened. Compare physical PDF page '\n                                 + str(self.session.page.locator.index) + ' with the full extracted text.')",
+      "after": "            self.status.SetValue(self._tr('Original opened. Compare physical PDF page {page} '\n                                          'with the full extracted text.',\n                                          page=self.session.page.locator.index))",
+      "count": 1
+    },
+    {
+      "before": "    def review(self, event=None):\n        try:",
+      "after": "    def review(self, event=None):\n        tr = dialog_translator(self.frame, _UK)\n        try:",
+      "count": 1
+    },
+    {
+      "before": "self.frame.report('Review left unchanged. The extracted text remains available for reading.')",
+      "after": "self.frame.report(tr('Review left unchanged. The extracted text remains available for reading.'))",
+      "count": 1
+    },
+    {
+      "before": "self.frame.run_job('Recording independent PDF text review',",
+      "after": "self.frame.run_job(tr('Recording independent PDF text review'),",
+      "count": 1
+    },
+    {
+      "before": "lambda _: self._finished(selected, 'Independent text review recorded. Search again to '\n                    'load its current status. Printed page numbering was not approved.'))",
+      "after": "lambda _: self._finished(selected, tr('Independent text review recorded. Search again to '\n                    'load its current status. Printed page numbering was not approved.')))",
+      "count": 1
+    },
+    {
+      "before": "self.frame.report(f'Review not recorded: {exc}')",
+      "after": "self.frame.report(tr('Review not recorded: {error}', error=tr(str(exc))))",
+      "count": 1
+    },
+    {
+      "before": "    def revoke(self, event=None):\n        try:",
+      "after": "    def revoke(self, event=None):\n        tr = dialog_translator(self.frame, _UK)\n        try:",
+      "count": 1
+    },
+    {
+      "before": "                f'Revoke the independent text review for physical PDF page {session.page.locator.index}?\\n\\n'\n                'Its quotations will require review before copying or exporting. '\n                'The existing approval cannot be reinstated here. Original text and research notes are kept.',\n                'Revoke selected PDF page review', self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_WARNING)\n            try:\n                confirmed",
+      "after": "                tr('Revoke the independent text review for physical PDF page {page}?\\n\\n'\n                   'Its quotations will require review before copying or exporting. '\n                   'The existing approval cannot be reinstated here. Original text and research notes are kept.',\n                   page=session.page.locator.index),\n                tr('Revoke selected PDF page review'), self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_WARNING)\n            try:\n                dialog.SetYesNoLabels(tr('&Revoke review'), tr('&Leave unchanged'))\n                confirmed",
+      "count": 1
+    },
+    {
+      "before": "self.frame.report('Review left unchanged.')",
+      "after": "self.frame.report(tr('Review left unchanged.'))",
+      "count": 1
+    },
+    {
+      "before": "self.frame.run_job('Revoking independent PDF text review',",
+      "after": "self.frame.run_job(tr('Revoking independent PDF text review'),",
+      "count": 1
+    },
+    {
+      "before": "lambda _: self._finished(selected, 'Independent text review revoked. Search again to '\n                    'load its current status. Existing source text and notes were kept.'))",
+      "after": "lambda _: self._finished(selected, tr('Independent text review revoked. Search again to '\n                    'load its current status. Existing source text and notes were kept.')))",
+      "count": 1
+    },
+    {
+      "before": "self.frame.report(f'Review not revoked: {exc}')",
+      "after": "self.frame.report(tr('Review not revoked: {error}', error=tr(str(exc))))",
+      "count": 1
+    }
+  ],
+  "existing_fixture_transform": {
+    "before": "Destroy=Mock())\n    wx.MessageDialog = Mock(return_value=native)",
+    "after": "Destroy=Mock(), SetYesNoLabels=Mock())\n    wx.MessageDialog = Mock(return_value=native)",
+    "count": 2
+  },
+  "exact_inverse": true,
+  "protected_service_prefix": true,
+  "protected_menu_footer": true,
+  "protected_methods": {
+    "_capture": true,
+    "_guard": true,
+    "_restore_focus": true,
+    "_session": true,
+    "_run": true,
+    "_finished": true,
+    "_update": true,
+    "_accept": true,
+    "show": true
+  },
+  "fixed_translation_pairs": 48,
+  "new_cases_expected": 39,
+  "all_existing_assertions_preserved": true,
+  "notes": [
+    "Three read-only fields now have preceding native StaticText labels. Existing reviewer text already had a caption.",
+    "Full source preview, reviewer identity, paths and unknown exception text remain literal. Only fixed template messages are translated before interpolating literal values.",
+    "Cancellation, unchecked confirmation and disabled approval defaults, source identity guards, job dispatch and database writes are unchanged.",
+    "Native revocation uses explicit translated affirmative/leave-unchanged labels and retains NO_DEFAULT with ID_YES-only acceptance.",
+    "Each action captures the current frame language at invocation; worker operations do not access native controls.",
+    "Independent review caught a Ukrainian Record/Cancel mnemonic collision; Cancel now has A while Record has З. The existing 3-language full-dialog case asserts unique explicit button mnemonics."
+  ],
+  "execution": {
+    "compile": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "native_tab_uia_msaa": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  }
+}

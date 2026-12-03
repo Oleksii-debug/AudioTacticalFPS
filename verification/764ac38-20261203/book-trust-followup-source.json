@@ -1,0 +1,87 @@
+{
+  "schema": "resonance-ui-candidate-followup-v1",
+  "base_commit": "bcf5ecf3ca6a4ac8d15995c786e08f451e4a9c0d",
+  "base_tree": "022ed1ea2833e8fbcaf16c0f82eeaba9d48ecdd7",
+  "application_base": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "failure": {
+    "run": 47100960055,
+    "jobs": [
+      144234277190,
+      144234277549
+    ],
+    "test": "test_actual_manual_renewal_translates_only_the_completed_status",
+    "reason": "The new synthetic RenewalProvider asserted cancelled() although the AuthorityTransport contract passes a threading.Event. It raised TypeError before incrementing calls; the unchanged worker safely caught the transport error. The test must inspect cancelled.is_set().",
+    "production_refresh_blob": "66b355d4a209032bceb4be0bded5abab78f6771f",
+    "production_changed": false,
+    "transform": {
+      "before": "            assert not cancelled()\n",
+      "after": "            assert not cancelled.is_set()\n",
+      "count": 1
+    },
+    "inverse_verified": true,
+    "other_new_ui_actual": {
+      "trust": [
+        36,
+        36
+      ],
+      "kx": [
+        40,
+        40
+      ]
+    },
+    "native_gate": "NOT_RUN because required source gate failed",
+    "raw_log_0": "dc1ba18f6e6d780e8035573c31d0ce1e3bdccccc",
+    "raw_log_1": "f52199d92da94585487ed665484a8105a2b660d9"
+  },
+  "book": {
+    "packet": "415e65fa7de23ad2c60337a21f3fa575cada260d",
+    "peer": "007bf38fc003aee35df8c10699a4c04d4d1c3a0e",
+    "root_forward_inverse_verified": true,
+    "full_test_module_read": true,
+    "production": "fc509510eb22ba8896f96a10b2bdd7829ed87377",
+    "tests": "f264f52811fbb68f9d7bfa3c24d02eb15613f69d",
+    "expected_new_cases": 39,
+    "original_cases": 8,
+    "execution": "NOT_RUN"
+  },
+  "workflow": {
+    "transforms": [
+      {
+        "before": "tests/ui/test_kx47_dialog_language.py\n",
+        "after": "tests/ui/test_kx47_dialog_language.py tests/ui/test_book_batch_dialog.py tests/ui/test_book_batch_dialog_language.py\n"
+      },
+      {
+        "before": "            tests/ui/test_kx47_dialog_language.py \\\n",
+        "after": "            tests/ui/test_kx47_dialog_language.py \\\n            tests/ui/test_book_batch_dialog.py \\\n            tests/ui/test_book_batch_dialog_language.py \\\n"
+      }
+    ],
+    "inverse_verified": true,
+    "all_prior_suites_and_native_checks_retained": true
+  },
+  "entries": [
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecce112a57d8ef651a9e0fa42a652c6ef7a04477"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc509510eb22ba8896f96a10b2bdd7829ed87377"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog_language.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f264f52811fbb68f9d7bfa3c24d02eb15613f69d"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06c4afebc0796d4dd40e2a853e9b5084326bb3cd"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "scope": "Enable the already source-reviewed isolated M2M comparison after exact original lock restoration",
+  "branch": "resonance/m2m100-qualification-20261203-764ac38",
+  "expected_branch_head": "d2d3a93611953634a2739288f6733e984598363b",
+  "base_tree": "9809dbc3fb535068e1c91b07c9f8ec3b642f6b5f",
+  "exact_file_delta": [
+    {
+      "path": ".github/workflows/resonance-m2m100-qualification.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2d514349893ee5f0808b2326fa5619a34b735c3",
+      "previous_sha": "5a91da87a7574d1754715f9ccd95d8dd3a0e7a8c"
+    },
+    {
+      "path": "carr-library/scripts/res09_madlad_diagnostic.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff798a33f2e6dbe1196d97e7385ffcc05cecd30f",
+      "previous_sha": "d6c482b18576baf26df6a320f9ae0f97f24bbfda"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/convert_m2m100.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb2c6f0fe3267f059201c1c60f4a7c5242319df2",
+      "previous_sha": null
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/prepare_m2m100.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad4390eed376bf2c810b1861414c50900f4aa0ba",
+      "previous_sha": null
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/run_m2m100_comparison.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "680970504984588210615f9ce6eff68f6896f7ff",
+      "previous_sha": null
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/conversion-input-wheels.lock",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9eb5ec63e81b50381b03e86de9527dafb3449b3e",
+      "previous_sha": null
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/conversion-input-metadata.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26b573954a5da3ef9cad00c7c4fb6fa1c6972b10",
+      "previous_sha": null
+    }
+  ],
+  "application": {
+    "commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+    "tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+    "new_wheel": "BUILT_AND_MEASURED_IN_JOB; no prior wheel hash reused",
+    "python_files": 457,
+    "wheel_members": 544
+  },
+  "metadata_result": {
+    "run_id": 47092707980,
+    "job_id": 144205543691,
+    "qualification_commit": "d2d3a93611953634a2739288f6733e984598363b",
+    "status": "SUCCESS",
+    "raw_log_blob": "0590ac169a3b6548743596e5c601efd2806cbf95",
+    "raw_log_sha256": "b2c757a98c4e392bc733bc4db31b5556193646d0967d7352cbc590c7c27a9116",
+    "lock_blob": "9eb5ec63e81b50381b03e86de9527dafb3449b3e",
+    "lock_sha256": "962b8a2135d2a31c0d9047efede46365a5f009e213eda993d7c0903df86f69fc",
+    "lock_bytes": 6693,
+    "metadata_blob": "26b573954a5da3ef9cad00c7c4fb6fa1c6972b10",
+    "metadata_sha256": "16b877a9011c89c5689272439c0caefbd4ba1dd258ec30c30bce8ac565d6dcf8",
+    "count": 27,
+    "compressed_bytes": 266054507,
+    "all_original_names_versions_filenames_match": true,
+    "sorted_metadata_reconstructs_original_lock_byte_for_byte": true,
+    "runtime_flags": {
+      "wheel_download": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "installation": "NOT_RUN",
+      "conversion": "NOT_RUN",
+      "inference": "NOT_RUN"
+    }
+  },
+  "official_model": {
+    "repository": "facebook/m2m100_418M",
+    "revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
+    "assets": {
+      "pytorch_model.bin": {
+        "bytes": 1935796948,
+        "authority": "sha256",
+        "digest": "d907ea45e4e4b9db163382a6674f6218b3c59566fe06d77f4055c208b4e87ed1"
+      },
+      "sentencepiece.bpe.model": {
+        "bytes": 2423393,
+        "authority": "sha256",
+        "digest": "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a"
+      },
+      "README.md": {
+        "bytes": 4603,
+        "authority": "git_blob",
+        "digest": "98b99edb1de68441bb0c87a9645c8f2e35ea34d0"
+      },
+      "config.json": {
+        "bytes": 908,
+        "authority": "git_blob",
+        "digest": "93359f73052bad5dc918b1d53c1c75e89fd6a257"
+      },
+      "generation_config.json": {
+        "bytes": 233,
+        "authority": "git_blob",
+        "digest": "ba941101cd3e90b113db16712f4a20372268e767"
+      },
+      "special_tokens_map.json": {
+        "bytes": 1140,
+        "authority": "git_blob",
+        "digest": "c6c3195f9bb7856df9a3fdd0252bcf99ff209f5d"
+      },
+      "tokenizer_config.json": {
+        "bytes": 298,
+        "authority": "git_blob",
+        "digest": "c0acb40bd22d2a992d273bb6a2b1c99c37613e4f"
+      },
+      "vocab.json": {
+        "bytes": 3708092,
+        "authority": "git_blob",
+        "digest": "380e263bf4efc45fa72251fb19336a9593307bc4"
+      }
+    },
+    "total_bytes": 1941935615
+  },
+  "full_acquisition": {
+    "files": 35,
+    "bytes": 2207990122,
+    "dependency_archive_members": 18045,
+    "dependency_expanded_bytes": 969242128
+  },
+  "reviews": {
+    "root_converter_gateway": "29d2fe13275b3f47725ee092d38d66b56c5ff0fe",
+    "peer_converter_gateway": "3b44f87804e29090361321ee986721042d1d0305",
+    "primary_stock_hook_order": "042470ac43ccc4cce471213c5cf97c931270b928",
+    "peer_controller_inputs": "f387fbbb5cee6530511ee546abffd2d4cb512aa7",
+    "peer_workflow": "3e8c471aa3f21fd15f9862d2653e469060e4f847",
+    "exact_79_rebind_inverse": "0acd5b86b79f786879f69cf8d718b76684b271d4"
+  },
+  "boundaries": [
+    "Preserve the exact27 stock wheel closure; no dependency substitutions or optional giant backends.",
+    "Use the reviewed stock CT2 converter with weights_only/local_files_only/trust_remote_code=False, float32 loading and int8 conversion in a loopback-only network namespace.",
+    "Retain the same diagnostic gateway framing/segmentation with only the reviewed M2M source/target prefix branch. It is not stock LibreTranslate.",
+    "Use unchanged80-operation/12-export/64-quality-row installed application probe. Do not edit references, prompts, thresholds or outputs.",
+    "Capture original errors and raw synthetic exports. Linguistic verdict stays NOT_REVIEWED until all64 actual outputs are examined.",
+    "No model, wheel or private owner payload is uploaded; only reports/logs/synthetic outputs are retained."
+  ],
+  "pending_execution": {
+    "full_helper_compile": "NOT_RUN",
+    "conversion": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "windows_runtime": "NOT_RUN"
+  },
+  "ref_mutation": "Not yet performed at packet creation."
+}

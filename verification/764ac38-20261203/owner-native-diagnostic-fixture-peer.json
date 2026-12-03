@@ -1,0 +1,26 @@
+{
+  "format": "resonance-owner-diagnostic-fixture-flush-independent-review-v1",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "06b847c51ff3f30348bdfbed05828a46539a0e8e",
+  "before": "13410a89d810717e8ddb0678b6f98b85ff80ca12",
+  "after": "66eeee3e652e4d44fbdccaa0a5f669f1b818da88",
+  "unchanged_observer": "5d3e9c68a36fd8f654055c9c15017292c2acde4f",
+  "original_source_failure_excerpt": "ec0143cf5544a7681f61256e81a787d8a67aab16",
+  "checks": {
+    "all_four_blobs_fetched": true,
+    "two_transform_preimages_unique": true,
+    "exact_inverse_restores_original": true,
+    "only_two_fixture_flush_lines_added": true,
+    "test_methods_before": 35,
+    "test_methods_after": 35,
+    "all_assertions_unchanged": true,
+    "observer_and_production_unchanged": true
+  },
+  "reason": "The observer snapshots fstat size before seeking and reading. The short synthetic parent-buffer writes had not been flushed. The read path can commit those bytes during seek, correctly failing its unchanged stable-size/expected-length admission. Flushing each fixture before observation gives the intended settled native-child OS-file shape without adding mutation to the observer or weakening any guard.",
+  "limits": {
+    "corrected_source_tests": "NOT_RUN",
+    "native_runtime": "NOT_RUN",
+    "private_inputs": "NOT_ACQUIRED_BY_REVIEWER",
+    "full_raw_private_log": "NOT_COPIED"
+  }
+}

@@ -1,0 +1,655 @@
+{
+  "schema": "resonance-trust-book-ui-actual-windows-v1",
+  "status": "PASS",
+  "source_commit": "51d2473e12f93e2a105c5f39c64341c9ff85455a",
+  "source_tree": "ebe4b5522ddbdb098da5af6315307b30d06d05af",
+  "run": 47105337127,
+  "job": 144249532485,
+  "job_name": "Signed client / windows-2022 / CPython 3.11",
+  "raw_log_blob": "2eb424dfd6158d89c441b587e930fa2af3e1082a",
+  "strict_modules": [
+    {
+      "module": "tests/security/test_anchor_locking.py",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.08
+    },
+    {
+      "module": "tests/security/test_canonical_boundary.py",
+      "status": "PASS",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.12
+    },
+    {
+      "module": "tests/security/test_controller.py",
+      "status": "PASS",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.34
+    },
+    {
+      "module": "tests/security/test_independent_review_boundaries.py",
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.47
+    },
+    {
+      "module": "tests/security/test_entitlements.py",
+      "status": "PASS",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.86
+    },
+    {
+      "module": "tests/security/test_idle_renewal.py",
+      "status": "PASS",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.28
+    },
+    {
+      "module": "tests/security/test_publication_integrity.py",
+      "status": "PASS",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.02
+    },
+    {
+      "module": "tests/security/test_refresh.py",
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.67
+    },
+    {
+      "module": "tests/security/test_updates.py",
+      "status": "PASS",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.95
+    },
+    {
+      "module": "tests/ui/test_trust_status_language.py",
+      "status": "PASS",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.8
+    },
+    {
+      "module": "tests/ui/test_kx47_dialog_language.py",
+      "status": "PASS",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.98
+    },
+    {
+      "module": "tests/ui/test_desktop_handlers.py",
+      "status": "PASS",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 8.41
+    },
+    {
+      "module": "tests/ui/test_book_batch_dialog.py",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.33
+    },
+    {
+      "module": "tests/security/test_installation.py",
+      "status": "PASS",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 22.22
+    },
+    {
+      "module": "tests/ui/test_book_batch_dialog_language.py",
+      "status": "PASS",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 13.62
+    },
+    {
+      "module": "tests/security/test_windows_vault.py",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.52
+    }
+  ],
+  "source_contracts": 355,
+  "native_vault_case": 1,
+  "failures": 0,
+  "skips": 0,
+  "native_checks": [
+    "Actual desktop Help exposes the signed client status",
+    "Signed status uses the existing configurable keyboard registry",
+    "Repeated module installation does not duplicate the Help command",
+    "Native Help event reaches the status action",
+    "Default status is a named native read-only multiline control",
+    "Private default shows perpetual operation and no fake authority actions",
+    "Terms and profile are readable before accepting",
+    "Import requires explicit native checkbox acceptance",
+    "Native acceptance event enables import",
+    "Reviewed signed grant is durably verified",
+    "trust.en.actual_interface_language",
+    "trust.en.trust-status.readonly_multiline_control",
+    "trust.en.trust-status.preceding_native_caption",
+    "trust.en.trust-status.exact_review_text_before_tab",
+    "trust.en.trust-status.native_tab_and_providers_preserve_readonly_text",
+    "trust.en.trust-status.native_escape_cancelled_owned_modal",
+    "trust.en.grant-review.readonly_multiline_control",
+    "trust.en.grant-review.preceding_native_caption",
+    "trust.en.grant-review.exact_review_text_before_tab",
+    "trust.en.grant-review.permission_stays_unaccepted",
+    "trust.en.grant-review.native_tab_and_providers_preserve_readonly_text",
+    "trust.en.grant-review.permission_stays_unaccepted",
+    "trust.en.grant-review.native_escape_cancelled_owned_modal",
+    "trust.en.update-review.readonly_multiline_control",
+    "trust.en.update-review.preceding_native_caption",
+    "trust.en.update-review.exact_review_text_before_tab",
+    "trust.en.update-review.native_tab_and_providers_preserve_readonly_text",
+    "trust.en.update-review.native_escape_cancelled_owned_modal",
+    "trust.uk.actual_interface_language",
+    "trust.uk.trust-status.readonly_multiline_control",
+    "trust.uk.trust-status.preceding_native_caption",
+    "trust.uk.trust-status.exact_review_text_before_tab",
+    "trust.uk.trust-status.native_tab_and_providers_preserve_readonly_text",
+    "trust.uk.trust-status.native_escape_cancelled_owned_modal",
+    "trust.uk.grant-review.readonly_multiline_control",
+    "trust.uk.grant-review.preceding_native_caption",
+    "trust.uk.grant-review.exact_review_text_before_tab",
+    "trust.uk.grant-review.permission_stays_unaccepted",
+    "trust.uk.grant-review.native_tab_and_providers_preserve_readonly_text",
+    "trust.uk.grant-review.permission_stays_unaccepted",
+    "trust.uk.grant-review.native_escape_cancelled_owned_modal",
+    "trust.uk.update-review.readonly_multiline_control",
+    "trust.uk.update-review.preceding_native_caption",
+    "trust.uk.update-review.exact_review_text_before_tab",
+    "trust.uk.update-review.native_tab_and_providers_preserve_readonly_text",
+    "trust.uk.update-review.native_escape_cancelled_owned_modal",
+    "trust.cancel_only_observations_schedule_no_import_or_download",
+    "trust.synthetic_authority_and_signed_input_unchanged",
+    "trust.native_provider_inventory_complete"
+  ],
+  "native_providers": [
+    {
+      "language": "en",
+      "scenario": "trust-status",
+      "status": "PASS",
+      "client_pid": 3224,
+      "client_exit": 0,
+      "client_interpreter": {
+        "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+        "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+      },
+      "targets": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 131638,
+          "expected_native_name": "License and update status",
+          "expected_wx_name": "License and update status",
+          "hwnd": 131646
+        }
+      ],
+      "provider_response": {
+        "client_pid": 3224,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 1592,
+            "control": "details",
+            "dialog_hwnd": 131638,
+            "expected_native_name": "License and update status",
+            "expected_wx_name": "License and update status",
+            "hwnd": 131646,
+            "msaa": {
+              "name": "License and update status",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "License and update status",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "tab_observations": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 131638,
+          "foreground_owner": "PASS",
+          "hwnd": 131646,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "value_sha256_before": "a2d03b6d94ebc7b2b721f32de2a7343c2c0a8564f0b16e82b16f407c55c390a4",
+      "value_sha256_after": "a2d03b6d94ebc7b2b721f32de2a7343c2c0a8564f0b16e82b16f407c55c390a4",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED"
+    },
+    {
+      "language": "en",
+      "scenario": "grant-review",
+      "status": "PASS",
+      "client_pid": 2044,
+      "client_exit": 0,
+      "client_interpreter": {
+        "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+        "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+      },
+      "targets": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 197174,
+          "expected_native_name": "Signed permission and owner terms",
+          "expected_wx_name": "Signed permission and owner terms",
+          "hwnd": 197184
+        }
+      ],
+      "provider_response": {
+        "client_pid": 2044,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 1592,
+            "control": "details",
+            "dialog_hwnd": 197174,
+            "expected_native_name": "Signed permission and owner terms",
+            "expected_wx_name": "Signed permission and owner terms",
+            "hwnd": 197184,
+            "msaa": {
+              "name": "Signed permission and owner terms",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Signed permission and owner terms",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "tab_observations": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 197174,
+          "foreground_owner": "PASS",
+          "hwnd": 197184,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "value_sha256_before": "6fb6a66ae022fd6959255036b61ab6bf39f2fc2daea335814054d1767fe45308",
+      "value_sha256_after": "6fb6a66ae022fd6959255036b61ab6bf39f2fc2daea335814054d1767fe45308",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED"
+    },
+    {
+      "language": "en",
+      "scenario": "update-review",
+      "status": "PASS",
+      "client_pid": 4252,
+      "client_exit": 0,
+      "client_interpreter": {
+        "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+        "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+      },
+      "targets": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 262710,
+          "expected_native_name": "Verified update details",
+          "expected_wx_name": "Verified update details",
+          "hwnd": 262722
+        }
+      ],
+      "provider_response": {
+        "client_pid": 4252,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 1592,
+            "control": "details",
+            "dialog_hwnd": 262710,
+            "expected_native_name": "Verified update details",
+            "expected_wx_name": "Verified update details",
+            "hwnd": 262722,
+            "msaa": {
+              "name": "Verified update details",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Verified update details",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "tab_observations": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 262710,
+          "foreground_owner": "PASS",
+          "hwnd": 262722,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "value_sha256_before": "6b312ae8fb8e1c811c614e7c9e8897cb80ab5869e998bce51d2ac8639b8c53dc",
+      "value_sha256_after": "6b312ae8fb8e1c811c614e7c9e8897cb80ab5869e998bce51d2ac8639b8c53dc",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED"
+    },
+    {
+      "language": "uk",
+      "scenario": "trust-status",
+      "status": "PASS",
+      "client_pid": 5508,
+      "client_exit": 0,
+      "client_interpreter": {
+        "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+        "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+      },
+      "targets": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 328246,
+          "expected_native_name": "Стан ліцензії й оновлень",
+          "expected_wx_name": "Стан ліцензії й оновлень",
+          "hwnd": 328258
+        }
+      ],
+      "provider_response": {
+        "client_pid": 5508,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 1592,
+            "control": "details",
+            "dialog_hwnd": 328246,
+            "expected_native_name": "Стан ліцензії й оновлень",
+            "expected_wx_name": "Стан ліцензії й оновлень",
+            "hwnd": 328258,
+            "msaa": {
+              "name": "Стан ліцензії й оновлень",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Стан ліцензії й оновлень",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "tab_observations": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 328246,
+          "foreground_owner": "PASS",
+          "hwnd": 328258,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "value_sha256_before": "7e8bd32b867a8d942c9eedf0b45d8825326959e9de2edd04d6460281dc4f458c",
+      "value_sha256_after": "7e8bd32b867a8d942c9eedf0b45d8825326959e9de2edd04d6460281dc4f458c",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED"
+    },
+    {
+      "language": "uk",
+      "scenario": "grant-review",
+      "status": "PASS",
+      "client_pid": 6020,
+      "client_exit": 0,
+      "client_interpreter": {
+        "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+        "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+      },
+      "targets": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 393782,
+          "expected_native_name": "Підписаний дозвіл та умови власника",
+          "expected_wx_name": "Підписаний дозвіл та умови власника",
+          "hwnd": 393792
+        }
+      ],
+      "provider_response": {
+        "client_pid": 6020,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 1592,
+            "control": "details",
+            "dialog_hwnd": 393782,
+            "expected_native_name": "Підписаний дозвіл та умови власника",
+            "expected_wx_name": "Підписаний дозвіл та умови власника",
+            "hwnd": 393792,
+            "msaa": {
+              "name": "Підписаний дозвіл та умови власника",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Підписаний дозвіл та умови власника",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "tab_observations": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 393782,
+          "foreground_owner": "PASS",
+          "hwnd": 393792,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "value_sha256_before": "a82fafa07af0c5bbc1cea971846f0536d879b752f6ce55f5c1a3b83d0bf9eecd",
+      "value_sha256_after": "a82fafa07af0c5bbc1cea971846f0536d879b752f6ce55f5c1a3b83d0bf9eecd",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED"
+    },
+    {
+      "language": "uk",
+      "scenario": "update-review",
+      "status": "PASS",
+      "client_pid": 3500,
+      "client_exit": 0,
+      "client_interpreter": {
+        "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+        "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+        "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+      },
+      "targets": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 459318,
+          "expected_native_name": "Відомості про перевірене оновлення",
+          "expected_wx_name": "Відомості про перевірене оновлення",
+          "hwnd": 459326
+        }
+      ],
+      "provider_response": {
+        "client_pid": 3500,
+        "initialization_errors": {},
+        "interpreter": {
+          "base_executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "base_prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64",
+          "executable": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\python.exe",
+          "prefix": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64"
+        },
+        "rows": [
+          {
+            "app_pid": 1592,
+            "control": "details",
+            "dialog_hwnd": 459318,
+            "expected_native_name": "Відомості про перевірене оновлення",
+            "expected_wx_name": "Відомості про перевірене оновлення",
+            "hwnd": 459326,
+            "msaa": {
+              "name": "Відомості про перевірене оновлення",
+              "result": "OBSERVED",
+              "role": 42,
+              "state": 1048644
+            },
+            "uia": {
+              "enabled": true,
+              "focusable": true,
+              "has_focus": true,
+              "name": "Відомості про перевірене оновлення",
+              "result": "OBSERVED",
+              "role": 50004
+            }
+          }
+        ]
+      },
+      "tab_observations": [
+        {
+          "app_pid": 1592,
+          "control": "details",
+          "dialog_hwnd": 459318,
+          "foreground_owner": "PASS",
+          "hwnd": 459326,
+          "native_focus": "PASS",
+          "navigation": "native Tab"
+        }
+      ],
+      "value_sha256_before": "a914e4472d38d82e4c1bde6aa6c749a65f2f13c8ee2ac97065bda410a3db557a",
+      "value_sha256_after": "a914e4472d38d82e4c1bde6aa6c749a65f2f13c8ee2ac97065bda410a3db557a",
+      "dismissal": "NATIVE_ESCAPE_CANCELLED"
+    }
+  ],
+  "independent_validation": {
+    "six_scenarios_en_uk": true,
+    "exact_client_identities": true,
+    "targets_names_roles_and_focus": true,
+    "no_readonly_text_mutation": true,
+    "native_escape_cancelled_all": true,
+    "no_import_or_download_in_added_observations": true
+  },
+  "scope": "Actual installed native Windows trust dialogs plus complete source contracts for localized trust/KX/book UI. All book39 new and8 original cases are headless, not native book observations.",
+  "limits": {
+    "nvda": "NOT_RUN",
+    "production_authority": "NOT_CONFIGURED",
+    "production_upgrade": "NOT_RUN",
+    "source_review_localization39": "NOT_INCLUDED in this source",
+    "book_native": "NOT_RUN in this job"
+  }
+}

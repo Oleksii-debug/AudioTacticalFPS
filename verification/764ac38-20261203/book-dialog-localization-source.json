@@ -1,0 +1,344 @@
+{
+  "schema": "resonance-source-review/v1",
+  "scope": "Book-batch UK/EN fixed presentation; no backend or native acceptance",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "base_blob": "7b68b7d96fca8e9b2bbfa6d64b39b4cffc65198a",
+      "candidate_blob": "fc509510eb22ba8896f96a10b2bdd7829ed87377",
+      "sha256": "f14dd32dbba97322e1ee655188e704cbcbe182603e489a5c0b5c70a355e85663",
+      "bytes": 63958
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog_language.py",
+      "base_blob": null,
+      "candidate_blob": "f264f52811fbb68f9d7bfa3c24d02eb15613f69d",
+      "sha256": "bb0bd52d904487765534efb041d02291bdacb27951501c5d048ae6b8df6e5524",
+      "bytes": 20053
+    }
+  ],
+  "transforms": [
+    {
+      "before": "from ..audio.models import Role\n",
+      "after": "from ..audio.models import Role\nfrom .research_actions import localize_dialog_buttons\nfrom .studio_dialog_language import dialog_translator\n",
+      "count": 1
+    },
+    {
+      "before": "\n\nclass BookWorkspace:",
+      "after": "\n\n_UK = {\n    \"Reviewed books — ordered audio batch\": \"Перевірені книжки — впорядкований пакет озвучення\",\n    \"Reviewed multi-book audio workspace\": \"Робоче місце перевірки озвучення кількох книжок\",\n    \"Batch title\": \"Назва пакета\",\n    \"Reviewed books in execution order\": \"Перевірені книжки в порядку виконання\",\n    \"Explicit local voice for the next review\": \"Явно вибраний локальний голос для наступного перегляду\",\n    \"Language for the next review\": \"Мова для наступного перегляду\",\n    \"Speech rate from -10 to 10\": \"Темп мовлення від -10 до 10\",\n    \"Speech pitch from -10 to 10\": \"Висота голосу від -10 до 10\",\n    \"Speech volume from 0 to 1\": \"Гучність мовлення від 0 до 1\",\n    \"Stereo position from -1 left to 1 right\": \"Стереопозиція від -1 ліворуч до 1 праворуч\",\n    \"Split mode for the next review\": \"Режим поділу для наступного перегляду\",\n    \"Characters per part when using characters mode\": \"Символів у частині для режиму characters\",\n    \"Isolated regular expression when using regex mode\": \"Ізольований регулярний вираз для режиму regex\",\n    \"Ignore case for regex\": \"Не враховувати регістр у регулярному виразі\",\n    \"Explicit case-insensitive matching\": \"Явне зіставлення без урахування регістру\",\n    \"Part filename template\": \"Шаблон імен файлів частин\",\n    \"Output format for the next review\": \"Формат результату для наступного перегляду\",\n    \"Sample rate for the next review\": \"Частота дискретизації для наступного перегляду\",\n    \"First source position; blank means first\": \"Початкова позиція в джерелі; порожнє поле означає початок\",\n    \"Last source position; blank means last\": \"Кінцева позиція в джерелі; порожнє поле означає кінець\",\n    \"Completed part number for measured splitting\": \"Номер завершеної частини для поділу за виміряною тривалістю\",\n    \"Maximum measured part duration in milliseconds\": \"Максимальна виміряна тривалість частини в мілісекундах\",\n    \"Measured PCM part filename template\": \"Шаблон імен файлів виміряних частин PCM\",\n    \"Explicit measured publication ZIP path\": \"Явно вибраний шлях ZIP для публікації виміряних частин\",\n    \"Exact review, progress and retained result\": \"Точний перегляд, перебіг і збережений результат\",\n    \"Refresh local voices\": \"Оновити локальні голоси\",\n    \"Add selected library book\": \"Додати вибрану книжку з бібліотеки\",\n    \"Replace selected review\": \"Замінити вибраний перегляд\",\n    \"Move up\": \"Перемістити вгору\",\n    \"Move down\": \"Перемістити вниз\",\n    \"Remove reviewed book\": \"Вилучити перевірену книжку\",\n    \"Choose output for selected book\": \"Вибрати місце результатів для вибраної книжки\",\n    \"Choose output for all books\": \"Вибрати місце результатів для всіх книжок\",\n    \"Preview exact batch\": \"Переглянути точний пакет\",\n    \"Prepare managed parts\": \"Підготувати керовані частини\",\n    \"Run or resume\": \"Запустити або продовжити\",\n    \"Pause\": \"Призупинити\",\n    \"Cancel invocation\": \"Скасувати цей запуск\",\n    \"Choose new measured ZIP\": \"Вибрати новий ZIP виміряних частин\",\n    \"Preview measured PCM parts\": \"Переглянути виміряні частини PCM\",\n    \"Publish reviewed measured parts\": \"Опублікувати перевірені виміряні частини\",\n    \"Verify measured publication\": \"Перевірити публікацію виміряних частин\",\n    \"Open saved batch\": \"Відкрити збережений пакет\",\n    \"New batch\": \"Новий пакет\",\n    \"Open selected part in Audio Studio\": \"Відкрити вибрану частину в Аудіостудії\",\n    \"Help\": \"Довідка\",\n    \"Close\": \"Закрити\",\n    \"PREPARED — Run is a separate action.\": \"ПІДГОТОВЛЕНО — запуск виконується окремою дією.\",\n    \"PREVIEW — no audio has started.\": \"ПОПЕРЕДНІЙ ПЕРЕГЛЯД — озвучення не розпочато.\",\n    \"Review SHA-256: \": \"SHA-256 перегляду: \",\n    \"Voice: %s; language: %s; format: %s; rate: %s\": \"Голос: %s; мова: %s; формат: %s; частота: %s\",\n    \"Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s\": \"Темп мовлення: %s; висота: %s; гучність: %s; стереопозиція: %s; ефектів: %s\",\n    \"Split: %s; exact parts: %d\": \"Поділ: %s; точних частин: %d\",\n    \"%d. Characters %d..%d; %s\": \"%d. Символи %d..%d; %s\",\n    \"MEASURED PREVIEW — no output has been published.\": \"ПЕРЕГЛЯД ВИМІРЯНИХ ЧАСТИН — результат не опубліковано.\",\n    \"Approval SHA-256: \": \"SHA-256 погодження: \",\n    \"%d exact frames; %d Hz; stereo PCM16.\": \"%d точних кадрів; %d Гц; стерео PCM16.\",\n    \"%d. Frames %d..%d; %.6f seconds; %s\": \"%d. Кадри %d..%d; %.6f секунди; %s\",\n    \"%d. %s; %s; %s; %d parts%s\": \"%d. %s; %s; %s; частин: %d%s\",\n    \"; output not reviewed\": \"; місце результатів не перевірено\",\n    \"The operation stopped. Existing managed parts and accepted exports are retained.\": \"Операцію зупинено. Наявні керовані частини й погоджені експорти збережено.\",\n    \"Book operation could not start. Wait for the current desktop operation.\": \"Не вдалося розпочати операцію з книжками. Дочекайтеся завершення поточної операції програми.\",\n    \"Choose an existing reviewed item.\": \"Виберіть наявний перевірений елемент.\",\n    \"Retained source preview: %d exact parts. Choose an output parent and Preview entire batch.\": \"Перегляд збереженого джерела: точних частин — %d. Виберіть папку результатів і перегляньте весь пакет.\",\n    \"Capturing exact retained book source and split\": \"Збереження точного джерела книжки та його поділу\",\n    \"Choose exact current source bookmarks.\": \"Виберіть точні закладки поточної версії джерела.\",\n    \"Book split bookmarks\": \"Закладки для поділу книжки\",\n    \"Reading current bookmark choices\": \"Читання доступних закладок\",\n    \"Invocation \": \"Запуск \",\n    \". Completed parts keep their verified receipts.\\n\": \". Завершені частини зберігають перевірені квитанції.\\n\",\n    \"Retained completions reused: %d; these are not new synthesis or engine qualification.\\n\": \"Повторно використано збережених результатів: %d; це не новий синтез і не перевірка рушія.\\n\",\n    \"Running reviewed book batch\": \"Виконання перевіреного пакета книжок\",\n    \"Preparing managed book parts\": \"Підготовка керованих частин книжок\",\n    \"Reviewing exact ordered book destinations\": \"Перегляд точних місць результатів у заданому порядку\",\n    \"Measured PCM publication \": \"Публікація виміряних частин PCM \",\n    \". Receipt: \": \". Квитанція: \",\n    \"Publishing exact retained PCM frames\": \"Публікація точних збережених кадрів PCM\",\n    \"Reviewing exact completed PCM frames\": \"Перегляд точних завершених кадрів PCM\",\n    \"Saved measured publication receipts\": \"Збережені квитанції публікації виміряних частин\",\n    \"Verifying existing measured archive and receipt\": \"Перевірка наявного архіву виміряних частин і квитанції\",\n    \"Exact measured publication verified: \": \"Точну публікацію виміряних частин перевірено: \",\n    \"\\nNo new synthesis or runtime qualification.\": \"\\nНовий синтез або перевірку середовища виконання не проводили.\",\n    \"Reading saved measured publication metadata\": \"Читання збережених метаданих публікації виміряних частин\",\n    \"Stop requested; waiting for the owned worker and current publication to settle.\": \"Запитано зупинку; очікування завершення керованого працівника й поточної публікації.\",\n    \"Explicitly choose a local voice and language. No first voice is selected automatically.\": \"Явно виберіть локальний голос і мову. Перший голос не вибирається автоматично.\",\n    \"Discovering current local voice profiles\": \"Пошук поточних локальних голосових профілів\",\n    \"Choose an existing external export parent\": \"Виберіть наявну зовнішню папку для експорту\",\n    \"Choose a new measured PCM archive\": \"Виберіть новий архів виміряних частин PCM\",\n    \"Measured PCM ZIP (*.zip)|*.zip\": \"ZIP виміряних частин PCM (*.zip)|*.zip\",\n    \"Saved ordered book batches\": \"Збережені впорядковані пакети книжок\",\n    \"Opening retained book plans\": \"Відкриття збережених планів книжок\",\n    \"Listing retained book batch reviews\": \"Читання списку збережених переглядів пакетів книжок\",\n    \"Managed book part\": \"Керована частина книжки\",\n    \"Opening the source-bound managed part\": \"Відкриття керованої частини, прив’язаної до джерела\",\n    \"Saved reviews opened. Explicitly choose new output parents and Preview before Run.\": \"Збережені перегляди відкрито. Явно виберіть нові папки результатів і виконайте перегляд перед запуском.\",\n    \"Closing after the owned book operation settles; existing receipts are retained.\": \"Вікно закриється після завершення керованої операції з книжкою; наявні квитанції збережено.\",\n    \"Book batch could not open: {error}\": \"Не вдалося відкрити пакет книжок: {error}\",\n    \"The selected reviewed book changed. Select it again.\": \"Вибрана перевірена книжка змінилася. Виберіть її знову.\",\n    \"Move one reviewed book up or down.\": \"Перемістіть одну перевірену книжку вгору або вниз.\",\n    \"Add reviewed books and explicitly choose every output parent first.\": \"Спочатку додайте перевірені книжки й явно виберіть кожну папку результатів.\",\n    \"The selection changed while reviewing. Preview the current order again.\": \"Вибір змінився під час перегляду. Перегляньте поточний порядок знову.\",\n    \"The returned review belongs to another ordered selection.\": \"Отриманий перегляд належить іншій впорядкованій добірці.\",\n    \"The returned book review differs from the exact selected plan or output.\": \"Отриманий перегляд книжки відрізняється від точного вибраного плану або місця результатів.\",\n    \"The returned book review has inconsistent output destinations.\": \"Отриманий перегляд книжки містить неузгоджені місця результатів.\",\n    \"Opening retained book plans was stopped.\": \"Відкриття збережених планів книжок зупинено.\",\n    \"Select an existing library first.\": \"Спочатку виберіть наявну бібліотеку.\",\n    \"The active library changed. Reopen the book review in its original scope.\": \"Активна бібліотека змінилася. Відкрийте перегляд книжок у початковій бібліотеці й темі.\",\n    \"Choose a reviewed book.\": \"Виберіть перевірену книжку.\",\n    \"Wait for or stop the current operation first.\": \"Спочатку дочекайтеся завершення поточної операції або зупиніть її.\",\n    \"The book operation was not accepted or is no longer current.\": \"Операцію з книжкою не прийнято або вона більше не є поточною.\",\n    \"Book operation stopped before starting.\": \"Операцію з книжкою зупинено до її початку.\",\n    \"Refresh local voices and explicitly select one before capture.\": \"Перед збереженням джерела оновіть локальні голоси та явно виберіть один із них.\",\n    \"Select a retained source in Books and Collections first.\": \"Спочатку виберіть збережене джерело в розділі «Книжки й колекції».\",\n    \"Select a retained source first.\": \"Спочатку виберіть збережене джерело.\",\n    \"The reviewed order changed during source capture.\": \"Порядок перевірених книжок змінився під час збереження джерела.\",\n    \"The selected book changed during capture. Select and review it again.\": \"Вибрана книжка змінилася під час збереження джерела. Виберіть і перевірте її знову.\",\n    \"This source has no current reading bookmarks.\": \"Це джерело не має закладок поточної версії.\",\n    \"Preview the exact current batch first.\": \"Спочатку перегляньте точний поточний пакет.\",\n    \"Prepare the exact reviewed managed parts before Run.\": \"Перед запуском підготуйте точні перевірені керовані частини.\",\n    \"Enter or choose an explicit ZIP path before measured review or verification.\": \"Перед переглядом або перевіркою виміряних частин введіть чи виберіть явний шлях ZIP.\",\n    \"The selected Book, measured settings or destination changed. Preview again.\": \"Вибрана книжка, параметри виміряних частин або місце результату змінилися. Виконайте перегляд знову.\",\n    \"Preview these exact measured frames and destination before Publish.\": \"Перед публікацією перегляньте ці точні виміряні кадри й місце результату.\",\n    \"Choose a new measured ZIP filename; completed output is never overwritten.\": \"Виберіть нове ім’я ZIP виміряних частин; завершений результат ніколи не перезаписується.\",\n    \"Wait for or stop the current book operation.\": \"Дочекайтеся завершення поточної операції з книжками або зупиніть її.\",\n    \"Finish the current desktop operation first.\": \"Спочатку завершіть поточну операцію програми.\",\n    HELP: (\n        \"Виберіть збережене джерело в розділі «Книжки й колекції», а потім натисніть «Додати вибрану книжку з бібліотеки». Кожен рядок зберігає власне дослівне джерело, поділ, голос і формат. Команди «Перемістити вгору» та «Перемістити вниз» задають точний порядок виконання. Зміна параметрів нижче стосується лише наступного перегляду. Команда «Замінити вибраний перегляд» повторно зберігає джерело цієї книжки.\\n\\n\"\n        \"Перегляд показує всі точні імена вихідних файлів і не запускає озвучення. Підготовка зберігає звичайні проєкти Аудіостудії. Запуск виконується окремо: перед повторним використанням перевіряються квитанції завершення й файли. Призупинення або скасування зупиняє цей запуск; наявні керовані частини залишаються доступними для окремого пізнішого запуску. Збережений пакет не містить дозволу на запис результатів. Після повторного відкриття знову виберіть і перевірте місце результатів.\\n\\n\"\n        \"Обмеження: 32 книжки, 256 частин, загалом вісім мільйонів вибраних символів; два мільйони на книжку. Межі символів, сторінок і заголовків є точними діапазонами джерела, а не оцінками тривалості. Частина, прив’язана до джерела, залишається незмінною; для виконавських правок використовуйте окрему копію для читання. Повна резервна копія бібліотеки разом зберігає плани книжок, оригінали та кероване аудіо.\\n\\n\"\n        \"Поділ за виміряною тривалістю використовує одну вже завершену вибрану частину книжки. Введіть номер частини, максимальну тривалість у мілісекундах і новий шлях ZIP, потім перегляньте виміряні частини й окремо опублікуйте їх. Кадри PCM у RIFF/RF64 копіюються точно, без активного голосу чи декодера. Якщо межа проходить усередині репліки, зберігається приблизна прив’язка до тексту цілої репліки; часові межі слів не вигадуються. Перевірка публікації виміряних частин використовує збережену квитанцію та явно вибраний наявний ZIP після відновлення.\"\n    ),\n}\n\n\nclass BookWorkspace:",
+      "count": 1
+    },
+    {
+      "before": "def review_text(batch, plans, reviewed):\n    lines = ['PREPARED — Run is a separate action.' if reviewed.prepared else 'PREVIEW — no audio has started.',\n             batch.title, 'Review SHA-256: ' + reviewed.fingerprint]",
+      "after": "def review_text(batch, plans, reviewed, *, translate=None):\n    tr = translate if translate is not None else lambda message: message\n    lines = [tr('PREPARED — Run is a separate action.' if reviewed.prepared else 'PREVIEW — no audio has started.'),\n             batch.title, tr('Review SHA-256: ') + reviewed.fingerprint]",
+      "count": 1
+    },
+    {
+      "before": "                  'Voice: %s; language: %s; format: %s; rate: %s' %",
+      "after": "                  tr('Voice: %s; language: %s; format: %s; rate: %s') %",
+      "count": 1
+    },
+    {
+      "before": "                  'Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s' %",
+      "after": "                  tr('Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s') %",
+      "count": 1
+    },
+    {
+      "before": "                  'Split: %s; exact parts: %d' % (plan.options.mode, len(plan.parts))]",
+      "after": "                  tr('Split: %s; exact parts: %d') % (plan.options.mode, len(plan.parts))]",
+      "count": 1
+    },
+    {
+      "before": "            lines.append('%d. Characters %d..%d; %s' % (index, part.start, part.end, destination))",
+      "after": "            lines.append(tr('%d. Characters %d..%d; %s') % (index, part.start, part.end, destination))",
+      "count": 1
+    },
+    {
+      "before": "def duration_text(review):\n    pcm = review['content']['pcm']\n    lines = ['MEASURED PREVIEW — no output has been published.',\n        'Approval SHA-256: ' + review['approval_sha256'], review['output'],\n        '%d exact frames; %d Hz; stereo PCM16.' % (pcm['frames'], pcm['sample_rate']),",
+      "after": "def duration_text(review, *, translate=None):\n    tr = translate if translate is not None else lambda message: message\n    pcm = review['content']['pcm']\n    lines = [tr('MEASURED PREVIEW — no output has been published.'),\n        tr('Approval SHA-256: ') + review['approval_sha256'], review['output'],\n        tr('%d exact frames; %d Hz; stereo PCM16.') % (pcm['frames'], pcm['sample_rate']),",
+      "count": 1
+    },
+    {
+      "before": "        lines.append('%d. Frames %d..%d; %.6f seconds; %s' % (",
+      "after": "        lines.append(tr('%d. Frames %d..%d; %.6f seconds; %s') % (",
+      "count": 1
+    },
+    {
+      "before": "        self.frame, self.library, self.scope = frame, frame.library, frame.active\n",
+      "after": "        self.frame, self.library, self.scope = frame, frame.library, frame.active\n        tr = self._text\n",
+      "count": 1
+    },
+    {
+      "before": "        self.dialog = wx.Dialog(frame, title='Reviewed books — ordered audio batch', size=(980, 850),",
+      "after": "        self.dialog = wx.Dialog(frame, title=tr('Reviewed books — ordered audio batch'), size=(980, 850),",
+      "count": 1
+    },
+    {
+      "before": "        self.dialog.SetName('Reviewed multi-book audio workspace')",
+      "after": "        self.dialog.SetName(tr('Reviewed multi-book audio workspace'))",
+      "count": 1
+    },
+    {
+      "before": "        def field(caption, factory=wx.TextCtrl, **kwargs):\n            layout.Add(",
+      "after": "        def field(caption, factory=wx.TextCtrl, **kwargs):\n            caption = tr(caption)\n            layout.Add(",
+      "count": 1
+    },
+    {
+      "before": "label='Explicit case-insensitive matching')",
+      "after": "label=tr('Explicit case-insensitive matching'))",
+      "count": 1
+    },
+    {
+      "before": "                                value=HELP)",
+      "after": "                                value=tr(HELP))",
+      "count": 1
+    },
+    {
+      "before": "            for key, label in definitions:\n                button =",
+      "after": "            for key, label in definitions:\n                label = tr(label)\n                button =",
+      "count": 1
+    },
+    {
+      "before": "    def guard(self):\n",
+      "after": "    def _text(self, message, **values):\n        return dialog_translator(self.frame, _UK)(message, **values)\n\n    def guard(self):\n",
+      "count": 1
+    },
+    {
+      "before": "        self.selected.SetItems(['%d. %s; %s; %s; %d parts%s' %",
+      "after": "        self.selected.SetItems([self._text('%d. %s; %s; %s; %d parts%s') %",
+      "count": 1
+    },
+    {
+      "before": "             len(row['plan'].parts), '; output not reviewed' if row['output'] is None else '')",
+      "after": "             len(row['plan'].parts), self._text('; output not reviewed') if row['output'] is None else '')",
+      "count": 1
+    },
+    {
+      "before": "                    self.report(error)",
+      "after": "                    self.report(self._text(str(error)))",
+      "count": 1
+    },
+    {
+      "before": "self.report('The operation stopped. Existing managed parts and accepted exports are retained.')",
+      "after": "self.report(self._text('The operation stopped. Existing managed parts and accepted exports are retained.'))",
+      "count": 1
+    },
+    {
+      "before": "                    self.report(exc)",
+      "after": "                    self.report(self._text(str(exc)))",
+      "count": 1
+    },
+    {
+      "before": "            accepted = self.frame.run_job(label, work, done=lambda value: settled(value),",
+      "after": "            accepted = self.frame.run_job(self._text(label), work, done=lambda value: settled(value),",
+      "count": 1
+    },
+    {
+      "before": "self.report('Book operation could not start. Wait for the current desktop operation.')",
+      "after": "self.report(self._text('Book operation could not start. Wait for the current desktop operation.'))",
+      "count": 1
+    },
+    {
+      "before": "        prompt = wx.SingleChoiceDialog(self.dialog, 'Choose an existing reviewed item.', title, labels)\n        try:\n            if prompt.ShowModal()",
+      "after": "        prompt = wx.SingleChoiceDialog(self.dialog, self._text('Choose an existing reviewed item.'),\n            self._text(title), labels)\n        try:\n            localize_dialog_buttons(prompt, self.frame, wx)\n            if prompt.ShowModal()",
+      "count": 1
+    },
+    {
+      "before": "self.report('Retained source preview: %d exact parts. Choose an output parent and Preview entire batch.' % len(plan.parts))",
+      "after": "self.report(self._text('Retained source preview: %d exact parts. Choose an output parent and Preview entire batch.') % len(plan.parts))",
+      "count": 1
+    },
+    {
+      "before": "            prompt = wx.MultiChoiceDialog(self.dialog, 'Choose exact current source bookmarks.',\n                'Book split bookmarks', [item.label for item in valid])\n            try:\n                if prompt.ShowModal()",
+      "after": "            prompt = wx.MultiChoiceDialog(self.dialog, self._text('Choose exact current source bookmarks.'),\n                self._text('Book split bookmarks'), [item.label for item in valid])\n            try:\n                localize_dialog_buttons(prompt, self.frame, wx)\n                if prompt.ShowModal()",
+      "count": 1
+    },
+    {
+      "before": "                self.report('Invocation ' + value['status'] + '. Completed parts keep their verified receipts.\\n' +\n                            ('Retained completions reused: %d; these are not new synthesis or engine qualification.\\n' % reused) +",
+      "after": "                self.report(self._text('Invocation ') + value['status'] + self._text('. Completed parts keep their verified receipts.\\n') +\n                            (self._text('Retained completions reused: %d; these are not new synthesis or engine qualification.\\n') % reused) +",
+      "count": 1
+    },
+    {
+      "before": "self.report(review_text(batch, plans, value))",
+      "after": "self.report(review_text(batch, plans, value, translate=self._text))",
+      "count": 1
+    },
+    {
+      "before": "                message = ('Measured PCM publication ' + value['status'] + '. Receipt: ' + value['id']",
+      "after": "                message = (self._text('Measured PCM publication ') + value['status'] + self._text('. Receipt: ') + value['id']",
+      "count": 1
+    },
+    {
+      "before": "self.report(duration_text(value))",
+      "after": "self.report(duration_text(value, translate=self._text))",
+      "count": 1
+    },
+    {
+      "before": "                lambda row: self.report('Exact measured publication verified: ' + row['id']\n                    + '\\n' + row['output'] + '\\nNo new synthesis or runtime qualification.'))",
+      "after": "                lambda row: self.report(self._text('Exact measured publication verified: ') + row['id']\n                    + '\\n' + row['output'] + self._text('\\nNo new synthesis or runtime qualification.')))",
+      "count": 1
+    },
+    {
+      "before": "self.report('Stop requested; waiting for the owned worker and current publication to settle.')",
+      "after": "self.report(self._text('Stop requested; waiting for the owned worker and current publication to settle.'))",
+      "count": 1
+    },
+    {
+      "before": "self.report(HELP)",
+      "after": "self.report(self._text(HELP))",
+      "count": 2
+    },
+    {
+      "before": "self.report('Explicitly choose a local voice and language. No first voice is selected automatically.')",
+      "after": "self.report(self._text('Explicitly choose a local voice and language. No first voice is selected automatically.'))",
+      "count": 1
+    },
+    {
+      "before": "                prompt = self.wx.DirDialog(self.dialog, 'Choose an existing external export parent',\n                                            style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)\n                try:\n                    if prompt.ShowModal()",
+      "after": "                prompt = self.wx.DirDialog(self.dialog, self._text('Choose an existing external export parent'),\n                                            style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)\n                try:\n                    localize_dialog_buttons(prompt, self.frame, self.wx)\n                    if prompt.ShowModal()",
+      "count": 1
+    },
+    {
+      "before": "                prompt = self.wx.FileDialog(self.dialog, 'Choose a new measured PCM archive',\n                    wildcard='Measured PCM ZIP (*.zip)|*.zip', style=self.wx.FD_SAVE)\n                try:\n                    if prompt.ShowModal()",
+      "after": "                prompt = self.wx.FileDialog(self.dialog, self._text('Choose a new measured PCM archive'),\n                    wildcard=self._text('Measured PCM ZIP (*.zip)|*.zip'), style=self.wx.FD_SAVE)\n                try:\n                    localize_dialog_buttons(prompt, self.frame, self.wx)\n                    if prompt.ShowModal()",
+      "count": 1
+    },
+    {
+      "before": "        except Exception as exc:\n            self.report(exc)\n",
+      "after": "        except Exception as exc:\n            self.report(self._text(str(exc)))\n",
+      "count": 1
+    },
+    {
+      "before": "self.report('Saved reviews opened. Explicitly choose new output parents and Preview before Run.')",
+      "after": "self.report(self._text('Saved reviews opened. Explicitly choose new output parents and Preview before Run.'))",
+      "count": 1
+    },
+    {
+      "before": "self.report('Closing after the owned book operation settles; existing receipts are retained.')",
+      "after": "self.report(self._text('Closing after the owned book operation settles; existing receipts are retained.'))",
+      "count": 1
+    },
+    {
+      "before": "            self.frame.report('Book batch could not open: ' + str(exc))",
+      "after": "            tr = dialog_translator(self.frame, _UK)\n            self.frame.report(tr('Book batch could not open: {error}', error=tr(str(exc))))",
+      "count": 1
+    }
+  ],
+  "exact_protected_blocks": [
+    {
+      "name": "guard",
+      "count": 1
+    },
+    {
+      "name": "stopped",
+      "count": 1
+    },
+    {
+      "name": "report",
+      "count": 1
+    },
+    {
+      "name": "controls",
+      "count": 1
+    },
+    {
+      "name": "selection",
+      "count": 1
+    },
+    {
+      "name": "changed_title",
+      "count": 1
+    },
+    {
+      "name": "_worker_settled",
+      "count": 1
+    },
+    {
+      "name": "_progress",
+      "count": 1
+    },
+    {
+      "name": "settings",
+      "count": 1
+    },
+    {
+      "name": "duration_changed",
+      "count": 1
+    },
+    {
+      "name": "_duration_snapshot",
+      "count": 1
+    },
+    {
+      "name": "_duration_guard",
+      "count": 1
+    },
+    {
+      "name": "dispose",
+      "count": 1
+    },
+    {
+      "name": "destroyed",
+      "count": 1
+    },
+    {
+      "name": "show",
+      "count": 1
+    },
+    {
+      "name": "install_book_batch_actions",
+      "count": 1
+    },
+    {
+      "name": "work",
+      "count": 3
+    },
+    {
+      "name": "discover",
+      "count": 1
+    },
+    {
+      "name": "verify",
+      "count": 1
+    }
+  ],
+  "complete_BookWorkspace_byte_identical": true,
+  "original_HELP_constant_byte_identical": true,
+  "translation_templates": 126,
+  "placeholder_sequences_match": true,
+  "new_tests": {
+    "functions": 13,
+    "expected_parameter_cases": 39,
+    "collection": "NOT_RUN",
+    "execution": "NOT_RUN",
+    "coverage": [
+      "full existing dialog constructors with real scoped BookAudioService, translated sibling captions and literal defaults",
+      "readable readonly progress and unchanged busy locks",
+      "fixed review/duration presentation with literal title, voice, codes, paths, hash, warnings and exact frame data",
+      "real book-plan row identities, reordering and unreviewed output permissions",
+      "stock picker captions, IDs, literal rows/path/filter and cancellation",
+      "localized early failure without retargeting or invoking busy operation",
+      "existing actual callback wrapper preserves raw job results, settlement and stop action"
+    ]
+  },
+  "existing_tests": {
+    "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+    "blob": "9791f482a577760d3d368a7209c75357a4451403",
+    "functions": 8,
+    "source": "UNCHANGED",
+    "execution": "NOT_RUN"
+  },
+  "native": {
+    "path": "carr-library/scripts/windows_book_batch_smoke.py",
+    "blob": "236a58f12efafbd54768c3442ee2d647407a47b5",
+    "source": "UNCHANGED",
+    "execution": "NOT_RUN"
+  },
+  "limitations": [
+    "No local executor was available; Python parsing, pytest collection and execution are not claimed.",
+    "No native Windows MSAA/UIA/NVDA or synthesis qualification is added.",
+    "No commit or ref is updated by this packet."
+  ]
+}

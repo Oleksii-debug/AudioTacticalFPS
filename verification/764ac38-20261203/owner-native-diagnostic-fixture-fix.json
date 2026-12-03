@@ -1,0 +1,68 @@
+{
+  "format": "resonance-owned-worker-diagnostic-fixture-flush-correction-v1",
+  "status": "SOURCE_REVIEW_CANDIDATE",
+  "base_commit": "02e268d642951b71de87c7d8b09737bafdbbe689",
+  "base_tree": "8314d0ad9b2a87fbdcc3725c30b20dfcf43fce4a",
+  "path": "dordiai-voices/tools/research/test_resonance_adapter_qualification.py",
+  "old_git_blob": "13410a89d810717e8ddb0678b6f98b85ff80ca12",
+  "old_bytes": 31192,
+  "new_git_blob": "66eeee3e652e4d44fbdccaa0a5f669f1b818da88",
+  "new_bytes": 31250,
+  "candidate_repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "transformations": [
+    {
+      "before": "                stream.write(payload)\n                value = q.worker_diagnostic(self._process(), stream, \"synthesis\", \"EXITED\", 1)\n",
+      "after": "                stream.write(payload)\n                stream.flush()\n                value = q.worker_diagnostic(self._process(), stream, \"synthesis\", \"EXITED\", 1)\n"
+    },
+    {
+      "before": "            actual.write(b\"RuntimeError: PRIVATE runtime detail\\n\")\n            class Guarded:\n",
+      "after": "            actual.write(b\"RuntimeError: PRIVATE runtime detail\\n\")\n            actual.flush()\n            class Guarded:\n"
+    }
+  ],
+  "proof": {
+    "each_before_unique": true,
+    "each_after_unique": true,
+    "exact_inverse_restores_base": true,
+    "only_two_fixture_flush_lines_added": true,
+    "all_35_tests_and_assertions_retained": true,
+    "production_observer_unchanged": true,
+    "application_unchanged": true,
+    "workflow_and_runtime_input_pins_unchanged": true
+  },
+  "original_failure": {
+    "run_id": 47103241320,
+    "job_id": 144242172854,
+    "source_commit": "02e268d642951b71de87c7d8b09737bafdbbe689",
+    "step": "Require strict source-only privacy and admission contracts",
+    "tests_run": 35,
+    "unittest_failure_records": 5,
+    "distinct_failing_test_methods": 2,
+    "seconds": 0.065,
+    "original_source_phase_log_excerpt_git_blob": "ec0143cf5544a7681f61256e81a787d8a67aab16",
+    "private_acquisition": "NOT_RUN",
+    "native_worker": "NOT_RUN",
+    "raw_full_log_git_identity": {
+      "sha": "97dc8d0a7bc130b8a642354fca1f39db738f8b0f",
+      "bytes": 55150
+    },
+    "full_raw_log_publicly_copied": false
+  },
+  "cause": "Both short synthetic spools were written through the parent's buffered TemporaryFile without flush. The observer obtains file-descriptor size before seeking. Seeking flushes that pending buffer, so the unchanged exact length and stable-size guards reject the newly committed bytes as UNAVAILABLE. The large-tail fixture already seeks before observation and passed. A real child's stderr is written through the inherited OS handle rather than the parent's pending Python buffer.",
+  "correction": "Explicitly flush each affected synthetic fixture before handing it to the read-only observer. Do not add flushing to the observer and do not relax its size, ownership, privacy or error guards.",
+  "primary_source": {
+    "repository": "python/cpython",
+    "ref": "v3.11.9",
+    "path": "Modules/_io/bufferedio.c",
+    "git_blob": "aad081dbc34cd0b2ab977b818f7a4146dca2d92e",
+    "observations": [
+      "BufferedWriter.write stores a fitting short write in its buffer.",
+      "buffered_fileno delegates to the raw descriptor without flushing.",
+      "Buffered.seek flushes the write buffer before a raw seek."
+    ]
+  },
+  "execution": {
+    "corrected_35_source_contracts": "NOT_RUN",
+    "native_worker": "NOT_RUN"
+  },
+  "disclosure": "Only public source/test failure excerpt and code transformations are retained. No private acquisition metadata, payload or raw worker stderr is copied."
+}

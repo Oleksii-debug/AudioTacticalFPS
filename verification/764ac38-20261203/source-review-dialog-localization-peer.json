@@ -1,0 +1,51 @@
+{
+  "format": "resonance-source-review-uk-en-independent-review-v1",
+  "status": "SOURCE_REVIEW_PASS",
+  "base_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "final_packet": "a6e70b800db0aa097bd94c2a5c612bfdbb3f6c4e",
+  "files": {
+    "production": "b52a2a3bfc7833c03a9d974dce7612e6f4353ee5",
+    "existing_tests": "2c6306ddfe1cc9f5ec4fca23c6eef3bb06354144",
+    "new39_tests": "de590031e80fbe5bbf10f15472e510c1fe9c8c9d"
+  },
+  "independent_proof": {
+    "forward_transforms": 29,
+    "each_unique": true,
+    "full_production_inverse_exact": true,
+    "existing_tests_only_two_fake_SetYesNoLabels_methods_added": true,
+    "all_existing_assertions_unchanged": true,
+    "fixed_translation_pairs": 48,
+    "unique_translation_keys": 48,
+    "placeholder_name_spec_conversion_preserved": true,
+    "protected_methods": {
+      "_capture": true,
+      "_guard": true,
+      "_restore_focus": true,
+      "_session": true,
+      "_run": true,
+      "_finished": true,
+      "_update": true,
+      "_accept": true,
+      "show": true
+    },
+    "new_test_cases_by_parameter_inventory": 39
+  },
+  "resolved_finding": {
+    "original": "Ukrainian Record and Cancel shared mnemonic З in the same modal.",
+    "correction": "Cancel mnemonic moved to А by changing only the ampersand position; visible text unchanged.",
+    "regression": "Existing three-language full-dialog case now requires each button to have one distinct mnemonic; no case removed or count change.",
+    "old_candidate": "7b3351e36be4642922a4758eb71ec5d772224012"
+  },
+  "review_findings": [
+    "Three readonly TextCtrls gain preceding native StaticText captions with matching translated names.",
+    "Source preview remains literal session.page.preview.",
+    "Reviewer name is inserted as a format value after template translation and remains literal.",
+    "Unknown messages with braces or ampersands remain literal.",
+    "Review service, source identity, guard, worker dispatch, save/cancel/confirmation and focus-restoration methods are exact.",
+    "The native MessageDialog uses SetYesNoLabels before ShowModal, preserves YES_NO|NO_DEFAULT|ICON_WARNING and exact ID_YES-only acceptance, and still destroys the dialog in finally.",
+    "Current owning frame language is captured at action/dialog creation; async workers do not read native controls.",
+    "Existing safe defaults remain unchecked confirmation, disabled record until valid, cancellation default and Escape."
+  ],
+  "scope": "Independent source/byte/inverse/API review only. No compilation, new39 execution, native focus/provider or NVDA acceptance claimed.",
+  "publication": "No repository ref changed by this reviewer."
+}

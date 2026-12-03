@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_NO_BLOCKER",
+  "source_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+  "original_blob": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+  "candidate_blob": "a558ffbeac18df33a40a9d47482069f366df39a0",
+  "inverse": "Remove one CURRENT_SCHEMA_VERSION import and reverse the single commented PRAGMA assertion; exact original bytes restored",
+  "current_schema_version": 6,
+  "independent_backup_envelope_version": 5,
+  "unchanged_envelope_assertions": 2,
+  "all_other_assertions_unchanged": true,
+  "reason": "This fixture creates a current LibraryApp; current backup schema_version explicitly uses CURRENT_SCHEMA_VERSION independently of the pending-import envelope.",
+  "corrected_native_execution": "NOT_RUN"
+}
