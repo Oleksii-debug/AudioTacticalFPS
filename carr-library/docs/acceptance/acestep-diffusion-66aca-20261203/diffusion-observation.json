@@ -1,0 +1,191 @@
+{
+  "error": {
+    "message": "One actual unchanged ACE worker must finish successfully.",
+    "type": "ValueError"
+  },
+  "gain_or_normalization_modified": false,
+  "listening": "NOT_RUN",
+  "original_five_stage_run": {
+    "job_id": 144484092936,
+    "run_id": 47171021658,
+    "status": "FAIL"
+  },
+  "original_vae_causal_run": {
+    "job_id": 144569762302,
+    "run_id": 47194786552,
+    "status": "SUCCESS"
+  },
+  "owned_workers": [
+    {
+      "argv_scope": "ONLY_C_BODY_REPLACED_BY_EXPLICIT_READ_ONLY_BOOTSTRAP",
+      "bootstrap_sha256": "541d06864871bbda3ec74aa87407894efbfda84bd998c9619e28505f7a96b74c",
+      "child": {
+        "authored_wave": [
+          {
+            "arithmetic_channel_mean": {
+              "mean": 0.00082519011043648,
+              "nonzero_samples": 480000,
+              "peak": 0.0010112464660778642,
+              "peak_dbfs": -59.902859661424124,
+              "peak_pcm16_equivalent": 33.13652420043945,
+              "rms": 0.000825214686138902,
+              "rms_dbfs": -61.66866103200171
+            },
+            "arithmetic_channel_mean_scope": "diagnostic (L+R)/2, not an asserted FFmpeg mixing coefficient",
+            "bytes": 3840088,
+            "channel_correlation": 0.7707484300544294,
+            "channels": 2,
+            "format": "FLOAT",
+            "frames": 480000,
+            "per_channel": [
+              {
+                "mean": 0.001136030140805648,
+                "nonzero_samples": 480000,
+                "peak": 0.0012717661447823048,
+                "peak_dbfs": -57.91185480783645,
+                "peak_pcm16_equivalent": 41.67323303222656,
+                "rms": 0.001136054281299276,
+                "rms_dbfs": -58.892018345993904
+              },
+              {
+                "mean": 0.0005143500800673119,
+                "nonzero_samples": 480000,
+                "peak": 0.0012184224324300885,
+                "peak_dbfs": -58.28404227566418,
+                "peak_pcm16_equivalent": 39.92526626586914,
+                "rms": 0.0005143865222336773,
+                "rms_dbfs": -65.77420838317843
+              }
+            ],
+            "sample_rate": 48000,
+            "sha256": "1801f76c14b6ab24337a284a1a7d3ad28684d72dbc114b9781113e21195510d0"
+          }
+        ],
+        "batch": [],
+        "conditions": [],
+        "dynamic_model_files": {},
+        "errors": [],
+        "files": {
+          "authored-original.wav": {
+            "bytes": 3840088,
+            "sha256": "1801f76c14b6ab24337a284a1a7d3ad28684d72dbc114b9781113e21195510d0"
+          },
+          "load-dit.json": {
+            "bytes": 439641,
+            "sha256": "6901b9eee77ba73eb53849dacd6010b96ced459749b45e20ab7156774e4a5711"
+          },
+          "load-text.json": {
+            "bytes": 193095,
+            "sha256": "1ae7d06203e39c47d0aa6eb466687b8085bc8fc40bf6d141adeb6a1e17c9e6e2"
+          }
+        },
+        "gain_or_normalization_modified": false,
+        "generated": [],
+        "listening": "NOT_RUN",
+        "loading": {
+          "dit": {
+            "attention_implementation": "sdpa",
+            "checkpoint_keys": 677,
+            "checkpoint_keys_absent_in_loaded_model": [],
+            "devices": [
+              "cpu"
+            ],
+            "dtype_pairs": {
+              "BF16 -> torch.float32": 677
+            },
+            "dtypes": [
+              "torch.float32"
+            ],
+            "key_shape_match": true,
+            "loaded_keys": 677,
+            "loaded_keys_absent_in_checkpoint": [],
+            "loaded_weight_value_equality": "NOT_ATTESTED",
+            "loading_info_requested": false,
+            "matched_keys": 677,
+            "mismatched_shapes": [],
+            "training_modules": []
+          },
+          "text": {
+            "checkpoint_keys": 310,
+            "checkpoint_keys_absent_in_loaded_model": [],
+            "devices": [
+              "cpu"
+            ],
+            "dtype_pairs": {
+              "BF16 -> torch.float32": 310
+            },
+            "dtypes": [
+              "torch.float32"
+            ],
+            "key_shape_match": true,
+            "loaded_keys": 310,
+            "loaded_keys_absent_in_checkpoint": [],
+            "loaded_weight_value_equality": "NOT_ATTESTED",
+            "loading_info_requested": false,
+            "matched_keys": 310,
+            "mismatched_shapes": [],
+            "training_modules": []
+          }
+        },
+        "maximum_new_buffer_bytes": 33554432,
+        "maximum_retained_bytes": 12582912,
+        "maximum_tensor_bytes": 8388608,
+        "noise": [],
+        "original_worker_returned": true,
+        "preprocessed": [],
+        "quality": "NOT_ATTESTED",
+        "schema": "resonance-acestep-original-diffusion-observation/1",
+        "source_pins": {
+          "acestep/audio_utils.py": "45d9a7ae9f31a76d4fbde0fe29b5eaa644935eb6",
+          "acestep/core/generation/handler/conditioning_batch.py": "9a4115adfc6c4fb6caa7e8072adb2ad0090197d9",
+          "acestep/core/generation/handler/conditioning_embed.py": "ef9e4a572233ce3646782f8cd397c1ae080e0121",
+          "acestep/core/generation/handler/generate_music_request.py": "673fa22f1888389d678c764c51912cb90b6cc66b",
+          "acestep/core/generation/handler/init_service_loader.py": "040c5ce114c7c25b03e3d1b0a3afa15e8eb1cc35",
+          "acestep/core/generation/handler/init_service_loader_components.py": "8d8b19d86299b58709c7d5de806af16005de937b",
+          "acestep/models/turbo/modeling_acestep_v15_turbo.py": "013217ac1978b8a44c160df682997dc15f78238c"
+        },
+        "status": "FAIL",
+        "steps": [],
+        "task": [
+          {
+            "audio_codes": "",
+            "input": "text2music",
+            "instruction": "Fill the audio semantic mask based on the given conditions:",
+            "output_task": "text2music"
+          }
+        ],
+        "upstream_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+        "worker_sha256": "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75"
+      },
+      "child_report_bytes": 4561,
+      "child_report_sha256": "0346c2979b8a50a01e88391c6e1378d5f86669eff4ea31b30455fb4bb020e325",
+      "errors": [],
+      "observer_sha256": "3f61a343c5e207179b5006e82defb0e9413c105c3cc6f5e031486e98dc4f33fb",
+      "original_worker_source_unchanged": true,
+      "request": {
+        "device": "cpu",
+        "duration": 10,
+        "inference_steps": 8,
+        "keyscale": "C major",
+        "model_name": "acestep-v15-turbo",
+        "output": "D:\\a\\_temp\\ace-diffusion-owned-work\\actual-audio\\ten-seconds.music-work\\.ace-step-u2o_d4_6\\selected.wav",
+        "package_dir": "D:\\a\\_temp\\ace-diffusion-complete\\runtime\\Lib\\site-packages",
+        "prompt": "Original instrumental music, no vocals, calm mood, 90 beats per minute. Gentle instrumental piano with a simple melody and no vocals.",
+        "root": "D:\\a\\_temp\\ace-diffusion-complete",
+        "seed": 42,
+        "stage": "D:\\a\\_temp\\ace-diffusion-owned-work\\actual-audio\\ten-seconds.music-work\\.ace-step-u2o_d4_6",
+        "tempo": 90.0,
+        "threads": 2
+      },
+      "stdin_sha256": "c556338cfc3f8d285b2b1c61854c07a67ab39119242d195803e78e07bd1f0fe1",
+      "worker_sha256": "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75"
+    }
+  ],
+  "product_sha": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+  "quality": "NOT_ATTESTED",
+  "retained_values_scope": "ONLY_FIXED_PUBLIC_CAPTION_ACTIVATIONS_AND_ORIGINAL_AUTHORED_WAV",
+  "schema": "resonance-acestep-diffusion-native/1",
+  "status": "FAIL",
+  "upstream_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "worker_sha256": "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75"
+}

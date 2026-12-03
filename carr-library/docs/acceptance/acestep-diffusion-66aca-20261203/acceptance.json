@@ -1,0 +1,223 @@
+{
+  "schema": "resonance-acestep-diffusion-failed-observation-evidence/1",
+  "source_commit": "66aca30764a8daf4b54542aa20b04e6169f421dc",
+  "source_tree": "5e7d9823d01f00e613090487fd4910d6a805436c",
+  "product_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+  "product_tree": "a6251f000dc59b0acb5873bf5fdfd40048a9c731",
+  "run": {
+    "id": 47205531805,
+    "job_id": 144608518947,
+    "attempt": 1,
+    "status": "FAILURE",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47205531805"
+  },
+  "actual_prior_gates": {
+    "diffusion_source_cases": 28,
+    "original_bootstrap_cases": 13,
+    "passive_silence_cases": 22,
+    "builder_cases": 54,
+    "native_import_versions": 44,
+    "pcm_file_cases": 10,
+    "prior_tensor_cases": 8,
+    "new_tensor_cases": 8,
+    "failures": 0,
+    "skips": 0
+  },
+  "actual_original_worker": {
+    "returned": true,
+    "authored_wave_count": 1,
+    "model_call_count": "NOT_OBSERVED",
+    "eight_step_trajectory": "NOT_CAPTURED",
+    "required_process_observations": 0,
+    "qualification": "FAIL"
+  },
+  "actual_loading": {
+    "dit": {
+      "attention_implementation": "sdpa",
+      "checkpoint_keys": 677,
+      "checkpoint_keys_absent_in_loaded_model": [],
+      "devices": [
+        "cpu"
+      ],
+      "dtype_pairs": {
+        "BF16 -> torch.float32": 677
+      },
+      "dtypes": [
+        "torch.float32"
+      ],
+      "key_shape_match": true,
+      "loaded_keys": 677,
+      "loaded_keys_absent_in_checkpoint": [],
+      "loaded_weight_value_equality": "NOT_ATTESTED",
+      "loading_info_requested": false,
+      "matched_keys": 677,
+      "mismatched_shapes": [],
+      "training_modules": []
+    },
+    "text": {
+      "checkpoint_keys": 310,
+      "checkpoint_keys_absent_in_loaded_model": [],
+      "devices": [
+        "cpu"
+      ],
+      "dtype_pairs": {
+        "BF16 -> torch.float32": 310
+      },
+      "dtypes": [
+        "torch.float32"
+      ],
+      "key_shape_match": true,
+      "loaded_keys": 310,
+      "loaded_keys_absent_in_checkpoint": [],
+      "loaded_weight_value_equality": "NOT_ATTESTED",
+      "loading_info_requested": false,
+      "matched_keys": 310,
+      "mismatched_shapes": [],
+      "training_modules": []
+    }
+  },
+  "actual_observation_counts": {
+    "task": 1,
+    "batch": 0,
+    "preprocessed": 0,
+    "conditions": 0,
+    "noise": 0,
+    "steps": 0,
+    "generated": 0,
+    "authored_wave": 1
+  },
+  "actual_authored_wave": {
+    "arithmetic_channel_mean": {
+      "mean": 0.00082519011043648,
+      "nonzero_samples": 480000,
+      "peak": 0.0010112464660778642,
+      "peak_dbfs": -59.902859661424124,
+      "peak_pcm16_equivalent": 33.13652420043945,
+      "rms": 0.000825214686138902,
+      "rms_dbfs": -61.66866103200171
+    },
+    "arithmetic_channel_mean_scope": "diagnostic (L+R)/2, not an asserted FFmpeg mixing coefficient",
+    "bytes": 3840088,
+    "channel_correlation": 0.7707484300544294,
+    "channels": 2,
+    "format": "FLOAT",
+    "frames": 480000,
+    "per_channel": [
+      {
+        "mean": 0.001136030140805648,
+        "nonzero_samples": 480000,
+        "peak": 0.0012717661447823048,
+        "peak_dbfs": -57.91185480783645,
+        "peak_pcm16_equivalent": 41.67323303222656,
+        "rms": 0.001136054281299276,
+        "rms_dbfs": -58.892018345993904
+      },
+      {
+        "mean": 0.0005143500800673119,
+        "nonzero_samples": 480000,
+        "peak": 0.0012184224324300885,
+        "peak_dbfs": -58.28404227566418,
+        "peak_pcm16_equivalent": 39.92526626586914,
+        "rms": 0.0005143865222336773,
+        "rms_dbfs": -65.77420838317843
+      }
+    ],
+    "sample_rate": 48000,
+    "sha256": "1801f76c14b6ab24337a284a1a7d3ad28684d72dbc114b9781113e21195510d0"
+  },
+  "original_first_failure": {
+    "type": "ValueError",
+    "message": "One actual unchanged ACE worker must finish successfully.",
+    "location": "original windows_acestep_qualification.py:185",
+    "observer_scope": "The generated file exists but the required original-process observation list is empty."
+  },
+  "source_findings": [
+    {
+      "scope": "OBSERVATION_ONLY",
+      "file": "acestep/core/generation/handler/generate_music_execute.py",
+      "blob": "574a94c1e9882d9490409a3e7ac43c4228b48585",
+      "revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+      "finding": "The original service_generate runs in a new service-generate threading.Thread. The diagnostic installed only the main thread sys.setprofile; no batch/model frames were observed."
+    },
+    {
+      "scope": "OBSERVATION_ONLY",
+      "finding": "The original product _binary returns Path, then engines._run converts argv with str. The observer compared launch strings against the earlier Path-containing expected tuple and never selected the process. The actual launch/cleanup aliases remain correct."
+    }
+  ],
+  "checkpoint_value_equality": "NOT_ATTESTED",
+  "firewall": {
+    "six_programs_before_after": true,
+    "active_profiles": [
+      "Domain",
+      "Private",
+      "Public"
+    ],
+    "service": "Running",
+    "actual_external_socket_winerror": 10013,
+    "owned_rules_removed": true,
+    "original_profiles_unchanged": true,
+    "cleanup_errors": [],
+    "overall_receipt": "FAIL"
+  },
+  "retained_json": [
+    {
+      "path": "diffusion-authored/diffusion-child.json",
+      "bytes": 4561,
+      "sha256": "0346c2979b8a50a01e88391c6e1378d5f86669eff4ea31b30455fb4bb020e325"
+    },
+    {
+      "path": "diffusion-authored/load-dit.json",
+      "bytes": 439641,
+      "sha256": "6901b9eee77ba73eb53849dacd6010b96ced459749b45e20ab7156774e4a5711"
+    },
+    {
+      "path": "diffusion-authored/load-text.json",
+      "bytes": 193095,
+      "sha256": "1ae7d06203e39c47d0aa6eb466687b8085bc8fc40bf6d141adeb6a1e17c9e6e2"
+    },
+    {
+      "path": "actual-worker-observations.json",
+      "bytes": 81,
+      "sha256": "043218ea7d48feb6af10b716166cc756b21f421133cd4844f7acca0b25b03bf5"
+    },
+    {
+      "path": "actual-inference.json",
+      "bytes": 886,
+      "sha256": "3d795ee8aef4684d665588e55e25d4a50fcdb977100fbebef55d9f6c73252d5a"
+    },
+    {
+      "path": "diffusion-observation.json",
+      "bytes": 7704,
+      "sha256": "ad2854024031374f1f62fbc27a511ef3166b8d53c9a6cd9b324449cd32cb229a"
+    },
+    {
+      "path": "render-firewall.json",
+      "bytes": 7703,
+      "sha256": "fdc757bde64c0833e0fd2f5265b78dafb68d93082f2e2211a0b74da700c07a3f"
+    }
+  ],
+  "artifact": {
+    "id": 15774871868,
+    "name": "ace-original-diffusion-66aca30764a8daf4b54542aa20b04e6169f421dc-1",
+    "bytes": 2963527,
+    "digest": "sha256:4ed99ec54e5fedb3b62bf05684b9a26905795a1db6f745e7ee5119b21e664e8b",
+    "created_at": "2026-12-03T21:33:22Z",
+    "expires_at": "2026-12-10T21:33:22Z",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774871868/zip"
+  },
+  "prior_vae": {
+    "commit": "e3102d0c182aee3864aeb77cca8c4b66a2c6c787",
+    "run": 47194786552,
+    "job": 144569762302,
+    "status": "SUCCESS",
+    "evidence_commit": "d85e82f757b240f436964501b56af61fd6391b5e"
+  },
+  "limits": {
+    "music_quality": "NOT_ATTESTED",
+    "listening": "NOT_RUN",
+    "gain_or_normalization_modified": false,
+    "worker_model_or_sampling_changed": false,
+    "new_execution_from_this_evidence_commit": false,
+    "no_tensor_bytes_claim": "Only authored WAV and the two loading inventories were captured; the requested conditioning/eight-step tensors were not."
+  }
+}
