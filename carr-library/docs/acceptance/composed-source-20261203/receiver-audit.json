@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "product": {
-    "commit": "a3a199990676400f47c30c90442118b699326100",
-    "tree": "db8eb5a01483c2c7ac5b902b8554dc9b153d5489",
-    "source_tree": "23b575df0168be47903cc6e0aa6f548065699806",
+    "commit": "457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9",
+    "tree": "4cae621ab52422bb8bf690599152bb56f0d227a8",
+    "source_tree": "074eab0267df21367d12a45dea9591d047197cac",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
   },
@@ -450,5 +450,140 @@
     "inventory": "Unchanged 199 complete offline modules plus 3 loopback; all 16 mixed node obligations and both performance regression modules preserved.",
     "repeated_execution": "NOT_RUN",
     "windows_original": "Must be preserved until the original running job completes; this candidate does not mutate a ref or rerun."
+  },
+  "current_canonical_union": {
+    "canonical": "5aae909f01e4ba90da4b10dceacdbae927fca935",
+    "product": {
+      "commit": "457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9",
+      "tree": "4cae621ab52422bb8bf690599152bb56f0d227a8",
+      "source_tree": "074eab0267df21367d12a45dea9591d047197cac",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+    },
+    "prior_product": "a3a199990676400f47c30c90442118b699326100",
+    "canonical_delta_from": "7df5f0b69d4d19f53dab67070d44e2bd42eaffcd",
+    "canonical_delta_counts": {
+      "total_paths": 23,
+      "workflows": 2,
+      "application_source": 10,
+      "new_test_modules": 9,
+      "extended_existing_test_modules": 2
+    },
+    "added_common_modules": [
+      {
+        "suite": "tests/audio/test_res02_engine_unavailable_status.py",
+        "blob": "d249405ddd02f2d50b63fdf36a3819875f3c04ff",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/audio/test_res02_piper_combining_stress.py",
+        "blob": "90982727a702ae3bcbae9b971332e6af29160749",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/audio/test_res02_registry_atomic_inventory.py",
+        "blob": "54e5e96f1d64dc1099f800103800aba820751823",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/audio/test_res03_publication_source_types.py",
+        "blob": "0099de6d482792b586b2e790bacdba09973a4851",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/audio/test_res12_project_restore_close.py",
+        "blob": "241c92f4822bae1fb70d8ffc91dcfb15b1581f34",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/audio/test_sapi_native_worker_admission.py",
+        "blob": "db93270bd3a9f5e22458aaeb54476b28a543cd81",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/reader/test_res02_language_ranking.py",
+        "blob": "ba6861a37e72c7eaeb1a407e8ecd368f9f86dee8",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/reader/test_speech_normalization.py",
+        "blob": "910c52e387985af483db1be9c6aeb587d75b06a1",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/test_res12_resource_metadata_close.py",
+        "blob": "946e96277b3af89a740b9ad8e051b6c5228741fd",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/ui/test_reader_appearance.py",
+        "blob": "6ecffa456cc3cc85ae429932d029627d83e589be",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      },
+      {
+        "suite": "tests/ui/test_res02_bookmark_modal.py",
+        "blob": "e5838b64bf6e9f022cb716962209b34b3c09eedb",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "required_status": "PASS_WITH_ZERO_SKIPS"
+      }
+    ],
+    "conditional_skips": "SAPI worker admission can skip a hardlink/symlink case only when the host cannot create that fixture. Such a skip is not an admitted platform obligation and must fail the unchanged strict runner. NumPy import skips are likewise unaccepted; exact dependency import remains mandatory.",
+    "classification": "All eleven complete modules run with scoped native-boundary/widget doubles or real local files. No new model, FFmpeg group, native speech claim or package pin is required.",
+    "counts": {
+      "unique_offline": 210,
+      "strict_unique_offline": 208,
+      "common": 197,
+      "linux_with_loopback": 204,
+      "windows_with_loopback": 211,
+      "loopback": 3,
+      "mixed_complete_modules": 2,
+      "exact_mixed_node_ids": 16
+    },
+    "prior_scopes": "All 199 previous offline modules and three loopback modules preserved. The complete mixed module sources and all sixteen exact node/skip obligations remain unchanged.",
+    "trigger_behavior": "Unchanged exact branch-only matrix, two jobs, two workers per strict group, 45-minute job bound.",
+    "execution": "NOT_RUN"
   }
 }

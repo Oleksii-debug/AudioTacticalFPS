@@ -1,6 +1,6 @@
 # Complete platform obligations in the composed source gate
 
-This source-only receiver keeps the original 160 offline full modules and three numeric-loopback fixture modules, then adds the reviewed current-product union and the canonical native-validation cleanup and complete translation-structure modules. Its finite inventory contains 197 strict offline modules and two complete mixed-platform modules. Linux schedules 193 full modules including loopback; Windows schedules 200. The original strict runner remains unchanged.
+This source-only receiver preserves all 199 previously selected offline full modules and three numeric-loopback fixture modules, then adds eleven complete current canonical modules. Its finite inventory contains 208 strict offline modules and two complete mixed-platform modules. Linux schedules 204 full modules including loopback; Windows schedules 211. The original strict runner remains unchanged.
 
 ## Exact execution boundary
 
@@ -20,6 +20,8 @@ Seven full media modules require the existing pinned Windows FFmpeg runtime, ver
 
 ## Exact source and execution status
 
-The manifest and both workflow checkout literals select product `d4842a9bc8bd3c44fcd4ee7a55e527668dec9781`, root tree `3ea196dee5c2d439ed7116c6f57589ad133b4617` and application source `23b575df0168be47903cc6e0aa6f548065699806`. The unchanged strict runner is blob `889d7f304b532f5a2d97a91b92f55e72a642527a`. All 202 selected module files are present in this immutable product tree.
+The manifest and both workflow checkout literals select product `457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9`, root tree `4cae621ab52422bb8bf690599152bb56f0d227a8` and application source `074eab0267df21367d12a45dea9591d047197cac`. The unchanged strict runner is blob `889d7f304b532f5a2d97a91b92f55e72a642527a`. All 213 selected module files are present in this immutable product tree.
 
-The receiver source and eight new contracts have not been parsed or executed in the unavailable local executor. Fresh source qualification is required after review and publication. Existing earlier results remain attached to their original exact source, including the original Windows Qwen-loopback failure; none is transferred to this composition.
+The rebound receiver has not executed. Fresh source qualification is required after review and publication. Original controller 2399 completed its eight receiver contracts and the Linux product gate retained six fixture failures; that original result remains FAIL. Existing earlier outcomes, including the original Windows Qwen-loopback failure, stay attached to their exact source and are not transferred to this composition.
+
+The added SAPI request module contains capability-based link-fixture skips; those are not accepted as platform omissions. Every new common module must complete with zero skips. The existing two mixed modules retain the only explicitly admitted native-platform skip sets.
