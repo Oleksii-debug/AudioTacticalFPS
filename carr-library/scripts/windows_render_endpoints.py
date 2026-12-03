@@ -500,7 +500,9 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None):
     def run():
         try:
             library = _system_library()
-            remaining = deadline - time.monotonic()
+            # Equal coarse-clock readings can round this subtraction above the
+            # admitted caller budget. Never pass more time than was requested.
+            remaining = min(timeout, deadline - time.monotonic())
             require(remaining > 0, "Render-endpoint inventory exceeded its time bound before COM initialization.")
             if diagnostic_adapter is None:
                 observer = _Native(library, timeout=remaining)

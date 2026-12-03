@@ -1,0 +1,33 @@
+{
+  "schema": "res02-source-deadline-correction/1",
+  "parent": "4f5d28dc5820d31918dec8cd8782df490803406a",
+  "original_failure_proof": "16460a4a5f89714dc26e5cfa53e5e4dfb123d276",
+  "run": 47131451861,
+  "job": 144341954795,
+  "observed": "Four subtest failures in two methods at the finite-timeout guard before native initialization; all original failures retained.",
+  "clock_operands_in_original_log": "NOT_RECORDED",
+  "independent_boundary": {
+    "start": 6.036,
+    "now": 6.036,
+    "timeout": 10,
+    "subtracted_remaining": 10.000000000000002
+  },
+  "correction": "Cap computed remaining duration to the already validated caller timeout before constructing the native owner. Existing positive/finite/max10 validation and expired-before-initialization refusal remain unchanged.",
+  "regression": "One complete unittest method drives both shipped public observers through the actual COM walker fixture under equal coarse ticks and separately expired ticks; native ownership and full two-pass result remain required.",
+  "contracts": {
+    "python": 152,
+    "powershell_producer": 18,
+    "powershell_selection": 6
+  },
+  "source_runtime": "NOT_RUN",
+  "native_windows": "NOT_RUN",
+  "driver_trust_policy": "UNCHANGED",
+  "endpoint_semantics": "UNCHANGED",
+  "upstream": {
+    "repository": "python/cpython",
+    "ref": "v3.11.9",
+    "path": "Python/pytime.c",
+    "blob": "f4f112feae4720fa4a1ec5a7f1535244c74c5715",
+    "observed_api": "GetTickCount64"
+  }
+}

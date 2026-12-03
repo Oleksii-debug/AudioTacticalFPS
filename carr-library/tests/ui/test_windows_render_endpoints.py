@@ -683,6 +683,42 @@ class SpeakerSelectionContracts(unittest.TestCase):
         self.assertEqual(native.initialized, 0)
         self.assertEqual(len({thread for _, thread in native.events}), 1)
 
+
+    def test_public_remaining_budget_preserves_coarse_clock_cap_and_expiration(self):
+        tick = 6.036
+        self.assertGreater((tick + subject.MAX_SECONDS) - tick, subject.MAX_SECONDS)
+        for policy in (False, True):
+            def read(native, ticks):
+                with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                        subject, "_system_library", return_value=native.library), patch.object(
+                        subject.time, "monotonic", side_effect=ticks):
+                    if policy:
+                        return subject.observe_selected_endpoint(r"ROOT\OWNED_AUDIO\0000",
+                            selection_policy="owned-speakers-v1")
+                    return subject.observe_endpoints()
+
+            with self.subTest(policy=policy, clock="same coarse tick"):
+                native = speaker_fixture() if policy else FakeMMDevice()
+                result = read(native, (tick, tick))
+                if policy:
+                    self.assertEqual(result["selected_endpoint"]["endpoint_id"], "one")
+                    self.assertEqual(result["observation_passes"], 2)
+                else:
+                    self.assertEqual(len(result), 1)
+                self.assertEqual(native.pass_number, 2)
+                self.assertFalse(native.worker.is_alive())
+                native.assert_clean(self, owner_thread=native.worker.ident)
+
+            with self.subTest(policy=policy, clock="expired before native initialization"):
+                native = speaker_fixture() if policy else FakeMMDevice()
+                with self.assertRaisesRegex(subject.InventoryError, "time bound before COM initialization"):
+                    read(native, (tick, tick + subject.MAX_SECONDS))
+                self.assertFalse(native.events)
+                self.assertFalse(native.buffers)
+                self.assertFalse(native.callback_errors)
+                self.assertEqual(native.initialized, 0)
+                self.assertTrue(all(value == 0 for value in native.references.values()))
+
     def test_real_walker_selects_typed_owned_speaker_without_names_or_order(self):
         native = speaker_fixture()
         native.snapshots = [list(reversed(rows)) for rows in native.snapshots]
