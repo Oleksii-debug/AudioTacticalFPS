@@ -33,8 +33,13 @@ def _canonical_ukrainian_stress_spelling(text):
         word = match.group()
         if _ACUTE not in word:
             return word
-        return _UKRAINIAN_LETTER_PAIR.sub(
+        word = _UKRAINIAN_LETTER_PAIR.sub(
             lambda pair: unicodedata.normalize('NFC', pair.group()), word)
+        # Do not let an unattached breve or diaeresis split a marked word
+        # into partial matches that could receive the wrong vowel stress.
+        if '\u0306' in word or '\u0308' in word:
+            raise ValueError('Put Ukrainian combining marks only on their supported letters.')
+        return word
 
     parts = _PHONEME_BLOCK.split(text)
     for index in range(0, len(parts), 2):
