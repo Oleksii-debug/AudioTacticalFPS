@@ -2,7 +2,7 @@ name: RES-11 ISBN and optional OpenAlex source qualification
 
 on:
   push:
-    branches: ['resonance/res11-acquisition-source-*']
+    branches: ['resonance/res11-acquisition-source-*', 'resonance/res11-convergence-finish-literal-20261203']
     paths: ['carr-library/**', '.github/workflows/res11-acquisition-source.yml']
   workflow_dispatch:
 
@@ -164,6 +164,7 @@ jobs:
               "tests/acquisition/test_acquisition_workflow.py",
               "tests/acquisition/test_acquisition_cli.py",
               "tests/ui/test_res13_academic_native_label_order.py",
+              "tests/ui/test_literal_static_text.py",
               "tests/ui/test_res13_composed_menu_contract.py",
               "tests/ui/test_res13_main_menu_caption_coverage.py",
               "tests/ui/test_keyboard_manager.py",

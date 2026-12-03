@@ -132,7 +132,7 @@ jobs:
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual reader UIA and MSAA labels values and native keys
         id: reader_providers

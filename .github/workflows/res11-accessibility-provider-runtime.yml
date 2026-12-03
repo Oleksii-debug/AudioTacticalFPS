@@ -2,7 +2,7 @@ name: RES-11 actual UIA and MSAA source controls
 
 on:
   push:
-    branches: ['resonance/res11-provider-qualification-*']
+    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203']
     paths: ['carr-library/**', '.github/workflows/res11-accessibility-provider-runtime.yml']
   workflow_dispatch:
 
@@ -80,7 +80,7 @@ jobs:
         id: source-contracts
         timeout-minutes: 3
         run: |
-          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual cross-process UIA and MSAA for search and bibliographic controls
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
