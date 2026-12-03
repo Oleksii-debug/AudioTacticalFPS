@@ -16,6 +16,9 @@ on:
       - 'carr-library/bootstrap/**'
       - 'carr-library/tests/conftest.py'
       - 'carr-library/tests/test_transcription*.py'
+      - 'carr-library/tests/audio/test_model_manifest.py'
+      - 'carr-library/tests/audio/test_model_inventory.py'
+      - 'carr-library/tests/audio/test_model_snapshot.py'
       - 'carr-library/tests/test_supplied_asr*.py'
       - 'carr-library/tests/assistant/test_res07_assistant_checkpoint.py'
       - 'carr-library/tests/ui/test_res07_session_guards.py'
@@ -195,6 +198,10 @@ jobs:
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
           python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
+      - name: Exercise local speaker execution, provenance and CLI
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
+        run: |
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/diarization.xml tests/test_transcription_diarization.py tests/audio/test_model_manifest.py tests/audio/test_model_inventory.py tests/audio/test_model_snapshot.py
       - name: Verify smoke fixture and prepared definition authority (no inference)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
@@ -206,7 +213,7 @@ jobs:
       - name: Exercise accessible presentation lifecycle (synthetic service)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_diarization.py tests/ui/test_transcription_dialog_language.py
       - name: Install declared companion build tooling
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         id: companion_dependencies
