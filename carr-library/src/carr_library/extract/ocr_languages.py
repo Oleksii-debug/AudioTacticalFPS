@@ -337,14 +337,19 @@ def _preset_path(root):
 
 
 def load_presets(root):
+    from ..audio.jobs import read_json_bytes
     path = _preset_path(root)
-    if not path.exists():
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
         return ()
     # The filename is application-owned, never selected from model output.
-    if path.stat().st_size > MAX_PRESET_BYTES:
+    if info.st_size > MAX_PRESET_BYTES:
         raise OcrLanguageError('The saved OCR preset file is too large.')
-    with path.open('rb') as source:
-        raw = source.read(MAX_PRESET_BYTES + 1)
+    try:
+        raw = read_json_bytes(path, limit=MAX_PRESET_BYTES)
+    except (OSError, ValueError) as exc:
+        raise OcrLanguageError('The saved OCR presets could not be read safely; retry the operation.') from exc
     return tuple(validate_presets_bytes(raw)['presets'])
 
 
