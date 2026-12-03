@@ -10,11 +10,11 @@ on:
       application_sha:
         description: Exact separately qualified application commit
         required: true
-        default: 3e1911a64442c9cd07377f2bf41cbda58eed8c0c
+        default: 46def4097562f8004662f04001fec26e809b79bf
       qualification_run:
         description: Successful owner-local Windows qualification run
         required: true
-        default: '47013616212'
+        default: '47018416105'
 
 permissions:
   contents: read
@@ -25,8 +25,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '3e1911a64442c9cd07377f2bf41cbda58eed8c0c' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47013616212' }}
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '46def4097562f8004662f04001fec26e809b79bf' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47018416105' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -356,6 +356,17 @@ jobs:
           } finally { Pop-Location }
           if (!(Test-Path -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -PathType Leaf)) { throw 'Owner setup did not publish its local completion receipt.' }
           Copy-Item -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -Destination bootstrap-results/owner-installation.json
+          $ownerReceipt = Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-installation.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          $shortcutReceipt = $env:RESONANCE_OWNER_OUTPUT + '-shortcut.json'
+          if (!(Test-Path -LiteralPath $shortcutReceipt -PathType Leaf)) { throw 'The owner CMD did not publish its Start Menu receipt.' }
+          Copy-Item -LiteralPath $shortcutReceipt -Destination bootstrap-results/start-menu-shortcut.json
+          $shortcut = Get-Content -LiteralPath $shortcutReceipt -Raw -Encoding UTF8 | ConvertFrom-Json
+          $programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
+          if ($shortcut.status -ne 'CREATED' -or $shortcut.source_commit -cne $env:APPLICATION_SHA -or $shortcut.launcher -ine $ownerReceipt.launcher -or $shortcut.launcher_sha256 -cne $ownerReceipt.launcher_sha256) { throw 'The Start Menu receipt differs from this owner installation.' }
+          if ([IO.Path]::GetDirectoryName($shortcut.shortcut) -ine $programs -or [IO.Path]::GetExtension($shortcut.shortcut) -ine '.lnk' -or !(Test-Path -LiteralPath $shortcut.shortcut -PathType Leaf)) { throw 'The shortcut is not in the actual per-user Programs folder.' }
+          $resolved = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut.shortcut)
+          if ($resolved.TargetPath -ine $ownerReceipt.launcher -or $resolved.WorkingDirectory -ine [IO.Path]::GetDirectoryName($ownerReceipt.launcher) -or $resolved.Arguments -ne '') { throw 'The actual Start Menu shortcut does not resolve to the exact model-enabled launcher.' }
+          [ordered]@{ status='PASS'; source_commit=$env:APPLICATION_SHA; shortcut=$shortcut.shortcut; target=$resolved.TargetPath; working_directory=$resolved.WorkingDirectory; known_programs=$programs } | ConvertTo-Json | Set-Content bootstrap-results/start-menu-validation.json -Encoding utf8
           "OWNER_APPLICATION=$env:RESONANCE_OWNER_OUTPUT" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "OWNER_PROFILE=$env:LOCALAPPDATA" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require the real installed launchers, desktop, persistent audio and three Ukrainian voices
@@ -524,6 +535,9 @@ jobs:
           desktop = json.loads((root / 'bootstrap-results/installed-desktop.json').read_bytes())
           audio = json.loads((root / 'bootstrap-results/installed-audio.json').read_bytes())
           semantic = json.loads((root / 'bootstrap-results/installed-semantic.json').read_bytes())
+          shortcut = json.loads((root / 'bootstrap-results/start-menu-validation.json').read_text(encoding='utf-8-sig'))
+          assert shortcut['status'] == 'PASS' and shortcut['source_commit'] == recipe['source_commit']
+          assert os.path.normcase(shortcut['target']) == os.path.normcase(installed['launcher'])
           assert desktop['status'] == 'PASS' and audio['status'] == 'PASS' and audio['interface_language'] == 'uk'
           assert semantic['status'] == 'PASS' and semantic['source_commit'] == recipe['source_commit']
           assert len(audio['ukrainian_speakers']) == 3 and audio['prior_voice_profile'] == 'PRESERVED_UNCHANGED'
@@ -534,7 +548,7 @@ jobs:
               owner_cmd='PASS', installed_launchers='PASS', installed_desktop='PASS',
               persistent_native_audio='PASS', unchanged_handoff='PASS', handoff_files=actual,
               ukrainian_voice_registration='PASS', three_speaker_synthesis='PASS', prior_voice_profile='PRESERVED_UNCHANGED',
-              windows_bootstrap_source='PASS', declined_cmd_consent='PASS',
+              windows_bootstrap_source='PASS', declined_cmd_consent='PASS', start_menu_shortcut='PASS',
               exact_piper_crt='PASS', outer_semantic_launcher='PASS', installed_semantic_suite='PASS',
               third_party_handoff='NONE', physical_listening='NOT_RUN', signed_release='NOT_CLAIMED')
           (root/'bootstrap-results/bootstrap-qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())
