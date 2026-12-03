@@ -15,7 +15,8 @@ import wave
 import pytest
 
 from carr_library.audio import engines
-from carr_library.audio.dordiai_discovery import DISCOVERY_PROTOCOL, MAX_RESPONSE_BYTES, parse_discovery
+from carr_library.audio.dordiai_discovery import (DISCOVERY_PROTOCOL, MAX_RESPONSE_BYTES,
+    NATIVE_PROFILE_PROTOCOL, parse_discovery, parse_native_profile)
 from carr_library.audio.engines import DordiaiVoicesEngine, EngineUnavailable
 from carr_library.audio.model_manifest import ModelManifestError
 
@@ -43,6 +44,15 @@ import json
 def discover_voices(references, engine_id=None):
     assert engine_id == 'holos'
     return json.loads((references / 'packages.json').read_text(encoding='utf-8'))
+def asset_path(references, profile, role, *, required=False):
+    assert role == 'pocket_russian_prompt' and required is True
+    documents = discover_voices(references, engine_id='holos')
+    if profile not in documents:
+        return None
+    relative = documents[profile].get('native_path')
+    if relative is None:
+        raise ValueError('The selected managed profile lacks its required prompt.')
+    return references / relative
 '''
 
 WORKER = '''
@@ -347,3 +357,88 @@ def test_source_runtime_change_after_discovery_does_not_leave_usable_cached_voic
     with pytest.raises(ModelManifestError, match='Checksum mismatch'):
         provider.voices()
     assert provider._profiles == {}
+
+
+def prepare_native_selector(installed, *, managed):
+    _, runtime = installed
+    model = runtime / 'models/PocketTTS/ru'
+    model.mkdir(parents=True)
+    (model / 'pocket-ru.exe').write_bytes(b'Protocol-fixture marker; native execution has separate compiled-child tests.')
+    (model / 'config.yaml').write_text('synthetic\n', encoding='utf-8')
+    refs = runtime / 'models/voices'
+    (refs / 'native_profiles').mkdir()
+    (refs / 'native_profiles/legacy.bin').write_bytes(b'original synthetic native state')
+    (runtime / 'models/availability.json').write_text(json.dumps({
+        'installed': ['ru'], 'builtin': {'ru': ['fixture-alpha']}}), encoding='utf-8')
+    if managed:
+        relative = 'packages/fixture-package/1/prompt.safetensors'
+        target = refs / relative
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b'original synthetic managed state')
+        document = package('fixture-package', languages=('ru',), roles=('pocket_russian_prompt',))
+        document['native_path'] = relative
+        (refs / 'packages.json').write_text(json.dumps({'fixture-package': document}), encoding='utf-8')
+    return engine(installed)
+
+
+def test_actual_native_selector_preserves_the_builtin_profile_directory(installed):
+    provider = prepare_native_selector(installed, managed=False)
+    provider.voices()
+    policy = provider._native_policy('dordiai-voices:fixture-alpha', 'ru', lambda: False)
+    assert set(policy) == {'executable_sha256', 'config_sha256'}
+
+
+def test_actual_native_selector_pins_the_exact_managed_prompt(installed):
+    provider = prepare_native_selector(installed, managed=True)
+    provider.voices()
+    policy = provider._native_policy('dordiai-voices:fixture-package', 'ru', lambda: False)
+    expected = 'models/voices/packages/fixture-package/1/prompt.safetensors'
+    assert policy['profile_asset'] == expected
+    assert policy['profile_sha256'] == sha256((installed[1] / expected).read_bytes()).hexdigest()
+    assert set(policy) == {'executable_sha256', 'config_sha256', 'profile_asset', 'profile_sha256'}
+
+
+def test_native_selector_cannot_leave_reviewed_voice_resources(installed):
+    provider = prepare_native_selector(installed, managed=True)
+    root, runtime = installed
+    records = json.loads((runtime / 'models/voices/packages.json').read_text(encoding='utf-8'))
+    records['fixture-package']['native_path'] = '../availability.json'
+    (runtime / 'models/voices/packages.json').write_text(json.dumps(records), encoding='utf-8')
+    provider = engine(installed)
+    provider.voices()
+    with pytest.raises(EngineUnavailable):
+        provider._native_policy('dordiai-voices:fixture-package', 'ru', lambda: False)
+
+
+def test_changed_asset_after_native_metadata_discovery_stops_before_synthesis(installed):
+    prepare_native_selector(installed, managed=True)
+    root, runtime = installed
+    source = (runtime / 'voice_assets.py').read_text(encoding='utf-8')
+    source = source.replace('    return references / relative',
+        "    result = references / relative\n    result.write_bytes(b'changed by metadata helper')\n    return result")
+    (runtime / 'voice_assets.py').write_text(source, encoding='utf-8')
+    provider = engine(installed)
+    provider.voices()
+    with pytest.raises(ModelManifestError, match='Checksum mismatch'):
+        provider._native_policy('dordiai-voices:fixture-package', 'ru', lambda: False)
+
+
+@pytest.mark.parametrize('asset', [
+    '/models/voices/prompt', 'models/voices/../prompt', 'models/voices//prompt',
+    'models/voices/./prompt', 'models/voices\\prompt', 'models/voices/C:prompt',
+    'models/other/prompt', 'models/voices', '', False,
+])
+def test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths(asset):
+    raw = json.dumps({'protocol': NATIVE_PROFILE_PROTOCOL, 'profile': 'fixture-alpha', 'asset': asset}).encode()
+    with pytest.raises(ValueError):
+        parse_native_profile(raw)
+
+
+def test_native_selector_reply_retains_selected_profile_and_no_command_data():
+    for asset in (None, 'models/voices/packages/fixture-alpha/1/prompt.bin'):
+        assert parse_native_profile(json.dumps({
+            'protocol': NATIVE_PROFILE_PROTOCOL, 'profile': 'fixture-alpha', 'asset': asset}).encode()
+        ) == ('fixture-alpha', asset)
+    with pytest.raises(ValueError):
+        parse_native_profile(json.dumps({'protocol': NATIVE_PROFILE_PROTOCOL,
+            'profile': 'fixture-alpha', 'asset': None, 'command': 'unreviewed'}).encode())

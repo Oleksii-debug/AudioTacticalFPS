@@ -230,3 +230,39 @@ def test_malformed_native_admission_never_executes_worker(native_installation, p
     with pytest.raises(EngineUnavailable):
         launch(root, policy)
     assert not marker.exists()
+
+
+def test_exact_managed_prompt_directory_executes_and_other_directory_is_denied(native_installation):
+    root = native_installation
+    asset = root / 'models/voices/packages/managed-voice/1/prompt.bin'
+    asset.parent.mkdir(parents=True)
+    asset.write_bytes(b'original synthetic managed voice state')
+    (root / 'nvda_worker.py').write_text(WORKER_PREFIX + r'''
+try:
+    subprocess.run(command, cwd=model, check=True, timeout=5)
+except PermissionError:
+    pass
+else:
+    raise AssertionError('The built-in directory substituted for the selected managed directory.')
+command[-1] = str(root / 'models/voices/packages/managed-voice/1')
+result = subprocess.run(command, cwd=model, capture_output=True, check=True, timeout=5)
+assert result.stdout.strip() == b'NATIVE_PIPE_FIXTURE_OK'
+print('EXACT_MANAGED_NATIVE_CHILD_PASS', flush=True)
+''', encoding='utf-8')
+    policy = native_russian_policy(seal(root), root, 'ru', profile_asset=asset.relative_to(root).as_posix())
+    assert launch(root, policy).strip() == b'EXACT_MANAGED_NATIVE_CHILD_PASS'
+
+
+def test_managed_prompt_changed_after_admission_cannot_start_child(native_installation):
+    root = native_installation
+    asset = root / 'models/voices/packages/managed-voice/1/prompt.bin'
+    asset.parent.mkdir(parents=True)
+    asset.write_bytes(b'original synthetic managed voice state')
+    (root / 'nvda_worker.py').write_text(WORKER_PREFIX + r'''
+command[-1] = str(root / 'models/voices/packages/managed-voice/1')
+subprocess.run(command, cwd=model, check=True, timeout=5)
+''', encoding='utf-8')
+    policy = native_russian_policy(seal(root), root, 'ru', profile_asset=asset.relative_to(root).as_posix())
+    asset.write_bytes(b'changed after metadata and manifest admission')
+    with pytest.raises(EngineUnavailable):
+        launch(root, policy)
