@@ -1,0 +1,126 @@
+{
+  "schema": "resonance-real-piper-studio/1",
+  "status": "DONE_SOURCE_RUNTIME",
+  "source_commit": "46def4097562f8004662f04001fec26e809b79bf",
+  "harness_sha256": "e00e7646bbfee47e4e5fa4d7b95c4b2bd704476caeb80ef1e7dbef7cba651c4e",
+  "observed_platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "kernel_offline": true,
+  "elapsed_seconds": 14.16569036799956,
+  "runtime_manifest_sha256": "75a2a2dc1c610771cec7a2ab0e4ed1295433cfacc86a509dd034826386481493",
+  "runtime_inventory": {
+    "files": 371,
+    "bytes": 149270469,
+    "manifest_sha256": "75a2a2dc1c610771cec7a2ab0e4ed1295433cfacc86a509dd034826386481493"
+  },
+  "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+  "phases": [
+    {
+      "name": "register_and_discover",
+      "status": "PASS"
+    },
+    {
+      "name": "unsupported_mixed_text_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "save_and_reopen_exact_scene",
+      "status": "PASS"
+    },
+    {
+      "name": "real_three_speaker_bilingual_render",
+      "status": "PASS"
+    },
+    {
+      "name": "completed_render_reuse",
+      "status": "PASS"
+    },
+    {
+      "name": "selective_real_speech_rerender",
+      "status": "PASS"
+    },
+    {
+      "name": "backup_restore_and_cache_reuse",
+      "status": "PASS"
+    }
+  ],
+  "actual_outputs": {
+    "first": {
+      "frames": 414684,
+      "sample_rate": 24000,
+      "seconds": 17.2785,
+      "decoded_pcm": {
+        "frames": 414684,
+        "sample_rate": 24000,
+        "channels": 2,
+        "float32_sha256": "d4cf9a6b64ba9584d6858e4697a95caf6510eb4e2a4513c536526dc2a3090da0",
+        "sample_peak": 0.8768762946128845,
+        "ffprobe_sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46"
+      }
+    },
+    "edited": {
+      "frames": 425551,
+      "sample_rate": 24000,
+      "seconds": 17.731291666666667,
+      "decoded_pcm": {
+        "frames": 425551,
+        "sample_rate": 24000,
+        "channels": 2,
+        "float32_sha256": "2706f0628c05f55cde8401d1d2d53de4de4cd3ba50d119d6782d25305107df04",
+        "sample_peak": 0.8758617639541626,
+        "ffprobe_sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46"
+      }
+    }
+  },
+  "actual_synthesis_calls": {
+    "initial": 4,
+    "warm": 0,
+    "edit": 1,
+    "restored": 0,
+    "total": 5
+  },
+  "independent_restore": {
+    "name": "backup_restore_and_cache_reuse",
+    "status": "PASS",
+    "archive_sha256": "967ef87a7148d360850ce1407ae2a7b61997d83c32f57f2c8ff68d081acd1e21",
+    "files": 98,
+    "bytes": 46198632,
+    "synthesis_calls": 0,
+    "original_audio_detached": true,
+    "restored_output_confined": true
+  },
+  "earlier_attempt": {
+    "status": "FAIL",
+    "error_type": "ModuleNotFoundError",
+    "error": "No module named 'filelock'",
+    "phases_completed": 0,
+    "interpretation": "The primary interpreter lacked a declared dependency. The unchanged exact application was rerun with the existing qualification interpreter; no shared environment was modified."
+  },
+  "raw_files": {
+    "result.json": {
+      "bytes": 51271,
+      "sha256": "4e60b5b49e3bae4ee7ad26a904ff26cc33b1291bb325afb0fe959ab0d6eefa4a"
+    },
+    "qualify.txt": {
+      "bytes": 1707,
+      "sha256": "f15666443d28267d53c4c8e57e70d9874772446ed4e69c9af0a3cbeb47af8aec"
+    },
+    "prepare.txt": {
+      "bytes": 1750,
+      "sha256": "a3d574d0fb14216320eed11fb78345ab4baf312836f684f153b229653fede498"
+    },
+    "attempt-01-result.json": {
+      "bytes": 1735,
+      "sha256": "32ad1210159600b5b7a5cd7143b586b5b20b5043c12007a50d2e229e37b7fda3"
+    },
+    "attempt-01-log.txt": {
+      "bytes": 773,
+      "sha256": "7b000920fe611810eb42b83f66085b022cfd6933ef4e59cc4b9347bdcc5c37d1"
+    }
+  },
+  "limitations": [
+    "No human speech/listening quality verdict or voice cloning claim.",
+    "No physical playback, microphone, NVDA or installed application claim."
+  ],
+  "publication": "Only original textual reports and logs plus this index. No model, runtime, project backup or audio bytes."
+}

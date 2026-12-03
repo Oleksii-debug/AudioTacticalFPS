@@ -1,0 +1,9 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+Traceback (most recent call last):
+  File "/tmp/resonance-e28fef40c29c-runtime-46def/carr-library/scripts/qualify_piper_studio.py", line 287, in <module>
+    main()
+  File "/tmp/resonance-e28fef40c29c-runtime-46def/carr-library/scripts/qualify_piper_studio.py", line 102, in main
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+  File "/tmp/resonance-e28fef40c29c-runtime-46def/carr-library/src/carr_library/runtime_settings.py", line 19, in <module>
+    from filelock import FileLock, Timeout
+ModuleNotFoundError: No module named 'filelock'
