@@ -338,8 +338,12 @@ class SAPI5Engine:
     def _call(self, request, *, cancelled=lambda: False):
         command = [self.binary, '-NoLogo', '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand',
                    base64.b64encode(_SAPI_SCRIPT.encode('utf-16-le')).decode('ascii')]
+        # Windows PowerShell must construct its own module path when the parent
+        # application was started from PowerShell 7.
+        environment = {key: value for key, value in offline_environment().items()
+                       if key.upper() != 'PSMODULEPATH'}
         return _run(command, data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-                    cancelled=cancelled, timeout=self.timeout, env=offline_environment(),
+                    cancelled=cancelled, timeout=self.timeout, env=environment,
                     output=request.get('output'))
 
     def _native_request(self, request, *, output=None, cancelled=lambda: False):
