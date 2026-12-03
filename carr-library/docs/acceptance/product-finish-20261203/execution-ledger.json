@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T05:49:14Z",
+  "updated_utc": "2026-12-03T05:53:18Z",
   "product_runtime_source": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
   "consumer_candidate": "906e8458c07864a9ba197465876b6aaec33cde27",
   "completed": [
@@ -118,11 +118,15 @@
       "job_id": 144005788586
     },
     {
-      "scope": "Complete main Windows qualification with corrected academic probe",
-      "status": "FAIL_AWAITING_CORRECTION",
-      "source": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
-      "run_id": 47025765748,
-      "failure_receipt": "main-windows-held-member-failure.json"
+      "scope": "Complete main qualification after held-member mutation correction",
+      "status": "IN_PROGRESS",
+      "source": "1ab9658f0d429c21c1381336794394447dd69b18",
+      "run_id": 47045697684,
+      "windows_job_id": 144044796309,
+      "commands_job_id": 144044796739,
+      "linux_job_id": 144044796887,
+      "preceding_failed_source": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
+      "preceding_failure_receipt": "main-windows-held-member-failure.json"
     },
     {
       "scope": "Actual NVDA after direct process identity correction",
@@ -189,7 +193,7 @@
       "observed_utc": "2026-12-03T05:49:14Z",
       "reason_not_final": "Sealed startup guides were corrected in 906 before consumer delivery",
       "cancelled": false,
-      "current_stage": "Source contracts passed; full base assembly running"
+      "current_stage": "Source contracts and full base assembly passed; actual bundled-Python bootstrap with audio running"
     }
   ]
 }
