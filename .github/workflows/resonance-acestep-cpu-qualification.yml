@@ -1,7 +1,7 @@
 name: Resonance actual ACE-Step CPU Windows qualification
 on:
   push:
-    branches: [resonance/acestep-cpu-qualification-0eb9-20261203]
+    branches: [resonance/acestep-vcomp-cpu-qualification-20261203]
     paths:
       - .github/workflows/resonance-acestep-cpu-qualification.yml
       - .github/scripts/invoke-acestep-offline.ps1
@@ -107,6 +107,8 @@ jobs:
           & $env:ACE_HOST_PYTHON -B -X utf8 scripts/ci_check.py tests/packaging/test_acestep_companion.py |
             Tee-Object (Join-Path $env:ACE_EVIDENCE 'required-contracts.txt')
           if ($LASTEXITCODE -ne 0) { throw 'Required ACE preparation contracts failed.' }
+          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8-sig'); rows=re.findall(r'^PASS: (tests/packaging/test_acestep_companion\.py): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('tests/packaging/test_acestep_companion.py','54','0','0','0')],rows" (Join-Path $env:ACE_EVIDENCE 'required-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All fifty-four current ACE preparation/origin/observer cases are required without skips.' }
       - name: Prepare exact CPU runtime and native dependencies before model acquisition
         shell: pwsh
         timeout-minutes: 15
