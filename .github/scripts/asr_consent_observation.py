@@ -281,7 +281,7 @@ def run(arguments, report, persist):
 
         wx.CallAfter(show_parent)
 
-    wx.CallAfter(locale, 0)
+    locale(0)
     try:
         gui.MainLoop()
         for timer in timers:
