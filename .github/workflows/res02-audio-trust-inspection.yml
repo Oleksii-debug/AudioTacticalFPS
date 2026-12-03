@@ -3,7 +3,7 @@ name: NVDA audio package signature inspection
 on:
   push:
     branches: ['verification/res02-audio-trust-*']
-    paths: ['carr-library/scripts/inspect_nvda_audio_signatures.ps1', '.github/workflows/res02-audio-trust-inspection.yml']
+    paths: ['carr-library/scripts/inspect_nvda_audio_signatures.ps1', 'carr-library/tests/ui/test_audio_signature_plan.ps1', '.github/workflows/res02-audio-trust-inspection.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Require bounded signature planner source contracts
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          pwsh -NoProfile -File tests/ui/test_audio_signature_plan.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Inspect only downloaded bytes and ordinary signing verdicts
         timeout-minutes: 10
         env:

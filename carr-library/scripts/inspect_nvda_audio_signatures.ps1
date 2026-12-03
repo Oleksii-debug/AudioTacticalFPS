@@ -37,6 +37,7 @@ $receipt = [ordered]@{
         'https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/signtool'
     )
     downloads = @(); files = @(); authenticode = @(); kernel_verifications = @()
+    verification_plan = $null
     signtool = $null; error = $null
 }
 function Save-Receipt {
@@ -107,6 +108,41 @@ function Receive-InspectionFile([string]$url, [string]$destination, [long]$maxim
         if ($null -ne $response) { $response.Dispose() }
         $client.Dispose(); $handler.Dispose(); $deadline.Dispose()
     }
+}
+function Get-InspectionPlan([object[]]$Inventory) {
+    # Every existing comparison is retained. For N admitted files, standalone
+    # SYS/CAT checks number at most N, and CAT x (SYS/INF) pairs at most N^2/4.
+    [int]$maximumFiles = 80
+    [int]$maximumChecks = $maximumFiles + [int][Math]::Floor(
+        ([double]$maximumFiles * $maximumFiles) / 4)
+    if ($null -eq $Inventory -or $Inventory.Count -gt $maximumFiles) {
+        throw 'Unexpected extracted file count.'
+    }
+    $checks = [Collections.Generic.List[object]]::new()
+    foreach ($file in $Inventory | Where-Object { $_.Extension -in @('.sys', '.cat') }) {
+        $checks.Add([ordered]@{ file = $file.FullName; catalog = $null })
+    }
+    foreach ($catalog in $Inventory | Where-Object { $_.Extension -eq '.cat' }) {
+        foreach ($member in $Inventory | Where-Object {
+            $_.Extension -in @('.sys', '.inf') -and $_.DirectoryName -eq $catalog.DirectoryName }) {
+            $checks.Add([ordered]@{ file = $member.FullName; catalog = $catalog.FullName })
+        }
+    }
+    if ($checks.Count -gt $maximumChecks) {
+        throw 'Catalog verification plan exceeds the admitted inventory bound.'
+    }
+    return [ordered]@{
+        maximum_file_count = $maximumFiles
+        maximum_check_count = $maximumChecks
+        checks = @($checks.ToArray())
+    }
+}
+function Write-InspectionJson([string]$Kind, [object]$Value) {
+    $json = ConvertTo-Json -InputObject $Value -Depth 12 -Compress
+    if ([Text.Encoding]::UTF8.GetByteCount($json) -gt 16384) {
+        throw 'An inspection stdout record exceeds its 16 KiB bound.'
+    }
+    Write-Output ($Kind + ' ' + $json)
 }
 $toolOwner = $null
 try {
@@ -200,7 +236,8 @@ try {
     } finally { $zip.Dispose() }
 
     $files = @(Get-ChildItem -LiteralPath $scream, $cable -File -Recurse | Sort-Object FullName)
-    if ($files.Count -gt 80) { throw 'Unexpected extracted file count.' }
+    $plan = Get-InspectionPlan -Inventory $files
+    $checks = $plan.checks
     foreach ($file in $files) {
         $relative = [IO.Path]::GetRelativePath($work, $file.FullName)
         $receipt.files += Get-FileEvidence $file.FullName $relative
@@ -217,17 +254,25 @@ try {
     Save-Receipt
     $os = [Environment]::OSVersion.Version
     $target = '2:' + $os.Major + '.' + $os.Minor + '.' + $os.Build
-    $checks = @()
-    foreach ($file in $files | Where-Object { $_.Extension -in @('.sys', '.cat') }) {
-        $checks += [ordered]@{ file = $file.FullName; catalog = $null }
+    $receipt.verification_plan = [ordered]@{
+        inventory_file_count = $files.Count
+        maximum_file_count = $plan.maximum_file_count
+        kernel_check_count = $checks.Count
+        maximum_check_count = $plan.maximum_check_count
     }
-    foreach ($catalog in $files | Where-Object { $_.Extension -eq '.cat' }) {
-        foreach ($member in $files | Where-Object {
-            $_.Extension -in @('.sys', '.inf') -and $_.DirectoryName -eq $catalog.DirectoryName }) {
-            $checks += [ordered]@{ file = $member.FullName; catalog = $catalog.FullName }
-        }
+    Save-Receipt
+    Write-InspectionJson 'INSPECTION_INVENTORY' ([ordered]@{
+        source_commit = $receipt.source_commit
+        verification_plan = $receipt.verification_plan
+        downloads = $receipt.downloads
+        signtool = $receipt.signtool
+    })
+    foreach ($entry in $receipt.files) {
+        Write-InspectionJson 'INSPECTION_FILE' $entry
     }
-    if ($checks.Count -gt 100) { throw 'Unexpected catalog verification count.' }
+    foreach ($entry in $receipt.authenticode) {
+        Write-InspectionJson 'INSPECTION_AUTHENTICODE' $entry
+    }
     foreach ($check in $checks) {
         $arguments = @('verify', '/kp', '/v', '/o', $target)
         if ($check.catalog) { $arguments += @('/c', $check.catalog) }
@@ -236,12 +281,14 @@ try {
         $lines = @(& $signtool @arguments 2>&1 | ForEach-Object { [string]$_ })
         $code = $LASTEXITCODE
         $lines | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence $logName)
-        $receipt.kernel_verifications += [ordered]@{
+        $verdict = [ordered]@{
             file = [IO.Path]::GetRelativePath($work, $check.file)
             catalog = if ($check.catalog) { [IO.Path]::GetRelativePath($work, $check.catalog) } else { $null }
             os_policy = $target; exit_code = $code; log = $logName
         }
+        $receipt.kernel_verifications += $verdict
         Save-Receipt
+        Write-InspectionJson 'INSPECTION_KERNEL_RESULT' $verdict
     }
     $receipt.status = 'INSPECTED'
 } catch {
@@ -251,4 +298,16 @@ try {
     Save-Receipt
     if ($null -ne $toolOwner) { $toolOwner.Dispose() }
 }
+Write-InspectionJson 'INSPECTION_COMPLETE' ([ordered]@{
+    source_commit = $receipt.source_commit; status = $receipt.status
+    verification_plan = $receipt.verification_plan
+    completed_kernel_verifications = $receipt.kernel_verifications.Count
+    successful_kernel_verifications = @($receipt.kernel_verifications | Where-Object { $_.exit_code -eq 0 }).Count
+    failed_kernel_verifications = @($receipt.kernel_verifications | Where-Object { $_.exit_code -ne 0 }).Count
+    driver_installation = $receipt.driver_installation
+    trust_store_changes = $receipt.trust_store_changes
+    signing_policy_changes = $receipt.signing_policy_changes
+    nvda_execution = $receipt.nvda_execution
+    native_audio_acceptance = $receipt.native_audio_acceptance
+})
 Write-Output 'INSPECTED: original package bytes and ordinary kernel-signing verdicts retained; no driver, NVDA, or application was installed or run.'
