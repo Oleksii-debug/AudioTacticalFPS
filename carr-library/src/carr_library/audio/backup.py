@@ -14,6 +14,7 @@ import re
 import shutil
 import stat
 import tempfile
+import time
 import zipfile
 
 from ..native_file_metadata import stream_change_time
@@ -564,7 +565,14 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                         raw_manifest = _json(manifest)
                         if len(raw_manifest) > MANIFEST_BUDGET:
                             raise ValueError('Snapshot manifest exceeds its metadata budget.')
-                        archive.writestr('manifest.json', raw_manifest)
+                        # Write manifest through the same owned-member close boundary.
+                        info = zipfile.ZipInfo('manifest.json', date_time=time.localtime()[:6])
+                        info.compress_type = zipfile.ZIP_STORED
+                        info.external_attr = 0o600 << 16
+                        info.file_size = len(raw_manifest)
+                        with _close_stage_resource(archive.open(info, 'w'),
+                                                   label='Snapshot manifest') as output:
+                            output.write(raw_manifest)
             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
             check_cancelled(cancelled)
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
