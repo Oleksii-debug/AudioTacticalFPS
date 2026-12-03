@@ -11,7 +11,7 @@ import pytest
 
 from carr_library.operations import _locks
 from carr_library.operations.broker import ResourceBroker
-from carr_library.operations.models import ResourceRequest, ResourceStateError
+from carr_library.operations.models import ResourceLimits, ResourceRequest, ResourceStateError
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='POSIX permits rename of a held native lock leaf')
@@ -63,7 +63,7 @@ def test_late_per_lease_replacement_preserves_foreign_leaf(tmp_path, monkeypatch
 
 
 def test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory(tmp_path):
-    broker = ResourceBroker(tmp_path / 'координатор')
+    broker = ResourceBroker(tmp_path / 'координатор', limits=ResourceLimits(max_leases=2))
     identities = set()
     for index in range(80):
         with broker.reserve(ResourceRequest(), operation_id=f'repeat-{index}') as lease:
@@ -71,7 +71,7 @@ def test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory(tmp_pat
             identities.add(lease.id)
             assert broker.snapshot()['leases'][0]['id'] == lease.id
         assert broker.snapshot()['leases'] == []
-    # All sequential work has the same maximum concurrency: one. Permit a
-    # small bounded pool, but not one retained native lock leaf per generation.
+    # Fresh coordinator: permit the configured two reservation slots and
+    # one admission gate, but never one native lock leaf per generation.
     locks = [path for path in broker.root.rglob('*.lock') if path.is_file()]
-    assert len(locks) <= 8, f'unbounded native lock leaves after sequential work: {len(locks)}'
+    assert len(locks) <= 3, f'unbounded native lock leaves after sequential work: {len(locks)}'
