@@ -13,6 +13,7 @@ import wave
 import pytest
 from carr_library.audio import player as player_module
 from carr_library.audio.player import WavePlayer
+from carr_library.ui.studio_labels import studio_text
 
 RATES = (8000, 16000, 22050, 24000, 44100, 48000, 96000)
 
@@ -49,8 +50,10 @@ def handler():
     tree = ast.parse(source.read_text(encoding='utf-8'), filename=str(source))
     method, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
                and node.name == '_play_after_progress']
-    module = ast.Module(body=[method], type_ignores=[])
-    namespace = {'Path': Path, '__package__': 'carr_library.ui'}
+    localize, = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                 and node.name == '_studio_text']
+    module = ast.Module(body=[localize, method], type_ignores=[])
+    namespace = {'Path': Path, 'studio_text': studio_text, '__package__': 'carr_library.ui'}
     exec(compile(module, str(source), 'exec'), namespace)
     return namespace[method.name]
 
@@ -81,14 +84,20 @@ def active(tmp_path, monkeypatch, rate, channels):
     return player, native, target, before, digest
 
 
-def studio(player, result, *, dirty=False, selection=0):
-    events = []
+def studio(player, result, *, dirty=False, selection=0, language='en'):
+    events, messages = [], []
+
+    def message(text, **kwargs):
+        messages.append((text, kwargs))
+        events.append('message')
+
     dialog = SimpleNamespace(controller=SimpleNamespace(result=result), editing_dirty=dirty,
+        parent=SimpleNamespace(ui_language=language), messages=messages,
         playback=player, playback_device=SimpleNamespace(GetSelection=lambda: selection),
         playback_device_ids=[7], _last_playback_error='previous',
         _refresh_playback_choices=lambda: events.append('choices'),
         refresh_playback=lambda: events.append('status'),
-        _message=lambda text, **kwargs: events.append('message'),
+        _message=message,
         _error=lambda exc: events.append(exc))
     return dialog, events
 
@@ -144,9 +153,14 @@ def test_valid_studio_navigation_starts_once(active, handler, rate, output):
     elif output == 'long-title':
         result['chapters'][0]['title'] = 'а' * 550
         expected = ((0.0, 'а' * 500), (1 / rate, 'Marker: Реакція'))
-    dialog, events = studio(player, result)
+    language = 'uk' if output in ('mp3', 'shared-frame', 'long-title') else 'en'
+    dialog, events = studio(player, result, language=language)
     handler(dialog)
     assert events == ['choices', 'status', 'message']
+    message = 'Starting the rendered master. Use Pause / resume, timeline controls or Stop playback.'
+    assert dialog.messages == [(studio_text(language, message), {'focus': True})]
+    if language == 'uk':
+        assert dialog.messages[0][0] != message
     assert dialog._last_playback_error is None
     assert len(native.calls) == 2 and native.calls[-1][0] == target
     assert native.calls[-1][1]['device_id'] == 7
