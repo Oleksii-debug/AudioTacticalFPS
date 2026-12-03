@@ -109,15 +109,19 @@ jobs:
             $port = @($r | Get-NetFirewallPortFilter)
             if ($r.Enabled -ne 'True' -or $r.Action -ne 'Block' -or $r.Direction -ne 'Outbound' -or [string]$r.Profile -cne 'Any') { throw 'Owned rule changed its active scope.' }
             if ($app.Count -ne 1 -or $app[0].Program -cne $python -or $address.Count -ne 1 -or $port.Count -ne 1) { throw 'Owned rule changed its executable or filters.' }
-            if (($address[0].LocalAddress -join ',') -cne 'Any' -or ($address[0].RemoteAddress -join ',') -cne 'Any' -or [string]$port[0].Protocol -cne 'Any' -or ($port[0].LocalPort -join ',') -cne 'Any' -or ($port[0].RemotePort -join ',') -cne 'Any') { throw 'Owned observation rule must block every network destination.' }
-            return [ordered]@{program=$python; profiles=@($profiles | ForEach-Object { [ordered]@{name=$_.Name;enabled=[string]$_.Enabled} }); service='Running'; rule=$rule; direction='Outbound'; action='Block'; profile='Any'; local='Any'; remote='Any'; protocol='Any'; local_port='Any'; remote_port='Any'}
+            if (($address[0].LocalAddress -join ',') -cne 'Any' -or ($address[0].RemoteAddress -join ',') -cne 'Any' -or [string]$port[0].Protocol -cne 'Any' -or ($port[0].LocalPort -join ',') -cne 'Any' -or ($port[0].RemotePort -join ',') -cne 'Any') { throw 'Owned observation rule must retain its all-address filter.' }
+            $listeners = @(Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object { $_.LocalPort -eq 18089 })
+            if ($listeners.Count) { throw 'The inert approval endpoint already has a listener.' }
+            return [ordered]@{inert_endpoint='127.0.0.1:18089'; listening_port_18089=$false; loopback_denial='NOT_ATTESTED'; program=$python; profiles=@($profiles | ForEach-Object { [ordered]@{name=$_.Name;enabled=[string]$_.Enabled} }); service='Running'; rule=$rule; direction='Outbound'; action='Block'; profile='Any'; local='Any'; remote='Any'; protocol='Any'; local_port='Any'; remote_port='Any'}
           }
           try {
             New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $python -Profile Any -Enabled True | Out-Null
             $before = Observe
             @'
           import json,socket
-          for host,port in (('127.0.0.1',18089),('1.1.1.1',443)):
+          # Windows loopback connect may time out under this rule; do not label that 10013.
+          # No service is started: the real TCP table is checked before and after the No action.
+          for host,port in (('1.1.1.1',443),):
               with socket.socket() as sock:
                   sock.settimeout(.5)
                   try: sock.connect((host,port))
@@ -126,7 +130,7 @@ jobs:
                       print(json.dumps({'destination':host,'winerror':error.winerror,'status':'DENIED'}))
                   else: raise AssertionError('The model-free observation must not reach any endpoint.')
           '@ | python -I -B -X utf8 -
-            if ($LASTEXITCODE -ne 0) { throw 'Actual local and external socket refusal is required.' }
+            if ($LASTEXITCODE -ne 0) { throw 'Actual external socket WinError10013 is required.' }
             python -I -B -X utf8 diagnostic/.github/scripts/qwen_consent_observation.py --product product/carr-library --output (Join-Path $work 'native-consent.json') 2>&1 | Tee-Object (Join-Path $work 'native-consent.txt')
             if ($LASTEXITCODE -ne 0) { throw 'Both original native approval observations must return through No.' }
           } catch { $primary = $_ } finally {
