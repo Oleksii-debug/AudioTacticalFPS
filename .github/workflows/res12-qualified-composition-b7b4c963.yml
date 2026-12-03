@@ -1,0 +1,62 @@
+name: RES12 combined recovery and native locks exact source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-qualified-composition-b7b4c963.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        candidate: [b7b4c9630043c915bda9f45d4396ef695e3e575f]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.candidate }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ${{ matrix.candidate }}
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Check all composed source and regression blobs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 7d87bbd279ce2a8f100e790376e1e4e1bb06e99a
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/backup_files.py)" = fc2ef14dbc6db252d3bd9a34c5456807b08e8c41
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 465051d14b498b37de0268d7f46fd390b64c912e
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = 8927deb860224e99719a640384ce2320f71a77d6
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = 09a0116fa6150329110113c7c9afc7e73ad6c7ba
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_chunk_cache_budget.py)" = 1144a769155d3200a9d5f235bab84d85eb794620
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_reader_close.py)" = a79f74a0fe3529c060e5312c7a779bac40fec464
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_uncertain_receipt.py)" = 7cefc693669dc08f13b2ec9c3c8c6c8688c8c73b
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_restore_writer_close.py)" = b86d8d64a8ab4b7118c2661c36f1012a6809e854
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_broker_io_cleanup.py)" = 23bf419e3a3ebb8919ef5366c5336b6dcd443df1
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_native_lock_nontruncating.py)" = eb82c8a9562fe4c60570631c01e2f4532df5248c
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_persistent_admission_gate.py)" = 60fb48e8b2487ffb892fa4d8057fb63a4fb4984a
+      - name: Exact combined native broker and gate contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/test_res12_broker_io_cleanup.py tests/test_res12_resource_boundaries.py
+          python -m pytest -ra -q tests/test_res12_persistent_admission_gate.py --junitxml=gate.xml
+      - name: Linux POSIX acquisition regressions
+        if: runner.os == 'Linux'
+        run: python scripts/ci_check.py tests/test_res12_native_lock_nontruncating.py
+      - name: Reader, restore, cancellation and ownership composition
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_reader_close.py tests/storage/test_res12_restore_writer_close.py tests/audio/test_chunk_cache_budget.py tests/audio/test_res12_uncertain_receipt.py --junitxml=composition.xml
+          python scripts/ci_check.py tests/storage/test_library_backup.py tests/storage/test_pending_backup.py tests/storage/test_backup_boundary.py tests/storage/test_backup_pending_integration.py
