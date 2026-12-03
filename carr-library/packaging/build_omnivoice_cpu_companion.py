@@ -179,7 +179,12 @@ def _owned_work(parent, parent_identity):
             same = identity(parent) == parent_identity and identity(work) == owned
         except (OSError, ValueError):
             same = False
-        if same:
+        if not same:
+            error = RuntimeError("Owned OmniVoice staging or its parent changed; ambiguous files were retained.")
+            if primary is None:
+                raise error
+            primary.add_note(str(error))
+        else:
             try:
                 shutil.rmtree(work)
             except Exception as error:

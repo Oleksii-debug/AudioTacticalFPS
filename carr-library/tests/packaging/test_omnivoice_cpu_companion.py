@@ -310,16 +310,23 @@ def test_parent_replacement_is_refused_and_ambiguous_files_retained(assembly, mo
     publish = assembly.builder.publish_noreplace
     original_parent = assembly.destination
     moved = original_parent.with_name("moved-owned-parent")
+    primary = []
 
     def replaced(stage, output, **kwargs):
         original_parent.rename(moved)
         original_parent.mkdir()
         (original_parent / "unrelated.txt").write_bytes(b"new directory owner")
-        return publish(stage, output, **kwargs)
+        try:
+            return publish(stage, output, **kwargs)
+        except (ValueError, OSError) as error:
+            primary.append(error)
+            raise
 
     monkeypatch.setattr(assembly.builder, "publish_noreplace", replaced)
-    with pytest.raises((ValueError, OSError)):
+    with pytest.raises((ValueError, OSError)) as caught:
         assembly.builder.build(**assembly.args)
+    assert primary == [caught.value]
+    assert any("ambiguous files were retained" in note for note in caught.value.__notes__)
     assert not assembly.args["output"].exists()
     assert (original_parent / "unrelated.txt").read_bytes() == b"new directory owner"
     retained = list(moved.glob(".resonance-omnivoice-cpu-*/companion"))
@@ -342,3 +349,32 @@ def test_cleanup_failure_keeps_primary_input_rejection(assembly, monkeypatch):
     assert any("injected cleanup failure" in note for note in caught.value.__notes__)
     assert not assembly.args["output"].exists()
     assert list(assembly.destination.glob(".resonance-omnivoice-cpu-*"))
+
+
+@pytest.mark.parametrize("kind", ["parent", "work"])
+def test_post_publication_identity_change_is_reported_without_removing_any_result(assembly, monkeypatch, kind):
+    publish = assembly.builder.publish_noreplace
+    observed = {}
+
+    def replaced_after_commit(stage, output, **kwargs):
+        work, parent = Path(stage).parent, Path(output).parent
+        result = publish(stage, output, **kwargs)
+        observed["manifest"] = (output / "companion-manifest.json").read_bytes()
+        original = parent if kind == "parent" else work
+        moved = original.with_name(original.name + "-retained")
+        original.rename(moved)
+        original.mkdir()
+        marker = original / "unrelated.txt"
+        marker.write_bytes(b"new directory owner after committed publication")
+        observed.update(marker=marker, retained=moved,
+                        committed=moved / output.name if kind == "parent" else output)
+        return result
+
+    monkeypatch.setattr(assembly.builder, "publish_noreplace", replaced_after_commit)
+    with pytest.raises(RuntimeError, match="ambiguous files were retained"):
+        assembly.builder.build(**assembly.args)
+    assert observed["marker"].read_bytes() == b"new directory owner after committed publication"
+    assert observed["retained"].is_dir()
+    committed = observed["committed"]
+    assert (committed / "companion-manifest.json").read_bytes() == observed["manifest"]
+    assert (committed / "models/omnivoice-base-Q4_K_M.gguf").read_bytes() == assembly.args["model"].read_bytes()
