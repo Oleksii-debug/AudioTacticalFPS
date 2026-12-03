@@ -40,12 +40,14 @@ def extract_toolchain(archive: Path, target: Path, expected: dict):
         with zipfile.ZipFile(stream) as packed:
             seen = set()
             for entry in packed.infolist():
-                name = entry.filename
+                # ZipInfo normalizes Windows separators and truncates NULs.
+                # Admit the original archive spelling before extraction.
+                name = entry.orig_filename
                 path = PurePosixPath(name)
                 key = name.rstrip("/").casefold()
                 canonical = path.as_posix() + ("/" if entry.is_dir() else "")
                 kind = stat.S_IFMT(entry.external_attr >> 16)
-                if (not path.parts or path.is_absolute() or "\\" in name or
+                if (name != entry.filename or not path.parts or path.is_absolute() or "\\" in name or
                         name != canonical or any(part in (".", "..") or ":" in part or
                         part.rstrip(" .") != part for part in path.parts) or
                         kind not in (0, stat.S_IFREG, stat.S_IFDIR) or key in seen):

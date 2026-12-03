@@ -32,7 +32,20 @@ class OwnerCompilerExtractionTests(unittest.TestCase):
             warnings.simplefilter("ignore", UserWarning)
             with zipfile.ZipFile(self.archive, "w") as packed:
                 for name, content in entries:
-                    packed.writestr(name, content)
+                    if isinstance(name, zipfile.ZipInfo):
+                        info = name
+                    else:
+                        # Preserve deliberately unsafe raw names on Windows;
+                        # ZipInfo(name) would normalize them before the test.
+                        info = zipfile.ZipInfo("fixture-placeholder")
+                        info.filename = info.orig_filename = name
+                    packed.writestr(info, content)
+        with zipfile.ZipFile(self.archive) as packed:
+            self.assertEqual(
+                [entry.orig_filename for entry in packed.infolist()],
+                [name.orig_filename if isinstance(name, zipfile.ZipInfo) else name
+                 for name, _content in entries],
+            )
         raw = self.archive.read_bytes()
         return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
 
@@ -70,7 +83,8 @@ class OwnerCompilerExtractionTests(unittest.TestCase):
 
     def test_unsafe_names_are_rejected_before_any_file_is_written(self):
         for name in ("../outside", "/absolute", "C:/drive", "zig/../outside",
-                     "zig\\escape", "zig//alias", "zig/./alias", "zig/trailing."):
+                     "zig\\escape", "zig/escape\x00hidden", "zig//alias",
+                     "zig/./alias", "zig/trailing."):
             with self.subTest(name=name):
                 lock = self.make_archive([("zig/ordinary", b"first"), (name, b"rejected")])
                 with self.assertRaisesRegex(ValueError, "unsafe or ambiguous"):
