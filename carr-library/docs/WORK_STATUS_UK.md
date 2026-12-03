@@ -236,3 +236,10 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія й докази | Відкрита пов’язана дія |
 |---|---|---|---|
 | `DONE` | Фактичний old-head `3a4595e` search-query failure локалізовано до native label construction; наявний `9d3919f` fix і точну тотожність field blob у frozen b0/current 38d перевірено; існуючі 4 constructor cases додано до focused source gate | [Первинні NVDA events і source proof](acceptance/nvda-search-label-old3a-20261203/README_UK.md). Old module overlay: **4 FAIL**; відновлений exact `38d14c5d481c64aaa10f0046cc41093bd0fe82b0`: **71 PASS, 0 FAIL/SKIP**, clean checkout. Product/test implementation не змінено | Actual frozen b0 [run 47045563244](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045563244) — `QUEUED` на 07:40 UTC; старий native FAIL збережено. Manual/listening/Braille — `NOT_RUN`; новий native run не запитано |
+
+
+## 3 грудня 2026 — фактичний OpenVoice на Windows
+
+| Статус | Робота | Ревізія й докази | Відкрита пов’язана дія |
+|---|---|---|---|
+| `DONE` | Native OpenVoice у Windows source host: actual enrollment, direct transfer і persisted/reopened registered voice на свіжих CC0 Piper inputs | Фактично виконано exact [c0bfd771](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c0bfd771de73bd113e899069323fc66914475e09): **14 source PASS + 7 actual phases PASS**, 158,969 с. [Очищені metrics і всі 16 source bindings](acceptance/res01-openvoice-windows-source-20261203/README_UK.md); 12 повних файлів однакові з b0/current, 4 відмінності описано. Private primary report збережений у job log; optional artifact quota loss зафіксовано | Source host Python3.11.9; фактичний head залишається c0. Full b0/current installation, desktop playback, NVDA, listening/similarity — `NOT_RUN` у цій пробі |
