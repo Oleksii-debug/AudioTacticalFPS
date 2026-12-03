@@ -341,8 +341,14 @@ def test_mutation_during_hash(tmp_path, monkeypatch, direction):
         result = original(stream, maximum)
         path = root / 'model/model.bin'
         if Path(stream.name) == path:
+            before = path.stat()
             value = files['model/model.bin']
             path.write_bytes(bytes([value[0] ^ 1]) + value[1:])
+            # This case checks the identity recheck after hashing. Rapid Windows
+            # writes can share a clock tick; blind-metadata cases below separately
+            # require the complete audit to revalidate the actual content.
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 2_000_000_000))
+            assert path.stat().st_mtime_ns != before.st_mtime_ns
         return result
     monkeypatch.setattr(audit, 'file_digest', mutate)
     with pytest.raises(ValueError, match='digest or identity'):

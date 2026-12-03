@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+from time import monotonic, sleep
 import zipfile
 
 import pytest
@@ -98,12 +99,21 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
         if mutated:
             return
         mutated = True
-        info = asset.stat()
-        asset.write_bytes(expected[::-1])
-        os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
-        assert jobs.file_identity(asset.stat()) == original_identity
-        with asset.open('rb') as stream:
-            assert native_file_metadata.stream_change_time(stream) != original_stamp
+        # This case requires an actual native stamp drift. NTFS can coalesce
+        # rapid writes into one tick, so wait for that fixture condition with
+        # bounded real writes while retaining the ordinary file identity.
+        deadline = monotonic() + 2
+        while True:
+            info = asset.stat()
+            asset.write_bytes(expected[::-1])
+            os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
+            assert jobs.file_identity(asset.stat()) == original_identity
+            with asset.open('rb') as stream:
+                changed = native_file_metadata.stream_change_time(stream) != original_stamp
+            if changed or monotonic() >= deadline:
+                assert changed, 'Actual Windows change time did not advance within the fixture deadline.'
+                break
+            sleep(.01)
     with pytest.raises(ValueError, match='changed after it was read'):
         backup.backup_project(project, target, on_status=progress)
     assert mutated and asset.read_bytes() == expected[::-1]
