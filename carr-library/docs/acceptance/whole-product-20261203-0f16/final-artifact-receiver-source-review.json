@@ -1,0 +1,49 @@
+{
+  "schema": "res02-final-artifact-wrapper-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewed": {
+    "wrapper": {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "blob": "447338461dcd81666539f488a4acea98d88c91c4"
+    },
+    "workflow": {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "blob": "f9d915c01618c021964e9ccdb1532112925002e9"
+    },
+    "trusted_offline_receiver": "de7fc3d35291bc2bfd10d6c2b04ef63319ffae5a",
+    "transport_baseline": "2b4eb5be7e60ce93b09c89c22ba4e6d0755b1d20"
+  },
+  "expected_source": {
+    "commit": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "root_tree": "0cdc06b24b3c0e178eb1d51df60a9baef2e367c9",
+    "product_tree": "50fd8619b82e16fe7872f6b5ace815402a55fe51"
+  },
+  "expected_runs": {
+    "carr": 47107164714,
+    "nvda": 47107164785,
+    "voices": 47107164694,
+    "editions": 47107164590
+  },
+  "findings": [
+    "The entire 4,840-character GitHub transport class is byte-identical to the reviewed acquisition baseline.",
+    "Only same-repository API GETs carry the job bearer. Every admitted storage redirect creates a fresh request without Authorization, cookies or referer; encoding, size, checksum, disk and time bounds remain enforced.",
+    "ARTIFACT_BINDING is None. The binding check runs before token acquisition, client construction or any GET, and returns nonzero; this draft cannot claim an artifact.",
+    "The wrapper preserves each raw API body and hash, fetches the exact immutable root tree, checks the product subtree and workflow blobs, and asks the original receiver to validate every current-attempt job for all four public gates before archive download.",
+    "Run/branch/source/attempt and independently supplied artifact ID, byte count and SHA256 are all required. The offline verifier source is rehashed as its exact Git blob before import and subprocess execution.",
+    "The trusted verifier's API and CLI signatures match the wrapper. Its source-tree, workflow, artifact, receipt and nine-member checks are reused without alteration.",
+    "The subprocess receives no job token, uses isolated CPython with a finite remaining deadline, and cannot return success without exact source, archive, artifact-origin and all public-gate PASS fields.",
+    "Actual CORE M is taken only from the successful verified receipt binding. PRIVATE_JOIN_APPROVAL remains None and whole-product readiness is explicitly not established.",
+    "The diagnostic upload includes only the owned evidence directory. The downloaded product ZIP and trusted verifier source stay outside that directory, and no installer payload or archive member is executed or extracted.",
+    "No deterministic source/API/exit-handling blocker was found in this bounded review."
+  ],
+  "limits": {
+    "compile": "NOT_RUN",
+    "wrapper_execution": "NOT_RUN",
+    "artifact_read_or_verification": "NOT_RUN",
+    "public_run_outcomes": "NOT_CLAIMED",
+    "private_installed_join": "UNBOUND",
+    "whole_product_readiness": "NOT_CLAIMED"
+  },
+  "reviewed_at_utc": "2026-12-03",
+  "reviewer": "catalog_integration"
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "scope": "Ukrainian speech-preparation footer layout after actual native clipping",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "source_facts": {
+    "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+    "baseline_blob": "ce9e49370de5fde1503e9bbf5e335976ae6dd495",
+    "candidate_blob": "18b67d6d94bcf1ea16bb9b4770be183d67c0ed15",
+    "fixture_path": "carr-library/tests/ui/test_speech_preparation.py",
+    "fixture_baseline_blob": "0d8a670ce415f8e228dac53f7aafb959a70f4113",
+    "fixture_candidate_blob": "d5e49738a77e9a465bd0b970fb1fc55db44dbb6d"
+  },
+  "observed_failure": {
+    "run_id": 47101290682,
+    "job_id": 144235448656,
+    "source_commit": "9f04c61aef9de3daa9d1350dd94d1103b8292a0c",
+    "report_blob": "77a8e15522158d341e6f38d7a5933e60a02dedd9",
+    "raw_blob": "3b71c71d45fb06c60735d1ea3c25286f62415769",
+    "locale": "uk",
+    "control": "speech close",
+    "x": 968,
+    "width": 0,
+    "client_width": 964,
+    "native_status": "FAIL",
+    "en_native_checks": 10,
+    "en_native_status": "PASS"
+  },
+  "checks": [
+    "The complete production candidate differs by exactly one footer constructor: wx.BoxSizer(wx.HORIZONTAL) becomes wx.WrapSizer(wx.HORIZONTAL). Reversing that one replacement restores every baseline byte.",
+    "The footer already enters the vertical parent with wx.EXPAND; the preceding scrolled panel has proportion=1. The wrap sizer can therefore receive the real client width and allocate a second row while the scrolling panel yields vertical space.",
+    "Button creation order, translated labels and accessible names, focus, callbacks, guards, and enable/close behavior are byte-identical. The separate setup row remains unchanged; actual Ukrainian setup buttons end at x=440 inside the 964px client.",
+    "The fixture differs only by exposing WrapSizer=Sizer on the existing wx facade; reversing that insertion restores the full old fixture. No assertion or native geometry check is removed.",
+    "The complete language-component test module 5664f69e88ef60b4595ae6b859c484abb379ed38 reuses the speech-preparation facade through view.wx, so its constructor path obtains the same WrapSizer attribute.",
+    "Official wxPython documentation confirms horizontal WrapSizer starts another row when the available horizontal space is exhausted."
+  ],
+  "references": [
+    "https://docs.wxpython.org/wx.WrapSizer.html"
+  ],
+  "execution": {
+    "compilation": "NOT_RUN",
+    "corrected_unit_tests": "NOT_RUN",
+    "corrected_windows_native_geometry": "NOT_RUN",
+    "unchanged_native_acceptance_required": true
+  },
+  "limits": "This is source approval for the measured clipping defect. The unchanged actual Windows geometry/focus checks must still verify the corrected build. No product readiness or native PASS is inferred.",
+  "created_utc": "2026-12-03 12:35:11 UTC"
+}

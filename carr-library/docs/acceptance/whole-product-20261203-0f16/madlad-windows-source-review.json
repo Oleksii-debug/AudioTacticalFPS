@@ -1,0 +1,52 @@
+{
+  "schema": "res09-windows-managed-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "/root/research_e2e",
+  "reviewed_at_utc": "2026-12-03 12:02:11 UTC",
+  "source_base": {
+    "commit": "3cd17966cc4bda9a2dc7f15de97d72575a0bbf5f",
+    "tree": "102e9743fe363ba591c6fc14ba4a0d11fe13edb0",
+    "api_recursive_tree_truncated": false
+  },
+  "candidates": {
+    "carr-library/scripts/qualify_windows_managed_translation.py": "ce8c4f978d98dee91dfd9d700f6e5d12b62a24c3",
+    ".github/workflows/res09-windows-managed.yml": "d899eb4307d98fbfd8fb6552a83f8b1d102bbf2a"
+  },
+  "consulted_sources": {
+    "managed_probe_donor": "4333a74aa225e7a716d16b3c9e3aa7a9c7419faa",
+    "psapi_module_enumerator": "d44c0b1fc966141dd27e69fd63c99316008e3b33",
+    "unchanged_application_probe": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+    "unchanged_quality_cases": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "source_and_installed_test_policy": "1c4d58eef51811b5b4ce63e24146d3f9d198a357",
+    "translation_setup": "89e216f2cf470f157b5d885435e3977d5901d9a1",
+    "translation_runtime": "d6ce02c96e3bcf8969e06050ce9254c6df8e9941",
+    "owned_native_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "requirements_lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+  },
+  "checks": [
+    "Read the full helper and workflow, compared the helper with the managed donor, and independently verified the expected production blobs against the untruncated immutable 3cd Git tree.",
+    "The PSAPI module enumerator is byte-identical to the previously authored read-only implementation. It observes the live owned PID and requires the actual worker image plus CTranslate2 and SentencePiece extension paths and SHA256s within the admitted model inventory.",
+    "The controller uses isolated Windows x64 CPython 3.11 and verifies the complete declared installed Python inventory against the event source. It imports installed application files and does not insert source packages into sys.path.",
+    "The model setup, profile/provider persistence, six-GiB live reservation under explicit eight-GiB policy, nonce-bound health, owned process shutdown, closed port, released leases and fresh restart identity match the production APIs.",
+    "The original full bilingual application probe and quality fixtures remain exact pinned files. All 64 quality cases and 12 derivative exports remain required. The separate restart job requires exactly two completed provider attempts with accepted receipts preserved and no replay.",
+    "The workflow pins and hashes the exact 55-requirement lock; installation uses --require-hashes, --no-deps and a locally built first-party wheel. SOURCE_DATE_EPOCH is ZIP-safe 315532800.",
+    "The whole 57-case managed translation module remains required through unchanged ci_check.py installed/loopback policy. Strict exit and complete-module summary gates remain in place.",
+    "Two exact executable outbound rules are inspected in ActiveStore and tested by actual denied socket attempts. The helper binds both records to its installed controller and base worker; cleanup deletes only owned rules and verifies their absence.",
+    "Final receipt hashing joins setup, before/after model manifests, full fixture exports, restart, native origins, process exits, source files, egress and cleanup. Download, source, fixture, cleanup and final receipt failures cannot produce the success proof.",
+    "The final workflow differs from reviewed intermediate 878d only in explicit lock Git identity, count, source receipt inclusion and final rehash; no native gate, model pin, fixture, deadline or acceptance predicate was removed."
+  ],
+  "limits": {
+    "compile": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "windows_native_execution": "NOT_RUN",
+    "actual_controller_scope": "fresh installed-wheel qualification environment",
+    "standard_exe_installed_product": "NOT_RUN",
+    "final_delivered_core_manifest_equality": "NOT_CLAIMED",
+    "professional_translation_quality": "KNOWN_FAIL",
+    "human_review": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "findings": [],
+  "repository_mutation_scope": "review blob only; no refs, workflow run, product code or gate changed"
+}

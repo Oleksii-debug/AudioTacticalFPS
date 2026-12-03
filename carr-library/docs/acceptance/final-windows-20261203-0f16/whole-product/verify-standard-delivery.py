@@ -31,7 +31,7 @@ REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 REVIEWED_RUNTIME_ANCESTOR = "529e61f332099ec4ac52152be857ac38752dcad0"
 PRODUCER_WORKFLOW_BLOB = "bf6fbca96c2b18beae1e8f78b3a7dfdd6ce86941"
 STANDARD_PROBE_BLOB = "d11f493e3257f281eb97eb8f4e380426fe7d4205"
-GUIDE_BLOB = "adc2bf3de7861bfaaa25f0e0b5dd01f82810e90e"
+GUIDE_BLOB = "0066ac70a5baceb8e8a5ba64774a7bef78fb161d"
 # Filled only from the actually retained, qualified runtime and final source.
 # An unbound draft must refuse qualification, never accept a receipt as authority.
 MUSICGEN_RUNTIME_BINDING = {
@@ -1079,8 +1079,8 @@ def verify_api(metadata, archive, source, tree, verified_content):
         "carr-library/scripts/windows_musicgen_setup_qualification.py": "213285615b8b50e0ef7eb23f55a8e7a22cb602d0",
         "carr-library/src/carr_library/audio/musicgen_assets.py": MUSICGEN_ASSETS_BLOB,
         "carr-library/scripts/nvda_observer.py": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
-        "carr-library/scripts/windows_nvda_smoke.py": "f28c8f9f33b9168b132fee16c55a606aa3c16566",
-        "carr-library/tests/ui/test_nvda_observation_contract.py": "be4378422702c47d25e684dbfe15a95d86e49d8d",
+        "carr-library/scripts/windows_nvda_smoke.py": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+        "carr-library/tests/ui/test_nvda_observation_contract.py": "44f2007db16ecc956d008b3bc531be13f867c0c8",
         "carr-library/packaging/build_windows_bundle.py": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
         "carr-library/packaging/windows-semantic-sbom.cdx.json": BASE_SBOM_BLOB,
         "carr-library/packaging/spellcheck-sbom.json": SPELLING_SBOM_BLOB,

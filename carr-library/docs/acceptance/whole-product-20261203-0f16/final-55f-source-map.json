@@ -1,0 +1,53 @@
+{
+  "schema": "resonance-final-public-source-integration/1",
+  "status": "SOURCE_REVIEWED_AND_PUBLISHED_NATIVE_ACCEPTANCE_PENDING",
+  "source": {
+    "commit": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "root_tree": "0cdc06b24b3c0e178eb1d51df60a9baef2e367c9",
+    "product_tree": "50fd8619b82e16fe7872f6b5ace815402a55fe51",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16"
+  },
+  "parent": {
+    "commit": "33958e9a83b3c923c4097507aaf2ce16ed888c2e",
+    "root_tree": "f8c3ac88d2605c7002aefe35e878087cfd031314"
+  },
+  "delta": [
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "before": "ce9e49370de5fde1503e9bbf5e335976ae6dd495",
+      "after": "18b67d6d94bcf1ea16bb9b4770be183d67c0ed15",
+      "change": "One BoxSizer(wx.HORIZONTAL) becomes WrapSizer(wx.HORIZONTAL); existing EXPAND parent and flexing scroll area retained."
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation.py",
+      "before": "0d8a670ce415f8e228dac53f7aafb959a70f4113",
+      "after": "d5e49738a77e9a465bd0b970fb1fc55db44dbb6d",
+      "change": "Add WrapSizer to the existing fake wx mapping; all 32 cases and assertions unchanged."
+    }
+  ],
+  "independent_source_review": "5f3925556e018f40f03f1a96c721ca1ac7b7ea51",
+  "source_map": "dfed004307463b1c39b14d832d8e373c72a070b5",
+  "actual_previous_failure": {
+    "commit": "9f04c61aef9de3daa9d1350dd94d1103b8292a0c",
+    "run": 47101290682,
+    "job": 144235448656,
+    "outcome": "98f864749637ede99504339ad92c408d59eed3dd",
+    "status": "FAIL_PRESERVED"
+  },
+  "registered_final_runs": {
+    "carr": 47107164714,
+    "nvda": 47107164785,
+    "voices": 47107164694,
+    "editions": 47107164590
+  },
+  "corrected_language_gate": {
+    "commit": "999dbccff405a167f35421b3af7fca7811bedb70",
+    "root_tree": "0cdc06b24b3c0e178eb1d51df60a9baef2e367c9",
+    "run": 47107366655,
+    "status": "PENDING_AT_PUBLICATION"
+  },
+  "actual_core_manifest_sha256": null,
+  "private_join": "UNBOUND",
+  "whole_product_readiness": "IN_PROGRESS",
+  "claim": "This record establishes source composition, not a passing installed product or delivery."
+}

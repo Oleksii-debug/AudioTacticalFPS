@@ -1,0 +1,577 @@
+{
+  "schema": "res09-actual-windows-managed-result/1",
+  "status": "WINDOWS_MANAGED_ENGINE_PASS",
+  "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+  "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+  "run_id": 47102460839,
+  "job_id": 144239459974,
+  "job_conclusion": "success",
+  "job_started_at": "2026-12-03T12:07:30Z",
+  "job_completed_at": "2026-12-03T12:25:36Z",
+  "raw_log_blob": "daea7890407738412278337a5a1ff69edcb63e5d",
+  "workflow_blob": "d899eb4307d98fbfd8fb6552a83f8b1d102bbf2a",
+  "helper_blob": "ce8c4f978d98dee91dfd9d700f6e5d12b62a24c3",
+  "independent_source_review": "68a805cdb2ef947508299588f6eac6fe417eeb38",
+  "source_module_receipt": {
+    "module": "tests/loopback/test_managed_translation.py",
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "pytest_seconds": 29.06,
+    "ci_seconds": 30.12
+  },
+  "artifact": {
+    "id": 15716758606,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcxNjc1ODYwNg==",
+    "name": "res09-managed-windows-be243e7a08169ac734e1361f88e931f8df577146",
+    "size_in_bytes": 218615,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15716758606",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15716758606/zip",
+    "expired": false,
+    "digest": "sha256:2ec54a372f01aa3c23036556c0a409e3746641ebe23de9c3d030ef57458b2946",
+    "created_at": "2026-12-03T12:25:32Z",
+    "updated_at": "2026-12-03T12:25:32Z",
+    "expires_at": "2026-12-17T12:25:31Z",
+    "workflow_run": {
+      "id": 47102460839,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "qualification/res09-windows-managed-20261203-0f16",
+      "head_sha": "be243e7a08169ac734e1361f88e931f8df577146"
+    }
+  },
+  "actual_records": {
+    "source": {
+      "compile": "PASS",
+      "derivative_exports": 12,
+      "files": {
+        "packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+        "scripts/ci_check.py": "0b5d799da9d6dc9b94dd341abb2fc636c23bc96faa2eb9afc27a967506f71c79",
+        "scripts/qualify_windows_managed_translation.py": "fa62719df695283b69ee6301cffe5ceca7fa05fdefb88192b54eb57bda60c260",
+        "scripts/res09_local_runtime_probe.py": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e",
+        "scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+        "src/carr_library/application.py": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b",
+        "src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+        "src/carr_library/assistant/translation.py": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833",
+        "src/carr_library/assistant/translation_assets.py": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+        "src/carr_library/assistant/translation_literals.py": "c8d835255f8e2d2e32734ad2da3932e8adf6efc00e7296b29e044f13275c3cff",
+        "src/carr_library/assistant/translation_local.py": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174",
+        "src/carr_library/assistant/translation_runtime.py": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc",
+        "src/carr_library/assistant/translation_setup.py": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f",
+        "src/carr_library/assistant/translation_state.py": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723",
+        "src/carr_library/assistant/translation_structure.py": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+        "src/carr_library/assistant/translation_worker.py": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+        "src/carr_library/audio/capture_process.py": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6",
+        "src/carr_library/audio/model_manifest.py": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e",
+        "src/carr_library/audio/windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+        "src/carr_library/native_file_metadata.py": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+        "src/carr_library/native_runtime.py": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+        "src/carr_library/providers.py": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad",
+        "src/carr_library/runtime_settings.py": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a",
+        "tests/loopback/test_managed_translation.py": "c762e8300debdc21290a87fc17dcb2ffd2f9bc9e333f2589fa265c2d1adb6778"
+      },
+      "fixed_probe_git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+      "full_quality_cases": 64,
+      "locked_dependencies": 55,
+      "model_execution": "NOT_RUN",
+      "required_source_cases": 57,
+      "schema": "res09-windows-managed-source/1",
+      "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+      "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+      "standard_exe_installed_product": "NOT_RUN"
+    },
+    "setup": {
+      "schema": "res09-managed-setup/1",
+      "status": "SETUP_PASS",
+      "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+      "library_root": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\library",
+      "runtime_root": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model",
+      "profile": {
+        "id": "bfb3c3a5de074a9c9248a49ec23d34df",
+        "name": "MADLAD English / Ukrainian",
+        "engine": "madlad-local",
+        "manifest_path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model\\manifest.json",
+        "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+        "enabled": true
+      },
+      "provider_fingerprint": "0e71fbf4dd3c1d7874045ee435aa406066f0d101bac553e9c8986876938f90ba",
+      "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+      "approved_plan": {
+        "schema": "carr-translation-setup/1",
+        "model": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+        "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+        "license": "Apache-2.0",
+        "wheel_profile": "windows-cp311",
+        "port": 5091,
+        "download_bytes": 2997651500,
+        "disk_allowance_bytes": 3660351532,
+        "memory_allowance_bytes": 6442450944,
+        "files": [
+          {
+            "path": "model/model.bin",
+            "bytes": 2950208329,
+            "sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+            "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/model.bin"
+          },
+          {
+            "path": "model/spiece.model",
+            "bytes": 4427844,
+            "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+            "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/spiece.model"
+          },
+          {
+            "path": "model/config.json",
+            "bytes": 224,
+            "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+            "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/config.json"
+          },
+          {
+            "path": "model/shared_vocabulary.json",
+            "bytes": 5477099,
+            "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+            "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/shared_vocabulary.json"
+          },
+          {
+            "path": "model/README.md",
+            "bytes": 10014,
+            "sha256": "2eff7bccfc46f4d54591fcc34a0bed496407cfc104df5e5b883b4d5332ee62b0",
+            "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/README.md"
+          },
+          {
+            "path": "wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+            "bytes": 161819,
+            "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+            "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl"
+          },
+          {
+            "path": "wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl",
+            "bytes": 23103840,
+            "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+            "url": "https://files.pythonhosted.org/packages/56/0b/ff6c26d55f0a2d7ded8be4b9d183952d7568be94240a3227df00c9fed453/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl"
+          },
+          {
+            "path": "wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl",
+            "bytes": 12608406,
+            "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+            "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl"
+          },
+          {
+            "path": "wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+            "bytes": 1653925,
+            "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+            "url": "https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl"
+          }
+        ],
+        "quality": "professional-quality-failed",
+        "distribution": "owner-local-not-cleared"
+      },
+      "module_sha256": {
+        "carr_library.assistant.translation_setup": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f",
+        "carr_library.assistant.translation_runtime": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc",
+        "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+        "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+        "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+        "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+        "carr_library.runtime_settings": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a",
+        "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+        "qualify_windows_managed_translation": "fa62719df695283b69ee6301cffe5ceca7fa05fdefb88192b54eb57bda60c260"
+      },
+      "elapsed_seconds": 55.078,
+      "installed_admission": {
+        "status": "PASS",
+        "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+        "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+        "python": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+        "python_sha256": "21bb438c0d4a6f1f164b9a646f6ee000340185e5871180aec06db8d3f07c0082",
+        "worker_interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "worker_interpreter_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+        "verified_installed_python_files": 481,
+        "origins": {
+          "carr_library.application": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\application.py",
+            "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"
+          },
+          "carr_library.providers": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\providers.py",
+            "sha256": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad"
+          },
+          "carr_library.runtime_settings": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\runtime_settings.py",
+            "sha256": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a"
+          },
+          "carr_library.native_runtime": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\native_runtime.py",
+            "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+          },
+          "carr_library.audio.model_manifest": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\model_manifest.py",
+            "sha256": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e"
+          },
+          "carr_library.audio.capture_process": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+            "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+          },
+          "carr_library.assistant.translation_setup": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_setup.py",
+            "sha256": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f"
+          },
+          "carr_library.assistant.translation_runtime": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_runtime.py",
+            "sha256": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc"
+          },
+          "carr_library.assistant.translation_assets": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_assets.py",
+            "sha256": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe"
+          },
+          "carr_library.assistant.translation_worker": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_worker.py",
+            "sha256": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff"
+          },
+          "carr_library.assistant.madlad_core": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\madlad_core.py",
+            "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+          },
+          "carr_library.assistant.translation": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation.py",
+            "sha256": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833"
+          },
+          "carr_library.assistant.translation_local": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_local.py",
+            "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+          },
+          "carr_library.assistant.translation_state": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_state.py",
+            "sha256": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723"
+          },
+          "carr_library.assistant.translation_structure": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_structure.py",
+            "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+          },
+          "carr_library.assistant.translation_literals": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_literals.py",
+            "sha256": "c8d835255f8e2d2e32734ad2da3932e8adf6efc00e7296b29e044f13275c3cff"
+          }
+        },
+        "probe_git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+        "quality_cases_git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+        "application_origin": "installed-wheel",
+        "standard_exe_installed_product": "NOT_RUN"
+      },
+      "resource_policy": {
+        "cpu_slots": 2,
+        "memory_bytes": 8589934592,
+        "disk_bytes": 17179869184,
+        "min_free_disk_bytes": 268435456,
+        "gpu_devices": [],
+        "max_leases": 64
+      },
+      "resource_policy_sha256": "fedb65654d792e7aaa05528dc9dba101e236238b8df79e612afcc0ab688d3fd9",
+      "neural_execution": "NOT_RUN",
+      "known_professional_quality": "FAIL",
+      "human_review": "NOT_RUN",
+      "distribution": "NOT_CLEARED"
+    },
+    "runtime": {
+      "schema": "res09-windows-managed-runtime/1",
+      "status": "MANAGED_RUNTIME_PASS",
+      "installed_admission": {
+        "status": "PASS",
+        "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+        "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+        "python": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+        "python_sha256": "21bb438c0d4a6f1f164b9a646f6ee000340185e5871180aec06db8d3f07c0082",
+        "worker_interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "worker_interpreter_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+        "verified_installed_python_files": 481,
+        "origins": {
+          "carr_library.application": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\application.py",
+            "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"
+          },
+          "carr_library.providers": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\providers.py",
+            "sha256": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad"
+          },
+          "carr_library.runtime_settings": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\runtime_settings.py",
+            "sha256": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a"
+          },
+          "carr_library.native_runtime": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\native_runtime.py",
+            "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+          },
+          "carr_library.audio.model_manifest": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\model_manifest.py",
+            "sha256": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e"
+          },
+          "carr_library.audio.capture_process": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+            "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+          },
+          "carr_library.assistant.translation_setup": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_setup.py",
+            "sha256": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f"
+          },
+          "carr_library.assistant.translation_runtime": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_runtime.py",
+            "sha256": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc"
+          },
+          "carr_library.assistant.translation_assets": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_assets.py",
+            "sha256": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe"
+          },
+          "carr_library.assistant.translation_worker": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_worker.py",
+            "sha256": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff"
+          },
+          "carr_library.assistant.madlad_core": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\madlad_core.py",
+            "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+          },
+          "carr_library.assistant.translation": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation.py",
+            "sha256": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833"
+          },
+          "carr_library.assistant.translation_local": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_local.py",
+            "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+          },
+          "carr_library.assistant.translation_state": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_state.py",
+            "sha256": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723"
+          },
+          "carr_library.assistant.translation_structure": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_structure.py",
+            "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+          },
+          "carr_library.assistant.translation_literals": {
+            "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_literals.py",
+            "sha256": "c8d835255f8e2d2e32734ad2da3932e8adf6efc00e7296b29e044f13275c3cff"
+          }
+        },
+        "probe_git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+        "quality_cases_git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+        "application_origin": "installed-wheel",
+        "standard_exe_installed_product": "NOT_RUN"
+      },
+      "native_program_egress": {
+        "status": "ENFORCED",
+        "sha256": "6b39ff7d28e1f3ebe3c18e32ffbde39fbefdbcf6d2c39947f4e24c197ca86b25",
+        "rules": [
+          {
+            "direction": "Outbound",
+            "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+            "enabled": true,
+            "name": "Res09-Managed-47102460839-1-0",
+            "action": "Block"
+          },
+          {
+            "direction": "Outbound",
+            "program": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+            "enabled": true,
+            "name": "Res09-Managed-47102460839-1-1",
+            "action": "Block"
+          }
+        ],
+        "negative_probes": [
+          {
+            "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+            "observed": {
+              "status": "DENIED",
+              "python": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "error": "PermissionError",
+              "errno": 13,
+              "winerror": 10013
+            },
+            "status": "DENIED",
+            "exit_code": 0
+          },
+          {
+            "program": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+            "observed": {
+              "status": "DENIED",
+              "python": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+              "error": "PermissionError",
+              "errno": 13,
+              "winerror": 10013
+            },
+            "status": "DENIED",
+            "exit_code": 0
+          }
+        ],
+        "scope": "Two exact executable rules; not a machine-wide network sandbox"
+      },
+      "resource_policy_sha256": "fedb65654d792e7aaa05528dc9dba101e236238b8df79e612afcc0ab688d3fd9",
+      "actual_windows_model": "PASS",
+      "full_quality_cases": 64,
+      "derivative_exports": 12,
+      "source_and_receipt_preservation": "PASS",
+      "durable_restart_no_replay": "PASS",
+      "standard_exe_installed_product": "NOT_RUN",
+      "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+      "module_sha256": {
+        "carr_library.assistant.translation_setup": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f",
+        "carr_library.assistant.translation_runtime": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc",
+        "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+        "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+        "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+        "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+        "carr_library.runtime_settings": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a",
+        "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+        "qualify_windows_managed_translation": "fa62719df695283b69ee6301cffe5ceca7fa05fdefb88192b54eb57bda60c260"
+      },
+      "runtime_manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+      "profile_id": "bfb3c3a5de074a9c9248a49ec23d34df",
+      "first_start": {
+        "phase": "full-fixture",
+        "pid": 4316,
+        "health": {
+          "status": "running",
+          "endpoint": "http://127.0.0.1:5091",
+          "profile_id": "bfb3c3a5de074a9c9248a49ec23d34df",
+          "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+          "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+          "quality": "professional-quality-failed"
+        },
+        "identity": {
+          "schema": "carr-managed-translator/1",
+          "nonce": "92d27e12ad6349868ba98440fdd8200c",
+          "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+          "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+          "port": 5091,
+          "pid": 4316
+        },
+        "native_runtime": {
+          "schema": "res09-windows-worker-origins/1",
+          "status": "PASS",
+          "phase": "full-fixture",
+          "pid": 4316,
+          "worker_interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+          "worker_interpreter_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+          "observer": "EnumProcessModulesEx/GetModuleFileNameExW",
+          "extensions": {
+            "ctranslate2": {
+              "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model\\site\\ctranslate2\\_ext.cp311-win_amd64.pyd",
+              "manifest_path": "site/ctranslate2/_ext.cp311-win_amd64.pyd",
+              "sha256": "a0fbc7217dc4ec0c5462d031e37a8651d141ec44b97c8fa2de833a207ab8d91d"
+            },
+            "sentencepiece": {
+              "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model\\site\\sentencepiece\\_sentencepiece.cp311-win_amd64.pyd",
+              "manifest_path": "site/sentencepiece/_sentencepiece.cp311-win_amd64.pyd",
+              "sha256": "9da19ba6d0f7f76a2b8be3f5c08f6ab2cecfc473999c6cb919ac97e593c86fb6"
+            }
+          },
+          "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e"
+        },
+        "resources": {
+          "schema": "carr-resource-snapshot/1",
+          "limits": {
+            "cpu_slots": 2,
+            "memory_bytes": 8589934592,
+            "disk_bytes": 17179869184,
+            "min_free_disk_bytes": 268435456,
+            "gpu_devices": [],
+            "max_leases": 64
+          },
+          "usage": {
+            "cpu_slots": 2,
+            "memory_bytes": 6442450944,
+            "disk_bytes": 0
+          },
+          "leases": [
+            {
+              "created": 1796299805.5521257,
+              "disk_volumes": [],
+              "id": "94a2f791e5734d1e89d34eb41a84ca27",
+              "operation_id": "translation-runtime:bfb3c3a5de074a9c9248a49ec23d34df",
+              "owner_pid": 7672,
+              "owner_token": "d26d1dbc7bc0403c8c8a8f0f0d57ad45",
+              "request": {
+                "additional_disks": [],
+                "cpu_slots": 2,
+                "devices": [
+                  "tcp:127.0.0.1:5091"
+                ],
+                "disk_bytes": 0,
+                "disk_path": null,
+                "gpu_device": null,
+                "gpu_memory_bytes": 0,
+                "memory_bytes": 6442450944
+              },
+              "schema": "carr-resource-lease/1"
+            }
+          ],
+          "gpu_devices_reserved": [],
+          "exclusive_devices": [
+            "tcp:127.0.0.1:5091"
+          ],
+          "measurement": "declared cooperative reservations, not measured CPU/RAM/VRAM usage"
+        }
+      },
+      "restart_job": "managed-restart-job.json",
+      "restart_job_sha256": "ecedd48b1548da757dae7f985394e1d1684c82f6dff76e8146eae1ad845666cc",
+      "full_fixture": "probe/runtime-evidence.json",
+      "full_fixture_sha256": "20b4e6b76372c3853a2eb2d8afec7091ed2291a654b9bf9771353ef017c0043c",
+      "full_fixture_posts": {
+        "en-uk": 41,
+        "uk-en": 41
+      },
+      "separate_restart_job_posts": 2,
+      "elapsed_seconds": 930.531,
+      "in_flight_stop": "SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY",
+      "linguistic_quality": "NOT_REVIEWED_THIS_RUN",
+      "known_professional_quality": "FAIL",
+      "human_review": "NOT_RUN",
+      "distribution": "NOT_CLEARED",
+      "nvda": "NOT_RUN"
+    },
+    "qualification": {
+      "application_origin": "installed-wheel",
+      "application_source_and_receipt_preservation": "PASS",
+      "complete_bilingual_cases": 64,
+      "denied_probes": 2,
+      "derivative_exports": 12,
+      "distribution": "OWNER_LOCAL_NOT_CLEARED",
+      "human_review": "NOT_RUN",
+      "native_program_rules": 2,
+      "nvda": "NOT_RUN",
+      "observations": {
+        "actual.log": "5c5754f91b9300e957958a4ac2d2bd465e765424f8ad9175bff4344762f2a024",
+        "egress-cleanup.json": "1fa27f6652459a92796bde52049105c8d6e17728f414d2b9e6856565afe1a598",
+        "egress.json": "6b39ff7d28e1f3ebe3c18e32ffbde39fbefdbcf6d2c39947f4e24c197ca86b25",
+        "managed-restart-job.json": "ecedd48b1548da757dae7f985394e1d1684c82f6dff76e8146eae1ad845666cc",
+        "managed-runtime.json": "5191ccea7b0180f8d2c08fc466d3b16fb4dc8d471683e9c1f0b6a272e46ad175",
+        "managed-setup.json": "1f32a2984a2c22d9684c8effaf18f43ceef6741f622242c637c2081f02421245",
+        "probe/runtime-evidence.json": "20b4e6b76372c3853a2eb2d8afec7091ed2291a654b9bf9771353ef017c0043c",
+        "runtime-manifest-after.json": "54490b77f4cd14c66de8149122910aad0c1626539f3b6e823a61fc8de1a611dc",
+        "runtime-manifest-before.json": "54490b77f4cd14c66de8149122910aad0c1626539f3b6e823a61fc8de1a611dc",
+        "source-tests.log": "6e08ea713842a1998c885957eddaf12522461c1d56b2b0e28778b15c7ed3089f",
+        "source.json": "4bafe55f8beaf2b57f9a6ff0f9d6456f2c18a92982672a9cd813374b0d505f59"
+      },
+      "owned_native_lifecycle": "PASS",
+      "payload_uploads": "NONE",
+      "professional_quality": "KNOWN_FAIL",
+      "runtime_manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+      "schema": "res09-windows-managed-qualification/1",
+      "separate_restart_posts": 2,
+      "source_cases": 57,
+      "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+      "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+      "standard_exe_installed_product": "NOT_RUN",
+      "status": "WINDOWS_MANAGED_ENGINE_PASS",
+      "unchanged_full_fixture": "APPLICATION_PATH_PASS"
+    }
+  },
+  "scope": {
+    "application_origin": "installed-wheel",
+    "standard_exe_installed_product": "NOT_RUN",
+    "professional_quality": "KNOWN_FAIL_UNCHANGED",
+    "human_review": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "distribution": "OWNER_LOCAL_NOT_CLEARED",
+    "payload_uploads": "NONE",
+    "whole_product_acceptance": "NOT_CLAIMED"
+  },
+  "original_linux_comparison_failure_preserved": "373c66e3d2c5f088eab4038fed30f66f73ef9f29"
+}

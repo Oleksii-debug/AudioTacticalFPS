@@ -1,0 +1,1515 @@
+﻿2026-12-03T12:07:31.2758218Z Current runner version: '2.338.2'
+2026-12-03T12:07:31.2792559Z ##[group]Runner Image Provisioner
+2026-12-03T12:07:31.2793808Z Hosted Compute Agent
+2026-12-03T12:07:31.2794660Z Version: 20261111.635
+2026-12-03T12:07:31.2795669Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T12:07:31.2796840Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T12:07:31.2797950Z Worker ID: {ef18a621-4023-4fd7-af7d-f579e72dff25}
+2026-12-03T12:07:31.2799129Z Region: eastus2
+2026-12-03T12:07:31.2799975Z Cloud: Azure
+2026-12-03T12:07:31.2800828Z ##[endgroup]
+2026-12-03T12:07:31.2803075Z ##[group]Operating System
+2026-12-03T12:07:31.2804065Z Microsoft Windows Server 2022
+2026-12-03T12:07:31.2804978Z 10.0.20348
+2026-12-03T12:07:31.2805710Z Datacenter
+2026-12-03T12:07:31.2806472Z ##[endgroup]
+2026-12-03T12:07:31.2807247Z ##[group]Runner Image
+2026-12-03T12:07:31.2808101Z Image: windows-2022
+2026-12-03T12:07:31.2809048Z Version: 20261129.381.1
+2026-12-03T12:07:31.2811744Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T12:07:31.2814811Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T12:07:31.2816528Z ##[endgroup]
+2026-12-03T12:07:31.2818553Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T12:07:31.2821255Z Contents: read
+2026-12-03T12:07:31.2822525Z Metadata: read
+2026-12-03T12:07:31.2823371Z ##[endgroup]
+2026-12-03T12:07:31.2826414Z Secret source: Actions
+2026-12-03T12:07:31.2827773Z Cache mode: write
+2026-12-03T12:07:31.2828882Z Prepare workflow directory
+2026-12-03T12:07:31.3399066Z Prepare all required actions
+2026-12-03T12:07:31.3501212Z Getting action download info
+2026-12-03T12:07:31.6237744Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T12:07:31.8199217Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T12:07:31.9541814Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T12:07:32.2038117Z Complete job name: native-managed-translation
+2026-12-03T12:07:32.5234362Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T12:07:32.5235418Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T12:07:32.5608720Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:07:32.5609867Z env:
+2026-12-03T12:07:32.5610341Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:07:32.5610906Z   PYTHONUTF8: 1
+2026-12-03T12:07:32.5611389Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:07:32.5611922Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:07:32.5612501Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:07:32.5613041Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:07:32.5613646Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:07:32.5614177Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:07:32.5614758Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:32.5615284Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:07:32.5615802Z   DO_NOT_TRACK: 1
+2026-12-03T12:07:32.5616242Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:32.5616708Z   OMP_NUM_THREADS: 2
+2026-12-03T12:07:32.5617189Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:07:32.5617659Z   MKL_NUM_THREADS: 2
+2026-12-03T12:07:32.5618084Z   SSLKEYLOGFILE: 
+2026-12-03T12:07:32.5618495Z ##[endgroup]
+2026-12-03T12:07:33.5328848Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T12:07:33.5330624Z with:
+2026-12-03T12:07:33.5331601Z   ref: be243e7a08169ac734e1361f88e931f8df577146
+2026-12-03T12:07:33.5332906Z   persist-credentials: false
+2026-12-03T12:07:33.5334062Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:07:33.5342807Z   token: ***
+2026-12-03T12:07:33.5343686Z   ssh-strict: true
+2026-12-03T12:07:33.5344617Z   ssh-user: git
+2026-12-03T12:07:33.5345512Z   clean: true
+2026-12-03T12:07:33.5346444Z   sparse-checkout-cone-mode: true
+2026-12-03T12:07:33.5349993Z   fetch-depth: 1
+2026-12-03T12:07:33.5350890Z   fetch-tags: false
+2026-12-03T12:07:33.5351835Z   show-progress: true
+2026-12-03T12:07:33.5352756Z   lfs: false
+2026-12-03T12:07:33.5353625Z   submodules: false
+2026-12-03T12:07:33.5354564Z   set-safe-directory: true
+2026-12-03T12:07:33.5355629Z   allow-unsafe-pr-checkout: false
+2026-12-03T12:07:33.5356710Z env:
+2026-12-03T12:07:33.5357598Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:07:33.5358704Z   PYTHONUTF8: 1
+2026-12-03T12:07:33.5359608Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:07:33.5360610Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:07:33.5361663Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:07:33.5362670Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:07:33.5363772Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:07:33.5364706Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:07:33.5365732Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:33.5366795Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:07:33.5367878Z   DO_NOT_TRACK: 1
+2026-12-03T12:07:33.5368783Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:33.5369773Z   OMP_NUM_THREADS: 2
+2026-12-03T12:07:33.5370717Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:07:33.5371696Z   MKL_NUM_THREADS: 2
+2026-12-03T12:07:33.5372687Z   SSLKEYLOGFILE: 
+2026-12-03T12:07:33.5373581Z ##[endgroup]
+2026-12-03T12:07:33.6984984Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:07:33.6988050Z ##[group]Getting Git version info
+2026-12-03T12:07:33.6989598Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T12:07:33.7957325Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T12:07:33.8231231Z git version 2.56.1.windows.1
+2026-12-03T12:07:33.8273556Z ##[endgroup]
+2026-12-03T12:07:33.8282478Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\bab150c7-2d67-409a-8ec0-4dd9745b9308\.gitconfig'
+2026-12-03T12:07:33.8304231Z Temporarily overriding HOME='D:\a\_temp\bab150c7-2d67-409a-8ec0-4dd9745b9308' before making global git config changes
+2026-12-03T12:07:33.8308723Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:07:33.8317161Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T12:07:33.8604091Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T12:07:33.8608083Z ##[group]Determining repository object format
+2026-12-03T12:07:33.8611081Z ##[endgroup]
+2026-12-03T12:07:33.8613430Z ##[group]Initializing the repository
+2026-12-03T12:07:33.8621190Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T12:07:33.9398669Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T12:07:33.9439183Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:07:34.0498266Z ##[endgroup]
+2026-12-03T12:07:34.0500200Z ##[group]Disabling automatic garbage collection
+2026-12-03T12:07:34.0512707Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T12:07:34.0841913Z ##[endgroup]
+2026-12-03T12:07:34.0844001Z ##[group]Setting up auth
+2026-12-03T12:07:34.0845601Z Removing SSH command configuration
+2026-12-03T12:07:34.0855084Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:07:34.1215038Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T12:07:35.7946040Z Removing HTTP extra header
+2026-12-03T12:07:35.7955927Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:07:35.8258478Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T12:07:36.2902482Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:07:36.2903555Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:07:36.3235392Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T12:07:36.8087424Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T12:07:36.8388287Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:36.8680316Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:36.9030261Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:36.9324746Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:36.9616641Z ##[endgroup]
+2026-12-03T12:07:36.9617105Z ##[group]Fetching the repository
+2026-12-03T12:07:36.9628076Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin be243e7a08169ac734e1361f88e931f8df577146
+2026-12-03T12:07:39.4908637Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:07:39.4909644Z  * branch            be243e7a08169ac734e1361f88e931f8df577146 -> FETCH_HEAD
+2026-12-03T12:07:39.4952946Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet be243e7a08169ac734e1361f88e931f8df577146^{object}
+2026-12-03T12:07:39.5269930Z be243e7a08169ac734e1361f88e931f8df577146
+2026-12-03T12:07:39.5300616Z ##[endgroup]
+2026-12-03T12:07:39.5301204Z ##[group]Determining the checkout info
+2026-12-03T12:07:39.5301873Z ##[endgroup]
+2026-12-03T12:07:39.5308350Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T12:07:39.5745902Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T12:07:39.6035302Z ##[group]Checking out the ref
+2026-12-03T12:07:39.6043662Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force be243e7a08169ac734e1361f88e931f8df577146
+2026-12-03T12:07:40.4388456Z Note: switching to 'be243e7a08169ac734e1361f88e931f8df577146'.
+2026-12-03T12:07:40.4389090Z 
+2026-12-03T12:07:40.4389437Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T12:07:40.4390343Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T12:07:40.4390954Z state without impacting any branches by switching back to a branch.
+2026-12-03T12:07:40.4391255Z 
+2026-12-03T12:07:40.4391474Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T12:07:40.4392867Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T12:07:40.4393151Z 
+2026-12-03T12:07:40.4393258Z   git switch -c <new-branch-name>
+2026-12-03T12:07:40.4393424Z 
+2026-12-03T12:07:40.4393521Z Or undo this operation with:
+2026-12-03T12:07:40.4393695Z 
+2026-12-03T12:07:40.4393768Z   git switch -
+2026-12-03T12:07:40.4393884Z 
+2026-12-03T12:07:40.4394082Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T12:07:40.4394383Z 
+2026-12-03T12:07:40.4394570Z HEAD is now at be243e7 Qualify actual managed MADLAD lifecycle on Windows
+2026-12-03T12:07:40.4529996Z ##[endgroup]
+2026-12-03T12:07:40.4957762Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T12:07:40.5235761Z be243e7a08169ac734e1361f88e931f8df577146
+2026-12-03T12:07:40.5269296Z ##[group]Removing auth
+2026-12-03T12:07:40.5269625Z Removing SSH command configuration
+2026-12-03T12:07:40.5277418Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:07:40.5661997Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T12:07:41.0392889Z Removing HTTP extra header
+2026-12-03T12:07:41.0402862Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:07:41.0707490Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T12:07:41.5484333Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:07:41.5492159Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:07:41.5772077Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T12:07:41.5773842Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T12:07:41.5774650Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T12:07:41.5775161Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T12:07:41.5812500Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T12:07:41.6094625Z D:\a\_temp\git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:41.6130019Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8776117a\-4851\-4b9f\-bd83\-cbd7811b94e2\.config
+2026-12-03T12:07:41.6422822Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T12:07:41.6682247Z D:\a\_temp\git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:41.6716663Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8776117a\-4851\-4b9f\-bd83\-cbd7811b94e2\.config
+2026-12-03T12:07:41.7031926Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T12:07:41.7287677Z /github/runner_temp/git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:41.7320370Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8776117a\-4851\-4b9f\-bd83\-cbd7811b94e2\.config
+2026-12-03T12:07:41.7612608Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T12:07:41.7868065Z /github/runner_temp/git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config
+2026-12-03T12:07:41.7901548Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8776117a\-4851\-4b9f\-bd83\-cbd7811b94e2\.config
+2026-12-03T12:07:41.8204507Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T12:07:42.2819841Z Removing credentials config 'D:\a\_temp\git-credentials-8776117a-4851-4b9f-bd83-cbd7811b94e2.config'
+2026-12-03T12:07:42.2831051Z ##[endgroup]
+2026-12-03T12:07:42.3139844Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T12:07:42.3140293Z with:
+2026-12-03T12:07:42.3140481Z   python-version: 3.11
+2026-12-03T12:07:42.3140704Z   architecture: x64
+2026-12-03T12:07:42.3140893Z   check-latest: false
+2026-12-03T12:07:42.3143310Z   token: ***
+2026-12-03T12:07:42.3143625Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T12:07:42.3144005Z   update-environment: true
+2026-12-03T12:07:42.3144223Z   allow-prereleases: false
+2026-12-03T12:07:42.3144424Z   freethreaded: false
+2026-12-03T12:07:42.3144604Z env:
+2026-12-03T12:07:42.3144763Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:07:42.3144972Z   PYTHONUTF8: 1
+2026-12-03T12:07:42.3145147Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:07:42.3145345Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:07:42.3145580Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:07:42.3145779Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:07:42.3146029Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:07:42.3146211Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:07:42.3146412Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:42.3146628Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:07:42.3146842Z   DO_NOT_TRACK: 1
+2026-12-03T12:07:42.3147016Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:42.3147209Z   OMP_NUM_THREADS: 2
+2026-12-03T12:07:42.3147391Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:07:42.3147580Z   MKL_NUM_THREADS: 2
+2026-12-03T12:07:42.3147761Z   SSLKEYLOGFILE: 
+2026-12-03T12:07:42.3147942Z ##[endgroup]
+2026-12-03T12:07:42.4494733Z ##[group]Installed versions
+2026-12-03T12:07:42.4680090Z Successfully set up CPython (3.11.9)
+2026-12-03T12:07:42.4680817Z ##[endgroup]
+2026-12-03T12:07:42.4917417Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T12:07:42.4917911Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T12:07:42.4918478Z [36;1m$work = Join-Path $env:RUNNER_TEMP "res09-windows-managed-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"[0m
+2026-12-03T12:07:42.4919207Z [36;1mif (Test-Path -LiteralPath $work) { throw 'A fresh owned qualification directory is required.' }[0m
+2026-12-03T12:07:42.4919717Z [36;1m$evidence = Join-Path $work 'evidence'[0m
+2026-12-03T12:07:42.4920091Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T12:07:42.4920557Z [36;1m"RES09_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T12:07:42.4921059Z [36;1m"RES09_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T12:07:42.4921454Z [36;1m$code = @'[0m
+2026-12-03T12:07:42.4921739Z [36;1mimport ast, hashlib, json, os, pathlib, re, subprocess, sys[0m
+2026-12-03T12:07:42.4922123Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T12:07:42.4922367Z [36;1mpinned = {[0m
+2026-12-03T12:07:42.4922783Z [36;1m    'scripts/qualify_windows_managed_translation.py': 'ce8c4f978d98dee91dfd9d700f6e5d12b62a24c3',[0m
+2026-12-03T12:07:42.4923443Z [36;1m    'scripts/res09_local_runtime_probe.py': '48dfc841f65baae52cedc31f51641d00eeddbe2f',[0m
+2026-12-03T12:07:42.4924026Z [36;1m    'scripts/res09_quality_cases.py': '38e65befbed5872258cb8a0da12fa882f98d9a25',[0m
+2026-12-03T12:07:42.4924648Z [36;1m    'src/carr_library/assistant/translation_setup.py': '89e216f2cf470f157b5d885435e3977d5901d9a1',[0m
+2026-12-03T12:07:42.4925345Z [36;1m    'src/carr_library/assistant/translation_runtime.py': 'd6ce02c96e3bcf8969e06050ce9254c6df8e9941',[0m
+2026-12-03T12:07:42.4926067Z [36;1m    'src/carr_library/assistant/translation_assets.py': 'f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9',[0m
+2026-12-03T12:07:42.4926770Z [36;1m    'src/carr_library/assistant/translation_worker.py': '87e354e48cddb4175afdcbabc270a6852160ff6a',[0m
+2026-12-03T12:07:42.4927430Z [36;1m    'src/carr_library/assistant/madlad_core.py': '7858ef53320287bd767b1f146a7f1ab4fd1ce036',[0m
+2026-12-03T12:07:42.4928811Z [36;1m    'tests/loopback/test_managed_translation.py': '7da5d3710b9109de3e11eeaf096b7e93f8d21469'}[0m
+2026-12-03T12:07:42.4929285Z [36;1mfiles = list(pinned) + [[0m
+2026-12-03T12:07:42.4929656Z [36;1m    'src/carr_library/application.py', 'src/carr_library/providers.py',[0m
+2026-12-03T12:07:42.4930197Z [36;1m    'src/carr_library/runtime_settings.py', 'src/carr_library/native_runtime.py',[0m
+2026-12-03T12:07:42.4930799Z [36;1m    'src/carr_library/native_file_metadata.py', 'src/carr_library/audio/model_manifest.py',[0m
+2026-12-03T12:07:42.4931431Z [36;1m    'src/carr_library/audio/capture_process.py', 'src/carr_library/audio/windows_job.py',[0m
+2026-12-03T12:07:42.4932099Z [36;1m    'src/carr_library/assistant/translation.py', 'src/carr_library/assistant/translation_local.py',[0m
+2026-12-03T12:07:42.4932852Z [36;1m    'src/carr_library/assistant/translation_state.py', 'src/carr_library/assistant/translation_structure.py',[0m
+2026-12-03T12:07:42.4933498Z [36;1m    'src/carr_library/assistant/translation_literals.py', 'scripts/ci_check.py'][0m
+2026-12-03T12:07:42.4933906Z [36;1mfor name in files:[0m
+2026-12-03T12:07:42.4934142Z [36;1m    raw = (root/name).read_bytes()[0m
+2026-12-03T12:07:42.4934408Z [36;1m    compile(raw, name, 'exec')[0m
+2026-12-03T12:07:42.4934722Z [36;1m    ast.parse(raw, filename=name, feature_version=(3,11))[0m
+2026-12-03T12:07:42.4935046Z [36;1m    if name in pinned:[0m
+2026-12-03T12:07:42.4935464Z [36;1m        assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == pinned[name], name[0m
+2026-12-03T12:07:42.4935963Z [36;1mlock='packaging/windows-semantic-cp311.lock'[0m
+2026-12-03T12:07:42.4936271Z [36;1mlock_raw=(root/lock).read_bytes()[0m
+2026-12-03T12:07:42.4938219Z [36;1massert hashlib.sha1(b'blob '+str(len(lock_raw)).encode()+b'\0'+lock_raw).hexdigest()=='1179b719c5e61dd8098ffe353d3160ddc5599b8e'[0m
+2026-12-03T12:07:42.4939050Z [36;1massert len(re.findall(r'^[A-Za-z0-9][A-Za-z0-9_.-]*==[^\s]+',lock_raw.decode('utf-8'),re.MULTILINE))==55[0m
+2026-12-03T12:07:42.4939522Z [36;1mfiles.append(lock)[0m
+2026-12-03T12:07:42.4939904Z [36;1mcommit = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()[0m
+2026-12-03T12:07:42.4940340Z [36;1massert commit == os.environ['GITHUB_SHA'][0m
+2026-12-03T12:07:42.4940726Z [36;1mproof = {'schema':'res09-windows-managed-source/1','compile':'PASS',[0m
+2026-12-03T12:07:42.4941114Z [36;1m    'source_commit':commit,[0m
+2026-12-03T12:07:42.4941553Z [36;1m    'source_tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),[0m
+2026-12-03T12:07:42.4942173Z [36;1m    'files':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},[0m
+2026-12-03T12:07:42.4942812Z [36;1m    'required_source_cases':57,'locked_dependencies':55,'full_quality_cases':64,'derivative_exports':12,[0m
+2026-12-03T12:07:42.4943409Z [36;1m    'fixed_probe_git_blob':pinned['scripts/res09_local_runtime_probe.py'],[0m
+2026-12-03T12:07:42.4943911Z [36;1m    'model_execution':'NOT_RUN','standard_exe_installed_product':'NOT_RUN'}[0m
+2026-12-03T12:07:42.4944506Z [36;1mpathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T12:07:42.4945007Z [36;1mprint(json.dumps(proof,sort_keys=True))[0m
+2026-12-03T12:07:42.4945271Z [36;1m'@[0m
+2026-12-03T12:07:42.4945549Z [36;1m$code | python -I -B -X utf8 - (Join-Path $evidence 'source.json')[0m
+2026-12-03T12:07:42.4945950Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4946282Z [36;1m$controller = Join-Path $work 'controller'[0m
+2026-12-03T12:07:42.4946580Z [36;1m$wheels = Join-Path $work 'wheels'[0m
+2026-12-03T12:07:42.4946868Z [36;1m$built = Join-Path $work 'application'[0m
+2026-12-03T12:07:42.4947240Z [36;1mNew-Item -ItemType Directory -Path $wheels, $built | Out-Null[0m
+2026-12-03T12:07:42.4947652Z [36;1mpython -I -B -X utf8 -m venv --copies $controller[0m
+2026-12-03T12:07:42.4948138Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4948498Z [36;1m$python = Join-Path $controller 'Scripts/python.exe'[0m
+2026-12-03T12:07:42.4949198Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'[0m
+2026-12-03T12:07:42.4949876Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4950689Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels[0m
+2026-12-03T12:07:42.4951510Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4952356Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock[0m
+2026-12-03T12:07:42.4953211Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4953821Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .[0m
+2026-12-03T12:07:42.4954431Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4954806Z [36;1m$app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')[0m
+2026-12-03T12:07:42.4955282Z [36;1mif ($app.Count -ne 1) { throw 'Require one exact first-party application wheel.' }[0m
+2026-12-03T12:07:42.4956003Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName[0m
+2026-12-03T12:07:42.4956615Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4957634Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2[0m
+2026-12-03T12:07:42.4958223Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4958549Z [36;1m& $python -I -B -X utf8 -m pip check[0m
+2026-12-03T12:07:42.4958886Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:07:42.4959314Z [36;1m"RES09_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T12:07:42.5055272Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:07:42.5055614Z env:
+2026-12-03T12:07:42.5055792Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:07:42.5056009Z   PYTHONUTF8: 1
+2026-12-03T12:07:42.5056194Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:07:42.5056408Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:07:42.5056627Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:07:42.5056828Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:07:42.5057055Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:07:42.5057247Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:07:42.5057455Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:42.5057677Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:07:42.5057893Z   DO_NOT_TRACK: 1
+2026-12-03T12:07:42.5058075Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:07:42.5058270Z   OMP_NUM_THREADS: 2
+2026-12-03T12:07:42.5058459Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:07:42.5058654Z   MKL_NUM_THREADS: 2
+2026-12-03T12:07:42.5058832Z   SSLKEYLOGFILE: 
+2026-12-03T12:07:42.5059097Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:07:42.5059561Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:07:42.5060019Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:07:42.5060412Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:07:42.5060800Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:07:42.5061110Z ##[endgroup]
+2026-12-03T12:07:45.4701035Z {"compile": "PASS", "derivative_exports": 12, "files": {"packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7", "scripts/ci_check.py": "0b5d799da9d6dc9b94dd341abb2fc636c23bc96faa2eb9afc27a967506f71c79", "scripts/qualify_windows_managed_translation.py": "fa62719df695283b69ee6301cffe5ceca7fa05fdefb88192b54eb57bda60c260", "scripts/res09_local_runtime_probe.py": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e", "scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd", "src/carr_library/application.py": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b", "src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36", "src/carr_library/assistant/translation.py": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833", "src/carr_library/assistant/translation_assets.py": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe", "src/carr_library/assistant/translation_literals.py": "c8d835255f8e2d2e32734ad2da3932e8adf6efc00e7296b29e044f13275c3cff", "src/carr_library/assistant/translation_local.py": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174", "src/carr_library/assistant/translation_runtime.py": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc", "src/carr_library/assistant/translation_setup.py": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f", "src/carr_library/assistant/translation_state.py": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723", "src/carr_library/assistant/translation_structure.py": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3", "src/carr_library/assistant/translation_worker.py": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff", "src/carr_library/audio/capture_process.py": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6", "src/carr_library/audio/model_manifest.py": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e", "src/carr_library/audio/windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f", "src/carr_library/native_file_metadata.py": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e", "src/carr_library/native_runtime.py": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a", "src/carr_library/providers.py": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad", "src/carr_library/runtime_settings.py": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a", "tests/loopback/test_managed_translation.py": "c762e8300debdc21290a87fc17dcb2ffd2f9bc9e333f2589fa265c2d1adb6778"}, "fixed_probe_git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f", "full_quality_cases": 64, "locked_dependencies": 55, "model_execution": "NOT_RUN", "required_source_cases": 57, "schema": "res09-windows-managed-source/1", "source_commit": "be243e7a08169ac734e1361f88e931f8df577146", "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169", "standard_exe_installed_product": "NOT_RUN"}
+2026-12-03T12:07:55.9355508Z Collecting setuptools==84.2.1
+2026-12-03T12:07:56.1251908Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T12:07:56.1861658Z Collecting wheel==0.48.0
+2026-12-03T12:07:56.1950985Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T12:07:56.2500608Z Collecting packaging<27,>=25
+2026-12-03T12:07:56.2665425Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T12:07:56.2953433Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T12:07:56.3897354Z    ---------------------------------------- 876.3/876.3 kB 13.1 MB/s  0:00:00
+2026-12-03T12:07:56.3987110Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T12:07:56.4247111Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T12:07:56.6894864Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T12:07:56.6901781Z   Attempting uninstall: setuptools
+2026-12-03T12:07:56.6920835Z     Found existing installation: setuptools 65.5.0
+2026-12-03T12:07:57.1213983Z     Uninstalling setuptools-65.5.0:
+2026-12-03T12:07:57.1784831Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T12:07:59.1399634Z 
+2026-12-03T12:07:59.1410038Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T12:08:00.5274212Z Collecting comtypes==1.5.0 (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T12:08:00.7134938Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T12:08:00.9084388Z Collecting defusedxml==0.7.1 (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T12:08:00.9191059Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T12:08:00.9766588Z Collecting annotated-doc==0.0.7 (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T12:08:00.9871178Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T12:08:01.0462180Z Collecting annotated-types==0.8.0 (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T12:08:01.0586901Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T12:08:01.1490372Z Collecting anyio==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T12:08:01.1657814Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T12:08:01.2757669Z Collecting certifi==2026.11.20 (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T12:08:01.2937039Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T12:08:01.6164990Z Collecting charset-normalizer==3.5.3 (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T12:08:01.6282316Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T12:08:01.7078901Z Collecting colorama==0.4.6 (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T12:08:01.7177848Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T12:08:01.7667814Z Collecting fastembed==0.9.1 (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T12:08:01.7893874Z   Downloading fastembed-0.9.1-py3-none-any.whl (150 kB)
+2026-12-03T12:08:01.8863984Z Collecting filelock==3.29.0 (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T12:08:01.8961493Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T12:08:01.9499707Z Collecting flatbuffers==25.12.19 (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T12:08:01.9595391Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+2026-12-03T12:08:02.0711173Z Collecting fsspec==2026.9.0 (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T12:08:02.0808964Z   Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T12:08:02.1586786Z Collecting h11==0.16.0 (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T12:08:02.1689867Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T12:08:02.2534671Z Collecting hf-xet==1.8.0 (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T12:08:02.2672653Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-03T12:08:02.4875870Z      ---------------------------------------- 3.9/3.9 MB 19.5 MB/s  0:00:00
+2026-12-03T12:08:02.5216139Z Collecting httpcore==1.0.9 (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T12:08:02.5317971Z   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T12:08:02.6282195Z Collecting httpx==0.28.1 (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T12:08:02.6417295Z   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-03T12:08:02.7297797Z Collecting huggingface-hub==1.16.1 (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T12:08:02.7414657Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T12:08:02.7734251Z      ---------------------------------------- 668.2/668.2 kB 13.1 MB/s  0:00:00
+2026-12-03T12:08:02.8245059Z Collecting idna==3.20 (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T12:08:02.8343626Z   Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T12:08:02.9155965Z Collecting loguru==0.7.3 (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T12:08:02.9266173Z   Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+2026-12-03T12:08:03.2633949Z Collecting lxml==6.1.3 (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T12:08:03.2824019Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T12:08:03.3799849Z      ---------------------------------------- 4.0/4.0 MB 40.1 MB/s  0:00:00
+2026-12-03T12:08:03.4332961Z Collecting markdown-it-py==4.3.0 (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T12:08:03.4441784Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T12:08:03.5124452Z Collecting mdurl==0.1.2 (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T12:08:03.5267159Z   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T12:08:03.6676802Z Collecting mmh3==5.3.1 (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T12:08:03.6787977Z   Downloading mmh3-5.3.1-cp311-cp311-win_amd64.whl (41 kB)
+2026-12-03T12:08:03.9701319Z Collecting numpy==2.3.5 (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T12:08:03.9889110Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-03T12:08:04.2437083Z      ---------------------------------------- 13.1/13.1 MB 51.3 MB/s  0:00:00
+2026-12-03T12:08:04.3542735Z Collecting onnxruntime==1.32.0 (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T12:08:04.3660257Z   Downloading onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (16.7 MB)
+2026-12-03T12:08:04.5127181Z      ---------------------------------------- 16.7/16.7 MB 116.6 MB/s  0:00:00
+2026-12-03T12:08:04.5384399Z Collecting packaging==26.4 (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T12:08:04.5410795Z   Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T12:08:04.8089231Z Collecting pillow==13.0.0 (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T12:08:04.8320549Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T12:08:04.9796197Z      ---------------------------------------- 7.3/7.3 MB 45.0 MB/s  0:00:00
+2026-12-03T12:08:05.0433875Z Collecting platformdirs==4.10.0 (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T12:08:05.0530183Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T12:08:05.2381010Z Collecting protobuf==7.36.2 (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T12:08:05.2507834Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+2026-12-03T12:08:05.3210218Z Collecting py-rust-stemmers==0.1.8 (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T12:08:05.3325659Z   Downloading py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (208 kB)
+2026-12-03T12:08:05.7357740Z Collecting pydantic==2.14.4 (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T12:08:05.7469834Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T12:08:06.5754693Z Collecting pydantic-core==2.50.5 (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T12:08:06.5921687Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-03T12:08:06.6509685Z      ---------------------------------------- 2.3/2.3 MB 42.8 MB/s  0:00:00
+2026-12-03T12:08:06.7059845Z Collecting pygments==2.21.0 (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T12:08:06.7179390Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T12:08:06.8329985Z      ---------------------------------------- 1.3/1.3 MB 9.0 MB/s  0:00:00
+2026-12-03T12:08:06.8735877Z Collecting pypdf==7.1.1 (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T12:08:06.8841089Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T12:08:07.0168588Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T12:08:07.0340994Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T12:08:07.0975448Z      ---------------------------------------- 3.9/3.9 MB 58.4 MB/s  0:00:00
+2026-12-03T12:08:07.1497290Z Collecting python-docx==1.2.0 (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T12:08:07.1605694Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T12:08:07.2746296Z Collecting pyyaml==6.0.4 (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T12:08:07.3035619Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-03T12:08:07.4210029Z Collecting requests==2.34.2 (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T12:08:07.4349506Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-03T12:08:07.5295993Z Collecting rich==15.0.0 (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T12:08:07.5888764Z   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T12:08:07.6799296Z Collecting shellingham==1.5.4 (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T12:08:07.6938969Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T12:08:07.9340168Z Collecting tokenizers==0.23.3 (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T12:08:07.9603176Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+2026-12-03T12:08:08.0317452Z      ---------------------------------------- 2.9/2.9 MB 42.1 MB/s  0:00:00
+2026-12-03T12:08:08.0789338Z Collecting tqdm==4.70.1 (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T12:08:08.0888687Z   Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T12:08:08.6102468Z Collecting typer==0.29.3 (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T12:08:08.6201081Z   Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T12:08:08.6716570Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T12:08:08.6811527Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T12:08:08.7254035Z Collecting typing-inspection==0.4.5 (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T12:08:08.7348896Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T12:08:08.8585288Z Collecting urllib3==2.8.0 (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T12:08:08.8687112Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T12:08:08.9312332Z Collecting win32-setctime==1.2.1 (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T12:08:08.9428986Z   Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+2026-12-03T12:08:09.0195297Z Collecting wxpython==4.2.4 (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T12:08:09.0351111Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T12:08:09.2182159Z      ---------------------------------------- 16.5/16.5 MB 94.6 MB/s  0:00:00
+2026-12-03T12:08:09.2664782Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T12:08:09.2760248Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T12:08:09.3326559Z Collecting pylatexenc==2.11 (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T12:08:09.3447474Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T12:08:09.4181732Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T12:08:09.4306742Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T12:08:09.7400205Z Collecting cryptography==50.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T12:08:09.7556313Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T12:08:09.8245734Z      ---------------------------------------- 3.8/3.8 MB 57.5 MB/s  0:00:00
+2026-12-03T12:08:10.0052192Z Collecting cffi==2.1.1 (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T12:08:10.0160059Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T12:08:10.0616219Z Collecting pycparser==3.12 (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T12:08:10.0709428Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T12:08:10.1382319Z Collecting py3langid==0.4.0 (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T12:08:10.1519570Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-12-03T12:08:10.2316650Z      ---------------------------------------- 4.6/4.6 MB 55.6 MB/s  0:00:00
+2026-12-03T12:08:10.2638492Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T12:08:10.2645356Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T12:08:10.2652048Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\annotated_doc-0.0.7-py3-none-any.whl
+2026-12-03T12:08:10.2658736Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\annotated_types-0.8.0-py3-none-any.whl
+2026-12-03T12:08:10.2669948Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\anyio-4.16.0-py3-none-any.whl
+2026-12-03T12:08:10.2677447Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\certifi-2026.11.20-py3-none-any.whl
+2026-12-03T12:08:10.2685089Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.2692074Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-03T12:08:10.2699103Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\fastembed-0.9.1-py3-none-any.whl
+2026-12-03T12:08:10.2706141Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\filelock-3.29.0-py3-none-any.whl
+2026-12-03T12:08:10.2712952Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\flatbuffers-25.12.19-py2.py3-none-any.whl
+2026-12-03T12:08:10.2720806Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\fsspec-2026.9.0-py3-none-any.whl
+2026-12-03T12:08:10.2727409Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\h11-0.16.0-py3-none-any.whl
+2026-12-03T12:08:10.2752746Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\hf_xet-1.8.0-cp38-abi3-win_amd64.whl
+2026-12-03T12:08:10.2759915Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\httpcore-1.0.9-py3-none-any.whl
+2026-12-03T12:08:10.2766792Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\httpx-0.28.1-py3-none-any.whl
+2026-12-03T12:08:10.2777755Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\huggingface_hub-1.16.1-py3-none-any.whl
+2026-12-03T12:08:10.2784465Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\idna-3.20-py3-none-any.whl
+2026-12-03T12:08:10.2791257Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\loguru-0.7.3-py3-none-any.whl
+2026-12-03T12:08:10.2815823Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.2822966Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\markdown_it_py-4.3.0-py3-none-any.whl
+2026-12-03T12:08:10.2830523Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\mdurl-0.1.2-py3-none-any.whl
+2026-12-03T12:08:10.2837365Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\mmh3-5.3.1-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.2894327Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.2960830Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.2968230Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\packaging-26.4-py3-none-any.whl
+2026-12-03T12:08:10.3006513Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.3013392Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T12:08:10.3021547Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\protobuf-7.36.2-cp310-abi3-win_amd64.whl
+2026-12-03T12:08:10.3028816Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.3036805Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pydantic-2.14.4-py3-none-any.whl
+2026-12-03T12:08:10.3054265Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.3067259Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-03T12:08:10.3075117Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T12:08:10.3097150Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T12:08:10.3104781Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T12:08:10.3111832Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pyyaml-6.0.4-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.3118596Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\requests-2.34.2-py3-none-any.whl
+2026-12-03T12:08:10.3128113Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\rich-15.0.0-py3-none-any.whl
+2026-12-03T12:08:10.3135963Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\shellingham-1.5.4-py2.py3-none-any.whl
+2026-12-03T12:08:10.3154382Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\tokenizers-0.23.3-cp310-abi3-win_amd64.whl
+2026-12-03T12:08:10.3161210Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\tqdm-4.70.1-py3-none-any.whl
+2026-12-03T12:08:10.3168294Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\typer-0.29.3-py3-none-any.whl
+2026-12-03T12:08:10.3175045Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T12:08:10.3181459Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\typing_inspection-0.4.5-py3-none-any.whl
+2026-12-03T12:08:10.3188795Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\urllib3-2.8.0-py3-none-any.whl
+2026-12-03T12:08:10.3195390Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\win32_setctime-1.2.1-py3-none-any.whl
+2026-12-03T12:08:10.3261445Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.3268285Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T12:08:10.3275216Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T12:08:10.3283094Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T12:08:10.3306541Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T12:08:10.3313890Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T12:08:10.3321130Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pycparser-3.12-py3-none-any.whl
+2026-12-03T12:08:10.3346524Z Saved d:\a\_temp\res09-windows-managed-47102460839-1\wheels\py3langid-0.4.0-py3-none-any.whl
+2026-12-03T12:08:10.3351005Z Successfully downloaded comtypes defusedxml annotated-doc annotated-types anyio certifi charset-normalizer colorama fastembed filelock flatbuffers fsspec h11 hf-xet httpcore httpx huggingface-hub idna loguru lxml markdown-it-py mdurl mmh3 numpy onnxruntime packaging pillow platformdirs protobuf py-rust-stemmers pydantic pydantic-core pygments pypdf pypdfium2 python-docx pyyaml requests rich shellingham tokenizers tqdm typer typing-extensions typing-inspection urllib3 win32-setctime wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser py3langid
+2026-12-03T12:08:11.5707306Z Looking in links: d:\a\_temp\res09-windows-managed-47102460839-1\wheels
+2026-12-03T12:08:11.5996627Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\comtypes-1.5.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T12:08:11.6047485Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\defusedxml-0.7.1-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T12:08:11.6080538Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\annotated_doc-0.0.7-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T12:08:11.6107569Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\annotated_types-0.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T12:08:11.6133715Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\anyio-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T12:08:11.6162756Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\certifi-2026.11.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T12:08:11.6191505Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T12:08:11.6229795Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\colorama-0.4.6-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T12:08:11.6256826Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\fastembed-0.9.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T12:08:11.6297296Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\filelock-3.29.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T12:08:11.6320931Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\flatbuffers-25.12.19-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T12:08:11.6345002Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\fsspec-2026.9.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T12:08:11.6379536Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\h11-0.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T12:08:11.6405699Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\hf_xet-1.8.0-cp38-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T12:08:11.6515035Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\httpcore-1.0.9-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T12:08:11.6545687Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\httpx-0.28.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T12:08:11.6573431Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\huggingface_hub-1.16.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T12:08:11.6623163Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\idna-3.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T12:08:11.6650076Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\loguru-0.7.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T12:08:11.6680776Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T12:08:11.6792439Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\markdown_it_py-4.3.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T12:08:11.6822973Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\mdurl-0.1.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T12:08:11.6848258Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\mmh3-5.3.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T12:08:11.6876342Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T12:08:11.7240090Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T12:08:11.7608538Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\packaging-26.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T12:08:11.7639220Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T12:08:11.7823220Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\platformdirs-4.10.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T12:08:11.7852378Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\protobuf-7.36.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T12:08:11.7889475Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T12:08:11.7919826Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pydantic-2.14.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T12:08:11.7979079Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T12:08:11.8066080Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pygments-2.21.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T12:08:11.8132480Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pypdf-7.1.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T12:08:11.8170443Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T12:08:11.8301928Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\python_docx-1.2.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T12:08:11.8336370Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pyyaml-6.0.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T12:08:11.8364369Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\requests-2.34.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T12:08:11.8393155Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\rich-15.0.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T12:08:11.8429370Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\shellingham-1.5.4-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T12:08:11.8454401Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\tokenizers-0.23.3-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T12:08:11.8540027Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\tqdm-4.70.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T12:08:11.8579116Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\typer-0.29.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T12:08:11.8609663Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\typing_extensions-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T12:08:11.8637108Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\typing_inspection-0.4.5-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T12:08:11.8660754Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\urllib3-2.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T12:08:11.8689353Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\win32_setctime-1.2.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T12:08:11.8714833Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T12:08:11.9085655Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\bibtexparser-2.1.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T12:08:11.9112791Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pylatexenc-2.11-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T12:08:11.9142906Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T12:08:11.9175165Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T12:08:11.9281360Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T12:08:11.9309867Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\pycparser-3.12-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T12:08:11.9336668Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\wheels\py3langid-0.4.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T12:08:12.1663106Z Installing collected packages: pylatexenc, flatbuffers, wxpython, win32-setctime, urllib3, typing-inspection, typing-extensions, typer, tqdm, tokenizers, shellingham, rich, requests, quickjs-ng, pyyaml, python-docx, pypdfium2, pypdf, pygments, pydantic-core, pydantic, pycparser, py3langid, py-rust-stemmers, protobuf, platformdirs, pillow, packaging, onnxruntime, numpy, mmh3, mdurl, markdown-it-py, lxml, loguru, idna, huggingface-hub, httpx, httpcore, hf-xet, h11, fsspec, filelock, fastembed, defusedxml, cryptography, comtypes, colorama, charset-normalizer, cffi, certifi, bibtexparser, anyio, annotated-types, annotated-doc
+2026-12-03T12:08:15.6430750Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-03T12:08:16.7480504Z Processing .\.
+2026-12-03T12:08:16.7512914Z   Preparing metadata (pyproject.toml): started
+2026-12-03T12:08:17.6972024Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T12:08:17.7043297Z Building wheels for collected packages: universal-research-library
+2026-12-03T12:08:17.7067132Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T12:08:19.7455572Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T12:08:19.7516351Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726294 sha256=101ec17c89800c91396ea706013cac7aa205eaaad05fb0e3951fdcb5adc6336e
+2026-12-03T12:08:19.7518548Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-jnbio6hc\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T12:08:19.7603049Z Successfully built universal-research-library
+2026-12-03T12:08:20.8788834Z Processing d:\a\_temp\res09-windows-managed-47102460839-1\application\universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-12-03T12:08:20.9067487Z Installing collected packages: universal-research-library
+2026-12-03T12:08:21.1818049Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T12:08:22.5625664Z Collecting pytest==9.0.2
+2026-12-03T12:08:22.7552011Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T12:08:22.8425521Z Requirement already satisfied: colorama>=0.4 in d:\a\_temp\res09-windows-managed-47102460839-1\controller\lib\site-packages (from pytest==9.0.2) (0.4.6)
+2026-12-03T12:08:22.8704769Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T12:08:22.8798174Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T12:08:22.9025351Z Requirement already satisfied: packaging>=22 in d:\a\_temp\res09-windows-managed-47102460839-1\controller\lib\site-packages (from pytest==9.0.2) (26.4)
+2026-12-03T12:08:22.9356265Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T12:08:22.9453650Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T12:08:22.9685565Z Requirement already satisfied: pygments>=2.7.2 in d:\a\_temp\res09-windows-managed-47102460839-1\controller\lib\site-packages (from pytest==9.0.2) (2.21.0)
+2026-12-03T12:08:22.9858381Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T12:08:23.0816594Z    ---------------------------------------- 374.8/374.8 kB 4.7 MB/s eta 0:00:00
+2026-12-03T12:08:23.0907708Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T12:08:23.1153845Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T12:08:23.5545320Z Installing collected packages: pluggy, iniconfig, pytest
+2026-12-03T12:08:23.9767544Z Successfully installed iniconfig-2.3.1 pluggy-1.7.0 pytest-9.0.2
+2026-12-03T12:08:24.8816583Z No broken requirements found.
+2026-12-03T12:08:24.9602071Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T12:08:24.9602507Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T12:08:24.9603408Z [36;1m& $env:RES09_APP_PYTHON -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback --jobs 1 tests/loopback/test_managed_translation.py 2>&1 | Tee-Object (Join-Path $env:RES09_EVIDENCE 'source-tests.log')[0m
+2026-12-03T12:08:24.9604252Z [36;1m$testExit = $LASTEXITCODE[0m
+2026-12-03T12:08:24.9604704Z [36;1m"$testExit" | Set-Content -Encoding ascii (Join-Path $env:RES09_EVIDENCE 'source-tests.exit')[0m
+2026-12-03T12:08:24.9605193Z [36;1mif ($testExit -ne 0) { exit $testExit }[0m
+2026-12-03T12:08:24.9605652Z [36;1m$log = Get-Content -LiteralPath (Join-Path $env:RES09_EVIDENCE 'source-tests.log') -Raw[0m
+2026-12-03T12:08:24.9606400Z [36;1mif ($log -notmatch 'PASS: tests/loopback/test_managed_translation.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0' -or[0m
+2026-12-03T12:08:24.9607339Z [36;1m    $log -notmatch 'Required suites complete: 1; passed=1; failed=0') { throw 'The complete 57-case source module did not pass strictly.' }[0m
+2026-12-03T12:08:24.9647877Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:08:24.9648218Z env:
+2026-12-03T12:08:24.9648399Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:08:24.9648633Z   PYTHONUTF8: 1
+2026-12-03T12:08:24.9648824Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:08:24.9649043Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:08:24.9649270Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:08:24.9649486Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:08:24.9649723Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:08:24.9649933Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:08:24.9650147Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:08:24.9650378Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:08:24.9650609Z   DO_NOT_TRACK: 1
+2026-12-03T12:08:24.9650800Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:08:24.9651004Z   OMP_NUM_THREADS: 2
+2026-12-03T12:08:24.9651208Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:08:24.9651414Z   MKL_NUM_THREADS: 2
+2026-12-03T12:08:24.9651595Z   SSLKEYLOGFILE: 
+2026-12-03T12:08:24.9651865Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:24.9652308Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:08:24.9652740Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:24.9653132Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:24.9653531Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:24.9653999Z   RES09_WORK: D:\a\_temp\res09-windows-managed-47102460839-1
+2026-12-03T12:08:24.9654418Z   RES09_EVIDENCE: D:\a\_temp\res09-windows-managed-47102460839-1\evidence
+2026-12-03T12:08:24.9654946Z   RES09_APP_PYTHON: D:\a\_temp\res09-windows-managed-47102460839-1\controller\Scripts\python.exe
+2026-12-03T12:08:24.9655369Z ##[endgroup]
+2026-12-03T12:08:25.4478042Z RUN: required suite: tests/loopback/test_managed_translation.py
+2026-12-03T12:08:55.5555594Z PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files
+2026-12-03T12:08:55.5558007Z ============================= test session starts =============================
+2026-12-03T12:08:55.5561986Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-windows-managed-47102460839-1\controller\Scripts\python.exe
+2026-12-03T12:08:55.5564721Z cachedir: .pytest_cache
+2026-12-03T12:08:55.5568082Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T12:08:55.5571143Z configfile: pyproject.toml
+2026-12-03T12:08:55.5574225Z collecting ... collected 57 items
+2026-12-03T12:08:55.5577211Z 
+2026-12-03T12:08:55.5580607Z tests/loopback/test_managed_translation.py::test_setup_refuses_program_and_library_overlap_before_download[bundle] PASSED [  1%]
+2026-12-03T12:08:55.5588726Z tests/loopback/test_managed_translation.py::test_setup_refuses_program_and_library_overlap_before_download[environment] PASSED [  3%]
+2026-12-03T12:08:55.5590372Z tests/loopback/test_managed_translation.py::test_setup_refuses_program_and_library_overlap_before_download[source-with-bundle] PASSED [  5%]
+2026-12-03T12:08:55.5591879Z tests/loopback/test_managed_translation.py::test_setup_refuses_program_and_library_overlap_before_download[source] PASSED [  7%]
+2026-12-03T12:08:55.5594213Z tests/loopback/test_managed_translation.py::test_setup_refuses_program_and_library_overlap_before_download[library] PASSED [  8%]
+2026-12-03T12:08:55.5597135Z tests/loopback/test_managed_translation.py::test_setup_rejects_invalid_discovered_bundle_before_download PASSED [ 10%]
+2026-12-03T12:08:55.5600461Z tests/loopback/test_managed_translation.py::test_owned_server_starts_health_checks_and_releases_actual_port_and_resources PASSED [ 12%]
+2026-12-03T12:08:55.5603327Z tests/loopback/test_managed_translation.py::test_runtime_reserves_six_gib_without_raising_the_saved_policy[4] PASSED [ 14%]
+2026-12-03T12:08:55.5606151Z tests/loopback/test_managed_translation.py::test_runtime_reserves_six_gib_without_raising_the_saved_policy[6] PASSED [ 15%]
+2026-12-03T12:08:55.5609124Z tests/loopback/test_managed_translation.py::test_runtime_reserves_six_gib_without_raising_the_saved_policy[8] PASSED [ 17%]
+2026-12-03T12:08:55.5612043Z tests/loopback/test_managed_translation.py::test_owned_worker_pid_is_the_verified_base_interpreter_even_from_a_venv PASSED [ 19%]
+2026-12-03T12:08:55.5614991Z tests/loopback/test_managed_translation.py::test_resealed_base_interpreter_binding_cannot_choose_another_process[worker_interpreter] PASSED [ 21%]
+2026-12-03T12:08:55.5617858Z tests/loopback/test_managed_translation.py::test_resealed_base_interpreter_binding_cannot_choose_another_process[worker_interpreter_sha256] PASSED [ 22%]
+2026-12-03T12:08:55.5621046Z tests/loopback/test_managed_translation.py::test_restart_preserves_original_profile_approval_receipts_and_completed_no_replay PASSED [ 24%]
+2026-12-03T12:08:55.5623960Z tests/loopback/test_managed_translation.py::test_stop_during_owned_inference_is_bounded_and_keeps_uncertain_no_replay PASSED [ 26%]
+2026-12-03T12:08:55.5626970Z tests/loopback/test_managed_translation.py::test_occupied_real_port_never_attaches_to_foreign_listener PASSED [ 28%]
+2026-12-03T12:08:55.5629819Z tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[model/model.bin] PASSED [ 29%]
+2026-12-03T12:08:55.5632688Z tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[site/ctranslate2.py] PASSED [ 31%]
+2026-12-03T12:08:55.5635576Z tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[worker.py] PASSED [ 33%]
+2026-12-03T12:08:55.5638398Z tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[madlad_core.py] PASSED [ 35%]
+2026-12-03T12:08:55.5641278Z tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[native_runtime.py] PASSED [ 36%]
+2026-12-03T12:08:55.5644410Z tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[native_file_metadata.py] PASSED [ 38%]
+2026-12-03T12:08:55.5647254Z tests/loopback/test_managed_translation.py::test_manifest_cannot_redeclare_unreviewed_site_bytes_as_trusted PASSED [ 40%]
+2026-12-03T12:08:55.5650029Z tests/loopback/test_managed_translation.py::test_changed_provider_is_not_overwritten_or_used_by_start PASSED [ 42%]
+2026-12-03T12:08:55.5653063Z tests/loopback/test_managed_translation.py::test_second_runtime_registration_keeps_both_profiles_and_exact_re_registration PASSED [ 43%]
+2026-12-03T12:08:55.5656031Z tests/loopback/test_managed_translation.py::test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it[ordinary] PASSED [ 45%]
+2026-12-03T12:08:55.5659019Z tests/loopback/test_managed_translation.py::test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it[installed] PASSED [ 47%]
+2026-12-03T12:08:55.5663683Z tests/loopback/test_managed_translation.py::test_close_during_startup_never_blocks_the_caller_and_cleans_owned_process PASSED [ 49%]
+2026-12-03T12:08:55.5665452Z tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[False] PASSED [ 50%]
+2026-12-03T12:08:55.5669253Z tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[None] PASSED [ 52%]
+2026-12-03T12:08:55.5670729Z tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[1] PASSED [ 54%]
+2026-12-03T12:08:55.5673586Z tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[yes] PASSED [ 56%]
+2026-12-03T12:08:55.5676002Z tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[approval4] PASSED [ 57%]
+2026-12-03T12:08:55.5679523Z tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[approval5] PASSED [ 59%]
+2026-12-03T12:08:55.5682496Z tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[url] PASSED [ 61%]
+2026-12-03T12:08:55.5685503Z tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[hash] PASSED [ 63%]
+2026-12-03T12:08:55.5688498Z tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[count] PASSED [ 64%]
+2026-12-03T12:08:55.5691584Z tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[port] PASSED [ 66%]
+2026-12-03T12:08:55.5693781Z tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[quality] PASSED [ 68%]
+2026-12-03T12:08:55.5697215Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[../escape] PASSED [ 70%]
+2026-12-03T12:08:55.5700107Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[/absolute] PASSED [ 71%]
+2026-12-03T12:08:55.5703081Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[C:/escape] PASSED [ 73%]
+2026-12-03T12:08:55.5705660Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[a\\escape] PASSED [ 75%]
+2026-12-03T12:08:55.5708918Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[a/../escape] PASSED [ 77%]
+2026-12-03T12:08:55.5711689Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[a//b] PASSED [ 78%]
+2026-12-03T12:08:55.5714409Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[NUL] PASSED [ 80%]
+2026-12-03T12:08:55.5717291Z tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[x.data/purelib/a.py] PASSED [ 82%]
+2026-12-03T12:08:55.5720191Z tests/loopback/test_managed_translation.py::test_wheel_alias_links_and_extraction_budgets_are_refused[case-alias] PASSED [ 84%]
+2026-12-03T12:08:55.5723027Z tests/loopback/test_managed_translation.py::test_wheel_alias_links_and_extraction_budgets_are_refused[symlink] PASSED [ 85%]
+2026-12-03T12:08:55.5725728Z tests/loopback/test_managed_translation.py::test_wheel_alias_links_and_extraction_budgets_are_refused[oversize] PASSED [ 87%]
+2026-12-03T12:08:55.5728607Z tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[none] PASSED [ 89%]
+2026-12-03T12:08:55.5731238Z tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[oversize] PASSED [ 91%]
+2026-12-03T12:08:55.5735384Z tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[truncated] PASSED [ 92%]
+2026-12-03T12:08:55.5737948Z tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[hash] PASSED [ 94%]
+2026-12-03T12:08:55.5740699Z tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[redirect] PASSED [ 96%]
+2026-12-03T12:08:55.5743207Z tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[cancel] PASSED [ 98%]
+2026-12-03T12:08:55.5745737Z tests/loopback/test_managed_translation.py::test_new_browser_origin_cannot_submit_model_work PASSED [100%]
+2026-12-03T12:08:55.5747642Z 
+2026-12-03T12:08:55.5750147Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-jhc956da\junit.xml -
+2026-12-03T12:08:55.5752237Z ============================= slowest 5 durations =============================
+2026-12-03T12:08:55.5754769Z 2.58s call     tests/loopback/test_managed_translation.py::test_owned_server_starts_health_checks_and_releases_actual_port_and_resources
+2026-12-03T12:08:55.5757547Z 1.69s call     tests/loopback/test_managed_translation.py::test_restart_preserves_original_profile_approval_receipts_and_completed_no_replay
+2026-12-03T12:08:55.5760055Z 1.33s call     tests/loopback/test_managed_translation.py::test_second_runtime_registration_keeps_both_profiles_and_exact_re_registration
+2026-12-03T12:08:55.5762506Z 1.26s call     tests/loopback/test_managed_translation.py::test_stop_during_owned_inference_is_bounded_and_keeps_uncertain_no_replay
+2026-12-03T12:08:55.5764978Z 1.12s call     tests/loopback/test_managed_translation.py::test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it[ordinary]
+2026-12-03T12:08:55.5767224Z ============================= 57 passed in 29.06s =============================
+2026-12-03T12:08:55.5769737Z PASS: tests/loopback/test_managed_translation.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=30.12
+2026-12-03T12:08:55.5771900Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T12:08:55.6376557Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T12:08:55.6376996Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T12:08:55.6378357Z [36;1m& $env:RES09_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_managed_translation.py setup --library-root (Join-Path $env:RES09_WORK 'library') --runtime-root (Join-Path $env:RES09_WORK 'model') --output $env:RES09_EVIDENCE --source-sha $env:GITHUB_SHA --source-root $PWD --allow-download 2>&1 | Tee-Object (Join-Path $env:RES09_EVIDENCE 'setup.log')[0m
+2026-12-03T12:08:55.6379724Z [36;1m$setupExit = $LASTEXITCODE[0m
+2026-12-03T12:08:55.6380161Z [36;1m"$setupExit" | Set-Content -Encoding ascii (Join-Path $env:RES09_EVIDENCE 'setup.exit')[0m
+2026-12-03T12:08:55.6380637Z [36;1mif ($setupExit -ne 0) { exit $setupExit }[0m
+2026-12-03T12:08:55.6438270Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:08:55.6438609Z env:
+2026-12-03T12:08:55.6438785Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:08:55.6439045Z   PYTHONUTF8: 1
+2026-12-03T12:08:55.6439233Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:08:55.6439445Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:08:55.6439672Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:08:55.6439887Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:08:55.6440134Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:08:55.6440328Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:08:55.6440546Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:08:55.6440784Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:08:55.6441006Z   DO_NOT_TRACK: 1
+2026-12-03T12:08:55.6441189Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:08:55.6441392Z   OMP_NUM_THREADS: 2
+2026-12-03T12:08:55.6441582Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:08:55.6441775Z   MKL_NUM_THREADS: 2
+2026-12-03T12:08:55.6441954Z   SSLKEYLOGFILE: 
+2026-12-03T12:08:55.6442225Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:55.6442669Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:08:55.6443120Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:55.6443534Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:55.6444079Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:08:55.6444479Z   RES09_WORK: D:\a\_temp\res09-windows-managed-47102460839-1
+2026-12-03T12:08:55.6444889Z   RES09_EVIDENCE: D:\a\_temp\res09-windows-managed-47102460839-1\evidence
+2026-12-03T12:08:55.6445411Z   RES09_APP_PYTHON: D:\a\_temp\res09-windows-managed-47102460839-1\controller\Scripts\python.exe
+2026-12-03T12:08:55.6445833Z ##[endgroup]
+2026-12-03T12:08:57.0183138Z download model/model.bin 7483 / 2950208329
+2026-12-03T12:08:57.5805748Z download model/model.bin 67115068 / 2950208329
+2026-12-03T12:08:58.1021037Z download model/model.bin 134227032 / 2950208329
+2026-12-03T12:08:58.6119634Z download model/model.bin 201342012 / 2950208329
+2026-12-03T12:08:59.1789787Z download model/model.bin 268448342 / 2950208329
+2026-12-03T12:08:59.7391916Z download model/model.bin 335550798 / 2950208329
+2026-12-03T12:09:00.2636573Z download model/model.bin 402658016 / 2950208329
+2026-12-03T12:09:00.7807290Z download model/model.bin 469768348 / 2950208329
+2026-12-03T12:09:01.2904128Z download model/model.bin 536878956 / 2950208329
+2026-12-03T12:09:01.8328848Z download model/model.bin 603981362 / 2950208329
+2026-12-03T12:09:02.3608232Z download model/model.bin 671102476 / 2950208329
+2026-12-03T12:09:02.8858304Z download model/model.bin 738210930 / 2950208329
+2026-12-03T12:09:03.3802728Z download model/model.bin 805314356 / 2950208329
+2026-12-03T12:09:03.8747359Z download model/model.bin 872426646 / 2950208329
+2026-12-03T12:09:04.3528726Z download model/model.bin 939539336 / 2950208329
+2026-12-03T12:09:04.8917320Z download model/model.bin 1006645746 / 2950208329
+2026-12-03T12:09:05.4397283Z download model/model.bin 1073748136 / 2950208329
+2026-12-03T12:09:05.9512050Z download model/model.bin 1140862020 / 2950208329
+2026-12-03T12:09:06.4516472Z download model/model.bin 1207970958 / 2950208329
+2026-12-03T12:09:06.9443774Z download model/model.bin 1275082900 / 2950208329
+2026-12-03T12:09:07.4642140Z download model/model.bin 1342179470 / 2950208329
+2026-12-03T12:09:08.0091229Z download model/model.bin 1409298636 / 2950208329
+2026-12-03T12:09:08.5160129Z download model/model.bin 1476401024 / 2950208329
+2026-12-03T12:09:09.0297720Z download model/model.bin 1543504788 / 2950208329
+2026-12-03T12:09:09.5660784Z download model/model.bin 1610616812 / 2950208329
+2026-12-03T12:09:10.1067656Z download model/model.bin 1677734194 / 2950208329
+2026-12-03T12:09:10.7639732Z download model/model.bin 1744831358 / 2950208329
+2026-12-03T12:09:11.3019470Z download model/model.bin 1811941428 / 2950208329
+2026-12-03T12:09:11.8331624Z download model/model.bin 1879051044 / 2950208329
+2026-12-03T12:09:12.3454300Z download model/model.bin 1946173132 / 2950208329
+2026-12-03T12:09:12.8788182Z download model/model.bin 2013276548 / 2950208329
+2026-12-03T12:09:13.4206198Z download model/model.bin 2080387602 / 2950208329
+2026-12-03T12:09:13.9516290Z download model/model.bin 2147488844 / 2950208329
+2026-12-03T12:09:14.4429199Z download model/model.bin 2214598372 / 2950208329
+2026-12-03T12:09:14.9389056Z download model/model.bin 2281703032 / 2950208329
+2026-12-03T12:09:15.4697560Z download model/model.bin 2348811068 / 2950208329
+2026-12-03T12:09:16.0057030Z download model/model.bin 2415920516 / 2950208329
+2026-12-03T12:09:16.5318051Z download model/model.bin 2483028316 / 2950208329
+2026-12-03T12:09:17.0626807Z download model/model.bin 2550144662 / 2950208329
+2026-12-03T12:09:17.5712180Z download model/model.bin 2617257821 / 2950208329
+2026-12-03T12:09:18.1237405Z download model/model.bin 2684370120 / 2950208329
+2026-12-03T12:09:18.6309227Z download model/model.bin 2751466340 / 2950208329
+2026-12-03T12:09:19.1394344Z download model/model.bin 2818585810 / 2950208329
+2026-12-03T12:09:19.6467763Z download model/model.bin 2885694570 / 2950208329
+2026-12-03T12:09:20.1174382Z download model/model.bin 2950208329 / 2950208329
+2026-12-03T12:09:23.0277098Z download model/spiece.model 7480 / 4427844
+2026-12-03T12:09:23.0934322Z download model/spiece.model 4427844 / 4427844
+2026-12-03T12:09:23.3201650Z download model/config.json 224 / 224
+2026-12-03T12:09:23.5374818Z download model/shared_vocabulary.json 16384 / 5477099
+2026-12-03T12:09:23.5941712Z download model/shared_vocabulary.json 5477099 / 5477099
+2026-12-03T12:09:23.8027593Z download model/README.md 10014 / 10014
+2026-12-03T12:09:23.9758473Z download wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl 1378 / 161819
+2026-12-03T12:09:23.9930748Z download wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl 161819 / 161819
+2026-12-03T12:09:24.1790011Z download wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl 1378 / 23103840
+2026-12-03T12:09:24.4816779Z download wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl 23103840 / 23103840
+2026-12-03T12:09:24.6485085Z download wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl 16384 / 12608406
+2026-12-03T12:09:24.7511851Z download wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl 12608406 / 12608406
+2026-12-03T12:09:24.9125898Z download wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl 1378 / 1653925
+2026-12-03T12:09:24.9409511Z download wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl 1653925 / 1653925
+2026-12-03T12:09:51.8013350Z {
+2026-12-03T12:09:51.8013862Z   "schema": "res09-managed-setup/1",
+2026-12-03T12:09:51.8014804Z   "status": "SETUP_PASS",
+2026-12-03T12:09:51.8015855Z   "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+2026-12-03T12:09:51.8016840Z   "library_root": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\library",
+2026-12-03T12:09:51.8017964Z   "runtime_root": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model",
+2026-12-03T12:09:51.8018934Z   "profile": {
+2026-12-03T12:09:51.8019520Z     "id": "bfb3c3a5de074a9c9248a49ec23d34df",
+2026-12-03T12:09:51.8020382Z     "name": "MADLAD English / Ukrainian",
+2026-12-03T12:09:51.8022895Z     "engine": "madlad-local",
+2026-12-03T12:09:51.8023554Z     "manifest_path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model\\manifest.json",
+2026-12-03T12:09:51.8024549Z     "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+2026-12-03T12:09:51.8025367Z     "enabled": true
+2026-12-03T12:09:51.8025649Z   },
+2026-12-03T12:09:51.8026247Z   "provider_fingerprint": "0e71fbf4dd3c1d7874045ee435aa406066f0d101bac553e9c8986876938f90ba",
+2026-12-03T12:09:51.8027213Z   "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+2026-12-03T12:09:51.8027842Z   "approved_plan": {
+2026-12-03T12:09:51.8028164Z     "schema": "carr-translation-setup/1",
+2026-12-03T12:09:51.8029060Z     "model": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+2026-12-03T12:09:51.8031693Z     "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+2026-12-03T12:09:51.8032587Z     "license": "Apache-2.0",
+2026-12-03T12:09:51.8033008Z     "wheel_profile": "windows-cp311",
+2026-12-03T12:09:51.8034659Z     "port": 5091,
+2026-12-03T12:09:51.8034947Z     "download_bytes": 2997651500,
+2026-12-03T12:09:51.8035532Z     "disk_allowance_bytes": 3660351532,
+2026-12-03T12:09:51.8037315Z     "memory_allowance_bytes": 6442450944,
+2026-12-03T12:09:51.8037706Z     "files": [
+2026-12-03T12:09:51.8038288Z       {
+2026-12-03T12:09:51.8040204Z         "path": "model/model.bin",
+2026-12-03T12:09:51.8040965Z         "bytes": 2950208329,
+2026-12-03T12:09:51.8041817Z         "sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+2026-12-03T12:09:51.8043263Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/model.bin"
+2026-12-03T12:09:51.8044180Z       },
+2026-12-03T12:09:51.8044421Z       {
+2026-12-03T12:09:51.8044965Z         "path": "model/spiece.model",
+2026-12-03T12:09:51.8046792Z         "bytes": 4427844,
+2026-12-03T12:09:51.8047346Z         "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+2026-12-03T12:09:51.8048527Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/spiece.model"
+2026-12-03T12:09:51.8049469Z       },
+2026-12-03T12:09:51.8049705Z       {
+2026-12-03T12:09:51.8049986Z         "path": "model/config.json",
+2026-12-03T12:09:51.8051790Z         "bytes": 224,
+2026-12-03T12:09:51.8052336Z         "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+2026-12-03T12:09:51.8054558Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/config.json"
+2026-12-03T12:09:51.8055746Z       },
+2026-12-03T12:09:51.8055982Z       {
+2026-12-03T12:09:51.8056284Z         "path": "model/shared_vocabulary.json",
+2026-12-03T12:09:51.8056909Z         "bytes": 5477099,
+2026-12-03T12:09:51.8058871Z         "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+2026-12-03T12:09:51.8060144Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/shared_vocabulary.json"
+2026-12-03T12:09:51.8061115Z       },
+2026-12-03T12:09:51.8061338Z       {
+2026-12-03T12:09:51.8061846Z         "path": "model/README.md",
+2026-12-03T12:09:51.8062192Z         "bytes": 10014,
+2026-12-03T12:09:51.8063157Z         "sha256": "2eff7bccfc46f4d54591fcc34a0bed496407cfc104df5e5b883b4d5332ee62b0",
+2026-12-03T12:09:51.8064374Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/README.md"
+2026-12-03T12:09:51.8065252Z       },
+2026-12-03T12:09:51.8065831Z       {
+2026-12-03T12:09:51.8067129Z         "path": "wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+2026-12-03T12:09:51.8067613Z         "bytes": 161819,
+2026-12-03T12:09:51.8068130Z         "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+2026-12-03T12:09:51.8070277Z         "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl"
+2026-12-03T12:09:51.8071393Z       },
+2026-12-03T12:09:51.8071618Z       {
+2026-12-03T12:09:51.8071997Z         "path": "wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl",
+2026-12-03T12:09:51.8072591Z         "bytes": 23103840,
+2026-12-03T12:09:51.8075362Z         "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+2026-12-03T12:09:51.8076816Z         "url": "https://files.pythonhosted.org/packages/56/0b/ff6c26d55f0a2d7ded8be4b9d183952d7568be94240a3227df00c9fed453/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl"
+2026-12-03T12:09:51.8077981Z       },
+2026-12-03T12:09:51.8078215Z       {
+2026-12-03T12:09:51.8078555Z         "path": "wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl",
+2026-12-03T12:09:51.8079032Z         "bytes": 12608406,
+2026-12-03T12:09:51.8079740Z         "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+2026-12-03T12:09:51.8081118Z         "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl"
+2026-12-03T12:09:51.8082228Z       },
+2026-12-03T12:09:51.8082470Z       {
+2026-12-03T12:09:51.8083316Z         "path": "wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+2026-12-03T12:09:51.8084957Z         "bytes": 1653925,
+2026-12-03T12:09:51.8085528Z         "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+2026-12-03T12:09:51.8086961Z         "url": "https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl"
+2026-12-03T12:09:51.8088149Z       }
+2026-12-03T12:09:51.8088395Z     ],
+2026-12-03T12:09:51.8088700Z     "quality": "professional-quality-failed",
+2026-12-03T12:09:51.8089209Z     "distribution": "owner-local-not-cleared"
+2026-12-03T12:09:51.8089914Z   },
+2026-12-03T12:09:51.8091369Z   "module_sha256": {
+2026-12-03T12:09:51.8092679Z     "carr_library.assistant.translation_setup": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f",
+2026-12-03T12:09:51.8093998Z     "carr_library.assistant.translation_runtime": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc",
+2026-12-03T12:09:51.8095335Z     "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+2026-12-03T12:09:51.8096614Z     "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+2026-12-03T12:09:51.8097783Z     "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+2026-12-03T12:09:51.8098915Z     "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+2026-12-03T12:09:51.8100130Z     "carr_library.runtime_settings": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a",
+2026-12-03T12:09:51.8101256Z     "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+2026-12-03T12:09:51.8102409Z     "qualify_windows_managed_translation": "fa62719df695283b69ee6301cffe5ceca7fa05fdefb88192b54eb57bda60c260"
+2026-12-03T12:09:51.8103494Z   },
+2026-12-03T12:09:51.8103755Z   "elapsed_seconds": 55.078,
+2026-12-03T12:09:51.8104113Z   "installed_admission": {
+2026-12-03T12:09:51.8104438Z     "status": "PASS",
+2026-12-03T12:09:51.8104806Z     "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+2026-12-03T12:09:51.8105337Z     "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+2026-12-03T12:09:51.8106165Z     "python": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+2026-12-03T12:09:51.8107022Z     "python_sha256": "21bb438c0d4a6f1f164b9a646f6ee000340185e5871180aec06db8d3f07c0082",
+2026-12-03T12:09:51.8108010Z     "worker_interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T12:09:51.8109055Z     "worker_interpreter_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+2026-12-03T12:09:51.8109828Z     "verified_installed_python_files": 481,
+2026-12-03T12:09:51.8110209Z     "origins": {
+2026-12-03T12:09:51.8110888Z       "carr_library.application": {
+2026-12-03T12:09:51.8113422Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\application.py",
+2026-12-03T12:09:51.8114607Z         "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"
+2026-12-03T12:09:51.8115232Z       },
+2026-12-03T12:09:51.8115509Z       "carr_library.providers": {
+2026-12-03T12:09:51.8116344Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\providers.py",
+2026-12-03T12:09:51.8117448Z         "sha256": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad"
+2026-12-03T12:09:51.8118106Z       },
+2026-12-03T12:09:51.8118416Z       "carr_library.runtime_settings": {
+2026-12-03T12:09:51.8119940Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\runtime_settings.py",
+2026-12-03T12:09:51.8121480Z         "sha256": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a"
+2026-12-03T12:09:51.8122523Z       },
+2026-12-03T12:09:51.8122905Z       "carr_library.native_runtime": {
+2026-12-03T12:09:51.8124663Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\native_runtime.py",
+2026-12-03T12:09:51.8126412Z         "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+2026-12-03T12:09:51.8127097Z       },
+2026-12-03T12:09:51.8127398Z       "carr_library.audio.model_manifest": {
+2026-12-03T12:09:51.8128433Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\model_manifest.py",
+2026-12-03T12:09:51.8129713Z         "sha256": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e"
+2026-12-03T12:09:51.8130369Z       },
+2026-12-03T12:09:51.8130674Z       "carr_library.audio.capture_process": {
+2026-12-03T12:09:51.8131653Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+2026-12-03T12:09:51.8132954Z         "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+2026-12-03T12:09:51.8133578Z       },
+2026-12-03T12:09:51.8133924Z       "carr_library.assistant.translation_setup": {
+2026-12-03T12:09:51.8135034Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_setup.py",
+2026-12-03T12:09:51.8136333Z         "sha256": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f"
+2026-12-03T12:09:51.8136973Z       },
+2026-12-03T12:09:51.8137336Z       "carr_library.assistant.translation_runtime": {
+2026-12-03T12:09:51.8138424Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_runtime.py",
+2026-12-03T12:09:51.8139766Z         "sha256": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc"
+2026-12-03T12:09:51.8140654Z       },
+2026-12-03T12:09:51.8140993Z       "carr_library.assistant.translation_assets": {
+2026-12-03T12:09:51.8142119Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_assets.py",
+2026-12-03T12:09:51.8143407Z         "sha256": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe"
+2026-12-03T12:09:51.8144081Z       },
+2026-12-03T12:09:51.8144418Z       "carr_library.assistant.translation_worker": {
+2026-12-03T12:09:51.8146634Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_worker.py",
+2026-12-03T12:09:51.8147988Z         "sha256": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff"
+2026-12-03T12:09:51.8148631Z       },
+2026-12-03T12:09:51.8148951Z       "carr_library.assistant.madlad_core": {
+2026-12-03T12:09:51.8149959Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\madlad_core.py",
+2026-12-03T12:09:51.8151175Z         "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+2026-12-03T12:09:51.8151798Z       },
+2026-12-03T12:09:51.8152098Z       "carr_library.assistant.translation": {
+2026-12-03T12:09:51.8153066Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation.py",
+2026-12-03T12:09:51.8154266Z         "sha256": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833"
+2026-12-03T12:09:51.8154895Z       },
+2026-12-03T12:09:51.8155251Z       "carr_library.assistant.translation_local": {
+2026-12-03T12:09:51.8156506Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_local.py",
+2026-12-03T12:09:51.8157820Z         "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+2026-12-03T12:09:51.8158407Z       },
+2026-12-03T12:09:51.8158684Z       "carr_library.assistant.translation_state": {
+2026-12-03T12:09:51.8159586Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_state.py",
+2026-12-03T12:09:51.8160650Z         "sha256": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723"
+2026-12-03T12:09:51.8161208Z       },
+2026-12-03T12:09:51.8161538Z       "carr_library.assistant.translation_structure": {
+2026-12-03T12:09:51.8162625Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_structure.py",
+2026-12-03T12:09:51.8163945Z         "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+2026-12-03T12:09:51.8164634Z       },
+2026-12-03T12:09:51.8164964Z       "carr_library.assistant.translation_literals": {
+2026-12-03T12:09:51.8166038Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_literals.py",
+2026-12-03T12:09:51.8167284Z         "sha256": "c8d835255f8e2d2e32734ad2da3932e8adf6efc00e7296b29e044f13275c3cff"
+2026-12-03T12:09:51.8167913Z       }
+2026-12-03T12:09:51.8168623Z     },
+2026-12-03T12:09:51.8170555Z     "probe_git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+2026-12-03T12:09:51.8171265Z     "quality_cases_git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+2026-12-03T12:09:51.8171869Z     "application_origin": "installed-wheel",
+2026-12-03T12:09:51.8172413Z     "standard_exe_installed_product": "NOT_RUN"
+2026-12-03T12:09:51.8173202Z   },
+2026-12-03T12:09:51.8175250Z   "resource_policy": {
+2026-12-03T12:09:51.8176022Z     "cpu_slots": 2,
+2026-12-03T12:09:51.8176697Z     "memory_bytes": 8589934592,
+2026-12-03T12:09:51.8177808Z     "disk_bytes": 17179869184,
+2026-12-03T12:09:51.8178399Z     "min_free_disk_bytes": 268435456,
+2026-12-03T12:09:51.8179070Z     "gpu_devices": [],
+2026-12-03T12:09:51.8180749Z     "max_leases": 64
+2026-12-03T12:09:51.8181037Z   },
+2026-12-03T12:09:51.8182068Z   "resource_policy_sha256": "fedb65654d792e7aaa05528dc9dba101e236238b8df79e612afcc0ab688d3fd9",
+2026-12-03T12:09:51.8183297Z   "neural_execution": "NOT_RUN",
+2026-12-03T12:09:51.8184273Z   "known_professional_quality": "FAIL",
+2026-12-03T12:09:51.8185297Z   "human_review": "NOT_RUN",
+2026-12-03T12:09:51.8185733Z   "distribution": "NOT_CLEARED"
+2026-12-03T12:09:51.8187480Z }
+2026-12-03T12:09:51.8882071Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T12:09:51.8882564Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T12:09:51.8883134Z [36;1m$prepared = Get-Content -LiteralPath (Join-Path $env:RES09_EVIDENCE 'managed-setup.json') -Raw | ConvertFrom-Json[0m
+2026-12-03T12:09:51.8884012Z [36;1m$programs = @($prepared.installed_admission.python, $prepared.installed_admission.worker_interpreter) | Sort-Object -Unique[0m
+2026-12-03T12:09:51.8884820Z [36;1mif ($programs.Count -ne 2) { throw 'Require the exact controller and its distinct base worker.' }[0m
+2026-12-03T12:09:51.8885597Z [36;1mif (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All firewall profiles must remain enabled.' }[0m
+2026-12-03T12:09:51.8886177Z [36;1m$negative = @'[0m
+2026-12-03T12:09:51.8886406Z [36;1mimport json, pathlib, socket, sys[0m
+2026-12-03T12:09:51.8886671Z [36;1mconnection=socket.socket()[0m
+2026-12-03T12:09:51.8886950Z [36;1mconnection.settimeout(3)[0m
+2026-12-03T12:09:51.8887179Z [36;1mtry:[0m
+2026-12-03T12:09:51.8887380Z [36;1m    connection.connect(('1.1.1.1',443))[0m
+2026-12-03T12:09:51.8887651Z [36;1mexcept OSError as error:[0m
+2026-12-03T12:09:51.8888065Z [36;1m    print(json.dumps({'status':'DENIED','python':str(pathlib.Path(sys.executable).resolve()),[0m
+2026-12-03T12:09:51.8888717Z [36;1m                      'error':type(error).__name__,'errno':error.errno,'winerror':getattr(error,'winerror',None)}))[0m
+2026-12-03T12:09:51.8889170Z [36;1melse:[0m
+2026-12-03T12:09:51.8889552Z [36;1m    print(json.dumps({'status':'CONNECTED','python':str(pathlib.Path(sys.executable).resolve())}))[0m
+2026-12-03T12:09:51.8890002Z [36;1m    raise SystemExit(1)[0m
+2026-12-03T12:09:51.8890219Z [36;1mfinally:[0m
+2026-12-03T12:09:51.8890404Z [36;1m    connection.close()[0m
+2026-12-03T12:09:51.8890614Z [36;1m'@[0m
+2026-12-03T12:09:51.8890773Z [36;1m$names = @()[0m
+2026-12-03T12:09:51.8890961Z [36;1m$rules = @()[0m
+2026-12-03T12:09:51.8891142Z [36;1m$probes = @()[0m
+2026-12-03T12:09:51.8891328Z [36;1mtry {[0m
+2026-12-03T12:09:51.8891576Z [36;1m  for ($index = 0; $index -lt $programs.Count; $index++) {[0m
+2026-12-03T12:09:51.8891997Z [36;1m    $program = (Resolve-Path -LiteralPath $programs[$index]).Path[0m
+2026-12-03T12:09:51.8892475Z [36;1m    $name = "Res09-Managed-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"[0m
+2026-12-03T12:09:51.8893238Z [36;1m    New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null[0m
+2026-12-03T12:09:51.8893889Z [36;1m    $names += $name[0m
+2026-12-03T12:09:51.8894307Z [36;1m    $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)[0m
+2026-12-03T12:09:51.8894894Z [36;1m    $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)[0m
+2026-12-03T12:09:51.8895478Z [36;1m    if ($active.Count -ne 1 -or $filters.Count -ne 1 -or $active[0].Enabled -ne 'True' -or[0m
+2026-12-03T12:09:51.8896047Z [36;1m        $active[0].Action -ne 'Block' -or $active[0].Direction -ne 'Outbound' -or[0m
+2026-12-03T12:09:51.8896639Z [36;1m        $filters[0].Program -ine $program) { throw 'The exact program outbound rule is not active.' }[0m
+2026-12-03T12:09:51.8897261Z [36;1m    $rules += @{name=$name;program=$program;enabled=$true;direction='Outbound';action='Block'}[0m
+2026-12-03T12:09:51.8897928Z [36;1m    $raw = @(& $program -I -B -X utf8 -c $negative 2>&1)[0m
+2026-12-03T12:09:51.8898244Z [36;1m    $probeExit = $LASTEXITCODE[0m
+2026-12-03T12:09:51.8898728Z [36;1m    ($raw -join "`n") | Set-Content -Encoding utf8 (Join-Path $env:RES09_EVIDENCE "egress-probe-$index.log")[0m
+2026-12-03T12:09:51.8899447Z [36;1m    if ($probeExit -ne 0) { throw 'The native Python outbound probe failed its deny contract.' }[0m
+2026-12-03T12:09:51.8899930Z [36;1m    $observed = ($raw -join "`n") | ConvertFrom-Json[0m
+2026-12-03T12:09:51.8902206Z [36;1m    if ($observed.status -cne 'DENIED' -or $observed.python -ine $program) { throw 'Require actual denied egress from this exact interpreter.' }[0m
+2026-12-03T12:09:51.8903073Z [36;1m    $probes += @{program=$program;status='DENIED';exit_code=$probeExit;observed=$observed}[0m
+2026-12-03T12:09:51.8903492Z [36;1m  }[0m
+2026-12-03T12:09:51.8903900Z [36;1m  @{schema='res09-windows-program-egress/1';status='ENFORCED';rules=$rules;negative_probes=$probes;[0m
+2026-12-03T12:09:51.8904531Z [36;1m    scope='Two exact executable rules; not a machine-wide network sandbox'} |[0m
+2026-12-03T12:09:51.8905146Z [36;1m    ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 (Join-Path $env:RES09_EVIDENCE 'egress.json')[0m
+2026-12-03T12:09:51.8906586Z [36;1m  & $env:RES09_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_managed_translation.py run --library-root (Join-Path $env:RES09_WORK 'library') --output $env:RES09_EVIDENCE --source-root $PWD --egress (Join-Path $env:RES09_EVIDENCE 'egress.json') --allow-loopback 2>&1 | Tee-Object (Join-Path $env:RES09_EVIDENCE 'actual.log')[0m
+2026-12-03T12:09:51.8907814Z [36;1m  $actualExit = $LASTEXITCODE[0m
+2026-12-03T12:09:51.8908248Z [36;1m  "$actualExit" | Set-Content -Encoding ascii (Join-Path $env:RES09_EVIDENCE 'actual.exit')[0m
+2026-12-03T12:09:51.8908877Z [36;1m  if ($actualExit -ne 0) { throw 'The actual Windows managed translator did not finish cleanly.' }[0m
+2026-12-03T12:09:51.8909311Z [36;1m} finally {[0m
+2026-12-03T12:09:51.8909660Z [36;1m  foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }[0m
+2026-12-03T12:09:51.8910071Z [36;1m  foreach ($name in $names) {[0m
+2026-12-03T12:09:51.8910641Z [36;1m    if (@(Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue).Count -ne 0) { throw 'An owned outbound rule remains active.' }[0m
+2026-12-03T12:09:51.8911206Z [36;1m  }[0m
+2026-12-03T12:09:51.8911512Z [36;1m  @{schema='res09-owned-egress-cleanup/1';status='PASS';removed=$names} |[0m
+2026-12-03T12:09:51.8912148Z [36;1m    ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $env:RES09_EVIDENCE 'egress-cleanup.json')[0m
+2026-12-03T12:09:51.8912634Z [36;1m}[0m
+2026-12-03T12:09:51.8953931Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:09:51.8954262Z env:
+2026-12-03T12:09:51.8954433Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:09:51.8954650Z   PYTHONUTF8: 1
+2026-12-03T12:09:51.8954843Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:09:51.8955046Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:09:51.8955258Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:09:51.8955457Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:09:51.8955682Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:09:51.8955866Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:09:51.8956075Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:09:51.8956290Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:09:51.8956508Z   DO_NOT_TRACK: 1
+2026-12-03T12:09:51.8956683Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:09:51.8956882Z   OMP_NUM_THREADS: 2
+2026-12-03T12:09:51.8957068Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:09:51.8957257Z   MKL_NUM_THREADS: 2
+2026-12-03T12:09:51.8957429Z   SSLKEYLOGFILE: 
+2026-12-03T12:09:51.8957682Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:09:51.8958121Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:09:51.8958581Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:09:51.8959134Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:09:51.8959521Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:09:51.8959893Z   RES09_WORK: D:\a\_temp\res09-windows-managed-47102460839-1
+2026-12-03T12:09:51.8960298Z   RES09_EVIDENCE: D:\a\_temp\res09-windows-managed-47102460839-1\evidence
+2026-12-03T12:09:51.8960843Z   RES09_APP_PYTHON: D:\a\_temp\res09-windows-managed-47102460839-1\controller\Scripts\python.exe
+2026-12-03T12:09:51.8961265Z ##[endgroup]
+2026-12-03T12:10:12.7833027Z owned translator ready: full-fixture pid 4316
+2026-12-03T12:25:20.8837310Z owned translator ready: resume pid 7836
+2026-12-03T12:25:30.5090070Z {
+2026-12-03T12:25:30.5092115Z   "schema": "res09-windows-managed-runtime/1",
+2026-12-03T12:25:30.5095077Z   "status": "MANAGED_RUNTIME_PASS",
+2026-12-03T12:25:30.5097333Z   "installed_admission": {
+2026-12-03T12:25:30.5099657Z     "status": "PASS",
+2026-12-03T12:25:30.5102418Z     "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+2026-12-03T12:25:30.5105041Z     "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169",
+2026-12-03T12:25:30.5108108Z     "python": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+2026-12-03T12:25:30.5110401Z     "python_sha256": "21bb438c0d4a6f1f164b9a646f6ee000340185e5871180aec06db8d3f07c0082",
+2026-12-03T12:25:30.5112668Z     "worker_interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T12:25:30.5118246Z     "worker_interpreter_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+2026-12-03T12:25:30.5119589Z     "verified_installed_python_files": 481,
+2026-12-03T12:25:30.5121879Z     "origins": {
+2026-12-03T12:25:30.5124652Z       "carr_library.application": {
+2026-12-03T12:25:30.5127070Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\application.py",
+2026-12-03T12:25:30.5128333Z         "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"
+2026-12-03T12:25:30.5130543Z       },
+2026-12-03T12:25:30.5132426Z       "carr_library.providers": {
+2026-12-03T12:25:30.5134869Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\providers.py",
+2026-12-03T12:25:30.5136101Z         "sha256": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad"
+2026-12-03T12:25:30.5138202Z       },
+2026-12-03T12:25:30.5140217Z       "carr_library.runtime_settings": {
+2026-12-03T12:25:30.5142824Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\runtime_settings.py",
+2026-12-03T12:25:30.5144136Z         "sha256": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a"
+2026-12-03T12:25:30.5146663Z       },
+2026-12-03T12:25:30.5148445Z       "carr_library.native_runtime": {
+2026-12-03T12:25:30.5150908Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\native_runtime.py",
+2026-12-03T12:25:30.5152585Z         "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+2026-12-03T12:25:30.5155203Z       },
+2026-12-03T12:25:30.5157380Z       "carr_library.audio.model_manifest": {
+2026-12-03T12:25:30.5159989Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\model_manifest.py",
+2026-12-03T12:25:30.5161524Z         "sha256": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e"
+2026-12-03T12:25:30.5163433Z       },
+2026-12-03T12:25:30.5165944Z       "carr_library.audio.capture_process": {
+2026-12-03T12:25:30.5168592Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+2026-12-03T12:25:30.5170104Z         "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+2026-12-03T12:25:30.5171932Z       },
+2026-12-03T12:25:30.5174322Z       "carr_library.assistant.translation_setup": {
+2026-12-03T12:25:30.5176897Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_setup.py",
+2026-12-03T12:25:30.5178459Z         "sha256": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f"
+2026-12-03T12:25:30.5180302Z       },
+2026-12-03T12:25:30.5182641Z       "carr_library.assistant.translation_runtime": {
+2026-12-03T12:25:30.5185734Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_runtime.py",
+2026-12-03T12:25:30.5187285Z         "sha256": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc"
+2026-12-03T12:25:30.5188408Z       },
+2026-12-03T12:25:30.5190977Z       "carr_library.assistant.translation_assets": {
+2026-12-03T12:25:30.5193651Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_assets.py",
+2026-12-03T12:25:30.5195294Z         "sha256": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe"
+2026-12-03T12:25:30.5197307Z       },
+2026-12-03T12:25:30.5199536Z       "carr_library.assistant.translation_worker": {
+2026-12-03T12:25:30.5202174Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_worker.py",
+2026-12-03T12:25:30.5203765Z         "sha256": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff"
+2026-12-03T12:25:30.5205855Z       },
+2026-12-03T12:25:30.5208194Z       "carr_library.assistant.madlad_core": {
+2026-12-03T12:25:30.5210888Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\madlad_core.py",
+2026-12-03T12:25:30.5212384Z         "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+2026-12-03T12:25:30.5214403Z       },
+2026-12-03T12:25:30.5216801Z       "carr_library.assistant.translation": {
+2026-12-03T12:25:30.5220035Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation.py",
+2026-12-03T12:25:30.5221589Z         "sha256": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833"
+2026-12-03T12:25:30.5223630Z       },
+2026-12-03T12:25:30.5225961Z       "carr_library.assistant.translation_local": {
+2026-12-03T12:25:30.5228677Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_local.py",
+2026-12-03T12:25:30.5230229Z         "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+2026-12-03T12:25:30.5232214Z       },
+2026-12-03T12:25:30.5234611Z       "carr_library.assistant.translation_state": {
+2026-12-03T12:25:30.5237307Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_state.py",
+2026-12-03T12:25:30.5238873Z         "sha256": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723"
+2026-12-03T12:25:30.5240827Z       },
+2026-12-03T12:25:30.5243107Z       "carr_library.assistant.translation_structure": {
+2026-12-03T12:25:30.5245899Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_structure.py",
+2026-12-03T12:25:30.5247547Z         "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+2026-12-03T12:25:30.5249226Z       },
+2026-12-03T12:25:30.5251665Z       "carr_library.assistant.translation_literals": {
+2026-12-03T12:25:30.5254356Z         "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Lib\\site-packages\\carr_library\\assistant\\translation_literals.py",
+2026-12-03T12:25:30.5255936Z         "sha256": "c8d835255f8e2d2e32734ad2da3932e8adf6efc00e7296b29e044f13275c3cff"
+2026-12-03T12:25:30.5257836Z       }
+2026-12-03T12:25:30.5260181Z     },
+2026-12-03T12:25:30.5262549Z     "probe_git_blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+2026-12-03T12:25:30.5265098Z     "quality_cases_git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+2026-12-03T12:25:30.5267408Z     "application_origin": "installed-wheel",
+2026-12-03T12:25:30.5269503Z     "standard_exe_installed_product": "NOT_RUN"
+2026-12-03T12:25:30.5271580Z   },
+2026-12-03T12:25:30.5274111Z   "native_program_egress": {
+2026-12-03T12:25:30.5276152Z     "status": "ENFORCED",
+2026-12-03T12:25:30.5278712Z     "sha256": "6b39ff7d28e1f3ebe3c18e32ffbde39fbefdbcf6d2c39947f4e24c197ca86b25",
+2026-12-03T12:25:30.5280562Z     "rules": [
+2026-12-03T12:25:30.5282873Z       {
+2026-12-03T12:25:30.5285170Z         "direction": "Outbound",
+2026-12-03T12:25:30.5287481Z         "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T12:25:30.5289414Z         "enabled": true,
+2026-12-03T12:25:30.5291593Z         "name": "Res09-Managed-47102460839-1-0",
+2026-12-03T12:25:30.5293746Z         "action": "Block"
+2026-12-03T12:25:30.5295933Z       },
+2026-12-03T12:25:30.5298104Z       {
+2026-12-03T12:25:30.5300233Z         "direction": "Outbound",
+2026-12-03T12:25:30.5303017Z         "program": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+2026-12-03T12:25:30.5305033Z         "enabled": true,
+2026-12-03T12:25:30.5307329Z         "name": "Res09-Managed-47102460839-1-1",
+2026-12-03T12:25:30.5309351Z         "action": "Block"
+2026-12-03T12:25:30.5311669Z       }
+2026-12-03T12:25:30.5313890Z     ],
+2026-12-03T12:25:30.5316095Z     "negative_probes": [
+2026-12-03T12:25:30.5318209Z       {
+2026-12-03T12:25:30.5320574Z         "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T12:25:30.5322571Z         "observed": {
+2026-12-03T12:25:30.5324910Z           "status": "DENIED",
+2026-12-03T12:25:30.5327256Z           "python": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T12:25:30.5329223Z           "error": "PermissionError",
+2026-12-03T12:25:30.5331217Z           "errno": 13,
+2026-12-03T12:25:30.5333470Z           "winerror": 10013
+2026-12-03T12:25:30.5335565Z         },
+2026-12-03T12:25:30.5337799Z         "status": "DENIED",
+2026-12-03T12:25:30.5339962Z         "exit_code": 0
+2026-12-03T12:25:30.5342058Z       },
+2026-12-03T12:25:30.5344240Z       {
+2026-12-03T12:25:30.5346597Z         "program": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+2026-12-03T12:25:30.5348517Z         "observed": {
+2026-12-03T12:25:30.5350638Z           "status": "DENIED",
+2026-12-03T12:25:30.5353197Z           "python": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\controller\\Scripts\\python.exe",
+2026-12-03T12:25:30.5355062Z           "error": "PermissionError",
+2026-12-03T12:25:30.5357272Z           "errno": 13,
+2026-12-03T12:25:30.5359440Z           "winerror": 10013
+2026-12-03T12:25:30.5361470Z         },
+2026-12-03T12:25:30.5363653Z         "status": "DENIED",
+2026-12-03T12:25:30.5365805Z         "exit_code": 0
+2026-12-03T12:25:30.5367965Z       }
+2026-12-03T12:25:30.5370165Z     ],
+2026-12-03T12:25:30.5372663Z     "scope": "Two exact executable rules; not a machine-wide network sandbox"
+2026-12-03T12:25:30.5374686Z   },
+2026-12-03T12:25:30.5377309Z   "resource_policy_sha256": "fedb65654d792e7aaa05528dc9dba101e236238b8df79e612afcc0ab688d3fd9",
+2026-12-03T12:25:30.5379064Z   "actual_windows_model": "PASS",
+2026-12-03T12:25:30.5381221Z   "full_quality_cases": 64,
+2026-12-03T12:25:30.5383399Z   "derivative_exports": 12,
+2026-12-03T12:25:30.5385714Z   "source_and_receipt_preservation": "PASS",
+2026-12-03T12:25:30.5387913Z   "durable_restart_no_replay": "PASS",
+2026-12-03T12:25:30.5390096Z   "standard_exe_installed_product": "NOT_RUN",
+2026-12-03T12:25:30.5392318Z   "source_commit": "be243e7a08169ac734e1361f88e931f8df577146",
+2026-12-03T12:25:30.5394586Z   "module_sha256": {
+2026-12-03T12:25:30.5397373Z     "carr_library.assistant.translation_setup": "40e9f14740e015b5a4e93831b095ce5edcd272d223e6a7babe1d9729a35a448f",
+2026-12-03T12:25:30.5399141Z     "carr_library.assistant.translation_runtime": "57975fc5b12372968ba2daeef29ebb1f220a5221cc9d954bcef30ef9bff6f4bc",
+2026-12-03T12:25:30.5401625Z     "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+2026-12-03T12:25:30.5404511Z     "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+2026-12-03T12:25:30.5406068Z     "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+2026-12-03T12:25:30.5408657Z     "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+2026-12-03T12:25:30.5410429Z     "carr_library.runtime_settings": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a",
+2026-12-03T12:25:30.5412741Z     "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+2026-12-03T12:25:30.5415268Z     "qualify_windows_managed_translation": "fa62719df695283b69ee6301cffe5ceca7fa05fdefb88192b54eb57bda60c260"
+2026-12-03T12:25:30.5416423Z   },
+2026-12-03T12:25:30.5419372Z   "runtime_manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+2026-12-03T12:25:30.5421332Z   "profile_id": "bfb3c3a5de074a9c9248a49ec23d34df",
+2026-12-03T12:25:30.5423676Z   "first_start": {
+2026-12-03T12:25:30.5425916Z     "phase": "full-fixture",
+2026-12-03T12:25:30.5428104Z     "pid": 4316,
+2026-12-03T12:25:30.5430239Z     "health": {
+2026-12-03T12:25:30.5432284Z       "status": "running",
+2026-12-03T12:25:30.5434905Z       "endpoint": "http://127.0.0.1:5091",
+2026-12-03T12:25:30.5436789Z       "profile_id": "bfb3c3a5de074a9c9248a49ec23d34df",
+2026-12-03T12:25:30.5439211Z       "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+2026-12-03T12:25:30.5441197Z       "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+2026-12-03T12:25:30.5443266Z       "quality": "professional-quality-failed"
+2026-12-03T12:25:30.5445284Z     },
+2026-12-03T12:25:30.5447447Z     "identity": {
+2026-12-03T12:25:30.5449653Z       "schema": "carr-managed-translator/1",
+2026-12-03T12:25:30.5451902Z       "nonce": "92d27e12ad6349868ba98440fdd8200c",
+2026-12-03T12:25:30.5454374Z       "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e",
+2026-12-03T12:25:30.5456362Z       "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+2026-12-03T12:25:30.5458969Z       "port": 5091,
+2026-12-03T12:25:30.5460927Z       "pid": 4316
+2026-12-03T12:25:30.5463789Z     },
+2026-12-03T12:25:30.5465647Z     "native_runtime": {
+2026-12-03T12:25:30.5467937Z       "schema": "res09-windows-worker-origins/1",
+2026-12-03T12:25:30.5470046Z       "status": "PASS",
+2026-12-03T12:25:30.5472213Z       "phase": "full-fixture",
+2026-12-03T12:25:30.5474300Z       "pid": 4316,
+2026-12-03T12:25:30.5476649Z       "worker_interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T12:25:30.5478809Z       "worker_interpreter_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+2026-12-03T12:25:30.5480597Z       "observer": "EnumProcessModulesEx/GetModuleFileNameExW",
+2026-12-03T12:25:30.5482302Z       "extensions": {
+2026-12-03T12:25:30.5485427Z         "ctranslate2": {
+2026-12-03T12:25:30.5487854Z           "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model\\site\\ctranslate2\\_ext.cp311-win_amd64.pyd",
+2026-12-03T12:25:30.5489511Z           "manifest_path": "site/ctranslate2/_ext.cp311-win_amd64.pyd",
+2026-12-03T12:25:30.5491760Z           "sha256": "a0fbc7217dc4ec0c5462d031e37a8651d141ec44b97c8fa2de833a207ab8d91d"
+2026-12-03T12:25:30.5493585Z         },
+2026-12-03T12:25:30.5495770Z         "sentencepiece": {
+2026-12-03T12:25:30.5498149Z           "path": "D:\\a\\_temp\\res09-windows-managed-47102460839-1\\model\\site\\sentencepiece\\_sentencepiece.cp311-win_amd64.pyd",
+2026-12-03T12:25:30.5500375Z           "manifest_path": "site/sentencepiece/_sentencepiece.cp311-win_amd64.pyd",
+2026-12-03T12:25:30.5503375Z           "sha256": "9da19ba6d0f7f76a2b8be3f5c08f6ab2cecfc473999c6cb919ac97e593c86fb6"
+2026-12-03T12:25:30.5505142Z         }
+2026-12-03T12:25:30.5507232Z       },
+2026-12-03T12:25:30.5509744Z       "manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e"
+2026-12-03T12:25:30.5511179Z     },
+2026-12-03T12:25:30.5513452Z     "resources": {
+2026-12-03T12:25:30.5515543Z       "schema": "carr-resource-snapshot/1",
+2026-12-03T12:25:30.5517482Z       "limits": {
+2026-12-03T12:25:30.5519716Z         "cpu_slots": 2,
+2026-12-03T12:25:30.5521733Z         "memory_bytes": 8589934592,
+2026-12-03T12:25:30.5523890Z         "disk_bytes": 17179869184,
+2026-12-03T12:25:30.5526080Z         "min_free_disk_bytes": 268435456,
+2026-12-03T12:25:30.5528124Z         "gpu_devices": [],
+2026-12-03T12:25:30.5530318Z         "max_leases": 64
+2026-12-03T12:25:30.5532293Z       },
+2026-12-03T12:25:30.5534299Z       "usage": {
+2026-12-03T12:25:30.5536326Z         "cpu_slots": 2,
+2026-12-03T12:25:30.5538500Z         "memory_bytes": 6442450944,
+2026-12-03T12:25:30.5540593Z         "disk_bytes": 0
+2026-12-03T12:25:30.5542837Z       },
+2026-12-03T12:25:30.5544987Z       "leases": [
+2026-12-03T12:25:30.5547364Z         {
+2026-12-03T12:25:30.5549694Z           "created": 1796299805.5521257,
+2026-12-03T12:25:30.5551121Z           "disk_volumes": [],
+2026-12-03T12:25:30.5553356Z           "id": "94a2f791e5734d1e89d34eb41a84ca27",
+2026-12-03T12:25:30.5555582Z           "operation_id": "translation-runtime:bfb3c3a5de074a9c9248a49ec23d34df",
+2026-12-03T12:25:30.5557562Z           "owner_pid": 7672,
+2026-12-03T12:25:30.5559641Z           "owner_token": "d26d1dbc7bc0403c8c8a8f0f0d57ad45",
+2026-12-03T12:25:30.5561623Z           "request": {
+2026-12-03T12:25:30.5563546Z             "additional_disks": [],
+2026-12-03T12:25:30.5565519Z             "cpu_slots": 2,
+2026-12-03T12:25:30.5567406Z             "devices": [
+2026-12-03T12:25:30.5569315Z               "tcp:127.0.0.1:5091"
+2026-12-03T12:25:30.5571140Z             ],
+2026-12-03T12:25:30.5572929Z             "disk_bytes": 0,
+2026-12-03T12:25:30.5574925Z             "disk_path": null,
+2026-12-03T12:25:30.5576792Z             "gpu_device": null,
+2026-12-03T12:25:30.5578735Z             "gpu_memory_bytes": 0,
+2026-12-03T12:25:30.5580544Z             "memory_bytes": 6442450944
+2026-12-03T12:25:30.5582508Z           },
+2026-12-03T12:25:30.5584713Z           "schema": "carr-resource-lease/1"
+2026-12-03T12:25:30.5586689Z         }
+2026-12-03T12:25:30.5588716Z       ],
+2026-12-03T12:25:30.5590673Z       "gpu_devices_reserved": [],
+2026-12-03T12:25:30.5592662Z       "exclusive_devices": [
+2026-12-03T12:25:30.5594519Z         "tcp:127.0.0.1:5091"
+2026-12-03T12:25:30.5596447Z       ],
+2026-12-03T12:25:30.5598441Z       "measurement": "declared cooperative reservations, not measured CPU/RAM/VRAM usage"
+2026-12-03T12:25:30.5600116Z     }
+2026-12-03T12:25:30.5601907Z   },
+2026-12-03T12:25:30.5603684Z   "restart_job": "managed-restart-job.json",
+2026-12-03T12:25:30.5605841Z   "restart_job_sha256": "ecedd48b1548da757dae7f985394e1d1684c82f6dff76e8146eae1ad845666cc",
+2026-12-03T12:25:30.5607685Z   "full_fixture": "probe/runtime-evidence.json",
+2026-12-03T12:25:30.5609817Z   "full_fixture_sha256": "20b4e6b76372c3853a2eb2d8afec7091ed2291a654b9bf9771353ef017c0043c",
+2026-12-03T12:25:30.5611550Z   "full_fixture_posts": {
+2026-12-03T12:25:30.5613428Z     "en-uk": 41,
+2026-12-03T12:25:30.5615881Z     "uk-en": 41
+2026-12-03T12:25:30.5617663Z   },
+2026-12-03T12:25:30.5619482Z   "separate_restart_job_posts": 2,
+2026-12-03T12:25:30.5621286Z   "elapsed_seconds": 930.531,
+2026-12-03T12:25:30.5623294Z   "in_flight_stop": "SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY",
+2026-12-03T12:25:30.5625260Z   "linguistic_quality": "NOT_REVIEWED_THIS_RUN",
+2026-12-03T12:25:30.5627198Z   "known_professional_quality": "FAIL",
+2026-12-03T12:25:30.5629163Z   "human_review": "NOT_RUN",
+2026-12-03T12:25:30.5631008Z   "distribution": "NOT_CLEARED",
+2026-12-03T12:25:30.5632927Z   "nvda": "NOT_RUN"
+2026-12-03T12:25:30.5634746Z }
+2026-12-03T12:25:31.3111014Z ##[group]Run $code = @'
+2026-12-03T12:25:31.3111611Z [36;1m$code = @'[0m
+2026-12-03T12:25:31.3111911Z [36;1mimport hashlib, json, os, pathlib[0m
+2026-12-03T12:25:31.3112324Z [36;1mroot=pathlib.Path(os.environ['RES09_EVIDENCE'])[0m
+2026-12-03T12:25:31.3112704Z [36;1mdef read(name):[0m
+2026-12-03T12:25:31.3113080Z [36;1m    return json.loads((root/name).read_text(encoding='utf-8-sig'))[0m
+2026-12-03T12:25:31.3113497Z [36;1mdef sha(path):[0m
+2026-12-03T12:25:31.3113787Z [36;1m    with path.open('rb') as stream:[0m
+2026-12-03T12:25:31.3114149Z [36;1m        return hashlib.file_digest(stream,'sha256').hexdigest()[0m
+2026-12-03T12:25:31.3114633Z [36;1msource,setup,result,restart,fixture,egress,cleanup=map(read,([0m
+2026-12-03T12:25:31.3115259Z [36;1m    'source.json','managed-setup.json','managed-runtime.json','managed-restart-job.json',[0m
+2026-12-03T12:25:31.3115897Z [36;1m    'probe/runtime-evidence.json','egress.json','egress-cleanup.json'))[0m
+2026-12-03T12:25:31.3116607Z [36;1mfor name in ('source-tests','setup','actual'):[0m
+2026-12-03T12:25:31.3117083Z [36;1m    assert int((root/(name+'.exit')).read_text(encoding='ascii'))==0, name[0m
+2026-12-03T12:25:31.3117757Z [36;1massert source['compile']=='PASS' and source['required_source_cases']==57 and source['locked_dependencies']==55[0m
+2026-12-03T12:25:31.3118548Z [36;1massert source['source_commit']==setup['source_commit']==result['source_commit']==os.environ['GITHUB_SHA'][0m
+2026-12-03T12:25:31.3119214Z [36;1massert source['source_tree']==result['installed_admission']['source_tree'][0m
+2026-12-03T12:25:31.3119928Z [36;1massert result['schema']=='res09-windows-managed-runtime/1' and result['status']=='MANAGED_RUNTIME_PASS'[0m
+2026-12-03T12:25:31.3120614Z [36;1massert setup['status']=='SETUP_PASS' and result['actual_windows_model']=='PASS'[0m
+2026-12-03T12:25:31.3121182Z [36;1massert result['installed_admission']==setup['installed_admission'][0m
+2026-12-03T12:25:31.3121899Z [36;1massert result['installed_admission']['status']=='PASS' and result['installed_admission']['verified_installed_python_files']>0[0m
+2026-12-03T12:25:31.3122612Z [36;1massert result['runtime_manifest_sha256']==setup['manifest_sha256'][0m
+2026-12-03T12:25:31.3123154Z [36;1massert result['resource_policy_sha256']==setup['resource_policy_sha256'][0m
+2026-12-03T12:25:31.3123890Z [36;1massert setup['approved_plan']['memory_allowance_bytes']==6*1024**3 and setup['resource_policy']['memory_bytes']==8*1024**3[0m
+2026-12-03T12:25:31.3124570Z [36;1massert setup['approved_plan']['wheel_profile']=='windows-cp311'[0m
+2026-12-03T12:25:31.3125158Z [36;1massert read('runtime-manifest-before.json')==read('runtime-manifest-after.json')[0m
+2026-12-03T12:25:31.3125733Z [36;1massert result['full_fixture']=='probe/runtime-evidence.json'[0m
+2026-12-03T12:25:31.3126285Z [36;1massert result['full_fixture_sha256']==sha(root/'probe/runtime-evidence.json')[0m
+2026-12-03T12:25:31.3127023Z [36;1massert fixture['status']=='APPLICATION_PATH_PASS' and [r['direction'] for r in fixture['directions']]==['en-uk','uk-en'][0m
+2026-12-03T12:25:31.3127768Z [36;1massert result['full_quality_cases']==64 and result['derivative_exports']==12[0m
+2026-12-03T12:25:31.3128378Z [36;1mfor direction in fixture['directions']:[0m
+2026-12-03T12:25:31.3128870Z [36;1m    assert len(direction['files'])==6 and direction['quality_review']['cases']==32[0m
+2026-12-03T12:25:31.3129404Z [36;1m    for name,digest in direction['files'].items():[0m
+2026-12-03T12:25:31.3129857Z [36;1m        assert sha(root/'probe'/direction['direction']/name)==digest[0m
+2026-12-03T12:25:31.3130536Z [36;1m    quality=read('probe/'+direction['quality_review']['path'])[0m
+2026-12-03T12:25:31.3130949Z [36;1m    assert len(quality['cases'])==32[0m
+2026-12-03T12:25:31.3131480Z [36;1m    assert sha(root/'probe'/direction['quality_review']['path'])==direction['quality_review']['sha256'][0m
+2026-12-03T12:25:31.3133498Z [36;1massert result['restart_job']=='managed-restart-job.json'[0m
+2026-12-03T12:25:31.3134111Z [36;1massert result['restart_job_sha256']==sha(root/'managed-restart-job.json')[0m
+2026-12-03T12:25:31.3134776Z [36;1massert restart['status']=='RESTART_RESUME_PASS' and restart['calls']==['GET','POST','POST'][0m
+2026-12-03T12:25:31.3135498Z [36;1massert len(restart['operations'])==2 and all(row['state']=='complete' for row in restart['operations'])[0m
+2026-12-03T12:25:31.3136059Z [36;1mfor stopped in (restart['stopped'],restart['final_stop']):[0m
+2026-12-03T12:25:31.3136552Z [36;1m    assert stopped['status']=='STOPPED' and stopped['native_family_quiescent'] is True[0m
+2026-12-03T12:25:31.3137153Z [36;1m    assert stopped['port_closed'] is True and stopped['leases_released'] is True[0m
+2026-12-03T12:25:31.3137639Z [36;1m    assert type(stopped['exit_code']) is int[0m
+2026-12-03T12:25:31.3138070Z [36;1mfor started in (result['first_start'],restart['restarted']):[0m
+2026-12-03T12:25:31.3138533Z [36;1m    assert started['native_runtime']['status']=='PASS'[0m
+2026-12-03T12:25:31.3139050Z [36;1m    assert started['native_runtime']['pid']==started['pid']==started['identity']['pid'][0m
+2026-12-03T12:25:31.3139655Z [36;1m    assert started['identity']['manifest_sha256']==result['runtime_manifest_sha256'][0m
+2026-12-03T12:25:31.3140175Z [36;1m    assert started['resources']['usage']['memory_bytes']==6*1024**3[0m
+2026-12-03T12:25:31.3140735Z [36;1m    assert set(started['native_runtime']['extensions'])=={'ctranslate2','sentencepiece'}[0m
+2026-12-03T12:25:31.3141389Z [36;1massert result['first_start']['identity']['nonce']!=restart['restarted']['identity']['nonce'][0m
+2026-12-03T12:25:31.3142074Z [36;1massert egress['status']=='ENFORCED' and len(egress['rules'])==len(egress['negative_probes'])==2[0m
+2026-12-03T12:25:31.3142743Z [36;1massert all(row['status']=='DENIED' and row['exit_code']==0 for row in egress['negative_probes'])[0m
+2026-12-03T12:25:31.3143392Z [36;1massert result['native_program_egress']['sha256']==sha(root/'egress.json')[0m
+2026-12-03T12:25:31.3143925Z [36;1massert cleanup['status']=='PASS' and len(cleanup['removed'])==2[0m
+2026-12-03T12:25:31.3144474Z [36;1massert result['known_professional_quality']=='FAIL' and result['nvda']=='NOT_RUN'[0m
+2026-12-03T12:25:31.3145016Z [36;1massert result['standard_exe_installed_product']=='NOT_RUN'[0m
+2026-12-03T12:25:31.3145442Z [36;1mfor name,digest in source['files'].items():[0m
+2026-12-03T12:25:31.3145829Z [36;1m    assert sha(pathlib.Path(name))==digest, name[0m
+2026-12-03T12:25:31.3146428Z [36;1mobservations=('source.json','source-tests.log','managed-setup.json','runtime-manifest-before.json',[0m
+2026-12-03T12:25:31.3147149Z [36;1m    'runtime-manifest-after.json','managed-runtime.json','managed-restart-job.json',[0m
+2026-12-03T12:25:31.3147796Z [36;1m    'probe/runtime-evidence.json','egress.json','egress-cleanup.json','actual.log')[0m
+2026-12-03T12:25:31.3148495Z [36;1mproof={'schema':'res09-windows-managed-qualification/1','status':'WINDOWS_MANAGED_ENGINE_PASS',[0m
+2026-12-03T12:25:31.3149161Z [36;1m    'source_commit':source['source_commit'],'source_tree':source['source_tree'],[0m
+2026-12-03T12:25:31.3149755Z [36;1m    'runtime_manifest_sha256':result['runtime_manifest_sha256'],'source_cases':57,[0m
+2026-12-03T12:25:31.3150367Z [36;1m    'complete_bilingual_cases':64,'derivative_exports':12,'separate_restart_posts':2,[0m
+2026-12-03T12:25:31.3151040Z [36;1m    'owned_native_lifecycle':'PASS','application_source_and_receipt_preservation':'PASS',[0m
+2026-12-03T12:25:31.3151721Z [36;1m    'unchanged_full_fixture':'APPLICATION_PATH_PASS','native_program_rules':2,'denied_probes':2,[0m
+2026-12-03T12:25:31.3152524Z [36;1m    'application_origin':'installed-wheel','standard_exe_installed_product':'NOT_RUN',[0m
+2026-12-03T12:25:31.3153137Z [36;1m    'professional_quality':'KNOWN_FAIL','human_review':'NOT_RUN','nvda':'NOT_RUN',[0m
+2026-12-03T12:25:31.3154207Z [36;1m    'distribution':'OWNER_LOCAL_NOT_CLEARED','payload_uploads':'NONE',[0m
+2026-12-03T12:25:31.3154752Z [36;1m    'observations':{name:sha(root/name) for name in observations}}[0m
+2026-12-03T12:25:31.3155408Z [36;1m(root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T12:25:31.3155997Z [36;1mprint(json.dumps(proof,sort_keys=True))[0m
+2026-12-03T12:25:31.3156309Z [36;1m'@[0m
+2026-12-03T12:25:31.3156571Z [36;1m$code | python -I -B -X utf8 -[0m
+2026-12-03T12:25:31.3156946Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T12:25:31.3197781Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T12:25:31.3198199Z env:
+2026-12-03T12:25:31.3198443Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:25:31.3198711Z   PYTHONUTF8: 1
+2026-12-03T12:25:31.3198963Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:25:31.3199235Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:25:31.3199514Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:25:31.3199780Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:25:31.3200077Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:25:31.3200321Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:25:31.3200594Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:25:31.3200900Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:25:31.3201177Z   DO_NOT_TRACK: 1
+2026-12-03T12:25:31.3201419Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:25:31.3201676Z   OMP_NUM_THREADS: 2
+2026-12-03T12:25:31.3201931Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:25:31.3202188Z   MKL_NUM_THREADS: 2
+2026-12-03T12:25:31.3202425Z   SSLKEYLOGFILE: 
+2026-12-03T12:25:31.3202749Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.3203250Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:25:31.3203745Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.3204228Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.3204684Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.3205120Z   RES09_WORK: D:\a\_temp\res09-windows-managed-47102460839-1
+2026-12-03T12:25:31.3205585Z   RES09_EVIDENCE: D:\a\_temp\res09-windows-managed-47102460839-1\evidence
+2026-12-03T12:25:31.3206167Z   RES09_APP_PYTHON: D:\a\_temp\res09-windows-managed-47102460839-1\controller\Scripts\python.exe
+2026-12-03T12:25:31.3206649Z ##[endgroup]
+2026-12-03T12:25:31.6846766Z {"application_origin": "installed-wheel", "application_source_and_receipt_preservation": "PASS", "complete_bilingual_cases": 64, "denied_probes": 2, "derivative_exports": 12, "distribution": "OWNER_LOCAL_NOT_CLEARED", "human_review": "NOT_RUN", "native_program_rules": 2, "nvda": "NOT_RUN", "observations": {"actual.log": "5c5754f91b9300e957958a4ac2d2bd465e765424f8ad9175bff4344762f2a024", "egress-cleanup.json": "1fa27f6652459a92796bde52049105c8d6e17728f414d2b9e6856565afe1a598", "egress.json": "6b39ff7d28e1f3ebe3c18e32ffbde39fbefdbcf6d2c39947f4e24c197ca86b25", "managed-restart-job.json": "ecedd48b1548da757dae7f985394e1d1684c82f6dff76e8146eae1ad845666cc", "managed-runtime.json": "5191ccea7b0180f8d2c08fc466d3b16fb4dc8d471683e9c1f0b6a272e46ad175", "managed-setup.json": "1f32a2984a2c22d9684c8effaf18f43ceef6741f622242c637c2081f02421245", "probe/runtime-evidence.json": "20b4e6b76372c3853a2eb2d8afec7091ed2291a654b9bf9771353ef017c0043c", "runtime-manifest-after.json": "54490b77f4cd14c66de8149122910aad0c1626539f3b6e823a61fc8de1a611dc", "runtime-manifest-before.json": "54490b77f4cd14c66de8149122910aad0c1626539f3b6e823a61fc8de1a611dc", "source-tests.log": "6e08ea713842a1998c885957eddaf12522461c1d56b2b0e28778b15c7ed3089f", "source.json": "4bafe55f8beaf2b57f9a6ff0f9d6456f2c18a92982672a9cd813374b0d505f59"}, "owned_native_lifecycle": "PASS", "payload_uploads": "NONE", "professional_quality": "KNOWN_FAIL", "runtime_manifest_sha256": "243b50907ecf2854667dc51676084117b2df43df7d299e940c5dab568c11762e", "schema": "res09-windows-managed-qualification/1", "separate_restart_posts": 2, "source_cases": 57, "source_commit": "be243e7a08169ac734e1361f88e931f8df577146", "source_tree": "9fcb90eda907e69d8996da58e31b9e45341a1169", "standard_exe_installed_product": "NOT_RUN", "status": "WINDOWS_MANAGED_ENGINE_PASS", "unchanged_full_fixture": "APPLICATION_PATH_PASS"}
+2026-12-03T12:25:31.7653862Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T12:25:31.7654383Z with:
+2026-12-03T12:25:31.7654752Z   name: res09-managed-windows-be243e7a08169ac734e1361f88e931f8df577146
+2026-12-03T12:25:31.7655265Z   path: D:\a\_temp/res09-windows-managed-47102460839-1/evidence/
+2026-12-03T12:25:31.7655652Z   if-no-files-found: error
+2026-12-03T12:25:31.7655941Z   retention-days: 14
+2026-12-03T12:25:31.7656196Z   compression-level: 6
+2026-12-03T12:25:31.7656465Z   overwrite: false
+2026-12-03T12:25:31.7656707Z   include-hidden-files: false
+2026-12-03T12:25:31.7656975Z   archive: true
+2026-12-03T12:25:31.7657197Z env:
+2026-12-03T12:25:31.7657419Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T12:25:31.7657683Z   PYTHONUTF8: 1
+2026-12-03T12:25:31.7657908Z   PYTHONUNBUFFERED: 1
+2026-12-03T12:25:31.7658176Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T12:25:31.7658451Z   PYTHONNOUSERSITE: 1
+2026-12-03T12:25:31.7658778Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T12:25:31.7659028Z   HF_HUB_OFFLINE: 1
+2026-12-03T12:25:31.7659684Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T12:25:31.7660092Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T12:25:31.7660319Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T12:25:31.7660708Z   DO_NOT_TRACK: 1
+2026-12-03T12:25:31.7660999Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T12:25:31.7661237Z   OMP_NUM_THREADS: 2
+2026-12-03T12:25:31.7661454Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T12:25:31.7661659Z   MKL_NUM_THREADS: 2
+2026-12-03T12:25:31.7661844Z   SSLKEYLOGFILE: 
+2026-12-03T12:25:31.7662126Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.7662646Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T12:25:31.7663232Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.7663624Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.7664032Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T12:25:31.7664452Z   RES09_WORK: D:\a\_temp\res09-windows-managed-47102460839-1
+2026-12-03T12:25:31.7665057Z   RES09_EVIDENCE: D:\a\_temp\res09-windows-managed-47102460839-1\evidence
+2026-12-03T12:25:31.7665599Z   RES09_APP_PYTHON: D:\a\_temp\res09-windows-managed-47102460839-1\controller\Scripts\python.exe
+2026-12-03T12:25:31.7666099Z ##[endgroup]
+2026-12-03T12:25:31.9496412Z With the provided path, there will be 35 files uploaded
+2026-12-03T12:25:31.9502049Z Artifact name is valid!
+2026-12-03T12:25:31.9503497Z Root directory input is valid!
+2026-12-03T12:25:32.1800093Z Uploading artifact: res09-managed-windows-be243e7a08169ac734e1361f88e931f8df577146.zip
+2026-12-03T12:25:32.1839766Z Beginning upload of artifact content to blob storage
+2026-12-03T12:25:32.3520472Z Uploaded bytes 218615
+2026-12-03T12:25:32.3713901Z Finished uploading artifact content to blob storage!
+2026-12-03T12:25:32.3714977Z SHA256 digest of uploaded artifact is 2ec54a372f01aa3c23036556c0a409e3746641ebe23de9c3d030ef57458b2946
+2026-12-03T12:25:32.3716433Z Finalizing artifact upload
+2026-12-03T12:25:32.7697776Z Artifact res09-managed-windows-be243e7a08169ac734e1361f88e931f8df577146 successfully finalized. Artifact ID 15716758606
+2026-12-03T12:25:32.7699240Z Artifact res09-managed-windows-be243e7a08169ac734e1361f88e931f8df577146 has been successfully uploaded! Final size is 218615 bytes. Artifact ID is 15716758606
+2026-12-03T12:25:32.7704154Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47102460839/artifacts/15716758606
+2026-12-03T12:25:32.8010309Z Post job cleanup.
+2026-12-03T12:25:32.9588564Z Post job cleanup.
+2026-12-03T12:25:33.1690789Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T12:25:33.1966423Z git version 2.56.1.windows.1
+2026-12-03T12:25:33.2021878Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\45fd152d-5cb0-48e2-9e0f-f67ecd2a9650\.gitconfig'
+2026-12-03T12:25:33.2045451Z Temporarily overriding HOME='D:\a\_temp\45fd152d-5cb0-48e2-9e0f-f67ecd2a9650' before making global git config changes
+2026-12-03T12:25:33.2046809Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:25:33.2058160Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T12:25:33.2366494Z Removing SSH command configuration
+2026-12-03T12:25:33.2377525Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:25:33.2691920Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T12:25:33.7496954Z Removing HTTP extra header
+2026-12-03T12:25:33.7507196Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:25:33.7810758Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T12:25:34.2744851Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:25:34.2756183Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:25:34.3056499Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T12:25:34.7997202Z Cleaning up orphan processes

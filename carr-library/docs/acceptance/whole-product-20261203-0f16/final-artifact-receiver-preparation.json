@@ -1,0 +1,51 @@
+{
+  "schema": "res02-final-artifact-receiver-preparation/1",
+  "status": "READY_SOURCE_NOT_EXECUTED",
+  "files": [
+    {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "git_blob": "447338461dcd81666539f488a4acea98d88c91c4"
+    },
+    {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "git_blob": "f9d915c01618c021964e9ccdb1532112925002e9"
+    }
+  ],
+  "independent_source_review": "076409c6ad3fe2009ce8d09e106e2109e5bff611",
+  "trusted_offline_receiver": "de7fc3d35291bc2bfd10d6c2b04ef63319ffae5a",
+  "exact_reused_transport": "2b4eb5be7e60ce93b09c89c22ba4e6d0755b1d20",
+  "release": {
+    "source_commit": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "source_tree": "0cdc06b24b3c0e178eb1d51df60a9baef2e367c9",
+    "product_tree": "50fd8619b82e16fe7872f6b5ace815402a55fe51",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "public_runs": {
+      "carr": 47107164714,
+      "nvda": 47107164785,
+      "voices": 47107164694,
+      "editions": 47107164590
+    }
+  },
+  "future_verification_branch": "diagnostics/res02-final-artifact-receiver-20261203-0f16",
+  "artifact_binding": null,
+  "required_actual_artifact_fields": [
+    "id",
+    "bytes",
+    "sha256",
+    "carr_run_attempt"
+  ],
+  "core_manifest": "Observed only after exact receiver verification of the source-bound receipt chain.",
+  "private_join_binding": "UNBOUND",
+  "execution": {
+    "compile": "NOT_RUN",
+    "download": "NOT_RUN",
+    "offline_receipt_verification": "NOT_RUN",
+    "payload_execution": "NOT_RUN",
+    "archive_extraction": "NOT_RUN"
+  },
+  "publication": {
+    "refs_changed": false,
+    "workflow_started": false
+  },
+  "remaining": "Bind actual successful producer artifact metadata, update the workflow wrapper hash, independently review that bounded binding delta, then publish only the isolated read-only verification branch. A source recut also requires replacement source/tree/product and actual public run pins. Exit zero verifies the exact public core artifact and its four gates, not whole-product private or manual acceptance."
+}

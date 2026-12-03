@@ -1,0 +1,21 @@
+{
+  "schema": "res02-uk-guide-modal-order-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "/root/research_e2e",
+  "base_blob": "adc2bf3de7861bfaaa25f0e0b5dd01f82810e90e",
+  "candidate_blob": "0066ac70a5baceb8e8a5ba64774a7bef78fb161d",
+  "exact_hunks": 2,
+  "reverse_to_baseline_byte_exact": true,
+  "checks": [
+    "Step 8 now changes the resource allowance in the main window and closes the resource dialog before Ctrl+Alt+J and the local-model modal dialogs. The existing eight-GiB value is unchanged.",
+    "Step 12 now changes the resource allowance in the main window before opening translation/setup modals. The required six-GiB production reservation is unchanged, and an existing eight-GiB allowance remains valid.",
+    "Download sizes, explicit consent, model startup/health, translation languages/export, source review and all other guide instructions are unchanged.",
+    "No MusicGen minimum memory requirement, new workflow gate, production behavior or runtime success claim was introduced."
+  ],
+  "translation_modal_sources": {
+    "dialog": "02452c892fcdbabbcb25e3d5b3e39723e72a70a2",
+    "setup_dialog": "145b1165b7d061b064eb381da06e3b17b9b70732"
+  },
+  "runtime_execution": "NOT_RUN by this documentation review",
+  "mutation": "Review blob only; no refs or CI."
+}

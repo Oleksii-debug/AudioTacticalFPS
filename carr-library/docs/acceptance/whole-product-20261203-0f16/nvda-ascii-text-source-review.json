@@ -1,0 +1,98 @@
+{
+  "schema": "res02-nvda-native-text-api-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "/root/research_e2e",
+  "reviewed_at_utc": "2026-12-03 12:11:46 UTC",
+  "candidates": {
+    "carr-library/scripts/windows_nvda_smoke.py": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+    "carr-library/tests/ui/test_nvda_observation_contract.py": "44f2007db16ecc956d008b3bc531be13f867c0c8"
+  },
+  "baselines": {
+    "probe": "f28c8f9f33b9168b132fee16c55a606aa3c16566",
+    "oracle_tests": "be4378422702c47d25e684dbfe15a95d86e49d8d"
+  },
+  "actual_failure_authority": {
+    "source": "d7f3e9033143ab763e803ccf29611bd729e0b80a",
+    "english_raw_blob": "e154c39d9c6d750f0943999f991c6e9d2010c2ca",
+    "ukrainian_raw_blob": "451b861b2f08fd29460e521dc75207f303b90223",
+    "independently_parsed_modes": [
+      {
+        "language": "en",
+        "mode": "source",
+        "source": "d7f3e9033143ab763e803ccf29611bd729e0b80a",
+        "status": "FAIL",
+        "checks": 11,
+        "allChecksPass": true,
+        "lastCheck": "Ctrl+G opens reading position",
+        "errorTail": "TypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'"
+      },
+      {
+        "language": "en",
+        "mode": "installed",
+        "source": "d7f3e9033143ab763e803ccf29611bd729e0b80a",
+        "status": "FAIL",
+        "checks": 11,
+        "allChecksPass": true,
+        "lastCheck": "Ctrl+G opens reading position",
+        "errorTail": "TypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'"
+      },
+      {
+        "language": "uk",
+        "mode": "source",
+        "source": "d7f3e9033143ab763e803ccf29611bd729e0b80a",
+        "status": "FAIL",
+        "checks": 11,
+        "allChecksPass": true,
+        "lastCheck": "Ctrl+G opens reading position",
+        "errorTail": "TypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'"
+      },
+      {
+        "language": "uk",
+        "mode": "installed",
+        "source": "d7f3e9033143ab763e803ccf29611bd729e0b80a",
+        "status": "FAIL",
+        "checks": 11,
+        "allChecksPass": true,
+        "lastCheck": "Ctrl+G opens reading position",
+        "errorTail": "TypeError: UIActionSimulator.Text(): argument 1 has unexpected type 'str'"
+      }
+    ]
+  },
+  "primary_api_authority": {
+    "repository": "wxWidgets/Phoenix",
+    "ref": "wxPython-4.2.4",
+    "path": "unittests/test_uiaction.py",
+    "git_blob": "1186453c7fe9a30bb06755f958657ecfbfc3ef13",
+    "url": "https://github.com/wxWidgets/Phoenix/blob/wxPython-4.2.4/unittests/test_uiaction.py",
+    "observed_contract": "The upstream test_uiactionKeyboardText passes b\"This is a test\" to wx.UIActionSimulator.Text."
+  },
+  "review": {
+    "probe_change": "Only simulator.Text(value) becomes simulator.Text(value.encode(\"ascii\")); reversing it restores every baseline byte.",
+    "source_guards": "The original isascii check and own_foreground call remain in the original order; false native Text return remains an action failure.",
+    "native_acceptance": "All 36 existing action/check scenarios, PID/freshness/TextInfo/speech requirements, deadlines and cleanup remain byte-unchanged.",
+    "oracle_tests": "All original 27 test methods and assertions are byte-preserved; four added cases exercise the actual nested source helper with a bytes-only API boundary.",
+    "regression_scope": [
+      "All four real scenario input strings reach the native boundary as unchanged ASCII bytes after foreground admission.",
+      "Non-ASCII synthetic input is still rejected without text injection.",
+      "A false native return still fails the action.",
+      "An unowned foreground refuses all text injection."
+    ],
+    "no_product_changes": true,
+    "reverse_tests_exact": true,
+    "original_failure_is_preserved": true
+  },
+  "limits": {
+    "regression_test_execution": "NOT_RUN",
+    "candidate_compile": "NOT_RUN",
+    "corrected_native_input": "NOT_RUN",
+    "corrected_full_36_step_nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN"
+  },
+  "findings": [],
+  "mutations": "Review blob only; no refs or workflow execution.",
+  "path_binding": "Both baseline paths independently resolved from the untruncated immutable 3cd Git tree.",
+  "supersedes_unreferenced_draft": {
+    "blob": "4c3259a6ac90d5665dcaca5a9c7836339feafa70",
+    "reason": "Corrected the oracle test path metadata to its actual Git tree path; candidate SHA and review conclusions unchanged."
+  }
+}
