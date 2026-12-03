@@ -1,0 +1,51 @@
+name: Inspect retained private ASR preparation failure
+run-name: Read-only private ASR diagnostic / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/inspect-asr-owner-failure-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-asr-private-failure-inspection.yml
+      - carr-library/scripts/inspect_private_asr_failure.py
+permissions:
+  contents: read
+jobs:
+  inspect-private-asr:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - name: Preserve admitted source bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Parse source without reading private inputs
+        timeout-minutes: 1
+        shell: pwsh
+        run: |
+          $source = @'
+          import ast, pathlib
+          for name in ('inspect_private_asr_failure.py', 'materialize_supplied_asr_inputs.py', 'publish_owner_draft.py'):
+              raw = pathlib.Path('carr-library/scripts', name).read_bytes()
+              ast.parse(raw, filename=name, feature_version=(3, 11))
+              compile(raw, name, 'exec', dont_inherit=True)
+          '@
+          $source | & python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Read only the exact retained archive and print public-source-safe classification
+        timeout-minutes: 4
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 carr-library/scripts/inspect_private_asr_failure.py --qualification-root $env:GITHUB_WORKSPACE --qualification-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
