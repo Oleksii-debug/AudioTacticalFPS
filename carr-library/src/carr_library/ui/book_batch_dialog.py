@@ -7,6 +7,8 @@ from ..audio.book_audio import BookAudioService, BookReview
 from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
 from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
 from ..audio.models import Role
+from .research_actions import localize_dialog_buttons
+from .studio_dialog_language import dialog_translator
 
 
 HELP = (
@@ -27,6 +29,141 @@ HELP = (
     'line retains approximate whole-line text scope; it never invents word timing. '
     'Verify measured publication uses a saved receipt and the explicitly selected existing ZIP after restore.'
 )
+
+
+_UK = {
+    "Reviewed books — ordered audio batch": "Перевірені книжки — впорядкований пакет озвучення",
+    "Reviewed multi-book audio workspace": "Робоче місце перевірки озвучення кількох книжок",
+    "Batch title": "Назва пакета",
+    "Reviewed books in execution order": "Перевірені книжки в порядку виконання",
+    "Explicit local voice for the next review": "Явно вибраний локальний голос для наступного перегляду",
+    "Language for the next review": "Мова для наступного перегляду",
+    "Speech rate from -10 to 10": "Темп мовлення від -10 до 10",
+    "Speech pitch from -10 to 10": "Висота голосу від -10 до 10",
+    "Speech volume from 0 to 1": "Гучність мовлення від 0 до 1",
+    "Stereo position from -1 left to 1 right": "Стереопозиція від -1 ліворуч до 1 праворуч",
+    "Split mode for the next review": "Режим поділу для наступного перегляду",
+    "Characters per part when using characters mode": "Символів у частині для режиму characters",
+    "Isolated regular expression when using regex mode": "Ізольований регулярний вираз для режиму regex",
+    "Ignore case for regex": "Не враховувати регістр у регулярному виразі",
+    "Explicit case-insensitive matching": "Явне зіставлення без урахування регістру",
+    "Part filename template": "Шаблон імен файлів частин",
+    "Output format for the next review": "Формат результату для наступного перегляду",
+    "Sample rate for the next review": "Частота дискретизації для наступного перегляду",
+    "First source position; blank means first": "Початкова позиція в джерелі; порожнє поле означає початок",
+    "Last source position; blank means last": "Кінцева позиція в джерелі; порожнє поле означає кінець",
+    "Completed part number for measured splitting": "Номер завершеної частини для поділу за виміряною тривалістю",
+    "Maximum measured part duration in milliseconds": "Максимальна виміряна тривалість частини в мілісекундах",
+    "Measured PCM part filename template": "Шаблон імен файлів виміряних частин PCM",
+    "Explicit measured publication ZIP path": "Явно вибраний шлях ZIP для публікації виміряних частин",
+    "Exact review, progress and retained result": "Точний перегляд, перебіг і збережений результат",
+    "Refresh local voices": "Оновити локальні голоси",
+    "Add selected library book": "Додати вибрану книжку з бібліотеки",
+    "Replace selected review": "Замінити вибраний перегляд",
+    "Move up": "Перемістити вгору",
+    "Move down": "Перемістити вниз",
+    "Remove reviewed book": "Вилучити перевірену книжку",
+    "Choose output for selected book": "Вибрати місце результатів для вибраної книжки",
+    "Choose output for all books": "Вибрати місце результатів для всіх книжок",
+    "Preview exact batch": "Переглянути точний пакет",
+    "Prepare managed parts": "Підготувати керовані частини",
+    "Run or resume": "Запустити або продовжити",
+    "Pause": "Призупинити",
+    "Cancel invocation": "Скасувати цей запуск",
+    "Choose new measured ZIP": "Вибрати новий ZIP виміряних частин",
+    "Preview measured PCM parts": "Переглянути виміряні частини PCM",
+    "Publish reviewed measured parts": "Опублікувати перевірені виміряні частини",
+    "Verify measured publication": "Перевірити публікацію виміряних частин",
+    "Open saved batch": "Відкрити збережений пакет",
+    "New batch": "Новий пакет",
+    "Open selected part in Audio Studio": "Відкрити вибрану частину в Аудіостудії",
+    "Help": "Довідка",
+    "Close": "Закрити",
+    "PREPARED — Run is a separate action.": "ПІДГОТОВЛЕНО — запуск виконується окремою дією.",
+    "PREVIEW — no audio has started.": "ПОПЕРЕДНІЙ ПЕРЕГЛЯД — озвучення не розпочато.",
+    "Review SHA-256: ": "SHA-256 перегляду: ",
+    "Voice: %s; language: %s; format: %s; rate: %s": "Голос: %s; мова: %s; формат: %s; частота: %s",
+    "Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s": "Темп мовлення: %s; висота: %s; гучність: %s; стереопозиція: %s; ефектів: %s",
+    "Split: %s; exact parts: %d": "Поділ: %s; точних частин: %d",
+    "%d. Characters %d..%d; %s": "%d. Символи %d..%d; %s",
+    "MEASURED PREVIEW — no output has been published.": "ПЕРЕГЛЯД ВИМІРЯНИХ ЧАСТИН — результат не опубліковано.",
+    "Approval SHA-256: ": "SHA-256 погодження: ",
+    "%d exact frames; %d Hz; stereo PCM16.": "%d точних кадрів; %d Гц; стерео PCM16.",
+    "%d. Frames %d..%d; %.6f seconds; %s": "%d. Кадри %d..%d; %.6f секунди; %s",
+    "%d. %s; %s; %s; %d parts%s": "%d. %s; %s; %s; частин: %d%s",
+    "; output not reviewed": "; місце результатів не перевірено",
+    "The operation stopped. Existing managed parts and accepted exports are retained.": "Операцію зупинено. Наявні керовані частини й погоджені експорти збережено.",
+    "Book operation could not start. Wait for the current desktop operation.": "Не вдалося розпочати операцію з книжками. Дочекайтеся завершення поточної операції програми.",
+    "Choose an existing reviewed item.": "Виберіть наявний перевірений елемент.",
+    "Retained source preview: %d exact parts. Choose an output parent and Preview entire batch.": "Перегляд збереженого джерела: точних частин — %d. Виберіть папку результатів і перегляньте весь пакет.",
+    "Capturing exact retained book source and split": "Збереження точного джерела книжки та його поділу",
+    "Choose exact current source bookmarks.": "Виберіть точні закладки поточної версії джерела.",
+    "Book split bookmarks": "Закладки для поділу книжки",
+    "Reading current bookmark choices": "Читання доступних закладок",
+    "Invocation ": "Запуск ",
+    ". Completed parts keep their verified receipts.\n": ". Завершені частини зберігають перевірені квитанції.\n",
+    "Retained completions reused: %d; these are not new synthesis or engine qualification.\n": "Повторно використано збережених результатів: %d; це не новий синтез і не перевірка рушія.\n",
+    "Running reviewed book batch": "Виконання перевіреного пакета книжок",
+    "Preparing managed book parts": "Підготовка керованих частин книжок",
+    "Reviewing exact ordered book destinations": "Перегляд точних місць результатів у заданому порядку",
+    "Measured PCM publication ": "Публікація виміряних частин PCM ",
+    ". Receipt: ": ". Квитанція: ",
+    "Publishing exact retained PCM frames": "Публікація точних збережених кадрів PCM",
+    "Reviewing exact completed PCM frames": "Перегляд точних завершених кадрів PCM",
+    "Saved measured publication receipts": "Збережені квитанції публікації виміряних частин",
+    "Verifying existing measured archive and receipt": "Перевірка наявного архіву виміряних частин і квитанції",
+    "Exact measured publication verified: ": "Точну публікацію виміряних частин перевірено: ",
+    "\nNo new synthesis or runtime qualification.": "\nНовий синтез або перевірку середовища виконання не проводили.",
+    "Reading saved measured publication metadata": "Читання збережених метаданих публікації виміряних частин",
+    "Stop requested; waiting for the owned worker and current publication to settle.": "Запитано зупинку; очікування завершення керованого працівника й поточної публікації.",
+    "Explicitly choose a local voice and language. No first voice is selected automatically.": "Явно виберіть локальний голос і мову. Перший голос не вибирається автоматично.",
+    "Discovering current local voice profiles": "Пошук поточних локальних голосових профілів",
+    "Choose an existing external export parent": "Виберіть наявну зовнішню папку для експорту",
+    "Choose a new measured PCM archive": "Виберіть новий архів виміряних частин PCM",
+    "Measured PCM ZIP (*.zip)|*.zip": "ZIP виміряних частин PCM (*.zip)|*.zip",
+    "Saved ordered book batches": "Збережені впорядковані пакети книжок",
+    "Opening retained book plans": "Відкриття збережених планів книжок",
+    "Listing retained book batch reviews": "Читання списку збережених переглядів пакетів книжок",
+    "Managed book part": "Керована частина книжки",
+    "Opening the source-bound managed part": "Відкриття керованої частини, прив’язаної до джерела",
+    "Saved reviews opened. Explicitly choose new output parents and Preview before Run.": "Збережені перегляди відкрито. Явно виберіть нові папки результатів і виконайте перегляд перед запуском.",
+    "Closing after the owned book operation settles; existing receipts are retained.": "Вікно закриється після завершення керованої операції з книжкою; наявні квитанції збережено.",
+    "Book batch could not open: {error}": "Не вдалося відкрити пакет книжок: {error}",
+    "The selected reviewed book changed. Select it again.": "Вибрана перевірена книжка змінилася. Виберіть її знову.",
+    "Move one reviewed book up or down.": "Перемістіть одну перевірену книжку вгору або вниз.",
+    "Add reviewed books and explicitly choose every output parent first.": "Спочатку додайте перевірені книжки й явно виберіть кожну папку результатів.",
+    "The selection changed while reviewing. Preview the current order again.": "Вибір змінився під час перегляду. Перегляньте поточний порядок знову.",
+    "The returned review belongs to another ordered selection.": "Отриманий перегляд належить іншій впорядкованій добірці.",
+    "The returned book review differs from the exact selected plan or output.": "Отриманий перегляд книжки відрізняється від точного вибраного плану або місця результатів.",
+    "The returned book review has inconsistent output destinations.": "Отриманий перегляд книжки містить неузгоджені місця результатів.",
+    "Opening retained book plans was stopped.": "Відкриття збережених планів книжок зупинено.",
+    "Select an existing library first.": "Спочатку виберіть наявну бібліотеку.",
+    "The active library changed. Reopen the book review in its original scope.": "Активна бібліотека змінилася. Відкрийте перегляд книжок у початковій бібліотеці й темі.",
+    "Choose a reviewed book.": "Виберіть перевірену книжку.",
+    "Wait for or stop the current operation first.": "Спочатку дочекайтеся завершення поточної операції або зупиніть її.",
+    "The book operation was not accepted or is no longer current.": "Операцію з книжкою не прийнято або вона більше не є поточною.",
+    "Book operation stopped before starting.": "Операцію з книжкою зупинено до її початку.",
+    "Refresh local voices and explicitly select one before capture.": "Перед збереженням джерела оновіть локальні голоси та явно виберіть один із них.",
+    "Select a retained source in Books and Collections first.": "Спочатку виберіть збережене джерело в розділі «Книжки й колекції».",
+    "Select a retained source first.": "Спочатку виберіть збережене джерело.",
+    "The reviewed order changed during source capture.": "Порядок перевірених книжок змінився під час збереження джерела.",
+    "The selected book changed during capture. Select and review it again.": "Вибрана книжка змінилася під час збереження джерела. Виберіть і перевірте її знову.",
+    "This source has no current reading bookmarks.": "Це джерело не має закладок поточної версії.",
+    "Preview the exact current batch first.": "Спочатку перегляньте точний поточний пакет.",
+    "Prepare the exact reviewed managed parts before Run.": "Перед запуском підготуйте точні перевірені керовані частини.",
+    "Enter or choose an explicit ZIP path before measured review or verification.": "Перед переглядом або перевіркою виміряних частин введіть чи виберіть явний шлях ZIP.",
+    "The selected Book, measured settings or destination changed. Preview again.": "Вибрана книжка, параметри виміряних частин або місце результату змінилися. Виконайте перегляд знову.",
+    "Preview these exact measured frames and destination before Publish.": "Перед публікацією перегляньте ці точні виміряні кадри й місце результату.",
+    "Choose a new measured ZIP filename; completed output is never overwritten.": "Виберіть нове ім’я ZIP виміряних частин; завершений результат ніколи не перезаписується.",
+    "Wait for or stop the current book operation.": "Дочекайтеся завершення поточної операції з книжками або зупиніть її.",
+    "Finish the current desktop operation first.": "Спочатку завершіть поточну операцію програми.",
+    HELP: (
+        "Виберіть збережене джерело в розділі «Книжки й колекції», а потім натисніть «Додати вибрану книжку з бібліотеки». Кожен рядок зберігає власне дослівне джерело, поділ, голос і формат. Команди «Перемістити вгору» та «Перемістити вниз» задають точний порядок виконання. Зміна параметрів нижче стосується лише наступного перегляду. Команда «Замінити вибраний перегляд» повторно зберігає джерело цієї книжки.\n\n"
+        "Перегляд показує всі точні імена вихідних файлів і не запускає озвучення. Підготовка зберігає звичайні проєкти Аудіостудії. Запуск виконується окремо: перед повторним використанням перевіряються квитанції завершення й файли. Призупинення або скасування зупиняє цей запуск; наявні керовані частини залишаються доступними для окремого пізнішого запуску. Збережений пакет не містить дозволу на запис результатів. Після повторного відкриття знову виберіть і перевірте місце результатів.\n\n"
+        "Обмеження: 32 книжки, 256 частин, загалом вісім мільйонів вибраних символів; два мільйони на книжку. Межі символів, сторінок і заголовків є точними діапазонами джерела, а не оцінками тривалості. Частина, прив’язана до джерела, залишається незмінною; для виконавських правок використовуйте окрему копію для читання. Повна резервна копія бібліотеки разом зберігає плани книжок, оригінали та кероване аудіо.\n\n"
+        "Поділ за виміряною тривалістю використовує одну вже завершену вибрану частину книжки. Введіть номер частини, максимальну тривалість у мілісекундах і новий шлях ZIP, потім перегляньте виміряні частини й окремо опублікуйте їх. Кадри PCM у RIFF/RF64 копіюються точно, без активного голосу чи декодера. Якщо межа проходить усередині репліки, зберігається приблизна прив’язка до тексту цілої репліки; часові межі слів не вигадуються. Перевірка публікації виміряних частин використовує збережену квитанцію та явно вибраний наявний ZIP після відновлення."
+    ),
+}
 
 
 class BookWorkspace:
@@ -142,30 +279,32 @@ class BookWorkspace:
         self.invalidate()
 
 
-def review_text(batch, plans, reviewed):
-    lines = ['PREPARED — Run is a separate action.' if reviewed.prepared else 'PREVIEW — no audio has started.',
-             batch.title, 'Review SHA-256: ' + reviewed.fingerprint]
+def review_text(batch, plans, reviewed, *, translate=None):
+    tr = translate if translate is not None else lambda message: message
+    lines = [tr('PREPARED — Run is a separate action.' if reviewed.prepared else 'PREVIEW — no audio has started.'),
+             batch.title, tr('Review SHA-256: ') + reviewed.fingerprint]
     for number, (plan, review) in enumerate(zip(plans, reviewed.books), 1):
         lines += ['', '%d. %s' % (number, plan.source['title']),
-                  'Voice: %s; language: %s; format: %s; rate: %s' %
+                  tr('Voice: %s; language: %s; format: %s; rate: %s') %
                   (plan.role.voice, plan.role.language, plan.format, plan.sample_rate),
-                  'Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s' %
+                  tr('Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s') %
                   (plan.role.rate, plan.role.pitch, plan.role.volume, plan.role.pan, len(plan.role.effects)),
-                  'Split: %s; exact parts: %d' % (plan.options.mode, len(plan.parts))]
+                  tr('Split: %s; exact parts: %d') % (plan.options.mode, len(plan.parts))]
         for index, (part, destination) in enumerate(zip(plan.parts, review.destinations), 1):
-            lines.append('%d. Characters %d..%d; %s' % (index, part.start, part.end, destination))
+            lines.append(tr('%d. Characters %d..%d; %s') % (index, part.start, part.end, destination))
         lines += plan.source['warnings']
     return '\n'.join(lines)
 
 
-def duration_text(review):
+def duration_text(review, *, translate=None):
+    tr = translate if translate is not None else lambda message: message
     pcm = review['content']['pcm']
-    lines = ['MEASURED PREVIEW — no output has been published.',
-        'Approval SHA-256: ' + review['approval_sha256'], review['output'],
-        '%d exact frames; %d Hz; stereo PCM16.' % (pcm['frames'], pcm['sample_rate']),
+    lines = [tr('MEASURED PREVIEW — no output has been published.'),
+        tr('Approval SHA-256: ') + review['approval_sha256'], review['output'],
+        tr('%d exact frames; %d Hz; stereo PCM16.') % (pcm['frames'], pcm['sample_rate']),
         review['content']['notice']]
     for part in review['content']['parts']:
-        lines.append('%d. Frames %d..%d; %.6f seconds; %s' % (
+        lines.append(tr('%d. Frames %d..%d; %.6f seconds; %s') % (
             part['index'], part['start_frame'], part['end_frame'],
             part['frames'] / pcm['sample_rate'], part['name']))
     return '\n'.join(lines)
@@ -177,6 +316,7 @@ class BookBatchDialog:
             import wx as wx_module
         wx = self.wx = wx_module
         self.frame, self.library, self.scope = frame, frame.library, frame.active
+        tr = self._text
         if self.scope is None:
             raise ValueError('Select an existing library first.')
         self.books = service or BookAudioService(self.library, self.scope[0])
@@ -189,14 +329,15 @@ class BookBatchDialog:
         self.displayed = ()
         self.voices = ()
         self.measured, self.duration_generation = None, 0
-        self.dialog = wx.Dialog(frame, title='Reviewed books — ordered audio batch', size=(980, 850),
+        self.dialog = wx.Dialog(frame, title=tr('Reviewed books — ordered audio batch'), size=(980, 850),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self.dialog.SetName('Reviewed multi-book audio workspace')
+        self.dialog.SetName(tr('Reviewed multi-book audio workspace'))
         self.dialog_id = self.dialog.GetId()
         self.body = wx.ScrolledWindow(self.dialog, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
         self.body.SetScrollRate(0, 12)
         layout = wx.BoxSizer(wx.VERTICAL)
         def field(caption, factory=wx.TextCtrl, **kwargs):
+            caption = tr(caption)
             layout.Add(wx.StaticText(self.body, label=caption), 0, wx.ALL, 3)
             item = factory(self.body, **kwargs)
             item.SetName(caption.replace('&', ''))
@@ -215,7 +356,7 @@ class BookBatchDialog:
         self.characters = field('Characters per part when using characters mode', value='10000')
         self.pattern = field('Isolated regular expression when using regex mode', value='')
         self.pattern.SetMaxLength(1000)
-        self.ignore_case = field('Ignore case for regex', wx.CheckBox, label='Explicit case-insensitive matching')
+        self.ignore_case = field('Ignore case for regex', wx.CheckBox, label=tr('Explicit case-insensitive matching'))
         self.template = field('Part filename template', value='{index:04d} - {book} - {part}')
         self.format = field('Output format for the next review', wx.Choice, choices=list(FORMATS))
         self.format.SetSelection(0)
@@ -231,7 +372,7 @@ class BookBatchDialog:
         for control in (self.duration_index, self.duration_ms, self.duration_template, self.duration_output):
             control.Bind(wx.EVT_TEXT, self.duration_changed)
         self.report_box = field('Exact review, progress and retained result', style=wx.TE_MULTILINE | wx.TE_READONLY,
-                                value=HELP)
+                                value=tr(HELP))
         self.report_box.SetMinSize((-1, 230))
         self.buttons = {}
         for definitions in (
@@ -247,6 +388,7 @@ class BookBatchDialog:
                  ('help', 'Help'), ('close', 'Close')]):
             row = wx.WrapSizer(wx.HORIZONTAL)
             for key, label in definitions:
+                label = tr(label)
                 button = wx.Button(self.body, wx.ID_CANCEL if key == 'close' else wx.ID_ANY, label)
                 button.SetName(label)
                 button.Bind(wx.EVT_BUTTON, lambda event, key=key: self.dispatch(key))
@@ -262,6 +404,9 @@ class BookBatchDialog:
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
         self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self.destroyed)
         self.controls()
+
+    def _text(self, message, **values):
+        return dialog_translator(self.frame, _UK)(message, **values)
 
     def guard(self):
         if (not self.alive or getattr(self.frame, '_closing', False)
@@ -309,9 +454,9 @@ class BookBatchDialog:
 
     def render(self, keep=None):
         self.displayed = tuple(row['plan'].id for row in self.state.rows)
-        self.selected.SetItems(['%d. %s; %s; %s; %d parts%s' %
+        self.selected.SetItems([self._text('%d. %s; %s; %s; %d parts%s') %
             (index, row['plan'].source['title'], row['plan'].role.voice, row['plan'].format,
-             len(row['plan'].parts), '; output not reviewed' if row['output'] is None else '')
+             len(row['plan'].parts), self._text('; output not reviewed') if row['output'] is None else '')
             for index, row in enumerate(self.state.rows, 1)])
         self.selected.SetSelection(self.displayed.index(keep) if keep in self.displayed else self.wx.NOT_FOUND)
         self.controls()
@@ -371,14 +516,14 @@ class BookBatchDialog:
             try:
                 self.guard()
                 if error is not None:
-                    self.report(error)
+                    self.report(self._text(str(error)))
                 elif accept_after_stop or not self.stopped():
                     done(value)
                 else:
-                    self.report('The operation stopped. Existing managed parts and accepted exports are retained.')
+                    self.report(self._text('The operation stopped. Existing managed parts and accepted exports are retained.'))
             except Exception as exc:
                 if self.alive and token == self.operation_token:
-                    self.report(exc)
+                    self.report(self._text(str(exc)))
             # A result handler may open another operation or close the view.
             # The older acknowledgement must never move its focus or controls.
             if self.alive and token == self.operation_token:
@@ -386,7 +531,7 @@ class BookBatchDialog:
                 if self.alive and token == self.operation_token and not self.busy:
                     self.report_box.SetFocus()
         try:
-            accepted = self.frame.run_job(label, work, done=lambda value: settled(value),
+            accepted = self.frame.run_job(self._text(label), work, done=lambda value: settled(value),
                                           failed=lambda error: settled(error=error))
         except BaseException:
             acknowledged = True
@@ -400,7 +545,7 @@ class BookBatchDialog:
             if token == self.operation_token:
                 self.busy = False
                 self.operation_finished = True
-                self.report('Book operation could not start. Wait for the current desktop operation.')
+                self.report(self._text('Book operation could not start. Wait for the current desktop operation.'))
                 self.controls()
 
     def _worker_settled(self, token):
@@ -419,8 +564,10 @@ class BookBatchDialog:
 
     def _choices(self, title, labels):
         wx = self.wx
-        prompt = wx.SingleChoiceDialog(self.dialog, 'Choose an existing reviewed item.', title, labels)
+        prompt = wx.SingleChoiceDialog(self.dialog, self._text('Choose an existing reviewed item.'),
+            self._text(title), labels)
         try:
+            localize_dialog_buttons(prompt, self.frame, wx)
             if prompt.ShowModal() != wx.ID_OK:
                 return None
             selected = prompt.GetSelection()
@@ -479,7 +626,7 @@ class BookBatchDialog:
                     raise ValueError('The selected book changed during capture. Select and review it again.')
                 self.state.add(plan, replace_id=identity)
                 self.render(plan.id)
-                self.report('Retained source preview: %d exact parts. Choose an output parent and Preview entire batch.' % len(plan.parts))
+                self.report(self._text('Retained source preview: %d exact parts. Choose an output parent and Preview entire batch.') % len(plan.parts))
             self.begin('Capturing exact retained book source and split', work, accepted)
         if settings['options'].mode != 'bookmarks':
             create()
@@ -490,9 +637,10 @@ class BookBatchDialog:
             valid = [row['bookmark'] for row in rows if row['current_revision']]
             if not valid:
                 raise ValueError('This source has no current reading bookmarks.')
-            prompt = wx.MultiChoiceDialog(self.dialog, 'Choose exact current source bookmarks.',
-                'Book split bookmarks', [item.label for item in valid])
+            prompt = wx.MultiChoiceDialog(self.dialog, self._text('Choose exact current source bookmarks.'),
+                self._text('Book split bookmarks'), [item.label for item in valid])
             try:
+                localize_dialog_buttons(prompt, self.frame, wx)
                 if prompt.ShowModal() != wx.ID_OK:
                     return
                 indices = tuple(prompt.GetSelections())
@@ -520,12 +668,12 @@ class BookBatchDialog:
             if run:
                 reused = sum(bool(item.get('retained_completion')) for row in value['books']
                              for item in row['items'])
-                self.report('Invocation ' + value['status'] + '. Completed parts keep their verified receipts.\n' +
-                            ('Retained completions reused: %d; these are not new synthesis or engine qualification.\n' % reused) +
+                self.report(self._text('Invocation ') + value['status'] + self._text('. Completed parts keep their verified receipts.\n') +
+                            (self._text('Retained completions reused: %d; these are not new synthesis or engine qualification.\n') % reused) +
                             str(value['stored']))
             else:
                 self.state.accept_review(snapshot, value)
-                self.report(review_text(batch, plans, value))
+                self.report(review_text(batch, plans, value, translate=self._text))
         if run:
             token = self.operation_token + 1
             operation = lambda: self.groups.run(batch.id, outputs, approval=approved.fingerprint,
@@ -594,7 +742,7 @@ class BookBatchDialog:
         def accepted(value):
             if publish:
                 self.measured = None
-                message = ('Measured PCM publication ' + value['status'] + '. Receipt: ' + value['id']
+                message = (self._text('Measured PCM publication ') + value['status'] + self._text('. Receipt: ') + value['id']
                     + '\n' + value['output'] + '\n' + value['notice'])
                 if value.get('cleanup_warning'):
                     message += '\n' + value['cleanup_warning']
@@ -602,7 +750,7 @@ class BookBatchDialog:
             else:
                 self._duration_guard(snapshot)
                 self.measured = (snapshot, approval, value)
-                self.report(duration_text(value))
+                self.report(duration_text(value, translate=self._text))
         self.begin('Publishing exact retained PCM frames' if publish else 'Reviewing exact completed PCM frames',
                    work, accepted, accept_after_stop=publish)
 
@@ -621,8 +769,8 @@ class BookBatchDialog:
                 return self.books.verify_duration(identity, index, receipt_id, output=selected,
                                                    cancelled=self.stopped)
             self.begin('Verifying existing measured archive and receipt', verify,
-                lambda row: self.report('Exact measured publication verified: ' + row['id']
-                    + '\n' + row['output'] + '\nNo new synthesis or runtime qualification.'))
+                lambda row: self.report(self._text('Exact measured publication verified: ') + row['id']
+                    + '\n' + row['output'] + self._text('\nNo new synthesis or runtime qualification.')))
         self.begin('Reading saved measured publication metadata',
                    lambda: self.books.duration_publications(identity, index), listed)
 
@@ -636,13 +784,13 @@ class BookBatchDialog:
                     return
                 self.action = key
                 self.cancel.set()
-                self.report('Stop requested; waiting for the owned worker and current publication to settle.')
+                self.report(self._text('Stop requested; waiting for the owned worker and current publication to settle.'))
                 return
             self.guard()
             if self.busy:
                 raise ValueError('Wait for or stop the current book operation.')
             if key == 'help':
-                self.report(HELP)
+                self.report(self._text(HELP))
             elif key in ('add', 'replace'):
                 self.capture(replace=key == 'replace')
             elif key == 'voices':
@@ -650,7 +798,7 @@ class BookBatchDialog:
                     self.voices = tuple(value for value in values if value.get('available', True))
                     self.voice.SetItems([value['name'] + ' — ' + value['id'] for value in self.voices])
                     self.voice.SetSelection(self.wx.NOT_FOUND)
-                    self.report('Explicitly choose a local voice and language. No first voice is selected automatically.')
+                    self.report(self._text('Explicitly choose a local voice and language. No first voice is selected automatically.'))
                 from .audio_studio import StudioController
                 controller = StudioController(private_root=self.library.root, registry=self.books.engine)
                 def discover():
@@ -671,9 +819,10 @@ class BookBatchDialog:
                 self.render(identity)
             elif key in ('output', 'all_outputs'):
                 identity = self.selection() if key == 'output' else None
-                prompt = self.wx.DirDialog(self.dialog, 'Choose an existing external export parent',
+                prompt = self.wx.DirDialog(self.dialog, self._text('Choose an existing external export parent'),
                                             style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)
                 try:
+                    localize_dialog_buttons(prompt, self.frame, self.wx)
                     if prompt.ShowModal() != self.wx.ID_OK:
                         return
                     path = prompt.GetPath()
@@ -687,9 +836,10 @@ class BookBatchDialog:
             elif key in ('preview', 'prepare', 'run'):
                 self.preview(prepare=key == 'prepare', run=key == 'run')
             elif key == 'duration_choose':
-                prompt = self.wx.FileDialog(self.dialog, 'Choose a new measured PCM archive',
-                    wildcard='Measured PCM ZIP (*.zip)|*.zip', style=self.wx.FD_SAVE)
+                prompt = self.wx.FileDialog(self.dialog, self._text('Choose a new measured PCM archive'),
+                    wildcard=self._text('Measured PCM ZIP (*.zip)|*.zip'), style=self.wx.FD_SAVE)
                 try:
+                    localize_dialog_buttons(prompt, self.frame, self.wx)
                     if prompt.ShowModal() != self.wx.ID_OK:
                         return
                     selected = prompt.GetPath()
@@ -717,7 +867,7 @@ class BookBatchDialog:
                 self.state = BookWorkspace(self.groups)
                 self.title.ChangeValue(self.state.title)
                 self.render()
-                self.report(HELP)
+                self.report(self._text(HELP))
             elif key == 'studio':
                 plan = self.state.rows[self.state.index(self.selection())]['plan']
                 index = self._choices('Managed book part', [part.label for part in plan.parts])
@@ -729,7 +879,7 @@ class BookBatchDialog:
                     self.begin('Opening the source-bound managed part',
                         lambda: StudioController(private_root=self.library.root).open(document), opened)
         except Exception as exc:
-            self.report(exc)
+            self.report(self._text(str(exc)))
 
     def _opened(self, values):
         batch, plans = values
@@ -738,7 +888,7 @@ class BookBatchDialog:
         self.duration_generation += 1
         self.title.ChangeValue(batch.title)
         self.render()
-        self.report('Saved reviews opened. Explicitly choose new output parents and Preview before Run.')
+        self.report(self._text('Saved reviews opened. Explicitly choose new output parents and Preview before Run.'))
 
     def close(self, event=None):
         if self.busy:
@@ -748,7 +898,7 @@ class BookBatchDialog:
                 self.busy = False
                 self.dispose()
                 return
-            self.report('Closing after the owned book operation settles; existing receipts are retained.')
+            self.report(self._text('Closing after the owned book operation settles; existing receipts are retained.'))
             if event is not None and event.CanVeto():
                 event.Veto()
                 return
@@ -790,7 +940,8 @@ class BookBatchActions:
             self.views = [item for item in self.views if item.alive] + [view]
             return view
         except Exception as exc:
-            self.frame.report('Book batch could not open: ' + str(exc))
+            tr = dialog_translator(self.frame, _UK)
+            self.frame.report(tr('Book batch could not open: {error}', error=tr(str(exc))))
 
 
 def install_book_batch_actions(frame):

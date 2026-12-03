@@ -312,7 +312,7 @@ def test_actual_manual_renewal_translates_only_the_completed_status(
         calls = 0
         accepted = None
         def renew(self, request, cancelled):
-            assert not cancelled()
+            assert not cancelled.is_set()
             self.calls += 1
             self.accepted = envelope(signer, grant(clock, sequence=2, request_nonce=request.nonce))
             return self.accepted
