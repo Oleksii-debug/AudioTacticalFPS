@@ -184,7 +184,7 @@ def run_scenario(args, *, installed=None):
 
     def write_text(value):
         own_foreground()
-        if not value.isascii() or not simulator.Text(value):
+        if not value.isascii() or not simulator.Text(value.encode('ascii')):
             raise RuntimeError("Native synthetic text input failed.")
 
     def wait(label, predicate, expected=(), timeout=20):
@@ -230,8 +230,12 @@ def run_scenario(args, *, installed=None):
                  lambda: modal(help_title) is not None, (help_title,))
         yield do("Escape closes the main guide", lambda: keys("ESC"),
                  lambda: modal(help_title) is None)
+        if frame.book.GetPage(1)._selection()[2] is not None:
+            raise AssertionError("The chooser fixture unexpectedly selected a catalog edition.")
         yield do("Ctrl+R opens the real book chooser", lambda: keys("CTRL", "R"),
                  lambda: modal(reader_caption("Read a book")) is not None, (reader_caption("Read a book"), "Resonance fixture"))
+        if modal(reader_caption("Read a book")).GetSelection() != 0:
+            raise AssertionError("The real chooser did not select the first fixture edition.")
         yield do("Enter opens the selected source reader", lambda: keys("ENTER"),
                  lambda: modal(reader_caption("Read book — Resonance fixture")) is not None and focus_name() == reader_caption("Full source page or text segment"),
                  (reader_caption("Full source page or text segment"), "Resonance fixture text"))
@@ -370,13 +374,36 @@ def run_scenario(args, *, installed=None):
     try:
         library = LibraryApp(private / "synthetic-library")
         workspace = library.create_workspace("NVDA keyboard acceptance")
+        primary_id, other_id = "nvda-acceptance-01", "nvda-acceptance-02"
         added = library.add_text(workspace, "Resonance fixture",
                                  "Resonance fixture text. Український оригінал збережено.\n"
                                  "This source is synthetic, local and unchanged by bookmarks.",
-                                 authors=("Synthetic acceptance",))
+                                 authors=("Synthetic acceptance",), edition_id=primary_id)
         if added["state"] != "complete":
             raise RuntimeError("Synthetic source import did not complete.")
+        other = library.add_text(workspace, "Unrelated reference",
+                                 "A quiet garden contains an oak tree and a stone path.",
+                                 authors=("Synthetic acceptance",), edition_id=other_id)
+        if other["state"] != "complete":
+            raise RuntimeError("The second synthetic source import did not complete.")
+        # The real chooser orders by edition ID, not title or import time.
+        ordered = library.browse(workspace, limit=201)
+        if tuple((row.edition_id, row.title) for row in ordered) != (
+                (primary_id, "Resonance fixture"), (other_id, "Unrelated reference")):
+            raise AssertionError("Synthetic chooser order does not match the primary source.")
         frame = DesktopFrame(library, ui_language=args.ui_language)
+        catalog = frame.book.GetPage(1)
+        if (not catalog.ready or catalog.workspace != workspace
+                or tuple(catalog.book_ids) != (primary_id, other_id)):
+            raise AssertionError("The real catalog did not load both fixture editions.")
+        # Catalog refresh selects its first book. Establish the no-selection
+        # fixture before NVDA/native input so Ctrl+R exercises the real chooser.
+        catalog.books.SetSelection(wx.NOT_FOUND)
+        if catalog._selection()[2] is not None:
+            raise AssertionError("The chooser fixture still has a selected catalog edition.")
+        report["fixture"] = dict(workspace=workspace, primary_edition=primary_id,
+                                chooser_order=[row.edition_id for row in ordered],
+                                selected_catalog_edition=catalog._selection()[2])
         simulator = wx.UIActionSimulator()
         process = subprocess.Popen([str(executable), "--minimal", "--replace", "--config-path", str(profile),
                                     "--log-file", str(output / "nvda.log"), "--debug-logging"], env=env)
