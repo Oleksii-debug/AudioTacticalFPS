@@ -256,3 +256,133 @@ def test_unverified_result_never_gets_verified_label():
                 page='p. 5', edition=None, verified=False))
     label = module.result_label(hit)
     assert 'Unknown edition' in label and 'Unverified extraction' in label
+
+
+def _checklist_provider():
+    """Controlled MSAA protocol boundary, without importing native wx."""
+    control = Control(choices=('Raw & source {1}', 'Український оригінал'))
+    control.GetCount.side_effect = lambda: len(control.choices)
+    control.GetString.side_effect = lambda index: control.choices[index]
+    control.IsEnabled.return_value = True
+    control.IsShownOnScreen.return_value = True
+    control.HasFocus.return_value = True
+
+    class Accessible:
+        NotifyEvent = Mock()
+
+        def __init__(self, window):
+            self.window = window
+
+    names = ('SELECTABLE', 'FOCUSABLE', 'UNAVAILABLE', 'INVISIBLE',
+             'SELECTED', 'FOCUSED', 'CHECKED')
+    wx = N(Platform='__WXMSW__', Accessible=Accessible,
+           ACC_SELF=0, ACC_OK=1, ACC_NOT_IMPLEMENTED=2, ACC_INVALID_ARG=3,
+           ROLE_NONE=0, ROLE_SYSTEM_CHECKBUTTON=44,
+           ACC_EVENT_OBJECT_STATECHANGE=0x800a, OBJID_CLIENT=-4,
+           **{'ACC_STATE_SYSTEM_' + name: 1 << index
+              for index, name in enumerate(names)})
+    provider = module._attach_checklist_accessibility(control, wx)
+    control.SetAccessible.assert_called_once_with(provider)
+    assert provider.window is control
+    return control, wx, provider
+
+
+@pytest.mark.parametrize('checked', [False, True])
+@pytest.mark.parametrize('selection', [-1, 0, 1])
+@pytest.mark.parametrize('focused', [False, True])
+def test_msw_checklist_exposes_live_check_state_independently_of_selection(checked, selection, focused):
+    control, wx, provider = _checklist_provider()
+    control.Check(0, checked)
+    control.SetSelection(selection)
+    control.HasFocus.return_value = focused
+    status, state = provider.GetState(1)
+    assert status == wx.ACC_OK
+    assert bool(state & wx.ACC_STATE_SYSTEM_CHECKED) is checked
+    assert bool(state & wx.ACC_STATE_SYSTEM_SELECTED) is (selection == 0)
+    assert bool(state & wx.ACC_STATE_SYSTEM_FOCUSED) is (focused and selection == 0)
+    assert state & wx.ACC_STATE_SYSTEM_FOCUSABLE
+    assert provider.GetRole(1) == (wx.ACC_OK, wx.ROLE_SYSTEM_CHECKBUTTON)
+    # The provider must reread the mark; native Space changes it outside Python.
+    control.Check(0, not checked)
+    assert bool(provider.GetState(1)[1] & wx.ACC_STATE_SYSTEM_CHECKED) is (not checked)
+    assert control.GetSelection() == selection
+    assert not provider.GetState(2)[1] & wx.ACC_STATE_SYSTEM_CHECKED
+
+
+def test_msw_checklist_keeps_raw_names_one_based_children_and_native_self_fallback():
+    control, wx, provider = _checklist_provider()
+    assert provider.GetChildCount() == (wx.ACC_OK, 2)
+    for child_id, label in enumerate(control.choices, 1):
+        assert provider.GetChild(child_id) == (wx.ACC_OK, None)
+        assert provider.GetName(child_id) == (wx.ACC_OK, label)
+    assert provider.GetChild(0) == (wx.ACC_NOT_IMPLEMENTED, None)
+    assert provider.GetName(0) == (wx.ACC_NOT_IMPLEMENTED, '')
+    assert provider.GetRole(0) == (wx.ACC_NOT_IMPLEMENTED, wx.ROLE_NONE)
+    assert provider.GetState(0) == (wx.ACC_NOT_IMPLEMENTED, 0)
+    assert control.choices == ('Raw & source {1}', 'Український оригінал')
+
+
+@pytest.mark.parametrize('child_id', [-1, 3])
+def test_msw_checklist_rejects_nonexistent_children_before_reading_native_rows(child_id):
+    control, wx, provider = _checklist_provider()
+    assert provider.GetChild(child_id) == (wx.ACC_INVALID_ARG, None)
+    assert provider.GetName(child_id) == (wx.ACC_INVALID_ARG, '')
+    assert provider.GetRole(child_id) == (wx.ACC_INVALID_ARG, wx.ROLE_NONE)
+    assert provider.GetState(child_id) == (wx.ACC_INVALID_ARG, 0)
+    control.GetString.assert_not_called()
+    control.IsChecked.assert_not_called()
+
+
+@pytest.mark.parametrize(('enabled', 'shown'), [(False, True), (True, False), (False, False)])
+def test_msw_checklist_preserves_disabled_and_hidden_item_state(enabled, shown):
+    control, wx, provider = _checklist_provider()
+    control.IsEnabled.return_value = enabled
+    control.IsShownOnScreen.return_value = shown
+    control.Check(1)
+    status, state = provider.GetState(2)
+    assert status == wx.ACC_OK
+    assert bool(state & wx.ACC_STATE_SYSTEM_FOCUSABLE) is enabled
+    assert bool(state & wx.ACC_STATE_SYSTEM_UNAVAILABLE) is (not enabled)
+    assert bool(state & wx.ACC_STATE_SYSTEM_INVISIBLE) is (not shown)
+    assert state & wx.ACC_STATE_SYSTEM_CHECKED
+
+
+@pytest.mark.parametrize('platform', ['__WXGTK__', '__WXMAC__', ''])
+def test_non_msw_checklist_keeps_its_platform_provider(platform):
+    control = Control()
+    wx = N(Platform=platform)
+    assert module._attach_checklist_accessibility(control, wx) is None
+    control.SetAccessible.assert_not_called()
+
+
+def test_native_checklist_keeps_its_provider_for_the_control_lifetime(monkeypatch):
+    provider = object()
+    attach = Mock(return_value=provider)
+    monkeypatch.setattr(module, '_attach_checklist_accessibility', attach)
+    view, _ = native_dialog(monkeypatch, [N(id='original-id', name='Raw source')], 'original-id')
+    attach.assert_called_once_with(view.libraries_control, view.wx)
+    assert view._library_accessible is provider
+    assert view.libraries_control.checked == {0}
+
+
+def test_native_check_event_publishes_the_same_live_row_after_withdrawing_old_results():
+    control, wx, provider = _checklist_provider()
+    order = []
+    view = NativeSearchCenter.__new__(NativeSearchCenter)
+    view._window_alive = True
+    view.controller = N(options_changed=lambda: order.append('options'))
+    view._library_accessible = provider
+    control.Check(1)
+    wx.Accessible.NotifyEvent.side_effect = lambda *args: order.append(
+        ('state', args, provider.GetState(2)[1]))
+    view._libraries_changed(N(GetInt=lambda: 1))
+    assert order[0] == 'options'
+    assert order[1][0:2] == ('state', (wx.ACC_EVENT_OBJECT_STATECHANGE,
+                                      control, wx.OBJID_CLIENT, 2))
+    assert order[1][2] & wx.ACC_STATE_SYSTEM_CHECKED
+    assert control.checked == {1}
+    control.Check.assert_called_once_with(1)
+    # Destruction prevents late events from querying a deleted native control.
+    view._window_alive = False
+    view._libraries_changed(N(GetInt=lambda: pytest.fail('late native event read')))
+    assert len(order) == 2

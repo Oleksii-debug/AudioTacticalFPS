@@ -180,6 +180,7 @@ jobs:
             'tests/storage/test_live_reading_backup.py',
             'tests/storage/test_optional_backup_roots.py',
             'tests/ui/test_audio_native_probe_policy.py',
+            'tests/ui/test_native_installed_origin_guard.py',
             'tests/audio/test_publication_fsync.py',
             'tests/audio/test_canonical_project_import.py',
             'tests/ui/test_legacy_studio_import.py',
@@ -1127,7 +1128,7 @@ jobs:
             foreach ($language in @('en', 'uk')) {
               $academicReport = Join-Path (Resolve-Path 'ci-results').Path "full-transfer-academic-edition-$language.json"
               $academicScript = (Resolve-Path 'tests/ui/native_res11_academic_edition_smoke.py').Path
-              $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $academicReport $academicScript --installed --language $language --timeout 90 --report $academicReport 2>&1 | Tee-Object "ci-results/full-transfer-academic-edition-$language.txt"
+              $runInstalledResearch | & $installed -I -B -X utf8 - $bundle $source $academicReport $academicScript --installed --application-checkout (Resolve-Path '.').Path --language $language --timeout 90 --report $academicReport 2>&1 | Tee-Object "ci-results/full-transfer-academic-edition-$language.txt"
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $researchOutput = Join-Path (Resolve-Path 'ci-results').Path "full-transfer-nvda-research-$language"
               $researchReport = Join-Path $researchOutput 'result.json'
@@ -1585,6 +1586,7 @@ jobs:
             tests/storage/test_live_reading_backup.py \
             tests/storage/test_optional_backup_roots.py \
             tests/ui/test_audio_native_probe_policy.py \
+            tests/ui/test_native_installed_origin_guard.py \
             tests/audio/test_publication_fsync.py \
             tests/audio/test_canonical_project_import.py \
             tests/ui/test_legacy_studio_import.py \

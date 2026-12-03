@@ -3,6 +3,12 @@ from .studio_dialog_language import dialog_translator
 
 _UK = {
     'Local engine profiles': 'Профілі локальних рушіїв',
+    "&Locate moved music installation...": "Знайти перенесений музичний рушій... (&L)",
+    "Choose a saved local music profile to locate its moved installation.": "Виберіть збережений профіль локального музичного рушія, щоб знайти його нове розташування.",
+    "Locate the same moved music installation": "Знайти той самий перенесений музичний рушій",
+    "Verifying the complete moved music installation": "Перевірка всіх файлів перенесеного музичного рушія",
+    "Updated the location of {name}. Saved scene references and the enabled state are unchanged. No engine has run.": "Розташування профілю «{name}» оновлено. Посилання збережених сцен і стан увімкнення не змінилися. Рушій не запускався.",
+    "This location has another registration. Remove that registration before relocating the saved profile.": "Для цього розташування вже є інша реєстрація. Видаліть її перед зміною розташування збереженого профілю.",
     'Local engine registration and current asset verification': 'Реєстрація локальних рушіїв і перевірка поточних файлів',
     'Choose an already installed, reviewed manifest. Registration stays on this computer; portable projects and backups cannot configure executables.': 'Виберіть маніфест уже встановленого й перевіреного рушія. Реєстрація залишається на цьому комп’ютері; переносні проєкти й резервні копії не можуть налаштовувати виконувані файли.',
     'Saved local engine profiles and enabled state': 'Збережені профілі локальних рушіїв і стан доступності',

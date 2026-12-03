@@ -295,6 +295,31 @@ class EngineProfileStore:
             self._save(snapshot, tuple(rows))
             return profile
 
+    def relocate(self, profile, manifest_path, *, cancelled=lambda: False):
+        """Keep a captured music profile when its exact installation has moved."""
+        if not isinstance(profile, EngineProfile) or profile.engine not in MUSIC_ENGINES:
+            raise ValueError('Choose a saved local music profile to locate its moved installation.')
+        with self._writer():
+            _cancel(cancelled)
+            snapshot = self.snapshot()
+            if snapshot.profile(profile.id) != profile:
+                raise ValueError('The local profile changed; select it again.')
+            reviewed = self.inspect(manifest_path, engine=profile.engine,
+                                    expected_sha256=profile.manifest_sha256, cancelled=cancelled)
+            manifest = reviewed.manifest
+            if any(row.id != profile.id and row.manifest_path == str(manifest.path)
+                   for row in snapshot.profiles):
+                raise ValueError('This location has another registration. Remove that registration before relocating the saved profile.')
+            # Keep the saved identity, name and enabled state; scenes still use
+            # the same profile reference. Only an identical manifest may move.
+            LocalModelManifest.load(manifest.path, engine=profile.engine,
+                                    expected_sha256=profile.manifest_sha256)
+            _cancel(cancelled)
+            moved = replace(profile, manifest_path=str(manifest.path))
+            self._save(snapshot, tuple(moved if row.id == profile.id else row
+                                       for row in snapshot.profiles))
+            return moved
+
     def review(self, identity, *, cancelled=lambda: False):
         profile = self.snapshot().profile(identity)
         reviewed = self.inspect(profile.manifest_path, expected_sha256=profile.manifest_sha256,

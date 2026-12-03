@@ -60,7 +60,8 @@ class EngineSettingsDialog:
         row = wx.WrapSizer(wx.HORIZONTAL)
         for key, label in (
             ('choose', 'Choose and &review manifest...'), ('register', '&Save reviewed registration'),
-            ('review', 'Rechec&k selected profile'), ('toggle', '&Enable or disable selected'),
+            ('review', 'Rechec&k selected profile'), ('relocate', '&Locate moved music installation...'),
+            ('toggle', '&Enable or disable selected'),
             ('remove', 'Remove re&gistration'), ('refresh', 'Re&fresh list'),
             ('references', 'Managed &voice references...'), ('close', '&Close')):
             label = self._text(label)
@@ -74,7 +75,7 @@ class EngineSettingsDialog:
 
     def _bind(self):
         for key, handler in dict(choose=self.choose, register=self.register, review=self.review,
-                                 toggle=self.toggle, remove=self.remove, refresh=self.refresh,
+                                 relocate=self.relocate, toggle=self.toggle, remove=self.remove, refresh=self.refresh,
                                  references=self.references, close=self.close).items():
             self.buttons[key].Bind(self.wx.EVT_BUTTON, handler)
         self.list.Bind(self.wx.EVT_LISTBOX, self.selected)
@@ -101,6 +102,8 @@ class EngineSettingsDialog:
         self.buttons['register'].Enable(idle and self.reviewed is not None)
         for key in ('review', 'toggle', 'remove'):
             self.buttons[key].Enable(idle and selected)
+        self.buttons['relocate'].Enable(idle and selected
+            and self.profiles[self.list.GetSelection()].engine in MUSIC_ENGINES)
 
     def refresh(self, event=None):
         if not self._idle():
@@ -238,6 +241,40 @@ class EngineSettingsDialog:
             self.session.submit(self._text('Rechecking selected engine assets'),
                 lambda: self.store.review(profile.id, cancelled=self.session.stopped),
                 lambda result: self._reviewed(result, name=profile.name), kind='review')
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def relocate(self, event=None):
+        try:
+            profile = self._selected()
+            if profile.engine not in MUSIC_ENGINES:
+                raise ValueError('Choose a saved local music profile to locate its moved installation.')
+            generation, profiles, reviewed = self.session.generation, self.profiles, self.reviewed
+            selection = self.list.GetSelection()
+            def current_intent():
+                return (self._idle() and self.session.generation == generation
+                        and self.profiles is profiles and self.reviewed is reviewed
+                        and self.list.GetSelection() == selection)
+            picker = self.wx.FileDialog(self.dialog, self._text('Locate the same moved music installation'),
+                wildcard=self._text('JSON manifest (*.json)|*.json'),
+                style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
+            try:
+                if picker.ShowModal() != self.wx.ID_OK or not current_intent():
+                    return
+                path = picker.GetPath()
+                if not current_intent():
+                    return
+                def moved(result):
+                    self.reviewed = None
+                    self.refresh()
+                    self.report(self._text(
+                        'Updated the location of {name}. Saved scene references and the enabled state are unchanged. No engine has run.',
+                        name=result.name))
+                self.session.submit(self._text('Verifying the complete moved music installation'),
+                    lambda: self.store.relocate(profile, path, cancelled=self.session.stopped),
+                    moved, kind='configure')
+            finally:
+                picker.Destroy()
         except Exception as exc:
             self.report(_error_text(exc))
 

@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 import sys
 
+import pytest
+
 from carr_library.ui import engine_settings as ui
 from carr_library.ui.transcription_dialog import TranscriptionSession
 from tests.ui.test_transcription_dialog import Control, Frame
@@ -18,7 +20,7 @@ def view_fixture(tmp_path):
     for name in ('list', 'name', 'details', 'status'):
         setattr(view, name, Control(''))
     view.buttons = {name: Control() for name in
-        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}
+        ('choose', 'register', 'review', 'relocate', 'toggle', 'remove', 'refresh', 'references', 'close')}
     view.session = TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock())
     def finish():
@@ -166,3 +168,92 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     controller.render(cancelled=cancelled)
     admission.assert_called_once_with(library, cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+def moved_music_picker(view, tmp_path, *, result=1, on_show=lambda: None):
+    from carr_library.runtime_settings import EngineProfile
+    selected = EngineProfile('a' * 32, 'Користувацька назва {raw}', 'musicgen',
+                             str(tmp_path / 'old' / 'manifest.json'), 'b' * 64, False)
+    view.dialog = object()
+    view.profiles = (selected,)
+    view.list.SetSelection(0)
+    view.wx.ID_OK, view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 1, 2, 4
+    path = str(tmp_path / 'нове розташування' / 'manifest.json')
+    picker = SimpleNamespace(GetPath=Mock(return_value=path), Destroy=Mock())
+    def show():
+        on_show()
+        return result
+    picker.ShowModal = show
+    view.wx.FileDialog = Mock(return_value=picker)
+    view.store.relocate = Mock(return_value=selected)
+    return selected, path, picker
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_locate_moved_music_runs_in_shared_worker_with_exact_captured_profile(tmp_path, language):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    selected, path, picker = moved_music_picker(view, tmp_path)
+    view.controls()
+    assert view.buttons['relocate'].enabled
+    view.relocate()
+    view.store.relocate.assert_not_called()
+    picker.Destroy.assert_called_once()
+    assert view.session.busy and not view.buttons['relocate'].enabled
+    finish()
+    view.store.relocate.assert_called_once_with(selected, path, cancelled=view.session.stopped)
+    assert selected.name in view.status.GetValue()
+    expected_title = ('Locate the same moved music installation' if language == 'en'
+                      else 'Знайти той самий перенесений музичний рушій')
+    assert view.wx.FileDialog.call_args.args[1] == expected_title
+    assert ('No engine has run.' if language == 'en' else 'Рушій не запускався.') in view.status.GetValue()
+    assert not selected.enabled
+
+
+@pytest.mark.parametrize('change', ['selection', 'library', 'close'])
+def test_moved_music_picker_cannot_publish_after_the_user_intent_changes(tmp_path, change):
+    view, finish = view_fixture(tmp_path)
+    def changed():
+        if change == 'selection':
+            view.list.SetSelection(-1)
+        elif change == 'library':
+            view.frame.library = SimpleNamespace(root=tmp_path / 'another-library')
+        else:
+            view.session.request_close()
+    _, _, picker = moved_music_picker(view, tmp_path, on_show=changed)
+    view.relocate()
+    view.store.relocate.assert_not_called()
+    assert not view.session.busy
+    picker.Destroy.assert_called_once()
+
+
+def test_cancelling_moved_music_picker_does_not_touch_registration(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    selected, _, picker = moved_music_picker(view, tmp_path, result=0)
+    view.relocate()
+    view.store.relocate.assert_not_called()
+    assert view.profiles == (selected,) and not view.session.busy
+    picker.Destroy.assert_called_once()
+
+
+def test_failed_moved_music_verification_keeps_the_original_profile_visible(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    selected, _, picker = moved_music_picker(view, tmp_path)
+    view.store.relocate.side_effect = ValueError('The local model manifest has changed.')
+    view.relocate()
+    finish()
+    assert view.profiles == (selected,)
+    assert 'changed' in view.status.GetValue() and 'Updated the location' not in view.status.GetValue()
+    picker.Destroy.assert_called_once()
+
+
+def test_locate_moved_music_is_unavailable_for_a_speech_profile(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.profiles = (profile(),)
+    view.list.SetSelection(0)
+    view.wx.FileDialog = Mock()
+    view.controls()
+    assert not view.buttons['relocate'].enabled
+    view.relocate()
+    view.wx.FileDialog.assert_not_called()
+    assert 'saved local music profile' in view.status.GetValue()

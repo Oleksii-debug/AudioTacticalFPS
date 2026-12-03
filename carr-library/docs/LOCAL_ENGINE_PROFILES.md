@@ -28,6 +28,14 @@ For optional music, select a registered profile in the settings window and copy 
 
 The ID in this example is illustrative. Use the actual saved reference. Managed Studio resolves it through the local registry and rechecks it before generation. Old project-local executable declarations cannot become an active installation through reopening or restoring a project. Explicit low-level adapter integrations retain their existing manifest API.
 
+## Locate a moved music installation
+
+If you move an installed MusicGen, ACE-Step or FluidSynth directory, keep its manifest and all covered files byte-for-byte unchanged. In **Local engine profiles**, select the existing music registration and choose **Locate moved music installation...** (**Знайти перенесений музичний рушій...** in Ukrainian). Choose the manifest at its new location and wait for the complete inventory check.
+
+This explicit operation requires the same saved manifest SHA-256 and engine. It changes only the local manifest path; the profile ID, display name, enabled state and existing scene references stay the same. A disabled profile remains disabled. Missing, extra or changed files, another manifest revision, cancellation or a changed selected registration leave the prior registration intact. No engine runs and no files are moved or deleted by this action.
+
+If the new location already has another registration, remove that duplicate registration first; removing a registration does not delete its assets. Then locate the new path for the original profile whose ID the scenes already use. This recovers a moved installation within the same local registry; it does not restore machine-specific registrations from a portable project or library backup.
+
 ## Transcription
 
 **Pick saved runtime** selects an enabled supplied-Whisper profile. The window shows the selected manifest identity and uses its explicit model selector for a new request. Prepare and Start independently revalidate the captured local profile and its manifest before calling the existing supervisor. Prepared input/settings records and completion receipts keep their existing schemas.

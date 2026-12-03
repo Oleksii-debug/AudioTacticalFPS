@@ -448,3 +448,62 @@ def test_explicit_modeless_observation_preserves_all_existing_owner_and_target_g
         observer.wx.GetTopLevelParent = lambda window: object() if window is foreign else dialog
     with pytest.raises(AssertionError):
         observer._live()
+
+
+
+def _research_failure_cleanup():
+    import runpy
+    return runpy.run_path(str(Path(__file__).with_name(
+        'native_nvda_research_smoke.py')))['_stop_native_probe']
+
+
+@pytest.mark.parametrize('outer_active', [False, True])
+@pytest.mark.parametrize('deleted_dialog', [False, True])
+def test_research_failure_exits_inactive_outer_loop_and_stops_all_pending_timers(outer_active, deleted_dialog):
+    """A modal failure must not wait for the unrelated overall watchdog."""
+    calls = []
+    timers = [Timer(lambda: pytest.fail('late probe step')),
+              Timer(lambda: pytest.fail('late watchdog'))]
+
+    class Dialog:
+        def __init__(self, *, modal=True, deleted=False):
+            self.modal, self.deleted = modal, deleted
+
+        def IsModal(self):
+            if self.deleted:
+                raise RuntimeError('native dialog already destroyed')
+            return self.modal
+
+        def EndModal(self, code):
+            assert all(timer.stopped for timer in timers)
+            calls.append(('EndModal', code))
+            self.modal = False
+
+    modal, modeless = Dialog(), Dialog(modal=False)
+    windows = [modal, modeless, object()]
+    if deleted_dialog:
+        windows.insert(0, Dialog(deleted=True))
+
+    def schedule_exit(code):
+        assert not modal.modal
+        assert all(timer.stopped for timer in timers)
+        calls.append(('ScheduleExit', code))
+
+    loop = SimpleNamespace(IsRunning=lambda: outer_active, ScheduleExit=schedule_exit)
+    gui = SimpleNamespace(
+        GetMainLoop=lambda: loop,
+        ExitMainLoop=lambda: pytest.fail('ExitMainLoop does not stop an inactive outer loop'),
+    )
+    wx = SimpleNamespace(Dialog=Dialog, ID_CANCEL=7, GetTopLevelWindows=lambda: windows)
+    _research_failure_cleanup()(wx, gui, timers)
+    assert calls == [('EndModal', 7), ('ScheduleExit', 1)]
+    assert not modeless.modal
+
+
+def test_research_failure_stops_timers_before_a_main_loop_exists():
+    timer = Timer(lambda: pytest.fail('late callback after setup failure'))
+    wx = SimpleNamespace(Dialog=type('Dialog', (), {}), ID_CANCEL=7,
+                         GetTopLevelWindows=lambda: [])
+    gui = SimpleNamespace(GetMainLoop=lambda: None)
+    _research_failure_cleanup()(wx, gui, [timer])
+    assert timer.stopped

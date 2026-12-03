@@ -84,13 +84,16 @@ def _verified(record):
         raise ValueError('Invalid native child asset snapshot.')
     path = _path(record['path'])
     before = path.stat()
-    identity = lambda info: (info.st_dev, info.st_ino, info.st_size,
-                             info.st_mtime_ns, info.st_ctime_ns)
+    # Windows stat() and fstat() can expose different ctime meanings.
+    # Compare shared identity across APIs; keep each API's full stamp stable.
+    identity = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+    stamp = lambda info: (*identity(info), info.st_ctime_ns)
     if before.st_size != record['bytes']:
         raise ValueError('The native child asset size changed.')
     digest = hashlib.sha256()
     with path.open('rb') as stream:
-        if identity(os.fstat(stream.fileno())) != identity(before):
+        opened = os.fstat(stream.fileno())
+        if identity(opened) != identity(before):
             raise ValueError('The native child asset changed before reading.')
         count = 0
         while block := stream.read(1024 * 1024):
@@ -98,10 +101,10 @@ def _verified(record):
             if count > record['bytes']:
                 raise ValueError('The native child asset exceeded its snapshot.')
             digest.update(block)
-        if identity(os.fstat(stream.fileno())) != identity(before):
+        if stamp(os.fstat(stream.fileno())) != stamp(opened):
             raise ValueError('The native child asset changed during reading.')
     if (count != record['bytes'] or digest.hexdigest() != record['sha256']
-            or identity(_path(str(path)).stat()) != identity(before)):
+            or stamp(_path(str(path)).stat()) != stamp(before)):
         raise ValueError('The native child asset differs from its reviewed snapshot.')
     return path
 

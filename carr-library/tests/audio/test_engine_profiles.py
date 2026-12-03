@@ -433,3 +433,164 @@ def test_legacy_archive_failure_preserves_source_and_retries_without_partial_fin
     profile = registry.register(selected)
     assert target.read_bytes() == raw
     assert registry.snapshot().profiles == (profile,)
+
+
+def _music_installation(tmp_path, name='music-pack', *, engine='musicgen'):
+    """Synthetic sealed music files; no model code or checkpoint is loaded."""
+    path = installation(tmp_path, name, engine=engine)
+    if engine == 'musicgen':
+        value = json.loads(path.read_bytes())
+        payloads = {}
+        for old, new in (('engine.bin', 'state_dict.bin'),
+                         ('model.bin', 'compression_state_dict.bin')):
+            (path.parent / old).rename(path.parent / new)
+            payloads[new] = hashlib.sha256((path.parent / new).read_bytes()).hexdigest()
+        value.update(license='CC-BY-NC-4.0', personal_noncommercial=True, files=payloads)
+        path.write_text(json.dumps(value), encoding='utf-8')
+    return path
+
+
+@pytest.mark.parametrize('engine', ['musicgen', 'ace-step', 'fluidsynth'])
+@pytest.mark.parametrize('enabled', [True, False])
+def test_locating_moved_music_preserves_saved_reference_and_registration(
+        tmp_path, monkeypatch, engine, enabled):
+    registry = store(tmp_path)
+    selected = _music_installation(tmp_path, engine=engine)
+    profile = registry.register(selected, name='Музика для збереженої сцени', enabled=enabled)
+    unrelated = registry.register(installation(tmp_path, 'unrelated'))
+    reference = profile_reference(profile)
+    saved_script = registry.library_root / 'saved-scene.txt'
+    script = ('[music engine=' + engine + ' model_manifest=' + reference + ']\nNarrator: Retained text.')
+    saved_script.write_text(script, encoding='utf-8')
+    captured = saved_script.read_bytes()
+    destination = tmp_path / 'перенесений-рушій'
+    selected.parent.rename(destination)
+    moved_path = destination / selected.name
+    files = {path.name: path.read_bytes() for path in destination.iterdir()}
+    process = Mock(side_effect=AssertionError('Relocation must never run an engine'))
+    monkeypatch.setattr(engines.subprocess, 'Popen', process)
+
+    moved = registry.relocate(profile, moved_path)
+
+    assert not selected.parent.exists()
+    assert moved.id == profile.id and profile_reference(moved) == reference
+    assert moved.name == profile.name and moved.enabled is enabled
+    assert moved.engine == engine and moved.manifest_sha256 == profile.manifest_sha256
+    assert moved.manifest_path == str(moved_path)
+    assert EngineProfileStore(registry.library_root).snapshot().profiles == (moved, unrelated)
+    assert saved_script.read_bytes() == captured
+    assert files == {path.name: path.read_bytes() for path in destination.iterdir()}
+    if enabled:
+        assert registry.music_manifest(reference, engine).path == moved_path
+    else:
+        with pytest.raises(ModelManifestError, match='disabled'):
+            registry.music_manifest(reference, engine)
+    process.assert_not_called()
+
+
+@pytest.mark.parametrize('change', ['manifest', 'engine', 'asset', 'missing', 'unlisted'])
+def test_moved_music_requires_the_same_manifest_and_complete_current_files(tmp_path, change):
+    registry = store(tmp_path)
+    selected = _music_installation(tmp_path)
+    profile = registry.register(selected)
+    destination = tmp_path / 'moved'
+    selected.parent.rename(destination)
+    path = destination / selected.name
+    before = registry.path.read_bytes()
+    if change in ('manifest', 'engine'):
+        value = json.loads(path.read_bytes())
+        value['revision' if change == 'manifest' else 'engine'] = (
+            'b' * 40 if change == 'manifest' else 'ace-step')
+        path.write_text(json.dumps(value), encoding='utf-8')
+    elif change == 'asset':
+        asset = destination / 'state_dict.bin'
+        info = asset.stat()
+        asset.write_bytes(b'x' * info.st_size)
+        os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
+    elif change == 'missing':
+        (destination / 'compression_state_dict.bin').unlink()
+    else:
+        (destination / 'unreviewed.py').write_bytes(b'never imported')
+    with pytest.raises((ModelManifestError, FileNotFoundError)):
+        registry.relocate(profile, path)
+    assert registry.path.read_bytes() == before
+    assert registry.snapshot().profiles == (profile,)
+
+
+@pytest.mark.parametrize('stage', ['inventory', 'final-manifest'])
+def test_cancelled_music_relocation_never_publishes_a_partial_path(tmp_path, monkeypatch, stage):
+    registry = store(tmp_path)
+    selected = _music_installation(tmp_path)
+    profile = registry.register(selected)
+    destination = tmp_path / 'moved'
+    selected.parent.rename(destination)
+    before = registry.path.read_bytes()
+    original_inspect, original_load = registry.inspect, LocalModelManifest.load
+    inspected, cancelled = False, False
+
+    def inspect(*args, **kwargs):
+        nonlocal inspected, cancelled
+        result = original_inspect(*args, **kwargs)
+        inspected = True
+        cancelled = stage == 'inventory'
+        return result
+
+    def load(*args, **kwargs):
+        nonlocal cancelled
+        result = original_load(*args, **kwargs)
+        if inspected and stage == 'final-manifest':
+            cancelled = True
+        return result
+
+    monkeypatch.setattr(registry, 'inspect', inspect)
+    monkeypatch.setattr(LocalModelManifest, 'load', staticmethod(load))
+    with pytest.raises(InterruptedError):
+        registry.relocate(profile, destination / selected.name, cancelled=lambda: cancelled)
+    assert registry.path.read_bytes() == before
+
+
+def test_music_relocation_does_not_override_a_changed_captured_registration(tmp_path):
+    registry = store(tmp_path)
+    selected = _music_installation(tmp_path)
+    profile = registry.register(selected)
+    registry.set_enabled(profile.id, False)
+    before = registry.path.read_bytes()
+    with pytest.raises(ValueError, match='changed; select it again'):
+        registry.relocate(profile, selected)
+    assert registry.path.read_bytes() == before
+
+
+def test_music_relocation_never_overrides_another_registration_at_the_destination(tmp_path):
+    registry = store(tmp_path)
+    selected = _music_installation(tmp_path)
+    profile = registry.register(selected)
+    destination = tmp_path / 'moved'
+    selected.parent.rename(destination)
+    path = destination / selected.name
+    other = registry.register(path, name='Already registered at the new location')
+    before = registry.path.read_bytes()
+    with pytest.raises(ValueError, match='another registration'):
+        registry.relocate(profile, path)
+    assert registry.path.read_bytes() == before
+    assert registry.snapshot().profiles == (profile, other)
+
+
+def test_music_relocation_does_not_change_speech_registration_semantics(tmp_path):
+    registry = store(tmp_path)
+    selected = installation(tmp_path)
+    profile = registry.register(selected)
+    before = registry.path.read_bytes()
+    with pytest.raises(ValueError, match='saved local music profile'):
+        registry.relocate(profile, selected)
+    assert registry.path.read_bytes() == before
+
+
+def test_music_relocation_respects_the_existing_nonblocking_registry_writer(tmp_path):
+    registry = store(tmp_path)
+    selected = _music_installation(tmp_path)
+    profile = registry.register(selected)
+    before = registry.path.read_bytes()
+    with FileLock(str(registry.path.with_name('engines.json.lock')), timeout=0):
+        with pytest.raises(RuntimeError, match='another operation'):
+            registry.relocate(profile, selected)
+    assert registry.path.read_bytes() == before

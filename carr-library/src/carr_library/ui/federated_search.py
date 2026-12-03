@@ -483,6 +483,78 @@ class SearchCenter:
             self.service.clear()
 
 
+def _attach_checklist_accessibility(control, wx):
+    """Expose wxMSW's drawn check marks without changing native input handling.
+
+    The Windows CheckListBox draws its marks over an ordinary native ListBox.
+    Its standard MSAA provider therefore reports selection, but no check state.
+    Keep that provider for the list itself and native navigation/location/actions;
+    describe its one-based simple children with their real current checkbox state.
+    """
+    if getattr(wx, 'Platform', '') != '__WXMSW__':
+        return None
+
+    class LibraryChecklistAccessible(wx.Accessible):
+        def _valid_child(self, child_id):
+            return 1 <= child_id <= control.GetCount()
+
+        def GetChildCount(self):
+            return wx.ACC_OK, control.GetCount()
+
+        def GetChild(self, child_id):
+            if child_id == wx.ACC_SELF:
+                return wx.ACC_NOT_IMPLEMENTED, None
+            if not self._valid_child(child_id):
+                return wx.ACC_INVALID_ARG, None
+            # Simple children must stay on this provider, rather than returning
+            # a standard list-item object that would hide the check state again.
+            return wx.ACC_OK, None
+
+        def GetName(self, child_id):
+            if child_id == wx.ACC_SELF:
+                return wx.ACC_NOT_IMPLEMENTED, ''
+            if not self._valid_child(child_id):
+                return wx.ACC_INVALID_ARG, ''
+            return wx.ACC_OK, control.GetString(child_id - 1)
+
+        def GetRole(self, child_id):
+            if child_id == wx.ACC_SELF:
+                return wx.ACC_NOT_IMPLEMENTED, wx.ROLE_NONE
+            if not self._valid_child(child_id):
+                return wx.ACC_INVALID_ARG, wx.ROLE_NONE
+            return wx.ACC_OK, wx.ROLE_SYSTEM_CHECKBUTTON
+
+        def GetState(self, child_id):
+            if child_id == wx.ACC_SELF:
+                return wx.ACC_NOT_IMPLEMENTED, 0
+            if not self._valid_child(child_id):
+                return wx.ACC_INVALID_ARG, 0
+            index = child_id - 1
+            state = wx.ACC_STATE_SYSTEM_SELECTABLE
+            if control.IsEnabled():
+                state |= wx.ACC_STATE_SYSTEM_FOCUSABLE
+            else:
+                state |= wx.ACC_STATE_SYSTEM_UNAVAILABLE
+            if not control.IsShownOnScreen():
+                state |= wx.ACC_STATE_SYSTEM_INVISIBLE
+            if control.GetSelection() == index:
+                state |= wx.ACC_STATE_SYSTEM_SELECTED
+                if control.HasFocus():
+                    state |= wx.ACC_STATE_SYSTEM_FOCUSED
+            if control.IsChecked(index):
+                state |= wx.ACC_STATE_SYSTEM_CHECKED
+            return wx.ACC_OK, state
+
+        def state_changed(self, index):
+            if 0 <= index < control.GetCount():
+                wx.Accessible.NotifyEvent(wx.ACC_EVENT_OBJECT_STATECHANGE,
+                                          control, wx.OBJID_CLIENT, index + 1)
+
+    accessible = LibraryChecklistAccessible(control)
+    control.SetAccessible(accessible)
+    return accessible
+
+
 class NativeSearchCenter:
     """Standard native controls; no custom rendering or assumed NVDA result."""
 
@@ -521,6 +593,7 @@ class NativeSearchCenter:
         choices = scope_labels((row.id, None, row.name) for row in self.libraries)
         self.libraries_control = field('Libraries to search (Space selects)',
             lambda: wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
+        self._library_accessible = _attach_checklist_accessibility(self.libraries_control, wx)
         selected = default_libraries(self.libraries, frame.active)
         for index, row in enumerate(self.libraries):
             self.libraries_control.Check(index, row.id in selected)
@@ -606,7 +679,7 @@ class NativeSearchCenter:
         self.save_button.Bind(wx.EVT_BUTTON, lambda event: controller.save())
         self.results.Bind(wx.EVT_LISTBOX, lambda event: controller.selection_changed())
         self.results.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: controller.context())
-        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())
+        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, self._libraries_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, lambda event: controller.options_changed())
         for control in (self.retrieval, self.presentation, self.limit):
@@ -615,6 +688,13 @@ class NativeSearchCenter:
         self.window.Bind(wx.EVT_CLOSE, self._close)
         self.window.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+
+    def _libraries_changed(self, event):
+        if not self._window_alive:
+            return
+        self.controller.options_changed()
+        if self._library_accessible is not None:
+            self._library_accessible.state_changed(event.GetInt())
 
     def _destroyed(self, event):
         if event.GetEventObject() is self.window:
