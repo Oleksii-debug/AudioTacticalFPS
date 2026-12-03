@@ -3,6 +3,19 @@ name: RES-14 source-only trust qualification
 # Never use the acceptance branch pattern: its native release jobs compile
 # and install complete applications, which are outside this source-only gate.
 on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-source-trust.yml'
+      - 'carr-library/src/carr_library/security/entitlements.py'
+      - 'carr-library/src/carr_library/security/refresh.py'
+      - 'carr-library/src/carr_library/security/anchors.py'
+      - 'carr-library/src/carr_library/security/credentials.py'
+      - 'carr-library/tests/security/test_res14_anchor_primitives.py'
+      - 'carr-library/tests/packaging/test_res14_staged_wheel_runtime.py'
+      - 'carr-library/tests/security/test_res14_policy_snapshot.py'
+      - 'carr-library/tests/security/test_res14_refresh_clock.py'
+      - 'carr-library/tests/security/test_res14_envelope_bytes.py'
   push:
     branches:
       - resonance/res14-compose-633-650-653-d1949c9
@@ -14,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: res14-source-trust-${{ github.sha }}
+  group: res14-source-trust-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -70,6 +83,27 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res14-source-results/dependencies.json
+      - name: Require exact signed renewal regression without installing application
+        if: ${{ github.event_name == 'pull_request' || hashFiles('carr-library/tests/security/test_res14_policy_snapshot.py') != '' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q \
+            tests/security/test_res14_policy_snapshot.py \
+            tests/security/test_res14_refresh_clock.py \
+            tests/security/test_res14_envelope_bytes.py \
+            tests/security/test_res14_signed_refresh_composition.py \
+            --junitxml=res14-source-results/signed-renewal.xml \
+            2>&1 | tee res14-source-results/signed-renewal.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-source-results/signed-renewal.xml').getroot().iter('testcase'))
+          required = {'test_res14_policy_snapshot', 'test_res14_refresh_clock',
+                      'test_res14_envelope_bytes', 'test_res14_signed_refresh_composition'}
+          actual = {case.get('classname', '').split('.')[-1] for case in cases}
+          assert actual == required, (actual, required)
+          assert all(not any(case.find(tag) is not None for tag in ('skipped', 'failure', 'error')) for case in cases)
+          print(f'Signed renewal: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
       - name: Required actual TUF and signed source contracts
         run: |
           set -euo pipefail
@@ -100,6 +134,7 @@ jobs:
           python scripts/ci_check.py --jobs 3 \
             tests/security/test_anchor_locking.py \
             tests/security/test_anchor_rotation_monotonicity.py \
+            tests/security/test_res14_anchor_primitives.py \
             tests/security/test_canonical_boundary.py \
             tests/security/test_controller.py \
             tests/security/test_entitlements.py \
@@ -240,7 +275,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-source-trust-${{ github.sha }}
+          name: res14-source-trust-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res14-source-results/
           if-no-files-found: warn
           retention-days: 7
@@ -263,7 +298,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -315,7 +350,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-native-vault-${{ github.sha }}
+          name: res14-native-vault-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res14-vault-results/
           if-no-files-found: warn
           retention-days: 7

@@ -181,3 +181,75 @@ def test_invalid_inventory_budget_is_rejected_before_any_native_access(monkeypat
     with pytest.raises(ValueError): devices.output_devices(timeout_seconds=value)
     assert calls == []
 
+
+
+@pytest.mark.parametrize('stage,expected_calls', [('name', 2), ('allocation', 3), ('identity', 4)])
+@pytest.mark.parametrize('kind', ['cancel', 'deadline'])
+def test_inventory_rechecks_after_local_work_before_next_query(monkeypatch, stage, expected_calls, kind):
+    native = WinMM((device(),))
+    now, stopped = [100.0], [False]
+    monkeypatch.setattr(devices, '_winmm', lambda: native)
+    monkeypatch.setattr(devices.time, 'monotonic', lambda: now[0])
+
+    def interrupt():
+        stopped[0] = True
+        now[0] = 102.0
+
+    if stage == 'name':
+        decode = devices._text
+        def text_then_interrupt(raw, label):
+            value = decode(raw, label)
+            if label == 'playback device name':
+                interrupt()
+            return value
+        monkeypatch.setattr(devices, '_text', text_then_interrupt)
+    elif stage == 'allocation':
+        allocate = devices.ctypes.create_string_buffer
+        def allocate_then_interrupt(*args):
+            buffer = allocate(*args)
+            interrupt()
+            return buffer
+        monkeypatch.setattr(devices.ctypes, 'create_string_buffer', allocate_then_interrupt)
+    else:
+        validate = devices.PlaybackDevice.__post_init__
+        def validate_then_interrupt(self):
+            validate(self)
+            interrupt()
+        monkeypatch.setattr(devices.PlaybackDevice, '__post_init__', validate_then_interrupt)
+
+    expected = InterruptedError if kind == 'cancel' else TimeoutError
+    with pytest.raises(expected):
+        devices.output_devices(cancelled=lambda: kind == 'cancel' and stopped[0])
+    assert len(native.calls) == expected_calls
+
+
+@pytest.mark.parametrize('stage', ['caps', 'size', 'interface', 'recount'])
+@pytest.mark.parametrize('kind', ['cancel', 'deadline'])
+def test_terminal_state_wins_over_failed_native_result(monkeypatch, stage, kind):
+    """An expired request must not be reclassified as a device change."""
+    native = WinMM((device(),))
+    now, stopped = [100.0], [False]
+    monkeypatch.setattr(devices, '_winmm', lambda: native)
+    monkeypatch.setattr(devices.time, 'monotonic', lambda: now[0])
+    target = {'caps': native.waveOutGetDevCapsW,
+              'size': native.waveOutMessage,
+              'interface': native.waveOutMessage,
+              'recount': native.waveOutGetNumDevs}[stage]
+    real = target.callback
+    def query(*args):
+        value = real(*args)
+        reached = (stage == 'caps' or
+                   (stage == 'recount' and native.calls.count(('count',)) == 2) or
+                   (stage in ('size', 'interface') and args[1] == (
+                       devices.DRV_QUERYDEVICEINTERFACESIZE if stage == 'size'
+                       else devices.DRV_QUERYDEVICEINTERFACE)))
+        if reached:
+            stopped[0] = True
+            now[0] = 102.0
+            return 0 if stage == 'recount' else 8
+        return value
+    target.callback = query
+    expected = InterruptedError if kind == 'cancel' else TimeoutError
+    with pytest.raises(expected):
+        devices.output_devices(cancelled=lambda: kind == 'cancel' and stopped[0])
+    assert len(native.calls) == {'caps': 2, 'size': 3, 'interface': 4, 'recount': 5}[stage]
