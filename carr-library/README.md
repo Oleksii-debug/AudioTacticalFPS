@@ -22,11 +22,29 @@ The owner-supplied transcription implementation is [under reviewed integration](
 
 ## Run the desktop
 
-The standalone Windows x64 candidate includes Python, dependencies and the
-verified local multilingual MiniLM model. Extract its complete folder, run
-`Install.cmd`, then `ResearchLibrary.cmd`. No Python installation or internet
-connection is needed for that bundle. `CheckInstallation.cmd` exercises a
-temporary synthetic library without touching personal research.
+The complete Windows x64 setup package includes Python, application dependencies,
+OCR and the local multilingual MiniLM model. Extract the whole archive into a new
+local folder and run **SetupOnThisPC.cmd**. Review the proposed destination and
+downloads, then type **YES**. The setup creates a private installation and prepares
+its local audio component. This first setup needs an internet connection for the
+listed native components and FFmpeg; a separate Python installation or
+administrator account is not required.
+
+After the completion message, open **Резонанс — Resonance** from the Windows Start
+menu or use the exact installed launcher path printed by setup. Retain the whole
+new installation folder, including the adjacent audio folder and its receipt.
+Run **CheckInstallation.cmd** from the installed `bundle` folder to check a
+temporary synthetic library without changing personal research.
+
+For local English–Ukrainian translation, open the translation window and choose
+**Install local translator**. Review the models and new destination, then confirm
+setup for the current library. Resonance prepares and selects the local
+translator; subsequent translation runs on the same computer. The [Ukrainian setup
+guide](docs/LOCAL_TRANSLATION_SETUP_UK.txt) covers keyboard steps and recovery.
+
+Older or smaller packages without `SetupOnThisPC.cmd` use their own
+`Install.cmd` instructions. The [complete running guide](docs/RUNNING.md)
+distinguishes those installation routes.
 
 From a Python 3.11+ development environment:
 
