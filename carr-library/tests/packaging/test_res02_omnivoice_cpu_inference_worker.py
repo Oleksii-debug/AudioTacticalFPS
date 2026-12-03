@@ -237,6 +237,16 @@ class OwnershipContracts(unittest.TestCase):
         self.assertTrue(any('reference cleanup failed' in note for note in caught.exception.__notes__))
         boundary.library.ov_free.assert_called_once_with(7)
 
+    def test_diagnostic_failure_cannot_replace_observed_native_status(self):
+        boundary = Boundary()
+        boundary.library.ov_synthesize.side_effect = lambda *arguments: -3
+        boundary.library.ov_last_error.side_effect = OSError('diagnostic retrieval failed')
+        with self.assertRaisesRegex(RuntimeError, r'Native synthesis failed \(-3\)') as caught:
+            boundary.run()
+        self.assertTrue(any('diagnostic retrieval failed' in note
+                            for note in caught.exception.__notes__))
+        self.assertEqual(boundary.events[-3:], ['free-audio', 'free-reference', 'free-context'])
+
     def test_successful_native_call_with_cleanup_failure_does_not_return_pcm(self):
         boundary = Boundary()
         failure = OSError('context release failed')
@@ -278,6 +288,44 @@ class OwnershipContracts(unittest.TestCase):
             boundary.run(clock=clock)
         self.assertIs(caught.exception, failure)
         self.assertEqual(boundary.events[-3:], ['free-audio', 'free-reference', 'free-context'])
+
+
+class LanguageContracts(unittest.TestCase):
+    def table(self):
+        # A synthetic C boundary with the actual pinned table's finite size;
+        # no real language or model is qualified by these generated ID values.
+        from itertools import product
+        codes = [''.join(value) for value in product('abcdefghijklmnopqrstuvwxyz', repeat=3)][:645]
+        codes.append('uk')
+        return [value.encode('ascii') for value in codes]
+
+    def test_complete_source_sized_native_inventory_is_accepted(self):
+        values = self.table()
+        library = SimpleNamespace(ov_n_languages=Mock(return_value=len(values)),
+                                  ov_language_id=Mock(side_effect=lambda i: values[i]))
+        result = worker.native_languages(library)
+        self.assertEqual(len(result), 646)
+        self.assertIn('uk', result)
+        self.assertEqual(library.ov_language_id.call_count, 646)
+
+    def test_wrong_count_is_refused_before_reading_any_language_pointer(self):
+        for count in (0, 135, 256, 645, 647):
+            with self.subTest(count=count):
+                library = SimpleNamespace(ov_n_languages=Mock(return_value=count),
+                                          ov_language_id=Mock())
+                with self.assertRaisesRegex(ValueError, 'pinned source'):
+                    worker.native_languages(library)
+                library.ov_language_id.assert_not_called()
+
+    def test_null_duplicate_or_invalid_native_code_is_refused(self):
+        for replacement in (None, b'', b'long', b'A', b'\xff', b'aaa'):
+            with self.subTest(replacement=replacement):
+                values = self.table()
+                values[-1] = replacement
+                library = SimpleNamespace(ov_n_languages=Mock(return_value=len(values)),
+                                          ov_language_id=Mock(side_effect=lambda i: values[i]))
+                with self.assertRaises(ValueError):
+                    worker.native_languages(library)
 
 
 class RealFileContracts(unittest.TestCase):

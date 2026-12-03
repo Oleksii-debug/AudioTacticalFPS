@@ -29,6 +29,9 @@ from prepare_res02_omnivoice_cpu import plain, read_json, closing_primary, uniqu
 from prepare_res02_omnivoice_models import model_rows
 
 VERSION = 'a5bd24f6b675 (2026-11-13)'
+# Exact src/lang-map.h blob adbd9974d6b41d0f7e114b569e5a99f61915f931.
+# These are declared native IDs; this probe qualifies only its selected utterance.
+NATIVE_LANGUAGE_COUNT = 646
 RATE = 24000
 MAX_SAMPLES = 120 * RATE
 MAX_REFERENCE_SAMPLES = 30 * RATE
@@ -199,9 +202,15 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
             raise TimeoutError('The owned CPU inference deadline expired.')
 
     def failed(stage, code):
-        message = library.ov_last_error() or b''
-        message = message[:4096].decode('utf-8', 'replace')
-        raise RuntimeError(stage + ' failed (' + str(code) + '): ' + message)
+        primary = RuntimeError(stage + ' failed (' + str(code) + ').')
+        try:
+            message = library.ov_last_error() or b''
+            message = message[:4096].decode('utf-8', 'replace')
+            if message:
+                primary.args = (stage + ' failed (' + str(code) + '): ' + message,)
+        except BaseException as error:
+            retain(primary, error, 'Secondary native diagnostic retrieval')
+        raise primary
 
     bind(library)
     context, reference, audio = None, Reference(), Audio()
@@ -266,6 +275,22 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
     return output, observation
 
 
+def native_languages(library):
+    library.ov_n_languages.argtypes, library.ov_n_languages.restype = [], C.c_int
+    library.ov_language_id.argtypes, library.ov_language_id.restype = [C.c_int], C.c_char_p
+    count = library.ov_n_languages()
+    require(count == NATIVE_LANGUAGE_COUNT, 'The native language count differs from the pinned source.')
+    languages = []
+    for index in range(count):
+        value = library.ov_language_id(index)
+        require(value and len(value) <= 3, 'The native language code is invalid.')
+        code = value.decode('ascii')
+        require(re.fullmatch('[a-z]{2,3}', code), 'The native language code is invalid.')
+        languages.append(code)
+    require(len(set(languages)) == count, 'The native language inventory contains duplicate IDs.')
+    return tuple(languages)
+
+
 def cpu_slot():
     from ctypes import wintypes as W
     kernel = C.WinDLL('kernel32', use_last_error=True)
@@ -326,16 +351,8 @@ def run(args):
     sys.addaudithook(offline)
     abi = native_check(dll, layout, VERSION)
     library = C.CDLL(str(dll), winmode=0x900)
-    library.ov_n_languages.argtypes, library.ov_n_languages.restype = [], C.c_int
-    library.ov_language_id.argtypes, library.ov_language_id.restype = [C.c_int], C.c_char_p
-    count = library.ov_n_languages()
-    require(1 <= count <= 256, 'The native language inventory exceeds its bound.')
-    languages = []
-    for index in range(count):
-        value = library.ov_language_id(index)
-        require(value and len(value) <= 24, 'The native language code is invalid.')
-        languages.append(value.decode('ascii'))
-    require(len(set(languages)) == count and request['language'] in languages,
+    languages = native_languages(library)
+    require(request['language'] in languages,
             'The requested language is absent from the actual native runtime.')
     rendered, geometry = render(library, paths, pcm, **request, deadline=deadline)
     after = dict(runtime=checked_hash(dll, args.dll_sha256, 128 * 1024**2),
@@ -355,6 +372,7 @@ def run(args):
     require(len(raw_output) <= MAX_SAMPLES * 2 + 65536, 'The output WAV exceeds its byte bound.')
     return dict(schema=1, status='NATIVE_CPU_INFERENCE_PASS', inputs=inputs, inputs_after=after,
                 native_abi=abi, cpu_budget=budget, language=request['language'],
+                native_declared_language_count=len(languages),
                 transcript_sha256=sha256(request['transcript'].encode('utf-8')).hexdigest(),
                 text_sha256=sha256(request['text'].encode('utf-8')).hexdigest(),
                 output=dict(bytes=len(raw_output), sha256=sha256(raw_output).hexdigest(), **geometry),
