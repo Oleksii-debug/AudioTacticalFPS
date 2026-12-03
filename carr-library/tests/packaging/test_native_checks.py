@@ -18,7 +18,7 @@ def bundle(tmp_path, *, model=False, ocr=False):
 
 
 def controlled_imports(monkeypatch, events, *, failure=None, telemetry_failure=False,
-                       ocr_status='PASS', native_handle=None):
+                       ocr_status='PASS', native_handle=None, model_error=None):
     def activate(*, bundle_root):
         events.append(('activate_bundled_runtime', str(bundle_root)))
         return native_handle
@@ -47,6 +47,18 @@ def controlled_imports(monkeypatch, events, *, failure=None, telemetry_failure=F
         return modules[name]
 
     monkeypatch.setattr(native_checks, 'import_module', load)
+
+    def semantic(root):
+        events.append(('model_inference', str(root)))
+        if model_error is not None:
+            raise model_error
+        return {'status': 'PASS', 'telemetry': 'disabled', 'inference': 'PASS',
+                'model_bundle': 'PASS',
+                'cross_language_checks': ['English to Ukrainian', 'Ukrainian to English'],
+                'exact_source_quotes': 'PASS', 'workspace_isolation': 'PASS',
+                'quality_qualification': 'NOT_DECIDED'}
+
+    monkeypatch.setattr(native_checks, '_check_semantic_runtime', semantic)
 
 
 def test_base_native_extensions_are_loaded_without_optional_engines(tmp_path, monkeypatch):
@@ -121,7 +133,30 @@ def test_optional_semantic_uses_shared_policy_before_tokenizers(tmp_path, monkey
     assert events.index('carr_library.offline_policy') < events.index('disable_native_telemetry')
     assert events.index('disable_native_telemetry') < events.index('tokenizers.tokenizers')
     assert 'onnxruntime' not in events  # Only the canonical policy may initialize it.
-    assert report['semantic'] == {'status': 'PASS', 'telemetry': 'disabled', 'inference': 'NOT_RUN'}
+    assert events.index('tokenizers.tokenizers') < events.index(('model_inference', str(tmp_path)))
+    assert report['semantic']['inference'] == report['semantic']['model_bundle'] == 'PASS'
+    assert report['semantic']['exact_source_quotes'] == 'PASS'
+    assert report['semantic']['quality_qualification'] == 'NOT_DECIDED'
+
+
+@pytest.mark.parametrize('error', [
+    FileNotFoundError('The included model is missing.'),
+    ValueError('Model file SHA256 mismatch: tokenizer.json'),
+    RuntimeError('The ONNX graph could not execute.'),
+])
+def test_native_imports_cannot_hide_a_broken_included_model(tmp_path, monkeypatch, capsys, error):
+    bundle(tmp_path, model=True, ocr=True)
+    events = []
+    handle = SimpleNamespace(close=lambda: events.append('close_native_handle'))
+    controlled_imports(monkeypatch, events, model_error=error, native_handle=handle)
+    assert native_checks.main(['--bundle-root', str(tmp_path)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report['status'] == report['semantic']['status'] == 'FAIL'
+    assert report['failed_component'] == 'bundled MiniLM inference and source retrieval'
+    assert str(error) in report['error']
+    assert report['ocr']['status'] == 'NOT_RUN'
+    assert 'carr_library.extract.ocr_runtime' not in events
+    assert events[-1] == 'close_native_handle'
 
 
 def test_failed_telemetry_policy_fails_before_tokenizer_or_ocr(tmp_path, monkeypatch):
