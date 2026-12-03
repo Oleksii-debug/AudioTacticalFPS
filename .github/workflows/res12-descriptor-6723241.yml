@@ -1,0 +1,75 @@
+name: RES12 descriptor close exact-source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-descriptor-6723241.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6723241777cb096529615eb58ace581755713485
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 6723241777cb096529615eb58ace581755713485
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = be271dc97c7e8ecd04091ca800699ba18535fcb4
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 9b612dd093d4f61d65c9d6dd521a8f76c219d629
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_descriptor_close.py)" = 88bc5a15db1a83720fa47f0f72a2785fcfd9856d
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Execute new regressions and adjacent source contracts
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_descriptor_close.py --junitxml=descriptor.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('descriptor.xml').findall('.//testcase')
+          assert len(cases) == 10, len(cases)
+          skipped = sum(c.find('skipped') is not None for c in cases)
+          assert skipped == (6 if os.name == 'nt' else 0), skipped
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Exact descriptor cases:', len(cases)-skipped, 'PASS,', skipped, 'platform SKIP')
+          PY
+          python scripts/ci_check.py tests/audio/test_res12_stage_close.py tests/audio/test_res12_owned_stage_cleanup.py tests/storage/test_library_backup.py tests/storage/test_backup_boundary.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d14319501509e60f9573271bd73ebb0aed66eb67
+          persist-credentials: false
+      - name: Require only expected negative-control failures
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d14319501509e60f9573271bd73ebb0aed66eb67
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 39899fe69875b473fdce823efc2bf52fd90692cd
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 126bd51a1eb5d0e06b6268a4c5b552ece75b26f1
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_descriptor_close.py)" = 88bc5a15db1a83720fa47f0f72a2785fcfd9856d
+          status=0
+          python -m pytest -ra -q tests/storage/test_res12_descriptor_close.py --junitxml=baseline.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('baseline.xml').findall('.//testcase')
+          assert len(cases) == 10, len(cases)
+          failures = [c.attrib['name'] for c in cases if c.find('failure') is not None]
+          assert len(failures) == (2 if os.name == 'nt' else 4), failures
+          assert all(n.endswith(('-dual]', 'dual-audio]', 'dual-library]', '[disk-full]', '[stop]')) for n in failures), failures
+          assert not any(c.find('error') is not None for c in cases)
+          skipped = sum(c.find('skipped') is not None for c in cases)
+          assert skipped == (6 if os.name == 'nt' else 0), skipped
+          print('Expected negative controls:', failures)
+          PY
