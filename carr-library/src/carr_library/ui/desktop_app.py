@@ -1181,9 +1181,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'New library': 'Нова бібліотека',
+            'Library name': 'Назва бібліотеки',
+            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+        })
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
