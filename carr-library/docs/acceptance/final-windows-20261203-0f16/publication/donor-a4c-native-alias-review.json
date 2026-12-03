@@ -1,0 +1,82 @@
+{
+  "status": "VERIFIED_HISTORICAL_NATIVE_ALIAS_SUPPORT",
+  "donor_source": "a4c26768438776d0bd01ed75efa249454dece504",
+  "current_source": "48544a950fd2d2b852ffcf6e0810b869eaf1fe3a",
+  "run_id": 46816627537,
+  "job_id": 143239755424,
+  "artifact_id": 15577915807,
+  "artifact_bytes": 252463,
+  "artifact_sha256": "f7c2e5b9a2bacf9dfea5fd3a347f12fd192e6e038d14ad289bbbefe73c079cc1",
+  "donor_jobs_blob": "8e8f4b6e00b8367693733bf6d131ec74b9c0b08d",
+  "current_jobs_blob": "39899fe69875b473fdce823efc2bf52fd90692cd",
+  "alias_test_blob": "753ae0bdcbba6906e37d556a07323675c373cb09",
+  "publish_noreplace_exact_bytes_equal": true,
+  "publish_noreplace_sha256": "10378f05eafbee7a21177ed1debd7fe24ae727ac9ce11a2121122f13dd8a70ce",
+  "native_installed_complete_modules": [
+    {
+      "path": "tests/audio/test_res12_publication_admission.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1.06
+    },
+    {
+      "path": "tests/audio/test_job_integrity.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1.73
+    },
+    {
+      "path": "tests/audio/test_publication_fsync.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1.09
+    },
+    {
+      "path": "tests/audio/test_publication_alias.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 0.86
+    },
+    {
+      "path": "tests/audio/test_res05_receipt_guard.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 41.08
+    }
+  ],
+  "native_installed_alias_passed": 11,
+  "native_installed_alias_skipped": 0,
+  "broad_junit_alias_passed": 11,
+  "broad_junit_alias_skipped": 0,
+  "broad_alias_names_match_current11": true,
+  "broad_terminal_exit": 0,
+  "broad_terminal_summary": "= 13499 passed, 553 skipped, 4 warnings, 34 subtests passed in 3149.36s (0:52:29) =",
+  "raw_installed_log_sha256": "c1d0808bee95d6ddda133b920b07982ba66e2549e25897717e3ba4cb6307fa3c",
+  "raw_source_identity_sha256": "ac682280d4a8aeb2a69dead301dc38938320e83f195974300adffd4a30f0c2e2",
+  "raw_broad_junit_sha256": "a33687c4f92acb4558a5e5c525420e4b8b464dba5f086fd56e2d00e321d6701d",
+  "alias_case_names": [
+    "test_alias_created_by_final_callback_is_refused_before_rename",
+    "test_completed_move_preserves_a_new_unrelated_source_name",
+    "test_known_alias_is_not_deleted_by_a_later_companion_collision",
+    "test_late_distinct_target_refusal_preserves_both_files",
+    "test_late_native_noop_is_not_reported_as_a_completed_move",
+    "test_preexisting_alias_never_reaches_native_same_file_success[other-directory-native-noop]",
+    "test_preexisting_alias_never_reaches_native_same_file_success[other-directory-native-removes-stage]",
+    "test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-noop]",
+    "test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-removes-stage]",
+    "test_same_path_is_not_a_new_publication[directory]",
+    "test_same_path_is_not_a_new_publication[file]"
+  ],
+  "limits": [
+    "Historical Windows results remain bound to donor a4c; new exact-source Windows run 47004882162 is still queued as last observed.",
+    "All 11 test cases are exact donor bytes, including explicit modeled native rename edge conditions; these are not 11 physical adversarial filesystem race trials.",
+    "Current complete Linux 101 + 165 cohorts separately pass on 48544a; surrounding current jobs.py differs and is preserved.",
+    "No fresh installed Windows or deliverable acceptance is inferred from historical native results.",
+    "Installed and broad alias 11 results overlap and are not added into 22 unique cases."
+  ]
+}
