@@ -13,6 +13,7 @@ on:
       - '.github/workflows/res07-public-windows-runtime.yml'
       - 'carr-library/scripts/public_windows_asr_probe.py'
       - 'carr-library/scripts/public_windows_asr_uk_quality.py'
+      - 'carr-library/scripts/qualification/res07/*public_asr_quality_matrix.py'
       - 'carr-library/packaging/build_supplied_asr_companion.py'
       - 'carr-library/packaging/build_windows_bundle.py'
       - 'carr-library/packaging/windows-semantic-cp311.lock'
@@ -55,9 +56,13 @@ jobs:
           python-version: '3.11'
       - name: Install pinned public QA build tools
         run: |
-          python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0
+          python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m py_compile scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the matched public ASR comparison contract
+        run: |
+          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualify native imports and actual public Small-model inference
         run: |
@@ -69,7 +74,7 @@ jobs:
           if ($env:PROBE_RUN_INFERENCE -ne 'true') { $probeArguments += '--imports-only' }
           python -B scripts/public_windows_asr_probe.py @probeArguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Observe three pinned natural Ukrainian rows with manual and automatic language
+      - name: Observe three pinned natural Ukrainian rows with manual and automatic language and two beam widths
         if: env.PROBE_RUN_INFERENCE == 'true'
         run: |
           $ukProbeArguments = @(

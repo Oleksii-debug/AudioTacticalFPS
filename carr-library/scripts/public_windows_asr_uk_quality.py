@@ -33,6 +33,7 @@ def load(name, path):
 
 
 BASE = load("public_asr_runtime_probe", ROOT / "scripts/public_windows_asr_probe.py")
+MATRIX = load("public_asr_quality_matrix", ROOT / "scripts/qualification/res07/public_asr_quality_matrix.py")
 
 
 def extract_cases(work, evidence):
@@ -109,7 +110,7 @@ def extract_cases(work, evidence):
 
 def target(args):
     report = {
-        "scope": "three public natural Ukrainian inputs, manual UK and auto compatibility observations",
+        "scope": "three public natural Ukrainian inputs, manual UK and auto matched beam1/beam5 observations",
         "supplied_worker_execution": "NOT_RUN", "full_quality_acceptance": "NOT_CLAIMED",
         "status": "RUNNING", "observations": [],
     }
@@ -131,29 +132,32 @@ def target(args):
             audio = Path(case["audio"])
             if audio.parent != args.report.parent or BASE.sha(audio) != case["audio_sha256"]:
                 raise ValueError("A selected public corpus input changed.")
-            for selected in ("uk", "auto"):
-                started = time.monotonic()
-                generated, info = model.transcribe(str(audio),
-                    language="uk" if selected == "uk" else None, task="transcribe",
-                    beam_size=1, vad_filter=False, condition_on_previous_text=False)
-                segments = [{"start": segment.start, "end": segment.end, "text": segment.text}
-                            for segment in generated]
-                transcript = " ".join(segment["text"].strip() for segment in segments).strip()
-                if not transcript:
-                    raise ValueError("A natural Ukrainian row produced an empty transcript.")
-                observation = {
-                    "row_index": case["row_index"], "id": case["id"], "selected_language": selected,
-                    "detected_language": info.language, "language_probability": info.language_probability,
-                    "duration": info.duration, "elapsed_seconds": time.monotonic() - started,
-                    "audio_sha256": case["audio_sha256"], "reference": case["reference"],
-                    "transcript": transcript, "segments": segments, "inference_completed": True,
-                }
-                report["observations"].append(observation)
-                BASE.write_json(args.report, report)
-                name = f"fleurs-uk-row-{case['row_index']:03d}-{selected}.txt"
-                (args.report.parent / name).write_text(transcript + "\n", encoding="utf-8")
-        BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_six_uk_inferences")
-        report.update(status="PASS", input_count=3, inference_count=6)
+            for selected in MATRIX.LANGUAGES:
+                for profile, beam in MATRIX.PROFILES.items():
+                    started = time.monotonic()
+                    generated, info = model.transcribe(str(audio),
+                        language="uk" if selected == "uk" else None, task="transcribe",
+                        beam_size=beam, vad_filter=False, condition_on_previous_text=False)
+                    segments = [{"start": segment.start, "end": segment.end, "text": segment.text}
+                                for segment in generated]
+                    transcript = " ".join(segment["text"].strip() for segment in segments).strip()
+                    observation = {
+                        "row_index": case["row_index"], "id": case["id"], "selected_language": selected,
+                        "decode_profile": profile, "beam_size": beam, "vad_filter": False,
+                        "condition_on_previous_text": False,
+                        "detected_language": info.language, "language_probability": info.language_probability,
+                        "duration": info.duration, "elapsed_seconds": time.monotonic() - started,
+                        "audio_sha256": case["audio_sha256"], "reference": case["reference"],
+                        "transcript": transcript, "segments": segments, "inference_completed": True,
+                    }
+                    report["observations"].append(observation)
+                    BASE.write_json(args.report, report)
+                    suffix = selected if profile == "beam1" else selected + "-" + profile
+                    name = f"fleurs-uk-row-{case['row_index']:03d}-{suffix}.txt"
+                    (args.report.parent / name).write_text(transcript + "\n", encoding="utf-8")
+        MATRIX.validate_observations(cases, report["observations"])
+        BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_twelve_uk_inferences")
+        report.update(status="PASS", input_count=3, inference_count=12)
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
         BASE.write_json(args.report, report)
@@ -168,9 +172,11 @@ def run(args):
     work, evidence = args.work_dir.absolute(), args.evidence_dir.absolute()
     previous = json.loads((evidence / "summary.json").read_text(encoding="utf-8"))
     report = {
-        "schema": "res07-public-uk-small-observations-v1", "status": "RUNNING",
+        "schema": "res07-public-uk-small-observations-v2", "status": "RUNNING",
         "source_commit": args.source_commit, "corpus_revision": CORPUS_REVISION,
         "uk_probe_script_sha256": BASE.sha(__file__),
+        "quality_matrix_sha256": BASE.sha(MATRIX.__file__),
+        "decode_profiles": MATRIX.PROFILES,
         "model_revision": BASE.MODEL_REVISION, "selection": "first three physical test rows",
         "supplied_worker_execution": "NOT_RUN", "full_quality_acceptance": "NOT_CLAIMED",
     }
@@ -211,35 +217,35 @@ def run(args):
             subprocess.run(command, cwd=evidence, env=environment, stdout=log, stderr=subprocess.STDOUT,
                            check=True, timeout=1200)
         observed = json.loads(child_report.read_text(encoding="utf-8"))
-        if (observed.get("status") != "PASS" or len(observed["observations"]) != 6
+        if (observed.get("status") != "PASS" or len(observed["observations"]) != 12
                 or observed.get("loaded_vc_or_openmp_all_bundled") is not True):
-            raise ValueError("All six bounded Ukrainian inferences must complete.")
+            raise ValueError("All twelve bounded Ukrainian inferences must complete.")
+        MATRIX.validate_observations(cases, observed["observations"])
+        for case in cases:
+            if BASE.sha(Path(case["audio"])) != case["audio_sha256"]:
+                raise ValueError("A selected public corpus input changed during inference.")
+        for name, (_size, checksum) in BASE.MODEL_FILES.items():
+            if BASE.sha(model / name) != checksum:
+                raise ValueError("The public Small model changed during natural-speech QA.")
         quality_path = ROOT / "src/carr_library/transcription_quality.py"
         quality = load("public_uk_existing_quality", quality_path)
         scored = []
         for observation in observed["observations"]:
             scored.append({**observation, "word_review": quality.review_recognized_words(
                 observation["reference"], observation["transcript"])})
-        totals = {}
-        for selected in ("uk", "auto"):
-            group = [row for row in scored if row["selected_language"] == selected]
-            metrics = {key: sum(row["word_review"][key] for row in group)
-                       for key in ("reference_words", "recognized_words", "word_errors",
-                                   "substitutions", "deletions", "insertions")}
-            metrics["word_error_rate"] = metrics["word_errors"] / metrics["reference_words"]
-            metrics["all_detected_uk"] = all(row["detected_language"] == "uk" for row in group)
-            totals[selected] = metrics
+        totals = MATRIX.aggregate(scored)
         if builder.NATIVE.verify_native_runtime(work / "provenance/native-runtime") != native_report:
             raise ValueError("The preserved native supplement changed during natural-speech QA.")
         if BASE.inventory(runtime) != before:
             raise ValueError("The acquired runtime changed during natural-speech QA.")
-        report.update(status="PASS", input_count=len(cases), inference_count=6,
+        report.update(status="PASS", input_count=len(cases), inference_count=12,
                       quality_scorer_sha256=BASE.sha(quality_path),
-                      observations=scored, aggregate_by_selected_language=totals,
+                      observations=scored, aggregate_by_selected_language=totals["beam1"],
+                      aggregate_by_decode_profile=totals,
                       runtime_unchanged="PASS", native_supplement_unchanged="PASS",
                       loaded_vc_or_openmp_all_bundled=observed["loaded_vc_or_openmp_all_bundled"],
                       external_vc_or_openmp_modules=observed["external_vc_or_openmp_modules"],
-                      interpretation="Measured word errors on three selected rows; no quality threshold or full-corpus claim.")
+                      interpretation="Matched beam1/beam5 word errors on three selected rows; no quality threshold or full-corpus claim.")
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
         BASE.write_json(evidence / "fleurs-uk-quality.json", report)
