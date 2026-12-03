@@ -1,0 +1,143 @@
+name: RES-02 independent OmniVoice CPU producer
+on:
+  push:
+    branches: [verification/res02-omnivoice-cpu-source-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res02-omnivoice-cpu-source-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    name: Producer contracts / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Create a standard-library-only controller
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import importlib.metadata, os, pathlib, sys, venv
+          assert sys.version_info[:3] == (3, 11, 18)
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-contract-python'
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-contracts'
+          if root.exists() or evidence.exists():
+              raise SystemExit('Choose fresh source-qualification directories.')
+          venv.EnvBuilder(with_pip=False).create(root)
+          evidence.mkdir()
+          executable = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('OMNI_CPU_PYTHON=' + executable.as_posix() + '\n')
+              output.write('OMNI_CPU_CONTRACTS=' + evidence.as_posix() + '\n')
+          PY
+      - name: Run all 36 portable source contracts
+        run: |
+          set -euo pipefail
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          "$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_producer.py --output "$OMNI_CPU_CONTRACTS/qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/contracts.log"
+          state=$(git -C control status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml)
+          test -z "$state"
+      - name: Preserve actual portable results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-omnivoice-cpu-contracts-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/omnivoice-cpu-contracts/
+          if-no-files-found: error
+          retention-days: 14
+  producer:
+    name: Third-party CPU build and native ABI only
+    needs: contracts
+    runs-on: windows-2022
+    timeout-minutes: 105
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PRODUCT_SHA: '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
+      UPSTREAM_SHA: 'a5bd24f6b675335d1c9c0e945793d0de9fabe9a4'
+      GGML_SHA: '0d403add5cb6329935290f02462e1072045aacd2'
+    steps:
+      - name: Preserve committed source bytes before every checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1'
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ServeurpersoCom/omnivoice.cpp
+          ref: 'a5bd24f6b675335d1c9c0e945793d0de9fabe9a4'
+          path: upstream
+          persist-credentials: false
+          submodules: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ServeurpersoCom/ggml
+          ref: '0d403add5cb6329935290f02462e1072045aacd2'
+          path: upstream/ggml
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Create the isolated standard-library-only producer controller
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code = @'
+          import importlib.metadata, os, pathlib, sys, venv
+          assert sys.version_info[:3] == (3, 11, 18)
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-producer-python'
+          if root.exists():
+              raise SystemExit('Controller directory already exists.')
+          venv.EnvBuilder(with_pip=False).create(root)
+          executable = root / 'Scripts/python.exe'
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('OMNI_CPU_PYTHON=' + str(executable) + '\n')
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire fixed public tools and build two independent CPU artifacts
+        timeout-minutes: 90
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $evidence = Join-Path $env:RUNNER_TEMP 'omnivoice-cpu-observations'
+          $work = Join-Path $env:RUNNER_TEMP 'omnivoice-cpu-work'
+          & $env:OMNI_CPU_PYTHON -I -B -X utf8 control/carr-library/scripts/prepare_res02_omnivoice_cpu.py build --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --upstream (Join-Path $PWD 'upstream') --work $work --output $evidence --allow-public-build --timeout 4800
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve full logs, observed binaries and native ABI evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-omnivoice-cpu-observations-${{ github.sha }}
+          path: ${{ runner.temp }}/omnivoice-cpu-observations/
+          if-no-files-found: error
+          retention-days: 14

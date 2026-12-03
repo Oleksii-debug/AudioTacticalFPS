@@ -1,0 +1,122 @@
+# Independent public-source OmniVoice CPU producer
+
+This is an implemented third-party acquisition and qualification path. It does
+not build or install Resonance, download voice models, register a voice or change
+the existing KX-47 toolkit. All current application files remain at immutable
+151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1 / source tree
+40a55a68e9c79778dbc0ba639e64a004b87e3378.
+
+The source assessment is in
+[RES02_OMNIVOICE_PUBLIC_RUNTIME_DESIGN.md](RES02_OMNIVOICE_PUBLIC_RUNTIME_DESIGN.md).
+The existing-toolkit reader probe remains separate. A successfully built DLL is
+an observed candidate, not authority to replace an old profile/runtime hash.
+
+## Fixed inputs
+
+The producer requires separately checked-out official source commits:
+
+| Input | Exact commit or archive SHA256 |
+| --- | --- |
+| omnivoice.cpp | a5bd24f6b675335d1c9c0e945793d0de9fabe9a4 |
+| ggml submodule | 0d403add5cb6329935290f02462e1072045aacd2 |
+| Zig 0.14.1 Windows x64 ZIP | 554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c |
+| CMake 3.31.8 Windows x64 ZIP | 81aa9964dbabd71fe02e7ec50472fd3ad56138c49944515ece9001efbff8d719 |
+| Ninja 1.13.2 Windows ZIP | 07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65 |
+
+The complete URLs, exact archive lengths, source trees and metadata locators are
+in packaging/omnivoice-cpu/source-lock.json. Zig reuses the current product's
+native-launcher toolchain pin and verified_compiler helper. CMake and Ninja
+identities came from their official release-asset metadata
+([CMake263311258](https://api.github.com/repos/Kitware/CMake/releases/assets/263311258),
+[Ninja318863577](https://api.github.com/repos/ninja-build/ninja/releases/assets/318863577)).
+No newly observed output hash is guessed in that lock.
+
+The controller is an isolated CPython 3.11.18 x64 environment containing only the
+standard library. The workflow creates it without pip and installs no application
+or third-party Python package. The product checkout is used only for its existing
+owned-process and verified-compiler helpers.
+
+## Implemented sequence
+
+1. Admit the exact clean control/product/upstream/ggml checkouts. Check tracked
+   file bytes against Git blobs even if assume-unchanged hides an edit. Refuse
+   ignored/untracked executable additions and unexpected submodules or aliases.
+2. Require new external work/evidence directories and at least 8 GiB free disk.
+   Acquire only the three fixed public tool ZIPs, verify exact length/hash, safely
+   expand complete bounded inventories, and recheck every extracted byte.
+3. Invoke the existing verified_compiler helper inside an owned child. Record
+   actual Zig, CMake, Ninja, Git and controller identities and exact versions.
+4. Create two independent local source clones, build directories and compiler
+   caches. Preserve exact Git source identity and deterministic version fields.
+   Configure the explicit CPU shared target, static ggml, baseline x64 ISA and
+   fixed compiler arguments. Vulkan, CUDA, HIP, SYCL, OpenMP discovery/fetching,
+   BLAS, RPC, KleidiAI, host-native ISA and optional FetchContent are disabled.
+5. Compile only the third-party shared runtime. Retain full stdout/stderr, exact
+   argv, exit status and timing for every command. A failure after child creation
+   still settles its owned family before closing log streams. Primary failures
+   retain secondary cleanup/receipt errors as notes.
+6. Observe the actual x64 PE DLL, all imports and exact ABI exports. Compile a
+   separate C11 header-layout observer and compare its real sizeof/alignment/
+   offsetof values against independent ctypes declarations. An owned Windows
+   child resolves the complete direct/transitive dependency graph through actual
+   System32 handles, loads the DLL, checks its exact source version and guarded
+   defaults, frees zero-initialized ABI values, and rechecks all dependency bytes.
+   No model/context initialization occurs.
+7. Repeat the independent build and compare actual DLL length/hash. A mismatch
+   fails qualification while retaining both output artifacts and full logs.
+   Recheck original sources and all extracted tools before reporting completion.
+
+The portable PE tests use synthetic bytes. Their PASS would not establish that
+Zig/CMake can compile this engine or that Windows can load it. The actual producer
+fails with its original logs if that toolchain combination is incompatible; it
+does not switch silently to an ambient compiler or another runtime.
+
+## Source contracts and control workflow
+
+tests/packaging/test_res02_omnivoice_cpu_producer.py contains 36 portable methods.
+They exercise real temporary archives/files and Git repositories, synthetic PE
+boundaries, exact download digests/lengths, independent x64 layout values, and
+controlled owned-process lifetime/error ordering. No model or compiler runs.
+
+The new workflow .github/workflows/res02-omnivoice-cpu-source.yml has a single
+specific push branch: verification/res02-omnivoice-cpu-source-20261203. It first
+requires all 36 contracts on Linux and Windows, with zero failures/skips. One
+Windows job then performs the third-party producer with an 80-minute cooperative
+deadline inside a 90-minute step and 105-minute job. Native helpers retain their
+owners during cleanup; the job leaves additional time to preserve artifacts.
+
+The 62 inherited workflow blobs and branch rules were checked against source151;
+none receives that proposed branch. The audit is in
+[evidence/res02-omnivoice-cpu-source-20261203/receiver-audit.json](evidence/res02-omnivoice-cpu-source-20261203/receiver-audit.json).
+No PR, workflow dispatch, ref update or run is created by this candidate.
+
+## Local invocation
+
+Use separate clean control, product and upstream source checkouts. The upstream
+ggml subdirectory must contain the exact gitlink commit, without modified or
+ignored files. On Windows x64:
+
+    python -I -B -X utf8 control/carr-library/scripts/prepare_res02_omnivoice_cpu.py plan
+
+The actual opt-in producer accepts:
+
+    python -I -B -X utf8 control/carr-library/scripts/prepare_res02_omnivoice_cpu.py build --product ABSOLUTE_PRODUCT_ROOT --control-commit EXACT_CONTROL_SHA --upstream ABSOLUTE_UPSTREAM_ROOT --work NEW_EXTERNAL_WORK --output NEW_EXTERNAL_EVIDENCE --allow-public-build --timeout 4800
+
+The output contains separate build-a/build-b runtime DLLs, C/ctypes ABI and
+resolved dependency receipts, generated C source, CMake cache, compile commands,
+Ninja build file, toolchain file, source notices, full command logs and the final
+qualification JSON. Compiler archives, source clones and caches remain in the
+separate newly owned work directory; their exact identities are preserved.
+
+THIRD_PARTY_BUILD_AND_NATIVE_ABI_PASS is possible only after both complete build
+paths, exact binary equality and final source/tool revalidation. It does not
+constitute product-profile admission, model inference, listening, redistribution
+approval or installed-product acceptance. Those remain distinct requirements.
+
+## Current acceptance
+
+Implementation and immutable source review preparation are complete.
+Python/YAML parsing, all 36 portable tests, actual third-party compilation,
+Windows DLL loading, binary reproducibility and inference are NOT_RUN while the
+executor is unavailable. Existing application _ASSETS and private-profile
+identities are unchanged. No output hashes or runtime PASS are invented.

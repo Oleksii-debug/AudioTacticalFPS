@@ -583,7 +583,7 @@ def build(args):
     if sys.platform != 'win32' or platform.machine().lower() not in ('amd64', 'x86_64'):
         raise ValueError('The actual producer requires Windows x64.')
     if sys.version_info[:3] != (3, 11, 18):
-        raise ValueError('Use the exact CPython3.11.18 source controller.')
+        raise ValueError('Use the exact CPython 3.11.18 source controller.')
     if not args.allow_public_build:
         raise PermissionError('Explicitly select public third-party acquisition and build.')
     control, product, identities = source_admission(args.product, args.control_commit)
@@ -594,7 +594,7 @@ def build(args):
     ggml_identity = verify_repository(upstream / 'ggml', lock['ggml']['commit'], lock['ggml']['tree'])
     GIT = str(plain(Path(shutil.which('git') or '').absolute()))
     if shutil.disk_usage(args.work.parent).free < MIN_FREE:
-        raise OSError('The third-party build requires at least8GiB free runner disk.')
+        raise OSError('The third-party build requires at least 8 GiB free runner disk.')
     work = new_directory(args.work, (control, product, upstream))
     evidence = new_directory(args.output, (control, product, upstream, work))
     command_dir = evidence / 'commands'
@@ -603,7 +603,8 @@ def build(args):
     report = dict(schema=1, kind='res02-omnivoice-third-party-cpu-producer',
                   status='IN_PROGRESS', source=identities, upstream=upstream_identity, ggml=ggml_identity,
                   source_lock=lock, source_lock_sha256=digest(LOCK_PATH),
-                  controller=dict(executable=sys.executable, version=sys.version, platform=platform.platform()),
+                  controller=dict(executable=sys.executable, executable_sha256=digest(sys.executable),
+                                  version=sys.version, platform=platform.platform()),
                   git=dict(path=GIT, sha256=digest(GIT)), application_build_install='NOT_RUN',
                   model_inference='NOT_RUN', product_profile_admission='NOT_RUN',
                   listening='NOT_RUN', binary_reproducibility='NOT_RUN')
@@ -700,8 +701,12 @@ def main(argv=None):
         value = verify_zig_worker(args.product, args.archive, args.executable, args.control_commit)
     else:
         if not 120 <= args.timeout <= 5400:
-            parser.error('Choose a bounded120–5400second producer deadline.')
-        value = build(args)
+            parser.error('Choose a bounded 120–5400 second producer deadline.')
+        report = build(args)
+        value = dict(status=report['status'], binary_reproducibility=report['binary_reproducibility'],
+                     artifacts=[dict(name=row['name'], **row['artifact']) for row in report['builds']],
+                     evidence=str(args.output), application_build_install='NOT_RUN',
+                     model_inference='NOT_RUN', product_profile_admission='NOT_RUN')
     print(json.dumps(value, ensure_ascii=True, sort_keys=True))
 
 
