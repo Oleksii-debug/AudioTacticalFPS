@@ -1,0 +1,848 @@
+[
+  {
+    "kind": "QWEN3_INSTALLED_MIXED_WORKER",
+    "record": {
+      "schema": 1,
+      "phase": "mixed-worker",
+      "status": "PASS",
+      "index": 0,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "identity_before": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f",
+        "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"
+      },
+      "required_suites": [
+        "tests/ui/test_keyboard_labels.py"
+      ],
+      "network_scope": "OFFLINE",
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "REQUIRE_ALL_COLLECTED = True\n\nimport sys\nimport socket\n\nnetwork_mode = sys.argv.pop(1)\nif network_mode not in ('offline', 'numeric-loopback'):\n    raise SystemExit('Invalid required-test network policy')\n\ndef offline_network(*args, **kwargs):\n    raise OSError('Network access is disabled during offline verification')\n\ndef local_address(address):\n    return (isinstance(address, tuple) and len(address) in (2, 4)\n            and address[0] in ('127.0.0.1', '::1')\n            and type(address[1]) is int and 0 <= address[1] <= 65535)\n\ndef checked_network(event, args):\n    if event == 'socket.getaddrinfo':\n        if network_mode != 'numeric-loopback' or args[0] not in ('127.0.0.1', '::1'):\n            offline_network()\n    elif event in ('socket.connect', 'socket.bind', 'socket.sendto', 'socket.sendmsg'):\n        if (network_mode != 'numeric-loopback' or not local_address(args[1])\n                or args[0].family not in (socket.AF_INET, socket.AF_INET6)\n                or args[0].type != socket.SOCK_STREAM):\n            offline_network()\n    elif event in ('socket.gethostbyname', 'socket.gethostbyaddr', 'socket.getnameinfo'):\n        offline_network()\n\nsys.addaudithook(checked_network)\nif network_mode == 'offline':\n    socket.socket.connect = offline_network\n    socket.socket.connect_ex = offline_network\n    socket.create_connection = offline_network\n    socket.getaddrinfo = offline_network\n\n\ndef verify_packaged_python(source_checkout, selected_packages):\n    \"\"\"Compare every declared/shipped Python file, excluding unshipped probes.\"\"\"\n    import hashlib\n    import tomllib\n    from pathlib import Path\n    source_checkout = Path(source_checkout).resolve(strict=True)\n    configuration = tomllib.loads((source_checkout / 'pyproject.toml').read_text(encoding='utf-8'))\n    declared = configuration['tool']['setuptools']['packages']\n    if (type(declared) is not list or not declared\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split('.'))\n                   for name in declared)):\n        raise SystemExit('Installed acceptance requires the explicit package inventory')\n    if set(selected_packages) != {'carr_library', 'bootstrap'}:\n        raise SystemExit('Installed acceptance requires both application package roots')\n    total = 0\n    for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n        source = source_checkout / relative\n        selected = Path(selected_packages[name]).resolve(strict=True)\n        if not source.is_dir() or selected == source.resolve():\n            raise SystemExit('Installed acceptance refused a missing source or source-shadowed package: ' + name)\n        expected = {}\n        for package in declared:\n            if package != name and not package.startswith(name + '.'):\n                continue\n            directory = source.joinpath(*package.split('.')[1:])\n            if not directory.is_dir():\n                raise SystemExit('Declared source package is missing: ' + package)\n            for original in directory.glob('*.py'):\n                expected[original.relative_to(source).as_posix()] = original\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob('*.py')}\n        if not expected or set(expected) != set(actual):\n            missing = sorted(set(expected) - set(actual))\n            extra = sorted(set(actual) - set(expected))\n            raise SystemExit('Installed Python inventory differs for ' + name +\n                             ': missing=' + repr(missing) + '; unexpected=' + repr(extra))\n        for relative_path, original in expected.items():\n            if (hashlib.sha256(original.read_bytes()).digest() !=\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\n                raise SystemExit('Installed package differs from the tested source: ' + relative_path)\n        total += len(expected)\n    return total\n\nexecution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)\nif execution_mode not in ('source', 'installed'):\n    raise SystemExit('Invalid required-test package origin')\nif execution_mode == 'installed':\n    import importlib\n    from pathlib import Path\n    selected = {}\n    for name in ('carr_library', 'bootstrap'):\n        package = importlib.import_module(name)\n        selected[name] = Path(package.__file__).resolve(strict=True).parent\n    checked = verify_packaged_python(source_checkout, selected)\n    print('PASS: isolated installed package bytes match this exact source checkout; '\n          + str(checked) + ' declared Python files', flush=True)\n\ntry:\n    import onnxruntime\nexcept ImportError:\n    pass\nelse:\n    onnxruntime.disable_telemetry_events()\n\nimport pytest\n\nclass RejectExpectedFailures:\n    seen = False\n\n    def pytest_runtest_logreport(self, report):\n        if hasattr(report, 'wasxfail'):\n            self.seen = True\n\n    def pytest_deselected(self, items):\n        if items and globals().get('REQUIRE_ALL_COLLECTED', False):\n            self.seen = True\n\npolicy = RejectExpectedFailures()\nstatus = pytest.main(sys.argv[1:], plugins=[policy])\nif policy.seen:\n    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)\n    if status == pytest.ExitCode.OK:\n        status = pytest.ExitCode.TESTS_FAILED\nraise SystemExit(status)\n",
+        "offline",
+        "source",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+        "-o",
+        "addopts=",
+        "-o",
+        "xfail_strict=true",
+        "-o",
+        "faulthandler_timeout=120",
+        "-o",
+        "junit_family=xunit2",
+        "-vv",
+        "--durations=5",
+        "--junitxml",
+        "D:\\a\\_temp\\res09-qwen3-installed-source-evidence\\mixed-0-junit.xml",
+        "--basetemp",
+        "D:\\a\\_temp\\res09-qwen3-installed-source-evidence\\mixed-0-pytest",
+        "--",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\test_keyboard_labels.py"
+      ],
+      "pytest_exit": 0,
+      "junit": {
+        "path": "mixed-0-junit.xml",
+        "bytes": 3281,
+        "sha256": "e8b59367af9d6dde9e17431c2817b4a96276e88b65a3f83f0266278027c66ad1"
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_keyboard_labels.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "node_results": [
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[None-en]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_standalone_manager_defaults_to_english",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[en-New library]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[\\u043d\\u043e\\u0432\\u0430]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[NEW LIB]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[ ctrl+n ]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_search_does_not_return_unrelated_command",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_reader_command_and_unknown_fallback",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\\u041a\\u043e\\u043d\\u0442\\u0435\\u043a\\u0441\\u0442 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Cancel-\\u0421\\u043a\\u0430\\u0441\\u0443\\u0432\\u0430\\u0442\\u0438]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Not assigned-\\u041d\\u0435 \\u043f\\u0440\\u0438\\u0437\\u043d\\u0430\\u0447\\u0435\\u043d\\u043e]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command availability-\\u0414\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u0456\\u0441\\u0442\\u044c \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[&Run command-\\u0412\\u0438\\u043a\\u043e\\u043d\\u0430\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443 (&R)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[unavailable-\\u043d\\u0435\\u0434\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u043e]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_unknown_diagnostic_is_not_discarded",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher",
+              "status": "PASSED",
+              "skip_reason": null
+            }
+          ]
+        }
+      ],
+      "modules": 1,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f",
+        "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"
+      }
+    }
+  },
+  {
+    "kind": "QWEN3_INSTALLED_MIXED_WORKER",
+    "record": {
+      "schema": 1,
+      "phase": "mixed-worker",
+      "status": "PASS",
+      "index": 1,
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "identity_before": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f",
+        "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"
+      },
+      "required_suites": [
+        "tests/ui/test_main_menu_language.py"
+      ],
+      "network_scope": "OFFLINE",
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "REQUIRE_ALL_COLLECTED = True\n\nimport sys\nimport socket\n\nnetwork_mode = sys.argv.pop(1)\nif network_mode not in ('offline', 'numeric-loopback'):\n    raise SystemExit('Invalid required-test network policy')\n\ndef offline_network(*args, **kwargs):\n    raise OSError('Network access is disabled during offline verification')\n\ndef local_address(address):\n    return (isinstance(address, tuple) and len(address) in (2, 4)\n            and address[0] in ('127.0.0.1', '::1')\n            and type(address[1]) is int and 0 <= address[1] <= 65535)\n\ndef checked_network(event, args):\n    if event == 'socket.getaddrinfo':\n        if network_mode != 'numeric-loopback' or args[0] not in ('127.0.0.1', '::1'):\n            offline_network()\n    elif event in ('socket.connect', 'socket.bind', 'socket.sendto', 'socket.sendmsg'):\n        if (network_mode != 'numeric-loopback' or not local_address(args[1])\n                or args[0].family not in (socket.AF_INET, socket.AF_INET6)\n                or args[0].type != socket.SOCK_STREAM):\n            offline_network()\n    elif event in ('socket.gethostbyname', 'socket.gethostbyaddr', 'socket.getnameinfo'):\n        offline_network()\n\nsys.addaudithook(checked_network)\nif network_mode == 'offline':\n    socket.socket.connect = offline_network\n    socket.socket.connect_ex = offline_network\n    socket.create_connection = offline_network\n    socket.getaddrinfo = offline_network\n\n\ndef verify_packaged_python(source_checkout, selected_packages):\n    \"\"\"Compare every declared/shipped Python file, excluding unshipped probes.\"\"\"\n    import hashlib\n    import tomllib\n    from pathlib import Path\n    source_checkout = Path(source_checkout).resolve(strict=True)\n    configuration = tomllib.loads((source_checkout / 'pyproject.toml').read_text(encoding='utf-8'))\n    declared = configuration['tool']['setuptools']['packages']\n    if (type(declared) is not list or not declared\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split('.'))\n                   for name in declared)):\n        raise SystemExit('Installed acceptance requires the explicit package inventory')\n    if set(selected_packages) != {'carr_library', 'bootstrap'}:\n        raise SystemExit('Installed acceptance requires both application package roots')\n    total = 0\n    for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n        source = source_checkout / relative\n        selected = Path(selected_packages[name]).resolve(strict=True)\n        if not source.is_dir() or selected == source.resolve():\n            raise SystemExit('Installed acceptance refused a missing source or source-shadowed package: ' + name)\n        expected = {}\n        for package in declared:\n            if package != name and not package.startswith(name + '.'):\n                continue\n            directory = source.joinpath(*package.split('.')[1:])\n            if not directory.is_dir():\n                raise SystemExit('Declared source package is missing: ' + package)\n            for original in directory.glob('*.py'):\n                expected[original.relative_to(source).as_posix()] = original\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob('*.py')}\n        if not expected or set(expected) != set(actual):\n            missing = sorted(set(expected) - set(actual))\n            extra = sorted(set(actual) - set(expected))\n            raise SystemExit('Installed Python inventory differs for ' + name +\n                             ': missing=' + repr(missing) + '; unexpected=' + repr(extra))\n        for relative_path, original in expected.items():\n            if (hashlib.sha256(original.read_bytes()).digest() !=\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\n                raise SystemExit('Installed package differs from the tested source: ' + relative_path)\n        total += len(expected)\n    return total\n\nexecution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)\nif execution_mode not in ('source', 'installed'):\n    raise SystemExit('Invalid required-test package origin')\nif execution_mode == 'installed':\n    import importlib\n    from pathlib import Path\n    selected = {}\n    for name in ('carr_library', 'bootstrap'):\n        package = importlib.import_module(name)\n        selected[name] = Path(package.__file__).resolve(strict=True).parent\n    checked = verify_packaged_python(source_checkout, selected)\n    print('PASS: isolated installed package bytes match this exact source checkout; '\n          + str(checked) + ' declared Python files', flush=True)\n\ntry:\n    import onnxruntime\nexcept ImportError:\n    pass\nelse:\n    onnxruntime.disable_telemetry_events()\n\nimport pytest\n\nclass RejectExpectedFailures:\n    seen = False\n\n    def pytest_runtest_logreport(self, report):\n        if hasattr(report, 'wasxfail'):\n            self.seen = True\n\n    def pytest_deselected(self, items):\n        if items and globals().get('REQUIRE_ALL_COLLECTED', False):\n            self.seen = True\n\npolicy = RejectExpectedFailures()\nstatus = pytest.main(sys.argv[1:], plugins=[policy])\nif policy.seen:\n    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)\n    if status == pytest.ExitCode.OK:\n        status = pytest.ExitCode.TESTS_FAILED\nraise SystemExit(status)\n",
+        "offline",
+        "source",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+        "-o",
+        "addopts=",
+        "-o",
+        "xfail_strict=true",
+        "-o",
+        "faulthandler_timeout=120",
+        "-o",
+        "junit_family=xunit2",
+        "-vv",
+        "--durations=5",
+        "--junitxml",
+        "D:\\a\\_temp\\res09-qwen3-installed-source-evidence\\mixed-1-junit.xml",
+        "--basetemp",
+        "D:\\a\\_temp\\res09-qwen3-installed-source-evidence\\mixed-1-pytest",
+        "--",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\test_main_menu_language.py"
+      ],
+      "pytest_exit": 0,
+      "junit": {
+        "path": "mixed-1-junit.xml",
+        "bytes": 4703,
+        "sha256": "e0afeb9e92d95fc8036951282b53f6378e867321d6d0f2f3ac14d487805d3e8a"
+      },
+      "module_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_main_menu_language.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "node_results": [
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u043f\\u043e\\u0442\\u043e\\u0447\\u043d\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&S)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Save &all changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u0432\\u0441\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&A)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&New reading copy...-\\u041d\\u043e\\u0432\\u0430 \\u043a\\u043e\\u043f\\u0456\\u044f \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&N)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import text as a reading copy...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u0442\\u0435\\u043a\\u0441\\u0442 \\u044f\\u043a \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&I)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Open saved reading copy...-\\u0412\\u0456\\u0434\\u043a\\u0440\\u0438\\u0442\\u0438 \\u0437\\u0431\\u0435\\u0440\\u0435\\u0436\\u0435\\u043d\\u0443 \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&O)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Read selected book...-\\u0427\\u0438\\u0442\\u0430\\u0442\\u0438 \\u0432\\u0438\\u0431\\u0440\\u0430\\u043d\\u0443 \\u043a\\u043d\\u0438\\u0436\\u043a\\u0443... (&R)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Export reading positions and bookmarks...-\\u0415\\u043a\\u0441\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&E)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import reading positions and bookmarks...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&I)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Tasks and &resources...-\\u0417\\u0430\\u0432\\u0434\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0440\\u0435\\u0441\\u0443\\u0440\\u0441\\u0438... (&R)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Find a command...-\\u0417\\u043d\\u0430\\u0439\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443... (&F)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Keyboard shortcuts...-\\u041a\\u043b\\u0430\\u0432\\u0456\\u0430\\u0442\\u0443\\u0440\\u043d\\u0456 \\u0441\\u043a\\u043e\\u0440\\u043e\\u0447\\u0435\\u043d\\u043d\\u044f... (&K)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Interface language...-\\u041c\\u043e\\u0432\\u0430 \\u0456\\u043d\\u0442\\u0435\\u0440\\u0444\\u0435\\u0439\\u0441\\u0443... (&I)]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[New library-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Unknown &command-Unknown &command]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[A && B-A && B]",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut",
+              "status": "PASSED",
+              "skip_reason": null
+            },
+            {
+              "nodeid": "tests/ui/test_main_menu_language.py::test_menu_language_rejects_unsupported_locale",
+              "status": "PASSED",
+              "skip_reason": null
+            }
+          ]
+        }
+      ],
+      "modules": 1,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f",
+        "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"
+      }
+    }
+  },
+  {
+    "kind": "QWEN3_INSTALLED_SOURCE_VERDICT",
+    "record": {
+      "schema": 1,
+      "kind": "qwen3-installed-source-qualification",
+      "status": "PASS",
+      "product_expected": {
+        "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+        "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+        "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+      },
+      "modules_expected": {
+        "common": [
+          "tests/packaging/test_windows_bundle.py",
+          "tests/test_installed_setup.py",
+          "tests/ui/test_engine_settings.py",
+          "tests/ui/test_res13_main_menu_caption_coverage.py"
+        ],
+        "loopback": [
+          "tests/packaging/test_local_model_setup.py",
+          "tests/packaging/test_local_qwen3_setup.py"
+        ],
+        "mixed": [
+          "tests/ui/test_keyboard_labels.py",
+          "tests/ui/test_main_menu_language.py"
+        ]
+      },
+      "groups": {
+        "common": {
+          "status": "PASS",
+          "required_modules": [
+            "tests/packaging/test_windows_bundle.py",
+            "tests/test_installed_setup.py",
+            "tests/ui/test_engine_settings.py",
+            "tests/ui/test_res13_main_menu_caption_coverage.py"
+          ],
+          "command": [
+            "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+            "--jobs",
+            "2",
+            "tests/packaging/test_windows_bundle.py",
+            "tests/test_installed_setup.py",
+            "tests/ui/test_engine_settings.py",
+            "tests/ui/test_res13_main_menu_caption_coverage.py"
+          ],
+          "log": {
+            "path": "common.log",
+            "bytes": 23014,
+            "sha256": "5f5e71a933697658617e61bf57164532ec1e846711921a27904c7766522734d0"
+          },
+          "exit_code": 0,
+          "results": [
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_windows_bundle.py",
+              "passed": 27,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 5.78
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/test_installed_setup.py",
+              "passed": 60,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 5.8
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/ui/test_res13_main_menu_caption_coverage.py",
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 0.89
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/ui/test_engine_settings.py",
+              "passed": 24,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 1.44
+            }
+          ]
+        },
+        "loopback": {
+          "status": "PASS",
+          "required_modules": [
+            "tests/packaging/test_local_model_setup.py",
+            "tests/packaging/test_local_qwen3_setup.py"
+          ],
+          "command": [
+            "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+            "--jobs",
+            "2",
+            "--allow-loopback",
+            "tests/packaging/test_local_model_setup.py",
+            "tests/packaging/test_local_qwen3_setup.py"
+          ],
+          "log": {
+            "path": "loopback.log",
+            "bytes": 11918,
+            "sha256": "639efe1f96d7ab3818128cf592e10f31bac0d4ccf6d809d1b033ec06c5b2d1cc"
+          },
+          "exit_code": 0,
+          "results": [
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_local_model_setup.py",
+              "passed": 35,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 4.25
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_local_qwen3_setup.py",
+              "passed": 40,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 4.78
+            }
+          ]
+        },
+        "mixed": {
+          "status": "PASS",
+          "required_modules": [
+            "tests/ui/test_keyboard_labels.py",
+            "tests/ui/test_main_menu_language.py"
+          ],
+          "network_scope": "OFFLINE",
+          "workers": [
+            {
+              "index": 0,
+              "suite": "tests/ui/test_keyboard_labels.py",
+              "status": "PASS",
+              "command": [
+                "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+                "-I",
+                "-B",
+                "-X",
+                "utf8",
+                "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_qwen3_installed_source.py",
+                "--product",
+                "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+                "--control-commit",
+                "0d276df1b8b37702483b6695471255473f26cc0f",
+                "--evidence",
+                "D:\\a\\_temp\\res09-qwen3-installed-source-evidence",
+                "--mixed-suite",
+                "0"
+              ],
+              "exit_code": 0,
+              "log": {
+                "path": "mixed-0.log",
+                "bytes": 14692,
+                "sha256": "7eb2c8eafb75dd072d1035b6a18513e36baa0c07619b0b6cf96d18b3f670e95f"
+              },
+              "receipt": {
+                "path": "mixed-0-worker.json",
+                "bytes": 12383,
+                "sha256": "062a6c287efc352e897605d4648cb3883f573e8daad129ca70821c5e26dfa551"
+              }
+            },
+            {
+              "index": 1,
+              "suite": "tests/ui/test_main_menu_language.py",
+              "status": "PASS",
+              "command": [
+                "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+                "-I",
+                "-B",
+                "-X",
+                "utf8",
+                "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_qwen3_installed_source.py",
+                "--product",
+                "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+                "--control-commit",
+                "0d276df1b8b37702483b6695471255473f26cc0f",
+                "--evidence",
+                "D:\\a\\_temp\\res09-qwen3-installed-source-evidence",
+                "--mixed-suite",
+                "1"
+              ],
+              "exit_code": 0,
+              "log": {
+                "path": "mixed-1.log",
+                "bytes": 17744,
+                "sha256": "2d75dc7b0292f28a31180e7c1ade9e830bc1fad9e0e5738c04d8b4fbc5cdea2b"
+              },
+              "receipt": {
+                "path": "mixed-1-worker.json",
+                "bytes": 13699,
+                "sha256": "24edc2f2f021352f361aef8aeab9279e743c1b6b50239a3ae6cb5b373837beb6"
+              }
+            }
+          ],
+          "results": [
+            {
+              "status": "PASS",
+              "suite": "tests/ui/test_keyboard_labels.py",
+              "passed": 21,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "node_results": [
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[None-en]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_standalone_manager_defaults_to_english",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[en-New library]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[\\u043d\\u043e\\u0432\\u0430]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[NEW LIB]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[ ctrl+n ]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_search_does_not_return_unrelated_command",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_reader_command_and_unknown_fallback",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\\u041a\\u043e\\u043d\\u0442\\u0435\\u043a\\u0441\\u0442 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Cancel-\\u0421\\u043a\\u0430\\u0441\\u0443\\u0432\\u0430\\u0442\\u0438]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Not assigned-\\u041d\\u0435 \\u043f\\u0440\\u0438\\u0437\\u043d\\u0430\\u0447\\u0435\\u043d\\u043e]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command availability-\\u0414\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u0456\\u0441\\u0442\\u044c \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[&Run command-\\u0412\\u0438\\u043a\\u043e\\u043d\\u0430\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443 (&R)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[unavailable-\\u043d\\u0435\\u0434\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u043e]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_unknown_diagnostic_is_not_discarded",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher",
+                  "status": "PASSED",
+                  "skip_reason": null
+                }
+              ]
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/ui/test_main_menu_language.py",
+              "passed": 18,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "node_results": [
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u043f\\u043e\\u0442\\u043e\\u0447\\u043d\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&S)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Save &all changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u0432\\u0441\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&A)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&New reading copy...-\\u041d\\u043e\\u0432\\u0430 \\u043a\\u043e\\u043f\\u0456\\u044f \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&N)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import text as a reading copy...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u0442\\u0435\\u043a\\u0441\\u0442 \\u044f\\u043a \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&I)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Open saved reading copy...-\\u0412\\u0456\\u0434\\u043a\\u0440\\u0438\\u0442\\u0438 \\u0437\\u0431\\u0435\\u0440\\u0435\\u0436\\u0435\\u043d\\u0443 \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&O)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Read selected book...-\\u0427\\u0438\\u0442\\u0430\\u0442\\u0438 \\u0432\\u0438\\u0431\\u0440\\u0430\\u043d\\u0443 \\u043a\\u043d\\u0438\\u0436\\u043a\\u0443... (&R)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Export reading positions and bookmarks...-\\u0415\\u043a\\u0441\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&E)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import reading positions and bookmarks...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&I)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Tasks and &resources...-\\u0417\\u0430\\u0432\\u0434\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0440\\u0435\\u0441\\u0443\\u0440\\u0441\\u0438... (&R)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Find a command...-\\u0417\\u043d\\u0430\\u0439\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443... (&F)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Keyboard shortcuts...-\\u041a\\u043b\\u0430\\u0432\\u0456\\u0430\\u0442\\u0443\\u0440\\u043d\\u0456 \\u0441\\u043a\\u043e\\u0440\\u043e\\u0447\\u0435\\u043d\\u043d\\u044f... (&K)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Interface language...-\\u041c\\u043e\\u0432\\u0430 \\u0456\\u043d\\u0442\\u0435\\u0440\\u0444\\u0435\\u0439\\u0441\\u0443... (&I)]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[New library-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Unknown &command-Unknown &command]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[A && B-A && B]",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut",
+                  "status": "PASSED",
+                  "skip_reason": null
+                },
+                {
+                  "nodeid": "tests/ui/test_main_menu_language.py::test_menu_language_rejects_unsupported_locale",
+                  "status": "PASSED",
+                  "skip_reason": null
+                }
+              ]
+            }
+          ],
+          "passed": 39,
+          "skipped": 0,
+          "expected_skip_ids": [],
+          "expected_skip_reasons": {}
+        }
+      },
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "quality_acceptance": "NOT_ACCEPTED",
+      "identity_before": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f",
+        "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"
+      },
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "modules": 8,
+      "passed": 226,
+      "failed": 0,
+      "skipped": 0,
+      "platform_skip_obligations": {
+        "expected_skip_ids": [],
+        "expected_skip_reasons": {},
+        "expected_passed": 39,
+        "expected_skipped": 0
+      },
+      "strict_groups_skipped": 0,
+      "identity_after": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f",
+        "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"
+      }
+    }
+  }
+]
