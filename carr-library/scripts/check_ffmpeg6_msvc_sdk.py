@@ -149,8 +149,8 @@ class CoreSdkTests(unittest.TestCase):
             (root / "notices" / name).write_bytes(data)
             fake_lock["pinned_files"][name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
         (root / "source/ffmpeg-6.0.tar.xz").write_bytes(b"synthetic source fixture only")
-        (root / "provenance/config.h").write_text(configuration())
-        (root / "provenance/config.mak").write_text("CC=cl.exe\n")
+        (root / "provenance/config.h").write_text(configuration(), encoding="utf-8", newline="\n")
+        (root / "provenance/config.mak").write_text("CC=cl.exe\n", encoding="utf-8", newline="\n")
         sdk.write_json(root / "provenance/source-lock.json", fake_lock)
         rows = {}
         config = " ".join(["--prefix=/owned/sdk", *sdk.CONFIGURE_FLAGS])
@@ -215,12 +215,12 @@ class CoreSdkTests(unittest.TestCase):
         root, report = self.make_sdk()
         config = root / "provenance/config.h"
         original = config.read_text()
-        config.write_text(original.replace("CONFIG_GPL 0", "CONFIG_GPL 1"))
+        config.write_text(original.replace("CONFIG_GPL 0", "CONFIG_GPL 1"), encoding="utf-8", newline="\n")
         report["inventory"] = sdk.inventory(root)
         (root / sdk.MANIFEST).write_text(json.dumps(report))
         with self.assertRaises(ValueError):
             sdk.verify_sdk(root)
-        config.write_text(original)
+        config.write_text(original, encoding="utf-8", newline="\n")
         report["inventory"] = sdk.inventory(root)
         report["qualification"]["musicgen"] = "PASS"
         (root / sdk.MANIFEST).write_text(json.dumps(report))
