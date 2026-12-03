@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import venv
 
 import pytest
 
@@ -111,24 +112,97 @@ def test_top_level_translation_route_preserves_existing_dispatch(monkeypatch):
     assert calls == [['--data-dir', 'chosen', 'profiles']]
 
 
-def test_isolated_installed_translation_origin_matches_exact_source(tmp_path):
-    source = Path(__file__).resolve().parents[1] / 'src' / 'carr_library' / 'translation_cli.py'
-    expected = sha256(source.read_bytes()).hexdigest()
-    program = ('import hashlib,json,pathlib,sys; import carr_library.translation_cli as m; '
-        'p=pathlib.Path(m.__file__).resolve(); root=pathlib.Path(sys.prefix).resolve(); '
-        'assert root in p.parents; assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[1]; '
-        'print(json.dumps(dict(origin=str(p),sha256=sys.argv[1])))')
-    checked = subprocess.run([sys.executable, '-I', '-B', '-c', program, expected],
-        cwd=tmp_path, capture_output=True, text=True, timeout=30)
+ORIGIN_PROBE = r'''
+import hashlib, importlib, json, pathlib, sys
+request = json.loads(sys.argv[1])
+assert request['mode'] in ('source', 'installed')
+if request['mode'] == 'source':
+    sys.path[:0] = request['roots']
+# Installed qualification must succeed through natural -I discovery. A path
+# inside sys.prefix is insufficient if only manual insertion makes it usable.
+origins = {}
+for name, expected in request['modules'].items():
+    package = importlib.import_module(name)
+    origin = pathlib.Path(package.__file__).resolve(strict=True)
+    assert str(origin) == expected['origin'], (name, str(origin), expected['origin'])
+    assert hashlib.sha256(origin.read_bytes()).hexdigest() == expected['sha256']
+    if request['mode'] == 'installed':
+        assert origin.is_relative_to(pathlib.Path(sys.prefix).resolve())
+    origins[name] = str(origin)
+print(json.dumps({'mode': request['mode'], 'origins': origins}))
+'''
+
+
+def test_isolated_installed_translation_origin_matches_exact_source(tmp_path, record_property):
+    import bootstrap
+    import carr_library
+    checkout = Path(__file__).resolve().parents[1]
+    selected = {'carr_library': Path(carr_library.__file__).resolve(),
+                'bootstrap': Path(bootstrap.__file__).resolve(),
+                'carr_library.translation_cli': Path(module.__file__).resolve()}
+    source = {'carr_library': checkout / 'src/carr_library/__init__.py',
+              'bootstrap': checkout / 'bootstrap/__init__.py',
+              'carr_library.translation_cli': checkout / 'src/carr_library/translation_cli.py'}
+    prefix = Path(sys.prefix).resolve()
+    mode = 'installed' if all(path.is_relative_to(prefix) for path in selected.values()) else 'source'
+    if mode == 'source':
+        assert selected == {name: path.resolve() for name, path in source.items()}
+    expected = {}
+    for name, path in selected.items():
+        checksum = sha256(source[name].read_bytes()).hexdigest()
+        assert sha256(path.read_bytes()).hexdigest() == checksum
+        expected[name] = {'origin': str(path), 'sha256': checksum}
+    roots = list(dict.fromkeys(str(selected[name].parent.parent)
+                              for name in ('carr_library', 'bootstrap')))
+    request = {'mode': mode, 'roots': roots, 'modules': expected}
+    record_property('package_execution_mode', mode)
+    checked = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', ORIGIN_PROBE,
+                              json.dumps(request)], cwd=tmp_path, capture_output=True,
+                             text=True, encoding='utf-8', timeout=30)
     assert checked.returncode == 0, checked.stderr
-    assert json.loads(checked.stdout)['sha256'] == expected
+    assert json.loads(checked.stdout) == {
+        'mode': mode, 'origins': {name: str(path) for name, path in selected.items()}}
     root = tmp_path / 'library'
     root.mkdir()
-    listed = subprocess.run([sys.executable, '-I', '-B', '-m', 'carr_library',
-        'translation', '--data-dir', str(root), 'profiles'], cwd=tmp_path,
-        capture_output=True, text=True, timeout=30)
+    command = [sys.executable, '-I', '-B', '-X', 'utf8']
+    if mode == 'installed':
+        command += ['-m', 'carr_library']
+    else:
+        program = ('import json,runpy,sys; sys.path[:0]=json.loads(sys.argv.pop(1)); '
+                   'sys.argv[0]="carr_library"; runpy.run_module("carr_library", run_name="__main__")')
+        command += ['-c', program, json.dumps(roots)]
+    listed = subprocess.run([*command, 'translation', '--data-dir', str(root), 'profiles'],
+        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=30)
     assert listed.returncode == 0, listed.stdout + listed.stderr
     assert json.loads(listed.stdout) == []
+
+
+def test_installed_probe_rejects_manually_importable_package_hidden_under_prefix(tmp_path):
+    environment = tmp_path / 'isolated-python'
+    venv.EnvBuilder(with_pip=False).create(environment)
+    executable = environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
+    hidden = environment / 'manual-import-only'
+    files = {'carr_library': hidden / 'carr_library/__init__.py',
+             'bootstrap': hidden / 'bootstrap/__init__.py',
+             'carr_library.translation_cli': hidden / 'carr_library/translation_cli.py'}
+    expected = {}
+    for name, path in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('"""Valid package outside natural import paths."""\n', encoding='utf-8')
+        expected[name] = {'origin': str(path.resolve()),
+                          'sha256': sha256(path.read_bytes()).hexdigest()}
+    request = {'mode': 'source', 'roots': [str(hidden)], 'modules': expected}
+    command = [str(executable), '-I', '-B', '-X', 'utf8', '-c', ORIGIN_PROBE]
+    manual = subprocess.run([*command, json.dumps(request)], cwd=tmp_path,
+        capture_output=True, text=True, encoding='utf-8', timeout=30)
+    assert manual.returncode == 0, manual.stderr
+    assert json.loads(manual.stdout)['origins'] == {
+        name: str(path.resolve()) for name, path in files.items()}
+    request['mode'] = 'installed'
+    natural = subprocess.run([*command, json.dumps(request)], cwd=tmp_path,
+        capture_output=True, text=True, encoding='utf-8', timeout=30)
+    assert natural.returncode != 0
+    assert 'ModuleNotFoundError' in natural.stderr and 'carr_library' in natural.stderr
 
 
 def test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text(

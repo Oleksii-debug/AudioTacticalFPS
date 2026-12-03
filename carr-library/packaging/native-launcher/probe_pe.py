@@ -8,16 +8,19 @@ import xml.etree.ElementTree as ET
 
 
 MAX_PE = 2 * 1024 * 1024
+MAX_CERTIFICATE_TABLE = 256 * 1024
 
 
-def inspect_pe(path):
+def inspect_pe(path, *, allow_certificate_table=False):
     with Path(path).open("rb") as stream:
         data = stream.read(MAX_PE + 1)
-    return inspect_pe_bytes(data, Path(path).name)
+    return inspect_pe_bytes(data, Path(path).name, allow_certificate_table=allow_certificate_table)
 
 
-def inspect_pe_bytes(data, filename):
+def inspect_pe_bytes(data, filename, *, allow_certificate_table=False):
     """Inspect the admitted immutable bytes; never reopen a verified path."""
+    if type(allow_certificate_table) is not bool:
+        raise ValueError("Certificate-table inspection must be explicitly selected")
     if len(data) > MAX_PE or len(data) < 64 or data[:2] != b"MZ":
         raise ValueError("Expected a small native Windows PE launcher")
 
@@ -46,8 +49,11 @@ def inspect_pe_bytes(data, filename):
     if not 7 <= directories <= (optional_size - 112) // 8:
         raise ValueError("Invalid PE data directory count")
     certificate_offset, certificate_size = unpack("<II", optional + 112 + 4 * 8)
-    if certificate_offset or certificate_size:
+    certificate_present = bool(certificate_offset or certificate_size)
+    if certificate_present and not allow_certificate_table:
         raise ValueError("This unsigned development-build probe does not validate signing")
+    if bool(certificate_offset) != bool(certificate_size):
+        raise ValueError("Incomplete PE certificate table")
     rows = []
     for i in range(sections):
         offset = optional + optional_size + i * 40
@@ -61,6 +67,23 @@ def inspect_pe_bytes(data, filename):
                     (raw_size and n and raw_offset < o + n and o < raw_offset + raw_size)):
                 raise ValueError("Overlapping PE sections")
         rows.append((address, size, raw_offset, raw_size))
+
+    if certificate_present:
+        # The PE security directory contains a file offset, never an RVA.
+        # Admit one bounded WIN_CERTIFICATE/PKCS7 envelope only. This is
+        # structural inspection; native Authenticode remains a separate gate.
+        image_end = max([table_end, *(offset + size for _, _, offset, size in rows if size)])
+        if (certificate_offset % 8 or certificate_size % 8
+                or not 8 < certificate_size <= MAX_CERTIFICATE_TABLE
+                or certificate_offset < image_end
+                or certificate_offset + certificate_size != len(data)):
+            raise ValueError("PE certificate table is outside its bounded trailing range")
+        length, revision, kind = unpack("<IHH", certificate_offset)
+        padded_length = (length + 7) & ~7
+        if (not 8 < length <= certificate_size or padded_length != certificate_size
+                or revision != 0x0200 or kind != 0x0002
+                or any(data[certificate_offset + length:certificate_offset + padded_length])):
+            raise ValueError("Unsupported or malformed PE certificate envelope")
 
     def physical(rva, count):
         if not rva or count <= 0:
@@ -166,11 +189,37 @@ def inspect_pe_bytes(data, filename):
             "sha256": hashlib.sha256(data).hexdigest(), "machine": "x86_64", "subsystem": "windows-gui",
             "aslr": True, "high_entropy_aslr": True, "dep": True, "timestamp": timestamp,
             "imports": imports, "reproducible_build_marker": reproducible_marker,
-            "embedded_as_invoker": True, "certificate_table_present": False,
+            "embedded_as_invoker": True, "certificate_table_present": certificate_present,
             "authenticode_signed": False, "windows_execution_verified": False, "nvda_verified": False}
+
+
+
+def inspect_signed_transition(unsigned, signed, filename):
+    """Allow signature metadata changes only; preserve every original image byte."""
+    inspect_pe_bytes(unsigned, filename)
+    result = inspect_pe_bytes(signed, filename, allow_certificate_table=True)
+    if not result["certificate_table_present"]:
+        raise ValueError("The launcher has no appended signature certificate")
+    optional = struct.unpack_from("<I", unsigned, 0x3C)[0] + 24
+    security_directory = optional + 112 + 4 * 8
+    certificate_offset = struct.unpack_from("<I", signed, security_directory)[0]
+    if (certificate_offset != ((len(unsigned) + 7) & ~7)
+            or any(signed[len(unsigned):certificate_offset])):
+        raise ValueError("Signing changed the original launcher image or its alignment")
+    prefix = bytearray(signed[:len(unsigned)])
+    # Authenticode updates exactly these original header fields. The security
+    # directory and appended envelope were independently bounded above.
+    for offset, length in ((optional + 64, 4), (security_directory, 8)):
+        prefix[offset:offset + length] = unsigned[offset:offset + length]
+    if bytes(prefix) != unsigned:
+        raise ValueError("Signing changed the original launcher image bytes")
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
-    print(json.dumps(inspect_pe(parser.parse_args().executable), indent=2))
+    parser.add_argument("--allow-certificate-table", action="store_true",
+                        help="Inspect bounded signature-table structure only; never verify a signature")
+    args = parser.parse_args()
+    print(json.dumps(inspect_pe(args.executable, allow_certificate_table=args.allow_certificate_table), indent=2))

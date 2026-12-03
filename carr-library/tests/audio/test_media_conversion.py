@@ -378,3 +378,30 @@ def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeyp
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('threads', [1, 2])
+def test_actual_worker_budget_applies_to_encode_and_full_decode(environment, monkeypatch, threads):
+    _, service, original, broker = environment
+    before = original.read_bytes()
+    job_id = prepared(environment,
+        preset=ConversionPreset(sample_rate=24000, channels=1),
+        allowance=ConversionAllowance(disk_bytes=32 * 1024**2, threads=threads))
+    native, observed = worker._run, []
+    def run(command, **options):
+        if '-c:a' in command:
+            assert options['budget'].threads == threads
+            assert broker.snapshot()['usage']['cpu_slots'] == threads
+            for flag in ('-filter_threads', '-filter_complex_threads'):
+                assert command[command.index(flag) + 1] == str(threads)
+            observed.append(list(command))
+        return native(command, **options)
+    monkeypatch.setattr(worker, '_run', run)
+    assert service.run(job_id)['completed'] == 1
+    result, = service.verify(job_id)['outputs']
+    target = service.root / job_id / 'results/000001' / result['path']
+    with wave.open(str(original), 'rb') as source, wave.open(str(target), 'rb') as output:
+        assert source.getnframes() == output.getnframes() == result['decoded_frames']
+        assert source.readframes(source.getnframes()) == output.readframes(output.getnframes())
+    assert len(observed) == 2  # Encoding and the independent full-output decode.
+    assert original.read_bytes() == before and broker.snapshot()['leases'] == []

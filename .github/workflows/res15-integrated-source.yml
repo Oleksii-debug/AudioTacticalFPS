@@ -3,6 +3,7 @@ name: RES-15 integrated source qualification
 on:
   push:
     branches:
+      - resonance/finalize-product-20261202
       - resonance/res15-res11-res13-909-6a400ab
       - resonance/res15-957-939-vault-ebae42e
       - resonance/res15-reconcile-50c9fc8
@@ -130,6 +131,24 @@ jobs:
           & $binary -version | Set-Content res15-source-results/ffmpeg-version.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res15-source-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual system runtime prerequisite loading
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          python -I -B -c "import json,runpy; m=runpy.run_path('packaging/install_windows.py',run_name='system_runtime_probe'); names=('MSVCP140.dll','MSVCP140_1.dll'); errors=m['_system_runtime_errors'](names); assert not errors,errors; print(json.dumps(dict(status='PASS',scope='native System32 DLL loading',libraries=names)))" | Tee-Object res15-source-results/system-runtime-prerequisites.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current retained outputs, bounded FFmpeg and repeatable installation
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/packaging/test_install_system_runtime.py tests/assistant/test_dialog_lifecycle.py tests/test_res06_studio_result_callback.py tests/assistant/test_res06_saved_job_review.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object res15-source-results/finalize-product-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current Unicode CLI, installed child origins and worker-entry contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/test_child_package_origin.py tests/assistant/test_res09_local_header_budget.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/e2e/test_research_search_cli.py tests/packaging/test_full_bundle_evidence.py tests/test_translation_cli.py tests/ui/test_transcription_dialog.py 2>&1 | Tee-Object res15-source-results/finalize-received-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Academic source and citation
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

@@ -14,7 +14,7 @@ import time
 from ..backup_files import local_path, regular
 from .capture_process import run_process, wait_for_cleanup
 from .capture_types import AudioBudget, AudioCleanupPending, AudioError
-from .ffmpeg import exact_resample_filters, short_voice_resample_frames, wav_info
+from .ffmpeg import bounded_filter_arguments, exact_resample_filters, short_voice_resample_frames, wav_info
 from .jobs import file_identity, verified_reader
 from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
@@ -578,6 +578,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             # Apply fail-fast decoding to both the source and the verification PCM.
             common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n', '-xerror',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
+            common = [common[0], *bounded_filter_arguments(common[1:], threads=budget.threads)]
             verified_source_extent = None
             if row['container'] == 'flac':
                 verify_flac_extent(common, source, row['stream_index'], source_extent,

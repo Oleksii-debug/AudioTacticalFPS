@@ -1,9 +1,13 @@
 """Execute native callback logic with boundary doubles, not Windows acceptance."""
 import ast
+from concurrent.futures import Future
+import json
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
 from unittest.mock import Mock
+
+import pytest
 
 
 def test_close_signals_worker_without_competing_write_and_ignores_late_callbacks():
@@ -59,3 +63,72 @@ def callbacks(cancel, executor, dialog, wx, service, review, progress, frame, sc
     assert reporter.event.state == 'paused' and reporter.event.percent is None
     progress.request_cancel.assert_called_once()
     assert not review.mock_calls
+
+
+@pytest.mark.parametrize('status', ['complete', 'attention'])
+@pytest.mark.parametrize('late_cancel', [False, True])
+def test_completed_steps_keep_the_actual_receipt_status_and_studio_authority(status, late_cancel):
+    """Run the real completion callback; counts cannot grant Studio authority."""
+    from carr_library.assistant.studio_handoff import studio_results
+    from carr_library.progress import ProgressHub, finish_result
+
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/assistant_dialog.py'
+    tree = ast.parse(source.read_text(encoding='utf-8'))
+    show = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                and node.name == 'show_assistant')
+    helpers = {node.name: node for node in show.body if isinstance(node, ast.FunctionDef)}
+    finish = next(node for node in helpers['run'].body if isinstance(node, ast.FunctionDef)
+                  and node.name == 'finish')
+    factory = ast.parse('''
+def callbacks(cancel, wx, progress, review, buttons, library_current, changes):
+    alive, busy = True, True
+    token = progress_token = 'synthetic-result-token'
+    studio_results = ()
+    def change_busy(kind):
+        nonlocal busy
+        busy = kind is not None
+        changes.append(kind)
+    def observed():
+        return busy, studio_results
+    return finish, observed
+''').body[0]
+    factory.body[-1:-1] = [helpers['report'], helpers['offer_studio_results'], finish]
+    namespace = {'json': json, 'studio_result_snapshot': studio_results}
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
+                 str(source), 'exec'), namespace)
+    queued, changes = [], []
+    cancel, review, studio = Event(), Mock(), Mock()
+    reporter = ProgressHub().start('Synthetic result receipt', total=1, unit='operations')
+    reporter.update(completed=1, total=1)
+    progress = SimpleNamespace(
+        finish_result=lambda result, **kwargs: finish_result(
+            reporter, result, cancelled=kwargs.get('cancelled', False)),
+        fail=Mock(), cancel=Mock())
+    finish, observed = namespace['callbacks'](
+        cancel, SimpleNamespace(CallAfter=queued.append), progress, review,
+        {'studio': studio}, lambda: True, changes)
+    reason = 'Saved output requires review.' if status == 'attention' else 'Saved output verified.'
+    result = SimpleNamespace(
+        id='synthetic-receipt', status=status, completed=1, total=1,
+        results=[{'production_plan': {'id': 'synthetic-plan'}}], message=reason)
+    future = Future()
+    future.set_result(result)
+    finish(future)
+    assert len(queued) == 1
+    assert not review.mock_calls and not studio.mock_calls
+    if late_cancel:
+        cancel.set()
+    queued.pop()()
+    assert changes == [None] and observed()[0] is False
+    displayed = review.ChangeValue.call_args.args[0]
+    assert displayed.startswith(f'{status}: 1 of 1 completed steps.\n')
+    assert reason in displayed
+    assert 'verified operations' not in displayed
+    review.SetFocus.assert_called_once()
+    studio.Enable.assert_called_once_with(status == 'complete')
+    assert bool(observed()[1]) is (status == 'complete')
+    assert reporter.event.state == ('complete' if status == 'complete' else 'paused')
+    assert reporter.event.verified is (status == 'complete')
+    assert reporter.event.percent == (100 if status == 'complete' else 99)
+    progress.fail.assert_not_called()
+    progress.cancel.assert_not_called()

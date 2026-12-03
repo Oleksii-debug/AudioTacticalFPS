@@ -499,15 +499,19 @@ def test_core_update_target_contains_exact_compiled_bytes_without_publisher_clai
     assert managed.tx.apply(authenticated)['status'] == 'complete'
 
 
-@pytest.mark.parametrize('mode', ['flag', 'audio', 'audio-runtime', 'uppercase-namespace'])
+@pytest.mark.parametrize('mode', ['flag', 'audio', 'audio-runtime', 'uppercase-namespace',
+                                  'native-flag', 'native-runtime', 'native-uppercase'])
 def test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup(managed, tmp_path, mode):
     prepared = _compiled_fixture(managed)
     manifest = json.loads((prepared / 'payload/bundle-manifest.json').read_bytes())
     if mode == 'flag':
         manifest['bundled_audio'] = True
+    elif mode == 'native-flag':
+        manifest['bundled_native_runtime'] = True
     else:
         manifest['bundled_audio'] = False
-        folder = 'Audio-Runtime' if mode == 'uppercase-namespace' else mode
+        manifest['bundled_native_runtime'] = False
+        folder = {'uppercase-namespace': 'Audio-Runtime', 'native-uppercase': 'Native-Runtime'}.get(mode, mode)
         path = folder + '/synthetic-runtime.exe'
         (prepared / 'payload' / folder).mkdir()
         (prepared / 'payload' / path).write_bytes(b'SYNTHETIC unexecuted forbidden namespace')
@@ -567,3 +571,53 @@ def test_update_target_last_publication_boundary_preserves_other_bytes(managed, 
     else:
         assert not output.exists()
     assert not list(tmp_path.glob('.carr-managed-target-*'))
+
+
+@pytest.mark.parametrize('bad_signature_record', [False, True])
+def test_schema_two_setup_still_requires_actual_tuf_and_preserves_update_guards(
+        managed, repository, tmp_path, bad_signature_record):
+    """Synthetic Authenticode metadata is not an independent package authority."""
+    with ZipFile(managed.package.path) as archive:
+        binary = archive.read('ResonanceSetup.exe')
+        receipt = json.loads(archive.read('setup-build.json'))
+    signature = dict(status='Valid', signature_type='Authenticode',
+        certificate_sha1='1' * 40, certificate_sha256='2' * 64,
+        publisher_subject='CN=PUBLIC SOURCE TEST FIXTURE',
+        timestamp_certificate_sha1='3' * 40, timestamp_certificate_sha256='4' * 64,
+        timestamp_subject='CN=PUBLIC TIMESTAMP FIXTURE',
+        sha256=sha256(binary).hexdigest(), bytes=len(binary))
+    receipt.update(schema=2, release_status='authenticode-verified-candidate',
+        authenticode_verified=True, authenticode=dict(schema=1,
+            profile=dict(schema=1, signtool_sha256='5' * 64, certificate_sha1='1' * 40,
+                         certificate_store='CurrentUser',
+                         timestamp_url='https://timestamp.example.invalid/rfc3161'),
+            setup=signature, uninstaller_signing='INNO_SIGN_AND_VERIFY'))
+    if bad_signature_record:
+        receipt['authenticode']['setup']['certificate_sha1'] = '9' * 40
+    buffer = io.BytesIO()
+    with ZipFile(buffer, 'w', compression=ZIP_DEFLATED) as archive:
+        archive.writestr('ResonanceSetup.exe', binary)
+        archive.writestr('setup-build.json', json_bytes(receipt))
+    proposed = tmp_path / 'not-yet-tuf-authorized.zip'
+    proposed.write_bytes(buffer.getvalue())
+    with pytest.raises(TrustError):
+        managed.tx.apply(proposed)
+    _assert_original(managed)
+    assert managed.adapter.started == 0
+    repository.advance()
+    repository.publish(buffer.getvalue(), custom={'version': '3.2.0'})
+    client = LocalRepositoryClient(tmp_path / 'schema-two-tuf-cache', repository.policy())
+    selected = client.check(repository.root, repository.target_path)
+    verified = client.download(repository.root, repository.target_path,
+                               reviewed_sha256=selected.sha256)
+    if bad_signature_record:
+        with pytest.raises(TrustError):
+            managed.tx.apply(verified)
+        _assert_original(managed)
+        assert managed.adapter.started == 0
+    else:
+        result = managed.tx.apply(verified)
+        assert result['status'] == 'complete' and managed.anchor.load().sequence == 2
+        assert (managed.root / 'app/version.txt').read_text() == '3.2.0'
+        assert maintenance.inventory(Path(result['previous']) / 'app') == managed.old_files
+        assert managed.app.search(managed.workspace, 'Ukrainian')[0].quote == 'Ukrainian'

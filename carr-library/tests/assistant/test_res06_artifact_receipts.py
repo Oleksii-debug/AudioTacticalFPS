@@ -4,6 +4,7 @@ Uses the actual service methods, ordinary files and a small persistent store
 fixture; no model, cloud calls, voice synthesis or UI are needed.
 """
 from contextlib import nullcontext
+import errno
 from hashlib import sha256
 import json
 import os
@@ -175,10 +176,42 @@ def test_artifact_budgets(setup, condition):
 
 @pytest.mark.parametrize('mutation', ['replace-same-size','grow','truncate','overwrite-restored-mtime'])
 def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutation):
-    if mutation == 'overwrite-restored-mtime' and os.name == 'nt':
-        pytest.skip('Pre-open same-size writes with restored mtime need separate native Windows qualification.')
     _, _, output, _ = setup
     path = create(output, data=b'1234')
+    if mutation == 'overwrite-restored-mtime':
+        # A pre-open write belongs to the selected snapshot. Exercise the
+        # important interval after the budget selects it and before hashing.
+        real_hash = jobs.sha256_file
+        attempted, blocked = [], []
+
+        def mutate_after_budget(candidate, **kwargs):
+            attempted.append(Path(candidate))
+            info = path.stat()
+            try:
+                path.write_bytes(b'4321')
+                os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+            except PermissionError as exc:
+                # CRT-backed open can report EACCES without a Win32 code.
+                winerror = getattr(exc, 'winerror', None)
+                if (os.name != 'nt' or exc.errno != errno.EACCES
+                        or winerror not in (None, 32)):
+                    raise
+                blocked.append(winerror)
+            return real_hash(candidate, **kwargs)
+
+        monkeypatch.setattr(jobs, 'sha256_file', mutate_after_budget)
+        if os.name == 'nt':
+            assert collect(setup, [str(path)])[0]['sha256'] == sha256(b'1234').hexdigest()
+            assert blocked in ([None], [32])
+            assert path.read_bytes() == b'1234'
+            # The denial must end with the retained reader, not be a path/ACL failure.
+            path.write_bytes(b'4321')
+            assert path.read_bytes() == b'4321'
+        else:
+            with pytest.raises(RuntimeError, match='changed'):
+                collect(setup, [str(path)])
+        assert attempted == [path]
+        return
     real = jobs.regular_file
     changed = False
 
@@ -194,9 +227,6 @@ def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutatio
                 path.write_bytes(b'123456789')
             elif mutation == 'truncate':
                 path.write_bytes(b'1')
-            else:
-                path.write_bytes(b'4321')
-                os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
         return info
 
     monkeypatch.setattr(jobs, 'regular_file', mutate_after_first_stat)

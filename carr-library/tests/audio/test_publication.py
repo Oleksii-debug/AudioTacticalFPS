@@ -21,6 +21,7 @@ from carr_library.audio.models import digest
 from carr_library.audio.production import parse_script, render_project
 from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.operations import ResourceBroker, ResourceLimits
 from carr_library.ui.audio_studio import StudioController
 
 
@@ -86,12 +87,25 @@ def test_export_dialogue_line_preserves_exact_measured_mix_frames(rendered, tmp_
 
 
 @pytest.mark.parametrize('kind', ['epub', 'daisy'], ids=['epub3', 'daisy202'])
-def test_completed_plan_pcm_and_measured_lines_become_a_verified_portable_book(rendered, tmp_path, kind):
+def test_completed_plan_pcm_and_measured_lines_become_a_verified_portable_book(rendered, tmp_path, kind, monkeypatch):
     _, studio, tone, service, result = rendered
     output = tmp_path / ('Книга.epub' if kind == 'epub' else 'Книга.zip')
     before = {path: path.read_bytes() for path in (
         studio.project_path, Path(result['manifest']), Path(result['output']))}
+    broker = ResourceBroker(tmp_path / 'publication-coordinator',
+        limits=ResourceLimits(cpu_slots=1, min_free_disk_bytes=0))
+    service.broker = broker
+    native, observed = publishing.audio.start_owned_process, []
+    def started(command, **options):
+        if '-i' in command:
+            assert broker.snapshot()['usage']['cpu_slots'] == 1
+            for flag in ('-filter_threads', '-filter_complex_threads'):
+                assert command[command.index(flag) + 1] == '1'
+            observed.append(list(command))
+        return native(command, **options)
+    monkeypatch.setattr(publishing.audio, 'start_owned_process', started)
     record = _export(service, result, output, kind)
+    assert len(observed) >= 2 and broker.snapshot()['leases'] == []
     assert record['status'] == 'complete' and record['artifact']['sha256'] == sha256_file(output)
     assert len(tone.calls) == 2
     provenance = (publishing.inspect_epub if kind == 'epub' else inspect_daisy)(output)

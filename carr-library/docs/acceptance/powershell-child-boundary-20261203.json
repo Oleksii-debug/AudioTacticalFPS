@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "IMPLEMENTED_NATIVE_RETEST_NOT_RUN",
+  "source_parent": "da31db140372d516362a42b0d638c6a2b9514fd3",
+  "observed_failures": [
+    {
+      "source": "bf0d260c0a8c743c189e76e9f73294c9dc50da9c",
+      "run": 47015794170,
+      "job": 143944822115,
+      "step": "Assemble the complete transferable core through existing pinned builders",
+      "failure": "Expand-Archive: Cannot find an overload for \"ExtractToDirectory\" and the argument count: \"3\".",
+      "result": "FAIL"
+    },
+    {
+      "source": "bf0d260c0a8c743c189e76e9f73294c9dc50da9c",
+      "run": 47015794192,
+      "job": 143944821750,
+      "cases": [
+        "English literature controls",
+        "Ukrainian literature controls"
+      ],
+      "failure": "Get-FileHash is not recognized in the nested Windows PowerShell process",
+      "result": "FAIL"
+    }
+  ],
+  "boundary": "PowerShell 7 -> Python -> Windows PowerShell 5.1 inherited PSModulePath",
+  "primary_reference": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-5.1",
+  "correction": "Remove inherited PSModulePath only from the child environment. Use the system Windows PowerShell executable for the NVDA listener identity probe. Preserve original commands, pinned compiler verification, NVDA process/version/hash ownership, deadlines and failure gates.",
+  "tests": [
+    "tests/packaging/test_assemble_owner_delivery.py",
+    "tests/ui/test_res13_nvda_receipt_admission.py",
+    "tests/ui/test_nvda_observation_contract.py"
+  ],
+  "source_execution": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "scope": "Regression code and preserved observed failure; no inherited final release or accessibility PASS.",
+  "same_boundary_preventive_correction": "The actual keyboard/speech probe's Get-CimInstance process-ownership guard uses the same child-shell environment isolation; both existing-instance refusals remain mandatory. Its queued bf0 run has not supplied a failure or PASS."
+}

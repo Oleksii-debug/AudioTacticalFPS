@@ -927,10 +927,16 @@ def test_native_probe_fixture_populates_a_real_library(tmp_path, monkeypatch):
 
 
 def test_native_probe_waits_for_second_phase_before_closing_owned_job(tmp_path, monkeypatch):
-    events = []
+    events, launches = [], []
+    inherited = {'PSModulePath': 'pwsh modules', 'psmodulepath': 'another casing',
+                 'PYTHONPATH': 'ambient Python', 'PIP_INDEX_URL': 'ambient index',
+                 'SystemRoot': 'kept Windows'}
+    before = dict(inherited)
+    monkeypatch.setattr(probe, 'os', SimpleNamespace(environ=inherited))
     counts = iter([1, 1, 0])
     child = SimpleNamespace(wait=lambda **_: events.append('parent exited') or 0)
-    monkeypatch.setattr(probe, 'JobProcess', lambda *a, **k: child)
+    monkeypatch.setattr(probe, 'JobProcess',
+                        lambda *a, **k: launches.append((a, k)) or child)
     monkeypatch.setattr(probe, 'stop_owned_process', lambda value: events.append('close whole owned job'))
     monkeypatch.setattr(probe, 'active_job_processes', lambda value: next(counts))
     monkeypatch.setattr(probe.time, 'sleep', lambda seconds: events.append('allow second-phase cleanup'))
@@ -938,6 +944,14 @@ def test_native_probe_waits_for_second_phase_before_closing_owned_job(tmp_path, 
                         log=tmp_path / 'process.log', timeout=5)
     assert events == ['parent exited', 'allow second-phase cleanup', 'allow second-phase cleanup',
                       'close whole owned job']
+    assert len(launches) == 1
+    arguments, options = launches[0]
+    assert arguments[0] == ['synthetic-not-executed.exe']
+    assert not any(key.upper() == 'PSMODULEPATH' for key in options['env'])
+    assert not {'PYTHONPATH', 'PIP_INDEX_URL'} & set(options['env'])
+    assert options['env']['SystemRoot'] == 'kept Windows'
+    assert options['env']['PIP_NO_INDEX'] == '1'
+    assert inherited == before
 
 
 def test_native_probe_stops_owned_tree_after_descendant_timeout(tmp_path, monkeypatch):
@@ -1180,3 +1194,339 @@ def test_generated_standard_setup_registration_matches_strict_update_health(tmp_
     native.snapshot = lambda selected: dict(values=values, shortcuts=shortcuts)
     assert native.health(root, SimpleNamespace(version=prepared['application_version'])) is (changed is None)
     assert native.health_failure == (None if changed is None else 'registration-' + changed)
+
+
+
+@pytest.mark.parametrize('outcome', ['nonzero', 'timeout', 'success'])
+def test_bootstrap_diagnostic_reaches_error_output_only_after_job_cleanup(
+        tmp_path, monkeypatch, capsys, outcome):
+    events, streams = [], []
+    url = 'https://aka.ms/vc14/vc_redist.x64.exe'
+    message = 'Потрібен Microsoft Visual C++ (x64).\n' + url + '\nInstall or repair, then retry.'
+    timeout_error = subprocess.TimeoutExpired(['original bootstrap command'], 1800)
+    original_tail = service._bootstrap_error_tail
+
+    class Child:
+        def wait(self, *, timeout):
+            events.append('wait')
+            if outcome == 'timeout':
+                raise timeout_error
+            return 9 if outcome == 'nonzero' else 0
+
+        def close(self):
+            events.append('quiescent')
+            return True
+
+    def start(command, **kwargs):
+        output = kwargs['stdout']
+        streams.append(output)
+        assert output is kwargs['stderr']
+        output.write(b'EARLY INSTALLER OUTPUT MUST STAY PRIVATE\n'
+                     + b'x' * (2 * service.BOOTSTRAP_ERROR_BYTES)
+                     + b'\n\xff' + message.encode('utf-8') + b'\x00\x1b')
+        output.flush()
+        return Child()
+
+    def tail(output):
+        assert events[-1] == 'quiescent'
+        events.append('diagnostic')
+        return original_tail(output)
+
+    from carr_library.audio.capture_types import AudioCleanupPending
+    monkeypatch.setattr(service, 'os', SimpleNamespace(name='nt', environ={}))
+    monkeypatch.setattr(service, '_process_api',
+                        lambda: SimpleNamespace(JobProcess=start, AudioCleanupPending=AudioCleanupPending))
+    monkeypatch.setattr(service, '_bootstrap_error_tail', tail)
+    if outcome == 'success':
+        service._bootstrap(tmp_path / 'program')
+        assert events == ['wait', 'quiescent']
+        assert capsys.readouterr().err == ''
+    else:
+        expected = subprocess.TimeoutExpired if outcome == 'timeout' else subprocess.CalledProcessError
+        with pytest.raises(expected) as caught:
+            service._bootstrap(tmp_path / 'program')
+        error = caught.value
+        if outcome == 'timeout':
+            assert error is timeout_error
+            assert error.cmd == ['original bootstrap command'] and error.timeout == 1800
+        else:
+            assert error.returncode == 9
+            assert error.cmd[-1] == str(tmp_path / 'program/install_windows.py')
+        assert events == ['wait', 'quiescent', 'diagnostic']
+        assert message in error.stderr and '\ufffd' in error.stderr
+        assert '\x00' not in error.stderr and '\x1b' not in error.stderr
+        assert len(error.stderr) <= service.BOOTSTRAP_ERROR_BYTES
+        service._report_failure(error)
+        visible = capsys.readouterr().err
+        assert visible.startswith('Resonance setup: ')
+        assert message in visible
+        assert visible.index(url) > visible.index('Offline installer details:')
+        assert 'EARLY INSTALLER OUTPUT MUST STAY PRIVATE' not in visible
+        assert len(visible) <= service.BOOTSTRAP_ERROR_BYTES + 2200
+    assert streams and all(stream.closed for stream in streams)
+
+
+@pytest.mark.parametrize('failure', ['read', 'print'])
+def test_diagnostic_failure_keeps_original_bootstrap_failure(
+        tmp_path, monkeypatch, capsys, failure):
+    events = []
+    actual = service.tempfile.TemporaryFile(mode='w+b')
+
+    class Capture:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            actual.close()
+
+        def __getattr__(self, name):
+            return getattr(actual, name)
+
+        def read(self, size):
+            assert events == ['quiescent']
+            assert size == service.BOOTSTRAP_ERROR_BYTES
+            if failure == 'read':
+                raise OSError('synthetic diagnostic read failure')
+            return actual.read(size)
+
+    class Child:
+        def wait(self, *, timeout):
+            return 23
+
+        def close(self):
+            events.append('quiescent')
+            return True
+
+    def start(command, **kwargs):
+        kwargs['stdout'].write('Установіть Microsoft Visual C++.\n'.encode('utf-8'))
+        kwargs['stdout'].flush()
+        return Child()
+
+    from carr_library.audio.capture_types import AudioCleanupPending
+    monkeypatch.setattr(service, 'os', SimpleNamespace(name='nt', environ={}))
+    monkeypatch.setattr(service, 'tempfile', SimpleNamespace(TemporaryFile=lambda **kwargs: Capture()))
+    monkeypatch.setattr(service, '_process_api',
+                        lambda: SimpleNamespace(JobProcess=start, AudioCleanupPending=AudioCleanupPending))
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        service._bootstrap(tmp_path / 'program')
+    error = caught.value
+    assert error.returncode == 23 and error.cmd[-1].endswith('install_windows.py')
+    assert events == ['quiescent'] and actual.closed
+    if failure == 'read':
+        assert error.stderr is None
+        service._report_failure(error)
+        visible = capsys.readouterr().err
+        assert 'exit status 23' in visible
+        assert 'synthetic diagnostic read failure' not in visible
+        assert 'Offline installer details:' not in visible
+    else:
+        assert 'Microsoft Visual C++' in error.stderr
+
+        class BrokenStderr:
+            def write(self, text):
+                raise OSError('synthetic diagnostic print failure')
+
+        monkeypatch.setattr(service, 'sys', SimpleNamespace(stderr=BrokenStderr()))
+        service._report_failure(error)
+        assert error.returncode == 23
+        assert capsys.readouterr().err == ''
+
+
+def test_generated_setup_passes_bounded_diagnostics_to_visible_failure_paths(tmp_path, payload):
+    build.prepare(payload[0], tmp_path / 'diagnostic-setup', manifest_sha256=payload[1])
+    source = (tmp_path / 'diagnostic-setup/ResonanceSetup.iss').read_text(encoding='utf-8-sig')
+    helper = source.split('function RunHelper(', 1)[1].split('function CacheNeeded', 1)[0]
+    assert helper.index("HelperOutput := '';") < helper.index('ExecAndLogOutput')
+    assert helper.index('HelperOutputTruncated := False;') < helper.index('ExecAndLogOutput')
+    assert 'ExitCode, @CaptureHelperOutput) and (ExitCode = 0)' in helper
+    assert "if HelperOutput <> '' then Log(HelperOutput);" in helper
+    callback = source.split('procedure CaptureHelperOutput(', 1)[1].split('function WithHelperDetails', 1)[0]
+    assert 'MaxHelperOutput = 8192;' in source
+    assert 'Copy(Tail, Length(Tail) - MaxHelperOutput + 1, MaxHelperOutput)' in callback
+    assert 'Copy(HelperOutput, Length(HelperOutput) - MaxHelperOutput + 1, MaxHelperOutput)' in callback
+    prepare = source.split('function PrepareToInstall', 1)[1].split('procedure CurStepChanged', 1)[0]
+    for operation in ('prerequisites', 'preflight', 'check', 'install', 'upgrade-check', 'upgrade'):
+        start = "if not RunHelper('" + operation + "', "
+        failure = prepare.split(start, 1)[1].split('end;', 1)[0]
+        assert 'Result := WithHelperDetails(Result);' in failure
+        assert failure.index('WithHelperDetails') < failure.index('Exit;')
+    uninstall = source.split('function InitializeUninstall', 1)[1]
+    assert "RaiseException(WithHelperDetails('The owned-file manifest" in uninstall
+    assert "RaiseException(WithHelperDetails('Program files changed" in uninstall
+    assert 'SuppressibleMsgBox(GetExceptionMessage, mbError, MB_OK, IDOK)' in uninstall
+    entrypoint = (ROOT / 'packaging/windows_installer/maintenance.py').read_text(encoding='utf-8')
+    final = entrypoint.split("if __name__ == '__main__':", 1)[1]
+    assert '_report_failure(error)' in final and 'raise SystemExit(1)' in final
+
+
+def prerequisite_payload(payload, packages=('wxpython', 'onnxruntime')):
+    """Use actual sealed files and pin admission; no fixture executable runs."""
+    root, _ = payload
+    rows = [('universal-research-library', '3.0.0',
+             root / 'wheelhouse/universal_research_library-3.0.0-py3-none-any.whl')]
+    for name in packages:
+        wheel = root / 'wheelhouse' / (name.replace('-', '_') + '-1.0-py3-none-any.whl')
+        with ZipFile(wheel, 'w') as archive:
+            archive.writestr(name.replace('-', '_') + '-1.0.dist-info/METADATA',
+                             'Metadata-Version: 2.3\nName: ' + name + '\nVersion: 1.0\n')
+        rows.append((name, '1.0', wheel))
+    (root / 'install.lock').write_bytes(('\n'.join(
+        name + '==' + version + ' --hash=sha256:' + checksum(wheel.read_bytes())
+        for name, version, wheel in rows) + '\n').encode('ascii'))
+    return root, reseal(root)
+
+
+def test_standard_prerequisite_failure_is_read_only_and_same_setup_can_retry(
+        tmp_path, payload, monkeypatch, capsys):
+    bundle, expected = prerequisite_payload(payload)
+    root = tmp_path / 'Installed Resonance Ω'
+    setup = tmp_path / 'ResonanceSetup.exe'
+    setup.write_bytes(b'SYNTHETIC setup fixture, never executed')
+    setup_hash = checksum(setup.read_bytes())
+    research = tmp_path / 'existing research.sqlite'
+    research.write_bytes(b'private research remains unchanged')
+    before = service.inventory(tmp_path)
+    available, probes = False, []
+
+    def system_runtime(names):
+        assert not root.exists()
+        probes.append(tuple(names))
+        return [] if available else [name + ' (Windows error 126)' for name in names]
+
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors', system_runtime)
+    command = ['prerequisites', '--root', str(root), '--bundle-sha256', expected,
+               '--setup-sha256', setup_hash, '--payload', str(bundle)]
+    with monkeypatch.context() as guards:
+        guards.setattr(service, 'preflight', lambda *args: pytest.fail('Prerequisites created a managed root.'))
+        guards.setattr(service.shutil, 'copytree', lambda *args, **kwargs: pytest.fail('Prerequisites copied payload.'))
+        guards.setattr(service, '_bootstrap', lambda *args: pytest.fail('Prerequisites launched installation.'))
+        with pytest.raises(RuntimeError, match='Visual C\\+\\+') as failure:
+            service.main(command)
+        service._report_failure(failure.value)
+        visible = capsys.readouterr().err
+        assert 'https://aka.ms/vc14/vc_redist.x64.exe' in visible
+        assert 'MSVCP140.dll' in visible and 'MSVCP140_1.dll' in visible
+        assert 'знову запустіть ResonanceSetup.exe' in visible
+        assert 'run ResonanceSetup.exe again' in visible and 'Install.cmd' not in visible
+        assert service.inventory(tmp_path) == before
+        assert not root.exists() and not list(tmp_path.glob(root.name + '-incomplete-*'))
+
+        available = True
+        assert service.main(command) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result == {'status': 'PASS', 'operation': 'prerequisites', 'bundle_sha256': expected}
+        assert service.inventory(tmp_path) == before
+        assert probes == [('MSVCP140.dll', 'MSVCP140_1.dll')] * 2
+
+    result = service.install(bundle, root, expected, setup_hash,
+                             runner=synthetic_bootstrap, setup_source=setup)
+    assert result['operation'] == 'install'
+    assert service.marker(root)['state'] == 'complete'
+    assert (root / 'app/.venv/.installation-complete').is_file()
+    assert research.read_bytes() == b'private research remains unchanged'
+
+
+@pytest.mark.parametrize('damage', ['manifest-identity', 'wheel-bytes', 'lock-option', 'lock-wheel-mismatch'])
+def test_standard_prerequisites_verify_payload_and_plan_before_system_loading(
+        payload, monkeypatch, damage):
+    root, expected = prerequisite_payload(payload)
+    if damage == 'manifest-identity':
+        expected = '0' * 64
+    elif damage == 'wheel-bytes':
+        (root / 'wheelhouse/wxpython-1.0-py3-none-any.whl').write_bytes(b'changed sealed wheel')
+    else:
+        if damage == 'lock-option':
+            with (root / 'install.lock').open('ab') as stream:
+                stream.write(b'--index-url https://invalid.example/\n')
+        else:
+            raw = (root / 'install.lock').read_bytes()
+            (root / 'install.lock').write_bytes(raw.replace(
+                checksum((root / 'wheelhouse/wxpython-1.0-py3-none-any.whl').read_bytes()).encode(), b'0' * 64))
+        expected = reseal(root)
+    before = service.inventory(root)
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors',
+                        lambda *args: pytest.fail('Unverified payload reached Windows DLL loading.'))
+    with pytest.raises(ValueError):
+        service.prerequisites(root, expected)
+    assert service.inventory(root) == before
+
+
+@pytest.mark.parametrize('packages, expected_dlls', [
+    ((), ()), (('wxpython-extra', 'onnxruntime-helper'), ()),
+    (('wxpython',), ('MSVCP140.dll',)),
+    (('onnxruntime',), ('MSVCP140.dll', 'MSVCP140_1.dll')),
+])
+def test_standard_prerequisites_use_only_exact_payload_dependencies(payload, monkeypatch, packages, expected_dlls):
+    root, expected = prerequisite_payload(payload, packages)
+    probes = []
+
+    def system_runtime(names):
+        probes.append(tuple(names))
+        return []
+
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors', system_runtime)
+    before = service.inventory(root)
+    assert service.prerequisites(root, expected)['status'] == 'PASS'
+    assert probes == ([expected_dlls] if expected_dlls else [])
+    assert service.inventory(root) == before
+
+
+def test_standard_prerequisites_preserve_verified_private_native_route(payload, monkeypatch):
+    root, _ = prerequisite_payload(payload)
+    for name in ('native-runtime/native-manifest.json', 'native-runtime/bin/msvcp140.dll',
+                 'native-runtime/bin/msvcp140_1.dll'):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(('SYNTHETIC sealed input, never executed: ' + name).encode())
+    reseal(root)
+    manifest = json.loads((root / 'bundle-manifest.json').read_bytes())
+    manifest['bundled_native_runtime'] = True
+    raw = (json.dumps(manifest, sort_keys=True) + '\n').encode()
+    (root / 'bundle-manifest.json').write_bytes(raw)
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors',
+                        lambda *args: pytest.fail('A verified private supplement must keep its native checks.'))
+    assert service.prerequisites(root, checksum(raw))['status'] == 'PASS'
+    (root / 'native-runtime/bin/msvcp140.dll').write_bytes(b'damaged')
+    with pytest.raises(ValueError):
+        service.prerequisites(root, checksum(raw))
+
+
+def test_standard_prerequisite_refusal_leaves_existing_installation_unchanged(installed, monkeypatch):
+    root, payload, previous, setup = installed
+    source, expected = prerequisite_payload((payload, previous))
+    before = service.inventory(root)
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors',
+                        lambda names: ['MSVCP140_1.dll (Windows error 126)'])
+    with pytest.raises(RuntimeError, match='ResonanceSetup.exe'):
+        service.main(['prerequisites', '--root', str(root), '--bundle-sha256', expected,
+                      '--setup-sha256', setup, '--payload', str(source)])
+    assert service.inventory(root) == before
+    assert service.owned(root, previous, setup)['bundle_sha256'] == previous
+    assert not list(root.parent.glob(root.name + '-recovery-*'))
+
+
+def test_standard_prerequisite_cli_requires_captured_payload(tmp_path, monkeypatch):
+    root = tmp_path / 'untouched root'
+    monkeypatch.setattr(service, 'preflight', lambda *args: pytest.fail('Missing payload created a root.'))
+    with pytest.raises(SystemExit) as failure:
+        service.main(['prerequisites', '--root', str(root), '--bundle-sha256', 'a' * 64,
+                      '--setup-sha256', 'b' * 64])
+    assert failure.value.code == 2 and not root.exists()
+
+
+def test_generated_setup_checks_prerequisites_before_program_mutation(tmp_path, payload):
+    build.prepare(payload[0], tmp_path / 'prerequisite-setup', manifest_sha256=payload[1])
+    source = (tmp_path / 'prerequisite-setup/ResonanceSetup.iss').read_text(encoding='utf-8-sig')
+    helper = source.split('function RunHelper(', 1)[1].split('function CacheNeeded', 1)[0]
+    admission = helper.split("if (Operation = 'prerequisites')", 1)[1].split('if UpgradeProof', 1)[0]
+    assert "' --payload ' + Quote(Bootstrap + '\\payload')" in admission
+    prepare = source.split('function PrepareToInstall', 1)[1].split('procedure CurStepChanged', 1)[0]
+    gate = prepare.index("RunHelper('prerequisites', False)")
+    assert prepare.index("ExtractTemporaryFiles('{tmp}\\helpers\\*')") < gate
+    for operation in ('preflight', 'check', 'install', 'upgrade-check', 'upgrade'):
+        assert gate < prepare.index("RunHelper('" + operation + "'")
+    assert gate < prepare.index('AcquireLease')
+    failure = prepare[gate:].split('end;', 1)[0]
+    assert 'ResonanceSetup.exe again' in failure and 'WithHelperDetails' in failure
+    assert failure.index('WithHelperDetails') < failure.index('Exit;')
+    assert 'Prepared := True' not in failure

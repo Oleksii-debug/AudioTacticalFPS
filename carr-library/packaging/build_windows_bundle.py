@@ -184,11 +184,22 @@ def verify_application_source(wheel, source_commit):
     return verifier.verify_application_wheel(wheel, HERE.parent.parent, source_commit)
 
 
-def verify_native_launcher(directory, source_commit, *, receipt_name="build-evidence.json"):
+def native_launcher_signing_support():
+    spec = importlib.util.spec_from_file_location(
+        "carr_native_launcher_authenticode", HERE / "windows_installer/authenticode.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def verify_native_launcher(directory, source_commit, *, receipt_name="build-evidence.json",
+                           launcher_signing_profile=None):
     """Bind a private candidate's PE and build receipt to committed C sources.
 
-    This verifies the source and build inventory, not Authenticode signatures or
-    Windows/NVDA execution. Those remain separate native acceptance gates.
+    Unsigned candidates retain their existing structural/source-only route.
+    Signed candidates additionally require the explicit selected publisher
+    profile and fresh native verification of the exact bytes returned here.
+    Neither route qualifies Windows application execution or NVDA.
     """
     directory = Path(directory)
     if (directory.is_symlink() or not directory.is_dir()
@@ -233,9 +244,25 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
             pending.extend((item, depth + 1) for item in value.values())
         elif isinstance(value, list):
             pending.extend((item, depth + 1) for item in value)
-    if (not isinstance(report, dict) or type(report.get("schema")) is not int or report["schema"] != 1
-            or report.get("release_status") != "unsigned-private-candidate"):
+    if (not isinstance(report, dict) or type(report.get("schema")) is not int
+            or report["schema"] not in (1, 2)):
         raise ValueError("unsupported native launcher build receipt")
+    signed = report["schema"] == 2
+    if signed:
+        if (set(report) != {"schema", "toolchain", "source_sha256", "target", "pe",
+                           "release_status", "unsigned_pe", "authenticode"}
+                or report.get("release_status") != "authenticode-verified-candidate"
+                or type(report.get("toolchain")) is not dict or not report["toolchain"]
+                or report.get("target") not in ("x86_64-windows-gnu", "Windows x64 / MSVC")
+                or launcher_signing_profile is None):
+            raise ValueError("signed native launcher requires its exact receipt and explicit publisher profile")
+        signature = report["authenticode"]
+        if (type(signature) is not dict or set(signature) != {"schema", "profile", "launcher"}
+                or type(signature["schema"]) is not int or signature["schema"] != 1):
+            raise ValueError("invalid signed native launcher evidence")
+    elif (report.get("release_status") != "unsigned-private-candidate"
+            or launcher_signing_profile is not None):
+        raise ValueError("unsupported native launcher build receipt or publisher selection")
     identities = report.get("source_sha256")
     required = {"launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest"}
     allowed = required | {"windows_child_probe.c", "build_msvc.ps1", "probe_pe.py",
@@ -260,7 +287,7 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
         "carr_launcher_pe", HERE / "native-launcher" / "probe_pe.py")
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
-    pe = verifier.inspect_pe_bytes(binary, executable.name)
+    pe = verifier.inspect_pe_bytes(binary, executable.name, allow_certificate_table=signed)
     expected = hashlib.sha256(binary).hexdigest()
     recorded_pe = report.get("pe")
     if (pe["sha256"] != expected or not isinstance(recorded_pe, dict)
@@ -268,6 +295,29 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
             or any(key not in pe or type(value) is not type(pe[key]) or value != pe[key]
                    for key, value in recorded_pe.items())):
         raise ValueError("native launcher differs from its build receipt")
+    if signed:
+        unsigned = report["unsigned_pe"]
+        if (recorded_pe != pe or not pe["certificate_table_present"]
+                or type(unsigned) is not dict or set(unsigned) != set(pe)
+                or type(unsigned.get("bytes")) is not int
+                or not 0 < unsigned["bytes"] < len(binary)
+                or type(unsigned.get("sha256")) is not str
+                or not re.fullmatch("[0-9a-f]{64}", unsigned["sha256"])
+                or unsigned["sha256"] == expected
+                or unsigned.get("certificate_table_present") is not False
+                or any(type(value) is not type(pe[key]) or value != pe[key]
+                       for key, value in unsigned.items()
+                       if key not in {"sha256", "bytes", "certificate_table_present"})):
+            raise ValueError("signed native launcher lost its original unsigned PE provenance")
+        support = native_launcher_signing_support()
+        profile = support.load_profile(launcher_signing_profile)
+        if signature["profile"] != support.public_profile(profile):
+            raise ValueError("native launcher publisher differs from the explicit selected profile")
+        with support.verified_signature(executable, profile) as actual:
+            if (signature["launcher"] != actual or actual["sha256"] != expected
+                    or actual["bytes"] != len(binary)):
+                raise ValueError("native launcher differs from its fresh signature evidence")
+            return binary, receipt
     return binary, receipt
 
 
@@ -629,17 +679,21 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
 
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
-                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
+                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None,
+                 launcher_signing_profile=None):
     wheel, wheelhouse, lock, output = map(Path, (wheel, wheelhouse, lock, output))
     if output.exists() or output.is_symlink():
         raise ValueError("output must be a new directory")
     if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("source commit must be a full lowercase Git SHA")
+    if launcher_signing_profile is not None and launcher_dir is None:
+        raise ValueError("A launcher signing profile requires the explicitly selected native build")
     launcher_snapshot = None
     if launcher_dir is not None:
         if python_archive is None:
             raise ValueError("native launcher requires the complete bundled Python runtime")
-        launcher_snapshot = verify_native_launcher(launcher_dir, source_commit)
+        launcher_snapshot = verify_native_launcher(launcher_dir, source_commit,
+                                                   launcher_signing_profile=launcher_signing_profile)
     if wheelhouse.is_symlink() or not wheelhouse.is_dir():
         raise ValueError("expected a dedicated wheel directory")
     pins = read_lock(lock)
@@ -864,12 +918,16 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
-        # The prerequisite helper contains only first-party source. Microsoft's
-        # installer is acquired on the end user's machine after confirmation.
+        # Ship source helpers only. The owner-local entrypoint obtains and
+        # verifies private native inputs on that same user's computer.
         native_setup = staged / "tools" / "native-setup"
-        native_setup.mkdir(parents=True)
-        shutil.copyfile(regular(HERE / "setup_local_native.py"),
-                        native_setup / "setup_local_native.py")
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native.py", "setup_official_prerequisite.py",
+                     "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_setup / "native-runtime" / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
                         staged / "LOCAL_NATIVE_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
@@ -933,13 +991,16 @@ def main():
                         help="Optional hash-verified private Windows FFmpeg runtime with notices")
     parser.add_argument("--launcher-dir", type=Path,
                         help="Private source-bound native build with ResearchLibrary.exe and build-evidence.json")
+    parser.add_argument("--launcher-signing-profile", type=Path,
+                        help="Explicit existing Windows publisher profile for signed launcher admission")
     parser.add_argument("--spellcheck-wheel", type=Path,
                         help="Optional exact code-only Spylls wheel; base lock and wheelhouse remain unchanged")
     args = parser.parse_args()
     print(json.dumps(build_bundle(args.wheel, args.wheelhouse, args.lock, args.output,
                                   args.python_archive, args.model_dir, args.model_manifest,
                                   args.sbom, args.source_commit, args.ocr_dir, args.ocr_source_archive,
-                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel)))
+                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel,
+                                  launcher_signing_profile=args.launcher_signing_profile)))
 
 
 if __name__ == "__main__":

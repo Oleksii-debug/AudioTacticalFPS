@@ -75,7 +75,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; current optional 55-wheel semantic/OCR profile'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; host-provided native runtime; current optional 55-wheel semantic/OCR profile independently qualified'; audio_transfer_payload=$false; native_supplement_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -98,7 +98,7 @@ jobs:
           & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Acquire the existing pinned compilers and original Python/native runtime
+      - name: Acquire the existing pinned compilers and original Python
         timeout-minutes: 10
         run: |
           $ErrorActionPreference = 'Stop'
@@ -120,12 +120,6 @@ jobs:
           $zig = @(Get-ChildItem $zigRoot -Filter 'zig.exe' -Recurse)
           if ($zig.Count -ne 1) { throw 'Ambiguous native compiler.' }
 
-          $nativeLock = Get-Content packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
-          $nativePackage = Join-Path $private 'native-runtime.conda'
-          Invoke-WebRequest $nativeLock.package.url -OutFile $nativePackage
-          if ((Get-Item $nativePackage).Length -ne $nativeLock.package.size -or (Get-FileHash $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeLock.package.sha256) { throw 'Original native DLL package mismatch.' }
-          & $env:CARR_MANAGED_PYTHON packaging/prepare_native_runtime.py --package $nativePackage --output (Join-Path $private 'native-runtime') | Tee-Object 'managed-update-results/native-runtime.json'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory (Join-Path $private 'inno')
           "CARR_MANAGED_ZIG=$($zig[0].FullName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           Copy-Item (Join-Path $private 'inno/toolchain-receipt.json') 'managed-update-results/inno-toolchain.json'
@@ -164,15 +158,17 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               & $python packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcher 'ResearchLibrary.exe') --child (Join-Path $launcher 'windows_child_probe.exe') --report (Join-Path $report ('launcher-native-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-              $base = Join-Path $build 'core-base'
               $bundle = Join-Path $build 'core-bundle'
-              # No model, OCR or audio acquisition: this lane proves the standard
-              # core installer transaction. Existing full 55-wheel/OCR/audio
-              # acceptance lanes remain independently required and unchanged.
-              & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
+              # Only the transferable core profile belongs in the synthetic
+              # update target. The pinned supplemental native DLLs are local-only;
+              # the runner must supply the required native runtime. Actual install,
+              # health, repair and rollback still run without relaxed assertions.
+              # Full 55-wheel/OCR/audio qualification is independent.
+              & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $bundle | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-              & $python packaging/add_native_runtime.py --bundle $base --native-runtime (Join-Path $private 'native-runtime') --output $bundle | Tee-Object (Join-Path $report ('core-native-' + $label + '.json'))
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $sealed = Get-Content (Join-Path $bundle 'bundle-manifest.json') -Raw | ConvertFrom-Json
+              if ($sealed.bundled_native_runtime -eq $true -or $sealed.bundled_audio_runtime -eq $true -or $sealed.bundled_audio -eq $true -or @($sealed.files.PSObject.Properties.Name | Where-Object { $_ -match '^(native-runtime|audio-runtime|audio)/' }).Count -ne 0) { throw 'The core update candidate contains a local-only runtime.' }
+              @{ source_commit=$expected; native_supplement=$false; host_native_runtime_required=$true; transfer_clearance='NOT_CLAIMED'; profile='core only' } | ConvertTo-Json | Set-Content (Join-Path $report ('core-transfer-profile-' + $label + '.json'))
               $manifest = (Get-FileHash (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
               & $python -I -B packaging/windows_installer/build_setup.py --bundle $bundle --bundle-manifest-sha256 $manifest --output (Join-Path $build 'setup') --iscc (Join-Path $private 'inno/tools/ISCC.exe') --toolchain-receipt (Join-Path $private 'inno/toolchain-receipt.json') | Tee-Object (Join-Path $report ('setup-build-' + $label + '.txt'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

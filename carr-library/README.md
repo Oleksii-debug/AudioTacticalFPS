@@ -22,10 +22,21 @@ The owner-supplied transcription implementation is [under reviewed integration](
 
 ## Run the desktop
 
-The standalone Windows x64 candidate includes Python, dependencies and the
-verified local multilingual MiniLM model. Extract its complete folder, run
-`Install.cmd`, then `ResearchLibrary.cmd`. No Python installation or internet
-connection is needed for that bundle. `CheckInstallation.cmd` exercises a
+The complete Windows x64 package includes Python, dependencies, OCR and the
+verified local multilingual MiniLM model. For the standard installation,
+extract `managed-update.zip`, run `ResonanceSetup.exe`, then open **Resonance**
+from the Start menu. If setup reports a missing Microsoft Visual C++ x64
+runtime, follow its displayed Microsoft link and run the same installer again.
+The [standard installation guide](packaging/windows_installer/README.md)
+describes repair, uninstall and the separate data directory.
+
+For an extracted bundle, run `Install.cmd` and follow its displayed setup plan.
+The transferable core prepares a separate owner-local installation after explicit
+confirmation; this first preparation can need the two pinned setup downloads.
+After setup, `ResearchLibrary.cmd` in the original folder forwards to the
+installed desktop. The installed directory also contains `ResearchLibrary.exe`.
+The included runtime and models support local operation without a separate
+Python installation or cloud inference. `CheckInstallation.cmd` exercises a
 temporary synthetic library without touching personal research.
 
 From a Python 3.11+ development environment:
@@ -40,8 +51,11 @@ model options. See [the running guide](docs/RUNNING.md) for installer and keyboa
 instructions.
 
 The main-window menu language can be changed in **Options → Interface
-language** for the current session. Use `--ui-language uk` for Ukrainian
-menus at startup. Menu language and voice synthesis language are independent.
+language**. Choose **Українська** for Ukrainian or **English** for English;
+the application saves this choice for future launches. The first launch uses
+English when no preference has been saved. `--ui-language uk` selects Ukrainian
+for that launch without overwriting the saved preference. Menu language and
+voice synthesis language are independent.
 
 ## Implementation and acceptance
 

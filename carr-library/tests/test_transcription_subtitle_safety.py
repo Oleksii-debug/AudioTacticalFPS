@@ -121,41 +121,44 @@ def test_escape_expansion_is_bounded_before_export_publication(project, tmp_path
     assert not list(tmp_path.glob('.subtitle-export-*'))
 
 
-@pytest.mark.parametrize('raw', [b'{"unused":1e9999}', b'[' * 2000 + b']' * 2000])
+@pytest.mark.parametrize('raw', [b'{"unused":1e9999}', b'[' * 2000 + b']' * 2000],
+                         ids=['nonfinite-number', 'deep-nesting'])
 def test_unbounded_json_numbers_and_nesting_fail_with_validation_errors(raw):
     with pytest.raises(ValueError):
         edits._decode(raw)
 
 
-@pytest.mark.parametrize('opening,closing', [(b'[', b']'), (b'{"child":', b'}')])
-def test_json_nesting_has_an_explicit_interpreter_independent_bound(opening, closing):
-    at_limit = opening * edits.MAX_JSON_DEPTH + b'0' + closing * edits.MAX_JSON_DEPTH
-    value = edits._decode(at_limit)
+@pytest.mark.parametrize('kind', ['array', 'object', 'mixed'])
+def test_balanced_json_nesting_is_bounded_before_parser_allocation(monkeypatch, kind):
+    value = 0
+    for index in range(edits.MAX_JSON_DEPTH):
+        value = [value] if kind == 'array' or kind == 'mixed' and index % 2 else {'value': value}
+    raw = json.dumps(value).encode()
+    assert edits._decode(raw) == value
+    excessive = json.dumps([value]).encode()
+    monkeypatch.setattr(edits.json, 'loads', lambda *args, **kwargs:
+                        pytest.fail('Excess nesting reached the JSON parser.'))
+    with pytest.raises(ValueError, match='nested too deeply'):
+        edits._decode(excessive)
+
+
+@pytest.mark.parametrize('text', ['[{}]' * 2000, '"\\' * 2000,
+                                 'literal brackets [] {} and a trailing \\',
+                                 'Україна 🙂 and an escaped quote "'],
+                         ids=['literal-brackets', 'quotes-and-backslashes',
+                              'trailing-backslash', 'unicode-and-quote'])
+def test_json_depth_preserves_quoted_brackets_and_string_escapes(text):
+    value = {'text': text, 'following': [{'value': 1}]}
+    assert edits._decode(json.dumps(value, ensure_ascii=False).encode('utf-8')) == value
+
+
+def test_escaped_string_cannot_hide_following_excessive_nesting():
+    value = 0
     for _ in range(edits.MAX_JSON_DEPTH):
-        value = value[0] if isinstance(value, list) else value['child']
-    assert value == 0
+        value = [value]
+    raw = json.dumps({'text': '"\\' + '[{}]' * 100, 'following': value}).encode()
     with pytest.raises(ValueError, match='nested too deeply'):
-        edits._decode(opening + at_limit + closing)
-
-
-def test_json_nesting_counts_containers_not_escaped_subtitle_text(project, tmp_path):
-    text = 'Київ 😀 ' + ('[ { \\"quoted\\" } ] \\\\ ' * 100)
-    project['cues'][0]['text'] = text
-    raw = json.dumps(project, ensure_ascii=False).encode('utf-8')
-    assert edits._decode(raw) == project
-    path = tmp_path / 'brackets-in-text.json'
-    path.write_bytes(raw)
-    loaded, _ = edits.load_project(path)
-    assert loaded['cues'][0]['text'] == text
-
-
-def test_excessive_json_depth_is_rejected_before_decoder_allocation(monkeypatch):
-    def forbidden(*args, **kwargs):
-        raise AssertionError('The unbounded structure reached the JSON decoder.')
-
-    monkeypatch.setattr(edits.json, 'loads', forbidden)
-    with pytest.raises(ValueError, match='nested too deeply'):
-        edits._decode(b'[' * (edits.MAX_JSON_DEPTH + 1) + b'0' + b']' * (edits.MAX_JSON_DEPTH + 1))
+        edits._decode(raw)
 
 
 def test_changed_definition_cannot_rebind_a_verified_transcript(

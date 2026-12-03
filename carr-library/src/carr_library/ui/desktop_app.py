@@ -57,6 +57,7 @@ from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
 from .trust_status import install_trust_actions
+from .about_dialog import install_about_actions
 
 
 def text_dialog(parent, title, label, value='', *, multiline=False):
@@ -660,7 +661,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en',
+                 remember_ui_language=None):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -668,6 +670,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
+        self.remember_ui_language = remember_ui_language
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
         self.working = False
@@ -732,6 +735,18 @@ class DesktopFrame(WorkspaceFrame):
             self.report(tr('Choose one item from the list.'))
             return
         self.set_interface_language(UI_LANGUAGES[selection])
+        remember = getattr(self, 'remember_ui_language', None)
+        if remember is not None:
+            try:
+                remember(self.ui_language)
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.report(('Мову змінено для цього сеансу, але зберегти вибір не вдалося: '
+                             if self.ui_language == 'uk' else
+                             'The language changed for this session, but could not be saved: ') + str(exc))
+                return
+            self.report('Українську мову збережено для наступних запусків.' if self.ui_language == 'uk' else
+                        'English is saved for future launches.')
+            return
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 
@@ -809,6 +824,7 @@ class DesktopFrame(WorkspaceFrame):
         install_operations_actions(self)
         install_reading_import_actions(self)
         install_trust_actions(self)
+        install_about_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
 

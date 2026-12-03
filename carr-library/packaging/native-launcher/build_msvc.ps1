@@ -1,5 +1,6 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory, [string]$SigningProfile)
 $ErrorActionPreference = 'Stop'
+if ($SigningProfile) { $SigningProfile = [System.IO.Path]::GetFullPath($SigningProfile) }
 $output = [System.IO.Path]::GetFullPath($OutputDirectory)
 $cursor = $output
 while ($cursor) {
@@ -41,10 +42,15 @@ try {
     $peJson = & python probe_pe.py $launcher
     if ($LASTEXITCODE -ne 0) { throw "PE inspection failed: $LASTEXITCODE" }
     $sources = @{}
-    foreach ($name in @('launcher.c','launcher_core.h','launcher.manifest','launcher.rc','windows_child_probe.c','build_msvc.ps1','probe_pe.py')) {
+    foreach ($name in @('launcher.c','launcher_core.h','launcher.manifest','launcher.rc','windows_child_probe.c','build_msvc.ps1','build_launcher.py','probe_pe.py')) {
         $sources[$name] = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     $report = @{ schema = 1; target = 'Windows x64 / MSVC'; toolchain = $toolchain; source_sha256 = $sources; pe = ($peJson | ConvertFrom-Json); release_status = 'unsigned-private-candidate' }
     $report | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $output 'build-evidence.json')
-    $report | ConvertTo-Json -Depth 8
+    if ($SigningProfile) {
+        & python build_launcher.py --finalize-signing --output-dir $output --signing-profile $SigningProfile
+        if ($LASTEXITCODE -ne 0) { throw "Launcher publisher signing failed: $LASTEXITCODE" }
+    } else {
+        $report | ConvertTo-Json -Depth 8
+    }
 } finally { Pop-Location }

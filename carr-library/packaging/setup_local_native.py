@@ -1,261 +1,136 @@
-"""Prepare the official Microsoft C++ prerequisite before the offline installer.
+"""Complete a transferable Windows bundle on its owner's computer.
 
-Default is a read-only plan. --interactive requires YES before a fixed official
-download and opens Microsoft's ordinary installer, including its EULA and UAC.
-No Microsoft executable or DLL is shipped inside a Resonance delivery.
+The entrypoint uses only the standard library until the complete source bundle
+and two exact, owner-downloaded setup inputs have been verified. The existing
+native preparer, bundle attachment and offline installer remain authoritative.
+Neither the source archive nor an existing application/library is rewritten.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import codecs
 from contextlib import contextmanager
-import ctypes
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
-import platform
+import re
 import shutil
 import ssl
 import stat
-import struct
 import subprocess
 import sys
 import tempfile
 import time
-import types
+import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
+from zipfile import ZipFile
 
-VERSION = (14, 52, 37029, 0)
-SHA256 = '9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9'
-URL = ('https://download.visualstudio.microsoft.com/download/pr/'
-       '78d061c5-9ef3-42ab-98ed-3309d1095dc4/'
-       '9C02C9ED120F671B900E6B9471D890E3B2414117A7E53F4AE2E855466FA2B7C9/VC_redist.x64.exe')
-PROVENANCE = ('https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/'
-              'Microsoft/VCRedist/2015%2B/x64/14.52.37029.0/'
-              'Microsoft.VCRedist.2015%2B.x64.installer.yaml')
-PROVENANCE_BLOB = '9acc8242a034d613ef17dd0129c3fb96676b2dbd'
-MAX_DOWNLOAD = 64 * 1024 * 1024
-DOWNLOAD_SECONDS = 600
-RESERVE_BYTES = 64 * 1024 * 1024
-HELPER = 'tools/native-setup/setup_local_native.py'
+
 HERE = Path(__file__).absolute().parent
-
-LANGUAGE = 'uk'
-DETAILS = False
-LAST_RECEIPT_FOLDER = None
-TEXT = {
-    'uk': {
-        'title': 'Resonance: підготовка до встановлення.',
-        'needed': 'Для запуску потрібен Microsoft Visual C++ для Windows x64.',
-        'present': 'Потрібні компоненти Microsoft уже зареєстровано. Перевірю їх перед встановленням.',
-        'network': 'Завантажу інсталятор з офіційного сайту Microsoft. Ваші документи нікуди не надсилаються.',
-        'license': 'У вікні Microsoft потрібно переглянути умови ліцензії та дозволити встановлення. Автоматичного перезапуску не буде.',
-        'plan': 'Це лише план. Завантаження та встановлення ще не почалися.',
-        'confirm': 'Введіть YES, щоб завантажити та відкрити інсталятор Microsoft: ',
-        'cancel': 'Скасовано. Завантаження та встановлення програми не почалися.',
-        'download': 'Завантажую та перевіряю інсталятор Microsoft...',
-        'open': 'Відкриваю вікно Microsoft. Перегляньте ліцензію та запит дозволу Windows.',
-        'restart': 'Потрібно перезавантажити Windows. Після перезапуску знову відкрийте Setup.cmd. Resonance ще не встановлено.',
-        'ready': 'Компоненти Windows перевірено. Тепер можна встановити Resonance.',
-        'logs': 'Журнал і перевірені тимчасові файли: ',
-        'interrupted': 'Підготовку перервано. Якщо вікно Microsoft ще відкрите, завершіть або скасуйте його перед повторною спробою.',
-        'error': 'Підготовка не завершилася. Встановлення Resonance не почалося; наявні файли збережено.',
-        'details': 'Для технічних подробиць запустіть Setup.cmd з параметром --details.',
-    },
-    'en': {
-        'title': 'Resonance: preparing installation.',
-        'needed': 'Microsoft Visual C++ for Windows x64 is required to start the application.',
-        'present': 'The Microsoft components are already registered. I will check them before installation.',
-        'network': 'The installer will be downloaded from Microsoft. Your documents are not sent.',
-        'license': 'Review the license and Windows permission request in the Microsoft window. There is no automatic restart.',
-        'plan': 'Plan only. No download or installation has started.',
-        'confirm': 'Type YES to download and open the Microsoft installer: ',
-        'cancel': 'Cancelled. Download and application installation have not started.',
-        'download': 'Downloading and verifying the Microsoft installer...',
-        'open': 'Opening Microsoft setup. Review its license and the Windows permission request.',
-        'restart': 'Windows must restart. After restarting, open Setup.cmd again. Resonance is not installed yet.',
-        'ready': 'Windows components are verified. Resonance can now be installed.',
-        'logs': 'Log and verified temporary files: ',
-        'interrupted': 'Setup interrupted. If a Microsoft window is open, finish or cancel it before retrying.',
-        'error': 'Preparation did not finish. Resonance installation has not started; existing files are retained.',
-        'details': 'For technical details, run Setup.cmd with --details.',
-    },
+NATIVE_LOCK_SHA256 = '3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad'
+# PyPI's published 0.25.0 release record; this decoder is setup-only. It is not
+# included in the application wheelhouse or the installed dependency profile.
+DECODER = {
+    'name': 'zstandard-0.25.0-cp311-cp311-win_amd64.whl',
+    'url': 'https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl',
+    'size': 506183,
+    'sha256': 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2',
 }
+DOWNLOAD_HOSTS = frozenset(('conda.anaconda.org', 'files.pythonhosted.org'))
+DOWNLOAD_SECONDS = 120
+SOCKET_SECONDS = 15
+MAX_LOG = 64 * 1024 * 1024
+SETUP_FILES = ('setup_local_native.py', 'prepare_native_runtime.py',
+               'add_native_runtime.py', 'install_windows.py',
+               'native-runtime/source-lock.json', 'native-runtime/pe-compatibility.json',
+               'native-runtime/README.txt')
 
 
-def _say(key):
-    print(TEXT[LANGUAGE][key], flush=True)
-
-
-def _write_report(directory, name, report):
-    _plain(directory, directory=True)
-    with (directory / name).open('x', encoding='utf-8', newline='\n') as stream:
-        json.dump(report, stream, ensure_ascii=False, indent=2)
-        stream.write('\n')
-        stream.flush()
-        os.fsync(stream.fileno())
-
-
-
-def _unique(items):
-    result = {}
-    for key, value in items:
-        if key in result:
-            raise ValueError('Duplicate setup metadata field.')
-        result[key] = value
+def _module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    result = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
     return result
 
 
-def _plain(path, *, directory=False, private=True):
-    path = Path(path).absolute()
-    if str(path).startswith(('\\\\', '//')) or '..' in path.parts or any(':' in p for p in path.parts[1:]):
-        raise ValueError('Setup requires ordinary local paths.')
-    for parent in path.parents:
-        info = parent.lstat()
-        if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
-            raise ValueError('Setup paths may not have redirected parents.')
-    info = path.lstat()
-    ordinary = stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode) and (not private or info.st_nlink == 1)
-    if not ordinary or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
-        raise ValueError('Setup requires an ordinary private file or directory.')
-    return info
+def _directory(path):
+    path = Path(path)
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('Use an absolute local path without parent traversal.')
+    for item in (path, *path.parents):
+        info = item.lstat()
+        if (not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode)
+                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError('Setup directories must not be links or redirected folders.')
+    return path
 
 
-def _read(path, maximum):
-    before = _plain(path)
-    if not 0 < before.st_size <= maximum:
-        raise ValueError('Setup input exceeds its byte budget.')
-    with Path(path).open('rb') as stream:
-        opened = os.fstat(stream.fileno())
-        data = stream.read(maximum + 1)
-        after = os.fstat(stream.fileno())
-    if (len(data) != before.st_size or len(data) > maximum
-            or (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
-            != (opened.st_dev, opened.st_ino, opened.st_size, opened.st_mtime_ns)
-            or (opened.st_size, opened.st_mtime_ns) != (after.st_size, after.st_mtime_ns)):
-        raise ValueError('Setup input changed while being read.')
-    return data
-
-
-def _bundle_root():
-    if HERE.name != 'native-setup' or HERE.parent.name != 'tools':
-        raise ValueError('Run Setup.cmd from the extracted complete bundle.')
-    return HERE.parent.parent
-
-
-def _bundle(root=None):
-    """Reuse the sealed bundle verifier; never import a supplied wheel."""
-    root = _bundle_root() if root is None else Path(root).absolute()
-    _plain(root, directory=True)
-    raw = _read(root / 'bundle-manifest.json', 8 * 1024 * 1024)
-    manifest = json.loads(raw, object_pairs_hook=_unique)
-    files = manifest.get('files') if type(manifest) is dict else None
-    if type(files) is not dict:
-        raise ValueError('A sealed installation manifest is required.')
-    admitted = {}
-    for relative in ('install_windows.py', 'Setup.cmd', HELPER):
-        data = _read(root / relative, 1024 * 1024)
-        if hashlib.sha256(data).hexdigest() != files.get(relative):
-            raise ValueError('Sealed setup source changed: ' + relative)
-        admitted[relative] = data
-    if admitted[HELPER] != _read(Path(__file__), 1024 * 1024):
-        raise ValueError('The running helper does not belong to this bundle.')
-    verifier = types.ModuleType('carr_reviewed_native_setup_verifier')
-    verifier.__file__ = str(root / 'install_windows.py')
-    exec(compile(admitted['install_windows.py'], verifier.__file__, 'exec'), verifier.__dict__)
-    verifier.verify(root, manifest_bytes=raw)
-    return root, raw, verifier
-
-
-def _recheck(bundle):
-    root, raw, verifier = bundle
-    if _read(root / 'bundle-manifest.json', 8 * 1024 * 1024) != raw:
-        raise ValueError('The reviewed bundle manifest changed.')
-    verifier.verify(root, manifest_bytes=raw)
-    if os.path.lexists(root / '.venv'):
-        raise ValueError('This folder already has an environment. Use CheckInstallation.cmd or extract a fresh package.')
-
-
-def _windows():
-    if sys.platform != 'win32' or struct.calcsize('P') != 8 or platform.machine().lower() not in ('amd64', 'x86_64'):
-        raise ValueError('This prerequisite is for Windows x64.')
-
-
-def _installed_version():
-    import winreg
-    versions = []
-    for view in (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_64KEY):
+def _mkdir(path):
+    path = Path(path)
+    missing, parent = [], path
+    while not os.path.lexists(parent):
+        missing.append(parent)
+        parent = parent.parent
+    _directory(parent)
+    for item in reversed(missing):
         try:
-            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
-                    r'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64',
-                    0, winreg.KEY_READ | view) as key:
-                if winreg.QueryValueEx(key, 'Installed')[0] != 1:
-                    continue
-                values = tuple(winreg.QueryValueEx(key, field)[0] for field in ('Major', 'Minor', 'Bld', 'Rbld'))
-                if all(type(value) is int and value >= 0 for value in values):
-                    versions.append(values)
-        except FileNotFoundError:
-            continue
-    return max(versions, default=None)
+            item.mkdir()
+        except FileExistsError:
+            pass
+        _directory(item)
+    return _directory(path)
 
 
-def _system_directory():
-    from ctypes import wintypes
-    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel.GetSystemDirectoryW.argtypes = [wintypes.LPWSTR, wintypes.UINT]
-    kernel.GetSystemDirectoryW.restype = wintypes.UINT
-    buffer = ctypes.create_unicode_buffer(32768)
-    length = kernel.GetSystemDirectoryW(buffer, len(buffer))
-    if not 0 < length < len(buffer):
-        raise ctypes.WinError(ctypes.get_last_error())
-    root = Path(buffer.value)
-    _plain(root, directory=True)
-    return root
+def _verify_input(path, record, verifier):
+    path = Path(path).absolute()
+    _directory(path.parent)
+    raw = verifier._read_metadata(path.parent, path, record['size'], expected=record['sha256'])
+    if len(raw) != record['size']:
+        raise ValueError('The selected setup input has another size: ' + path.name)
+    return raw
 
 
-def _powershell(script, *, path, log=None, capture=True):
-    executable = _system_directory() / 'WindowsPowerShell' / 'v1.0' / 'powershell.exe'
-    _plain(executable, private=False)
-    environment = dict(os.environ, CARR_NATIVE_INSTALLER=str(path))
-    if log is not None:
-        environment['CARR_NATIVE_INSTALL_LOG'] = str(log)
-    command = [str(executable), '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script]
-    return subprocess.run(command, env=environment, capture_output=capture,
-                          text=capture, encoding='utf-8' if capture else None,
-                          timeout=90 if capture else None)
+def _bundle(root):
+    root = _directory(Path(root).absolute())
+    verifier = _module('resonance_local_setup_verifier', root / 'install_windows.py')
+    raw = verifier._read_metadata(root, root / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+    value = verifier._manifest(root, raw)
+    verifier.verify(root, manifest_bytes=raw)
+    if (value.get('bundled_python') is not True
+            or not re.fullmatch('[0-9a-f]{40}', value.get('source_commit', ''))):
+        raise ValueError('Local setup needs the exact source-bound bundled Python profile.')
+    if not value.get('bundled_native_runtime', False):
+        for name in SETUP_FILES:
+            relative = 'tools/native-setup/' + name
+            if relative not in value['files']:
+                raise ValueError('The source bundle does not seal its local setup helpers: ' + name)
+        if any(name.startswith('native-runtime/') for name in value['files']):
+            raise ValueError('The transferable source contains an unannounced native supplement.')
+    return verifier, raw, value
 
 
-def _authenticity(path):
-    script = r"""
-$ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-$s = Get-AuthenticodeSignature -LiteralPath $env:CARR_NATIVE_INSTALLER
-$f = (Get-Item -LiteralPath $env:CARR_NATIVE_INSTALLER).VersionInfo
-@{status=[string]$s.Status;
-  publisher=$s.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false);
-  thumbprint=$s.SignerCertificate.Thumbprint;
-  version=@($f.FileMajorPart,$f.FileMinorPart,$f.FileBuildPart,$f.FilePrivatePart)} | ConvertTo-Json -Compress
-"""
-    result = _powershell(script, path=path)
-    if result.returncode:
-        raise RuntimeError('Windows could not verify the Microsoft installer signature.')
-    report = json.loads(result.stdout, object_pairs_hook=_unique)
-    if (type(report) is not dict or report.get('status') != 'Valid'
-            or report.get('publisher') != 'Microsoft Corporation'
-            or type(report.get('version')) is not list
-            or any(type(value) is not int for value in report['version'])
-            or tuple(report['version']) != VERSION):
-        raise ValueError('The installer must have a valid Microsoft signature and the exact reviewed version.')
-    return report
+def _native_input(root, verifier):
+    path = root / 'tools/native-setup/native-runtime/source-lock.json'
+    raw = verifier._read_metadata(root, path, 65536, expected=NATIVE_LOCK_SHA256)
+    value = verifier._decode_metadata(raw)
+    package = value['package']
+    if value.get('use_scope') != 'private-local-installation':
+        raise ValueError('Unexpected native runtime preparation scope.')
+    return dict(name='native-runtime.conda', url=package['url'],
+                size=package['size'], sha256=package['sha256'])
 
 
-def _url(value):
+def _remote_url(value):
     parsed = urllib.parse.urlsplit(value)
-    if (parsed.scheme != 'https' or parsed.hostname != 'download.visualstudio.microsoft.com'
+    if (parsed.scheme != 'https' or parsed.hostname not in DOWNLOAD_HOSTS
             or parsed.username is not None or parsed.password is not None
             or parsed.port not in (None, 443) or parsed.fragment):
-        raise ValueError('The prerequisite download must remain on the reviewed official HTTPS host.')
+        raise ValueError('The setup input redirected outside its reviewed HTTPS hosts.')
     return value
 
 
@@ -264,273 +139,516 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
     max_repeats = 2
 
     def redirect_request(self, request, fp, code, message, headers, newurl):
-        _url(newurl)
+        _remote_url(newurl)
         return super().redirect_request(request, fp, code, message, headers, newurl)
 
 
 def _opener():
+    # Avoid ambient proxy credentials and SSLKEYLOGFILE. Certificate validation
+    # and host checking stay enabled for both fixed public downloads.
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.load_default_certs()
     return urllib.request.build_opener(urllib.request.ProxyHandler({}), _Redirects(),
                                       urllib.request.HTTPSHandler(context=context))
 
 
-def _discard_owned(path, identity):
-    try:
-        info = path.lstat()
-    except FileNotFoundError:
-        return
-    if (info.st_dev, info.st_ino) == identity:
-        path.unlink()
+def _download(record, cache, verifier, *, cancelled=lambda: False):
+    _directory(cache)
+    destination = cache / record['name']
+    if os.path.lexists(destination):
+        _verify_input(destination, record, verifier)
+        return destination
+    _remote_url(record['url'])
+    deadline = time.monotonic() + DOWNLOAD_SECONDS
+    for attempt in range(2):
+        descriptor, name = tempfile.mkstemp(prefix='.download-', suffix='.partial', dir=cache)
+        temporary = Path(name)
+        try:
+            request = urllib.request.Request(record['url'], headers={
+                'User-Agent': 'Resonance-owner-local-setup/1', 'Accept-Encoding': 'identity'})
+            with os.fdopen(descriptor, 'wb') as output:
+                if cancelled():
+                    raise KeyboardInterrupt
+                with _opener().open(request, timeout=SOCKET_SECONDS) as response:
+                    _remote_url(response.geturl())
+                    if getattr(response, 'status', 200) != 200:
+                        raise ValueError('The fixed setup input did not return HTTP 200.')
+                    total, digest = 0, hashlib.sha256()
+                    read = getattr(response, 'read1', None)
+                    if not callable(read):
+                        raise ValueError('The HTTPS response has no bounded single-buffer reader.')
+                    while True:
+                        if cancelled():
+                            raise KeyboardInterrupt
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError('The setup download exceeded its time limit.')
+                        block = read(min(65536, record['size'] + 1 - total))
+                        if not block:
+                            break
+                        total += len(block)
+                        if total > record['size']:
+                            raise ValueError('The downloaded setup input exceeds its exact size.')
+                        digest.update(block)
+                        output.write(block)
+                    if total != record['size'] or digest.hexdigest() != record['sha256']:
+                        raise ValueError('The downloaded setup input does not match its published checksum.')
+                output.flush()
+                os.fsync(output.fileno())
+            _verify_input(temporary, record, verifier)
+            # rename is exclusive on Windows. The source-test alternative also
+            # preserves a competing destination instead of replacing its bytes.
+            if os.name == 'nt':
+                os.rename(temporary, destination)
+            else:
+                os.link(temporary, destination)
+                temporary.unlink()
+            return destination
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt or time.monotonic() >= deadline or cancelled():
+                raise
+            print('Завантаження перервано. Одна повторна спроба / Retrying once.', flush=True)
+        finally:
+            temporary.unlink(missing_ok=True)
+    raise RuntimeError('The bounded download did not complete.')
 
 
-def _download(directory):
-    directory = Path(directory)
-    _plain(directory, directory=True)
-    target = directory / 'VC_redist.x64.exe'
-    if os.path.lexists(target):
-        raise FileExistsError('An existing installer is never replaced.')
-    request = urllib.request.Request(_url(URL),
-        headers={'User-Agent': 'Resonance-explicit-Microsoft-prerequisite/1', 'Accept-Encoding': 'identity'})
-    descriptor, name = tempfile.mkstemp(prefix='.microsoft-', suffix='.partial', dir=directory)
-    stage, info = Path(name), os.fstat(descriptor)
-    owner = info.st_dev, info.st_ino
-    try:
-        with os.fdopen(descriptor, 'wb') as output:
-            digest, count = hashlib.sha256(), 0
-            deadline = time.monotonic() + DOWNLOAD_SECONDS
-            with _opener().open(request, timeout=15) as response:
-                _url(response.geturl())
-                if getattr(response, 'status', 200) != 200:
-                    raise ValueError('The installer server did not return a complete response.')
-                while True:
-                    if time.monotonic() >= deadline:
-                        raise TimeoutError('The prerequisite download exceeded its time budget.')
-                    block = response.read1(min(1024 * 1024, MAX_DOWNLOAD - count + 1))
-                    if not block:
-                        break
-                    count += len(block)
-                    if count > MAX_DOWNLOAD:
-                        raise ValueError('The prerequisite download exceeded its byte budget.')
-                    if shutil.disk_usage(directory).free < len(block) + RESERVE_BYTES:
-                        raise OSError('Not enough free disk space for the prerequisite download.')
-                    digest.update(block)
-                    output.write(block)
-            if time.monotonic() >= deadline or count == 0 or digest.hexdigest() != SHA256:
-                raise ValueError('The prerequisite download failed its deadline or exact SHA-256 check.')
-            output.flush()
-            os.fsync(output.fileno())
-        current = _plain(stage)
-        if (current.st_dev, current.st_ino) != owner:
-            raise ValueError('The owned prerequisite stage was replaced.')
-        if os.path.lexists(target):
-            raise FileExistsError('An existing installer is never replaced.')
-        # This entry point runs on Windows; rename does not replace a target.
-        os.rename(stage, target)
-        return target
-    finally:
-        _discard_owned(stage, owner)
+def _extract_decoder(path, destination, verifier):
+    raw = _verify_input(path, DECODER, verifier)
+    from io import BytesIO
+    with ZipFile(BytesIO(raw)) as archive:
+        entries = archive.infolist()
+        if len(entries) > 256 or sum(item.file_size for item in entries) > 16 * 1024 * 1024:
+            raise ValueError('The setup decoder exceeds its extraction budget.')
+        seen = set()
+        for item in entries:
+            if item.is_dir():
+                continue
+            name = verifier._relative_path(item.filename)
+            key = verifier._path_key(item.filename)
+            mode = stat.S_IFMT(item.external_attr >> 16)
+            if (key in seen or mode not in (0, stat.S_IFREG)
+                    or name.parts[0] not in ('zstandard', 'zstandard-0.25.0.dist-info')):
+                raise ValueError('The setup decoder has an unexpected archive member.')
+            seen.add(key)
+            target = destination.joinpath(*name.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(item) as source, target.open('xb') as output:
+                shutil.copyfileobj(source, output, 65536)
+    if not (destination / 'zstandard/__init__.py').is_file():
+        raise ValueError('The setup decoder package is incomplete.')
+
+
+def _application(root, value, destination, verifier):
+    names = [name for name in value['files'] if name.startswith('wheelhouse/universal_research_library-')
+             and name.endswith('.whl')]
+    if len(names) != 1:
+        raise ValueError('The source bundle must contain exactly one application wheel.')
+    name = names[0]
+    raw = verifier._read_metadata(root, root / name, 32 * 1024 * 1024, expected=value['files'][name])
+    target = destination / Path(name).name
+    with target.open('xb') as output:
+        output.write(raw)
+    return target
 
 
 @contextmanager
-def _held_installer(path):
-    """Keep write/delete sharing denied from hashing through installer exit."""
-    from ctypes import wintypes
-    import msvcrt
-    before = _plain(path)
-    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
-        wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
-    kernel.CreateFileW.restype = wintypes.HANDLE
-    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-    handle = kernel.CreateFileW(str(path), 0x80000000, 1, None, 3, 0x00200000, None)
-    if handle == ctypes.c_void_p(-1).value:
-        raise ctypes.WinError(ctypes.get_last_error())
+def _application_path(wheel):
+    previous = list(sys.path)
+    sys.path.insert(0, str(wheel))
     try:
-        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
-    except BaseException:
-        kernel.CloseHandle(handle)
-        raise
-    with os.fdopen(descriptor, 'rb') as stream:
-        current = os.fstat(stream.fileno())
-        if ((current.st_dev, current.st_ino) != (before.st_dev, before.st_ino)
-                or not 0 < current.st_size <= MAX_DOWNLOAD
-                or hashlib.file_digest(stream, 'sha256').hexdigest() != SHA256):
-            raise ValueError('The admitted Microsoft installer changed.')
         yield
+    finally:
+        sys.path[:] = previous
 
 
-def _file_version(path):
-    from ctypes import wintypes
-    library = ctypes.WinDLL(str(_system_directory() / 'version.dll'), winmode=0x00000800, use_last_error=True)
-    library.GetFileVersionInfoSizeW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
-    library.GetFileVersionInfoSizeW.restype = wintypes.DWORD
-    library.GetFileVersionInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID]
-    library.GetFileVersionInfoW.restype = wintypes.BOOL
-    library.VerQueryValueW.argtypes = [wintypes.LPCVOID, wintypes.LPCWSTR,
-        ctypes.POINTER(wintypes.LPVOID), ctypes.POINTER(wintypes.UINT)]
-    library.VerQueryValueW.restype = wintypes.BOOL
-    size = library.GetFileVersionInfoSizeW(str(path), None)
-    if not 0 < size <= 1024 * 1024:
-        raise ValueError('The system C++ library has no bounded version resource.')
-    buffer = ctypes.create_string_buffer(size)
-    if not library.GetFileVersionInfoW(str(path), 0, size, buffer):
-        raise ctypes.WinError(ctypes.get_last_error())
-    pointer, length = wintypes.LPVOID(), wintypes.UINT()
-    if not library.VerQueryValueW(buffer, '\\', ctypes.byref(pointer), ctypes.byref(length)) or length.value < 52:
-        raise ValueError('The system C++ library has no fixed version resource.')
-    values = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32 * 13)).contents
-    if values[0] != 0xFEEF04BD:
-        raise ValueError('Invalid native version resource.')
-    return values[2] >> 16, values[2] & 65535, values[3] >> 16, values[3] & 65535
-
-
-def _native_check():
-    registered = _installed_version()
-    if registered is None or registered < VERSION:
-        raise RuntimeError('Microsoft did not register the required x64 runtime.')
-    system = _system_directory()
-    from ctypes import wintypes
-    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
-    kernel.GetModuleFileNameW.restype = wintypes.DWORD
-    loaded = []
-    for name in ('msvcp140.dll', 'msvcp140_1.dll'):
-        path = system / name
-        version = _file_version(path)
-        if version < VERSION:
-            raise RuntimeError('The system C++ runtime still needs an update or restart.')
-        handle = ctypes.WinDLL(str(path), winmode=0x00000800)
-        actual = ctypes.create_unicode_buffer(32768)
-        length = kernel.GetModuleFileNameW(handle._handle, actual, len(actual))
-        if not 0 < length < len(actual) or os.path.normcase(actual.value) != os.path.normcase(str(path)):
-            raise ValueError('Windows loaded an unexpected C++ runtime location.')
-        loaded.append({'path': actual.value, 'version': list(version)})
-        # Keep each native module referenced until the complete check finishes.
-        loaded[-1]['_handle'] = handle
-    return {'status': 'PASS', 'registry_version': list(registered),
-            'libraries': [{k: v for k, v in row.items() if k != '_handle'} for row in loaded]}
-
-
-def _launch_installer(path, log):
-    # The ordinary Microsoft UI retains EULA acceptance and UAC. No quiet,
-    # passive, repair or license-acceptance switch is injected.
-    script = r"""
-$ErrorActionPreference = 'Stop'
-$p = Start-Process -FilePath $env:CARR_NATIVE_INSTALLER -Verb RunAs -Wait -PassThru -ArgumentList @('/install','/norestart','/log',('"' + $env:CARR_NATIVE_INSTALL_LOG + '"'))
-exit $p.ExitCode
-"""
-    return _powershell(script, path=path, log=log, capture=False).returncode
-
-
-def _prepare(bundle):
-    global LAST_RECEIPT_FOLDER
-    _windows()
-    _recheck(bundle)
-    installed = _installed_version()
-    if installed is not None and installed >= VERSION:
-        report = _native_check()
-        if DETAILS:
-            print(json.dumps({'prerequisite': report, 'download': 'NOT_NEEDED', 'application_installation': 'NOT_RUN'}))
-        _say('ready')
-        return 0
-    root, raw, _ = bundle
-    base = Path(tempfile.gettempdir()).absolute()
-    _plain(base, directory=True)
-    if base.is_relative_to(root):
-        raise ValueError('Use the ordinary external Windows temporary directory.')
-    cache = Path(tempfile.mkdtemp(prefix='Resonance-Microsoft-', dir=base))
-    LAST_RECEIPT_FOLDER = cache
-    intent = {'schema': 1, 'source_manifest_sha256': hashlib.sha256(raw).hexdigest(),
-              'installer_url': URL, 'installer_sha256': SHA256, 'version': list(VERSION),
-              'provenance_git_blob': PROVENANCE_BLOB, 'maximum_download_bytes': MAX_DOWNLOAD,
-              'application_installation': 'NOT_RUN'}
-    _write_report(cache, 'intent.json', intent)
-    _say('download')
-    try:
-        target = _download(cache)
-        with _held_installer(target):
-            signature = _authenticity(target)
-            _write_report(cache, 'download-and-signature.json',
-                dict(intent, signature=signature, bytes=target.stat().st_size,
-                     status='VERIFIED_OFFICIAL_INSTALLER'))
-            _recheck(bundle)
-            _say('open')
-            code = _launch_installer(target, cache / 'microsoft-install.log')
-        result = dict(intent, installer_exit_code=code,
-                      status='RESTART_REQUIRED' if code == 3010 else 'NATIVE_CHECK_PENDING' if code == 0 else 'FAIL')
-        _write_report(cache, 'installer-result.json', result)
-        if code == 3010:
-            _say('restart')
-            return 3010
-        if code != 0:
-            raise RuntimeError('Microsoft installer returned ' + str(code) + '. Keep its log.')
-        report = _native_check()
-        _recheck(bundle)
-        _write_report(cache, 'setup-receipt.json',
-            dict(intent, signature=signature, prerequisite=report,
-                 installer_exit_code=code, status='PREREQUISITE_READY'))
-        _say('ready')
-        return 0
-    except BaseException as error:
+def _wait_cleanup(owner):
+    interrupted = None
+    while not owner.quiescent_event.is_set():
         try:
-            _write_report(cache, 'failure.json',
-                dict(intent, status='FAILED_OR_INTERRUPTED', error=type(error).__name__ + ': ' + str(error)))
-        except Exception as receipt_error:
-            error.add_note('The local failure receipt could not be written: ' + type(receipt_error).__name__)
-        raise
+            owner.close()
+            owner.quiescent_event.wait(.25)
+        except (KeyboardInterrupt, SystemExit) as error:
+            interrupted = interrupted or error
+    if interrupted is not None:
+        raise interrupted
+
+
+def _run_owned(command, *, cwd, log, timeout=1800):
+    """Retain the existing Windows Job owner until every descendant is gone."""
+    from carr_library.audio.windows_job import JobProcess
+    from carr_library.audio.capture_types import AudioCleanupPending
+    from carr_library.audio.cleanup import pending_cleanup
+    # The shortcut child uses Windows PowerShell, even below a pwsh parent.
+    environment = {key: value for key, value in os.environ.items()
+                   if not key.upper().startswith(('PYTHON', 'PIP_', 'CARR_'))
+                   and key.upper() != 'PSMODULEPATH'}
+    environment.update(PIP_NO_INDEX='1', PIP_CONFIG_FILE=os.devnull,
+                       ORT_DISABLE_TELEMETRY='1', HF_HUB_OFFLINE='1',
+                       HF_HUB_DISABLE_TELEMETRY='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
+    with log.open('xb') as output:
+        try:
+            child = JobProcess([str(item) for item in command], cwd=cwd, env=environment,
+                               stdin_pipe=False, stdout=output, stderr=output)
+        except AudioCleanupPending as error:
+            _wait_cleanup(error.cleanup_owner)
+            raise
+        try:
+            deadline = time.monotonic() + timeout
+            decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
+            with log.open('rb') as reader:
+                while True:
+                    block = reader.read(16384)
+                    if block:
+                        print(decoder.decode(block), end='', flush=True)
+                    if reader.tell() > MAX_LOG:
+                        raise ValueError('The owned setup process exceeded its log budget.')
+                    result = child.poll()
+                    if result is not None and not block:
+                        break
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError('The owned setup process exceeded its time limit.')
+                    time.sleep(.05)
+                print(decoder.decode(b'', final=True), end='', flush=True)
+            if result:
+                raise subprocess.CalledProcessError(result, command)
+        finally:
+            try:
+                if child.close() is False:
+                    raise RuntimeError('Owned setup process cleanup is not confirmed.')
+            except BaseException as error:
+                pending = pending_cleanup(child.close, message='Waiting for the owned setup processes to stop.')
+                _wait_cleanup(pending.cleanup_owner)
+                if isinstance(error, (KeyboardInterrupt, SystemExit)):
+                    raise
+
+def _state_path(raw):
+    base = os.environ.get('LOCALAPPDATA')
+    if not base or not Path(base).is_absolute():
+        raise ValueError('Windows did not provide an absolute LOCALAPPDATA directory.')
+    return Path(base) / 'Resonance' / 'Setup' / (hashlib.sha256(raw).hexdigest() + '.json')
+
+
+def _installed(root, raw, value, verifier):
+    state = _state_path(raw)
+    if not os.path.lexists(state):
+        return None
+    _directory(state.parent)
+    record = verifier._decode_metadata(verifier._read_metadata(state.parent, state, 65536))
+    if (type(record) is not dict or record.get('schema') != 1
+            or record.get('source_commit') != value['source_commit']
+            or record.get('base_manifest_sha256') != hashlib.sha256(raw).hexdigest()
+            or type(record.get('installed_root')) is not str
+            or not re.fullmatch('[0-9a-f]{64}', record.get('derived_manifest_sha256', ''))):
+        raise ValueError('The local installation receipt does not match this source bundle.')
+    target = Path(record['installed_root'])
+    if not target.is_absolute() or '..' in target.parts:
+        raise ValueError('The recorded installation path is not absolute and local.')
+    if not os.path.lexists(target):
+        return None
+    target = _directory(target)
+    derived_raw = verifier._read_metadata(target, target / 'bundle-manifest.json', verifier.MAX_MANIFEST,
+                                         expected=record['derived_manifest_sha256'])
+    derived = verifier._manifest(target, derived_raw)
+    omitted = {'files', 'bundled_native_runtime'}
+    if ({k: v for k, v in derived.items() if k not in omitted}
+            != {k: v for k, v in value.items() if k not in omitted}
+            or derived.get('bundled_native_runtime') is not True
+            or {k: v for k, v in derived['files'].items() if not k.startswith('native-runtime/')}
+                != value['files']):
+        raise ValueError('The local installation is not an exact native extension of this source.')
+    verifier.verify(target, manifest_bytes=derived_raw)
+    # The derived outer manifest is not permission to change native DLLs or
+    # their notices. Rebind the downloaded native identity before forwarding.
+    lock_raw = verifier._read_metadata(target, target / 'native-runtime/provenance/source-lock.json',
+                                      65536, expected=NATIVE_LOCK_SHA256)
+    lock = verifier._decode_metadata(lock_raw)
+    for selected in lock['selected_original_files'].values():
+        _verify_input(target / 'native-runtime' / selected['destination'], selected, verifier)
+    return target
+
+
+def _write_json(path, value):
+    path = Path(path).absolute()
+    _directory(path.parent)
+    descriptor, name = tempfile.mkstemp(prefix='.setup-receipt-', dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, 'wb') as stream:
+            stream.write((json.dumps(value, indent=2) + '\n').encode('utf-8'))
+            stream.flush()
+            os.fsync(stream.fileno())
+        if os.name == 'nt':
+            os.rename(temporary, path)
+        else:
+            os.link(temporary, path)
+            temporary.unlink()
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _write_state(raw, value, target, verifier):
+    state = _state_path(raw)
+    _mkdir(state.parent)
+    derived = verifier._read_metadata(target, target / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+    record = dict(schema=1, source_commit=value['source_commit'],
+                  base_manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                  derived_manifest_sha256=hashlib.sha256(derived).hexdigest(), installed_root=str(target))
+    if os.path.lexists(state):
+        # A user may remove an old private program folder. Preserve that receipt
+        # under a fresh historical name; never delete/replace the old program.
+        old_raw = verifier._read_metadata(state.parent, state, 65536)
+        old = verifier._decode_metadata(old_raw)
+        if (type(old) is not dict or old.get('schema') != 1
+                or old.get('source_commit') != value['source_commit']
+                or old.get('base_manifest_sha256') != hashlib.sha256(raw).hexdigest()
+                or type(old.get('installed_root')) is not str):
+            raise ValueError('The existing local setup receipt cannot be replaced.')
+        old_target = Path(old['installed_root'])
+        if not old_target.is_absolute() or '..' in old_target.parts or os.path.lexists(old_target):
+            raise ValueError('The existing local installation is retained; its receipt cannot be replaced.')
+        if verifier._read_metadata(state.parent, state, 65536) != old_raw:
+            raise ValueError('The retained installation receipt changed during recovery.')
+        historical = state.with_name(state.stem + '.retained-' + uuid.uuid4().hex + '.json')
+        os.rename(state, historical)
+    _write_json(state, record)
+
+
+def _shortcut(target, value, work):
+    """Create a fresh, versioned per-user shortcut; never replace another link."""
+    appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
+    if not appdata or not windows:
+        return None
+    folder = _mkdir(Path(appdata) / 'Microsoft/Windows/Start Menu/Programs')
+    path = folder / ('Резонанс — Resonance (' + value['source_commit'][:12] + ').lnk')
+    if os.path.lexists(path):
+        return None
+    executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
+                           else 'ResearchLibrary.cmd')
+    quote = lambda item: "'" + str(item).replace("'", "''") + "'"
+    with path.open('xb'):
+        pass
+    script = ("$ErrorActionPreference='Stop'; $s=(New-Object -ComObject WScript.Shell).CreateShortcut("
+              + quote(path) + '); $s.TargetPath=' + quote(executable)
+              + '; $s.WorkingDirectory=' + quote(target) + "; $s.Description='Resonance'; $s.Save()")
+    encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
+    try:
+        _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
+                    '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+                   cwd=target, log=work / 'shortcut.log', timeout=30)
+    except Exception:
+        if path.is_file() and not path.is_symlink() and path.stat().st_size == 0:
+            path.unlink()
+        return None
+    return path
+
+
+def _require_windows(root, verifier):
+    if os.name != 'nt' or sys.version_info[:2] != (3, 11) or sys.maxsize <= 2**32:
+        raise RuntimeError('Use the supplied Windows x64 Python 3.11 entrypoint.')
+    if Path(sys.base_prefix).absolute() != root / 'runtime':
+        raise RuntimeError('Start Install.cmd; this setup requires its bundled interpreter.')
+
+
+def _install(root, raw, value, verifier, args):
+    native = _native_input(root, verifier)
+    state = _state_path(raw)
+    base = state.parent.parent
+    output = Path(args.output).absolute() if args.output else (
+        Path(os.environ['LOCALAPPDATA']) / 'Programs/Resonance' /
+        (value['source_commit'][:12] + '-' + uuid.uuid4().hex[:8]))
+    research = Path(os.environ['LOCALAPPDATA']) / 'Universal Research Library'
+    if (os.path.lexists(output) or output.is_relative_to(root) or root.is_relative_to(output)
+            or output.is_relative_to(research) or research.is_relative_to(output)):
+        raise ValueError('Choose a new program folder outside the source bundle and research data.')
+    if args.report:
+        report_path = Path(args.report).absolute()
+        _directory(report_path.parent)
+        if (os.path.lexists(report_path) or report_path.is_relative_to(root)
+                or report_path.is_relative_to(output)):
+            raise ValueError('Use a new report file outside both sealed program directories.')
+    print('Резонанс: встановлення для цього користувача / Resonance local installation.')
+    print('Папка програми / Program folder: ' + str(output))
+    print('Потрібні два перевірені компоненти / Two verified setup inputs: ' +
+          str(native['size'] + DECODER['size']) + ' bytes.')
+    print('Бібліотеки й налаштування залишаються у своїх папках. / Your libraries are retained.')
+    if not args.download:
+        if not args.interactive:
+            print('План без змін / Plan only. Run Install.cmd to install.')
+            return None
+        if input('Введіть YES для встановлення; Enter скасовує / Type YES to install: ').strip() != 'YES':
+            print('Скасовано до змін / Cancelled before changes.')
+            return None
+    _require_windows(root, verifier)
+    _mkdir(output.parent)
+    cache = _mkdir(base / 'SetupInputs')
+    native_archive = Path(args.native_archive).absolute() if args.native_archive else _download(native, cache, verifier)
+    decoder_wheel = Path(args.decoder_wheel).absolute() if args.decoder_wheel else _download(DECODER, cache, verifier)
+    _verify_input(native_archive, native, verifier)
+    _verify_input(decoder_wheel, DECODER, verifier)
+    # Retain this unique work directory and its logs after a failure. Only
+    # incomplete downloads are removed automatically; private data is not swept.
+    work = Path(tempfile.mkdtemp(prefix='native-setup-', dir=_mkdir(base / 'SetupWork')))
+    print('Журнал встановлення / Setup log: ' + str(work), flush=True)
+    decoder = work / 'decoder'
+    decoder.mkdir()
+    _extract_decoder(decoder_wheel, decoder, verifier)
+    wheel = _application(root, value, work, verifier)
+    helpers = root / 'tools/native-setup'
+    prepared = work / 'native-runtime'
+    with _application_path(wheel):
+        command = [root / 'runtime/python.exe', '-I', '-B', '-X', 'utf8', '-c',
+                   "import runpy,sys; sys.path[:0]=sys.argv[1:3]; sys.argv=sys.argv[3:]; runpy.run_path(sys.argv[0],run_name='__main__')",
+                   decoder, wheel, helpers / 'prepare_native_runtime.py', '--package', native_archive,
+                   '--output', prepared]
+        _run_owned(command, cwd=work, log=work / 'native-prepare.log', timeout=120)
+        verifier.verify(root, manifest_bytes=raw)
+        attach = _module('resonance_owner_native_attachment', helpers / 'add_native_runtime.py')
+        attachment = attach.attach_runtime(root, prepared, output)
+        print('Перевірений локальний комплект готовий. Встановлюємо / Installing verified local bundle.', flush=True)
+        _run_owned([output / 'runtime/python.exe', '-I', '-B', '-X', 'utf8', output / 'install_windows.py'],
+                   cwd=output, log=work / 'offline-install.log')
+        verifier.verify(output)
+        verifier._file_info(output, output / '.venv/.installation-complete')
+        verifier.verify(root, manifest_bytes=raw)
+        _write_state(raw, value, output, verifier)
+        shortcut = _shortcut(output, value, work)
+        if args.report:
+            _write_json(args.report, dict(
+                schema=1, status='PASS', source_commit=value['source_commit'],
+                base_manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                derived_manifest_sha256=attachment['manifest_sha256'], installed_root=str(output),
+                native_archive=native, setup_decoder=DECODER,
+                original_bundle_unchanged=True, native_preparation='PASS', offline_install='PASS',
+                installed_payload_integrity='PASS', shortcut=str(shortcut) if shortcut else None,
+                setup_logs=str(work), nvda='NOT_RUN', authenticode='NOT_CLAIMED',
+                scope='Owner-local native runtime completion and existing offline installer'))
+    print('Встановлення завершено / Installation complete.')
+    print('Запуск / Open: ' + str(output / 'ResearchLibrary.cmd'))
+    if shortcut:
+        print('Меню Пуск / Start menu: ' + str(shortcut))
+    else:
+        print('Запускайте ResearchLibrary.cmd у початковій папці комплекту. / Use the original ResearchLibrary.cmd.')
+    return output
+
+
+def _child_environment(target):
+    environment = {key: value for key, value in os.environ.items()
+                   if not key.upper().startswith(('CARR_', 'PYTHON', 'PIP_'))}
+    environment.update(ORT_DISABLE_TELEMETRY='1', HF_HUB_OFFLINE='1',
+                       HF_HUB_DISABLE_TELEMETRY='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
+    environment['CARR_PROGRAM_DIR'] = str(target)
+    if (target / 'ocr/ocr-manifest.json').is_file():
+        environment['CARR_OCR_DIR'] = str(target / 'ocr')
+    return environment
+
+
+def _forward(target, action, arguments):
+    environment = _child_environment(target)
+    if arguments[:1] == ['--']:
+        arguments = arguments[1:]
+    if action == 'launch':
+        model = ['--model-dir', str(target / 'models/minilm'), '--model-manifest',
+                 str(target / 'models/minilm-manifest.json')] if (target / 'models/minilm-manifest.json').is_file() else []
+        command = [str(target / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+                   '-m', 'carr_library', *model, *arguments]
+    elif action == 'check':
+        for module, extra in [('carr_library.native_checks', ['--bundle-root', str(target)]),
+                              ('carr_library', ['--self-test'])]:
+            result = subprocess.call([str(target / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+                                      '-m', module, *extra], cwd=target, env=environment)
+            if result:
+                return result
+        return 0
+    else:
+        command = [str(target / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+                   str(target / 'tools/audio-setup/setup_local_audio.py'), '--interactive', '--activate', *arguments]
+    return subprocess.call(command, cwd=target, env=environment)
+
+
+def _completion(target, verifier):
+    marker = target / '.venv/.installation-complete'
+    if not os.path.lexists(marker):
+        return False
+    info = verifier._file_info(target, marker)
+    if info.st_size:
+        raise ValueError('The installation completion marker is invalid.')
+    verifier._file_info(target, target / '.venv/Scripts/python.exe')
+    return True
+
+
+def _native_launcher(target, root, raw, value, verifier, args):
+    mode = args.native_launcher
+    if target is None and mode == 'launch':
+        args.interactive = True
+        target = _install(root, raw, value, verifier, args)
+        if target is None:
+            return 130
+    if target is None:
+        return 10
+    if not _completion(target, verifier):
+        return 3
+    executable = target / 'ResearchLibrary.exe'
+    if not executable.is_file():
+        return 4
+    verifier._file_info(target, executable)
+    if mode == 'launcher-check':
+        return 0
+    switches = {'launch': [], 'self-test': ['--self-test'],
+                'check-installation': ['--check-installation']}
+    return subprocess.call([str(executable), *switches[mode]], cwd=target,
+                           env=_child_environment(target))
 
 
 def main(argv=None):
-    global LANGUAGE, DETAILS, LAST_RECEIPT_FOLDER
-    parser = argparse.ArgumentParser(description=__doc__, add_help=False)
-    parser.add_argument('-h', '--help', action='store_true',
-                        help='Show these instructions without preparing or installing anything.')
-    parser.add_argument('--interactive', action='store_true', help='Require YES before the official download and installation.')
-    parser.add_argument('--language', choices=('uk', 'en'), default='uk', help='Language of the setup instructions.')
-    parser.add_argument('--details', action='store_true', help='Show the exact source URL, hash and diagnostic details.')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--bundle', required=True, type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--native-archive', type=Path)
+    parser.add_argument('--decoder-wheel', type=Path)
+    parser.add_argument('--report', type=Path, help='New JSON evidence file outside both sealed program folders.')
+    consent = parser.add_mutually_exclusive_group()
+    consent.add_argument('--interactive', action='store_true')
+    consent.add_argument('--download', action='store_true', help='Explicit unattended setup of the two pinned inputs.')
+    parser.add_argument('--forward', choices=('launch', 'check', 'audio'))
+    parser.add_argument('--native-launcher', choices=('launch', 'self-test', 'check-installation', 'launcher-check'))
+    parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
-    if args.help:
-        parser.print_help()
-        # Setup.cmd continues to Install.cmd only on zero. Help must not
-        # authorize that transition; direct read-only help keeps exit zero.
-        return 130 if args.interactive else 0
-    LANGUAGE, DETAILS, LAST_RECEIPT_FOLDER = args.language, args.details, None
+    root = Path(args.bundle).absolute()
     try:
-        _windows()
-        bundle = _bundle()
-        _recheck(bundle)
-        installed = _installed_version()
-        _say('title')
-        _say('present' if installed is not None and installed >= VERSION else 'needed')
-        if installed is None or installed < VERSION:
-            _say('network')
-            _say('license')
-        if DETAILS:
-            print('Version: ' + '.'.join(map(str, VERSION)))
-            print('Official installer: ' + URL)
-            print('SHA-256: ' + SHA256 + '; download limit: 64 MiB.')
-        if not args.interactive:
-            _say('plan')
-            return 0
-        if installed is None or installed < VERSION:
-            if input(TEXT[LANGUAGE]['confirm']).strip() != 'YES':
-                _say('cancel')
-                return 130
-        return _prepare(bundle)
-    except (EOFError, KeyboardInterrupt):
-        _say('interrupted')
+        verifier, raw, value = _bundle(root)
+        # Existing host-native core installations complete in place. Validate
+        # their marker and interpreter before consulting an external local copy.
+        if value.get('bundled_native_runtime') or _completion(root, verifier):
+            target = root
+        else:
+            target = _installed(root, raw, value, verifier)
+        if args.native_launcher:
+            return _native_launcher(target, root, raw, value, verifier, args)
+        if args.forward:
+            if target is None:
+                raise ValueError('Спочатку виконайте Install.cmd / Run Install.cmd first.')
+            if not _completion(target, verifier):
+                raise ValueError('Installation is incomplete. Run Install.cmd in a fresh program folder.')
+            return _forward(target, args.forward, args.arguments)
+        if target is not None:
+            if _completion(target, verifier):
+                print('Вже встановлено / Already installed: ' + str(target))
+                return 0
+            if target != root:
+                raise ValueError('The recorded local installation is incomplete; its files were retained.')
+            _require_windows(root, verifier)
+            return subprocess.call([str(root / 'runtime/python.exe'), '-I', '-B', '-X', 'utf8',
+                                    str(root / 'install_windows.py')], cwd=root,
+                                   env=_child_environment(root))
+        _install(root, raw, value, verifier, args)
+        return 0
+    except (KeyboardInterrupt, EOFError):
+        print('\nСкасовано. Наявні дані збережено. / Cancelled; existing data is retained.', flush=True)
         return 130
     except Exception as error:
-        _say('error')
-        if DETAILS:
-            print(type(error).__name__ + ': ' + str(error), file=sys.stderr)
-        else:
-            _say('details')
-        return 1
-    finally:
-        if LAST_RECEIPT_FOLDER is not None:
-            print(TEXT[LANGUAGE]['logs'] + str(LAST_RECEIPT_FOLDER), flush=True)
+        print('Не вдалося завершити встановлення / Setup did not finish: ' + str(error), file=sys.stderr)
+        print('Повторіть Install.cmd. Наявні програми й бібліотеки не замінено. / Retry Install.cmd; existing data was not replaced.', file=sys.stderr)
+        return 5 if args.native_launcher else 1
 
 
 if __name__ == '__main__':

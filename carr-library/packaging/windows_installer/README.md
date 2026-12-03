@@ -22,6 +22,17 @@ The wrapper registers per-user launch, repair and uninstall shortcuts and
 the corresponding Windows installed-program entry. No elevation or
 automatic closing of the application is requested.
 
+Before creating this program directory or copying its payload, setup verifies
+the extracted sealed bundle and its exact wheel plan, then reuses the existing
+installer's dependency-derived System32 prerequisite check. A transfer core
+with wxPython or ONNX Runtime needs the matching Microsoft Visual C++ x64
+runtime. If it is unavailable, the visible setup error provides Microsoft's
+official https://aka.ms/vc14/vc_redist.x64.exe link and asks the user to run
+the same ResonanceSetup.exe again after installing or repairing that
+prerequisite. Setup does not download, augment or reseal its payload. The
+offline installer's final prerequisite and native-import checks still run.
+The portable Install.cmd owner-local route remains a separate supported path.
+
 Only the exact matching setup can repair this installation. An upgrade
 requires a separately reviewed ownership protocol; the portable updater
 must not change managed program files behind these receipts.
@@ -91,6 +102,11 @@ only its existing .venv from capture; every other file must still match the
 complete sealed inventory. Extra private files are refused. The installed
 environment is rebuilt from the existing wheelhouse at the target path.
 
+For an explicitly authorized publisher, add --signing-profile and follow
+[SIGNED_DELIVERY.md](SIGNED_DELIVERY.md). The profile selects an existing
+Windows certificate and reviewed SDK tool; Inno signs and verifies setup and
+uninstaller during compilation. Unsigned diagnostics remain the default.
+
 The builder verifies the current managed entrypoint/lease sources in the
 application wheel. It captures the admitted bundle, fixed helpers and Inno
 template; the receipt binds source commit, bundle hash, helper hashes and
@@ -126,8 +142,11 @@ leases, recovery faults and retained native cleanup using explicit doubles:
 
 The source doubles do not qualify Inno or native Windows behavior. This new
 port is NOT_RUN until the composed candidate's native gate passes. The
-native report keeps Authenticode signing, NVDA, separate unprivileged-user
-qualification and native egress tracing explicitly unverified.
+unsigned native report keeps Authenticode explicitly unverified. The optional
+signed route requires fresh native signature evidence for setup, its installed
+repair copy, user-facing native launch entry and the uninstaller before and
+after repair. NVDA, separate
+unprivileged-user qualification and native egress tracing remain separate.
 
 Keep setup/runtime/model/compiler binaries outside the repository and
 outside public artifact uploads. The workflow may upload only its exact

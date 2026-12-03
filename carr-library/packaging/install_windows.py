@@ -235,6 +235,74 @@ def _tree_files(root, tree):
 # general pip requirements parser. Never let a bundle select arbitrary options,
 # nested requirements, direct URLs, markers, extras or additional hashes.
 _INSTALL_ROW = re.compile(rb"([a-z0-9]+(?:-[a-z0-9]+)*)==([0-9][0-9a-z.!+]*) --hash=sha256:([0-9a-f]{64})")
+_SYSTEM_RUNTIME_DLLS = {
+    b"wxpython": ("MSVCP140.dll",),
+    b"onnxruntime": ("MSVCP140.dll", "MSVCP140_1.dll"),
+}
+_VC_REDIST_X64 = "https://aka.ms/vc14/vc_redist.x64.exe"
+
+
+def _system_runtime_errors(names):
+    """Probe actual system DLL loading without searching PATH or the bundle."""
+    import ctypes
+    from ctypes import wintypes
+
+    system32_only = 0x00000800  # LOAD_LIBRARY_SEARCH_SYSTEM32
+    kernel = ctypes.WinDLL("kernel32.dll", winmode=system32_only, use_last_error=True)
+    directory = kernel.GetSystemDirectoryW
+    directory.argtypes = (ctypes.POINTER(ctypes.c_wchar), wintypes.UINT)
+    directory.restype = wintypes.UINT
+    buffer = ctypes.create_unicode_buffer(32768)
+    size = directory(buffer, len(buffer))
+    if not 0 < size < len(buffer) or not Path(buffer.value).is_absolute():
+        raise RuntimeError(
+            "Windows не змогла визначити системну папку. Встановлення не почалося.\n"
+            "Windows could not locate its system runtime directory. Installation has not started.")
+    system = Path(buffer.value)
+    load = kernel.LoadLibraryExW
+    load.argtypes = (wintypes.LPCWSTR, wintypes.HANDLE, wintypes.DWORD)
+    load.restype = wintypes.HMODULE
+    release = kernel.FreeLibrary
+    release.argtypes = (wintypes.HMODULE,)
+    release.restype = wintypes.BOOL
+    failures = []
+    for name in names:
+        # An absolute OS-derived path also avoids reusing a same-named DLL
+        # loaded from an unrelated directory. Its dependencies use System32.
+        handle = load(str(system / name), None, system32_only)
+        if not handle:
+            failures.append(f"{name} (Windows error {ctypes.get_last_error()})")
+        elif not release(handle):
+            raise RuntimeError("Windows could not finish its system runtime check.")
+    return failures
+
+
+def _check_system_native_runtime(manifest, install_plan, *, retry_command="Install.cmd"):
+    """Catch a missing VC++ prerequisite before creating an incomplete venv."""
+    if manifest.get("bundled_native_runtime", False):
+        # verify() has already admitted this declared inventory. Its pinned
+        # activation and real extension imports still run in native_checks.
+        return
+    packages = {match.group(1) for row in install_plan.splitlines()
+                if (match := _INSTALL_ROW.fullmatch(row))}
+    names = sorted({name for package in packages
+                    for name in _SYSTEM_RUNTIME_DLLS.get(package, ())})
+    if not names:
+        return
+    failures = _system_runtime_errors(names)
+    if failures:
+        raise RuntimeError(
+            "Потрібен Microsoft Visual C++ v14 Redistributable (x64). "
+            "Системні бібліотеки недоступні: " + ", ".join(failures) + ".\n"
+            "Установіть або відновіть останню версію з офіційного сайту Microsoft: "
+            + _VC_REDIST_X64 + "\n"
+            "Потім знову запустіть " + retry_command + " у цій самій папці. "
+            "Середовище програми ще не створено; дослідницькі дані не змінено.\n"
+            "Microsoft Visual C++ v14 Redistributable (x64) is required. "
+            "Install or repair the latest version from the Microsoft link above, "
+            "then run " + retry_command + " again in the same folder. "
+            "The application environment has not been created; research data is unchanged.")
+
 
 
 def _offline_install_plan(root, files, *, verify_wheels=False):
@@ -412,7 +480,8 @@ def main():
     root = Path(__file__).absolute().parent
     manifest_bytes = _read_metadata(root, root / "bundle-manifest.json", MAX_MANIFEST)
     verify(root, manifest_bytes=manifest_bytes)
-    files = _manifest(root, manifest_bytes)["files"]
+    manifest = _manifest(root, manifest_bytes)
+    files = manifest["files"]
     install_plan = _offline_install_plan(root, files)
     spelling_selected = "spelling-component.json" in files
     local = os.environ.get("LOCALAPPDATA")
@@ -425,6 +494,7 @@ def main():
     destination = root / ".venv"
     if destination.exists() or destination.is_symlink():
         raise RuntimeError("This folder already has an environment. Extract a fresh package for a new installation.")
+    _check_system_native_runtime(manifest, install_plan)
     print("Verifying complete. Creating the application environment.", flush=True)
     destination.mkdir(exist_ok=False)
     # Keep the hash-sealed base runtime unchanged. EnvBuilder's implicit pip

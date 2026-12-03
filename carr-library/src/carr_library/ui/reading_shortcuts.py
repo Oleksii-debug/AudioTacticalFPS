@@ -63,8 +63,10 @@ class ReaderKeyboardAdapter:
         return self.manager.shortcut(command_id)
 
     def guide(self):
+        from .keyboard_labels import command_label, dialog_text, interface_language
+        language = interface_language(self.manager)
         return '\n'.join(
-            f'{self.shortcut(command.command_id) or "Not assigned"}: {command.label}.'
+            f'{self.shortcut(command.command_id) or dialog_text(language, "Not assigned")}: {command_label(language, command)}.'
             for command in self.manager.registry.commands('reader'))
 
     def commands(self, event=None):

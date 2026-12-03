@@ -340,8 +340,12 @@ class SAPI5Engine:
     def _call(self, request, *, cancelled=lambda: False):
         command = [self.binary, '-NoLogo', '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand',
                    base64.b64encode(_SAPI_SCRIPT.encode('utf-16-le')).decode('ascii')]
+        # Windows PowerShell must construct its own module path when the parent
+        # application was started from PowerShell 7.
+        environment = {key: value for key, value in offline_environment().items()
+                       if key.upper() != 'PSMODULEPATH'}
         return _run(command, data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-                    cancelled=cancelled, timeout=self.timeout, env=offline_environment(),
+                    cancelled=cancelled, timeout=self.timeout, env=environment,
                     output=request.get('output'))
 
     def _native_request(self, request, *, output=None, cancelled=lambda: False):
@@ -575,8 +579,10 @@ class FliteEngine:
         self._voices = {}
 
     def voices(self, *, cancelled=lambda: False):
-        message = _run([self.binary, '-hide_banner', '-nostdin', '-f', 'lavfi',
-                        '-i', 'flite=list_voices=1', '-f', 'null', '-'], timeout=15,
+        from .ffmpeg import bounded_filter_arguments
+        arguments = bounded_filter_arguments(['-hide_banner', '-nostdin', '-f', 'lavfi',
+            '-i', 'flite=list_voices=1', '-f', 'null', '-'], source_graph=True)
+        message = _run([self.binary, *arguments], timeout=15,
                        env=offline_environment(), return_stderr=True,
                        cancelled=cancelled).decode('utf-8', errors='replace')
         names = re.findall(r'^\[Parsed_flite_\d+ @ [^\]]+\]\s+([A-Za-z0-9_-]{1,80})\s*$',
@@ -607,6 +613,7 @@ class FliteEngine:
         if rate or pitch:
             raise EngineUnavailable('This Flite adapter has no native rate or pitch control; use an audio effect.')
         self.cache_identity(voice, cancelled=cancelled)
+        from .ffmpeg import bounded_filter_arguments
         target = _output(output)
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
@@ -615,6 +622,7 @@ class FliteEngine:
                        '-i', 'flite=textfile=input.txt:voice=' + voice.split(':', 1)[1],
                        '-af', 'volume=' + format(volume, '.8g'), '-ar', '24000', '-ac', '1',
                        '-c:a', 'pcm_s16le', '-f', 'wav', '-n', str(temporary)]
+            command = [command[0], *bounded_filter_arguments(command[1:], source_graph=True)]
             _run(command, timeout=self.timeout, cancelled=cancelled, env=offline_environment(),
                  cwd=staging, output=temporary)
             _wave_info(temporary, cancelled=cancelled)

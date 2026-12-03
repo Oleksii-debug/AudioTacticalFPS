@@ -1112,9 +1112,10 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                 for name, duration in sounds.items():
                     if audio.wav_info(checked_directory(root / 'assets') / name).seconds != duration:
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
-                return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
-                    cancelled=lease.cancelled, on_status=on_status,
-                    music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
+                with audio.ffmpeg_thread_budget(lease.request.cpu_slots):
+                    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
+                        cancelled=lease.cancelled, on_status=on_status,
+                        music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 

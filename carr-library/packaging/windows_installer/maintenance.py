@@ -284,6 +284,14 @@ def bundle(root, expected, *, allow_installed=False):
     return document
 
 
+def prerequisites(payload, expected):
+    """Check this sealed payload before the wrapper creates a managed root."""
+    document = bundle(payload, expected)
+    plan = verifier._offline_install_plan(payload, document['files'], verify_wheels=True)
+    verifier._check_system_native_runtime(document, plan, retry_command='ResonanceSetup.exe')
+    return {'status': 'PASS', 'operation': 'prerequisites', 'bundle_sha256': expected}
+
+
 def marker(root):
     parser = configparser.ConfigParser(interpolation=None, strict=True)
     parser.read_string(read(root / MARKER, 8192).decode('utf-8'))
@@ -406,6 +414,35 @@ def preflight(root, expected, setup_hash):
     return root
 
 
+BOOTSTRAP_ERROR_BYTES = 8192
+
+
+def _bootstrap_error_tail(output):
+    """Read a small diagnostic only after the owned process tree has stopped."""
+    try:
+        output.seek(0, 2)
+        size = output.tell()
+        output.seek(max(0, size - BOOTSTRAP_ERROR_BYTES))
+        detail = output.read(BOOTSTRAP_ERROR_BYTES).decode('utf-8', errors='replace')
+        # NUL/terminal controls must not truncate or manipulate a native dialog.
+        return ''.join(char for char in detail.replace('\r\n', '\n')
+                       if char in '\n\t' or (ord(char) >= 32 and ord(char) != 127)).strip()
+    except (OSError, ValueError):
+        # Diagnostic failure must never replace the original installation error.
+        return ''
+
+
+def _report_failure(error):
+    try:
+        print('Resonance setup: ' + str(error)[:2048], file=sys.stderr)
+        detail = getattr(error, 'stderr', None)
+        if isinstance(detail, str) and detail:
+            # Print the actionable cause last for the setup wrapper's bounded tail.
+            print('Offline installer details:\n' + detail[-BOOTSTRAP_ERROR_BYTES:], file=sys.stderr)
+    except (OSError, ValueError):
+        pass
+
+
 def _bootstrap(program):
     if os.name != 'nt':
         raise RuntimeError('Actual offline installation requires Windows; source tests use an explicit synthetic runner.')
@@ -426,13 +463,19 @@ def _bootstrap(program):
             _wait_for_cleanup(error.cleanup_owner)
             raise
         try:
-            result = child.wait(timeout=1800)
-            if result:
-                raise subprocess.CalledProcessError(result, command)
-        finally:
-            # This can wait through native cleanup failures. No rollback,
-            # rename or exclusive lease release is safe before it finishes.
-            _close_owned_process(child, process_api)
+            try:
+                result = child.wait(timeout=1800)
+                if result:
+                    raise subprocess.CalledProcessError(result, command)
+            finally:
+                # This can wait through native cleanup failures. No rollback,
+                # rename or exclusive lease release is safe before it finishes.
+                _close_owned_process(child, process_api)
+        except subprocess.SubprocessError as error:
+            detail = _bootstrap_error_tail(output)
+            if detail:
+                error.stderr = detail
+            raise
 
 
 def check(root, expected, setup_hash, *, owner=None):
@@ -735,7 +778,7 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
+    parser.add_argument('operation', choices=('prerequisites', 'preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--bundle-sha256', required=True)
     parser.add_argument('--setup-sha256', required=True)
@@ -753,6 +796,10 @@ def main(argv=None):
         result = callback(args.payload, args.root, args.bundle_sha256, args.setup_sha256,
             proof_file=args.upgrade_proof, proof_sha256=args.upgrade_proof_sha256,
             owner=args.lease_owner, setup_source=args.setup_source)
+    elif args.operation == 'prerequisites':
+        if args.payload is None:
+            parser.error('Prerequisite admission requires its captured payload.')
+        result = prerequisites(args.payload, args.bundle_sha256)
     elif args.operation == 'preflight':
         preflight(args.root, args.bundle_sha256, args.setup_sha256)
         result = {'status': 'PASS', 'operation': 'preflight'}
@@ -773,5 +820,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
-        print('Resonance setup: ' + str(error), file=sys.stderr)
+        _report_failure(error)
         raise SystemExit(1)
