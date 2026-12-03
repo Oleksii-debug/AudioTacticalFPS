@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "kind": "composed-asr-package-setup-root-review",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "source_parent": "26cf080479bbdf56f1e37543f075e979bd62335f",
+  "donor": "10d2b11c55e582938d0942e470aa40cb479ce47e",
+  "scope": "Three application source changes: local package install/select service, two native transcription-window actions and19 Ukrainian captions. Complete current services, jobs, registry, ownership, prepared-job frozen inputs and independent NVDA probes remain unchanged.",
+  "review": [
+    "Root read complete setup service and native support, complete UI delta and added UI tests, the exact source closure document and current cancellation implementation.",
+    "ASR native probe differs from original3611115 in only the description and two source-loader paths/two exact helper pins; all original UI/worker logic remains unchanged.",
+    "Source archive admission, fixed complete manifest, held-reader recheck before exclusive publication, cancellation, and retained completed installation on registration failure are preserved.",
+    "New controls submit existing background operations and do not start inference or change a prepared job's frozen settings."
+  ],
+  "source_tree": "ed9db0759057b591854331c88e13ac1c802b4c69",
+  "execution": {
+    "candidate_source": "NOT_RUN",
+    "installed_gui": "NOT_RUN",
+    "private_package_import": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN"
+  },
+  "paths": [
+    {
+      "path": "carr-library/docs/acceptance/asr-setup-union-20261203/SOURCE_REVIEW.md",
+      "sha": "ed7732a7e871c2ccbe78081c17ca314b18b0a4ff"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_native.py",
+      "sha": "060ae35a45af54a5a5e899f01e73db4a2ea62ef6"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_package_gui_smoke.py",
+      "sha": "12441f78f87f2c661441bd65700a4ee6274eb070"
+    },
+    {
+      "path": "carr-library/src/carr_library/local_transcription_setup.py",
+      "sha": "a5b8773458b2bf323c20312968d629a4012b4c57"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "sha": "cde55742706143d6ad2a7c8f27b0fd22276d5f1d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "sha": "6c8ff7df394486d4bba0242f63db42ffbaa0ed0b"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_transcription_native_support.py",
+      "sha": "611eec035a31fa3154200f05d23f767a8e2962f3"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_transcription_package_gui_probe.py",
+      "sha": "2fc83efb39c5b1b95bd9d378c36049327503802c"
+    },
+    {
+      "path": "carr-library/tests/test_local_transcription_setup.py",
+      "sha": "4f2f02f7242630ce014f04dcb00be1a2cf69d872"
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "sha": "625a224b2a2a0a2b0b28a2d5bf1b0aa2b5e3ddac"
+    }
+  ],
+  "prior_nemo": "All26cf NeMo/preparer and8928 observation changes preserved.",
+  "workflows": "UNCHANGED"
+}
