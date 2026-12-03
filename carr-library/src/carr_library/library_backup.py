@@ -1914,7 +1914,8 @@ def _copy_database(source, target, library_manifest, *, cancelled=lambda: False)
         raise RestoreError('database size mismatch')
     count = 0
     digest = sha256()
-    with verified_reader(source, expected_identity=file_identity(_plain(source))) as incoming, target.open('xb') as output:
+    with verified_reader(source, expected_identity=file_identity(_plain(source))) as incoming, \
+            file_jobs._close_stage_resource(target.open('xb'), label='Restored database stage') as output:
         while block := incoming.read(min(1024 * 1024, manifest['size_bytes'] + 1 - count)):
             if cancelled():
                 raise InterruptedError('Database restoration cancelled before publication.')
