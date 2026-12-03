@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Exact corrected SAPI 4 portable parent/profile/UI source contracts; no actual legacy voice",
+  "source_commit": "2212431a59d4fb9796a2b5ddf54e6ecbee51d278",
+  "source_tree": "ec7513be8df5534256ee265344d73f4c6a8eec64",
+  "run_id": 47137519493,
+  "job_id": 144363582884,
+  "platform": "Ubuntu 24.04",
+  "job_conclusion": "success",
+  "primary": {
+    "path": "primary.log",
+    "git_blob": "785cc6cc8411401baffd31fbbef88a39d86d3d9a",
+    "utf8_bytes": 85417,
+    "sha256": "0fc27d5b152f99b47d95defbea4b673a4dfe264249945cf35b75aaf534ce8a46",
+    "encoding": "UTF-8; original fetched text including any BOM and line endings retained"
+  },
+  "full_modules": [
+    {
+      "path": "tests/audio/test_sapi4_contract.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/ui/test_sapi4_setup.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/ui/test_engine_settings.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/audio/test_engine_profiles.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/audio/test_model_manifest.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/ui/test_transcription_dialog.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "full_module_passed": 170,
+  "engine_module": {
+    "path": "tests/audio/test_engines.py",
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "xfail": 0,
+    "exact_named_deselections": [
+      "tests/audio/test_engines.py::test_actual_flite_speech_has_nonzero_pcm_and_cannot_overwrite",
+      "tests/audio/test_engines.py::test_actual_flite_treats_filter_metacharacters_as_text",
+      "tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice"
+    ],
+    "selection_guard": "Exactly these 3 named cases excluded; exactly 56 selected and passed; any different selection, failed/skipped/xfail report or nonzero exit fails."
+  },
+  "total_executed_passed": 226,
+  "network": "Existing verify_offline kernel network-denial controls before both pytest paths.",
+  "historical_failure": {
+    "source_commit": "43f9bd7cb45b09c2efd1afdb3809574279bff1f8",
+    "run_id": 47136294582,
+    "job_id": 144359196939,
+    "primary_git_blob": "c66aeab44207d6c3800fbf8e8f9cf8b2247845c2",
+    "preserved": "54/56 new contracts passed; missing-file expectation and original output-parent-race fixture failed. Existing engine suite had 3 unaccounted native skips. Corrective source changes preserve production admission and exercise the intended independent publication parent."
+  },
+  "exclusions": {
+    "real_SAPI4_voice_synthesis": "NOT_RUN",
+    "SAPI4_runtime_or_voice_rights": "NOT_CLEARED",
+    "native_32bit_ABI": "SEPARATE actual 4e85/47135707917 proof; not executed in this Linux job",
+    "installed_UI_or_final_owner_package": "NOT_RUN in this job",
+    "later_notice_localization": "NOT_RUN; six-path followup is separately reviewed and requires its own source result",
+    "manual_NVDA": "NOT_RUN",
+    "native_SAPI5_and_optional_Flite": "NOT_RUN here; exactly declared native-only cases, not relabelled PASS"
+  }
+}

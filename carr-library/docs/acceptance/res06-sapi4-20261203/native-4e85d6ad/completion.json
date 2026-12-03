@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Actual Windows x86 SAPI 4 client ABI only; no installed legacy voice or synthesis qualification.",
+  "source_commit": "4e85d6ad1bd22980cd0fc6f16d2a17501b9ecc0f",
+  "source_tree": "1b5a3267c12768c05ba64bed284867a2c5149538",
+  "run_id": 47135707917,
+  "job_id": 144357100825,
+  "platform": "Windows Server 2022 / 10.0.20348",
+  "controller_python": "3.11.9 x64",
+  "worker_architecture": 32,
+  "command": "python -B scripts/ci_check.py --jobs 1 tests/packaging/test_sapi4_native_abi.py",
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "pytest_elapsed_seconds": 27.16,
+  "all_job_steps": "SUCCESS",
+  "checks": [
+    "Exact production C# compiled in Windows x86 PowerShell",
+    "MSG32/Private28 and real posted Unicode message roundtrip",
+    "Actual x86 COM vtables, GUID by value and UTF-16 data/callback ABI",
+    "Owned random LocalServer32 refuses activation through production INPROC-only factory",
+    "Missing SAPI4 returns bounded failure with no substitute/no WAV"
+  ],
+  "primary": {
+    "blob": "1b0bbf83e0765d5eb4a0cf0c809f0b0d215b5957",
+    "bytes": 29181,
+    "sha256": "8b7c5ac0fb775eb3c4f3f3463e45d28860a02676f5c566da8b5d2dcd665a718b",
+    "encoding": "UTF-8, original decoded primary text including BOM and CRLF"
+  },
+  "source_blobs": [
+    {
+      "path": "carr-library/src/carr_library/audio/sapi4_worker.py",
+      "sha": "008c081fb26b1dc5f04bbfca1c720a47f2def54f"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_sapi4_native_abi.py",
+      "sha": "f3255cecace78867b757a6ae3ad47dc79e5dac1f"
+    },
+    {
+      "path": ".github/workflows/res06-sapi4-native-abi.yml",
+      "sha": "bb5c0b27de8bb632d80722e1bab6d818706d6b1b"
+    }
+  ],
+  "not_run": [
+    "Parent/profile contract modules",
+    "Native or installed SAPI4 setup UI",
+    "Actual legacy engine or voice installation",
+    "Real voice synthesis",
+    "Voice license clearance",
+    "Packaged new application"
+  ],
+  "artifact": "No artifact upload required; complete primary log retained."
+}

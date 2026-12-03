@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "HISTORICAL_FAILURE_PRESERVED",
+  "source_commit": "43f9bd7cb45b09c2efd1afdb3809574279bff1f8",
+  "source_tree": "f0ee6d2add90bea9c6a6b2deadcb2a3167061e2a",
+  "run_id": 47136294582,
+  "job_id": 144359196939,
+  "job_conclusion": "failure",
+  "primary": {
+    "path": "primary.log",
+    "git_blob": "c66aeab44207d6c3800fbf8e8f9cf8b2247845c2",
+    "utf8_bytes": 103731,
+    "sha256": "09072f63292047372f66ca353ed1b2310db6dd58f63f16d6ffdb33e774ceed0d"
+  },
+  "executed": {
+    "passed": 224,
+    "failed": 2,
+    "skipped": 3
+  },
+  "runner": {
+    "full_modules": 7,
+    "successful_modules": 5,
+    "failed_modules": 2
+  },
+  "observed_failures": [
+    "Missing runtime inventory file is refused by existing local_path via FileNotFoundError; fixture incorrectly required only ModelManifestError.",
+    "The fixture replacing the output parent also moved the manifest, so held admission failed before reaching the intended publication-parent boundary.",
+    "Existing engine module had 2 optional actual Flite cases and 1 native Windows SAPI5 case skipped on Linux; the strict required-suite runner correctly rejected those unaccounted skips."
+  ],
+  "corrections": {
+    "commit": "2212431a59d4fb9796a2b5ddf54e6ecbee51d278",
+    "scope": "Only exact fixture expectation, independent output parent fixture and explicit three-name portable selection; production refusal guards unchanged.",
+    "actual_result": "226 PASS with exactly 3 named native-only deselections; preserved separately under portable-2212431."
+  },
+  "note": "This historical job remains FAILURE. Later corrected source results do not rewrite or relabel it."
+}
