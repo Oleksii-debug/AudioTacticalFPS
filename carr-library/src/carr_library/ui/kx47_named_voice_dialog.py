@@ -47,7 +47,7 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
         try:
             if choices.ShowModal() != wx.ID_OK:
                 return
-            indices = choices.GetSelections()
+            indices = tuple(choices.GetSelections())
         finally:
             choices.Destroy()
         carriers = _selected_carriers(pairs, indices)
