@@ -230,3 +230,21 @@ def test_native_readback_uses_complete_utf16_length_and_rejects_truncation(last_
     api.user32.GetWindowTextW = lambda hwnd, output, count: units - 1
     with pytest.raises(RuntimeError, match="complete literal"):
         api.read_text(73, units)
+
+
+def test_windows_control_double_does_not_import_optional_wx(monkeypatch):
+    import builtins
+    original_import = builtins.__import__
+    def guarded_import(name, *args, **kwargs):
+        if name == "wx" or name.startswith("wx."):
+            raise AssertionError("Optional wx must not be imported for a control double")
+        return original_import(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+    monkeypatch.setattr(literal.sys, "platform", "win32")
+    monkeypatch.delitem(literal.sys.modules, "wx", raising=False)
+    def forbidden():
+        raise AssertionError("A portable double has no native STATIC")
+    monkeypatch.setattr(literal, "_WindowsStaticText", forbidden)
+    label = Label()
+    literal.set_literal_static_text(label, "Prameň & AT&T")
+    assert label.GetLabelText() == "Prameň & AT&T"

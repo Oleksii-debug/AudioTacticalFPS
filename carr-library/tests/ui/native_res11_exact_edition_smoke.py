@@ -19,12 +19,13 @@ def run_probe(language, timeout):
     import wx
     from carr_library.application import LibraryApp
     from carr_library.catalog.read_views import browse_editions
-    from carr_library.ui import desktop_app, edition_search, search_panel
+    from carr_library.ui import (desktop_app, edition_search, search_panel,
+                                 accessible_edit_name, literal_static_text)
     from carr_library.ui.search_labels import search_caption
 
     checks, failures, timers, broad_quotes = [], [], [], set()
     completed = [False]
-    provider = dict(status='NOT_RUN', rows=[], targets=[],
+    provider = dict(status='NOT_RUN', rows=[], targets=[], followups=[],
         value_normalization='CRLF to LF for the multiline source summary only; no trimming',
         nvda='NOT_RUN', manual_keyboard='NOT_RUN')
     frame, simulator = None, None
@@ -54,18 +55,23 @@ def run_probe(language, timeout):
             raise AssertionError(name)
         checks.append(name)
 
-    def observe_controls(targets):
-        checked('provider observation runs once for this flow', provider['status'] == 'NOT_RUN')
-        provider.update(status='FAIL', targets=targets)
+    def observe_controls(targets, *, observation=None):
+        if observation is None:
+            observation = provider
+        phase = observation.get('phase')
+        label = ('provider observation runs once for this flow' if phase is None
+                 else f'{phase} provider observation runs once')
+        checked(label, observation['status'] == 'NOT_RUN')
+        observation.update(status='FAIL', targets=targets)
         remaining = min(15.0, probe_deadline - time.monotonic())
         if remaining <= 0:
             raise TimeoutError('No time remains for the native provider observation.')
-        provider['rows'] = observe(gui, targets, remaining)
+        observation['rows'] = observe(gui, targets, remaining)
         # observe() pumps wx events, including the outer watchdog. Never resume
         # key input or access a modal control after that watchdog has failed.
         if failures:
             return False
-        for target, row in zip(targets, provider['rows'], strict=True):
+        for target, row in zip(targets, observation['rows'], strict=True):
             control = target['control']
             checked(f'{control} provider response is for the requested native handle',
                     row.get('hwnd') == target['hwnd'] and row.get('control') == control)
@@ -111,8 +117,42 @@ def run_probe(language, timeout):
                         displayed = displayed.replace('\r\n', '\n')
                     checked(f'{control} {layer} exposes the complete literal display value',
                             displayed == target['expected_value'])
-        provider['status'] = 'PASS'
+        observation['status'] = 'PASS'
         return True
+
+
+    def observe_query_reset(control, phase):
+        wanted = ('clear', 'workspace')
+        history = provider['followups']
+        checked('query reset observations follow selection, clear and workspace order',
+                provider['status'] == 'PASS' and len(history) < len(wanted)
+                and phase == wanted[len(history)]
+                and all(row['status'] == 'PASS' for row in history))
+        checked(f'{phase} leaves the query focused before provider observation',
+                wx.Window.FindFocus() is control)
+        # These are fixture/locale expectations, never wx Name/Value readback.
+        name = 'Пошукові слова або фраза' if language == 'uk' else 'Search words or phrase'
+        value = 'Railway' if phase == 'clear' else ''
+        handle = int(control.GetHandle())
+        checked(f'{phase} query has an owned native handle for fresh observation', handle > 0)
+        target = dict(control='query', hwnd=handle, language=language,
+            expected_name=name, expected_uia_role=ROLES['text'][0],
+            expected_msaa_role=ROLES['text'][1], value_pattern='value',
+            value_required=True, expected_value=value, expected_focus=True,
+            expected_readonly=False)
+        record = dict(phase=phase, status='NOT_RUN', rows=[], targets=[])
+        history.append(record)
+        if not observe_controls([target], observation=record):
+            return False
+        checked(f'{phase} provider observation preserves query focus',
+                wx.Window.FindFocus() is control)
+        return True
+
+    def providers_complete():
+        history = provider['followups']
+        return (provider['status'] == 'PASS'
+                and [row['phase'] for row in history] == ['clear', 'workspace']
+                and all(row['status'] == 'PASS' for row in history))
 
     def guarded(callback):
         if failures:
@@ -341,6 +381,8 @@ def run_probe(language, timeout):
             checked('clear focuses query and resets exact source', wx.Window.FindFocus() is search.query and search._selected_edition is None)
             checked('clear invalidates all prior result pages', not search.model.hits and not search.results and search._navigation().number == 0)
             checked('clear disabled and original query label restored', not search.clear_edition.IsEnabled() and search.query.GetName() == search_caption('Search words or phrase', language))
+            if not observe_query_reset(search.query, 'clear'):
+                return
             click(search.go)
             later(lambda: settled(broad_done))
 
@@ -360,6 +402,8 @@ def run_probe(language, timeout):
             checked('new library starts without previous exact-edition filter',
                     frame.active == (foreign, None) and replacement._selected_edition is None
                     and not replacement.clear_edition.IsEnabled())
+            if not observe_query_reset(replacement.query, 'workspace'):
+                return
             checked('original source bytes unchanged', originals == {
                 path.name: sha256(path.read_bytes()).hexdigest() for path in library.assets_dir.glob('*.txt')})
             completed[0] = True
@@ -378,7 +422,7 @@ def run_probe(language, timeout):
             frame.executor.shutdown(wait=True, cancel_futures=True)
             frame.Destroy()
             gui.ProcessPendingEvents()
-    result = dict(status='PASS' if completed[0] and provider['status'] == 'PASS' and not failures else 'FAIL', language=language,
+    result = dict(status='PASS' if completed[0] and providers_complete() and not failures else 'FAIL', language=language,
         checks=checks, errors=failures, native_keyboard='Tab and Shift+Tab via wx.UIActionSimulator',
         native_menu='Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed',
         native_menu_events={key: menu_session[key] for key in ('opened', 'closed', 'highlights')},
@@ -389,7 +433,9 @@ def run_probe(language, timeout):
         probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
         source_sha256={name: sha256(Path(module.__file__).read_bytes()).hexdigest()
             for name, module in (('desktop_app', desktop_app), ('edition_search', edition_search),
-                                 ('search_panel', search_panel))})
+                                 ('search_panel', search_panel),
+                                 ('accessible_edit_name', accessible_edit_name),
+                                 ('literal_static_text', literal_static_text))})
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] == 'PASS' else 1
 

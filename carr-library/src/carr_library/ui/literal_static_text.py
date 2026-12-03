@@ -1,4 +1,4 @@
-"""Literal StaticText captions that remain literal in native Windows names."""
+"""Literal native STATIC display captions with unchanged wx logical labels."""
 from __future__ import annotations
 
 import ctypes
@@ -114,16 +114,19 @@ def set_literal_static_text(label, text):
     """Keep wx sizing/bookkeeping and the existing native caption exact.
 
     wx 3.2 SetLabelText doubles ampersands before calling the native STATIC.
-    Windows' accessible-name path can expose later doubled ampersands. For an
-    actual wxMSW StaticText, SS_NOPREFIX plus the raw caption avoids mnemonic
-    parsing entirely. GetLabelText still uses wx's escaped logical label.
+    For an actual wxMSW StaticText, SS_NOPREFIX plus the raw caption preserves
+    its literal display. The standard EDIT accessibility proxy can still strip
+    label mnemonics; its Name is annotated separately by accessible_edit_name.
+    GetLabelText still uses wx's escaped logical label.
     Other wx ports and portable control doubles retain the normal wx path.
     """
     _text(text)
     label.SetLabelText(text)
     if sys.platform != "win32":
         return
-    import wx
+    # An actual wx control necessarily comes from an already loaded wx module.
+    # Portable control doubles must not import the optional desktop dependency.
+    wx = sys.modules.get("wx")
     static_type = getattr(wx, "StaticText", None)
     if (getattr(wx, "Platform", None) == "__WXMSW__"
             and isinstance(static_type, type) and isinstance(label, static_type)):

@@ -28,29 +28,30 @@ def capture_children(monkeypatch):
     return children
 
 
-@pytest.mark.skipif(os.name != 'posix', reason='Negative signal exit codes are POSIX observations.')
-def test_observed_signal_exit_survives_restart_archive(
+def test_observed_abrupt_native_exit_survives_restart_archive(
         prepared_environment, real_protocol_child, monkeypatch):
-    app, manifest, source, settings = prepared_environment('signal_kill')
+    mode = 'windows_terminate' if os.name == 'nt' else 'signal_kill'
+    expected_exit = 0xE0000042 if os.name == 'nt' else -signal.SIGKILL
+    app, manifest, source, settings = prepared_environment(mode)
     identity = app.prepare([source], manifest, settings)
     job = app._job(identity)
     children = capture_children(monkeypatch)
-    with pytest.raises(RuntimeError, match='exit code -9'):
+    with pytest.raises(RuntimeError, match='exit code ' + str(expected_exit)):
         app.run(identity, manifest, timeout=10)
     previous = read_json(job / 'execution.json')
-    assert previous['exit_code'] == children[0].poll() == -signal.SIGKILL
+    assert previous['exit_code'] == children[0].poll() == expected_exit
     assert previous['termination'] == dict(phase='running', reason='worker_exit',
                                           exit_observation='before_cleanup')
     _execution(previous)
     with pytest.raises((ValueError, FileNotFoundError)):
         app.completed(identity)
-    with pytest.raises(RuntimeError, match='exit code -9'):
+    with pytest.raises(RuntimeError, match='exit code ' + str(expected_exit)):
         app.run(identity, manifest, timeout=10)
     archived = [read_json(path) for path in (job / 'history').glob('*/execution.json')]
     assert previous in archived
     for record in archived:
         _execution(record)
-    assert children[1].poll() == -signal.SIGKILL
+    assert children[1].poll() == expected_exit
     assert app.definition(identity)['inputs'][0]['bytes'] == source.stat().st_size
 
 
