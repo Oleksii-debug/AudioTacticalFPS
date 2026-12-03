@@ -290,7 +290,7 @@ class Contracts(unittest.TestCase):
 
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Contracts))
-    if result.testsRun != 28 or result.failures or result.errors or result.skipped or not result.wasSuccessful():
+    if result.testsRun != 28 or result.failures or result.errors or result.skipped or result.expectedFailures or result.unexpectedSuccesses or not result.wasSuccessful():
         raise SystemExit(1)
     print(json.dumps({"status": "PASS", "cases": result.testsRun, "skips": 0,
                       "model_execution": "NOT_RUN", "fixture_scope": "TINY_FILES_AND_RAW_FLOAT_BYTES"}))
