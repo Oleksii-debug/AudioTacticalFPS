@@ -68,6 +68,8 @@ def plain(path, *, directory=None):
     path = Path(path)
     if not path.is_absolute() or ".." in path.parts or str(path).startswith(("\\\\", "//")):
         raise ValueError("Use an absolute ordinary local path without traversal.")
+    for name in path.parts[1:]:
+        component(name)
     for item in (path, *path.parents):
         if not os.path.lexists(item):
             continue
@@ -236,6 +238,7 @@ def inspect_source(path, *, extract_to=None):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with archive.extractfile(item) as src, target.open("xb") as dst:
                         shutil.copyfileobj(src, dst, length=1024 * 1024)
+                    target.chmod(item.mode & 0o777)
     return configure
 
 
@@ -261,18 +264,26 @@ def external_names(configure):
 
 
 def validate_configuration(config_h, config_mak, configure):
-    values = dict(re.findall(r'^#define ([A-Z0-9_]+) ([01])$', config_h, re.MULTILINE))
+    # n6.0 emits some identical external-library defines twice (libsmbclient).
+    # Preserve those valid originals while refusing conflicting declarations.
+    values = {}
+    for key, value in re.findall(r'^#define ([A-Z0-9_]+) ([01])$', config_h, re.MULTILINE):
+        if key in values and values[key] != value:
+            raise ValueError("Conflicting FFmpeg configuration definitions.")
+        values[key] = value
     required = {"CONFIG_" + x.upper(): "1" for x in LIBRARIES}
     required.update(CONFIG_SHARED="1", CONFIG_STATIC="0", CONFIG_GPL="0",
         CONFIG_NONFREE="0", CONFIG_VERSION3="0", CONFIG_NETWORK="0",
-        CONFIG_POSTPROC="0", HAVE_X86ASM="0", HAVE_INLINE_ASM="0", ARCH_X86_64="1")
+        CONFIG_POSTPROC="0", CONFIG_FFMPEG="0", CONFIG_FFPROBE="0",
+        CONFIG_FFPLAY="0", CONFIG_DOC="0", CONFIG_AUTODETECT="0",
+        HAVE_X86ASM="0", HAVE_INLINE_ASM="0", ARCH_X86_64="1")
     for key, value in required.items():
         if values.get(key) != value:
             raise ValueError("FFmpeg configuration violates the fixed core SDK: " + key)
     for name in external_names(configure):
         if values.get("CONFIG_" + name.upper()) != "0":
             raise ValueError("FFmpeg external/hardware library is not explicitly disabled: " + name)
-    if not re.search(r"^CC=cl\.exe$", config_mak, re.MULTILINE):
+    if re.findall(r"^CC=(.*)$", config_mak, re.MULTILINE) != ["cl.exe"]:
         raise ValueError("The SDK was not configured for the MSVC compiler.")
     return {key: values[key] for key in sorted(required)}
 
@@ -571,6 +582,12 @@ def build(args):
             raw = run((tools["dumpbin"], "/NOLOGO", "/DEPENDENTS", str(dll)), name + "-dependencies")
             (provenance / f"{name}-dependencies.txt").write_text(raw, encoding="utf-8", newline="\n")
             native[name].update(dependencies=dependent_dlls(raw), sha256=digest(dll))
+    if (run((git, "rev-parse", "HEAD"), "source-head-after", cwd=source).strip() != head
+            or run((git, "status", "--porcelain", "--untracked-files=no"), "source-clean-after", cwd=source).strip()):
+        raise ValueError("The exact first-party source checkout changed during the build.")
+    for name, path in tools.items():
+        if digest(path) != tools_report[name]["sha256"]:
+            raise ValueError("A selected native build tool changed during compilation.")
     for filename, text in (("config.h", config_h), ("config.mak", config_mak)):
         (provenance / filename).write_text(text, encoding="utf-8", newline="\n")
     shutil.copyfile(build_dir / "ffbuild/config.log", provenance / "configure.log")

@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import struct
 import tarfile
@@ -28,7 +29,8 @@ def configuration():
     values = {"CONFIG_" + name.upper(): 1 for name in sdk.LIBRARIES}
     values.update(CONFIG_SHARED=1, CONFIG_STATIC=0, CONFIG_GPL=0,
         CONFIG_NONFREE=0, CONFIG_VERSION3=0, CONFIG_NETWORK=0,
-        CONFIG_POSTPROC=0, HAVE_X86ASM=0, HAVE_INLINE_ASM=0, ARCH_X86_64=1)
+        CONFIG_POSTPROC=0, CONFIG_FFMPEG=0, CONFIG_FFPROBE=0, CONFIG_FFPLAY=0,
+        CONFIG_DOC=0, CONFIG_AUTODETECT=0, HAVE_X86ASM=0, HAVE_INLINE_ASM=0, ARCH_X86_64=1)
     values.update({"CONFIG_" + name.upper(): 0 for name in sdk.external_names(CONFIGURE)})
     return "\n".join(f"#define {key} {value}" for key, value in values.items()) + "\n"
 
@@ -92,6 +94,9 @@ class CoreSdkTests(unittest.TestCase):
     def test_config_accepts_core_only_but_rejects_actual_gpl_external_or_network(self):
         good = configuration()
         sdk.validate_configuration(good, "CC=cl.exe\n", CONFIGURE)
+        sdk.validate_configuration(good + "#define CONFIG_LIBX264 0\n", "CC=cl.exe\n", CONFIGURE)
+        with self.assertRaises(ValueError):
+            sdk.validate_configuration(good + "#define CONFIG_LIBX264 1\n", "CC=cl.exe\n", CONFIGURE)
         for key in ("CONFIG_GPL", "CONFIG_VERSION3", "CONFIG_NONFREE", "CONFIG_NETWORK",
                     "CONFIG_LIBX264", "CONFIG_CUDA", "CONFIG_ZLIB", "HAVE_X86ASM"):
             with self.subTest(key=key), self.assertRaises(ValueError):
@@ -128,7 +133,7 @@ class CoreSdkTests(unittest.TestCase):
         path.write_bytes(b"other")
         self.assertNotEqual(sdk.inventory(self.root), original)
         alias = self.root / "alias"
-        alias.symlink_to(path)
+        os.link(path, alias)  # Ordinary NTFS hardlink; no Windows symlink privilege needed.
         with self.assertRaises(ValueError):
             sdk.inventory(self.root)
 
