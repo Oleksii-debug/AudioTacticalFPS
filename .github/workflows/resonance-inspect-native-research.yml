@@ -1,7 +1,7 @@
-name: Inspect actual M2M frozen quality outputs
+name: Inspect actual NLLB frozen quality outputs
 on:
   push:
-    branches: [resonance/m2m-quality-reader-20261203-764ac38]
+    branches: [resonance/nllb600-quality-reader-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15729478909
-          EXPECTED_SIZE = 2202475
-          EXPECTED_SHA = "d956018d6344b65509f6ca16dc15c4498a4268cb7a084ceee06659e9b149faa3"
-          SOURCE = "be3adae400ef31d6639aac083b0db16aada8d80c"
+          ARTIFACT_ID = 15739863424
+          EXPECTED_SIZE = 2204234
+          EXPECTED_SHA = "c339fa69c976af081dd327e5723b6ba310ba59b9fbd82fce4d686d334f218cae"
+          SOURCE = "fa3822b5367dd5fac939dd1e3dc5a02feddd8804"
           
           def require(value, message):
               if not value:
@@ -57,7 +57,7 @@ jobs:
               "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
               + str(ARTIFACT_ID) + "/zip",
               headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
-                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-M2M-runtime-evidence-inspection"})
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-NLLB-runtime-evidence-inspection"})
           response = None
           try:
               response = opener.open(request, timeout=30)
@@ -71,7 +71,7 @@ jobs:
               require(parsed.scheme == "https" and parsed.hostname and not parsed.username
                       and not parsed.password and not parsed.fragment,
                       "The artifact redirect is not an ordinary HTTPS download.")
-              request = Request(location, headers={"User-Agent": "Resonance-M2M-runtime-evidence-inspection"})
+              request = Request(location, headers={"User-Agent": "Resonance-NLLB-runtime-evidence-inspection"})
               try:
                   response = opener.open(request, timeout=30)
               except (HTTPError, URLError, TimeoutError):
@@ -86,7 +86,7 @@ jobs:
           except (OSError, TimeoutError):
               raise RuntimeError("The original artifact download did not complete.") from None
           require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
-                  "The original artifact bytes differ from the actual completed M2M run.")
+                  "The original artifact bytes differ from the actual completed NLLB run.")
           
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               entries = archive.infolist()
@@ -118,19 +118,19 @@ jobs:
                       require(len(data) <= 1024**2,
                               "The selected original quality report exceeds its read-only output bound.")
                       retained[entry.filename] = value
-              print("M2M_RUNTIME_ORIGINAL_INVENTORY " + json.dumps(files, sort_keys=True), flush=True)
+              print("NLLB_RUNTIME_ORIGINAL_INVENTORY " + json.dumps(files, sort_keys=True), flush=True)
               require({"runtime/qualification.json", "runtime/client-qualification.json",
                        "runtime/conversion.json", "runtime/qualification-source.json",
                        "runtime/application-probe/runtime-evidence.json",
                        "runtime/application-probe/quality-review-en-uk.json",
                        "runtime/application-probe/quality-review-uk-en.json"} <= set(retained),
                       "A required original quality or execution report is missing.")
-              print("M2M_RUNTIME_EVIDENCE_JSON_BEGIN", flush=True)
+              print("NLLB_RUNTIME_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47122871895,
+                  "original_qualification_commit": SOURCE, "original_run": 47134381971,
                   "original_status": "TECHNICAL_PASS_QUALITY_NOT_REVIEWED", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
-              print("M2M_RUNTIME_EVIDENCE_JSON_END", flush=True)
+              print("NLLB_RUNTIME_EVIDENCE_JSON_END", flush=True)
           PY
