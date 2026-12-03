@@ -1,0 +1,47 @@
+name: Inspect sealed runtime bytecode writers
+
+on:
+  push:
+    branches:
+      - resonance/inspect-bytecode-writers-20261203-764ac38
+    paths:
+      - .github/workflows/resonance-inspect-bytecode-writers.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact failed application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 47616c6d0940060fe7286db22a475fbfc279778b
+          persist-credentials: false
+      - name: Inspect child interpreter flags without executing application code
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 - <<'PY'
+          import ast, json, pathlib, re, subprocess
+          root = pathlib.Path.cwd()
+          assert subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip() == "47616c6d0940060fe7286db22a475fbfc279778b"
+          paths = subprocess.check_output(["rg", "--files", "carr-library/src", "carr-library/tests", "carr-library/scripts", "carr-library/packaging", "-g", "*.py"], text=True).splitlines()
+          rows, writers = [], []
+          for name in sorted(paths):
+              source = (root / name).read_text(encoding="utf-8-sig")
+              tree = ast.parse(source, filename=name)
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.List, ast.Tuple)):
+                      text = ast.get_source_segment(source, node) or ""
+                      constants = [item.value for item in node.elts if isinstance(item, ast.Constant) and isinstance(item.value, str)]
+                      if "sys.executable" in text and "-B" not in constants and len(text) <= 2400:
+                          rows.append({"path":name, "line":node.lineno, "isolated":"-I" in constants, "argv":text})
+                  if isinstance(node, ast.Call):
+                      target = ast.unparse(node.func)
+                      if any(word in target for word in ("compileall", "py_compile")):
+                          writers.append({"path":name,"line":node.lineno,"call":(ast.get_source_segment(source,node) or "")[:1500]})
+          assert len(rows) <= 1000 and len(writers) <= 100
+          value = {"schema":1,"status":"SOURCE_INSPECTION_ONLY","source_commit":"47616c6d0940060fe7286db22a475fbfc279778b","files":len(paths),"interpreter_candidates":rows,"explicit_compilers":writers,"execution":"No application, worker, fixture or private input was executed."}
+          print("BYTECODE_INSPECTION_JSON=" + json.dumps(value, ensure_ascii=True, sort_keys=True))
+          PY
