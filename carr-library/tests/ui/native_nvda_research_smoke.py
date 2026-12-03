@@ -208,13 +208,20 @@ def main():
 
         def fail(reason):
             failures.append(reason)
-            for window in list(wx.GetTopLevelWindows()):
+            for timer in timers:
+                timer.Stop()
+            timers.clear()
+            for window in reversed(list(wx.GetTopLevelWindows())):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
                 except RuntimeError:
                     pass
-            gui.ExitMainLoop()
+            # ExitMainLoop targets the currently active modal loop. Schedule the
+            # outer loop's exit so it also stops immediately after modal unwind.
+            main_loop = gui.GetMainLoop()
+            if main_loop is not None:
+                main_loop.ScheduleExit(1)
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -425,6 +432,10 @@ def main():
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
+                check("NVDA names the actual query edit field exactly",
+                      any(row["focus"]["role"] == "EDITABLETEXT"
+                          and row["focus"]["name"] == captions["query"]
+                          for row in speech_since("open")))
                 mark("libraries")
                 press(wx.WXK_TAB, wx.MOD_SHIFT)
                 yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")
@@ -437,6 +448,7 @@ def main():
                 yield from speech("unchecked", ["not checked"], "unchecked source state")
                 check("NVDA observes an actual unchecked checkbox item",
                       any(row["focus"]["role"] == "CHECKBOX"
+                          and row["focus"]["name"] == libraries.GetString(0)
                           and "CHECKED" not in row["focus"]["states"]
                           for row in speech_since("unchecked")))
                 mark("checked")
@@ -447,6 +459,7 @@ def main():
                                 "NVDA explicitly announces the checked state")
                 check("NVDA observes the actual checked checkbox state",
                       any(row["focus"]["role"] == "CHECKBOX"
+                          and row["focus"]["name"] == libraries.GetString(0)
                           and "CHECKED" in row["focus"]["states"]
                           for row in speech_since("checked")))
                 press(wx.WXK_TAB)
@@ -462,6 +475,10 @@ def main():
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == details, "Tab to source details")
                 yield from speech("details", [captions["details"]], "read-only details name")
+                check("NVDA names the actual source details field exactly",
+                      any(row["focus"]["role"] == "EDITABLETEXT"
+                          and row["focus"]["name"] == captions["details"]
+                          for row in speech_since("details")))
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
                 # Selecting text asks NVDA to announce an actual native text
