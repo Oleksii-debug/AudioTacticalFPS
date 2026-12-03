@@ -1,0 +1,338 @@
+name: Resonance full f317 model-free modeless job focus
+
+on:
+  push:
+    branches: ['resonance/modeless-focus-f317-e8b097e-20261203']
+    paths:
+      - .github/workflows/resonance-modeless-focus-qualification.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-modeless-focus-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  full-installed-focus:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      PRODUCT_SHA: e8b097edd4a4d94c5f4673cddc3f4d98ebdb7c1c
+      PRODUCT_TREE: 246e1ef774ee9e9b263a4e32a9b18244bc802375
+      PROBE_BLOB: b7add68a372e9ba538cbb93d3627a148d2cd8ef9
+      UTILITY_BLOB: d711d12033fe9950f001c1239fd858828ed44fee
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the exact fixed source and compile the model-free probe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected product commit.' }
+          if ((git rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Unexpected product tree.' }
+          if (@(git status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'The exact source must start clean.' }
+          if ((git hash-object scripts/windows_modeless_job_focus_smoke.py).Trim() -cne $env:PROBE_BLOB -or $LASTEXITCODE -ne 0) { throw 'The reviewed focus probe changed.' }
+          if ((git hash-object scripts/windows_local_companion_gui_smoke.py).Trim() -cne $env:UTILITY_BLOB -or $LASTEXITCODE -ne 0) { throw 'The reviewed native utility changed.' }
+          $prepare = @'
+          import json,os,pathlib,shutil,struct,sys
+          assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
+          source=pathlib.Path.cwd()
+          for name in ('scripts/windows_modeless_job_focus_smoke.py',
+                       'scripts/windows_local_companion_gui_smoke.py',
+                       'tests/ui/test_modeless_job_focus_probe.py',
+                       'tests/ui/test_desktop_handlers.py'):
+              path=source/name
+              compile(path.read_bytes(),str(path),'exec')
+          work=pathlib.Path(os.environ['RUNNER_TEMP'])/'resonance-modeless-focus'
+          work.mkdir(exist_ok=False)
+          work=work.resolve(strict=True)
+          for name in ('cache','wheelhouse','application','evidence'):
+              (work/name).mkdir()
+          observed=shutil.disk_usage(work).free
+          row={'status':'SOURCE_BOUND','source_commit':os.environ['PRODUCT_SHA'],
+               'source_tree':os.environ['PRODUCT_TREE'],'free_bytes':observed,
+               'required_bytes':3*1024**3,'model_acquisition':'NOT_PERFORMED',
+               'control_python':sys.version,'native_python':'standalone-f317-3.11.18'}
+          (work/'evidence/source.json').write_text(json.dumps(row,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(row))
+          if observed<row['required_bytes']:
+              raise SystemExit('Insufficient measured space for the original interpreter and installed host.')
+          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as stream:
+              stream.write('FOCUS_WORK='+str(work)+'\n')
+          '@
+          $prepare | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source, syntax or capacity preflight failed.' }
+      - name: Run the complete existing desktop protocol and new bounded cleanup contracts
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:FOCUS_WORK
+          python -m pip --isolated install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0 pytest==9.0.2 installer==0.7.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned build/test tools could not be prepared.' }
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest (Join-Path $work 'wheelhouse')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact eighteen-wheel profile could not be prepared.' }
+          python -m pip --isolated install --no-index --find-links (Join-Path $work 'wheelhouse') --no-deps --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Source prerequisites could not be installed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'The control dependency closure failed.' }
+          python -I -B -X utf8 scripts/ci_check.py tests/ui/test_desktop_handlers.py tests/ui/test_modeless_job_focus_probe.py 2>&1 | Tee-Object (Join-Path $work 'evidence/source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The unchanged strict required-suite policy rejected focus contracts.' }
+          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/test_modeless_job_focus_probe\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('4','0','0','0')],rows" (Join-Path $work 'evidence/source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All four probe cleanup contracts are mandatory.' }
+
+      - name: Build the exact full f317 application bundle through the existing pinned builders
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:FOCUS_WORK
+          python -m pip --isolated wheel --no-build-isolation --no-deps --wheel-dir (Join-Path $work 'application') .
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source wheel did not build.' }
+          $wheels = @(Get-ChildItem -LiteralPath (Join-Path $work 'application') -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Exactly one first-party wheel is required.' }
+          $wheel = $wheels[0].FullName
+          $bind = @'
+          import json,os,pathlib,runpy,sys
+          source=pathlib.Path.cwd()
+          proof=runpy.run_path(str(source/'packaging/source_wheel.py'))['verify_application_wheel'](
+              pathlib.Path(sys.argv[1]), source.parent, os.environ['PRODUCT_SHA'])
+          assert proof['source_tree']==os.environ['PRODUCT_TREE']
+          pathlib.Path(sys.argv[2]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $bind | python -I -B -X utf8 - $wheel (Join-Path $work 'evidence/application-source-wheel.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The first-party wheel differs from the exact source.' }
+          $pythonLock = Get-Content -LiteralPath packaging/windows-python.json -Raw | ConvertFrom-Json
+          if ($pythonLock.download.sha256 -cne 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f') { throw 'The original standalone runtime changed.' }
+          $archive = Join-Path $work 'cache/python.tar.gz'
+          Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive -TimeoutSec 600
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pythonLock.download.sha256) { throw 'Standalone Python checksum mismatch.' }
+          $nativeLock = Get-Content -LiteralPath packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
+          if ($nativeLock.package.sha256 -cne 'fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b') { throw 'The reviewed native supplement changed.' }
+          $nativePackage = Join-Path $work 'cache/native-runtime.conda'
+          Invoke-WebRequest -Uri $nativeLock.package.url -OutFile $nativePackage -TimeoutSec 180
+          if ((Get-Item -LiteralPath $nativePackage).Length -ne $nativeLock.package.size -or (Get-FileHash -LiteralPath $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -cne $nativeLock.package.sha256) { throw 'Native supplement size or checksum mismatch.' }
+          python -I -B -X utf8 packaging/prepare_native_runtime.py --package $nativePackage --output (Join-Path $work 'native-runtime') 2>&1 | Tee-Object (Join-Path $work 'evidence/native-runtime-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Original native supplement preparation failed.' }
+          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $wheel --wheelhouse (Join-Path $work 'wheelhouse') --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --source-commit $env:PRODUCT_SHA --output (Join-Path $work 'core') 2>&1 | Tee-Object (Join-Path $work 'evidence/core-build.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact original full-Python core could not be assembled.' }
+          python -I -B -X utf8 packaging/add_native_runtime.py --bundle (Join-Path $work 'core') --native-runtime (Join-Path $work 'native-runtime') --output (Join-Path $work 'bundle') 2>&1 | Tee-Object (Join-Path $work 'evidence/native-bundle.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The owner-local native supplement could not be attached.' }
+          Copy-Item -LiteralPath (Join-Path $work 'bundle/bundle-manifest.json') -Destination (Join-Path $work 'evidence/bundle-manifest.json') -ErrorAction Stop
+
+      - name: Install the real f317 host and exercise both native modeless locales offline
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:FOCUS_WORK
+          $bundle = Join-Path $work 'bundle'
+          $evidence = Join-Path $work 'evidence'
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $programs = @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed,
+              (Join-Path $bundle '.venv/Scripts/pythonw.exe')) | ForEach-Object { [IO.Path]::GetFullPath($_) }
+          if (@($programs | Select-Object -Unique).Count -ne 4) { throw 'Expected four distinct installed Python programs.' }
+          function Read-FocusPolicy {
+            if ((Get-Service MpsSvc).Status -ne 'Running') { throw 'Windows Firewall must remain running.' }
+            $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore)
+            $names = @($profiles | ForEach-Object { [string]$_.Name } | Sort-Object)
+            if (($names -join ',') -cne 'Domain,Private,Public' -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All three actual firewall profiles must remain enabled.' }
+            if ($owned.Count -ne $programs.Count) { throw 'Incomplete owned egress policy.' }
+            $rows = @()
+            for ($index = 0; $index -lt $programs.Count; $index++) {
+              $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $owned[$index] -ErrorAction Stop)
+              if ($rules.Count -ne 1) { throw 'An owned egress rule is missing or ambiguous.' }
+              $rule = $rules[0]
+              $app = $rule | Get-NetFirewallApplicationFilter -ErrorAction Stop
+              $address = @(($rule | Get-NetFirewallAddressFilter -ErrorAction Stop).RemoteAddress)
+              if ($rule.Enabled -ne 'True' -or $rule.Direction -ne 'Outbound' -or $rule.Action -ne 'Block' -or [string]$rule.Profile -cne 'Any' -or $app.Program -ne $programs[$index] -or $address.Count -ne 1 -or $address[0] -cne 'Any') { throw 'The observed rule differs from its fixed full-egress program boundary.' }
+              $rows += @{ name=$rule.Name; program=$app.Program; enabled=[string]$rule.Enabled
+                  direction=[string]$rule.Direction; action=[string]$rule.Action
+                  profile=[string]$rule.Profile; remote_address=$address }
+            }
+            return @{ profiles=@($profiles | Sort-Object Name | ForEach-Object { @{name=$_.Name; enabled=[string]$_.Enabled} }); programs=$rows }
+          }
+          $owned = @()
+          $before = $null
+          $after = $null
+          $primary = $null
+          $cleanupErrors = [System.Collections.Generic.List[string]]::new()
+          $oldLocal = $env:LOCALAPPDATA
+          $oldPlatformdirs = $env:WIN_PD_OVERRIDE_LOCAL_APPDATA
+          try {
+            foreach ($program in $programs) {
+              $name = 'resonance-modeless-focus-' + [guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Program $program -RemoteAddress Any -Action Block -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+              $owned += $name
+            }
+            $before = Read-FocusPolicy
+            $before | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $evidence 'firewall-before.json') -Encoding utf8NoBOM
+            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The original offline full-f317 installer failed.' }
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'installed-pip-check.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The actual installed dependency closure failed.' }
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'installed-native-checks.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'Actual installed native imports failed.' }
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'installed-self-test.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The actual installed self-test failed.' }
+            foreach ($language in @('en','uk')) {
+              $env:LOCALAPPDATA = Join-Path $work ('account-focus-' + $language)
+              New-Item -ItemType Directory -Path $env:LOCALAPPDATA -ErrorAction Stop | Out-Null
+              $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $env:LOCALAPPDATA
+              $output = Join-Path $work ('focus-' + $language)
+              & $installed -I -B -X utf8 scripts/windows_modeless_job_focus_smoke.py --checkout (Get-Location).Path --source-commit $env:PRODUCT_SHA --source-tree $env:PRODUCT_TREE --utility (Join-Path (Get-Location).Path 'scripts/windows_local_companion_gui_smoke.py') --utility-git-blob $env:UTILITY_BLOB --language $language --output $output 2>&1 | Tee-Object (Join-Path $evidence ('native-focus-' + $language + '.txt'))
+              if ($LASTEXITCODE -ne 0) { throw ('Actual installed model-free focus failed: ' + $language) }
+              $result = Get-Content -LiteralPath (Join-Path $output 'qualification.json') -Raw | ConvertFrom-Json
+              if ($result.status -cne 'PASS' -or $result.source_commit -cne $env:PRODUCT_SHA -or $result.source_tree -cne $env:PRODUCT_TREE -or $result.language -cne $language -or $result.owned_cleanup -cne 'PASS' -or $result.python_archive_sha256 -cne 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f' -or $result.model_inference -cne 'NOT_RUN') { throw 'The actual native focus receipt differs from its explicit scope.' }
+            }
+          } catch {
+            $primary = $_
+          } finally {
+            $env:LOCALAPPDATA = $oldLocal
+            $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $oldPlatformdirs
+            try {
+              $after = Read-FocusPolicy
+              if (($before | ConvertTo-Json -Depth 10 -Compress) -cne ($after | ConvertTo-Json -Depth 10 -Compress)) { throw 'The actual active policy changed during installed execution.' }
+            } catch { $cleanupErrors.Add('Post-execution policy: ' + $_.Exception.Message) }
+            foreach ($name in $owned) {
+              try {
+                Remove-NetFirewallRule -Name $name -ErrorAction Stop
+                if (@(Get-NetFirewallRule -PolicyStore ActiveStore -Name $name -ErrorAction SilentlyContinue).Count -ne 0) { throw 'An owned rule remains active.' }
+              } catch { $cleanupErrors.Add('Owned rule cleanup: ' + $_.Exception.Message) }
+            }
+            @{ status=$(if ($null -eq $primary -and $cleanupErrors.Count -eq 0) { 'ENFORCED_BEFORE_AND_AFTER' } else { 'FAIL' })
+               source_commit=$env:PRODUCT_SHA; source_tree=$env:PRODUCT_TREE
+               before=$before; after=$after; owned_rule_names=$owned
+               primary_error=$(if ($null -eq $primary) { $null } else { [string]$primary })
+               cleanup_errors=@($cleanupErrors) } | ConvertTo-Json -Depth 10 |
+               Set-Content -LiteralPath (Join-Path $evidence 'firewall.json') -Encoding utf8NoBOM
+          }
+          if ($null -ne $primary) { throw $primary }
+          if ($cleanupErrors.Count -ne 0) { throw ('Actual policy observation or cleanup failed: ' + ($cleanupErrors -join '; ')) }
+
+      - name: Recheck exact sealed application bytes and unchanged source
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:FOCUS_WORK
+          $installed = Join-Path $work 'bundle/.venv/Scripts/python.exe'
+          $check = @'
+          import hashlib,importlib.util,json,os,pathlib,sys
+          root,evidence=map(pathlib.Path,sys.argv[1:3])
+          spec=importlib.util.spec_from_file_location('original_bundle_verifier',pathlib.Path('packaging/install_windows.py'))
+          verifier=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(verifier)
+          raw=verifier._read_metadata(root,root/'bundle-manifest.json',verifier.MAX_MANIFEST)
+          assert raw==(evidence/'bundle-manifest.json').read_bytes()
+          manifest=json.loads(raw)
+          assert manifest['source_commit']==os.environ['PRODUCT_SHA'] and manifest['source_tree']==os.environ['PRODUCT_TREE']
+          assert manifest['bundled_python'] and manifest['bundled_native_runtime']
+          assert not manifest.get('bundled_model') and not manifest.get('bundled_audio_runtime') and not manifest.get('bundled_ocr')
+          verifier.verify(root,manifest_bytes=raw)
+          row={'status':'PASS','source_commit':os.environ['PRODUCT_SHA'],'source_tree':os.environ['PRODUCT_TREE'],
+               'manifest_sha256':hashlib.sha256(raw).hexdigest(),'installed_payload_unchanged':True,
+               'scope':'ACTUAL_FULL_F317_MODELESS_JOB_FOCUS_ONLY','model_inference':'NOT_RUN'}
+          (evidence/'installed-integrity.json').write_text(json.dumps(row,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(row))
+          '@
+          $check | & $installed -I -B -X utf8 - (Join-Path $work 'bundle') (Join-Path $work 'evidence')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual sealed installed payload changed.' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'The frozen source was modified during qualification.' }
+
+      - name: Retain bounded synthetic focus observations directly in the log
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $retain = @'
+          import hashlib,json,os,pathlib,stat
+          selected=(
+              'evidence/source.json','evidence/source-contracts.txt',
+              'evidence/application-source-wheel.json','evidence/native-runtime-preparation.txt',
+              'evidence/core-build.txt','evidence/native-bundle.txt',
+              'evidence/offline-install.txt','evidence/installed-pip-check.txt',
+              'evidence/installed-native-checks.txt','evidence/installed-self-test.txt',
+              'evidence/firewall-before.json','evidence/firewall.json',
+              'evidence/native-focus-en.txt','evidence/native-focus-uk.txt',
+              'focus-en/qualification.json','focus-uk/qualification.json',
+              'evidence/installed-integrity.json')
+          root=pathlib.Path(os.environ.get('FOCUS_WORK',str(pathlib.Path(os.environ['RUNNER_TEMP'])/'resonance-modeless-focus')))
+          budget=2*1024**2
+          def stamp(info):
+              return (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_nlink)
+          for name in selected:
+              path=root/name
+              row={'path':name,'scope':'MODEL_FREE_SYNTHETIC_FOCUS_EVIDENCE_ONLY'}
+              try:
+                  info=path.lstat()
+                  if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or getattr(info,'st_file_attributes',0)&0x400 or not 0<=info.st_size<=16*1024**2:
+                      raise ValueError('The fixed evidence member is not an ordinary bounded file.')
+                  for parent in (path.parent,root):
+                      parent_info=parent.lstat()
+                      if not stat.S_ISDIR(parent_info.st_mode) or getattr(parent_info,'st_file_attributes',0)&0x400:
+                          raise ValueError('The fixed evidence parent changed.')
+                  with path.open('rb') as stream:
+                      if stamp(os.fstat(stream.fileno()))!=stamp(info):
+                          raise ValueError('Evidence identity changed before reading.')
+                      digest=hashlib.sha256()
+                      count=0
+                      first,tail=bytearray(),bytearray()
+                      for block in iter(lambda:stream.read(65536),b''):
+                          count+=len(block)
+                          if count>info.st_size:
+                              raise ValueError('Evidence grew during reading.')
+                          digest.update(block)
+                          if len(first)<65536:
+                              first.extend(block[:65536-len(first)])
+                          tail.extend(block)
+                          del tail[:-16384]
+                      if count!=info.st_size or stamp(os.fstat(stream.fileno()))!=stamp(info) or stamp(path.lstat())!=stamp(info):
+                          raise ValueError('Evidence identity changed during reading.')
+                  raw=bytes(first) if name.endswith('.json') and count<=65536 else bytes(tail)
+                  row.update(bytes=count,sha256=digest.hexdigest(),
+                             display='COMPLETE_TEXT' if len(raw)==count else 'BOUNDED_TEXT_TAIL',
+                             invalid_utf8_bytes=sum(0xDC80<=ord(ch)<=0xDCFF for ch in raw.decode('utf-8','surrogateescape')),
+                             text=raw.decode('utf-8','backslashreplace'))
+              except FileNotFoundError:
+                  row['display']='NOT_PRODUCED'
+              except Exception as error:
+                  row.update(display='OBSERVATION_FAILED',error=(type(error).__name__+': '+str(error))[:1024])
+              encoded=json.dumps(row,ensure_ascii=True,allow_nan=False,separators=(',',':'))
+              if len(encoded)+1>budget:
+                  row.pop('text',None)
+                  row['display']='OMITTED_AT_TOTAL_LOG_BOUND'
+                  encoded=json.dumps(row,ensure_ascii=True,separators=(',',':'))
+              if len(encoded)+1>budget:
+                  raise ValueError('The bounded fixed evidence inventory exceeds 2 MiB.')
+              print(encoded,flush=True)
+              budget-=len(encoded)+1
+          '@
+          $retain | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded focus evidence could not be retained.' }
