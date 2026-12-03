@@ -1,13 +1,43 @@
 """Canonical state-backup names remain portable when retained by the current reader."""
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import json
+from pathlib import Path
+import sqlite3
 
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library import application as application_module, library_backup as backup_module
+from carr_library.storage.schema_identity import schema_fingerprint
 from carr_library.backup_legacy_state import validate_state
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from .backup_compat_fixture import create_historical_backup
+
+
+V5_SCHEMA_FINGERPRINT = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
+
+
+@contextmanager
+def historical_catalog_v5():
+    """Build a genuine released catalog only while seeding an old fixture."""
+    with pytest.MonkeyPatch.context() as legacy:
+        legacy.setattr(application_module, 'CURRENT_SCHEMA_VERSION', 5)
+        legacy.setattr(backup_module, 'CURRENT_SCHEMA_VERSION', 5)
+        yield
+
+
+def assert_v5_snapshot(app, folder):
+    """Check both database layouts; never relabel current database bytes."""
+    folder = Path(folder)
+    manifest = json.loads((folder / 'manifest.json').read_bytes())
+    assert manifest['schema_version'] == 5
+    assert manifest['schema_fingerprint'] == V5_SCHEMA_FINGERPRINT
+    for database in (app.database, folder / 'library.sqlite'):
+        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',
+                                      uri=True, isolation_level=None)) as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+            assert schema_fingerprint(db) == V5_SCHEMA_FINGERPRINT
 
 
 def entry(name, raw=b'x'):
@@ -55,10 +85,12 @@ def seal(folder, manifest):
 
 
 def historical_fixture(tmp_path, payloads):
-    app = LibraryApp(tmp_path / 'library')
-    app.create_workspace('Canonical snapshot')
-    source = tmp_path / 'canonical-backup'
-    create_historical_backup(app, source)
+    with historical_catalog_v5():
+        app = LibraryApp(tmp_path / 'library')
+        app.create_workspace('Canonical snapshot')
+        source = tmp_path / 'canonical-backup'
+        create_historical_backup(app, source)
+    assert_v5_snapshot(app, source)
     manifest = json.loads((source / 'manifest.json').read_bytes())
     assert manifest['version'] == 2
     state = source / 'state'

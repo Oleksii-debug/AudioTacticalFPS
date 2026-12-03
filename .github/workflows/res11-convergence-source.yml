@@ -69,6 +69,10 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/storage/test_legacy_state_portability.py \
+            tests/storage/test_legacy_playlist_backup.py \
+            tests/storage/test_canonical_common_backup.py \
+            tests/storage/test_legacy_transcription_recovery.py \
             tests/research/test_academic_editions.py \
             tests/research/test_academic_library.py \
             tests/research/test_bibtex_import.py \
