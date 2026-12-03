@@ -13,6 +13,7 @@ import wave
 import pytest
 from carr_library.audio import player as player_module
 from carr_library.audio.player import WavePlayer
+from carr_library.ui.audio_studio import _studio_text
 
 RATES = (8000, 16000, 22050, 24000, 44100, 48000, 96000)
 
@@ -50,7 +51,7 @@ def handler():
     method, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
                and node.name == '_play_after_progress']
     module = ast.Module(body=[method], type_ignores=[])
-    namespace = {'Path': Path, '__package__': 'carr_library.ui'}
+    namespace = {'Path': Path, '_studio_text': _studio_text, '__package__': 'carr_library.ui'}
     exec(compile(module, str(source), 'exec'), namespace)
     return namespace[method.name]
 
