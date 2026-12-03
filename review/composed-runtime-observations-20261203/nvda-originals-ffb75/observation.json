@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "status": "COLLECTED_NOT_NATIVE_ACCEPTANCE",
+  "control": "ffb75ff44a0384850b1d2abd8bd1b099b6d6a40a",
+  "run": 47179831324,
+  "job": 144515683737,
+  "primary": {
+    "bytes": 59767,
+    "sha256": "bbd308061af834df127fedab087ac57a660c7a83ef8a745e540ae978352a7d57"
+  },
+  "source_contracts": 4,
+  "original_run": 47174607094,
+  "original_source": "12ad79ef57a065c240b5d62b43af11bceaa8d151",
+  "original_archive": {
+    "bytes": 1476849,
+    "sha256": "03a3488e59775234e9011a8a178e695a1680b76fc338c1514559fc13b3cd95b9",
+    "downloaded_and_hashed": true,
+    "metadata": {
+      "id": 15760098063,
+      "node_id": "MDg6QXJ0aWZhY3QxNTc2MDA5ODA2Mw==",
+      "name": "res02-nvda-paired-audio-12ad79ef57a065c240b5d62b43af11bceaa8d151-1",
+      "size_in_bytes": 1476849,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15760098063",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15760098063/zip",
+      "expired": false,
+      "digest": "sha256:03a3488e59775234e9011a8a178e695a1680b76fc338c1514559fc13b3cd95b9",
+      "created_at": "2026-12-03T18:36:16Z",
+      "updated_at": "2026-12-03T18:36:16Z",
+      "expires_at": "2026-12-10T18:36:14Z",
+      "workflow_run": {
+        "id": 47174607094,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-nvda-paired-audio-20261203",
+        "head_sha": "12ad79ef57a065c240b5d62b43af11bceaa8d151"
+      }
+    }
+  },
+  "original_members": [
+    {
+      "path": "cleanup.txt",
+      "bytes": 329,
+      "sha256": "88b61459a2e10d3e63f2fe2817a5d3e6ef01dc58c5590842bbb0f5342a46d2a5",
+      "crc_verified": true
+    },
+    {
+      "path": "nvda-audio.json",
+      "bytes": 38706,
+      "sha256": "b157f47c9b93384b7a8a0a244062d807918e101c98ff8bc9311140ea82364db5",
+      "crc_verified": true
+    },
+    {
+      "path": "nvda-runtime.json",
+      "bytes": 38883,
+      "sha256": "e1f68540429698a1d9379144a1f56f5228eb5d644909eccc1ef2675ed7f68292",
+      "crc_verified": true
+    },
+    {
+      "path": "outcomes.json",
+      "bytes": 769,
+      "sha256": "7b7448908f78f3e87d3f378e8e7319938d3a27b9c51cc5fcb38b04d809461121",
+      "crc_verified": true
+    },
+    {
+      "path": "paired/nvda-events.ndjson",
+      "bytes": 633,
+      "sha256": "819439c8ddc9d2d72f0f000c67f99d8c6537e46f93658dabedacf7cb6fced0a3",
+      "crc_verified": true
+    },
+    {
+      "path": "paired/nvda.log",
+      "bytes": 2820,
+      "sha256": "fbd5adacdf00590984f7fe631ce75f94f237f404dd91ba26524de4961aa44adb",
+      "crc_verified": true
+    },
+    {
+      "path": "paired/report.json",
+      "bytes": 1675970,
+      "sha256": "5f8d3df105f226c8dd2e9ab4b5b982b9a5bce563de8e4ce97429592bc198f1bb",
+      "crc_verified": true
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log",
+      "bytes": 133,
+      "sha256": "884e4d347f15bccc2a41c4e0d99f5ed1cc9b47ecbed81018e902376c4ece5630",
+      "crc_verified": true
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log.process.json",
+      "bytes": 2047,
+      "sha256": "7b28d96174cc7c27110f0907d16fb49d5aa9b384f81b8da8d8a6d9456a5b9225",
+      "crc_verified": true
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log.request.json",
+      "bytes": 389,
+      "sha256": "b66283d4eda4b833a45b4675a5906127f9382dc4d13317a1bd696f9ca76cb7fa",
+      "crc_verified": true
+    },
+    {
+      "path": "vbcable-prerequisites/vbcable-remove-device.log.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "crc_verified": true
+    }
+  ],
+  "findings": {
+    "capture": "E_CAPTURE Initialize(shared)0x80070005 before nonce speech; cause remains unknown.",
+    "removal": "Owned pnputil family settled with exit3010; original stdout requires system reboot to complete configuration; not a completed normal device removal.",
+    "properties": "Complete properties grow46 to60; printed position-based diffs shift subsequent property keys. Exact original full report is retained. Key-based analysis is still required before narrowing any stability contract.",
+    "nvda": "Owned PID2104 exits0 after WM_QUIT without forced termination; config log records espeak dictionary upgrade."
+  },
+  "limits": [
+    "No native repeat, policy, route or trust mutation occurred.",
+    "Recursive generic JSON equality is not a type-exact general comparator; this diagnostic never grants native acceptance."
+  ]
+}

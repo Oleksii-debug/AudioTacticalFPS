@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "control": "cdddecf0b177e6104974d38269598bad18f2f108",
+  "control_tree": "fa28a85f5931535cd25ab0707fe8120838d11869",
+  "product": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+  "run": 47172615836,
+  "job": 144489796317,
+  "original_conclusion": "failure",
+  "source": {
+    "status": "PASS",
+    "passed": 157,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      {
+        "suite": "tests/packaging/test_nemo_utf8_diagnostic.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.67
+      },
+      {
+        "suite": "tests/packaging/test_nemo_utf8_manifest.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.72
+      },
+      {
+        "suite": "scripts/qualification/res07/test_native_diarization_probe.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.91
+      },
+      {
+        "suite": "scripts/qualification/res07/test_product_diarization_probe.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.73
+      },
+      {
+        "suite": "tests/packaging/test_nemo_diarization_package.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 4.36
+      },
+      {
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 79,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 28.98
+      }
+    ]
+  },
+  "native": {
+    "status": "FAIL",
+    "phase": "two_independent_resource_updates",
+    "error": {
+      "type": "ValueError",
+      "message": "The derived manifest is not the exact planned byte sequence.",
+      "notes": []
+    },
+    "original_signature": {
+      "observed": {
+        "signature_type": "None",
+        "path": "D:\\a\\_temp\\res07-nemo-utf8-owned-work\\public-original\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+        "timestamp_present": false,
+        "signer_present": false,
+        "status": "NotSigned"
+      },
+      "file": {
+        "bytes": 1866752,
+        "sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e"
+      },
+      "process": {
+        "command": [
+          "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "-NoLogo",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop';[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false);try{Import-Module -Name Microsoft.PowerShell.Security -ErrorAction Stop;$commands=@(Get-Command -Name Get-AuthenticodeSignature -Module Microsoft.PowerShell.Security -CommandType Cmdlet -ErrorAction Stop);if($commands.Count -ne 1){throw 'Require the exact Security signature cmdlet'};$command=$commands[0];[Console]::Error.WriteLine('NEMO_SIGNATURE_MODULE '+(@{pshome=$PSHOME;version=$PSVersionTable.PSVersion.ToString();module_path=$command.Module.Path;module_version=$command.Module.Version.ToString();command=$command.Name;process_module_path=$env:PSModulePath}|ConvertTo-Json -Compress))}catch{$original=$_;try{[Console]::Error.WriteLine('NEMO_SIGNATURE_IMPORT_ERROR '+$original.Exception.ToString());[Console]::Error.WriteLine('NEMO_SIGNATURE_IMPORT_RECORD '+$original.ToString())}catch{};throw $original};$s=& $command -LiteralPath $env:NEMO_UTF8_EXE;@{path=$env:NEMO_UTF8_EXE;status=[string]$s.Status;signer_present=($null -ne $s.SignerCertificate);timestamp_present=($null -ne $s.TimeStamperCertificate);signature_type=[string]$s.SignatureType}|ConvertTo-Json -Compress"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 8.468999999999994,
+        "owned_family_settled": true,
+        "stdout": {
+          "path": "original-signature-stdout.log",
+          "bytes": 239,
+          "sha256": "6898fa45c32c93039ee32ee6eb8ff3a7244af7b1c745d0e023cf18c280b997c6"
+        },
+        "stderr": {
+          "path": "original-signature-stderr.log",
+          "bytes": 659,
+          "sha256": "9b6fed36b9ddf838445475e30938ef6691f3be18938b3be62fa679a7e0483451"
+        },
+        "system_executable": {
+          "schema": 1,
+          "status": "PASS",
+          "authority": "GetSystemDirectoryW",
+          "scope": "FIXED_WINDOWS_SYSTEM_POWERSHELL_ONLY",
+          "path": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "observed_before": {
+            "device": 2695480082,
+            "inode": 281474976769205,
+            "bytes": 450560,
+            "links": 2,
+            "mode": 33279,
+            "file_attributes": 32,
+            "mtime_ns": 1792922310181340400,
+            "ctime_ns": 1792922310181340400,
+            "regular": true,
+            "general_owned_input_admissible": false
+          },
+          "file_before": {
+            "bytes": 450560,
+            "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+          },
+          "module_search_environment": {
+            "rule": "REMOVE_CASE_INSENSITIVE_PSMODULEPATH_FROM_CHILD_ONLY",
+            "removed": [
+              {
+                "name": "PSMODULEPATH",
+                "value": "C:\\Users\\runneradmin\\Documents\\PowerShell\\Modules;C:\\Program Files\\PowerShell\\Modules;c:\\program files\\powershell\\7\\Modules;C:\\\\Modules\\az_15.6.1;C:\\Users\\packer\\Documents\\WindowsPowerShell\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules;C:\\Program Files\\Microsoft SQL Server\\130\\Tools\\PowerShell\\Modules\\",
+                "bytes": 359,
+                "sha256": "fd4d6623b1d2dd83d73c5c7d52bb5ec06cb61fd63ad5f1e4d174e19a4d6391d5"
+              }
+            ],
+            "passed_to_child": false,
+            "parent_environment_changed": false
+          },
+          "file_after": {
+            "bytes": 450560,
+            "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+          },
+          "observed_after": {
+            "device": 2695480082,
+            "inode": 281474976769205,
+            "bytes": 450560,
+            "links": 2,
+            "mode": 33279,
+            "file_attributes": 32,
+            "mtime_ns": 1792922310181340400,
+            "ctime_ns": 1792922310181340400,
+            "regular": true,
+            "general_owned_input_admissible": false
+          }
+        }
+      }
+    },
+    "actual_module_observation": "Original stderr retains Windows PowerShell 5.1 / native System32 Microsoft.PowerShell.Security 3.0.0.0 and the actual constructed module path.",
+    "first_native_resource_update": "Returned, then strict derived-manifest verification refused",
+    "manifest_mismatch_operands": "NOT_RECORDED",
+    "second_derivation": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "unicode_path_result": "NOT_RUN",
+    "original_public_pack_unchanged": true
+  },
+  "application_build_install": "NOT_RUN",
+  "artifact_metadata_only": [
+    {
+      "id": 15758782853,
+      "name": "res07-nemo-utf8-cdddecf0b177e6104974d38269598bad18f2f108",
+      "size_in_bytes": 567554,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15758782853",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15758782853/zip",
+      "expired": false,
+      "created_at": "2026-12-03T18:22:02Z",
+      "expires_at": "2026-12-17T18:22:01Z",
+      "updated_at": "2026-12-03T18:22:02Z",
+      "digest": "sha256:3aaf0883814631a4c2efaf9a3d5f9d796fec0db54febd6efebf407d4d4d7f9b6",
+      "workflow_run": {
+        "id": 47172615836,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res07-nemo-utf8-20261203",
+        "head_sha": "cdddecf0b177e6104974d38269598bad18f2f108"
+      }
+    }
+  ],
+  "files": {
+    "primary.log": {
+      "bytes": 180947,
+      "sha256": "c7e3bf47f000b43a91ce9ccf1133e28bc6dc2ca257b4d950a5fb076d9a09863c"
+    },
+    "source-stdout.log": {
+      "bytes": 43941,
+      "sha256": "92f760d696172008bad918762e48553bcf2e8c3d4ca1792b0a6a5bebdc41d711"
+    },
+    "source-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "worker-stdout.log": {
+      "bytes": 18500,
+      "sha256": "6df3b6d5ac49c55e19030942b7f5815aca49f12a0265fc46af3ae9a45773a59d"
+    },
+    "worker-stderr.log": {
+      "bytes": 1690,
+      "sha256": "b3c96b0f0c499b5e9c21ae676af73c4e625a84308394f9d558d9f53191bbf2f1"
+    },
+    "original-signature-stdout.log": {
+      "bytes": 239,
+      "sha256": "6898fa45c32c93039ee32ee6eb8ff3a7244af7b1c745d0e023cf18c280b997c6"
+    },
+    "original-signature-stderr.log": {
+      "bytes": 659,
+      "sha256": "9b6fed36b9ddf838445475e30938ef6691f3be18938b3be62fa679a7e0483451"
+    },
+    "source-report.json": {
+      "bytes": 12554,
+      "sha256": "f3956892d8887f92d3bbbabf98b82c8418150443226662396c9f9f62e30c657f"
+    },
+    "worker-report.json": {
+      "bytes": 15475,
+      "sha256": "09836ff8f52a972a6b07601faa9798d4ccc7e343cece92e94b8537633e9ae32a"
+    },
+    "qualification-emitted.json": {
+      "bytes": 29892,
+      "sha256": "4c133921ae2cda4b97bc339c73147483cc8031c33777d7af5b9add3f5391c070"
+    },
+    "system-executable.json": {
+      "bytes": 1629,
+      "sha256": "b6781412284ba154adce406287a20afd65d0ccf6afac4b1999cc68df2c8b5e6d"
+    }
+  }
+}

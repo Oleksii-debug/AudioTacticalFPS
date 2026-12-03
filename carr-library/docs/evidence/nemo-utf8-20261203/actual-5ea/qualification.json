@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "scope": "Original NeMo5ea exact-manifest guard refusal; no later fix qualification",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control_commit": "5ea02023170ce478b16c1e2ff448d53c8833b777",
+  "control_tree": "cb7e4c20566a68f6b91712a6fd56796ff9d6058b",
+  "run_id": 47175783891,
+  "job_id": 144501112793,
+  "job_conclusion": "failure",
+  "source": {
+    "status": "PASS",
+    "passed": 157,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      {
+        "suite": "tests/packaging/test_nemo_utf8_diagnostic.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.22
+      },
+      {
+        "suite": "tests/packaging/test_nemo_utf8_manifest.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.28
+      },
+      {
+        "suite": "scripts/qualification/res07/test_native_diarization_probe.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.42
+      },
+      {
+        "suite": "scripts/qualification/res07/test_product_diarization_probe.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 2.73
+      },
+      {
+        "suite": "tests/packaging/test_nemo_diarization_package.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.14
+      },
+      {
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 79,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 22.38
+      }
+    ],
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "product": {
+      "commit": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+      "tree": "3512ea2ad0080d59eabb94cf373f2784c94b915b",
+      "source": "30e029bea71d26bc43bd3e03874da152b1003208",
+      "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    }
+  },
+  "native": {
+    "status": "FAIL",
+    "phase": "two_independent_resource_updates",
+    "error": {
+      "type": "ValueError",
+      "message": "The derived manifest is not the exact planned byte sequence.",
+      "notes": []
+    },
+    "original_signature": {
+      "signature_type": "None",
+      "path": "D:\\a\\_temp\\res07-nemo-utf8-owned-work\\public-original\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+      "timestamp_present": false,
+      "signer_present": false,
+      "status": "NotSigned"
+    },
+    "original_public_pack_unchanged": true,
+    "manifest_comparison": {
+      "acceptance": "UNCHANGED_EXACT_TUPLE_GUARD",
+      "comparisons": {
+        "codepage_equal": false,
+        "manifest_bytes_equal": true
+      },
+      "failed_copy": "UNACCEPTED",
+      "kind": "nemo-utf8-manifest-verification-failure",
+      "manifests": [
+        {
+          "bytes": 381,
+          "codepage": 0,
+          "role": "original",
+          "sha256": "4bb79dcea0a901f7d9eac5aa05728ae92acb42e0cb22e5dd14134f4421a3d8df"
+        },
+        {
+          "bytes": 587,
+          "codepage": 0,
+          "role": "planned",
+          "sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4"
+        },
+        {
+          "bytes": 587,
+          "codepage": 1252,
+          "role": "derived",
+          "sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4"
+        }
+      ],
+      "native_execution": "NOT_RUN",
+      "resource": {
+        "language": 1033,
+        "name": 1,
+        "type": 24
+      },
+      "schema": 1,
+      "status": "FAIL"
+    },
+    "owned_family_settled": true,
+    "second_copy": "NOT_RUN",
+    "native_inference": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "production_runtime_admission": "NOT_GRANTED",
+    "general_quality": "NOT_CERTIFIED"
+  },
+  "artifact_api_metadata": [
+    {
+      "id": 15761355696,
+      "name": "res07-nemo-utf8-5ea02023170ce478b16c1e2ff448d53c8833b777",
+      "size_in_bytes": 568635,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15761355696",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15761355696/zip",
+      "expired": false,
+      "created_at": "2026-12-03T18:38:50Z",
+      "expires_at": "2026-12-17T18:38:49Z",
+      "updated_at": "2026-12-03T18:38:50Z",
+      "digest": "sha256:f38f05bd033ac975860948b05b5f534ac265a06851ac335f05d9b1cced88f51d",
+      "workflow_run": {
+        "id": 47175783891,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res07-nemo-utf8-20261203",
+        "head_sha": "5ea02023170ce478b16c1e2ff448d53c8833b777"
+      }
+    }
+  ],
+  "artifact_zip_downloaded": false,
+  "evidence_reconstruction": "Child streams and three inert XML byte sequences reconstructed from literal primary frames; every emitted byte length and SHA256 independently matched. Original ZIP was not downloaded.",
+  "originals": [
+    {
+      "path": "primary.log",
+      "bytes": 184404,
+      "sha256": "9e3888a4ace7eac2660614ac6d5daf61e9abc3f0c131d906143673dea3d4f8d7",
+      "kind": "original decoded Actions primary log"
+    },
+    {
+      "path": "source-report-emitted.json",
+      "bytes": 12554,
+      "sha256": "bd59afa5cc84f3361e8120ab82b27a5b459e663fa24f11277f138f5c1bf54b89",
+      "kind": "literal primary JSON frame"
+    },
+    {
+      "path": "qualification-emitted.json",
+      "bytes": 29891,
+      "sha256": "fdddbb7894f56f90be522aefe9521ed8cc5b643c4704b58f1d4c72f996b585ca",
+      "kind": "literal primary JSON frame"
+    },
+    {
+      "path": "native-report-emitted.json",
+      "bytes": 15475,
+      "sha256": "7a60a69b45e27eae03a1b711a9ac00bf53af6a2ec03e64393dffdb471ff85370",
+      "kind": "literal primary JSON frame"
+    },
+    {
+      "path": "system-executable-emitted.json",
+      "bytes": 1629,
+      "sha256": "b6781412284ba154adce406287a20afd65d0ccf6afac4b1999cc68df2c8b5e6d",
+      "kind": "literal primary JSON frame"
+    },
+    {
+      "path": "source-stdout.log",
+      "bytes": 43916,
+      "sha256": "d073761df4c6134f6db780d916ec802fbe8f7aad3af7297bdb47a166acdca132",
+      "kind": "exact original child stream reconstructed from primary frame and independently hash checked"
+    },
+    {
+      "path": "source-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "exact original child stream reconstructed from primary frame and independently hash checked"
+    },
+    {
+      "path": "owned-worker-stdout.log",
+      "bytes": 21862,
+      "sha256": "2e093e104a840e692a591476fb617a03e9c210ab507447fa42001d7d156f81b4",
+      "kind": "exact original child stream reconstructed from primary frame and independently hash checked"
+    },
+    {
+      "path": "owned-worker-stderr.log",
+      "bytes": 1690,
+      "sha256": "9c4a0454b50af827fd3d588d4391eb953389c644e0dc2bebad0c7b4adbc27b60",
+      "kind": "exact original child stream reconstructed from primary frame and independently hash checked"
+    },
+    {
+      "path": "original-signature-stdout.log",
+      "bytes": 239,
+      "sha256": "6898fa45c32c93039ee32ee6eb8ff3a7244af7b1c745d0e023cf18c280b997c6",
+      "kind": "exact original child stream reconstructed from primary frame and independently hash checked"
+    },
+    {
+      "path": "original-signature-stderr.log",
+      "bytes": 659,
+      "sha256": "9b6fed36b9ddf838445475e30938ef6691f3be18938b3be62fa679a7e0483451",
+      "kind": "exact original child stream reconstructed from primary frame and independently hash checked"
+    },
+    {
+      "path": "manifest-failure-emitted.json",
+      "bytes": 718,
+      "sha256": "2d699c606515295864b1591c48e358fa3bd0ff454c5ac24c79bee571ce20504f",
+      "kind": "literal original guard-refusal JSON"
+    },
+    {
+      "path": "manifest-byte-frames.jsonl",
+      "bytes": 2530,
+      "sha256": "3947d17798de55ca654c7f2bac229ae37d24024cc9cf8f242568fd356ebd13e4",
+      "kind": "literal base64 chunks from original worker stdout"
+    },
+    {
+      "path": "manifest-original.xml",
+      "bytes": 381,
+      "sha256": "4bb79dcea0a901f7d9eac5aa05728ae92acb42e0cb22e5dd14134f4421a3d8df",
+      "kind": "exact inert original/planned/derived resource bytes reconstructed and hash checked"
+    },
+    {
+      "path": "manifest-planned.xml",
+      "bytes": 587,
+      "sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4",
+      "kind": "exact inert original/planned/derived resource bytes reconstructed and hash checked"
+    },
+    {
+      "path": "manifest-derived.xml",
+      "bytes": 587,
+      "sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4",
+      "kind": "exact inert original/planned/derived resource bytes reconstructed and hash checked"
+    }
+  ]
+}

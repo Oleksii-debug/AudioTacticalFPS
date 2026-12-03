@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "status": "ORIGINAL_FAILURE_PRESERVED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "12ad79ef57a065c240b5d62b43af11bceaa8d151",
+  "run_id": 47174607094,
+  "job_id": 144496914222,
+  "original_primary": {
+    "file": "original-job.txt",
+    "characters": 172010,
+    "utf8_bytes": 172018,
+    "sha256": "85f95ac7be322b999be5e00ec6b4491df0f42846f6d7359f0c044846b43a5eb2",
+    "git_blob": "cadf3b2baba8828410020530735977ffd12a4185"
+  },
+  "actual_source_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_vbcable_receipt.py",
+      "test_windows_prerequisite_command.py",
+      "test_nvda_paired_audio.py"
+    ],
+    "tests": 186,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "wdk_step": "SUCCESS",
+  "signed_preparation_step": "SUCCESS",
+  "paired_probe": "FAIL",
+  "owned_device_cleanup": "FAIL",
+  "owned_nvda_shutdown": {
+    "status": "PASS",
+    "owned_pid": 2104,
+    "forced_termination": false,
+    "window_handle": 459230,
+    "request": "WM_QUIT to owned PID window",
+    "exit_code": 0
+  },
+  "primary_error": "IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005",
+  "nonce_speech": "NOT_REACHED",
+  "capture_signal": "NOT_QUALIFIED",
+  "render_observation": {
+    "observation": "COMPLETE",
+    "signal_observation": "NO_PACKETS",
+    "strict_capture_status": "FAIL",
+    "endpoint_id": "{0.0.0.00000000}.{63bad50e-8600-4280-ba2b-19cb7608c43f}",
+    "wav": {
+      "bytes": 80,
+      "sha256": "05777c6b80a1c345d0a5f566a864c03130d352722b8247b2b51e14a4a7ba7bd2"
+    }
+  },
+  "secondary_assertions": [
+    "Full paired topology/properties differed after attempted capture.",
+    "Private profile bytes differed after NVDA shutdown."
+  ],
+  "cleanup_boundary": "pnputil.exe /remove-device exact owned ID: nonzero exit OR exact PnP row remained; actual operands not yet inspected.",
+  "original_artifact": {
+    "id": 15760098063,
+    "name": "res02-nvda-paired-audio-12ad79ef57a065c240b5d62b43af11bceaa8d151-1",
+    "size_in_bytes": 1476849,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15760098063",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15760098063/zip",
+    "expired": false,
+    "created_at": "2026-12-03T18:36:16Z",
+    "expires_at": "2026-12-10T18:36:14Z",
+    "updated_at": "2026-12-03T18:36:16Z",
+    "digest": "sha256:03a3488e59775234e9011a8a178e695a1680b76fc338c1514559fc13b3cd95b9",
+    "workflow_run": {
+      "id": 47174607094,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-nvda-paired-audio-20261203",
+      "head_sha": "12ad79ef57a065c240b5d62b43af11bceaa8d151"
+    },
+    "downloaded_to_remote_reference": true,
+    "zip_hash_independently_verified": false,
+    "member_bytes_inspected": false
+  },
+  "full_paired_report": {
+    "bytes": 1675970,
+    "sha256": "5f8d3df105f226c8dd2e9ab4b5b982b9a5bce563de8e4ce97429592bc198f1bb"
+  },
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "product_nvda_acceptance": "NOT_RUN",
+  "physical_hearing": "NOT_RUN",
+  "correction_execution": "NOT_RUN"
+}

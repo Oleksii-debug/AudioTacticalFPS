@@ -1,0 +1,814 @@
+﻿2026-12-03T17:55:40.3883921Z Current runner version: '2.338.2'
+2026-12-03T17:55:40.3907695Z ##[group]Runner Image Provisioner
+2026-12-03T17:55:40.3908488Z Hosted Compute Agent
+2026-12-03T17:55:40.3909040Z Version: 20261111.635
+2026-12-03T17:55:40.3909602Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:55:40.3910255Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:55:40.3910885Z Worker ID: {90873388-7f04-49dd-8107-3bb24022c697}
+2026-12-03T17:55:40.3911517Z Region: southcentralus
+2026-12-03T17:55:40.3912005Z Cloud: Azure
+2026-12-03T17:55:40.3912494Z ##[endgroup]
+2026-12-03T17:55:40.3913649Z ##[group]Operating System
+2026-12-03T17:55:40.3914219Z Microsoft Windows Server 2022
+2026-12-03T17:55:40.3914746Z 10.0.20348
+2026-12-03T17:55:40.3915187Z Datacenter
+2026-12-03T17:55:40.3915689Z ##[endgroup]
+2026-12-03T17:55:40.3916158Z ##[group]Runner Image
+2026-12-03T17:55:40.3916657Z Image: windows-2022
+2026-12-03T17:55:40.3917176Z Version: 20261129.381.1
+2026-12-03T17:55:40.3918577Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T17:55:40.3919988Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T17:55:40.3920834Z ##[endgroup]
+2026-12-03T17:55:40.3921919Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:55:40.3923654Z Contents: read
+2026-12-03T17:55:40.3924222Z Metadata: read
+2026-12-03T17:55:40.3924745Z ##[endgroup]
+2026-12-03T17:55:40.3926627Z Secret source: Actions
+2026-12-03T17:55:40.3928068Z Cache mode: write
+2026-12-03T17:55:40.3928696Z Prepare workflow directory
+2026-12-03T17:55:40.4294713Z Prepare all required actions
+2026-12-03T17:55:40.4382660Z Getting action download info
+2026-12-03T17:55:40.8450026Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:55:40.9496724Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T17:55:41.1037606Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:55:41.3931886Z Complete job name: Complete source contracts only
+2026-12-03T17:55:41.5891673Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T17:55:41.5893026Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T17:55:41.6064736Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:55:41.6066011Z env:
+2026-12-03T17:55:41.6066724Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:55:41.6067618Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:55:41.6068253Z   PYTHONUTF8: 1
+2026-12-03T17:55:41.6068853Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:55:41.6069698Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:55:41.6070344Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:55:41.6071034Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:55:41.6071702Z   DO_NOT_TRACK: 1
+2026-12-03T17:55:41.6072265Z ##[endgroup]
+2026-12-03T17:55:42.7850781Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T17:55:42.7852569Z with:
+2026-12-03T17:55:42.7853764Z   ref: 04ea3a36055562bf1bbdb97025313c011a65a760
+2026-12-03T17:55:42.7855894Z   path: control
+2026-12-03T17:55:42.7857070Z   persist-credentials: false
+2026-12-03T17:55:42.7858807Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:42.7870850Z   token: ***
+2026-12-03T17:55:42.7871808Z   ssh-strict: true
+2026-12-03T17:55:42.7872694Z   ssh-user: git
+2026-12-03T17:55:42.7873659Z   clean: true
+2026-12-03T17:55:42.7875200Z   sparse-checkout-cone-mode: true
+2026-12-03T17:55:42.7876669Z   fetch-depth: 1
+2026-12-03T17:55:42.7877803Z   fetch-tags: false
+2026-12-03T17:55:42.7878761Z   show-progress: true
+2026-12-03T17:55:42.7879700Z   lfs: false
+2026-12-03T17:55:42.7880700Z   submodules: false
+2026-12-03T17:55:42.7881617Z   set-safe-directory: true
+2026-12-03T17:55:42.7885196Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:55:42.7886673Z env:
+2026-12-03T17:55:42.7887841Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:55:42.7889134Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:55:42.7890116Z   PYTHONUTF8: 1
+2026-12-03T17:55:42.7891025Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:55:42.7892362Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:55:42.7893501Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:55:42.7894556Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:55:42.7895511Z   DO_NOT_TRACK: 1
+2026-12-03T17:55:42.7896395Z ##[endgroup]
+2026-12-03T17:55:43.0424257Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:43.0427603Z ##[group]Getting Git version info
+2026-12-03T17:55:43.0429045Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\control'
+2026-12-03T17:55:43.1394098Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:55:43.1691072Z git version 2.56.1.windows.1
+2026-12-03T17:55:43.1734124Z ##[endgroup]
+2026-12-03T17:55:43.1742589Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\3fdda5d6-52a1-4d05-bf03-64c39e7b7ad4\.gitconfig'
+2026-12-03T17:55:43.1765048Z Temporarily overriding HOME='D:\a\_temp\3fdda5d6-52a1-4d05-bf03-64c39e7b7ad4' before making global git config changes
+2026-12-03T17:55:43.1767562Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:55:43.1775026Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T17:55:43.2080421Z ##[group]Determining repository object format
+2026-12-03T17:55:43.2082690Z ##[endgroup]
+2026-12-03T17:55:43.2084241Z ##[group]Initializing the repository
+2026-12-03T17:55:43.2092167Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T17:55:43.3129227Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T17:55:43.3185964Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:43.4106570Z ##[endgroup]
+2026-12-03T17:55:43.4108081Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:55:43.4116257Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T17:55:43.4424860Z ##[endgroup]
+2026-12-03T17:55:43.4426287Z ##[group]Setting up auth
+2026-12-03T17:55:43.4427576Z Removing SSH command configuration
+2026-12-03T17:55:43.4438543Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:55:43.4768185Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:55:47.4116580Z Removing HTTP extra header
+2026-12-03T17:55:47.4132281Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:55:47.4462399Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:55:47.9414458Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:55:47.9427331Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:55:47.9761543Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:55:48.4905103Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T17:55:48.5240757Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D:\a\_temp\git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:48.5540270Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D:\a\_temp\git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:48.6016799Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:48.6320102Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:48.6636321Z ##[endgroup]
+2026-12-03T17:55:48.6636921Z ##[group]Fetching the repository
+2026-12-03T17:55:48.6637894Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 04ea3a36055562bf1bbdb97025313c011a65a760
+2026-12-03T17:55:51.9999202Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:52.0000140Z  * branch            04ea3a36055562bf1bbdb97025313c011a65a760 -> FETCH_HEAD
+2026-12-03T17:55:52.0060085Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 04ea3a36055562bf1bbdb97025313c011a65a760^{object}
+2026-12-03T17:55:52.0422929Z 04ea3a36055562bf1bbdb97025313c011a65a760
+2026-12-03T17:55:52.0459742Z ##[endgroup]
+2026-12-03T17:55:52.0460711Z ##[group]Determining the checkout info
+2026-12-03T17:55:52.0463386Z ##[endgroup]
+2026-12-03T17:55:52.0469767Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T17:55:52.0976558Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:55:52.1286391Z ##[group]Checking out the ref
+2026-12-03T17:55:52.1294935Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 04ea3a36055562bf1bbdb97025313c011a65a760
+2026-12-03T17:55:52.7793653Z Note: switching to '04ea3a36055562bf1bbdb97025313c011a65a760'.
+2026-12-03T17:55:52.7794166Z 
+2026-12-03T17:55:52.7794556Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:55:52.7795126Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:55:52.7795787Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:55:52.7796298Z 
+2026-12-03T17:55:52.7796588Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:55:52.7797368Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:55:52.7797769Z 
+2026-12-03T17:55:52.7798013Z   git switch -c <new-branch-name>
+2026-12-03T17:55:52.7798222Z 
+2026-12-03T17:55:52.7798429Z Or undo this operation with:
+2026-12-03T17:55:52.7798715Z 
+2026-12-03T17:55:52.7798867Z   git switch -
+2026-12-03T17:55:52.7799911Z 
+2026-12-03T17:55:52.7800211Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:55:52.7800559Z 
+2026-12-03T17:55:52.7800786Z HEAD is now at 04ea3a3 Describe the exact new native phase contract cases
+2026-12-03T17:55:52.7962901Z ##[endgroup]
+2026-12-03T17:55:52.8466260Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T17:55:52.8749598Z 04ea3a36055562bf1bbdb97025313c011a65a760
+2026-12-03T17:55:52.8788622Z ##[group]Removing auth
+2026-12-03T17:55:52.8789092Z Removing SSH command configuration
+2026-12-03T17:55:52.8798687Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:55:52.9126101Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:55:53.3849175Z Removing HTTP extra header
+2026-12-03T17:55:53.3858529Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:55:53.4167501Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:55:53.9002580Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:55:53.9010466Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:55:53.9282298Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T17:55:53.9283251Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T17:55:53.9283821Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T17:55:53.9284336Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T17:55:53.9324314Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T17:55:53.9611599Z D:\a\_temp\git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:53.9659090Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D\:\\a\\_temp\\git\-credentials\-c48fc12c\-2580\-458b\-8d83\-f7d876e738b5\.config
+2026-12-03T17:55:54.0010771Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T17:55:54.0324637Z D:\a\_temp\git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:54.0377172Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-c48fc12c\-2580\-458b\-8d83\-f7d876e738b5\.config
+2026-12-03T17:55:54.0693838Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T17:55:54.0968870Z /github/runner_temp/git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:54.1007274Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-c48fc12c\-2580\-458b\-8d83\-f7d876e738b5\.config
+2026-12-03T17:55:54.1315633Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T17:55:54.1582434Z /github/runner_temp/git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config
+2026-12-03T17:55:54.1620276Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c48fc12c\-2580\-458b\-8d83\-f7d876e738b5\.config
+2026-12-03T17:55:54.1930485Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:55:54.6830032Z Removing credentials config 'D:\a\_temp\git-credentials-c48fc12c-2580-458b-8d83-f7d876e738b5.config'
+2026-12-03T17:55:54.6841674Z ##[endgroup]
+2026-12-03T17:55:54.7176738Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T17:55:54.7177340Z with:
+2026-12-03T17:55:54.7177837Z   ref: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:55:54.7178208Z   path: product
+2026-12-03T17:55:54.7178539Z   persist-credentials: false
+2026-12-03T17:55:54.7179080Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:54.7181878Z   token: ***
+2026-12-03T17:55:54.7182168Z   ssh-strict: true
+2026-12-03T17:55:54.7182651Z   ssh-user: git
+2026-12-03T17:55:54.7182948Z   clean: true
+2026-12-03T17:55:54.7183398Z   sparse-checkout-cone-mode: true
+2026-12-03T17:55:54.7183777Z   fetch-depth: 1
+2026-12-03T17:55:54.7184067Z   fetch-tags: false
+2026-12-03T17:55:54.7184560Z   show-progress: true
+2026-12-03T17:55:54.7184865Z   lfs: false
+2026-12-03T17:55:54.7185142Z   submodules: false
+2026-12-03T17:55:54.7185458Z   set-safe-directory: true
+2026-12-03T17:55:54.7185811Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:55:54.7186275Z env:
+2026-12-03T17:55:54.7186605Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:55:54.7186999Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:55:54.7187354Z   PYTHONUTF8: 1
+2026-12-03T17:55:54.7187665Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:55:54.7188002Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:55:54.7188362Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:55:54.7188731Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:55:54.7189065Z   DO_NOT_TRACK: 1
+2026-12-03T17:55:54.7189366Z ##[endgroup]
+2026-12-03T17:55:54.8323865Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:54.8330079Z ##[group]Getting Git version info
+2026-12-03T17:55:54.8330823Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\product'
+2026-12-03T17:55:54.9081286Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:55:54.9391702Z git version 2.56.1.windows.1
+2026-12-03T17:55:54.9436676Z ##[endgroup]
+2026-12-03T17:55:54.9443767Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\789d7b6d-f4a1-4f4a-b225-83e1f97b5d43\.gitconfig'
+2026-12-03T17:55:54.9463355Z Temporarily overriding HOME='D:\a\_temp\789d7b6d-f4a1-4f4a-b225-83e1f97b5d43' before making global git config changes
+2026-12-03T17:55:54.9464339Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:55:54.9474184Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T17:55:54.9768042Z ##[group]Determining repository object format
+2026-12-03T17:55:54.9770299Z ##[endgroup]
+2026-12-03T17:55:54.9771006Z ##[group]Initializing the repository
+2026-12-03T17:55:54.9779614Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T17:55:55.0091804Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T17:55:55.0133869Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:55.0446909Z ##[endgroup]
+2026-12-03T17:55:55.0447548Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:55:55.0456742Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T17:55:55.0758620Z ##[endgroup]
+2026-12-03T17:55:55.0759151Z ##[group]Setting up auth
+2026-12-03T17:55:55.0759607Z Removing SSH command configuration
+2026-12-03T17:55:55.0770621Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:55:55.1082476Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:55:55.6201658Z Removing HTTP extra header
+2026-12-03T17:55:55.6211591Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:55:55.6524018Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:55:56.1346505Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:55:56.1357372Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:55:56.1666459Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:55:56.6533908Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T17:55:56.6852123Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D:\a\_temp\git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:55:56.7159361Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D:\a\_temp\git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:55:56.7521233Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:55:56.7833148Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:55:56.8146866Z ##[endgroup]
+2026-12-03T17:55:56.8147394Z ##[group]Fetching the repository
+2026-12-03T17:55:56.8159014Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:55:59.3657062Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:55:59.3657806Z  * branch            4fb660975d74a13e4d20b484bfb60d2715fb83b4 -> FETCH_HEAD
+2026-12-03T17:55:59.3703976Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4fb660975d74a13e4d20b484bfb60d2715fb83b4^{object}
+2026-12-03T17:55:59.3979872Z 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:55:59.4012237Z ##[endgroup]
+2026-12-03T17:55:59.4012899Z ##[group]Determining the checkout info
+2026-12-03T17:55:59.4013614Z ##[endgroup]
+2026-12-03T17:55:59.4022512Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T17:55:59.4375193Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:55:59.4687089Z ##[group]Checking out the ref
+2026-12-03T17:55:59.4697944Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:00.1029799Z Note: switching to '4fb660975d74a13e4d20b484bfb60d2715fb83b4'.
+2026-12-03T17:56:00.1030586Z 
+2026-12-03T17:56:00.1030992Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:56:00.1031631Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:56:00.1032271Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:56:00.1032698Z 
+2026-12-03T17:56:00.1032970Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:56:00.1033573Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:56:00.1033862Z 
+2026-12-03T17:56:00.1034024Z   git switch -c <new-branch-name>
+2026-12-03T17:56:00.1034238Z 
+2026-12-03T17:56:00.1034356Z Or undo this operation with:
+2026-12-03T17:56:00.1034560Z 
+2026-12-03T17:56:00.1034683Z   git switch -
+2026-12-03T17:56:00.1036184Z 
+2026-12-03T17:56:00.1036612Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:56:00.1037049Z 
+2026-12-03T17:56:00.1037433Z HEAD is now at 4fb6609 Retain child ownership across initial capture setup failures
+2026-12-03T17:56:00.1108515Z ##[endgroup]
+2026-12-03T17:56:00.1442387Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T17:56:00.1723252Z 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:00.1767302Z ##[group]Removing auth
+2026-12-03T17:56:00.1768257Z Removing SSH command configuration
+2026-12-03T17:56:00.1777682Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:56:00.2090800Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:56:00.7092902Z Removing HTTP extra header
+2026-12-03T17:56:00.7102274Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:56:00.7412840Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:56:01.2414053Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:56:01.2424734Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:56:01.2690814Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T17:56:01.2691583Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T17:56:01.2692157Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T17:56:01.2692689Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T17:56:01.2736791Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T17:56:01.3008983Z D:\a\_temp\git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:56:01.3049061Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D\:\\a\\_temp\\git\-credentials\-db54cf2f\-f803\-46a6\-86f6\-e2b85ddf2325\.config
+2026-12-03T17:56:01.3361226Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T17:56:01.3635727Z D:\a\_temp\git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:56:01.3679970Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-db54cf2f\-f803\-46a6\-86f6\-e2b85ddf2325\.config
+2026-12-03T17:56:01.3999016Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T17:56:01.4266564Z /github/runner_temp/git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:56:01.4306515Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-db54cf2f\-f803\-46a6\-86f6\-e2b85ddf2325\.config
+2026-12-03T17:56:01.4619713Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T17:56:01.4884768Z /github/runner_temp/git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config
+2026-12-03T17:56:01.4928639Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-db54cf2f\-f803\-46a6\-86f6\-e2b85ddf2325\.config
+2026-12-03T17:56:01.5249423Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:56:02.0382531Z Removing credentials config 'D:\a\_temp\git-credentials-db54cf2f-f803-46a6-86f6-e2b85ddf2325.config'
+2026-12-03T17:56:02.0395366Z ##[endgroup]
+2026-12-03T17:56:02.0716034Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T17:56:02.0716789Z with:
+2026-12-03T17:56:02.0717119Z   python-version: 3.11.9
+2026-12-03T17:56:02.0717431Z   architecture: x64
+2026-12-03T17:56:02.0717717Z   check-latest: false
+2026-12-03T17:56:02.0720914Z   token: ***
+2026-12-03T17:56:02.0721345Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T17:56:02.0721818Z   update-environment: true
+2026-12-03T17:56:02.0722138Z   allow-prereleases: false
+2026-12-03T17:56:02.0722442Z   freethreaded: false
+2026-12-03T17:56:02.0722775Z env:
+2026-12-03T17:56:02.0723248Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:02.0723912Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:56:02.0724231Z   PYTHONUTF8: 1
+2026-12-03T17:56:02.0724537Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:56:02.0724880Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:02.0725444Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:56:02.0725788Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:02.0726422Z   DO_NOT_TRACK: 1
+2026-12-03T17:56:02.0726689Z ##[endgroup]
+2026-12-03T17:56:02.2471761Z ##[group]Installed versions
+2026-12-03T17:56:02.2514047Z Successfully set up CPython (3.11.9)
+2026-12-03T17:56:02.2515358Z ##[endgroup]
+2026-12-03T17:56:02.2761305Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T17:56:02.2762078Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T17:56:02.2762702Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-03T17:56:02.2763444Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-03T17:56:02.2764285Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c') { throw 'Product tree mismatch.' }[0m
+2026-12-03T17:56:02.2764956Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T17:56:02.2765892Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T17:56:02.2767078Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-03T17:56:02.2767641Z [36;1m}[0m
+2026-12-03T17:56:02.2768061Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'omnivoice-inference-controller-evidence'[0m
+2026-12-03T17:56:02.2768646Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'omnivoice-inference-controller'[0m
+2026-12-03T17:56:02.2769387Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Qualification directories already exist.' }[0m
+2026-12-03T17:56:02.2770075Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-03T17:56:02.2770544Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T17:56:02.2771190Z [36;1m"OMNI_CPU_CONTROLLER_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T17:56:02.2771688Z [36;1m$extract = @'[0m
+2026-12-03T17:56:02.2772126Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-03T17:56:02.2772615Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T17:56:02.2773121Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-03T17:56:02.2773850Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-03T17:56:02.2774531Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-03T17:56:02.2774968Z [36;1mlock = json.loads(raw)[0m
+2026-12-03T17:56:02.2775298Z [36;1mrow = lock['download'][0m
+2026-12-03T17:56:02.2775795Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-03T17:56:02.2776580Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-03T17:56:02.2777144Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-03T17:56:02.2777734Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-03T17:56:02.2778242Z [36;1mif shutil.disk_usage(stage).free < 8 * 1024**3:[0m
+2026-12-03T17:56:02.2778775Z [36;1m    raise SystemExit('This public runtime qualification requires at least 8 GiB free disk.')[0m
+2026-12-03T17:56:02.2779308Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-03T17:56:02.2779816Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-03T17:56:02.2780362Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-03T17:56:02.2780949Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-03T17:56:02.2781306Z [36;1m        total += len(chunk)[0m
+2026-12-03T17:56:02.2781664Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-03T17:56:02.2782134Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-03T17:56:02.2782617Z [36;1m        output.write(chunk)[0m
+2026-12-03T17:56:02.2784228Z [36;1m        hashed.update(chunk)[0m
+2026-12-03T17:56:02.2784608Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-03T17:56:02.2785098Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-03T17:56:02.2785631Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T17:56:02.2786032Z [36;1m    members = source.getmembers()[0m
+2026-12-03T17:56:02.2786502Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-03T17:56:02.2787043Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-03T17:56:02.2787526Z [36;1m    for item in members:[0m
+2026-12-03T17:56:02.2787917Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-03T17:56:02.2788398Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-03T17:56:02.2788958Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-03T17:56:02.2789364Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-03T17:56:02.2790223Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-03T17:56:02.2790745Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-03T17:56:02.2791346Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-03T17:56:02.2791893Z [36;1m'@[0m
+2026-12-03T17:56:02.2792440Z [36;1m$extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'controller.json')[0m
+2026-12-03T17:56:02.2793088Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:02.2793536Z [36;1m$basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T17:56:02.2794196Z [36;1m& $basePython -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3,11,18); assert sys.maxsize > 2**32; print(sys.version)"[0m
+2026-12-03T17:56:02.2794846Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:02.2795327Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T17:56:02.2795871Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:02.2796321Z [36;1m$controller = Join-Path $stage 'environment/Scripts/python.exe'[0m
+2026-12-03T17:56:02.2796884Z [36;1m"OMNI_CPU_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T17:56:02.2908605Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:56:02.2909099Z env:
+2026-12-03T17:56:02.2909429Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:02.2910572Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:56:02.2910908Z   PYTHONUTF8: 1
+2026-12-03T17:56:02.2911216Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:56:02.2911588Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:02.2911939Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:56:02.2912276Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:02.2912581Z   DO_NOT_TRACK: 1
+2026-12-03T17:56:02.2912981Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:02.2913531Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:56:02.2914036Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:02.2914598Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:02.2915066Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:02.2915438Z ##[endgroup]
+2026-12-03T17:56:09.3517844Z {"archive_bytes": 25470122, "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "lock": {"download": {"arch": {"family": "x86_64", "variant": null}, "build": "20261110", "libc": "none", "major": 3, "minor": 11, "name": "cpython", "os": "windows", "patch": 18, "prerelease": "", "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "variant": null}, "metadata_url": "https://raw.githubusercontent.com/astral-sh/uv/6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce/crates/uv-python-managed/download-metadata.json", "target": "cpython-3.11.18-windows-x86_64-none", "uv_commit": "6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce", "uv_version": "0.13.9"}}
+2026-12-03T17:56:09.4192479Z 3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]
+2026-12-03T17:56:14.3856669Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T17:56:14.3857232Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T17:56:14.3858435Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile --require-hashes -r product/carr-library/packaging/windows-cp311.lock -r product/carr-library/packaging/trusted-client.lock[0m
+2026-12-03T17:56:14.3859515Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:14.3860438Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt[0m
+2026-12-03T17:56:14.3861402Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:14.3861824Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-03T17:56:14.3862359Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:14.3863128Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip list --format=json | Out-File (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'third-party-distributions.json') -Encoding utf8[0m
+2026-12-03T17:56:14.3863913Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:14.3864289Z [36;1m$verify = @'[0m
+2026-12-03T17:56:14.3864648Z [36;1mimport importlib.metadata as m, json, pathlib, sys[0m
+2026-12-03T17:56:14.3865103Z [36;1massert sys.version_info[:3] == (3, 11, 18)[0m
+2026-12-03T17:56:14.3865603Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode == 1[0m
+2026-12-03T17:56:14.3866115Z [36;1massert sys.prefix != sys.base_prefix[0m
+2026-12-03T17:56:14.3866613Z [36;1mfor name in ('universal-research-library', 'carr-library'):[0m
+2026-12-03T17:56:14.3867080Z [36;1m    assert not list(m.distributions(name=name)), name[0m
+2026-12-03T17:56:14.3867618Z [36;1mexpected = {'beautifulsoup4':'4.15.0', 'soupsieve':'4.1.4', 'openpyxl':'3.1.5',[0m
+2026-12-03T17:56:14.3868206Z [36;1m            'et-xmlfile':'2.0.0', 'reportlab':'4.4.9', 'charset-normalizer':'3.5.3',[0m
+2026-12-03T17:56:14.3869167Z [36;1m            'packaging':'26.4'}[0m
+2026-12-03T17:56:14.3869572Z [36;1mfor name, version in expected.items():[0m
+2026-12-03T17:56:14.3870018Z [36;1m    assert m.version(name) == version, (name, m.version(name))[0m
+2026-12-03T17:56:14.3870587Z [36;1mprint(json.dumps(dict(python=sys.version, executable=sys.executable,[0m
+2026-12-03T17:56:14.3871144Z [36;1m    isolated=True, no_bytecode=True, utf8=True, application_installed=False,[0m
+2026-12-03T17:56:14.3871631Z [36;1m    supplement=expected), sort_keys=True))[0m
+2026-12-03T17:56:14.3872004Z [36;1m'@[0m
+2026-12-03T17:56:14.3872529Z [36;1m$verify | & $env:OMNI_CPU_PYTHON -I -B -X utf8 - | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'runtime.json')[0m
+2026-12-03T17:56:14.3873175Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:14.3906700Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:56:14.3907119Z env:
+2026-12-03T17:56:14.3907449Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:14.3907853Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:56:14.3908160Z   PYTHONUTF8: 1
+2026-12-03T17:56:14.3908474Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:56:14.3908815Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:14.3909139Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:56:14.3909575Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:14.3909869Z   DO_NOT_TRACK: 1
+2026-12-03T17:56:14.3910244Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:14.3910742Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:56:14.3911247Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:14.3913345Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:14.3913902Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:14.3914471Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-03T17:56:14.3915092Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-03T17:56:14.3915665Z ##[endgroup]
+2026-12-03T17:56:16.2217904Z Collecting comtypes==1.5.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 2))
+2026-12-03T17:56:16.3013024Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T17:56:16.3909600Z Collecting defusedxml==0.7.1 (from -r product/carr-library/packaging/windows-cp311.lock (line 5))
+2026-12-03T17:56:16.4080081Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T17:56:16.4790380Z Collecting filelock==3.29.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 7))
+2026-12-03T17:56:16.4958035Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T17:56:16.7907080Z Collecting lxml==6.1.3 (from -r product/carr-library/packaging/windows-cp311.lock (line 10))
+2026-12-03T17:56:16.8157376Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T17:56:16.9070585Z      ---------------------------------------- 4.0/4.0 MB 48.3 MB/s  0:00:00
+2026-12-03T17:56:17.1272746Z Collecting numpy==2.4.6 (from -r product/carr-library/packaging/windows-cp311.lock (line 187))
+2026-12-03T17:56:17.1494241Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T17:56:17.3291338Z      ---------------------------------------- 12.6/12.6 MB 71.8 MB/s  0:00:00
+2026-12-03T17:56:17.5210782Z Collecting pillow==13.0.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 260))
+2026-12-03T17:56:17.5417070Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T17:56:17.6497739Z      ---------------------------------------- 7.3/7.3 MB 63.8 MB/s  0:00:00
+2026-12-03T17:56:17.6999597Z Collecting platformdirs==4.10.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 344))
+2026-12-03T17:56:17.7169656Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T17:56:17.7731045Z Collecting pypdf==7.1.1 (from -r product/carr-library/packaging/windows-cp311.lock (line 347))
+2026-12-03T17:56:17.7903331Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T17:56:17.9113668Z Collecting pypdfium2==5.13.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 350))
+2026-12-03T17:56:17.9285346Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T17:56:17.9888300Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-03T17:56:18.0393312Z Collecting python-docx==1.2.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 373))
+2026-12-03T17:56:18.0566599Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T17:56:18.1218999Z Collecting typing-extensions==4.16.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 376))
+2026-12-03T17:56:18.1386095Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T17:56:18.2235097Z Collecting wxpython==4.2.4 (from -r product/carr-library/packaging/windows-cp311.lock (line 379))
+2026-12-03T17:56:18.2412715Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T17:56:18.4695407Z      ---------------------------------------- 16.5/16.5 MB 74.3 MB/s  0:00:00
+2026-12-03T17:56:18.5285156Z Collecting bibtexparser==2.1.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 409))
+2026-12-03T17:56:18.5456688Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T17:56:18.5959920Z Collecting pylatexenc==2.11 (from -r product/carr-library/packaging/windows-cp311.lock (line 411))
+2026-12-03T17:56:18.6144046Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T17:56:18.6739608Z Collecting quickjs-ng==0.18.0.2 (from -r product/carr-library/packaging/windows-cp311.lock (line 413))
+2026-12-03T17:56:18.7669220Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T17:56:18.9879792Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/windows-cp311.lock (line 417))
+2026-12-03T17:56:19.0068646Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T17:56:19.1386037Z      ---------------------------------------- 3.8/3.8 MB 25.3 MB/s  0:00:00
+2026-12-03T17:56:19.2667204Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/windows-cp311.lock (line 419))
+2026-12-03T17:56:19.2849961Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T17:56:19.3400845Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/windows-cp311.lock (line 421))
+2026-12-03T17:56:19.3567459Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T17:56:19.4112661Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T17:56:19.4403441Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T17:56:19.4726419Z      ---------------------------------------- 874.8/874.8 kB 19.8 MB/s  0:00:00
+2026-12-03T17:56:19.5180059Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T17:56:19.5348558Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T17:56:19.6022167Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T17:56:19.6193577Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T17:56:19.6837830Z Installing collected packages: pylatexenc, wxpython, urllib3, typing-extensions, tuf, securesystemslib, quickjs-ng, python-docx, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, cryptography, comtypes, cffi, bibtexparser
+2026-12-03T17:56:21.1951162Z 
+2026-12-03T17:56:21.1967626Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 securesystemslib-1.6.0 tuf-7.0.1 typing-extensions-4.16.0 urllib3-2.8.0 wxpython-4.2.4
+2026-12-03T17:56:22.7324075Z Collecting beautifulsoup4==4.15.0 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 6))
+2026-12-03T17:56:22.8157420Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T17:56:22.8697346Z Collecting soupsieve==4.1.4 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 7))
+2026-12-03T17:56:22.8868546Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T17:56:22.9396244Z Collecting openpyxl==3.1.5 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 8))
+2026-12-03T17:56:22.9558425Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T17:56:23.0022566Z Collecting et-xmlfile==2.0.0 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 9))
+2026-12-03T17:56:23.0197032Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T17:56:23.1834302Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 10))
+2026-12-03T17:56:23.2067767Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T17:56:23.3674381Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 11))
+2026-12-03T17:56:23.3841975Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T17:56:23.5009218Z Collecting packaging==26.4 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 12))
+2026-12-03T17:56:23.5172474Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T17:56:23.5628519Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T17:56:23.6200919Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T17:56:23.6666471Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T17:56:23.7400562Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T17:56:23.7704034Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T17:56:23.9776857Z    ---------------------------------------- 2.0/2.0 MB 9.0 MB/s  0:00:00
+2026-12-03T17:56:23.9947921Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T17:56:24.0467359Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T17:56:24.1481873Z Installing collected packages: soupsieve, reportlab, packaging, openpyxl, et-xmlfile, charset-normalizer, beautifulsoup4
+2026-12-03T17:56:24.4289114Z 
+2026-12-03T17:56:24.4306031Z Successfully installed beautifulsoup4-4.15.0 charset-normalizer-3.5.3 et-xmlfile-2.0.0 openpyxl-3.1.5 packaging-26.4 reportlab-4.4.9 soupsieve-4.1.4
+2026-12-03T17:56:25.1439362Z No broken requirements found.
+2026-12-03T17:56:26.2511803Z {"application_installed": false, "executable": "D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe", "isolated": true, "no_bytecode": true, "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "supplement": {"beautifulsoup4": "4.15.0", "charset-normalizer": "3.5.3", "et-xmlfile": "2.0.0", "openpyxl": "3.1.5", "packaging": "26.4", "reportlab": "4.4.9", "soupsieve": "4.1.4"}, "utf8": true}
+2026-12-03T17:56:26.3177324Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T17:56:26.3178246Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T17:56:26.3178934Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-03T17:56:26.3181233Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res02_omnivoice_cpu_inference.py contracts --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --output (Join-Path $env:RUNNER_TEMP 'omnivoice-inference-source-contracts') 2>&1 | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'source-contracts.log')[0m
+2026-12-03T17:56:26.3183763Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:56:26.3224062Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:56:26.3224512Z env:
+2026-12-03T17:56:26.3224883Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:26.3225862Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:56:26.3226289Z   PYTHONUTF8: 1
+2026-12-03T17:56:26.3226598Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:56:26.3226955Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:26.3227334Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:56:26.3227682Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:26.3228149Z   DO_NOT_TRACK: 1
+2026-12-03T17:56:26.3228544Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:26.3229089Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:56:26.3229622Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:26.3230092Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:26.3230646Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:26.3231181Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-03T17:56:26.3231843Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-03T17:56:26.3232346Z ##[endgroup]
+2026-12-03T17:56:34.6598948Z [31;1mtest_added_empty_directory_invalidates_extracted_inventory (_res02_cpu_full_contract_0.Boundaries.test_added_empty_directory_invalidates_extracted_inventory) ... ok[0m
+2026-12-03T17:56:35.0600537Z [31;1mtest_assume_unchanged_does_not_hide_changed_source_bytes (_res02_cpu_full_contract_0.Boundaries.test_assume_unchanged_does_not_hide_changed_source_bytes) ... ok[0m
+2026-12-03T17:56:35.0619272Z [31;1mtest_case_colliding_members_are_refused (_res02_cpu_full_contract_0.Boundaries.test_case_colliding_members_are_refused) ... ok[0m
+2026-12-03T17:56:35.0772841Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmp_uoikjlq", "elapsed_seconds": 0.0, "error": "RuntimeError: clock failed after spawn", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T17:56:35.062662+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T17:56:35.0780366Z [31;1mtest_clock_exception_after_spawn_is_inside_retaining_finally (_res02_cpu_full_contract_0.Boundaries.test_clock_exception_after_spawn_is_inside_retaining_finally) ... ok[0m
+2026-12-03T17:56:35.0911904Z [31;1mtest_cpu_configuration_disables_discovery_downloads_and_host_isa (_res02_cpu_full_contract_0.Boundaries.test_cpu_configuration_disables_discovery_downloads_and_host_isa) ... ok[0m
+2026-12-03T17:56:35.0949779Z [31;1mtest_dependency_graph_visits_transitive_system_edges_and_cycles (_res02_cpu_full_contract_0.Boundaries.test_dependency_graph_visits_transitive_system_edges_and_cycles) ... ok[0m
+2026-12-03T17:56:35.0954817Z [31;1mtest_download_does_not_accept_cross_host_redirect (_res02_cpu_full_contract_0.Boundaries.test_download_does_not_accept_cross_host_redirect) ... ok[0m
+2026-12-03T17:56:35.1074085Z [31;1mtest_download_requires_exact_length_and_hash (_res02_cpu_full_contract_0.Boundaries.test_download_requires_exact_length_and_hash) ... ok[0m
+2026-12-03T17:56:35.1138562Z [31;1mtest_exact_archive_and_all_extracted_bytes_are_checked (_res02_cpu_full_contract_0.Boundaries.test_exact_archive_and_all_extracted_bytes_are_checked) ... ok[0m
+2026-12-03T17:56:35.1348823Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpf_iijqgl", "elapsed_seconds": 0.0, "error": "RuntimeError: post-spawn observation failed", "exit_code": null, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T17:56:35.109518+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T17:56:35.1360811Z [31;1mtest_exception_after_actual_spawn_boundary_still_settles_owner (_res02_cpu_full_contract_0.Boundaries.test_exception_after_actual_spawn_boundary_still_settles_owner) ... ok[0m
+2026-12-03T17:56:35.1369330Z [31;1mtest_expired_deadline_cannot_spawn (_res02_cpu_full_contract_0.Boundaries.test_expired_deadline_cannot_spawn) ... ok[0m
+2026-12-03T17:56:35.1380457Z [31;1mtest_forwarded_runtime_export_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_forwarded_runtime_export_is_rejected) ... ok[0m
+2026-12-03T17:56:35.4774735Z [31;1mtest_ignored_executable_extra_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_ignored_executable_extra_is_rejected) ... ok[0m
+2026-12-03T17:56:35.4782751Z [31;1mtest_import_path_instead_of_basename_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_import_path_instead_of_basename_is_rejected) ... ok[0m
+2026-12-03T17:56:35.4796310Z [31;1mtest_independent_x64_layout_oracle_covers_tail_and_callbacks (_res02_cpu_full_contract_0.Boundaries.test_independent_x64_layout_oracle_covers_tail_and_callbacks) ... ok[0m
+2026-12-03T17:56:35.4818948Z [31;1mtest_linked_zip_member_is_not_extracted (_res02_cpu_full_contract_0.Boundaries.test_linked_zip_member_is_not_extracted) ... ok[0m
+2026-12-03T17:56:35.4928460Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpb69oijtd", "elapsed_seconds": 0.0, "error": "RuntimeError: The command exceeded its full-log byte bound.", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T17:56:35.469210+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"content_status": "OBSERVATION_FAILED", "error": "The original command diagnostic exceeds its full-log bound.", "error_type": "ValueError", "path": "00-synthetic.stdout.log"}}}
+2026-12-03T17:56:35.4946804Z [31;1mtest_log_bound_failure_still_settles_process (_res02_cpu_full_contract_0.Boundaries.test_log_bound_failure_still_settles_process) ... ok[0m
+2026-12-03T17:56:35.4955085Z [31;1mtest_missing_import_terminator_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_missing_import_terminator_is_rejected) ... ok[0m
+2026-12-03T17:56:35.5072299Z [31;1mtest_missing_required_export_cannot_admit_runtime (_res02_cpu_full_contract_0.Boundaries.test_missing_required_export_cannot_admit_runtime) ... ok[0m
+2026-12-03T17:56:35.5089917Z [31;1mtest_new_output_cannot_overlap_or_mutate_source_tree (_res02_cpu_full_contract_0.Boundaries.test_new_output_cannot_overlap_or_mutate_source_tree) ... ok[0m
+2026-12-03T17:56:35.5246893Z [31;1mtest_nonzero_exit_retains_original_full_log_and_cannot_pass (_res02_cpu_full_contract_0.Boundaries.test_nonzero_exit_retains_original_full_log_and_cannot_pass) ... ok[0m
+2026-12-03T17:56:35.5258001Z [31;1mtest_one_compiled_offset_mismatch_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_one_compiled_offset_mismatch_is_rejected) ... ok[0m
+2026-12-03T17:56:35.5350809Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmp1vgmqf6r", "elapsed_seconds": 0.0, "error": "Pending: owned cleanup pending", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T17:56:35.516075+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T17:56:35.5365411Z [31;1mtest_pending_cleanup_is_settled_before_stream_release_and_still_fails (_res02_cpu_full_contract_0.Boundaries.test_pending_cleanup_is_settled_before_stream_release_and_still_fails) ... ok[0m
+2026-12-03T17:56:35.5374618Z [31;1mtest_pinned_rc_and_archive_rules_are_bound_after_platform_initialization (_res02_cpu_full_contract_0.Boundaries.test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization) ... ok[0m
+2026-12-03T17:56:35.5402684Z [31;1mtest_plan_cannot_download_or_build (_res02_cpu_full_contract_0.Boundaries.test_plan_cannot_download_or_build) ... ok[0m
+2026-12-03T17:56:35.5416618Z [31;1mtest_primary_download_read_error_survives_response_close_error (_res02_cpu_full_contract_0.Boundaries.test_primary_download_read_error_survives_response_close_error) ... ok[0m
+2026-12-03T17:56:35.5463264Z [31;1mtest_primary_failure_survives_cleanup_and_receipt_failures (_res02_cpu_full_contract_0.Boundaries.test_primary_failure_survives_cleanup_and_receipt_failures) ... ok[0m
+2026-12-03T17:56:35.5472334Z [31;1mtest_primary_writer_failure_survives_close_failure (_res02_cpu_full_contract_0.Boundaries.test_primary_writer_failure_survives_close_failure) ... ok[0m
+2026-12-03T17:56:35.9534985Z [31;1mtest_real_git_source_identity_is_admitted (_res02_cpu_full_contract_0.Boundaries.test_real_git_source_identity_is_admitted) ... ok[0m
+2026-12-03T17:56:35.9546999Z [31;1mtest_runtime_pe_imports_and_all_exports_are_observed (_res02_cpu_full_contract_0.Boundaries.test_runtime_pe_imports_and_all_exports_are_observed) ... ok[0m
+2026-12-03T17:56:35.9666728Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmplhlihui7", "elapsed_seconds": null, "error": "ValueError: original operation failure", "exit_code": null, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T17:56:35.953742+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T17:56:35.9677675Z [31;1mtest_secondary_timing_failure_cannot_mask_the_primary_operation_error (_res02_cpu_full_contract_0.Boundaries.test_secondary_timing_failure_cannot_mask_the_primary_operation_error) ... ok[0m
+2026-12-03T17:56:35.9762483Z [31;1mtest_success_settles_family_before_log_streams_close (_res02_cpu_full_contract_0.Boundaries.test_success_settles_family_before_log_streams_close) ... ok[0m
+2026-12-03T17:56:35.9779554Z [31;1mtest_successful_body_does_not_hide_close_failure (_res02_cpu_full_contract_0.Boundaries.test_successful_body_does_not_hide_close_failure) ... ok[0m
+2026-12-03T17:56:35.9790188Z [31;1mtest_traversal_ads_reserved_names_and_windows_aliases_are_rejected (_res02_cpu_full_contract_0.Boundaries.test_traversal_ads_reserved_names_and_windows_aliases_are_rejected) ... ok[0m
+2026-12-03T17:56:35.9792345Z [31;1mtest_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected (_res02_cpu_full_contract_0.Boundaries.test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected) ... ok[0m
+2026-12-03T17:56:35.9936381Z [31;1mtest_unresolved_system_dependency_is_not_reclassified_as_complete (_res02_cpu_full_contract_0.Boundaries.test_unresolved_system_dependency_is_not_reclassified_as_complete) ... ok[0m
+2026-12-03T17:56:35.9939591Z [31;1mtest_voice_reference_uses_the_exact_public_header_member_names (_res02_cpu_full_contract_0.Boundaries.test_voice_reference_uses_the_exact_public_header_member_names) ... ok[0m
+2026-12-03T17:56:35.9957935Z [31;1mtest_wrong_archive_digest_is_rejected_before_extraction (_res02_cpu_full_contract_0.Boundaries.test_wrong_archive_digest_is_rejected_before_extraction) ... ok[0m
+2026-12-03T17:56:36.2972404Z [31;1mtest_wrong_source_tree_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_wrong_source_tree_is_rejected) ... ok[0m
+2026-12-03T17:56:36.4471631Z [31;1mtest_actual_downloader_and_publisher_prepare_only_the_fixed_pair (_res02_cpu_full_contract_1.AcquisitionTests.test_actual_downloader_and_publisher_prepare_only_the_fixed_pair) ... ok[0m
+2026-12-03T17:56:36.5903920Z [31;1mtest_atomic_publication_preserves_a_destination_created_after_download (_res02_cpu_full_contract_1.AcquisitionTests.test_atomic_publication_preserves_a_destination_created_after_download) ... ok[0m
+2026-12-03T17:56:36.7484949Z [31;1mtest_body_error_remains_primary_when_post_inventory_also_fails (_res02_cpu_full_contract_1.AcquisitionTests.test_body_error_remains_primary_when_post_inventory_also_fails) ... ok[0m
+2026-12-03T17:56:36.8171423Z [31;1mtest_cancellation_after_first_packet_stops_before_second_file (_res02_cpu_full_contract_1.AcquisitionTests.test_cancellation_after_first_packet_stops_before_second_file) ... ok[0m
+2026-12-03T17:56:36.8222501Z [31;1mtest_cleanup_failure_cannot_replace_the_original_download_error (_res02_cpu_full_contract_1.AcquisitionTests.test_cleanup_failure_cannot_replace_the_original_download_error) ... ok[0m
+2026-12-03T17:56:36.9847744Z [31;1mtest_deadline_expiring_during_final_source_check_cannot_be_verified (_res02_cpu_full_contract_1.AcquisitionTests.test_deadline_expiring_during_final_source_check_cannot_be_verified) ... ok[0m
+2026-12-03T17:56:36.9878544Z [31;1mtest_existing_destination_is_preserved_before_network (_res02_cpu_full_contract_1.AcquisitionTests.test_existing_destination_is_preserved_before_network) ... ok[0m
+2026-12-03T17:56:37.3843914Z [31;1mtest_hash_length_and_overflow_failures_leave_no_partial_admission (_res02_cpu_full_contract_1.AcquisitionTests.test_hash_length_and_overflow_failures_leave_no_partial_admission) ... ok[0m
+2026-12-03T17:56:37.5747119Z [31;1mtest_held_verification_is_offline_and_checks_both_complete_snapshots (_res02_cpu_full_contract_1.AcquisitionTests.test_held_verification_is_offline_and_checks_both_complete_snapshots) ... ok[0m
+2026-12-03T17:56:37.7278149Z [31;1mtest_new_empty_directory_is_rejected_after_the_held_operation (_res02_cpu_full_contract_1.AcquisitionTests.test_new_empty_directory_is_rejected_after_the_held_operation) ... ok[0m
+2026-12-03T17:56:37.7908044Z [31;1mtest_operation_deadline_interrupts_the_reused_download_loop (_res02_cpu_full_contract_1.AcquisitionTests.test_operation_deadline_interrupts_the_reused_download_loop) ... ok[0m
+2026-12-03T17:56:37.9351132Z [31;1mtest_owned_reader_close_failure_cannot_publish_a_successful_pair (_res02_cpu_full_contract_1.AcquisitionTests.test_owned_reader_close_failure_cannot_publish_a_successful_pair) ... ok[0m
+2026-12-03T17:56:38.0657364Z [31;1mtest_partial_http_or_foreign_final_url_is_refused (_res02_cpu_full_contract_1.AcquisitionTests.test_partial_http_or_foreign_final_url_is_refused) ... ok[0m
+2026-12-03T17:56:38.0695766Z [31;1mtest_product_control_and_parent_traversal_destinations_are_refused (_res02_cpu_full_contract_1.AcquisitionTests.test_product_control_and_parent_traversal_destinations_are_refused) ... ok[0m
+2026-12-03T17:56:38.2130360Z [31;1mtest_source_change_before_publication_keeps_destination_absent (_res02_cpu_full_contract_1.AcquisitionTests.test_source_change_before_publication_keeps_destination_absent) ... ok[0m
+2026-12-03T17:56:38.3636532Z [31;1mtest_wrong_bytes_or_unlisted_runtime_file_cannot_be_admitted (_res02_cpu_full_contract_1.AcquisitionTests.test_wrong_bytes_or_unlisted_runtime_file_cannot_be_admitted) ... ok[0m
+2026-12-03T17:56:38.3640490Z [31;1mtest_inert_plan_selects_only_the_two_literal_upstream_files (_res02_cpu_full_contract_1.PublicSelectionTests.test_inert_plan_selects_only_the_two_literal_upstream_files) ... ok[0m
+2026-12-03T17:56:38.3644318Z [31;1mtest_invalid_or_unbounded_deadline_is_refused (_res02_cpu_full_contract_1.PublicSelectionTests.test_invalid_or_unbounded_deadline_is_refused) ... ok[0m
+2026-12-03T17:56:38.4066231Z [31;1mtest_only_explicit_true_allows_source_or_filesystem_access (_res02_cpu_full_contract_1.PublicSelectionTests.test_only_explicit_true_allows_source_or_filesystem_access) ... ok[0m
+2026-12-03T17:56:38.4077947Z [31;1mtest_already_admitted_product_module_is_rechecked_and_can_be_reused (_res02_cpu_full_contract_1.SourceBoundaryTests.test_already_admitted_product_module_is_rechecked_and_can_be_reused) ... ok[0m
+2026-12-03T17:56:38.4090193Z [31;1mtest_consumer_binding_is_delegated_again_without_changing_legacy_producer (_res02_cpu_full_contract_1.SourceBoundaryTests.test_consumer_binding_is_delegated_again_without_changing_legacy_producer) ... ok[0m
+2026-12-03T17:56:38.4099594Z [31;1mtest_foreign_preloaded_origin_is_refused_before_loading_product_helper (_res02_cpu_full_contract_1.SourceBoundaryTests.test_foreign_preloaded_origin_is_refused_before_loading_product_helper) ... ok[0m
+2026-12-03T17:56:38.4237071Z [31;1mtest_incomplete_or_partial_final_phase_never_becomes_completion (_res02_cpu_full_contract_2.DurablePhaseContracts.test_incomplete_or_partial_final_phase_never_becomes_completion) ... ok[0m
+2026-12-03T17:56:38.4756176Z [31;1mtest_native_failure_stays_primary_when_cleanup_phase_record_also_fails (_res02_cpu_full_contract_2.DurablePhaseContracts.test_native_failure_stays_primary_when_cleanup_phase_record_also_fails) ... ok[0m
+2026-12-03T17:56:38.4774737Z [31;1mtest_phase_close_failure_preserves_a_native_error_and_attempts_close_once (_res02_cpu_full_contract_2.DurablePhaseContracts.test_phase_close_failure_preserves_a_native_error_and_attempts_close_once) ... ok[0m
+2026-12-03T17:56:38.5371984Z [31;1mtest_real_journal_flushes_entry_before_call_and_records_actual_return (_res02_cpu_full_contract_2.DurablePhaseContracts.test_real_journal_flushes_entry_before_call_and_records_actual_return) ... ok[0m
+2026-12-03T17:56:38.5532573Z [31;1mtest_unknown_changed_identity_reordered_or_oversized_phase_is_refused (_res02_cpu_full_contract_2.DurablePhaseContracts.test_unknown_changed_identity_reordered_or_oversized_phase_is_refused) ... ok[0m
+2026-12-03T17:56:38.5594323Z [31;1mtest_complete_source_sized_native_inventory_is_accepted (_res02_cpu_full_contract_2.LanguageContracts.test_complete_source_sized_native_inventory_is_accepted) ... ok[0m
+2026-12-03T17:56:38.5929324Z [31;1mtest_null_duplicate_or_invalid_native_code_is_refused (_res02_cpu_full_contract_2.LanguageContracts.test_null_duplicate_or_invalid_native_code_is_refused) ... ok[0m
+2026-12-03T17:56:38.5933572Z [31;1mtest_wrong_count_is_refused_before_reading_any_language_pointer (_res02_cpu_full_contract_2.LanguageContracts.test_wrong_count_is_refused_before_reading_any_language_pointer) ... ok[0m
+2026-12-03T17:56:38.5938011Z [31;1mtest_actual_guard_tail_detects_a_default_write_beyond_the_structure (_res02_cpu_full_contract_2.OwnershipContracts.test_actual_guard_tail_detects_a_default_write_beyond_the_structure) ... ok[0m
+2026-12-03T17:56:38.6013656Z [31;1mtest_callback_error_is_retained_and_all_native_owners_are_released (_res02_cpu_full_contract_2.OwnershipContracts.test_callback_error_is_retained_and_all_native_owners_are_released) ... ok[0m
+2026-12-03T17:56:38.6083574Z [31;1mtest_diagnostic_failure_cannot_replace_observed_native_status (_res02_cpu_full_contract_2.OwnershipContracts.test_diagnostic_failure_cannot_replace_observed_native_status) ... ok[0m
+2026-12-03T17:56:38.6149896Z [31;1mtest_expired_deadline_before_spawn_has_no_native_model (_res02_cpu_full_contract_2.OwnershipContracts.test_expired_deadline_before_spawn_has_no_native_model) ... ok[0m
+2026-12-03T17:56:38.6220211Z [31;1mtest_failed_initialization_never_frees_a_nonexistent_context (_res02_cpu_full_contract_2.OwnershipContracts.test_failed_initialization_never_frees_a_nonexistent_context) ... ok[0m
+2026-12-03T17:56:38.6287175Z [31;1mtest_invalid_reference_never_reaches_synthesis_and_still_releases_owner (_res02_cpu_full_contract_2.OwnershipContracts.test_invalid_reference_never_reaches_synthesis_and_still_releases_owner) ... ok[0m
+2026-12-03T17:56:38.6337046Z [31;1mtest_invalid_text_reference_or_deadline_cannot_initialize_a_model (_res02_cpu_full_contract_2.OwnershipContracts.test_invalid_text_reference_or_deadline_cannot_initialize_a_model) ... ok[0m
+2026-12-03T17:56:38.6404853Z [31;1mtest_native_error_is_not_replaced_by_a_later_deadline_observation (_res02_cpu_full_contract_2.OwnershipContracts.test_native_error_is_not_replaced_by_a_later_deadline_observation) ... ok[0m
+2026-12-03T17:56:38.6474277Z [31;1mtest_native_failure_remains_primary_through_two_cleanup_failures (_res02_cpu_full_contract_2.OwnershipContracts.test_native_failure_remains_primary_through_two_cleanup_failures) ... ok[0m
+2026-12-03T17:56:38.6542453Z [31;1mtest_success_keeps_native_reference_until_synthesis_and_frees_in_order (_res02_cpu_full_contract_2.OwnershipContracts.test_success_keeps_native_reference_until_synthesis_and_frees_in_order) ... ok[0m
+2026-12-03T17:56:38.6614278Z [31;1mtest_successful_native_call_with_cleanup_failure_does_not_return_pcm (_res02_cpu_full_contract_2.OwnershipContracts.test_successful_native_call_with_cleanup_failure_does_not_return_pcm) ... ok[0m
+2026-12-03T17:56:38.6681904Z [31;1mtest_unexpected_request_pointer_is_refused_before_initialization (_res02_cpu_full_contract_2.OwnershipContracts.test_unexpected_request_pointer_is_refused_before_initialization) ... ok[0m
+2026-12-03T17:56:38.6684687Z [31;1mtest_invalid_dimensions_refuse_before_dereferencing_an_unusable_pointer (_res02_cpu_full_contract_2.PcmContracts.test_invalid_dimensions_refuse_before_dereferencing_an_unusable_pointer) ... ok[0m
+2026-12-03T17:56:38.6686773Z [31;1mtest_nonfinite_or_quantized_silence_cannot_be_published (_res02_cpu_full_contract_2.PcmContracts.test_nonfinite_or_quantized_silence_cannot_be_published) ... ok[0m
+2026-12-03T17:56:38.6688291Z [31;1mtest_null_pcm_pointer_is_rejected_before_copy (_res02_cpu_full_contract_2.PcmContracts.test_null_pcm_pointer_is_rejected_before_copy) ... ok[0m
+2026-12-03T17:56:38.6690340Z [31;1mtest_real_float_buffer_saturates_positive_full_scale_without_wrap (_res02_cpu_full_contract_2.PcmContracts.test_real_float_buffer_saturates_positive_full_scale_without_wrap) ... ok[0m
+2026-12-03T17:56:38.6693011Z [31;1mtest_reference_dimensions_never_copy_a_native_array (_res02_cpu_full_contract_2.PcmContracts.test_reference_dimensions_never_copy_a_native_array) ... ok[0m
+2026-12-03T17:56:38.6696130Z [31;1mtest_reference_pointer_count_and_model_codebooks_are_all_required (_res02_cpu_full_contract_2.PcmContracts.test_reference_pointer_count_and_model_codebooks_are_all_required) ... ok[0m
+2026-12-03T17:56:38.6713762Z [31;1mtest_changed_request_is_refused_before_json_or_native_work (_res02_cpu_full_contract_2.PublicRequestContracts.test_changed_request_is_refused_before_json_or_native_work) ... ok[0m
+2026-12-03T17:56:38.6729452Z [31;1mtest_exact_held_public_file_and_original_stdin_are_equivalent (_res02_cpu_full_contract_2.PublicRequestContracts.test_exact_held_public_file_and_original_stdin_are_equivalent) ... ok[0m
+2026-12-03T17:56:38.6739198Z [31;1mtest_partial_selection_cannot_fall_back_to_another_input (_res02_cpu_full_contract_2.PublicRequestContracts.test_partial_selection_cannot_fall_back_to_another_input) ... ok[0m
+2026-12-03T17:56:38.6775810Z [31;1mtest_request_size_duplicate_keys_and_foreign_fields_are_refused (_res02_cpu_full_contract_2.PublicRequestContracts.test_request_size_duplicate_keys_and_foreign_fields_are_refused) ... ok[0m
+2026-12-03T17:56:38.6804358Z [31;1mtest_bound_hash_refuses_changed_or_excessive_real_input (_res02_cpu_full_contract_2.RealFileContracts.test_bound_hash_refuses_changed_or_excessive_real_input) ... ok[0m
+2026-12-03T17:56:38.6846492Z [31;1mtest_real_wav_truncation_and_wrong_geometry_are_refused (_res02_cpu_full_contract_2.RealFileContracts.test_real_wav_truncation_and_wrong_geometry_are_refused) ... ok[0m
+2026-12-03T17:56:38.6848597Z [31;1mtest_cleanup_failure_on_success_does_not_return_success (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_cleanup_failure_on_success_does_not_return_success) ... ok[0m
+2026-12-03T17:56:38.6870504Z [31;1mtest_exact_evidence_inventory_is_recorded_without_model_files (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_exact_evidence_inventory_is_recorded_without_model_files) ... ok[0m
+2026-12-03T17:56:38.6878950Z [31;1mtest_first_error_remains_primary_when_evidence_record_also_fails (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_first_error_remains_primary_when_evidence_record_also_fails) ... ok[0m
+2026-12-03T17:56:38.6899712Z [31;1mtest_pending_owned_native_child_settles_before_failure_escapes (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_pending_owned_native_child_settles_before_failure_escapes) ... ok[0m
+2026-12-03T17:56:38.6912288Z [31;1mtest_record_failure_after_completed_scenario_never_returns_success (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_record_failure_after_completed_scenario_never_returns_success) ... ok[0m
+2026-12-03T17:56:38.6915349Z [31;1mtest_session_cleanup_is_attempted_without_replacing_the_first_failure (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_session_cleanup_is_attempted_without_replacing_the_first_failure) ... ok[0m
+2026-12-03T17:56:38.6923234Z [31;1mtest_workspace_cleanup_does_not_replace_the_original_reader_failure (_res02_cpu_full_contract_3.OwnershipAndEvidenceContracts.test_workspace_cleanup_does_not_replace_the_original_reader_failure) ... ok[0m
+2026-12-03T17:56:38.7018458Z [31;1mtest_bounded_snapshot_refuses_excessive_bytes (_res02_cpu_full_contract_3.PcmContracts.test_bounded_snapshot_refuses_excessive_bytes) ... ok[0m
+2026-12-03T17:56:38.7044215Z [31;1mtest_changed_range_or_text_digest_is_refused_before_publication (_res02_cpu_full_contract_3.PcmContracts.test_changed_range_or_text_digest_is_refused_before_publication) ... ok[0m
+2026-12-03T17:56:38.7097960Z [31;1mtest_exact_bytes_and_original_range_are_retained_create_only (_res02_cpu_full_contract_3.PcmContracts.test_exact_bytes_and_original_range_are_retained_create_only) ... ok[0m
+2026-12-03T17:56:38.7305223Z [31;1mtest_exact_three_second_reference_boundary_is_admitted (_res02_cpu_full_contract_3.PcmContracts.test_exact_three_second_reference_boundary_is_admitted) ... ok[0m
+2026-12-03T17:56:38.7349284Z [31;1mtest_existing_evidence_is_not_overwritten (_res02_cpu_full_contract_3.PcmContracts.test_existing_evidence_is_not_overwritten) ... ok[0m
+2026-12-03T17:56:38.7909554Z [31;1mtest_long_reference_is_refused_without_reading_a_second_file (_res02_cpu_full_contract_3.PcmContracts.test_long_reference_is_refused_without_reading_a_second_file) ... ok[0m
+2026-12-03T17:56:38.7934067Z [31;1mtest_missing_utterance_cannot_be_saved_as_success (_res02_cpu_full_contract_3.PcmContracts.test_missing_utterance_cannot_be_saved_as_success) ... ok[0m
+2026-12-03T17:56:38.8010855Z [31;1mtest_receipt_hash_frames_and_sample_rate_cannot_replace_actual_pcm (_res02_cpu_full_contract_3.PcmContracts.test_receipt_hash_frames_and_sample_rate_cannot_replace_actual_pcm) ... ok[0m
+2026-12-03T17:56:38.8055052Z [31;1mtest_reference_shorter_than_three_seconds_is_not_padded_into_admission (_res02_cpu_full_contract_3.PcmContracts.test_reference_shorter_than_three_seconds_is_not_padded_into_admission) ... ok[0m
+2026-12-03T17:56:38.8121669Z [31;1mtest_silent_or_truncated_pcm_is_rejected (_res02_cpu_full_contract_3.PcmContracts.test_silent_or_truncated_pcm_is_rejected) ... ok[0m
+2026-12-03T17:56:38.8170111Z [31;1mtest_wrong_pcm_geometry_is_rejected (_res02_cpu_full_contract_3.PcmContracts.test_wrong_pcm_geometry_is_rejected) ... ok[0m
+2026-12-03T17:56:38.8215125Z [31;1mtest_zero_frames_is_rejected (_res02_cpu_full_contract_3.PcmContracts.test_zero_frames_is_rejected) ... ok[0m
+2026-12-03T17:56:39.1128255Z [31;1mtest_actual_registered_manifest_and_speakers_are_bound_without_native_inference (_res02_cpu_full_contract_3.PublicPiperInventoryContracts.test_actual_registered_manifest_and_speakers_are_bound_without_native_inference) ... ok[0m
+2026-12-03T17:56:39.3931000Z [31;1mtest_cooperative_source_check_failure_does_not_emit_pcm_or_advance (_res02_cpu_full_contract_3.RealReaderScenarioContracts.test_cooperative_source_check_failure_does_not_emit_pcm_or_advance) ... ok[0m
+2026-12-03T17:56:41.9641948Z [31;1mtest_later_inference_failure_retains_partial_evidence_but_never_returns_completion (_res02_cpu_full_contract_3.RealReaderScenarioContracts.test_later_inference_failure_retains_partial_evidence_but_never_returns_completion) ... ok[0m
+2026-12-03T17:56:45.3587054Z [31;1mtest_real_reader_stop_retry_bookmark_reopen_and_changed_source_boundaries (_res02_cpu_full_contract_3.RealReaderScenarioContracts.test_real_reader_stop_retry_bookmark_reopen_and_changed_source_boundaries) ... ok[0m
+2026-12-03T17:56:46.2685219Z [31;1mtest_real_session_refuses_voice_identity_change_during_render (_res02_cpu_full_contract_3.RealReaderScenarioContracts.test_real_session_refuses_voice_identity_change_during_render) ... ok[0m
+2026-12-03T17:56:46.4967852Z [31;1mtest_selected_voice_cannot_be_substituted_from_another_registration (_res02_cpu_full_contract_3.RealReaderScenarioContracts.test_selected_voice_cannot_be_substituted_from_another_registration) ... ok[0m
+2026-12-03T17:56:47.4349096Z [31;1mtest_wrong_output_rate_cannot_pass_the_reader_probe (_res02_cpu_full_contract_3.RealReaderScenarioContracts.test_wrong_output_rate_cannot_pass_the_reader_probe) ... ok[0m
+2026-12-03T17:56:47.4545973Z [31;1mtest_actual_zip_transfer_checks_complete_hash_and_exact_length (_res02_cpu_full_contract_4.ApiTests.test_actual_zip_transfer_checks_complete_hash_and_exact_length) ... ok[0m
+2026-12-03T17:56:47.5056086Z [31;1mtest_changed_metadata_or_rerun_refuses_original_receipt (_res02_cpu_full_contract_4.ApiTests.test_changed_metadata_or_rerun_refuses_original_receipt) ... ok[0m
+2026-12-03T17:56:47.5512963Z [31;1mtest_duplicate_missing_or_incomplete_artifact_list_refuses_before_download (_res02_cpu_full_contract_4.ApiTests.test_duplicate_missing_or_incomplete_artifact_list_refuses_before_download) ... ok[0m
+2026-12-03T17:56:47.5525766Z [31;1mtest_hostile_or_authenticated_nonarchive_redirect_never_receives_token (_res02_cpu_full_contract_4.ApiTests.test_hostile_or_authenticated_nonarchive_redirect_never_receives_token) ... ok[0m
+2026-12-03T17:56:47.5534651Z [31;1mtest_token_goes_only_to_github_and_is_not_forwarded_to_blob (_res02_cpu_full_contract_4.ApiTests.test_token_goes_only_to_github_and_is_not_forwarded_to_blob) ... ok[0m
+2026-12-03T17:56:47.5538091Z [31;1mtest_child_receipt_is_bound_to_parent_inputs_actual_pcm_and_repeated_abi (_res02_cpu_full_contract_4.ChildEvidenceTests.test_child_receipt_is_bound_to_parent_inputs_actual_pcm_and_repeated_abi) ... ok[0m
+2026-12-03T17:56:47.5540651Z [31;1mtest_partial_changed_or_product_admission_claim_cannot_pass (_res02_cpu_full_contract_4.ChildEvidenceTests.test_partial_changed_or_product_admission_claim_cannot_pass) ... ok[0m
+2026-12-03T17:56:47.5677839Z [31;1mtest_actual_returned_failure_streams_are_retained_before_error_is_raised (_res02_cpu_full_contract_4.OwnedFamilyTests.test_actual_returned_failure_streams_are_retained_before_error_is_raised) ... ok[0m
+2026-12-03T17:56:47.5838964Z OMNI_NATIVE_PHASES {"bytes": 216, "completed": false, "entered_without_return": ["worker", "model-initialization"], "incomplete_tail_bytes": 0, "incomplete_tail_sha256": null, "path": "omnivoice-phase.log", "pid": 6604, "records": [{"elapsed_seconds": 0, "phase": "worker", "pid": 6604, "schema": 1, "sequence": 1, "state": "ENTER"}, {"elapsed_seconds": 0, "phase": "model-initialization", "pid": 6604, "schema": 1, "sequence": 2, "state": "ENTER"}], "scope": "ACTUAL_WORKER_PHASE_BOUNDARIES_ONLY; NOT_RUNTIME_OR_PCM_ADMISSION", "sha256": "9fbf4080e051b6f91cc80eef2391ce1502cff9eedc8310d0fe1e42c439a5a109", "status": "INCOMPLETE"}
+2026-12-03T17:56:47.6073637Z [31;1mtest_durable_phase_observation_follows_settlement_and_preserves_original_timeout (_res02_cpu_full_contract_4.OwnedFamilyTests.test_durable_phase_observation_follows_settlement_and_preserves_original_timeout) ... ok[0m
+2026-12-03T17:56:47.6132303Z [31;1mtest_generic_runner_error_cannot_be_reported_as_settled_or_pass (_res02_cpu_full_contract_4.OwnedFamilyTests.test_generic_runner_error_cannot_be_reported_as_settled_or_pass) ... ok[0m
+2026-12-03T17:56:47.6216652Z [31;1mtest_native_exit_remains_primary_when_a_diagnostic_file_cannot_be_written (_res02_cpu_full_contract_4.OwnedFamilyTests.test_native_exit_remains_primary_when_a_diagnostic_file_cannot_be_written) ... ok[0m
+2026-12-03T17:56:47.6234914Z [31;1mtest_original_failure_survives_post_hash_and_close_failures (_res02_cpu_full_contract_4.OwnedFamilyTests.test_original_failure_survives_post_hash_and_close_failures) ... ok[0m
+2026-12-03T17:56:47.6691436Z [31;1mtest_pending_deadline_keeps_all_real_input_readers_until_positive_settlement (_res02_cpu_full_contract_4.OwnedFamilyTests.test_pending_deadline_keeps_all_real_input_readers_until_positive_settlement) ... ok[0m
+2026-12-03T17:56:47.6808595Z [31;1mtest_second_interrupt_during_event_probe_and_wait_cannot_release_readers (_res02_cpu_full_contract_4.OwnedFamilyTests.test_second_interrupt_during_event_probe_and_wait_cannot_release_readers) ... ok[0m
+2026-12-03T17:56:47.8355841Z [31;1mtest_changed_second_dll_cannot_reuse_first_build_observation (_res02_cpu_full_contract_4.ProducerReceiptTests.test_changed_second_dll_cannot_reuse_first_build_observation) ... ok[0m
+2026-12-03T17:56:47.8363380Z [31;1mtest_duplicate_receipt_keys_are_not_silently_overwritten (_res02_cpu_full_contract_4.ProducerReceiptTests.test_duplicate_receipt_keys_are_not_silently_overwritten) ... ok[0m
+2026-12-03T17:56:48.0383773Z [31;1mtest_original_two_builds_are_bound_to_actual_pe_bytes (_res02_cpu_full_contract_4.ProducerReceiptTests.test_original_two_builds_are_bound_to_actual_pe_bytes) ... ok[0m
+2026-12-03T17:56:48.1968853Z [31;1mtest_wrong_original_source_or_native_layout_cannot_be_relabelled (_res02_cpu_full_contract_4.ProducerReceiptTests.test_wrong_original_source_or_native_layout_cannot_be_relabelled) ... ok[0m
+2026-12-03T17:56:48.1976876Z [31;1mtest_artifact_must_have_authenticated_finite_digest_and_origin (_res02_cpu_full_contract_4.SourceAndSelectionTests.test_artifact_must_have_authenticated_finite_digest_and_origin) ... ok[0m
+2026-12-03T17:56:48.2000547Z [31;1mtest_missing_explicit_selection_refuses_before_source_or_filesystem (_res02_cpu_full_contract_4.SourceAndSelectionTests.test_missing_explicit_selection_refuses_before_source_or_filesystem) ... ok[0m
+2026-12-03T17:56:48.2018904Z [31;1mtest_plan_is_inert_and_does_not_select_an_executable_from_a_receipt (_res02_cpu_full_contract_4.SourceAndSelectionTests.test_plan_is_inert_and_does_not_select_an_executable_from_a_receipt) ... ok[0m
+2026-12-03T17:56:48.2029224Z [31;1mtest_qualified_producer_default_and_consumer_tuple_are_strict (_res02_cpu_full_contract_4.SourceAndSelectionTests.test_qualified_producer_default_and_consumer_tuple_are_strict) ... ok[0m
+2026-12-03T17:56:48.2040168Z [31;1mtest_run_must_be_the_literal_successful_original_attempt (_res02_cpu_full_contract_4.SourceAndSelectionTests.test_run_must_be_the_literal_successful_original_attempt) ... ok[0m
+2026-12-03T17:56:48.2113224Z [31;1mtest_archive_error_stays_primary_when_post_authentication_also_fails (_res02_cpu_full_contract_4.ZipTests.test_archive_error_stays_primary_when_post_authentication_also_fails) ... ok[0m
+2026-12-03T17:56:48.2224717Z [31;1mtest_authenticated_archive_hash_and_original_crc_are_both_mandatory (_res02_cpu_full_contract_4.ZipTests.test_authenticated_archive_hash_and_original_crc_are_both_mandatory) ... ok[0m
+2026-12-03T17:56:48.2898402Z [31;1mtest_fixed_members_are_extracted_and_every_crc_is_read_without_archived_exe (_res02_cpu_full_contract_4.ZipTests.test_fixed_members_are_extracted_and_every_crc_is_read_without_archived_exe) ... ok[0m
+2026-12-03T17:56:48.3616949Z [31;1mtest_flat_or_missing_member_layout_is_not_guessed (_res02_cpu_full_contract_4.ZipTests.test_flat_or_missing_member_layout_is_not_guessed) ... ok[0m
+2026-12-03T17:56:48.3848759Z [31;1mtest_original_snapshot_survives_the_hash_to_zip_open_boundary (_res02_cpu_full_contract_4.ZipTests.test_original_snapshot_survives_the_hash_to_zip_open_boundary) ... ok[0m
+2026-12-03T17:56:48.8389983Z [31;1mtest_unsafe_names_links_and_case_collisions_fail_closed (_res02_cpu_full_contract_4.ZipTests.test_unsafe_names_links_and_case_collisions_fail_closed) ... ok[0m
+2026-12-03T17:56:48.8404949Z [31;1m[0m
+2026-12-03T17:56:48.8407828Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T17:56:48.8427490Z [31;1mRan 148 tests in 14.296s[0m
+2026-12-03T17:56:48.8430492Z [31;1m[0m
+2026-12-03T17:56:48.8433124Z [31;1mOK[0m
+2026-12-03T17:56:57.4230040Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T17:56:57.4230590Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T17:56:57.4231065Z [36;1mforeach ($source in @('control', 'product')) {[0m
+2026-12-03T17:56:57.4231482Z [36;1m  $head = (git -C $source rev-parse HEAD).Trim()[0m
+2026-12-03T17:56:57.4231977Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Could not read source identity.' }[0m
+2026-12-03T17:56:57.4232569Z [36;1m  $expected = if ($source -eq 'control') { $env:GITHUB_SHA } else { $env:PRODUCT_SHA }[0m
+2026-12-03T17:56:57.4233094Z [36;1m  if ($head -ne $expected) { throw 'Source checkout changed.' }[0m
+2026-12-03T17:56:57.4234049Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T17:56:57.4235176Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed.' }[0m
+2026-12-03T17:56:57.4235674Z [36;1m}[0m
+2026-12-03T17:56:57.4269648Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:56:57.4270141Z env:
+2026-12-03T17:56:57.4270479Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:57.4270858Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:56:57.4271221Z   PYTHONUTF8: 1
+2026-12-03T17:56:57.4271521Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:56:57.4271901Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:57.4272208Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:56:57.4272542Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:57.4272821Z   DO_NOT_TRACK: 1
+2026-12-03T17:56:57.4273195Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.4273742Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:56:57.4274445Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.4274974Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.4275472Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.4276026Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-03T17:56:57.4276700Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-03T17:56:57.4277192Z ##[endgroup]
+2026-12-03T17:56:57.9532666Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T17:56:57.9533304Z with:
+2026-12-03T17:56:57.9533786Z   name: res02-fixed-cpu-inference-contracts-04ea3a36055562bf1bbdb97025313c011a65a760
+2026-12-03T17:56:57.9534558Z   path: D:\a\_temp/omnivoice-inference-controller-evidence/
+D:\a\_temp/omnivoice-inference-source-contracts/
+
+2026-12-03T17:56:57.9535162Z   if-no-files-found: error
+2026-12-03T17:56:57.9535493Z   retention-days: 14
+2026-12-03T17:56:57.9535790Z   compression-level: 6
+2026-12-03T17:56:57.9536073Z   overwrite: false
+2026-12-03T17:56:57.9536366Z   include-hidden-files: false
+2026-12-03T17:56:57.9536673Z   archive: true
+2026-12-03T17:56:57.9536923Z env:
+2026-12-03T17:56:57.9537247Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-03T17:56:57.9537971Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:56:57.9538486Z   PYTHONUTF8: 1
+2026-12-03T17:56:57.9538902Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T17:56:57.9539505Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:57.9539933Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T17:56:57.9540411Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T17:56:57.9540851Z   DO_NOT_TRACK: 1
+2026-12-03T17:56:57.9541350Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.9542113Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:56:57.9543955Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.9544472Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.9544980Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:56:57.9545546Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-03T17:56:57.9546248Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-03T17:56:57.9546874Z ##[endgroup]
+2026-12-03T17:56:58.1346096Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T17:56:58.1349035Z The least common ancestor is D:\a\_temp. This will be the root directory of the artifact
+2026-12-03T17:56:58.1349929Z With the provided path, there will be 5 files uploaded
+2026-12-03T17:56:58.1354302Z Artifact name is valid!
+2026-12-03T17:56:58.1355768Z Root directory input is valid!
+2026-12-03T17:56:58.4764615Z Uploading artifact: res02-fixed-cpu-inference-contracts-04ea3a36055562bf1bbdb97025313c011a65a760.zip
+2026-12-03T17:56:58.4800864Z Beginning upload of artifact content to blob storage
+2026-12-03T17:56:58.6946781Z Uploaded bytes 13898
+2026-12-03T17:56:58.7430096Z Finished uploading artifact content to blob storage!
+2026-12-03T17:56:58.7431339Z SHA256 digest of uploaded artifact is 66dc49527d4a599d9910814d0f7ac5dbbb39784cde5561c53b83ea6126969743
+2026-12-03T17:56:58.7431982Z Finalizing artifact upload
+2026-12-03T17:56:59.2408442Z Artifact res02-fixed-cpu-inference-contracts-04ea3a36055562bf1bbdb97025313c011a65a760 successfully finalized. Artifact ID 15756254523
+2026-12-03T17:56:59.2409639Z Artifact res02-fixed-cpu-inference-contracts-04ea3a36055562bf1bbdb97025313c011a65a760 has been successfully uploaded! Final size is 13898 bytes. Artifact ID is 15756254523
+2026-12-03T17:56:59.2415567Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47167655369/artifacts/15756254523
+2026-12-03T17:56:59.2735706Z Post job cleanup.
+2026-12-03T17:56:59.4602694Z Post job cleanup.
+2026-12-03T17:56:59.6498846Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:56:59.6796589Z git version 2.56.1.windows.1
+2026-12-03T17:56:59.6847423Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\0a6cad8d-cc38-4849-9a13-425fa9a2784a\.gitconfig'
+2026-12-03T17:56:59.6868912Z Temporarily overriding HOME='D:\a\_temp\0a6cad8d-cc38-4849-9a13-425fa9a2784a' before making global git config changes
+2026-12-03T17:56:59.6869719Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:56:59.6880033Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T17:56:59.7204217Z Removing SSH command configuration
+2026-12-03T17:56:59.7216873Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:56:59.7565394Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:57:00.2699380Z Removing HTTP extra header
+2026-12-03T17:57:00.2709870Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:57:00.3026081Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:57:00.8049563Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:57:00.8061763Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:57:00.8378618Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:57:01.4579181Z Post job cleanup.
+2026-12-03T17:57:01.6395715Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:57:01.6684737Z git version 2.56.1.windows.1
+2026-12-03T17:57:01.6739820Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\60335228-5fa4-4962-a25b-374e7600a119\.gitconfig'
+2026-12-03T17:57:01.6760534Z Temporarily overriding HOME='D:\a\_temp\60335228-5fa4-4962-a25b-374e7600a119' before making global git config changes
+2026-12-03T17:57:01.6761494Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:57:01.6772820Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T17:57:01.7078599Z Removing SSH command configuration
+2026-12-03T17:57:01.7089699Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:57:01.7404718Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:57:02.2412017Z Removing HTTP extra header
+2026-12-03T17:57:02.2422717Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:57:02.2741329Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:57:02.7739313Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:57:02.7751460Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:57:02.8068673Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:57:03.2922090Z Cleaning up orphan processes

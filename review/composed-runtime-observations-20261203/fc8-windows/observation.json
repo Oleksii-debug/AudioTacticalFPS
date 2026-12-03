@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "control": "fc8b8a152df1d957508c3937900fba4b1341e2f2",
+  "product": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+  "run": 47166237287,
+  "job": 144475479427,
+  "primary": {
+    "bytes": 3641756,
+    "sha256": "f4e59deb0f13dfefe82c200ea4ecdcb30047762ebf6ae006eb93d74e50b60e72"
+  },
+  "common": {
+    "declared_modules": 252,
+    "numeric_module_verdicts": 251,
+    "passed": 9368,
+    "failed": 6,
+    "skipped": 0,
+    "failed_modules": [
+      "tests/test_res12_broker_io_cleanup.py",
+      "tests/extract/test_res10_preset_snapshot.py",
+      "tests/operations/test_res12_reusable_lock_slots.py",
+      "scripts/qualification/res10/test_process_death_corpus.py"
+    ],
+    "missing_numeric_verdict": "scripts/qualification/res10/test_process_death_corpus.py",
+    "missing_junit": true,
+    "crash_observation": "The first [12] case reached the unchanged120s faulthandler dump; two Windows access-violation messages interrupted the stack. Last readable frames are pathlib.stat/exists and audio.jobs.checked_directory. This is not evidence of the600s outer deadline."
+  },
+  "fixture_corrections": {
+    "retained_slots": "108a821544a566965b49283c86c586fa2ad6abfb",
+    "windows_environment_id_and_reader_sharing": "a47715fdd645d960645a41a028cae1768c399e30",
+    "current_after_correction_windows_verdict": "NOT_RUN"
+  },
+  "limits": [
+    "Original FAIL remains FAIL; no test removed or expected outcome relaxed.",
+    "The native crash cause is not yet established."
+  ]
+}
