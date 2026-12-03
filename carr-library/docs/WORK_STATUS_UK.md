@@ -236,3 +236,13 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія й докази | Відкрита пов’язана дія |
 |---|---|---|---|
 | `DONE` | Фактичний old-head `3a4595e` search-query failure локалізовано до native label construction; наявний `9d3919f` fix і точну тотожність field blob у frozen b0/current 38d перевірено; існуючі 4 constructor cases додано до focused source gate | [Первинні NVDA events і source proof](acceptance/nvda-search-label-old3a-20261203/README_UK.md). Old module overlay: **4 FAIL**; відновлений exact `38d14c5d481c64aaa10f0046cc41093bd0fe82b0`: **71 PASS, 0 FAIL/SKIP**, clean checkout. Product/test implementation не змінено | Actual frozen b0 [run 47045563244](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045563244) — `QUEUED` на 07:40 UTC; старий native FAIL збережено. Manual/listening/Braille — `NOT_RUN`; новий native run не запитано |
+
+
+## 3 грудня 2026 — фактичні завершені компоненти frozen b0
+
+| Статус | Робота | Точні докази | Відкрита пов’язана дія |
+|---|---|---|---|
+| `DONE` | Встановлений Windows wheel: фактичні EPUBCheck/DAISY DTD positive й invalid controls, 13 source та 13 installed cases | [Фактичні journals/receipt](acceptance/b0-final-native-gates-20261203/README_UK.md); source `b0a14fea`, run 47045563172 | Повне ZIP/NVDA/сторонні читалки та слухове приймання окремі |
+| `DONE` | Trust client Windows/Linux: 11 suites/225 cases окремо на кожній платформі; Windows vault round trip і десять native controls | [Первинні докази](acceptance/b0-final-native-gates-20261203/acceptance.json); run 47045563183 | Production authority/підпис видавця не налаштовані |
+| `DONE` | HTTPS/TUF Windows/Linux: сім source suites/246 cases та окремо 24 actual TLS loopback cases на кожній платформі | [Первинні докази](acceptance/b0-final-native-gates-20261203/acceptance.json); run 47045561266 | Зовнішній update host/paid provider не перевірено цими синтетичними локальними кейсами |
+| `DONE` | Виправлено Windows fixture збій Qwen: три короткі parameter IDs зі збереженням повного oversize payload і всіх assertions | [Незмінений первинний FAIL](acceptance/res09-windows-aa0-fixture-failure.json); source fix [653290f](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/653290f8a0f71601df3adc85d7e2261098455195), root exact decorator readback | Повторне виконання source/native Qwen очікується; цей source fix не заявляє inference або якість перекладу |
