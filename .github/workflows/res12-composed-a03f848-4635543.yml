@@ -1,0 +1,52 @@
+name: RES12 composed recovery source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-composed-a03f848-4635543.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        candidate: [a03f848d809763e5e19e79fae8f07102dea4d12d, 4635543fe0ad1c664b2a5ac0a4c04ac73663782e]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.candidate }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ${{ matrix.candidate }}
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Broker and native lock composition
+        if: matrix.candidate == 'a03f848d809763e5e19e79fae8f07102dea4d12d'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = d80a5ca812dad36b0039b2fdb7a9eecdd059b5f0
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = 341380d41e9c6c459ebefda7067779c9fef91bcd
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_broker_io_cleanup.py)" = 23bf419e3a3ebb8919ef5366c5336b6dcd443df1
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_native_lock_nontruncating.py)" = eb82c8a9562fe4c60570631c01e2f4532df5248c
+          python scripts/ci_check.py tests/test_res12_broker_io_cleanup.py tests/test_res12_resource_boundaries.py
+      - name: POSIX acquisition regressions
+        if: matrix.candidate == 'a03f848d809763e5e19e79fae8f07102dea4d12d' && runner.os == 'Linux'
+        run: python scripts/ci_check.py tests/test_res12_native_lock_nontruncating.py
+      - name: Reader, restore, cancellation and ownership composition
+        if: matrix.candidate == '4635543fe0ad1c664b2a5ac0a4c04ac73663782e'
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_reader_close.py tests/storage/test_res12_restore_writer_close.py tests/audio/test_chunk_cache_budget.py tests/audio/test_res12_uncertain_receipt.py --junitxml=composition.xml
+          python scripts/ci_check.py tests/storage/test_library_backup.py tests/storage/test_pending_backup.py tests/storage/test_backup_boundary.py tests/storage/test_backup_pending_integration.py
