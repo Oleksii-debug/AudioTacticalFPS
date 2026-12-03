@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "source_commit": "989b12ffad6fc02f1adb1f1179d3ec5ab1f5ea90",
+  "source_tree": "9702d4e9caf307a0bb0f6a1b7242c767f2189a6a",
+  "application_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+  "application_run": 47107258303,
+  "run_id": 47107583642,
+  "job_id": 144257372943,
+  "workflow": ".github/workflows/res14-owner-bootstrap.yml",
+  "run_created_at": "2026-12-03T12:38:17Z",
+  "run_updated_at": "2026-12-03T13:01:56Z",
+  "accepted_scopes": {
+    "windows_strict_source": {
+      "status": "PASS",
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_seconds": 3.62,
+      "strict_seconds": 4.19
+    },
+    "native_powershell_parser": "PASS",
+    "actual_shipped_cmd_decline": "PASS"
+  },
+  "failure": {
+    "step": 7,
+    "at": "2026-12-03T13:01:50.5326020Z",
+    "kind": "CI fixture interpreter selection before helper execution",
+    "expression": "(Get-Command python.exe -CommandType Application).Source",
+    "observed": "Two application paths, Python3.11.9 and Python3.12.10, were returned and the PowerShell call operator rejected their combined value as an executable."
+  },
+  "not_run": [
+    "explicit Unicode shortcut writer",
+    "fresh wide shortcut readback",
+    "actual dummy shortcut launch",
+    "application evidence admission",
+    "owner product installation",
+    "installed runtime/voice/semantic qualification",
+    "final handoff binding and upload"
+  ],
+  "observations": {
+    "full_log_characters": 64123,
+    "full_log_utf8_bytes": 64158,
+    "log_start": "2026-12-03T13:01:19.6457712Z",
+    "log_end": "2026-12-03T13:01:53.8284219Z",
+    "source_ref": "8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+    "qualified_ref": "989b12ffad6fc02f1adb1f1179d3ec5ab1f5ea90",
+    "artifact_zip_downloaded": false
+  },
+  "artifact": {
+    "id": 15721576521,
+    "name": "res14-owner-bootstrap-evidence-989b12ffad6fc02f1adb1f1179d3ec5ab1f5ea90-1",
+    "size_in_bytes": 4325,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15721576521",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15721576521/zip",
+    "expired": false,
+    "created_at": "2026-12-03T13:01:51Z",
+    "expires_at": "2026-12-10T13:01:50Z",
+    "updated_at": "2026-12-03T13:01:51Z",
+    "digest": "sha256:e61c7f0069fba8adb17de30ed4432812e7f97ff1b3f9c9c6e3c74f62a4a1a339",
+    "workflow_run": {
+      "id": 47107583642,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res14-owner-bootstrap-qualified-e28-20261203",
+      "head_sha": "989b12ffad6fc02f1adb1f1179d3ec5ab1f5ea90"
+    }
+  },
+  "raw_files": [
+    {
+      "name": "owner-job.original.log",
+      "kind": "original tool-returned complete job log",
+      "utf8_bytes": 64158
+    },
+    {
+      "name": "workflow-run.original.json",
+      "kind": "original API content string",
+      "utf8_bytes": 14100
+    },
+    {
+      "name": "jobs.tool.json",
+      "kind": "unmodified tool response serialized as JSON",
+      "utf8_bytes": 4791
+    },
+    {
+      "name": "artifacts.tool.json",
+      "kind": "unmodified tool response serialized as JSON",
+      "utf8_bytes": 1123
+    }
+  ],
+  "interpretation": "The wide shortcut implementation has no observed native outcome in this run. The failure occurs at its host-interpreter invocation. Source/parser/declined-CMD PASS does not imply installed owner acceptance. No final user artifact was published.",
+  "proposed_correction": {
+    "scope": "One workflow line",
+    "baseline": "17919ac3d70ebb638debb2a08b4797086c634e7e",
+    "review_blob": "2aa6f13f417d3e51b7d65d2c58b9f422805cab69",
+    "source_change": "Use the exact actions/setup-python pythonLocation/python.exe instead of enumerating all python.exe commands.",
+    "execution": "NOT_RUN"
+  }
+}
