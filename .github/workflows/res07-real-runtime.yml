@@ -1,0 +1,91 @@
+name: RES-07 real CPU runtime qualification
+
+on:
+  push:
+    branches:
+      - resonance/supplied-asr-runtime-20261203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res07-real-cpu-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  actual-cpu:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Resolve the candidate CPU stack and retain exact wheel provenance
+        run: |
+          New-Item -ItemType Directory -Force res07-runtime-results | Out-Null
+          git rev-parse HEAD | Set-Content res07-runtime-results/tested-commit.txt
+          python -m pip install --only-binary=:all: --report res07-runtime-results/install-report.json faster-whisper==1.2.1 huggingface-hub==1.16.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip freeze --all | Set-Content res07-runtime-results/installed.txt
+          python -m py_compile scripts/qualification/res07/qualify_installed_cpu.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire the pinned model through the upstream client
+        run: |
+          python scripts/qualification/res07/qualify_installed_cpu.py prepare --work "$env:RUNNER_TEMP\res07-real-runtime" --report res07-runtime-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Generate the controlled English fixture using real Windows SAPI
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          try {
+            $voice = $synth.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -eq 'en-US' } | Select-Object -First 1
+            if ($null -eq $voice) { throw 'No real en-US SAPI voice is installed.' }
+            $synth.SelectVoice($voice.VoiceInfo.Name)
+            $synth.Rate = -1
+            $synth.SetOutputToWaveFile("$env:RUNNER_TEMP\res07-real-runtime\synthetic-sapi.wav",
+              (New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono)))
+            $synth.Speak((Get-Content res07-runtime-results/reference.txt -Raw))
+            $voice.VoiceInfo.Name | Set-Content res07-runtime-results/sapi-voice.txt
+          } finally {
+            $synth.Dispose()
+          }
+      - name: Execute actual CPU inference with interpreter egress blocked
+        run: |
+          $python = (Get-Command python.exe).Source
+          $rule = 'Resonance-ASR-' + [guid]::NewGuid().ToString()
+          New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $python -Action Block -Profile Any | Out-Null
+          try {
+            $env:HF_HUB_OFFLINE = '1'
+            $env:TRANSFORMERS_OFFLINE = '1'
+            python scripts/qualification/res07/qualify_installed_cpu.py execute --work "$env:RUNNER_TEMP\res07-real-runtime" --report res07-runtime-results --require-network-denied
+            if ($LASTEXITCODE -ne 0) { throw "Actual CPU qualification failed with code $LASTEXITCODE" }
+          } finally {
+            Remove-NetFirewallRule -DisplayName $rule
+          }
+      - name: Retain evidence without private worker, weights or runtime binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-real-cpu-${{ github.sha }}
+          path: carr-library/res07-runtime-results/
+          if-no-files-found: error
+          retention-days: 7
