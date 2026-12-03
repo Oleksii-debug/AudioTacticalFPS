@@ -1,0 +1,129 @@
+{
+  "schema": "res14-owner-1d4-metadata-source-root-review/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "candidate": "5171a4f9aefba7e34581c4e1c36652c9b9498667",
+  "tree": "2441e07b7c90b5e25af24ceb0eebde164c44f2cf",
+  "parent": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+  "workflow": "ad9ecd54ca5e5ca12656159a6d4d50861075fbdd",
+  "accepted_predecessor": "eb0a011e1fb539280464ce536d96f78784066667",
+  "literal_changes": [
+    {
+      "line": 4,
+      "before": "    branches: ['evidence/owner-sapi4-a184-artifacts-20261203']",
+      "after": "    branches: ['evidence/owner-sapi4-1d4-artifacts-20261203']"
+    },
+    {
+      "line": 10,
+      "before": "  group: owner-sapi4-a184-artifacts-${{ github.ref }}",
+      "after": "  group: owner-sapi4-1d4-artifacts-${{ github.ref }}"
+    },
+    {
+      "line": 21,
+      "before": "          EVIDENCE_ROOT: ${{ runner.temp }}/owner-sapi4-a184-verified-artifact",
+      "after": "          EVIDENCE_ROOT: ${{ runner.temp }}/owner-sapi4-1d4-verified-artifact"
+    },
+    {
+      "line": 39,
+      "before": "          SOURCE = \"a18472fb7d2625087ace215071aeb494c0f673cd\"",
+      "after": "          SOURCE = \"1d4cd712d808d1e123c68e77f750ea1c2976434e\""
+    },
+    {
+      "line": 40,
+      "before": "          TREE = \"3b1d30d622569beb96d4e4c12ac7056b05e83d35\"",
+      "after": "          TREE = \"02d414b2972b2a915e6d12d38dbb3978ea18e4e7\""
+    },
+    {
+      "line": 41,
+      "before": "          RUN = 47154539914",
+      "after": "          RUN = 47188407147"
+    },
+    {
+      "line": 42,
+      "before": "          JOB = 144424827641",
+      "after": "          JOB = 144546773026"
+    },
+    {
+      "line": 43,
+      "before": "          ARTIFACT = 15754855641",
+      "after": "          ARTIFACT = 15768901193"
+    },
+    {
+      "line": 44,
+      "before": "          ZIP_SIZE = 3480670",
+      "after": "          ZIP_SIZE = 3515258"
+    },
+    {
+      "line": 45,
+      "before": "          ZIP_SHA256 = \"109b21a32497e61d69bed83c76aa6b49c4346c3972f12a04b3a0e2b7bd29afa9\"",
+      "after": "          ZIP_SHA256 = \"818b2030c4db22e5d351e60be91a97e9a63e9ceadae44a1fcac2ba77b64b71ce\""
+    },
+    {
+      "line": 47,
+      "before": "          CORE_SHA = \"fd086a15ae49c19aca32e964a316a08e73f7d2597168e38791edd930775b0e95\"",
+      "after": "          CORE_SHA = \"015ef3f831b69153ca7f7549d28691bb3cecd13cb8be16fe0be644531a88bbbc\""
+    },
+    {
+      "line": 48,
+      "before": "          LOCAL_SHA = \"924744c910d326bd6edd55699e01a54af82b6b107269e02f96bdc074d29d5ff7\"",
+      "after": "          LOCAL_SHA = \"b6119e9f2afa41d9787f722ea229442c6bfaa12febe21b513bfea6742f198df7\""
+    },
+    {
+      "line": 52,
+      "before": "              \"core-installation-binding.json\": \"c3b614c6c906f891e3c1b959611eff2288199cd63ffe8e9d0faaf4b3d2052e31\",",
+      "after": "              \"core-installation-binding.json\": \"d84480a746f86858804d445561e15cd33035d1e163d134e87eb33b6eb1469aa2\","
+    },
+    {
+      "line": 53,
+      "before": "              \"windows-qualification.json\": \"f15418455d0e731842645f535ce03e6682b37dbf01692b4238b46f27f08fa746\",",
+      "after": "              \"windows-qualification.json\": \"0cbc592ca9fc485fa99ee0fc38d3e0b6b995a3765de85b68c3b0f86d275bc3ec\","
+    },
+    {
+      "line": 231,
+      "before": "              \"schema\": \"res14-owner-a184-original-artifact-metadata/1\", \"status\": \"PASS\",",
+      "after": "              \"schema\": \"res14-owner-1d4-original-artifact-metadata/1\", \"status\": \"PASS\","
+    },
+    {
+      "line": 251,
+      "before": "          print(\"OWNERA184_METADATA_BYTES=\" + str(len(encoded)), flush=True)",
+      "after": "          print(\"OWNER1D4_METADATA_BYTES=\" + str(len(encoded)), flush=True)"
+    },
+    {
+      "line": 252,
+      "before": "          print(\"OWNERA184_METADATA_SHA256=\" + hashlib.sha256(encoded).hexdigest(), flush=True)",
+      "after": "          print(\"OWNER1D4_METADATA_SHA256=\" + hashlib.sha256(encoded).hexdigest(), flush=True)"
+    },
+    {
+      "line": 255,
+      "before": "              print(\"OWNERA184_METADATA_BASE64=\" + data[offset:offset + 12000], flush=True)",
+      "after": "              print(\"OWNER1D4_METADATA_BASE64=\" + data[offset:offset + 12000], flush=True)"
+    }
+  ],
+  "unchanged_code_after_reverse": true,
+  "source_existing_files_preserved": 3279,
+  "changed_existing_paths": [],
+  "added_paths": [
+    ".github/workflows/res14-owner-sapi4-evidence.yml"
+  ],
+  "trigger_projection": {
+    "blob": "5bf3c0dc364b879e28dce765f0c0d8362c600bc1",
+    "all_61_current_workflow_identities_matched": true,
+    "all_43_existing_push_filters_refuse_branch": true,
+    "only_new_workflow_admitted": true
+  },
+  "bound_run": 47188407147,
+  "bound_job": 144546773026,
+  "primary": {
+    "blob": "9039e26c276c0e6522f9b6f979b75add11b5164a",
+    "bytes": 1135125,
+    "sha256": "7720cd0f1d28e89900f4272cc511853a96f364fda6474cfa82c06f7f6e497ffd",
+    "root_independent_retrieval_and_rehash": true
+  },
+  "artifact": {
+    "id": 15768901193,
+    "bytes": 3515258,
+    "sha256": "818b2030c4db22e5d351e60be91a97e9a63e9ceadae44a1fcac2ba77b64b71ce",
+    "fresh_api_readback": true
+  },
+  "scope": "Read-only completed-artifact recovery; exact raw ZIP and six selected original metadata members; unchanged redirect auth stripping and byte/path bounds; no checkout, application/model rerun or artifact upload",
+  "execution": "NOT_RUN"
+}

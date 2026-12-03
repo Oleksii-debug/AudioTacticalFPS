@@ -1,0 +1,544 @@
+{
+  "schema": "res14-final-owner-1d4-completion/1",
+  "status": "DONE_ACTUAL_OWNER_QUALIFICATION_AND_RETAINED_DELIVERY",
+  "source": {
+    "commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+    "root_tree": "02d414b2972b2a915e6d12d38dbb3978ea18e4e7",
+    "carr_tree": "51214cb0a7e91b7deccad50343ada28a097d5058",
+    "application_src_tree": "11898ea295ae4474a0d62bc48bdc0cdf183c7236",
+    "branch": "qualification/owner-sapi4-final-20261203"
+  },
+  "owner_execution": {
+    "run_id": 47188407147,
+    "job_id": 144546773026,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47188407147",
+    "status": "completed",
+    "conclusion": "success",
+    "all_steps_success": 21,
+    "source_identity": "Exact current source; no inherited execution",
+    "primary": {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/owner-job-144546773026.log",
+      "git_blob": "9039e26c276c0e6522f9b6f979b75add11b5164a",
+      "bytes": 1135125,
+      "sha256": "7720cd0f1d28e89900f4272cc511853a96f364fda6474cfa82c06f7f6e497ffd"
+    }
+  },
+  "source_and_installed_tests": {
+    "groups": [
+      {
+        "name": "offline_source",
+        "modules": 67,
+        "passed": 2434,
+        "failed": 0,
+        "skipped": 0,
+        "first_line": 490,
+        "last_line": 4094
+      },
+      {
+        "name": "numeric_loopback",
+        "modules": 4,
+        "passed": 173,
+        "failed": 0,
+        "skipped": 0,
+        "first_line": 4161,
+        "last_line": 4341
+      },
+      {
+        "name": "installed_source",
+        "modules": 11,
+        "passed": 355,
+        "failed": 0,
+        "skipped": 0,
+        "first_line": 5302,
+        "last_line": 5620
+      },
+      {
+        "name": "installed_audio",
+        "modules": 7,
+        "passed": 579,
+        "failed": 0,
+        "skipped": 0,
+        "first_line": 5914,
+        "last_line": 6601
+      }
+    ],
+    "all_pytest_exit_zero": true,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Four separately executed full-module selections; overlapping tests are not counted as a distinct global union."
+  },
+  "declared_installed_inventory": {
+    "count": 475,
+    "observations": 18,
+    "all_observations_equal": true,
+    "definition": "Complete declared Python-file inventory verified against this exact source checkout, including the installed/bootstrap contract; not a count of plain src/*.py files."
+  },
+  "actual_installation": {
+    "status": "INSTALLED",
+    "offline_install": "PASS",
+    "installed_payload_integrity": "PASS",
+    "shortcut_target_integrity": "PASS",
+    "core_manifest_sha256": "015ef3f831b69153ca7f7549d28691bb3cecd13cb8be16fe0be644531a88bbbc",
+    "owner_local_manifest_sha256": "b6119e9f2afa41d9787f722ea229442c6bfaa12febe21b513bfea6742f198df7",
+    "core_payload_files": 4354,
+    "local_payload_files": 4363,
+    "core_native_runtime": false,
+    "local_native_runtime": true,
+    "transferred_native_runtime": false
+  },
+  "installed_native_scope": {
+    "semantic_and_ocr": "PASS in current owner job",
+    "desktop_and_ocr_controls": "PASS in current owner job",
+    "piper_studio": {
+      "status": "PASS",
+      "actual_phases": [
+        "real_three_speaker_bilingual_render",
+        "completed_render_reuse",
+        "selective_real_speech_rerender",
+        "backup_restore_and_cache_reuse",
+        "installed_studio_module_origins"
+      ]
+    },
+    "ukrainian_setup_and_reader": {
+      "status": "PASS",
+      "cases": [
+        {
+          "case": "installed-helper-download-prepare-register",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-0/plain",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-0/stress-a",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-0/stress-o",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-1/plain",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-1/stress-a",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-1/stress-o",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-2/plain",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-2/stress-a",
+          "status": "PASS"
+        },
+        {
+          "case": "speaker-2/stress-o",
+          "status": "PASS"
+        },
+        {
+          "case": "explicit-native-rate-volume",
+          "status": "PASS"
+        },
+        {
+          "case": "foreign-language",
+          "status": "PASS"
+        },
+        {
+          "case": "mixed-incompatible-text",
+          "status": "PASS"
+        },
+        {
+          "case": "unsupported-numerals",
+          "status": "PASS"
+        },
+        {
+          "case": "actual-reader-pcm-cursor-release-resume",
+          "status": "PASS"
+        }
+      ]
+    },
+    "sapi4_setup": {
+      "status": "PASS",
+      "checks": 22,
+      "worker_launches": 1,
+      "discovery_attempts": 2,
+      "source_module_hashes": 274,
+      "actual_x86_host_firewall": "ActiveStore readback, Outbound Block, C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "cancellation_scope": "Stop and modal close after queued entry, before second COM launch",
+      "real_voice_synthesis": "NOT_RUN",
+      "voice_license": "NOT_CLEARED"
+    }
+  },
+  "native_accessibility": {
+    "status": "PASS",
+    "locales": [
+      {
+        "language": "en",
+        "checks": 33,
+        "assistant_control_count": 23,
+        "assistant_status": "PASS",
+        "actual_model_inference": "NOT_RUN",
+        "plan_submission": "NOT_RUN",
+        "initial_run_and_pause_disabled": true,
+        "jobs_unchanged": true,
+        "profiles_unchanged": true,
+        "source_unchanged": true,
+        "chosen_output_empty": true,
+        "opaque_fields_unchanged": true,
+        "ordinary_close": true,
+        "native_model_speech": [
+          "Preview plan   button   Alt plus   p",
+          "Propose with local model   button   Alt plus   m"
+        ],
+        "native_preview_speech": [
+          "Preview plan   button   Alt plus   p"
+        ],
+        "native_close_speech": [
+          "Propose with local model   button   Alt plus   m",
+          "Saved jobs   button   Alt plus   j",
+          "Help   button   Alt plus   h",
+          "Close   button   Alt plus   c",
+          "Resonance  "
+        ],
+        "completion_speech": [
+          "Resonance   unavailable  ",
+          "edit   read only   Opening source reader; complete; 100 percent ; The operation returned its verified result dot  dot  ",
+          "Read book — Resonance fixture   dialog  ",
+          "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  "
+        ],
+        "observations_sha256": "f152815fcd4fd57b5a917b1dbec52dfad08c88ccb7ee2d2dae9714b27673ae8b"
+      },
+      {
+        "language": "uk",
+        "checks": 33,
+        "assistant_control_count": 23,
+        "assistant_status": "PASS",
+        "actual_model_inference": "NOT_RUN",
+        "plan_submission": "NOT_RUN",
+        "initial_run_and_pause_disabled": true,
+        "jobs_unchanged": true,
+        "profiles_unchanged": true,
+        "source_unchanged": true,
+        "chosen_output_empty": true,
+        "opaque_fields_unchanged": true,
+        "ordinary_close": true,
+        "native_model_speech": [
+          "Переглянути план (P)   button   Alt plus   p",
+          "Запропонувати план локальною моделлю (M)   button   Alt plus   m"
+        ],
+        "native_preview_speech": [
+          "Переглянути план (P)   button   Alt plus   p"
+        ],
+        "native_close_speech": [
+          "Запропонувати план локальною моделлю (M)   button   Alt plus   m",
+          "Збережені завдання (J)   button   Alt plus   j",
+          "Довідка (H)   button   Alt plus   h",
+          "Закрити (C)   button   Alt plus   c",
+          "Резонанс  "
+        ],
+        "completion_speech": [
+          "Резонанс   unavailable  ",
+          "edit   read only   Відкриття читача джерела; Завершено; 100 percent ; Отримано перевірений результат операції dot  dot  ",
+          "Читання книжки — Resonance fixture   dialog  ",
+          "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  "
+        ],
+        "observations_sha256": "78ce5a18f1abf4b95c66cfe4eb361871a93b1947ddf0bc3f3dbb82d70cf07a24"
+      }
+    ],
+    "observation": "Actual NVDA speech/focus events with native keyboard input, exact control/PID/name/speech and unchanged deadline guards.",
+    "new_uk_model_preview_close": "All three corrected native-caption navigation phases passed in this exact run.",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "braille": "NOT_RUN"
+  },
+  "retained_delivery": {
+    "status": "DRAFT_RETAINED",
+    "release_id": 468280174,
+    "tag_name": "resonance-owner-delivery-47188407147-1",
+    "owner_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/tag/untagged-8136d622f93c4c87f1e7",
+    "draft": true,
+    "container_default_branch": "main",
+    "container_base_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "generated_source_archives_are_candidate": false,
+    "artifact_source_commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+    "artifact_source_tree": "02d414b2972b2a915e6d12d38dbb3978ea18e4e7",
+    "qualification_sha256": {
+      "core-bundle-manifest.json": "015ef3f831b69153ca7f7549d28691bb3cecd13cb8be16fe0be644531a88bbbc",
+      "core-installation-binding.json": "d84480a746f86858804d445561e15cd33035d1e163d134e87eb33b6eb1469aa2",
+      "local-bundle-manifest.json": "b6119e9f2afa41d9787f722ea229442c6bfaa12febe21b513bfea6742f198df7",
+      "native-runtime-manifest.json": "a47664107c3e7eef7965ca991450782a34f08d723b9fe7081593aaf7ab7e0e3c",
+      "windows-qualification.json": "0cbc592ca9fc485fa99ee0fc38d3e0b6b995a3765de85b68c3b0f86d275bc3ec"
+    },
+    "combined_archive": {
+      "bytes": 797250465,
+      "entries": 4355,
+      "manifest_sha256": "015ef3f831b69153ca7f7549d28691bb3cecd13cb8be16fe0be644531a88bbbc",
+      "name": "Resonance-Windows-1d4cd712d808.zip",
+      "payload_bytes": 796168211,
+      "sha256": "d1efb1cf007f16e1bacab641f506c82de7ce2dc78f8828ab454a5c7763bfbe79",
+      "source_commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e"
+    },
+    "assets": [
+      {
+        "id": 828842045,
+        "name": "delivery-verification.json",
+        "bytes": 1725,
+        "sha256": "159d33d4b7f330d1710894d98cd7a2a2e2f53131068d9ce50ef1fc0b01b92ae6",
+        "state": "uploaded",
+        "browser_download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/download/untagged-8136d622f93c4c87f1e7/delivery-verification.json"
+      },
+      {
+        "id": 828819139,
+        "name": "Resonance-Windows-1d4cd712d808.zip",
+        "bytes": 797250465,
+        "sha256": "d1efb1cf007f16e1bacab641f506c82de7ce2dc78f8828ab454a5c7763bfbe79",
+        "state": "uploaded",
+        "browser_download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/download/untagged-8136d622f93c4c87f1e7/Resonance-Windows-1d4cd712d808.zip"
+      },
+      {
+        "id": 828842088,
+        "name": "START_HERE_UK.txt",
+        "bytes": 1844,
+        "sha256": "63999978fce7a26d94b63de350825f194fcf7222f92d464eeae1edc845d4d625",
+        "state": "uploaded",
+        "browser_download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/download/untagged-8136d622f93c4c87f1e7/START_HERE_UK.txt"
+      },
+      {
+        "id": 828833034,
+        "name": "Universal-Research-Library-Application-1d4cd712d808.zip",
+        "bytes": 364677205,
+        "sha256": "511caa38b81cf291edf567995887a1f9919085f29eba7f345f12de961d5df869",
+        "state": "uploaded",
+        "browser_download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/download/untagged-8136d622f93c4c87f1e7/Universal-Research-Library-Application-1d4cd712d808.zip"
+      },
+      {
+        "id": 828837262,
+        "name": "Universal-Research-Library-Sources-1d4cd712d808.zip",
+        "bytes": 311594934,
+        "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243",
+        "state": "uploaded",
+        "browser_download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/download/untagged-8136d622f93c4c87f1e7/Universal-Research-Library-Sources-1d4cd712d808.zip"
+      }
+    ],
+    "all_five_live_api_size_digest_name_ids_match_primary": true,
+    "release_delivery_archive_download": "NOT_RUN_IN_THIS_EVIDENCE_COLLECTION; actual producer verifies exact union and final remote asset digests"
+  },
+  "raw_metadata_verification": {
+    "status": "PASS",
+    "controller_commit": "5171a4f9aefba7e34581c4e1c36652c9b9498667",
+    "controller_tree": "2441e07b7c90b5e25af24ceb0eebde164c44f2cf",
+    "workflow_blob": "ad9ecd54ca5e5ca12656159a6d4d50861075fbdd",
+    "run_id": 47193895347,
+    "job_id": 144566538518,
+    "all_steps_success": 3,
+    "artifact_id": 15768901193,
+    "artifact_download": {
+      "bytes": 3515258,
+      "redirect_hosts": [
+        {
+          "host": "productionresultssa9.blob.core.windows.net",
+          "status": 302
+        }
+      ],
+      "sha256": "818b2030c4db22e5d351e60be91a97e9a63e9ceadae44a1fcac2ba77b64b71ce",
+      "status": "DOWNLOADED"
+    },
+    "archive_members": 57,
+    "selected_members": {
+      "core-bundle-manifest.json": {
+        "bytes": 545713,
+        "crc32": "b9556413",
+        "expected_sha256": "015ef3f831b69153ca7f7549d28691bb3cecd13cb8be16fe0be644531a88bbbc",
+        "manifest_summary": {
+          "bundled_native_runtime": false,
+          "bundled_python": true,
+          "payload_files": 4354,
+          "source_commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+          "source_tree": "02d414b2972b2a915e6d12d38dbb3978ea18e4e7",
+          "target": "Windows x64 / CPython 3.11"
+        },
+        "raw_zip_member": "core-bundle-manifest.json",
+        "sha256": "015ef3f831b69153ca7f7549d28691bb3cecd13cb8be16fe0be644531a88bbbc"
+      },
+      "core-installation-binding.json": {
+        "bytes": 946,
+        "crc32": "accbefe0",
+        "expected_sha256": "d84480a746f86858804d445561e15cd33035d1e163d134e87eb33b6eb1469aa2",
+        "raw_zip_member": "core-installation-binding.json",
+        "sha256": "d84480a746f86858804d445561e15cd33035d1e163d134e87eb33b6eb1469aa2"
+      },
+      "installed-sapi4-firewall.json": {
+        "bytes": 377,
+        "crc32": "65e57f39",
+        "expected_sha256": null,
+        "raw_zip_member": "installed-sapi4-firewall.json",
+        "sha256": "c05c42dac5fd2568937556173c1fe38d8384cd0c5add2c72be14d72dc8f6a2ea"
+      },
+      "installed-sapi4-setup.json": {
+        "bytes": 31985,
+        "crc32": "a6a6d969",
+        "expected_sha256": null,
+        "raw_zip_member": "installed-sapi4-setup.json",
+        "sha256": "0c742c3d6a3da723dfe190e1306d80e5cb10fc5fbe89a4b3bcc0827c503d3b01"
+      },
+      "local-bundle-manifest.json": {
+        "bytes": 546750,
+        "crc32": "ad3fbab8",
+        "expected_sha256": "b6119e9f2afa41d9787f722ea229442c6bfaa12febe21b513bfea6742f198df7",
+        "manifest_summary": {
+          "bundled_native_runtime": true,
+          "bundled_python": true,
+          "payload_files": 4363,
+          "source_commit": "1d4cd712d808d1e123c68e77f750ea1c2976434e",
+          "source_tree": "02d414b2972b2a915e6d12d38dbb3978ea18e4e7",
+          "target": "Windows x64 / CPython 3.11"
+        },
+        "raw_zip_member": "local-bundle-manifest.json",
+        "sha256": "b6119e9f2afa41d9787f722ea229442c6bfaa12febe21b513bfea6742f198df7"
+      },
+      "windows-qualification.json": {
+        "bytes": 768,
+        "crc32": "bf78fd48",
+        "expected_sha256": "0cbc592ca9fc485fa99ee0fc38d3e0b6b995a3765de85b68c3b0f86d275bc3ec",
+        "raw_zip_member": "windows-qualification.json",
+        "sha256": "0cbc592ca9fc485fa99ee0fc38d3e0b6b995a3765de85b68c3b0f86d275bc3ec"
+      }
+    },
+    "four_small_original_files_base64_decoded_sha256_checked_and_git_readback_exact": true,
+    "manifest_full_inventory_not_emitted": true,
+    "application_or_model_execution": "NONE_BY_COLLECTOR",
+    "guard_delta": "Only 18 actual identity/reporting literals versus accepted eb0a; original transport/redirect/auth stripping/raw ZIP/member/structure guards unchanged"
+  },
+  "evidence_encoding": {
+    "primary": "UTF-8 text returned by primary job-log API; length/SHA256 retained and Git blob readback exact",
+    "log_extracted": "All 37 parsed JSON objects plus exact timestamp-stripped log text preserved; not presented as original on-disk JSON serialization",
+    "raw_metadata": "Strict downloaded ZIP byte count/SHA before member parsing; four original small JSON files preserved byte-for-byte; two manifest raw member SHA/length/summary recorded",
+    "release_api": "Live API metadata independently matched against successful producer retention; no claim of downloading the 797250465-byte delivery ZIP"
+  },
+  "prior_failures": {
+    "owner_129e": "Preserved FAILURE; not reclassified",
+    "raw_cause_evidence_commit": "ce9242ec591924f6b20e8987e49a9e337f6a7475",
+    "raw_cause_completion_blob": "fc61ce1373e4c6ba26471327296039e3179e4c77",
+    "current_probe_blob": "2befc099f707a3f42e2a4c36fd5f108f757c51e0",
+    "root_fix_review_blob": "f6cd0e1da1e95bb984d07cd17d19bf524e4f077e",
+    "older_67094_shortcut_inner_cause": "NOT_CONFIRMED; current1d4 installation independently PASS"
+  },
+  "independent_reviews": {
+    "root_actual_owner_and_raw_metadata": "47b17638761b3b99e1eb51baf748b1a42fcef211",
+    "root_collector_source": "ab0f863463f494d6f9d85a95885e5e8d3d42bf90",
+    "release_audit": "Independent source and factual ACCEPT: primary/reports/raw4 hashes, raw ZIP/manifest roles, 33 EN+33 UK and actual bounds; no additional execution."
+  },
+  "evidence_files": [
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/owner-job-144546773026.log",
+      "git_blob": "9039e26c276c0e6522f9b6f979b75add11b5164a",
+      "bytes": 1135125,
+      "sha256": "7720cd0f1d28e89900f4272cc511853a96f364fda6474cfa82c06f7f6e497ffd"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/source-suite-results.log-extracted.json",
+      "git_blob": "4274ab0ebfef8ca2dda38f6e5c1a75843eb38a2e",
+      "bytes": 22776,
+      "sha256": "54a8760960d6aa15b576cbe03e47e94236e2d4e23bca416f07caa85c750d455a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/primary-json-records.log-extracted.json",
+      "git_blob": "fc47bad45808fc38398bd975ec98dc277d896d29",
+      "bytes": 331113,
+      "sha256": "a58ffb26b8f8a04cdb0ad72aa932df6c6c63657c496e212f68a44699ede2b6f4"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/nvda-and-inventory-summary.log-extracted.json",
+      "git_blob": "bd9d5e9b1e259777e90f532385d5bedb8b2e6fdf",
+      "bytes": 16884,
+      "sha256": "444f31e6bf5c96bdab2df9968af0696d1d9346e8bfc255f10739b0d5af42fafa"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/workflow-jobs.api-readback.json",
+      "git_blob": "3a972291959a8815a1b9f70067f047de678a376f",
+      "bytes": 4356,
+      "sha256": "e58504648c59aeecc16da63976ebd61145aaaa472f2cd9f88d3eda53d95338d8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/workflow-run.api-readback.json",
+      "git_blob": "cdf8dec8272b1336f0c6190ab5fb703ee332087e",
+      "bytes": 13984,
+      "sha256": "c2b82bad6d94d1b97d5bde2239654d567616627fa91490ea3fd53645450b52e3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/actions-artifacts.api-readback.json",
+      "git_blob": "b98be43a351e6cbabc37955d03e8e079fecccf77",
+      "bytes": 1849,
+      "sha256": "df9a318868b57551551313fe7472fd2da7d256d9b918e25e4d99d2794b19ee41"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/draft-release.api-readback.json",
+      "git_blob": "c2a0430fc1e2764a37e177f8b401f078623e21b9",
+      "bytes": 11516,
+      "sha256": "11281df83112054558b5693a7e579f22162b68eaa3c315638f85bc9b48753fc9"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/collector-job-144566538518.log",
+      "git_blob": "28dd5c48dea254701ea7886a53a8f18a01603a6b",
+      "bytes": 91099,
+      "sha256": "a82840a8d909de4a50fcee2b09d6d1283b66f763c695cbd3ea292c5991fa17d1"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/artifact-metadata.original.json",
+      "git_blob": "08eef74adf333a0428d46394ef333be418fe9a98",
+      "bytes": 49535,
+      "sha256": "63106592942cb14b46a565efc0c97bc00bd854d620736d05216edff3fc250b20"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/original/core-installation-binding.json",
+      "git_blob": "350b8016ce235559cbe262d482c3853d94367977",
+      "bytes": 946,
+      "sha256": "d84480a746f86858804d445561e15cd33035d1e163d134e87eb33b6eb1469aa2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/original/installed-sapi4-firewall.json",
+      "git_blob": "67155abfa0873bbba979f295d9415421028e48f7",
+      "bytes": 377,
+      "sha256": "c05c42dac5fd2568937556173c1fe38d8384cd0c5add2c72be14d72dc8f6a2ea"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/original/installed-sapi4-setup.json",
+      "git_blob": "4a349b6d2e36a8908b7ebb942e760729151e2463",
+      "bytes": 31985,
+      "sha256": "0c742c3d6a3da723dfe190e1306d80e5cb10fc5fbe89a4b3bcc0827c503d3b01"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/original/windows-qualification.json",
+      "git_blob": "cb76f939cd7cae65366638fee7372e0e9d95db77",
+      "bytes": 768,
+      "sha256": "0cbc592ca9fc485fa99ee0fc38d3e0b6b995a3765de85b68c3b0f86d275bc3ec"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/root-independent-review.json",
+      "git_blob": "47b17638761b3b99e1eb51baf748b1a42fcef211",
+      "bytes": 6763,
+      "sha256": "3a5ebfe34ef3f1eb37e85e6923a9b31376f555a96b1e9565a711f956c15cf231"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/root-controller-review.json",
+      "git_blob": "ab0f863463f494d6f9d85a95885e5e8d3d42bf90",
+      "bytes": 5411,
+      "sha256": "62c783a17338877bf5eec017ca01e5a20516a98d3b5f65d762891e6b6f52b31e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-owner-1d4cd7-20261203/raw-artifact-metadata/trigger-projection.json",
+      "git_blob": "5bf3c0dc364b879e28dce765f0c0d8362c600bc1",
+      "bytes": 29368,
+      "sha256": "96fd5e2f6472fe6986e185ed9b4c6bed2ade9788d245f0310623990c5776b5ed"
+    }
+  ],
+  "repository_change": "Evidence only; this completion does not change application source, owner ref, product identity, or prior execution outcomes."
+}
