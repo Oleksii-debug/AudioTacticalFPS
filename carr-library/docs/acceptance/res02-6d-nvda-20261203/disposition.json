@@ -1,0 +1,97 @@
+{
+  "schema": "res02-historical-nvda-disposition/1",
+  "source_commit": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3",
+  "run_id": 47018811937,
+  "status": "FAIL",
+  "primary": [
+    {
+      "language": "en",
+      "job": 143955028495,
+      "raw_log_blob": "4d514a04984cf436254878763b2ee030e27b036c",
+      "report": {
+        "schema": "resonance-actual-nvda/1",
+        "status": "FAIL",
+        "commit": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3",
+        "ui_language": "en",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "nvda_version": "2026.3.1",
+        "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+        "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+        "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+        "observer_sha256": "8621a548e2c6d17435f36c3f3e8c4f44e38fc0eebcb3a73fe3fd9c764b743e45",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "application_installation": "NOT_RUN",
+        "checks": [],
+        "nvda_startup": {
+          "sequence": 2,
+          "kind": "startup_complete",
+          "nonce": "a7d59a3c63d770b7c1e48fa8fa0005cf71ecac9b8e1ba8cc",
+          "monotonic": 288.4018256,
+          "nvda_version": "2026.3.1",
+          "synthesizer": "oneCore",
+          "nvda_pid": 2700
+        },
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 293, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: NVDA observes the initial search field: focus='Search words or phrase'; required speech=('Search words or phrase',)\n"
+        ],
+        "foreground_input_checks": [],
+        "observations_sha256": "51fe5a7c2040f7137b4aa59d9bd504830404ac2768a56412db967c7c627ff822",
+        "nvda_automated_speech_and_focus": "FAIL"
+      }
+    },
+    {
+      "language": "uk",
+      "job": 143955028911,
+      "raw_log_blob": "0a29c17cdede64568de1ece46d509dc3f5fac7ec",
+      "report": {
+        "schema": "resonance-actual-nvda/1",
+        "status": "FAIL",
+        "commit": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3",
+        "ui_language": "uk",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "nvda_version": "2026.3.1",
+        "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+        "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+        "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+        "observer_sha256": "8621a548e2c6d17435f36c3f3e8c4f44e38fc0eebcb3a73fe3fd9c764b743e45",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "application_installation": "NOT_RUN",
+        "checks": [],
+        "nvda_startup": {
+          "sequence": 2,
+          "kind": "startup_complete",
+          "nonce": "7975cd9f8a546fa4ba518ba333ab17df9478ee1d083c7b07",
+          "monotonic": 206.986933,
+          "nvda_version": "2026.3.1",
+          "synthesizer": "oneCore",
+          "nvda_pid": 4488
+        },
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 293, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: NVDA observes the initial search field: focus='Пошукові слова або фраза'; required speech=('Пошукові слова або фраза',)\n"
+        ],
+        "foreground_input_checks": [],
+        "observations_sha256": "f7b162b24d50c05595ead80282ac79a0ad761346855e4e939ab12ce344fd6579",
+        "nvda_automated_speech_and_focus": "FAIL"
+      }
+    }
+  ],
+  "disposition": {
+    "stage": "Initial main search field announcement; both language jobs exit before later keyboard checks.",
+    "current_candidate": "1c0d4cc2bdfc9df127a0894634408fc66c4f463f",
+    "included_source_correction": "Frozen c0 main-panel native labels and sibling/tab-order correction from accepted #1469, together with Search Center labels. No assertions relaxed.",
+    "current_actual_result": "NOT_RUN; separate current NVDA gate47033978472 and installed owner gate47033978487.",
+    "manual_nvda": "NOT_RUN"
+  }
+}
