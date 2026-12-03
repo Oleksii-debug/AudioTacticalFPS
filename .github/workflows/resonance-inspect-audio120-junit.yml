@@ -1,0 +1,218 @@
+name: Inspect original audio120 JUnit evidence
+on:
+  push:
+    branches: [resonance/inspect-audio120-junit-20261203-764ac38]
+    paths: [.github/workflows/resonance-inspect-audio120-junit.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact failed audio artifact without executing its contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import xml.etree.ElementTree as ET
+          import zipfile
+          
+          REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
+          RUN = 47195643280
+          JOB = 144572859504
+          SOURCE = "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+          ARTIFACT_ID = 15778816711
+          EXPECTED_SIZE = 314851
+          EXPECTED_SHA = "f88d66fbfa0c9885899f5f75bcb0f25414f83da1316a13003a0840be65dad67a"
+          EXPECTED_NAME = "carr-audio-" + SOURCE + "-1"
+          USER_AGENT = "Resonance-audio120-junit-evidence-inspection"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in original evidence.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in original evidence.")
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": USER_AGENT}
+          base = "https://api.github.com/repos/" + REPOSITORY
+          
+          def api_json(path):
+              try:
+                  with opener.open(Request(base + path, headers=headers), timeout=30) as response:
+                      require(response.status == 200, "Original metadata status is not successful.")
+                      data = response.read(1024**2 + 1)
+              except (HTTPError, URLError, TimeoutError, OSError):
+                  raise RuntimeError("Original metadata could not be retrieved.") from None
+              require(len(data) <= 1024**2, "Original metadata exceeds its bounded size.")
+              return json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=bad_constant)
+          
+          run = api_json("/actions/runs/" + str(RUN))
+          require(run["id"] == RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1
+                  and run["status"] == "completed" and run["conclusion"] == "failure"
+                  and run["path"] == ".github/workflows/carr-audio.yml",
+                  "Original run does not match the failed complete audio gate.")
+          job = api_json("/actions/jobs/" + str(JOB))
+          require(job["id"] == JOB and job["run_id"] == RUN and job["head_sha"] == SOURCE
+                  and job["status"] == "completed" and job["conclusion"] == "failure"
+                  and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",
+                  "Original job identity differs.")
+          steps = {row["number"]: row for row in job["steps"]}
+          require(all(steps[number]["conclusion"] == "success" for number in range(1, 15))
+                  and steps[15]["name"] == "Run provider safety, source integrity and audio recovery regressions"
+                  and steps[15]["conclusion"] == "failure",
+                  "Original native/source step outcomes differ.")
+          artifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))
+          require(artifact["id"] == ARTIFACT_ID and artifact["name"] == EXPECTED_NAME
+                  and artifact["size_in_bytes"] == EXPECTED_SIZE
+                  and artifact["digest"] == "sha256:" + EXPECTED_SHA
+                  and artifact["expired"] is False
+                  and artifact["workflow_run"]["id"] == RUN
+                  and artifact["workflow_run"]["head_sha"] == SOURCE,
+                  "Original artifact metadata differs.")
+          request = Request(base + "/actions/artifacts/" + str(ARTIFACT_ID) + "/zip", headers=headers)
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": USER_AGENT})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+              headers.pop("Authorization", None)
+          try:
+              with response:
+                  require(response.status == 200, "The original artifact status is not successful.")
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "Original artifact bytes differ from the failed audio run.")
+          
+          files, selected = {}, {}
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 2000 and len(set(names)) == len(names)
+                      and len({name.casefold() for name in names}) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 64 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(entry.filename and not name.is_absolute()
+                          and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and "\x00" not in entry.filename and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                          and 0 <= entry.file_size <= 32 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  if name.name in ("audio-source.xml", "audio-collection.json"):
+                      require(name.name not in selected, "Ambiguous original report path.")
+                      selected[name.name] = (entry.filename, data)
+          
+          require(set(selected) == {"audio-source.xml", "audio-collection.json"},
+                  "The original complete audio reports are missing.")
+          xml_path, xml_bytes = selected["audio-source.xml"]
+          require(b"<!DOCTYPE" not in xml_bytes.upper() and b"<!ENTITY" not in xml_bytes.upper(),
+                  "Original JUnit contains an unsupported declaration.")
+          root = ET.fromstring(xml_bytes)
+          require(root.tag in ("testsuites", "testsuite"), "Original JUnit root differs.")
+          suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+          require(suites and len(suites) <= 100, "Original JUnit suites differ.")
+          cases = list(root.iter("testcase"))
+          require(0 < len(cases) <= 100000, "Original JUnit case count exceeds its bound.")
+          failures, errors, skipped = [], [], []
+          passed = 0
+          for case in cases:
+              outcomes = [element for element in case if element.tag in ("failure", "error", "skipped")]
+              if not outcomes:
+                  passed += 1
+              for element in outcomes:
+                  record = {"case": dict(case.attrib), "kind": element.tag,
+                            "attributes": dict(element.attrib), "text": "".join(element.itertext())}
+                  (failures if element.tag == "failure" else errors if element.tag == "error" else skipped).append(record)
+          collection_path, collection_bytes = selected["audio-collection.json"]
+          require(len(collection_bytes) <= 64 * 1024, "Original collection report exceeds its bound.")
+          collection = json.loads(collection_bytes.decode("utf-8-sig"),
+                                  object_pairs_hook=unique, parse_constant=bad_constant)
+          declared = {key: sum(int(suite.attrib.get(key, "0")) for suite in suites)
+                      for key in ("tests", "failures", "errors", "skipped")}
+          actual = {"tests": len(cases), "passed": passed, "failures": len(failures),
+                    "errors": len(errors), "skipped": len(skipped)}
+          report = {
+              "inspection": "COMPLETE_ORIGINAL_ARTIFACT_READ",
+              "repository": REPOSITORY, "source_commit": SOURCE, "run_id": RUN,
+              "run_attempt": 1, "job_id": JOB, "original_run_conclusion": run["conclusion"],
+              "original_job_conclusion": job["conclusion"],
+              "original_job_started_at": job["started_at"], "original_job_completed_at": job["completed_at"],
+              "original_regression_step": {key: steps[15].get(key) for key in
+                  ("number", "name", "conclusion", "started_at", "completed_at")},
+              "first_fourteen_steps": [{key: steps[number].get(key) for key in
+                  ("number", "name", "conclusion")} for number in range(1, 15)],
+              "artifact_id": ARTIFACT_ID, "artifact_name": EXPECTED_NAME,
+              "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+              "archive_members": len(entries), "ordinary_files": len(files),
+              "files": files, "junit_path": xml_path, "collection_path": collection_path,
+              "collection": collection, "junit_suites": [dict(suite.attrib) for suite in suites],
+              "declared_counts": declared, "observed_counts": actual,
+              "declared_counts_match_cases": all(declared[key] == actual[key] for key in declared),
+              "collection_matches_junit": collection.get("collected") == len(cases),
+              "complete_failures": failures, "complete_errors": errors, "complete_skips": skipped,
+              "new_tests_or_native_execution": "NOT_RUN", "artifact_payload_execution": "NOT_RUN",
+          }
+          encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)
+          require(len(encoded.encode("utf-8")) <= 8 * 1024**2,
+                  "Original evidence projection exceeds the output bound.")
+          safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          require(json.loads(safe) == report, "Safe original evidence serialization changed values.")
+          print("AUDIO120_ORIGINAL_EVIDENCE_JSON_BEGIN", flush=True)
+          print(safe, flush=True)
+          print("AUDIO120_ORIGINAL_EVIDENCE_JSON_END", flush=True)
+          PY
