@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "kind": "nemo-production-pack-actual-fa4a",
+  "status": "SOURCE_AND_PRODUCTION_NATIVE_PASS",
+  "control": {
+    "commit": "fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3",
+    "tree": "410f16d2561004e1bbfeeb0cb89b611cedbc774a"
+  },
+  "product": {
+    "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+    "tree": "6e7af253bee6346a615c36d643c7455089bfd428",
+    "source": "ed9db0759057b591854331c88e13ac1c802b4c69",
+    "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+  },
+  "run": 47192778303,
+  "jobs": {
+    "linux": 144562532268,
+    "windows": 144563006822
+  },
+  "sources": {
+    "linux": {
+      "receiver": 3,
+      "product_modules": 3,
+      "product_cases": 85,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "receiver": 3,
+      "product_modules": 3,
+      "product_cases": 85,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "production": {
+    "api": "packaging.prepare_nemo_diarization.prepare",
+    "preparer_source": {
+      "bytes": 20165,
+      "git_blob": "bc3e69d40a380801d14dbb470006a7570abcd03a",
+      "path": "carr-library/packaging/prepare_nemo_diarization.py",
+      "sha256": "996de2013d698bdce011189e569a4bf86c262b3400f444fd63e1b15f649a49eb"
+    },
+    "preparation": {
+      "bytes": 140192017,
+      "files": 88,
+      "manifest_sha256": "a27b263ecbf74cbeba510cc464d404dca4152b7c4a5de57da1ed4e12a9033a38",
+      "native_execution_by_preparer": "NOT_RUN",
+      "native_execution_scope": "NEMO_ENGINE_ONLY",
+      "native_resource_update": "TWO_MATCHING_COPIES_VERIFIED",
+      "native_signature_observation": "ORIGINAL_AND_TWO_COPIES_NOT_SIGNED",
+      "output": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀",
+      "product_adapter_execution": "NOT_RUN",
+      "runtime_derivation": {
+        "derived": {
+          "bytes": 1867264,
+          "sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30"
+        },
+        "original": {
+          "bytes": 1866752,
+          "sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e"
+        },
+        "receipt": "provenance/nemo-utf8-derivation.json",
+        "sha256": "182ce0055dfea2554de1afb63e211c05c4c50573e5ea730e71c4ec01e44824f2"
+      },
+      "runtime_variant": "windows-utf8-manifest-v1",
+      "status": "PREPARED"
+    },
+    "two_identical_derivations": true,
+    "independent_original_and_two_copy_signatures": "NotSigned",
+    "codepage": {
+      "derived": 1252,
+      "native_after": 1252,
+      "native_before": 1252,
+      "original": 0
+    }
+  },
+  "observations": {
+    "raw_ami": {
+      "duration_ms": 30000,
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 1.656000000000006,
+      "owned_family_settled": true
+    },
+    "adapter_cases": [
+      {
+        "name": "ami-public",
+        "duration_ms": 30000,
+        "seconds": 3.0319999999999823,
+        "intervals": 15,
+        "speakers": [
+          "speaker_1",
+          "speaker_2",
+          "speaker_3"
+        ],
+        "export_files": 6,
+        "status": "PASS",
+        "source_unchanged": true,
+        "media_unchanged": true,
+        "save_reopen_export": "PASS"
+      },
+      {
+        "name": "silence-control",
+        "duration_ms": 5000,
+        "seconds": 1.7340000000000373,
+        "intervals": 0,
+        "speakers": [],
+        "export_files": 6,
+        "status": "PASS",
+        "source_unchanged": true,
+        "media_unchanged": true,
+        "save_reopen_export": "PASS"
+      }
+    ],
+    "unicode_paths": {
+      "library": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Бібліотека-😀",
+      "media": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Публічний-запис-😀\\fixture\\ami_en2002d_2162_5.wav",
+      "model": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀\\model\\Nemotron-3-Diarization.q8_0.gguf",
+      "pack": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀"
+    },
+    "prepared_pack_unchanged": true,
+    "source_stage_unchanged": true,
+    "public_original_unchanged": true,
+    "public_media_unchanged": true,
+    "outer_worker": {
+      "command": [
+        "D:\\a\\_temp\\res07-nemo-production-pack-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_nemo_production_pack.py",
+        "_worker",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--control-commit",
+        "fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3",
+        "--work",
+        "D:\\a\\_temp\\res07-nemo-production-pack-owned-work",
+        "--evidence",
+        "D:\\a\\_temp\\res07-nemo-production-pack-evidence\\native\\observations",
+        "--source-report",
+        "D:\\a\\_temp\\res07-nemo-production-pack-evidence\\source\\source-report.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 39,
+      "owned_family_settled": true,
+      "stdout": {
+        "path": "owned-worker-stdout.log",
+        "bytes": 50402,
+        "sha256": "f4e533baabbc31402a572f3d07959493c2c74fd0c869aa2fb9ae80236da41300"
+      },
+      "stderr": {
+        "path": "owned-worker-stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "firewall_cleanup_absent": true,
+    "os_network_isolation": false,
+    "der": {
+      "status": "MEASURED_ONLY",
+      "value": 0.33704445334401284,
+      "quality_gate": "NOT_DEFINED"
+    },
+    "asr": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "application_build_install": "NOT_RUN"
+  },
+  "files": {
+    "linux-original.log": {
+      "bytes": 109578,
+      "sha256": "97612ff462676e1db2ee3a2c813366a52e8afd89def1000aa46703326093d1e3"
+    },
+    "linux-source-report-emitted.json": {
+      "bytes": 19726,
+      "sha256": "a9e89392cfc1e18a69346cff4bcb2229c42f4e94dcf9b0d4458dd53944c7dd50"
+    },
+    "linux-receiver-contracts-emitted.json": {
+      "bytes": 228,
+      "sha256": "90d8b859e841b2a8f3a34e5360a962cbea8294c157b5e81611186282ef87be0b"
+    },
+    "windows-original.log": {
+      "bytes": 231356,
+      "sha256": "ccf5bffc820691eae6bdb48d6cc4b0f78fe36c7263eee6764b8c97531e02daa0"
+    },
+    "windows-source-report-emitted.json": {
+      "bytes": 20046,
+      "sha256": "8b2fcbe0da4ec2b982000e03a1e72fc12aa7d920638cb5e3a740c3f085291984"
+    },
+    "windows-receiver-contracts-emitted.json": {
+      "bytes": 228,
+      "sha256": "90d8b859e841b2a8f3a34e5360a962cbea8294c157b5e81611186282ef87be0b"
+    },
+    "native-qualification-emitted.json": {
+      "bytes": 82154,
+      "sha256": "ad07b754b577a2a92cb4a2473d742326875df945a296dfa566cf4d97b7f1355f"
+    },
+    "native-worker-report-emitted.json": {
+      "bytes": 50121,
+      "sha256": "f6a31453aef4bcc24d3ed75a703aca75305cdd39990fe33a75450fc603466941"
+    },
+    "production-derivation-emitted.json": {
+      "bytes": 6632,
+      "sha256": "182ce0055dfea2554de1afb63e211c05c4c50573e5ea730e71c4ec01e44824f2"
+    },
+    "raw-ami-score-emitted.json": {
+      "bytes": 1816,
+      "sha256": "d0bd9b67b96fa1fda7bcb107c86616baf920e3055966a0b62c344b3eb5765d82"
+    },
+    "owned-worker-stdout.log": {
+      "bytes": 50402,
+      "sha256": "f4e533baabbc31402a572f3d07959493c2c74fd0c869aa2fb9ae80236da41300"
+    },
+    "raw-ami-stdout.log": {
+      "bytes": 1091,
+      "sha256": "de5cacf945eb6b5e7c4bc5fca021829e3eb80509fdb45d7bcaf678d3ac734f17"
+    },
+    "owned-worker-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "raw-ami-stderr.log": {
+      "bytes": 79,
+      "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a"
+    },
+    "artifacts-api.json": {
+      "bytes": 1863,
+      "sha256": "1e17f7ae06ed4feb5b5514bb03591ead4cfc8fc4924803174973e3de388d43a7"
+    }
+  },
+  "artifact_body_downloaded": false,
+  "prior_b010_native_failure": "PRESERVED_UNCHANGED"
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "translategemma-original-0199-source-failure/1",
+  "run": 47192923265,
+  "source": "004119276a4850bcea64f8a29d6d4dfc9b0232eb",
+  "control": "0199b5336b2d3c9f7624a132baed1f0629989827",
+  "fixed_source": {
+    "commit": "214c15dcb5e4ecf9b13caf9da7e202b013561140",
+    "tree": "a6b46cc28c8939075e6069098698a083ab22c379",
+    "test_blob": "af168c966c4a97e846919c349463e788845dd59a"
+  },
+  "model_acquisition": "NOT_RUN",
+  "native_model_execution": "NOT_RUN",
+  "production_protocol_prompt_sampling_corpus": "UNCHANGED",
+  "diagnosis": "The synthetic handler extracted identifiers from the complete Gemma prompt, including start_of_turn/end_of_turn. Its invented extra identifiers made both positive response paths fail the existing source-only identifier guard. The fix extracts only the exact source span in the fixture; no production guard or expected test outcome changes.",
+  "evidence_scope": "Original complete decoded job logs, retained as their exact UTF-8 text bytes; no archived test fixture payload is claimed observed.",
+  "jobs": [
+    {
+      "platform": "linux",
+      "id": 144563053735,
+      "primary": {
+        "bytes": 114845,
+        "sha256": "04f92a9007d4b6be6f8793a64cdfdc6ca5b393b33c8fa4476f176a9852f8f138"
+      },
+      "controller": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "offline": {
+        "modules": 3,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "loopback": {
+        "modules": 1,
+        "passed": 5,
+        "failed": 2,
+        "skipped": 0
+      },
+      "source_before_after": "EXACT_EQUAL",
+      "failed_methods": [
+        "test_identifier_refusal_retains_original_response_and_next_case",
+        "test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references"
+      ],
+      "native_step": "SKIPPED"
+    },
+    {
+      "platform": "windows",
+      "id": 144563054239,
+      "primary": {
+        "bytes": 111055,
+        "sha256": "07e67354692f9bdc5e29392ef45a5c96e5cf0581d9006e91a0581a808be342d6"
+      },
+      "controller": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "offline": {
+        "modules": 3,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "loopback": {
+        "modules": 1,
+        "passed": 5,
+        "failed": 2,
+        "skipped": 0
+      },
+      "source_before_after": "EXACT_EQUAL",
+      "failed_methods": [
+        "test_identifier_refusal_retains_original_response_and_next_case",
+        "test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references"
+      ],
+      "native_step": "SKIPPED"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15768087226,
+      "name": "res09-translategemma-prospective-windows-0199b5336b2d3c9f7624a132baed1f0629989827",
+      "size_in_bytes": 11903,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15768087226",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15768087226/zip",
+      "expired": false,
+      "created_at": "2026-12-03T20:10:46Z",
+      "expires_at": "2026-12-17T20:10:45Z",
+      "updated_at": "2026-12-03T20:10:46Z",
+      "digest": "sha256:8f0d304a2f50c2f5f8fc2bfe9fa09dc8ace41559720ecc19f3d122f1c55ee717",
+      "workflow_run": {
+        "id": 47192923265,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-translategemma-prospective-20261203",
+        "head_sha": "0199b5336b2d3c9f7624a132baed1f0629989827"
+      }
+    },
+    {
+      "id": 15766849811,
+      "name": "res09-translategemma-prospective-linux-0199b5336b2d3c9f7624a132baed1f0629989827",
+      "size_in_bytes": 11088,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15766849811",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15766849811/zip",
+      "expired": false,
+      "created_at": "2026-12-03T20:10:24Z",
+      "expires_at": "2026-12-17T20:10:23Z",
+      "updated_at": "2026-12-03T20:10:24Z",
+      "digest": "sha256:ff274756494c579371c16950880625ee48723085a2814651caa8ef4b806e2627",
+      "workflow_run": {
+        "id": 47192923265,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-translategemma-prospective-20261203",
+        "head_sha": "0199b5336b2d3c9f7624a132baed1f0629989827"
+      }
+    }
+  ]
+}

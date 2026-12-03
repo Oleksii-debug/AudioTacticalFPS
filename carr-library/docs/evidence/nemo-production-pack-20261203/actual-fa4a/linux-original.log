@@ -1,0 +1,795 @@
+﻿2026-12-03T20:09:00.7304635Z Current runner version: '2.338.2'
+2026-12-03T20:09:00.7354034Z ##[group]Runner Image Provisioner
+2026-12-03T20:09:00.7355465Z Hosted Compute Agent
+2026-12-03T20:09:00.7356147Z Version: 20261111.635
+2026-12-03T20:09:00.7356787Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T20:09:00.7357500Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T20:09:00.7358267Z Worker ID: {4bf496a9-bfe4-4789-8a3c-9da144e94275}
+2026-12-03T20:09:00.7359015Z Region: westus
+2026-12-03T20:09:00.7359582Z Cloud: Azure
+2026-12-03T20:09:00.7360224Z ##[endgroup]
+2026-12-03T20:09:00.7362029Z ##[group]Operating System
+2026-12-03T20:09:00.7362813Z Ubuntu
+2026-12-03T20:09:00.7363374Z 24.04.5
+2026-12-03T20:09:00.7363919Z LTS
+2026-12-03T20:09:00.7364818Z ##[endgroup]
+2026-12-03T20:09:00.7365384Z ##[group]Runner Image
+2026-12-03T20:09:00.7366078Z Image: ubuntu-24.04
+2026-12-03T20:09:00.7366686Z Version: 20261129.29.1
+2026-12-03T20:09:00.7368004Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T20:09:00.7369564Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T20:09:00.7370591Z ##[endgroup]
+2026-12-03T20:09:00.7371740Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T20:09:00.7373936Z Contents: read
+2026-12-03T20:09:00.7374899Z Metadata: read
+2026-12-03T20:09:00.7375455Z ##[endgroup]
+2026-12-03T20:09:00.7377683Z Secret source: Actions
+2026-12-03T20:09:00.7378660Z Cache mode: write
+2026-12-03T20:09:00.7379466Z Prepare workflow directory
+2026-12-03T20:09:00.7863222Z Prepare all required actions
+2026-12-03T20:09:00.7932870Z Getting action download info
+2026-12-03T20:09:01.2820723Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T20:09:01.4153170Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T20:09:01.4911461Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T20:09:01.6776405Z Complete job name: Linux complete production pack source modules
+2026-12-03T20:09:01.7568556Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T20:09:01.7569342Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T20:09:01.7608077Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T20:09:01.7609125Z env:
+2026-12-03T20:09:01.7609635Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:01.7610283Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:01.7610785Z   PYTHONUTF8: 1
+2026-12-03T20:09:01.7611232Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:01.7611748Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:01.7612205Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:01.7612667Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:01.7613100Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:01.7613528Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:01.7614021Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:01.7614664Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:01.7615071Z ##[endgroup]
+2026-12-03T20:09:07.5498417Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:09:07.5498911Z with:
+2026-12-03T20:09:07.5499205Z   ref: fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3
+2026-12-03T20:09:07.5499540Z   path: control
+2026-12-03T20:09:07.5499798Z   persist-credentials: false
+2026-12-03T20:09:07.5500121Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:07.5502993Z   token: ***
+2026-12-03T20:09:07.5503254Z   ssh-strict: true
+2026-12-03T20:09:07.5503502Z   ssh-user: git
+2026-12-03T20:09:07.5503744Z   clean: true
+2026-12-03T20:09:07.5503998Z   sparse-checkout-cone-mode: true
+2026-12-03T20:09:07.5504666Z   fetch-depth: 1
+2026-12-03T20:09:07.5504926Z   fetch-tags: false
+2026-12-03T20:09:07.5505185Z   show-progress: true
+2026-12-03T20:09:07.5505456Z   lfs: false
+2026-12-03T20:09:07.5505704Z   submodules: false
+2026-12-03T20:09:07.5505967Z   set-safe-directory: true
+2026-12-03T20:09:07.5506529Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:09:07.5506828Z env:
+2026-12-03T20:09:07.5507140Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:07.5507512Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:07.5507796Z   PYTHONUTF8: 1
+2026-12-03T20:09:07.5508054Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:07.5508354Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:07.5508612Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:07.5508885Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:07.5509139Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:07.5509396Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:07.5509674Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:07.5509957Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:07.5510218Z ##[endgroup]
+2026-12-03T20:09:07.8116754Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:07.8119451Z ##[group]Getting Git version info
+2026-12-03T20:09:07.8120368Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control'
+2026-12-03T20:09:07.8121666Z [command]/usr/bin/git version
+2026-12-03T20:09:07.8122211Z git version 2.56.1
+2026-12-03T20:09:07.8123998Z ##[endgroup]
+2026-12-03T20:09:07.8129060Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/7311a22c-4193-46fc-840e-c5541f74fe6a/.gitconfig'
+2026-12-03T20:09:07.8130016Z Temporarily overriding HOME='/home/runner/work/_temp/7311a22c-4193-46fc-840e-c5541f74fe6a' before making global git config changes
+2026-12-03T20:09:07.8131036Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:09:07.8132384Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T20:09:07.8134698Z ##[group]Determining repository object format
+2026-12-03T20:09:07.8136749Z ##[endgroup]
+2026-12-03T20:09:07.8137500Z ##[group]Initializing the repository
+2026-12-03T20:09:07.8142628Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T20:09:07.8246625Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T20:09:07.8247765Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T20:09:07.8248716Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T20:09:07.8249470Z hint: call:
+2026-12-03T20:09:07.8249874Z hint:
+2026-12-03T20:09:07.8250298Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T20:09:07.8250661Z hint:
+2026-12-03T20:09:07.8251013Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T20:09:07.8251579Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T20:09:07.8252349Z hint:
+2026-12-03T20:09:07.8252620Z hint: 	git branch -m <name>
+2026-12-03T20:09:07.8252896Z hint:
+2026-12-03T20:09:07.8253268Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T20:09:07.8256362Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T20:09:07.8267402Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:07.8321362Z ##[endgroup]
+2026-12-03T20:09:07.8322248Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:09:07.8326800Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T20:09:07.8363519Z ##[endgroup]
+2026-12-03T20:09:07.8365186Z ##[group]Setting up auth
+2026-12-03T20:09:07.8365758Z Removing SSH command configuration
+2026-12-03T20:09:07.8370460Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:07.8411724Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:09:07.8847405Z Removing HTTP extra header
+2026-12-03T20:09:07.8855294Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:07.8901556Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:09:07.9181987Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:07.9188122Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:07.9233087Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:09:07.9480829Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T20:09:07.9533441Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path /home/runner/work/_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:07.9581239Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:07.9625805Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:07.9668368Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:07.9709122Z ##[endgroup]
+2026-12-03T20:09:07.9709906Z ##[group]Fetching the repository
+2026-12-03T20:09:07.9716134Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3
+2026-12-03T20:09:10.4513672Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:10.4514879Z  * branch            fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3 -> FETCH_HEAD
+2026-12-03T20:09:10.4524553Z [command]/usr/bin/git rev-parse --verify --quiet fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3^{object}
+2026-12-03T20:09:10.4568412Z fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3
+2026-12-03T20:09:10.4572404Z ##[endgroup]
+2026-12-03T20:09:10.4573180Z ##[group]Determining the checkout info
+2026-12-03T20:09:10.4574041Z ##[endgroup]
+2026-12-03T20:09:10.4585027Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T20:09:10.4655459Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:09:10.4699215Z ##[group]Checking out the ref
+2026-12-03T20:09:10.4704533Z [command]/usr/bin/git checkout --progress --force fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3
+2026-12-03T20:09:10.8058058Z Note: switching to 'fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3'.
+2026-12-03T20:09:10.8058683Z 
+2026-12-03T20:09:10.8059080Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:09:10.8060101Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:09:10.8060640Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:09:10.8060918Z 
+2026-12-03T20:09:10.8061112Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:09:10.8061561Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:09:10.8061826Z 
+2026-12-03T20:09:10.8061937Z   git switch -c <new-branch-name>
+2026-12-03T20:09:10.8062137Z 
+2026-12-03T20:09:10.8062236Z Or undo this operation with:
+2026-12-03T20:09:10.8062401Z 
+2026-12-03T20:09:10.8062485Z   git switch -
+2026-12-03T20:09:10.8062611Z 
+2026-12-03T20:09:10.8062828Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:09:10.8063138Z 
+2026-12-03T20:09:10.8063491Z HEAD is now at fa4a06f Require actual receiver firewall contracts before both production NeMo source and native gates
+2026-12-03T20:09:10.8096887Z ##[endgroup]
+2026-12-03T20:09:10.8149729Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T20:09:10.8187740Z fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3
+2026-12-03T20:09:10.8202323Z ##[group]Removing auth
+2026-12-03T20:09:10.8202846Z Removing SSH command configuration
+2026-12-03T20:09:10.8203598Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:10.8252074Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:09:10.8509407Z Removing HTTP extra header
+2026-12-03T20:09:10.8512984Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:10.8560623Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:09:10.8833062Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:10.8838420Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:10.8878820Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T20:09:10.8880034Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T20:09:10.8880860Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T20:09:10.8881608Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T20:09:10.8892042Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T20:09:10.8942128Z /home/runner/work/_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:10.8954931Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-791a8c33\-0a3e\-493a\-9491\-8fb80d410bd8\.config
+2026-12-03T20:09:10.9007751Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T20:09:10.9044590Z /home/runner/work/_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:10.9056376Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-791a8c33\-0a3e\-493a\-9491\-8fb80d410bd8\.config
+2026-12-03T20:09:10.9104046Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T20:09:10.9138914Z /github/runner_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:10.9146939Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-791a8c33\-0a3e\-493a\-9491\-8fb80d410bd8\.config
+2026-12-03T20:09:10.9193890Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T20:09:10.9228264Z /github/runner_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config
+2026-12-03T20:09:10.9236735Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-791a8c33\-0a3e\-493a\-9491\-8fb80d410bd8\.config
+2026-12-03T20:09:10.9284944Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:09:10.9528724Z Removing credentials config '/home/runner/work/_temp/git-credentials-791a8c33-0a3e-493a-9491-8fb80d410bd8.config'
+2026-12-03T20:09:10.9538050Z ##[endgroup]
+2026-12-03T20:09:10.9755143Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:09:10.9755559Z with:
+2026-12-03T20:09:10.9755807Z   ref: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:10.9756093Z   path: product
+2026-12-03T20:09:10.9756314Z   persist-credentials: false
+2026-12-03T20:09:10.9756584Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:10.9759451Z   token: ***
+2026-12-03T20:09:10.9759665Z   ssh-strict: true
+2026-12-03T20:09:10.9759875Z   ssh-user: git
+2026-12-03T20:09:10.9760065Z   clean: true
+2026-12-03T20:09:10.9760276Z   sparse-checkout-cone-mode: true
+2026-12-03T20:09:10.9760532Z   fetch-depth: 1
+2026-12-03T20:09:10.9760728Z   fetch-tags: false
+2026-12-03T20:09:10.9760937Z   show-progress: true
+2026-12-03T20:09:10.9761153Z   lfs: false
+2026-12-03T20:09:10.9761338Z   submodules: false
+2026-12-03T20:09:10.9761545Z   set-safe-directory: true
+2026-12-03T20:09:10.9761791Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:09:10.9762039Z env:
+2026-12-03T20:09:10.9762324Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:10.9762655Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:10.9762898Z   PYTHONUTF8: 1
+2026-12-03T20:09:10.9763107Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:10.9763353Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:10.9763559Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:10.9763774Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:10.9763967Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:10.9764345Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:10.9764623Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:10.9764849Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:10.9765037Z ##[endgroup]
+2026-12-03T20:09:11.0620326Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:11.0625659Z ##[group]Getting Git version info
+2026-12-03T20:09:11.0649553Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T20:09:11.0679992Z [command]/usr/bin/git version
+2026-12-03T20:09:11.0730227Z git version 2.56.1
+2026-12-03T20:09:11.0752833Z ##[endgroup]
+2026-12-03T20:09:11.0758909Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/9cb54493-200d-44e6-9a5a-a097a65307a7/.gitconfig'
+2026-12-03T20:09:11.0770034Z Temporarily overriding HOME='/home/runner/work/_temp/9cb54493-200d-44e6-9a5a-a097a65307a7' before making global git config changes
+2026-12-03T20:09:11.0771522Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:09:11.0776037Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T20:09:11.0820687Z ##[group]Determining repository object format
+2026-12-03T20:09:11.0822143Z ##[endgroup]
+2026-12-03T20:09:11.0822742Z ##[group]Initializing the repository
+2026-12-03T20:09:11.0823723Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T20:09:11.0877730Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T20:09:11.0878670Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T20:09:11.0879536Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T20:09:11.0880197Z hint: call:
+2026-12-03T20:09:11.0880503Z hint:
+2026-12-03T20:09:11.0880915Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T20:09:11.0881452Z hint:
+2026-12-03T20:09:11.0881957Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T20:09:11.0882838Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T20:09:11.0883507Z hint:
+2026-12-03T20:09:11.0883848Z hint: 	git branch -m <name>
+2026-12-03T20:09:11.0884463Z hint:
+2026-12-03T20:09:11.0885204Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T20:09:11.0886427Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T20:09:11.0889141Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:11.0930473Z ##[endgroup]
+2026-12-03T20:09:11.0931154Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:09:11.0934734Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T20:09:11.0971672Z ##[endgroup]
+2026-12-03T20:09:11.0972323Z ##[group]Setting up auth
+2026-12-03T20:09:11.0972786Z Removing SSH command configuration
+2026-12-03T20:09:11.0978413Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:11.1020860Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:09:11.1302062Z Removing HTTP extra header
+2026-12-03T20:09:11.1315542Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:11.1358848Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:09:11.1628124Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:11.1634922Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:11.1688013Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:09:11.1946464Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T20:09:11.2001471Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:11.2046647Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:11.2092304Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:11.2136571Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:11.2180362Z ##[endgroup]
+2026-12-03T20:09:11.2180974Z ##[group]Fetching the repository
+2026-12-03T20:09:11.2188872Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:13.4359486Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:09:13.4360225Z  * branch            ed90d8f11af6d85699eb199df44fd66e9212ff8a -> FETCH_HEAD
+2026-12-03T20:09:13.4370958Z [command]/usr/bin/git rev-parse --verify --quiet ed90d8f11af6d85699eb199df44fd66e9212ff8a^{object}
+2026-12-03T20:09:13.4410475Z ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:13.4415869Z ##[endgroup]
+2026-12-03T20:09:13.4416752Z ##[group]Determining the checkout info
+2026-12-03T20:09:13.4417647Z ##[endgroup]
+2026-12-03T20:09:13.4424376Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T20:09:13.4480689Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:09:13.4524649Z ##[group]Checking out the ref
+2026-12-03T20:09:13.4530169Z [command]/usr/bin/git checkout --progress --force ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:13.7902214Z Note: switching to 'ed90d8f11af6d85699eb199df44fd66e9212ff8a'.
+2026-12-03T20:09:13.7902853Z 
+2026-12-03T20:09:13.7903473Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:09:13.7904719Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:09:13.7905827Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:09:13.7906362Z 
+2026-12-03T20:09:13.7906796Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:09:13.7907529Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:09:13.7907940Z 
+2026-12-03T20:09:13.7908097Z   git switch -c <new-branch-name>
+2026-12-03T20:09:13.7908394Z 
+2026-12-03T20:09:13.7908541Z Or undo this operation with:
+2026-12-03T20:09:13.7908800Z 
+2026-12-03T20:09:13.7908957Z   git switch -
+2026-12-03T20:09:13.7909157Z 
+2026-12-03T20:09:13.7909513Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:09:13.7910038Z 
+2026-12-03T20:09:13.7910620Z HEAD is now at ed90d8f Restore qualified local recognition package installation and selection in the current desktop
+2026-12-03T20:09:13.7927429Z ##[endgroup]
+2026-12-03T20:09:13.7983726Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T20:09:13.8021829Z ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:13.8031543Z ##[group]Removing auth
+2026-12-03T20:09:13.8031963Z Removing SSH command configuration
+2026-12-03T20:09:13.8036872Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:13.8082008Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:09:13.8328231Z Removing HTTP extra header
+2026-12-03T20:09:13.8332151Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:13.8378324Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:09:13.8625281Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:13.8628896Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:13.8665919Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T20:09:13.8666951Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T20:09:13.8667526Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T20:09:13.8668087Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T20:09:13.8675773Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T20:09:13.8715195Z /home/runner/work/_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:13.8726251Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-922fc94e\-7083\-4eeb\-ba49\-918d813c311a\.config
+2026-12-03T20:09:13.8778243Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T20:09:13.8816853Z /home/runner/work/_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:13.8826875Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-922fc94e\-7083\-4eeb\-ba49\-918d813c311a\.config
+2026-12-03T20:09:13.8873435Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T20:09:13.8909237Z /github/runner_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:13.8917604Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-922fc94e\-7083\-4eeb\-ba49\-918d813c311a\.config
+2026-12-03T20:09:13.8965613Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T20:09:13.9000987Z /github/runner_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config
+2026-12-03T20:09:13.9008790Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-922fc94e\-7083\-4eeb\-ba49\-918d813c311a\.config
+2026-12-03T20:09:13.9056798Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:09:13.9307773Z Removing credentials config '/home/runner/work/_temp/git-credentials-922fc94e-7083-4eeb-ba49-918d813c311a.config'
+2026-12-03T20:09:13.9318494Z ##[endgroup]
+2026-12-03T20:09:13.9488430Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T20:09:13.9488853Z with:
+2026-12-03T20:09:13.9489049Z   python-version: 3.11.18
+2026-12-03T20:09:13.9489272Z   architecture: x64
+2026-12-03T20:09:13.9489471Z   check-latest: false
+2026-12-03T20:09:13.9492149Z   token: ***
+2026-12-03T20:09:13.9492480Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T20:09:13.9492873Z   update-environment: true
+2026-12-03T20:09:13.9493111Z   allow-prereleases: false
+2026-12-03T20:09:13.9493337Z   freethreaded: false
+2026-12-03T20:09:13.9493538Z env:
+2026-12-03T20:09:13.9493777Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:13.9494103Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:13.9494625Z   PYTHONUTF8: 1
+2026-12-03T20:09:13.9494839Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:13.9495092Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:13.9495301Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:13.9518093Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:13.9518416Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:13.9518640Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:13.9518893Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:13.9519121Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:13.9519315Z ##[endgroup]
+2026-12-03T20:09:14.0692442Z ##[group]Installed versions
+2026-12-03T20:09:14.0721618Z Successfully set up CPython (3.11.18)
+2026-12-03T20:09:14.0722371Z ##[endgroup]
+2026-12-03T20:09:14.0895133Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:14.0895883Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:14.0896518Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-03T20:09:14.0897285Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-03T20:09:14.0898450Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne '6e7af253bee6346a615c36d643c7455089bfd428') { throw 'Product tree mismatch.' }[0m
+2026-12-03T20:09:14.0899215Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T20:09:14.0900623Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T20:09:14.0902314Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-03T20:09:14.0902824Z [36;1m}[0m
+2026-12-03T20:09:14.0903402Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res07-nemo-production-pack-evidence'[0m
+2026-12-03T20:09:14.0904093Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'res07-nemo-production-pack-python'[0m
+2026-12-03T20:09:14.0905281Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Source qualification directories already exist.' }[0m
+2026-12-03T20:09:14.0906273Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-03T20:09:14.0906998Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T20:09:14.0908172Z [36;1m"NEMO_PACK_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:09:14.0908961Z [36;1mif ($IsWindows) {[0m
+2026-12-03T20:09:14.0909336Z [36;1m  $extract = @'[0m
+2026-12-03T20:09:14.0909918Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-03T20:09:14.0910680Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T20:09:14.0911483Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-03T20:09:14.0912655Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-03T20:09:14.0913833Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-03T20:09:14.0914738Z [36;1mlock = json.loads(raw)[0m
+2026-12-03T20:09:14.0915145Z [36;1mrow = lock['download'][0m
+2026-12-03T20:09:14.0915901Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-03T20:09:14.0916853Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-03T20:09:14.0917741Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-03T20:09:14.0918671Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-03T20:09:14.0919356Z [36;1mif shutil.disk_usage(stage).free < 2 * 1024**3:[0m
+2026-12-03T20:09:14.0920132Z [36;1m    raise SystemExit('Source qualification requires at least 2 GiB free disk.')[0m
+2026-12-03T20:09:14.0920872Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-03T20:09:14.0921372Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-03T20:09:14.0922180Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-03T20:09:14.0923018Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-03T20:09:14.0923521Z [36;1m        total += len(chunk)[0m
+2026-12-03T20:09:14.0923958Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-03T20:09:14.0924811Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-03T20:09:14.0925816Z [36;1m        output.write(chunk)[0m
+2026-12-03T20:09:14.0926268Z [36;1m        hashed.update(chunk)[0m
+2026-12-03T20:09:14.0926755Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-03T20:09:14.0927510Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-03T20:09:14.0928234Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T20:09:14.0928751Z [36;1m    members = source.getmembers()[0m
+2026-12-03T20:09:14.0929506Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-03T20:09:14.0930869Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-03T20:09:14.0931793Z [36;1m    for item in members:[0m
+2026-12-03T20:09:14.0932381Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-03T20:09:14.0933115Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-03T20:09:14.0933944Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-03T20:09:14.0934764Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-03T20:09:14.0935522Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-03T20:09:14.0936355Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-03T20:09:14.0937163Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-03T20:09:14.0937662Z [36;1m'@[0m
+2026-12-03T20:09:14.0938199Z [36;1m  $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'windows-runtime-acquisition.json')[0m
+2026-12-03T20:09:14.0939026Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:14.0939439Z [36;1m  $basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T20:09:14.0939792Z [36;1m} else {[0m
+2026-12-03T20:09:14.0940034Z [36;1m  $basePython = (Get-Command python).Source[0m
+2026-12-03T20:09:14.0940478Z [36;1m}[0m
+2026-12-03T20:09:14.0941581Z [36;1m& $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')[0m
+2026-12-03T20:09:14.0943063Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:14.0943483Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T20:09:14.0943902Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:14.0944682Z [36;1m$relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }[0m
+2026-12-03T20:09:14.0945256Z [36;1m$controller = Join-Path (Join-Path $stage 'environment') $relativePython[0m
+2026-12-03T20:09:14.0945832Z [36;1m"NEMO_PACK_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:09:14.1059193Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T20:09:14.1059499Z env:
+2026-12-03T20:09:14.1059763Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:14.1060090Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:14.1060323Z   PYTHONUTF8: 1
+2026-12-03T20:09:14.1060533Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:14.1060781Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:14.1060990Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:14.1061203Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:14.1061394Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:14.1061591Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:14.1061814Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:14.1062044Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:14.1062301Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:14.1062781Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T20:09:14.1063194Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:14.1063933Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:14.1064645Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:14.1065026Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T20:09:14.1065342Z ##[endgroup]
+2026-12-03T20:09:16.1945672Z {"python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python"}
+2026-12-03T20:09:21.0846461Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:21.0846855Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:21.0847855Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt[0m
+2026-12-03T20:09:21.0848888Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:21.0850093Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock --no-compile[0m
+2026-12-03T20:09:21.0851233Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:21.0851593Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-03T20:09:21.0851984Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:21.0853262Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert m.version('pytest') == '9.0.2'; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"[0m
+2026-12-03T20:09:21.0855082Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:21.0855812Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:NEMO_PACK_EVIDENCE 'dependencies.json') -Encoding utf8[0m
+2026-12-03T20:09:21.0856533Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:21.0892625Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T20:09:21.0892906Z env:
+2026-12-03T20:09:21.0893153Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:21.0893489Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:21.0893732Z   PYTHONUTF8: 1
+2026-12-03T20:09:21.0893957Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:21.0894339Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:21.0894568Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:21.0894791Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:21.0894982Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:21.0895179Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:21.0895403Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:21.0895623Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:21.0895885Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:21.0896344Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T20:09:21.0896780Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:21.0897162Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:21.0897546Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:21.0897931Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T20:09:21.0898400Z   NEMO_PACK_EVIDENCE: /home/runner/work/_temp/res07-nemo-production-pack-evidence
+2026-12-03T20:09:21.0899008Z   NEMO_PACK_PYTHON: /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python
+2026-12-03T20:09:21.0899482Z ##[endgroup]
+2026-12-03T20:09:21.6954061Z Collecting pypdf==7.1.1 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 5))
+2026-12-03T20:09:21.7352235Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T20:09:21.8800301Z Collecting pypdfium2==5.13.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 6))
+2026-12-03T20:09:21.8833192Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T20:09:21.8935722Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.5/66.5 kB 7.2 MB/s eta 0:00:00
+2026-12-03T20:09:21.9231985Z Collecting python-docx==1.2.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 7))
+2026-12-03T20:09:21.9264661Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T20:09:21.9661760Z Collecting platformdirs==4.10.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 8))
+2026-12-03T20:09:21.9711921Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T20:09:22.0155663Z Collecting filelock==3.29.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 9))
+2026-12-03T20:09:22.0190776Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T20:09:22.2394789Z Collecting Pillow==13.0.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 10))
+2026-12-03T20:09:22.2427215Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T20:09:22.2672138Z Collecting defusedxml==0.7.1 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 11))
+2026-12-03T20:09:22.2701148Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T20:09:22.2972355Z Collecting bibtexparser==2.1.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 12))
+2026-12-03T20:09:22.3018529Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T20:09:22.3300072Z Collecting pylatexenc==2.11 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 13))
+2026-12-03T20:09:22.3331041Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T20:09:22.3691301Z Collecting quickjs-ng==0.18.0.2 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 14))
+2026-12-03T20:09:22.3745660Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T20:09:22.6966788Z Collecting lxml==6.1.3 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 15))
+2026-12-03T20:09:22.7061970Z   Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-03T20:09:22.7385058Z Collecting typing-extensions==4.16.0 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 16))
+2026-12-03T20:09:22.7417738Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T20:09:22.8792942Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 17))
+2026-12-03T20:09:22.8829353Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T20:09:23.0966605Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/nemo-production-pack-source-test-requirements.txt (line 18))
+2026-12-03T20:09:23.1000892Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T20:09:23.1047064Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.3/43.3 kB 13.4 MB/s eta 0:00:00
+2026-12-03T20:09:23.1338682Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T20:09:23.1416400Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 421.0/421.0 kB 78.6 MB/s eta 0:00:00
+2026-12-03T20:09:23.1468086Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T20:09:23.1802098Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 119.0 MB/s eta 0:00:00
+2026-12-03T20:09:23.1839902Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T20:09:23.1892627Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.0/253.0 kB 74.6 MB/s eta 0:00:00
+2026-12-03T20:09:23.1923284Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T20:09:23.1974415Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T20:09:23.2032656Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T20:09:23.2573233Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 137.9 MB/s eta 0:00:00
+2026-12-03T20:09:23.2606571Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:09:23.2666580Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T20:09:23.2706525Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.1/50.1 kB 18.3 MB/s eta 0:00:00
+2026-12-03T20:09:23.2741903Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T20:09:23.2788122Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.5/137.5 kB 46.2 MB/s eta 0:00:00
+2026-12-03T20:09:23.2858580Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T20:09:23.3059943Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 140.3 MB/s eta 0:00:00
+2026-12-03T20:09:23.3097624Z Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.2 MB)
+2026-12-03T20:09:23.3488925Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 142.2 MB/s eta 0:00:00
+2026-12-03T20:09:23.3525859Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T20:09:23.3567942Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 16.3 MB/s eta 0:00:00
+2026-12-03T20:09:23.3639752Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T20:09:23.3801314Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 142.3 MB/s eta 0:00:00
+2026-12-03T20:09:23.3838523Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T20:09:23.3893749Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 263.4/263.4 kB 77.0 MB/s eta 0:00:00
+2026-12-03T20:09:23.4280399Z Installing collected packages: pylatexenc, typing-extensions, reportlab, quickjs-ng, python-docx, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, charset-normalizer, bibtexparser
+2026-12-03T20:09:23.8719919Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 charset-normalizer-3.5.3 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing-extensions-4.16.0
+2026-12-03T20:09:23.9803411Z 
+2026-12-03T20:09:23.9804061Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T20:09:23.9805224Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T20:09:24.6410462Z Collecting pytest==9.0.2 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T20:09:24.6928710Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T20:09:24.7404423Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 374.8/374.8 kB 8.2 MB/s eta 0:00:00
+2026-12-03T20:09:24.7673355Z Collecting pluggy==1.7.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T20:09:24.7783720Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T20:09:24.8032583Z Collecting iniconfig==2.3.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T20:09:24.8138226Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T20:09:24.8479653Z Collecting Pygments==2.21.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T20:09:24.8589984Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T20:09:24.9478238Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 14.3 MB/s eta 0:00:00
+2026-12-03T20:09:24.9763230Z Collecting colorama==0.4.6 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T20:09:24.9875168Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:09:25.1336504Z Collecting setuptools==84.2.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T20:09:25.1441867Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T20:09:25.1897172Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 20.0 MB/s eta 0:00:00
+2026-12-03T20:09:25.2248831Z Collecting wheel==0.48.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T20:09:25.2356126Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T20:09:25.2671006Z Collecting packaging==26.4 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T20:09:25.2778317Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T20:09:25.2848366Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 26.6 MB/s eta 0:00:00
+2026-12-03T20:09:25.4140833Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/trusted-client.lock (line 4))
+2026-12-03T20:09:25.4260725Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T20:09:25.4387002Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 19.7 MB/s eta 0:00:00
+2026-12-03T20:09:25.7248144Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/trusted-client.lock (line 104))
+2026-12-03T20:09:25.7353433Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T20:09:25.8704129Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 35.7 MB/s eta 0:00:00
+2026-12-03T20:09:25.8973761Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/trusted-client.lock (line 163))
+2026-12-03T20:09:25.9078743Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T20:09:25.9119602Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 23.3 MB/s eta 0:00:00
+2026-12-03T20:09:25.9407097Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T20:09:25.9513244Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T20:09:25.9702066Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 51.6 MB/s eta 0:00:00
+2026-12-03T20:09:25.9983565Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T20:09:26.0087848Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T20:09:26.0125338Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 kB 23.2 MB/s eta 0:00:00
+2026-12-03T20:09:26.0516635Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T20:09:26.0619146Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T20:09:26.0669649Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 42.4 MB/s eta 0:00:00
+2026-12-03T20:09:26.0919060Z Installing collected packages: wheel, urllib3, tuf, setuptools, securesystemslib, pytest, Pygments, pycparser, pluggy, packaging, iniconfig, cryptography, colorama, cffi
+2026-12-03T20:09:26.1152745Z   Attempting uninstall: setuptools
+2026-12-03T20:09:26.1190452Z     Found existing installation: setuptools 79.0.1
+2026-12-03T20:09:26.1499344Z     Uninstalling setuptools-79.0.1:
+2026-12-03T20:09:26.1672558Z       Successfully uninstalled setuptools-79.0.1
+2026-12-03T20:09:26.5302190Z Successfully installed Pygments-2.21.0 cffi-2.1.1 colorama-0.4.6 cryptography-50.0.2 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-9.0.2 securesystemslib-1.6.0 setuptools-84.2.1 tuf-7.0.1 urllib3-2.8.0 wheel-0.48.0
+2026-12-03T20:09:26.5620843Z 
+2026-12-03T20:09:26.5621606Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T20:09:26.5622528Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T20:09:27.0902890Z No broken requirements found.
+2026-12-03T20:09:28.1390114Z 
+2026-12-03T20:09:28.1390895Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T20:09:28.1391755Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T20:09:28.2300545Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:28.2300951Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:28.2301229Z [36;1m$contracts = @'[0m
+2026-12-03T20:09:28.2301521Z [36;1mimport importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T20:09:28.2301928Z [36;1mpath = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T20:09:28.2302623Z [36;1mspec = importlib.util.spec_from_file_location("_nemo_production_receiver_contracts", path)[0m
+2026-12-03T20:09:28.2303128Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-03T20:09:28.2303451Z [36;1msys.modules[spec.name] = module[0m
+2026-12-03T20:09:28.2303729Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-03T20:09:28.2304349Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T20:09:28.2304805Z [36;1mif suite.countTestCases() != 3:[0m
+2026-12-03T20:09:28.2305228Z [36;1m    raise SystemExit("The complete receiver-contract inventory changed.")[0m
+2026-12-03T20:09:28.2305706Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T20:09:28.2306187Z [36;1mreceipt = dict(schema=1, kind="nemo-production-pack-receiver-contracts",[0m
+2026-12-03T20:09:28.2306759Z [36;1m    tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),[0m
+2026-12-03T20:09:28.2307272Z [36;1m    skipped=len(result.skipped), native_execution="NOT_RUN",[0m
+2026-12-03T20:09:28.2307661Z [36;1m    application_build_install="NOT_RUN")[0m
+2026-12-03T20:09:28.2308093Z [36;1mreceipt["status"] = ("PASS" if result.testsRun == 3 and result.wasSuccessful()[0m
+2026-12-03T20:09:28.2308562Z [36;1m                     and not result.skipped else "FAIL")[0m
+2026-12-03T20:09:28.2309025Z [36;1mprint("NEMO_RECEIVER_CONTRACTS " + json.dumps(receipt, sort_keys=True), flush=True)[0m
+2026-12-03T20:09:28.2309465Z [36;1mif receipt["status"] != "PASS":[0m
+2026-12-03T20:09:28.2309900Z [36;1m    raise SystemExit("All three complete receiver contracts must pass without skips.")[0m
+2026-12-03T20:09:28.2310332Z [36;1m'@[0m
+2026-12-03T20:09:28.2310867Z [36;1m$contracts | & $env:NEMO_PACK_PYTHON -I -B -X utf8 - control/carr-library/tests/packaging/test_nemo_production_pack_qualification.py[0m
+2026-12-03T20:09:28.2311510Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:28.2346005Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T20:09:28.2346291Z env:
+2026-12-03T20:09:28.2346537Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:28.2346880Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:28.2347125Z   PYTHONUTF8: 1
+2026-12-03T20:09:28.2347344Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:28.2347590Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:28.2347799Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:28.2348012Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:28.2348205Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:28.2348407Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:28.2348633Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:28.2348857Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:28.2349114Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:28.2349539Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T20:09:28.2349976Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:28.2350346Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:28.2350725Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:28.2351110Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T20:09:28.2351580Z   NEMO_PACK_EVIDENCE: /home/runner/work/_temp/res07-nemo-production-pack-evidence
+2026-12-03T20:09:28.2352193Z   NEMO_PACK_PYTHON: /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python
+2026-12-03T20:09:28.2352657Z ##[endgroup]
+2026-12-03T20:09:29.2770739Z test_old_receiver_name_is_rejected_before_process_creation (_nemo_production_receiver_contracts.ProductionPackFirewallBoundary.test_old_receiver_name_is_rejected_before_process_creation) ... ok
+2026-12-03T20:09:29.2987430Z test_worker_name_reaches_real_guard_and_exact_owned_cleanup (_nemo_production_receiver_contracts.ProductionPackFirewallBoundary.test_worker_name_reaches_real_guard_and_exact_owned_cleanup) ... ok
+2026-12-03T20:09:29.3050351Z test_worker_preserves_original_failure_when_exact_cleanup_also_fails (_nemo_production_receiver_contracts.ProductionPackFirewallBoundary.test_worker_preserves_original_failure_when_exact_cleanup_also_fails) ... ok
+2026-12-03T20:09:29.3051534Z 
+2026-12-03T20:09:29.3051708Z ----------------------------------------------------------------------
+2026-12-03T20:09:29.3052064Z Ran 3 tests in 0.029s
+2026-12-03T20:09:29.3052202Z 
+2026-12-03T20:09:29.3052283Z OK
+2026-12-03T20:09:29.3053245Z NEMO_RECEIVER_CONTRACTS {"application_build_install": "NOT_RUN", "errors": 0, "failures": 0, "kind": "nemo-production-pack-receiver-contracts", "native_execution": "NOT_RUN", "schema": 1, "skipped": 0, "status": "PASS", "tests": 3}
+2026-12-03T20:09:29.4013223Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:29.4013623Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:29.4015029Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_nemo_production_pack.py contracts --product product --control-commit $env:GITHUB_SHA --evidence (Join-Path $env:NEMO_PACK_EVIDENCE 'source')[0m
+2026-12-03T20:09:29.4016373Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:29.4051301Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T20:09:29.4051587Z env:
+2026-12-03T20:09:29.4051849Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:29.4052188Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:29.4052428Z   PYTHONUTF8: 1
+2026-12-03T20:09:29.4052640Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:29.4052890Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:29.4065841Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:29.4066230Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:29.4066636Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:29.4067049Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:29.4067373Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:29.4067614Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:29.4067892Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:29.4068355Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T20:09:29.4068862Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:29.4069260Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:29.4069642Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:29.4070026Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T20:09:29.4070502Z   NEMO_PACK_EVIDENCE: /home/runner/work/_temp/res07-nemo-production-pack-evidence
+2026-12-03T20:09:29.4071120Z   NEMO_PACK_PYTHON: /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python
+2026-12-03T20:09:29.4071589Z ##[endgroup]
+2026-12-03T20:09:33.0792421Z NEMO_ORIGINAL_STDOUT {"stem": "source", "bytes": 17042, "sha256": "b916c4496a92503ade4945e2145d1fb1e1f73e0d9977e2fc799088e9ae344345", "text": "RUN: required suite: tests/packaging/test_nemo_utf8_pack.py\nRUN: required suite: tests/packaging/test_nemo_utf8_manifest.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 18 items\n\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_actual_ctypes_wrapper_uses_unicode_and_preserves_other_resources PASSED [  5%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_bounded_pe_inventory_observes_real_byte_ranges_and_language PASSED [ 11%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_complete_copy_uses_actual_source_and_returns_only_a_derivation_receipt PASSED [ 16%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_copy_write_failure_keeps_primary_and_close_only_failure_still_fails PASSED [ 22%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_each_begin_has_only_one_end_even_after_commit_failure_or_cancellation \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_each_begin_has_only_one_end_even_after_commit_failure_or_cancellation PASSED [ 27%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_exact_manifest_is_the_only_resource_change_admitted \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_exact_manifest_is_the_only_resource_change_admitted PASSED [ 33%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_existing_target_is_never_replaced_or_sent_to_native_update PASSED [ 38%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_machine_code_imports_entry_point_and_other_header_changes_are_refused \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_machine_code_imports_entry_point_and_other_header_changes_are_refused PASSED [ 44%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_malformed_or_embedded_signed_pe_is_refused \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_malformed_or_embedded_signed_pe_is_refused PASSED [ 50%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_preserves_trust_settings_comments_and_existing_windows_settings \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_preserves_trust_settings_comments_and_existing_windows_settings PASSED [ 55%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_rejects_existing_policy_dtd_ambiguity_and_bounds \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_rejects_existing_policy_dtd_ambiguity_and_bounds PASSED [ 61%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_native_success_updates_exact_id_language_and_commits_once \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_native_success_updates_exact_id_language_and_commits_once PASSED [ 66%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_native_update_error_is_primary_and_failed_discard_records_uncertain_lifetime PASSED [ 72%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_original_mutation_is_denied_or_detected_under_the_retained_reader PASSED [ 77%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_read_failure_survives_secondary_close_error_and_closes_the_real_reader PASSED [ 83%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_source_hardlink_and_dot_segment_alias_are_refused PASSED [ 88%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_unexpected_native_copy_mutation_fails_without_a_success_receipt PASSED [ 94%]\ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_wrong_source_hash_or_size_stops_before_copy_and_native_update \ntests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_wrong_source_hash_or_size_stops_before_copy_and_native_update PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-fl5awcj1/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.01s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_exact_manifest_is_the_only_resource_change_admitted\n0.00s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_complete_copy_uses_actual_source_and_returns_only_a_derivation_receipt\n0.00s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_native_success_updates_exact_id_language_and_commits_once\n0.00s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_unexpected_native_copy_mutation_fails_without_a_success_receipt\n0.00s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_original_mutation_is_denied_or_detected_under_the_retained_reader\n==================== 18 passed, 58 subtests passed in 0.16s ====================\nEXIT: required suite: tests/packaging/test_nemo_utf8_manifest.py; returncode=0\nPASS: tests/packaging/test_nemo_utf8_manifest.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81\nRUN: required suite: tests/packaging/test_nemo_diarization_package.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 37 items\n\ntests/packaging/test_nemo_utf8_pack.py::test_two_equal_copies_are_rechecked_and_published_with_relocatable_evidence PASSED [  2%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[receipt-missing] PASSED [  5%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[copy-missing] PASSED [  8%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[copy-different] PASSED [ 10%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[receipt-incomplete] PASSED [ 13%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[request-mismatch] PASSED [ 16%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[extra-output] PASSED [ 18%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[changed-audit] PASSED [ 21%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[wrong-writer-codepage] PASSED [ 24%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[wrong-signature-path] PASSED [ 27%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[signed-copy] PASSED [ 29%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[missing-signature] PASSED [ 32%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[changed-observer] PASSED [ 35%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[boolean-schema] PASSED [ 37%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[duplicate-json-key] PASSED [ 40%]\ntests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[oversized-receipt] PASSED [ 43%]\ntests/packaging/test_nemo_utf8_pack.py::test_late_original_change_refuses_the_otherwise_complete_receipt PASSED [ 45%]\ntests/packaging/test_nemo_utf8_pack.py::test_hard_linked_worker_copy_is_not_admitted PASSED [ 48%]\ntests/packaging/test_nemo_utf8_pack.py::test_bad_original_or_existing_destination_is_rejected_before_child[hash] PASSED [ 51%]\ntests/packaging/test_nemo_utf8_pack.py::test_bad_original_or_existing_destination_is_rejected_before_child[bytes] PASSED [ 54%]\ntests/packaging/test_nemo_utf8_pack.py::test_bad_original_or_existing_destination_is_rejected_before_child[linked-source] PASSED [ 56%]\ntests/packaging/test_nemo_utf8_pack.py::test_bad_original_or_existing_destination_is_rejected_before_child[existing-target] PASSED [ 59%]\ntests/packaging/test_nemo_utf8_pack.py::test_non_windows_preparation_refuses_before_stage_or_child PASSED [ 62%]\ntests/packaging/test_nemo_utf8_pack.py::test_publication_failure_preserves_original_and_cleans_only_owned_stage PASSED [ 64%]\ntests/packaging/test_nemo_utf8_pack.py::test_destination_created_during_child_is_never_replaced PASSED [ 67%]\ntests/packaging/test_nemo_utf8_pack.py::test_uncertain_update_stays_inside_worker_without_receipt_or_cleanup PASSED [ 70%]\ntests/packaging/test_nemo_utf8_pack.py::test_pending_family_keeps_private_stage_until_actual_quiescent_event PASSED [ 72%]\ntests/packaging/test_nemo_utf8_pack.py::test_cleanup_errors_never_release_stage_before_confirmed_settlement[KeyboardInterrupt] PASSED [ 75%]\ntests/packaging/test_nemo_utf8_pack.py::test_cleanup_errors_never_release_stage_before_confirmed_settlement[SystemExit] PASSED [ 78%]\ntests/packaging/test_nemo_utf8_pack.py::test_cleanup_errors_never_release_stage_before_confirmed_settlement[OSError] PASSED [ 81%]\ntests/packaging/test_nemo_utf8_pack.py::test_native_signature_uses_only_fixed_system_observer_and_child_environment PASSED [ 83%]\ntests/packaging/test_nemo_utf8_pack.py::test_native_signature_retains_both_readers_while_family_cleanup_is_pending PASSED [ 86%]\ntests/packaging/test_nemo_utf8_pack.py::test_failed_helper_exit_retains_original_diagnostics_and_never_publishes PASSED [ 89%]\ntests/packaging/test_nemo_utf8_pack.py::test_worker_failure_frame_keeps_primary_error_and_marks_unicode_truncation PASSED [ 91%]\ntests/packaging/test_nemo_utf8_pack.py::test_broken_failure_output_does_not_replace_primary_or_touch_files PASSED [ 94%]\ntests/packaging/test_nemo_utf8_pack.py::test_receipt_close_failure_cannot_replace_original_write_error PASSED [ 97%]\ntests/packaging/test_nemo_utf8_pack.py::test_retained_original_reader_close_failure_prevents_publication PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-h864xwfk/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.25s call     tests/packaging/test_nemo_utf8_pack.py::test_pending_family_keeps_private_stage_until_actual_quiescent_event\n0.25s call     tests/packaging/test_nemo_utf8_pack.py::test_cleanup_errors_never_release_stage_before_confirmed_settlement[OSError]\n0.25s call     tests/packaging/test_nemo_utf8_pack.py::test_native_signature_retains_both_readers_while_family_cleanup_is_pending\n0.03s call     tests/packaging/test_nemo_utf8_pack.py::test_two_equal_copies_are_rechecked_and_published_with_relocatable_evidence\n0.02s call     tests/packaging/test_nemo_utf8_pack.py::test_incomplete_or_mismatched_worker_output_never_publishes[oversized-receipt]\n============================== 37 passed in 1.32s ==============================\nEXIT: required suite: tests/packaging/test_nemo_utf8_pack.py; returncode=0\nPASS: tests/packaging/test_nemo_utf8_pack.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.98\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 30 items\n\ntests/packaging/test_nemo_diarization_package.py::test_complete_deterministic_relocatable_package_uses_product_verifier PASSED [  3%]\ntests/packaging/test_nemo_diarization_package.py::test_explicit_review_is_required_before_output[False-False] PASSED [  6%]\ntests/packaging/test_nemo_diarization_package.py::test_explicit_review_is_required_before_output[False-True] PASSED [ 10%]\ntests/packaging/test_nemo_diarization_package.py::test_explicit_review_is_required_before_output[True-False] PASSED [ 13%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[runtime] PASSED [ 16%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[model] PASSED [ 20%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[license] PASSED [ 23%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[card] PASSED [ 26%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[archive] PASSED [ 30%]\ntests/packaging/test_nemo_diarization_package.py::test_existing_destination_is_never_replaced PASSED [ 33%]\ntests/packaging/test_nemo_diarization_package.py::test_output_cannot_be_nested_inside_the_source_stage PASSED [ 36%]\ntests/packaging/test_nemo_diarization_package.py::test_hard_linked_inputs_are_rejected[model] PASSED [ 40%]\ntests/packaging/test_nemo_diarization_package.py::test_hard_linked_inputs_are_rejected[archive] PASSED [ 43%]\ntests/packaging/test_nemo_diarization_package.py::test_publication_failure_preserves_inputs_and_removes_only_private_stage PASSED [ 46%]\ntests/packaging/test_nemo_diarization_package.py::test_late_source_change_is_detected_before_publication PASSED [ 50%]\ntests/packaging/test_nemo_diarization_package.py::test_extra_stage_payload_is_not_silently_packaged PASSED [ 53%]\ntests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[model] PASSED [ 56%]\ntests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[notice] PASSED [ 60%]\ntests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[license] PASSED [ 63%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_utf8_receipt_refuses_publication[schema] PASSED [ 66%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_utf8_receipt_refuses_publication[status] PASSED [ 70%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_utf8_receipt_refuses_publication[original] PASSED [ 73%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_utf8_receipt_refuses_publication[derived] PASSED [ 76%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_utf8_receipt_refuses_publication[two_independent_copies_equal] PASSED [ 80%]\ntests/packaging/test_nemo_diarization_package.py::test_changed_utf8_receipt_refuses_publication[native_execution] PASSED [ 83%]\ntests/packaging/test_nemo_diarization_package.py::test_settled_derivation_failure_keeps_originals_and_never_publishes PASSED [ 86%]\ntests/packaging/test_nemo_diarization_package.py::test_derivation_cannot_change_other_payload_or_pristine_extraction[dependency] PASSED [ 90%]\ntests/packaging/test_nemo_diarization_package.py::test_derivation_cannot_change_other_payload_or_pristine_extraction[model] PASSED [ 93%]\ntests/packaging/test_nemo_diarization_package.py::test_derivation_cannot_change_other_payload_or_pristine_extraction[original] PASSED [ 96%]\ntests/packaging/test_nemo_diarization_package.py::test_late_original_archive_change_is_detected_before_publication PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-jraihjaj/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.16s call     tests/packaging/test_nemo_diarization_package.py::test_complete_deterministic_relocatable_package_uses_product_verifier\n0.06s call     tests/packaging/test_nemo_diarization_package.py::test_late_source_change_is_detected_before_publication\n0.05s call     tests/packaging/test_nemo_diarization_package.py::test_publication_failure_preserves_inputs_and_removes_only_private_stage\n0.05s call     tests/packaging/test_nemo_diarization_package.py::test_late_original_archive_change_is_detected_before_publication\n0.03s call     tests/packaging/test_nemo_diarization_package.py::test_derivation_cannot_change_other_payload_or_pristine_extraction[dependency]\n============================== 30 passed in 1.02s ==============================\nEXIT: required suite: tests/packaging/test_nemo_diarization_package.py; returncode=0\nPASS: tests/packaging/test_nemo_diarization_package.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.58\nRequired suites complete: 3; passed=3; failed=0\n"}
+2026-12-03T20:09:33.0874749Z NEMO_ORIGINAL_STDERR {"stem": "source", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}
+2026-12-03T20:09:33.2525569Z NEMO_SOURCE_REPORT {"schema": 1, "kind": "nemo-production-pack-source-contracts", "status": "PASS", "identity_before": {"product": {"commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a", "tree": "6e7af253bee6346a615c36d643c7455089bfd428", "source": "ed9db0759057b591854331c88e13ac1c802b4c69", "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"}, "control": {"commit": "fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3", "tree": "410f16d2561004e1bbfeeb0cb89b611cedbc774a", "source": "ed9db0759057b591854331c88e13ac1c802b4c69", "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"}, "helpers": {"carr-library/scripts/qualify_nemo_production_pack.py": {"path": "carr-library/scripts/qualify_nemo_production_pack.py", "bytes": 51425, "sha256": "8f89b756c3dc0fb7771652cd7f95a0fe57150971d7e1a081f514ddd6857f1c42", "git_blob": "129f436c054218735220d4e905d5c9128957d4de"}}, "product_files": {"carr-library/packaging/prepare_nemo_diarization.py": {"path": "carr-library/packaging/prepare_nemo_diarization.py", "bytes": 20165, "sha256": "996de2013d698bdce011189e569a4bf86c262b3400f444fd63e1b15f649a49eb", "git_blob": "bc3e69d40a380801d14dbb470006a7570abcd03a"}, "carr-library/packaging/nemo_utf8_pack.py": {"path": "carr-library/packaging/nemo_utf8_pack.py", "bytes": 27777, "sha256": "2119af7a30f8782de52b3c9a5127321d6d51b9ce4aabd4c18998473c21c35632", "git_blob": "31f6411febbe01eb2f2aa2740e4f3ec2e998fe89"}, "carr-library/scripts/nemo_utf8_manifest.py": {"path": "carr-library/scripts/nemo_utf8_manifest.py", "bytes": 29947, "sha256": "5d12ee2d0792a820b743200885e41f6f7ed6ab4eb3868468115c384f700a1001", "git_blob": "74c323150e3b8f044308236d175037866dd924b4"}, "carr-library/scripts/qualification/res07/native_diarization_probe.py": {"path": "carr-library/scripts/qualification/res07/native_diarization_probe.py", "bytes": 31465, "sha256": "11aa11e27d74949fbf570480c0040f284a101577914686dab5a592139f499db0", "git_blob": "fea0a8354f881c96510dd3f14ef1973eaee27b9e"}, "carr-library/scripts/qualification/res07/product_diarization_probe.py": {"path": "carr-library/scripts/qualification/res07/product_diarization_probe.py", "bytes": 15743, "sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb", "git_blob": "f5e57c69cdbbb23ebafd1ae90382f59d8ea343e4"}, "carr-library/src/carr_library/transcription_diarization.py": {"path": "carr-library/src/carr_library/transcription_diarization.py", "bytes": 21568, "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3", "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f"}, "carr-library/scripts/ci_check.py": {"path": "carr-library/scripts/ci_check.py", "bytes": 20804, "sha256": "3db69a3e5709ee20ad8104aa5979e6cdcdd15d2856df261065ba2695e70681f3", "git_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"}, "carr-library/tests/packaging/test_nemo_utf8_manifest.py": {"path": "carr-library/tests/packaging/test_nemo_utf8_manifest.py", "bytes": 30491, "sha256": "89a38296f57ef42f11d3fdca637806b3ca6ee733c0cbbf64bae33747ae98d12f", "git_blob": "b930f0c681afa76d07435475c5689536bcc8fa47"}, "carr-library/tests/packaging/test_nemo_utf8_pack.py": {"path": "carr-library/tests/packaging/test_nemo_utf8_pack.py", "bytes": 24224, "sha256": "7a1dfb66444acbaab16ed4d9bfed93f9b0ea72053013bd33b809dd905ded2baf", "git_blob": "21f06965857c0d607234bb11d94461b31099d06b"}, "carr-library/tests/packaging/test_nemo_diarization_package.py": {"path": "carr-library/tests/packaging/test_nemo_diarization_package.py", "bytes": 15493, "sha256": "472e47963bc096e4f77d3303e1be9afc44893b6983dd1d8bdb9943fb0a91eb5c", "git_blob": "53f5c3103f1444788e34f93a5fafc576480cc6b1"}}, "platform": "linux", "application_build_install": "NOT_RUN", "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]"}, "suites": ["tests/packaging/test_nemo_utf8_manifest.py", "tests/packaging/test_nemo_utf8_pack.py", "tests/packaging/test_nemo_diarization_package.py"], "application_build_install": "NOT_RUN", "native_inference": "NOT_RUN", "process": {"command": ["/home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py", "--jobs", "2", "tests/packaging/test_nemo_utf8_manifest.py", "tests/packaging/test_nemo_utf8_pack.py", "tests/packaging/test_nemo_diarization_package.py"], "exit_code": 0, "elapsed_seconds": 2.4560815400000138, "owned_family_settled": true, "stdout": {"path": "source-stdout.log", "bytes": 17042, "sha256": "b916c4496a92503ade4945e2145d1fb1e1f73e0d9977e2fc799088e9ae344345"}, "stderr": {"path": "source-stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}, "modules": [{"suite": "tests/packaging/test_nemo_utf8_manifest.py", "passed": 18, "failed": 0, "skipped": 0, "exit_code": 0, "elapsed_seconds": 0.81}, {"suite": "tests/packaging/test_nemo_utf8_pack.py", "passed": 37, "failed": 0, "skipped": 0, "exit_code": 0, "elapsed_seconds": 1.98}, {"suite": "tests/packaging/test_nemo_diarization_package.py", "passed": 30, "failed": 0, "skipped": 0, "exit_code": 0, "elapsed_seconds": 1.58}], "passed": 85, "source_after": {"identity": {"product": {"commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a", "tree": "6e7af253bee6346a615c36d643c7455089bfd428", "source": "ed9db0759057b591854331c88e13ac1c802b4c69", "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"}, "control": {"commit": "fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3", "tree": "410f16d2561004e1bbfeeb0cb89b611cedbc774a", "source": "ed9db0759057b591854331c88e13ac1c802b4c69", "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"}, "helpers": {"carr-library/scripts/qualify_nemo_production_pack.py": {"path": "carr-library/scripts/qualify_nemo_production_pack.py", "bytes": 51425, "sha256": "8f89b756c3dc0fb7771652cd7f95a0fe57150971d7e1a081f514ddd6857f1c42", "git_blob": "129f436c054218735220d4e905d5c9128957d4de"}}, "product_files": {"carr-library/packaging/prepare_nemo_diarization.py": {"path": "carr-library/packaging/prepare_nemo_diarization.py", "bytes": 20165, "sha256": "996de2013d698bdce011189e569a4bf86c262b3400f444fd63e1b15f649a49eb", "git_blob": "bc3e69d40a380801d14dbb470006a7570abcd03a"}, "carr-library/packaging/nemo_utf8_pack.py": {"path": "carr-library/packaging/nemo_utf8_pack.py", "bytes": 27777, "sha256": "2119af7a30f8782de52b3c9a5127321d6d51b9ce4aabd4c18998473c21c35632", "git_blob": "31f6411febbe01eb2f2aa2740e4f3ec2e998fe89"}, "carr-library/scripts/nemo_utf8_manifest.py": {"path": "carr-library/scripts/nemo_utf8_manifest.py", "bytes": 29947, "sha256": "5d12ee2d0792a820b743200885e41f6f7ed6ab4eb3868468115c384f700a1001", "git_blob": "74c323150e3b8f044308236d175037866dd924b4"}, "carr-library/scripts/qualification/res07/native_diarization_probe.py": {"path": "carr-library/scripts/qualification/res07/native_diarization_probe.py", "bytes": 31465, "sha256": "11aa11e27d74949fbf570480c0040f284a101577914686dab5a592139f499db0", "git_blob": "fea0a8354f881c96510dd3f14ef1973eaee27b9e"}, "carr-library/scripts/qualification/res07/product_diarization_probe.py": {"path": "carr-library/scripts/qualification/res07/product_diarization_probe.py", "bytes": 15743, "sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb", "git_blob": "f5e57c69cdbbb23ebafd1ae90382f59d8ea343e4"}, "carr-library/src/carr_library/transcription_diarization.py": {"path": "carr-library/src/carr_library/transcription_diarization.py", "bytes": 21568, "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3", "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f"}, "carr-library/scripts/ci_check.py": {"path": "carr-library/scripts/ci_check.py", "bytes": 20804, "sha256": "3db69a3e5709ee20ad8104aa5979e6cdcdd15d2856df261065ba2695e70681f3", "git_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"}, "carr-library/tests/packaging/test_nemo_utf8_manifest.py": {"path": "carr-library/tests/packaging/test_nemo_utf8_manifest.py", "bytes": 30491, "sha256": "89a38296f57ef42f11d3fdca637806b3ca6ee733c0cbbf64bae33747ae98d12f", "git_blob": "b930f0c681afa76d07435475c5689536bcc8fa47"}, "carr-library/tests/packaging/test_nemo_utf8_pack.py": {"path": "carr-library/tests/packaging/test_nemo_utf8_pack.py", "bytes": 24224, "sha256": "7a1dfb66444acbaab16ed4d9bfed93f9b0ea72053013bd33b809dd905ded2baf", "git_blob": "21f06965857c0d607234bb11d94461b31099d06b"}, "carr-library/tests/packaging/test_nemo_diarization_package.py": {"path": "carr-library/tests/packaging/test_nemo_diarization_package.py", "bytes": 15493, "sha256": "472e47963bc096e4f77d3303e1be9afc44893b6983dd1d8bdb9943fb0a91eb5c", "git_blob": "53f5c3103f1444788e34f93a5fafc576480cc6b1"}}, "platform": "linux", "application_build_install": "NOT_RUN", "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]"}, "loaded_origins": {"carr_library.offline_policy": {"path": "carr-library/src/carr_library/offline_policy.py", "bytes": 1534, "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0", "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5"}, "carr_library": {"path": "carr-library/src/carr_library/__init__.py", "bytes": 181, "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25", "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"}, "carr_library.audio": {"path": "carr-library/src/carr_library/audio/__init__.py", "bytes": 83, "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f", "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50"}, "carr_library.audio.capture_types": {"path": "carr-library/src/carr_library/audio/capture_types.py", "bytes": 3069, "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb", "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb"}, "carr_library.audio.capture_process": {"path": "carr-library/src/carr_library/audio/capture_process.py", "bytes": 19714, "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d", "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"}, "carr_library.file_publication": {"path": "carr-library/src/carr_library/file_publication.py", "bytes": 2514, "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3", "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8"}, "carr_library.transcription_quality": {"path": "carr-library/src/carr_library/transcription_quality.py", "bytes": 7072, "sha256": "66bba45a5c754a67f490ce9eca960958d38f0bab951c4e0836fe93e925ee8884", "git_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3"}, "carr_library.transcription_timing": {"path": "carr-library/src/carr_library/transcription_timing.py", "bytes": 7622, "sha256": "6f2e9ba1b0e5678898bc88b1358b4cbd7c385f81127afd6be1cd6a24ae54ffcd", "git_blob": "7737f50fef61948a851975988ed2e57c23439b47"}, "carr_library.backup_files": {"path": "carr-library/src/carr_library/backup_files.py", "bytes": 4419, "sha256": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0", "git_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"}, "carr_library.native_file_metadata": {"path": "carr-library/src/carr_library/native_file_metadata.py", "bytes": 2292, "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e", "git_blob": "148a20112a70b0543d14782061c83a9426246a18"}, "carr_library.audio.paths": {"path": "carr-library/src/carr_library/audio/paths.py", "bytes": 1191, "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308", "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f"}, "carr_library.audio.jobs": {"path": "carr-library/src/carr_library/audio/jobs.py", "bytes": 49058, "sha256": "bb443225af155f4f763a1e5e52c0c5391e8fb0b7673ad85240fc2dfd2744297c", "git_blob": "55d95a73fd31b79a9c348b0430f0b5ae9538d146"}, "carr_library.audio.loudness_measurement": {"path": "carr-library/src/carr_library/audio/loudness_measurement.py", "bytes": 1414, "sha256": "6e7a673ba46b85549e6a919aad7db756ebfbd64d4c6fef406038d5f210393aad", "git_blob": "3b73aab21800ce27c802c4c2dfebda3e41bee632"}, "carr_library.audio.models": {"path": "carr-library/src/carr_library/audio/models.py", "bytes": 33801, "sha256": "3f5a1e97969241a2ae9818329550a3e4c0412140895b43ced81d3222f0ad05ac", "git_blob": "2dc03547d827c82df53f18cd834151bd111c6d8e"}, "carr_library.audio.mp3_gapless": {"path": "carr-library/src/carr_library/audio/mp3_gapless.py", "bytes": 7654, "sha256": "06fc807c9de3b3d66c60a594d43a7060972e7bbdf1a187b0a8e15a1913185f11", "git_blob": "cacbc88cbcccc913c8ac70152fea51d514176b12"}, "carr_library.audio.ffmpeg": {"path": "carr-library/src/carr_library/audio/ffmpeg.py", "bytes": 37970, "sha256": "d6f6447d77e2745422139f9006fdd90feb003607e7f2e6424afdc9e4752ff76e", "git_blob": "2895e13568f04be6b6627eb71205c50ca9066729"}, "carr_library.audio.media_types": {"path": "carr-library/src/carr_library/audio/media_types.py", "bytes": 17878, "sha256": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9", "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47"}, "carr_library.audio.runtime": {"path": "carr-library/src/carr_library/audio/runtime.py", "bytes": 13703, "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9", "git_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6"}, "carr_library.audio.media_worker": {"path": "carr-library/src/carr_library/audio/media_worker.py", "bytes": 43998, "sha256": "24e1c28b2325a0224d0fb06ca9b2d6b22c052d9aab2e8e320a35e3ad577eba53", "git_blob": "ad72f64213fecdb26b4a7e0516a30411572da44f"}, "carr_library.audio.model_manifest": {"path": "carr-library/src/carr_library/audio/model_manifest.py", "bytes": 18424, "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17", "git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc"}, "carr_library.operations.models": {"path": "carr-library/src/carr_library/operations/models.py", "bytes": 7463, "sha256": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6", "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543"}, "carr_library.operations._state": {"path": "carr-library/src/carr_library/operations/_state.py", "bytes": 6364, "sha256": "05c3242883f6cdac129174ba9b141a720f7132ec0d189319e7fe31e37b65d967", "git_blob": "1d836de88c84e2cbb9ef74f4a4eab8b0280f4e99"}, "carr_library.operations._locks": {"path": "carr-library/src/carr_library/operations/_locks.py", "bytes": 9479, "sha256": "3f5ac79d7369f2748ec55e66ede221e6369ddd782988112dd61fa065a64421cf", "git_blob": "b6960770dea40749cb301c7dbad27337cc6e3c19"}, "carr_library.operations.broker": {"path": "carr-library/src/carr_library/operations/broker.py", "bytes": 29490, "sha256": "4322a977113b64d5afb636a6be1040732ea216a91c339ff5f5f631fef60a1185", "git_blob": "e947330c8a21ed7b25fd7e72510954da79545eb8"}, "carr_library.operations.facade": {"path": "carr-library/src/carr_library/operations/facade.py", "bytes": 22706, "sha256": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893", "git_blob": "5558d7e280505788ac100d1a406e92aa5126430b"}, "carr_library.operations": {"path": "carr-library/src/carr_library/operations/__init__.py", "bytes": 659, "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7", "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7"}, "carr_library.research": {"namespace": "carr-library/src/carr_library/research"}, "carr_library.research.export_file": {"path": "carr-library/src/carr_library/research/export_file.py", "bytes": 19624, "sha256": "4e7a66ffe77261d82c7a85f1cb8af1109c2ef341bc5c39dd440da3940398334f", "git_blob": "ece5950892142fdf48bb383ee0de0119d9ba72b3"}, "carr_library.transcription_receipt": {"path": "carr-library/src/carr_library/transcription_receipt.py", "bytes": 26630, "sha256": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e", "git_blob": "59d1099caefc936c21802d6a3fb5d23d741aba27"}, "carr_library.transcription_state": {"path": "carr-library/src/carr_library/transcription_state.py", "bytes": 11510, "sha256": "70bc0414cacb5f3d213dde8939cedc625be2c31ee381add41525698276c18e3e", "git_blob": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45"}, "carr_library.transcription_subtitles": {"path": "carr-library/src/carr_library/transcription_subtitles.py", "bytes": 29385, "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b", "git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4"}, "carr_library.transcription_diarization": {"path": "carr-library/src/carr_library/transcription_diarization.py", "bytes": 21568, "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3", "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f"}}}}
+2026-12-03T20:09:33.3183753Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:33.3184617Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:33.3184962Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T20:09:33.3185960Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T20:09:33.3187110Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source changed during qualification.' }[0m
+2026-12-03T20:09:33.3187574Z [36;1m}[0m
+2026-12-03T20:09:33.3188308Z [36;1m& $env:NEMO_PACK_PYTHON -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library'))"[0m
+2026-12-03T20:09:33.3189165Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T20:09:33.3223249Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T20:09:33.3223544Z env:
+2026-12-03T20:09:33.3223795Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:33.3224138Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:33.3224652Z   PYTHONUTF8: 1
+2026-12-03T20:09:33.3224876Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:33.3225138Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:33.3225345Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:33.3225560Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:33.3225751Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:33.3225957Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:33.3226176Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:33.3226396Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:33.3226666Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:33.3227142Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T20:09:33.3227569Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:33.3227963Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:33.3228352Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:33.3228746Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T20:09:33.3229219Z   NEMO_PACK_EVIDENCE: /home/runner/work/_temp/res07-nemo-production-pack-evidence
+2026-12-03T20:09:33.3229830Z   NEMO_PACK_PYTHON: /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python
+2026-12-03T20:09:33.3230297Z ##[endgroup]
+2026-12-03T20:09:34.1528076Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T20:09:34.1528503Z with:
+2026-12-03T20:09:34.1528908Z   name: res07-nemo-production-pack-source-linux-fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3
+2026-12-03T20:09:34.1531633Z   path: /home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.json
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.log
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.txt
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.md
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.rttm
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.wav
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.srt
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.vtt
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.tsv
+/home/runner/work/_temp/res07-nemo-production-pack-evidence/**/*.csv
+
+2026-12-03T20:09:34.1534350Z   if-no-files-found: error
+2026-12-03T20:09:34.1534594Z   retention-days: 14
+2026-12-03T20:09:34.1534809Z   compression-level: 6
+2026-12-03T20:09:34.1535018Z   overwrite: false
+2026-12-03T20:09:34.1535224Z   include-hidden-files: false
+2026-12-03T20:09:34.1535450Z   archive: true
+2026-12-03T20:09:34.1535637Z env:
+2026-12-03T20:09:34.1535869Z   PRODUCT_SHA: ed90d8f11af6d85699eb199df44fd66e9212ff8a
+2026-12-03T20:09:34.1536188Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:34.1536426Z   PYTHONUTF8: 1
+2026-12-03T20:09:34.1536632Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T20:09:34.1537054Z   OMP_NUM_THREADS: 1
+2026-12-03T20:09:34.1537261Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:09:34.1537474Z   MKL_NUM_THREADS: 1
+2026-12-03T20:09:34.1537670Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:09:34.1537869Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:09:34.1538088Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:34.1538307Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:34.1538566Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:34.1538993Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T20:09:34.1539409Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:34.1539783Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:34.1540159Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T20:09:34.1540544Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T20:09:34.1541018Z   NEMO_PACK_EVIDENCE: /home/runner/work/_temp/res07-nemo-production-pack-evidence
+2026-12-03T20:09:34.1541629Z   NEMO_PACK_PYTHON: /home/runner/work/_temp/res07-nemo-production-pack-python/environment/bin/python
+2026-12-03T20:09:34.1542091Z ##[endgroup]
+2026-12-03T20:09:34.3101736Z With the provided path, there will be 6 files uploaded
+2026-12-03T20:09:34.3110016Z Artifact name is valid!
+2026-12-03T20:09:34.3110743Z Root directory input is valid!
+2026-12-03T20:09:34.7445872Z Uploading artifact: res07-nemo-production-pack-source-linux-fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3.zip
+2026-12-03T20:09:34.7487611Z Beginning upload of artifact content to blob storage
+2026-12-03T20:09:35.0867885Z Uploaded bytes 9137
+2026-12-03T20:09:35.1634097Z Finished uploading artifact content to blob storage!
+2026-12-03T20:09:35.1635242Z SHA256 digest of uploaded artifact is a4044041756db7f7b5be400d8a1531f0452e400c40bca4eaabdbe07b5447cb70
+2026-12-03T20:09:35.1635899Z Finalizing artifact upload
+2026-12-03T20:09:35.7225712Z Artifact res07-nemo-production-pack-source-linux-fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3 successfully finalized. Artifact ID 15767329449
+2026-12-03T20:09:35.7227263Z Artifact res07-nemo-production-pack-source-linux-fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3 has been successfully uploaded! Final size is 9137 bytes. Artifact ID is 15767329449
+2026-12-03T20:09:35.7230016Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47192778303/artifacts/15767329449
+2026-12-03T20:09:35.7425646Z Post job cleanup.
+2026-12-03T20:09:35.8813807Z Post job cleanup.
+2026-12-03T20:09:35.9774078Z [command]/usr/bin/git version
+2026-12-03T20:09:35.9831185Z git version 2.56.1
+2026-12-03T20:09:35.9894656Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/37fe4ab0-f506-49f1-ad3f-ac70422263f3/.gitconfig'
+2026-12-03T20:09:35.9906565Z Temporarily overriding HOME='/home/runner/work/_temp/37fe4ab0-f506-49f1-ad3f-ac70422263f3' before making global git config changes
+2026-12-03T20:09:35.9908131Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:09:35.9911900Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T20:09:35.9950184Z Removing SSH command configuration
+2026-12-03T20:09:35.9957746Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:35.9999317Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:09:36.0321023Z Removing HTTP extra header
+2026-12-03T20:09:36.0327225Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:36.0383070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:09:36.0672871Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:36.0682678Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:36.0739333Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:09:36.1222289Z Post job cleanup.
+2026-12-03T20:09:36.2148112Z [command]/usr/bin/git version
+2026-12-03T20:09:36.2214887Z git version 2.56.1
+2026-12-03T20:09:36.2252195Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/1c346815-d453-4fc9-8fa2-9b4bee9cae06/.gitconfig'
+2026-12-03T20:09:36.2283809Z Temporarily overriding HOME='/home/runner/work/_temp/1c346815-d453-4fc9-8fa2-9b4bee9cae06' before making global git config changes
+2026-12-03T20:09:36.2285753Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:09:36.2292791Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T20:09:36.2346536Z Removing SSH command configuration
+2026-12-03T20:09:36.2355518Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:09:36.2413684Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T20:09:36.2807858Z Removing HTTP extra header
+2026-12-03T20:09:36.2816461Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:09:36.2897398Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T20:09:36.3291683Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:09:36.3301916Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:09:36.3363821Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T20:09:36.3826805Z Cleaning up orphan processes
