@@ -191,8 +191,8 @@ def from_verified(service, identity, output_relative, *, cancelled=lambda: False
     job = service._job(identity)
     with jobs.project_lock(service.library_root / DIRECTORY), jobs.project_lock(job), \
             jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'):
-        summary = service.completed(identity, cancelled=cancelled)
         definition = service.definition(identity, verify_inputs=False, cancelled=cancelled)
+        summary = service.completed(identity, cancelled=cancelled)
         chosen = next((row for row in summary['outputs'] if row['path'] == output_relative), None)
         if chosen is None or chosen['format'] != 'json' or len(chosen['source_indexes']) != 1:
             raise ValueError('Verify and select one per-recording JSON transcript first.')
@@ -226,6 +226,8 @@ def from_verified(service, identity, output_relative, *, cancelled=lambda: False
         project = dict(schema=SCHEMA, id=uuid4().hex, title=definition['title'], source=source,
                        duration_ms=duration, cues=cues, speaker_annotation=None)
         validate_project(project, cancelled=cancelled)
+        if service.definition(identity, verify_inputs=False, cancelled=cancelled) != definition:
+            raise ValueError('The verified source definition changed while opening the subtitle project.')
         # All stored paths are inert, relative identities. No source path is needed on reopen.
         return project
 

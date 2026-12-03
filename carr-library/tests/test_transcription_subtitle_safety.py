@@ -6,7 +6,8 @@ import json
 import pytest
 
 from carr_library import transcription_subtitles as edits
-from tests.test_transcription_subtitles import project, observation
+from tests.test_transcription_subtitles import (project, observation, saved_job,
+    prepared_environment, real_protocol_child)
 
 
 def test_expected_hash_cannot_authorize_overwriting_arbitrary_external_file(project, tmp_path):
@@ -124,3 +125,23 @@ def test_escape_expansion_is_bounded_before_export_publication(project, tmp_path
 def test_unbounded_json_numbers_and_nesting_fail_with_validation_errors(raw):
     with pytest.raises(ValueError):
         edits._decode(raw)
+
+
+def test_changed_definition_cannot_rebind_a_verified_transcript(
+        prepared_environment, real_protocol_child, monkeypatch):
+    app, _, source, identity, row, _ = saved_job(prepared_environment)
+    original = source.read_bytes()
+    completed = app.completed
+
+    def changed(*args, **kwargs):
+        summary = completed(*args, **kwargs)
+        definition = app.definition(identity)
+        definition['inputs'][0]['sha256'] = 'f' * 64
+        definition['source_provenance'][0]['sha256'] = 'f' * 64
+        edits.jobs.atomic_json(app._job(identity) / 'job.json', definition)
+        return summary
+
+    monkeypatch.setattr(app, 'completed', changed)
+    with pytest.raises(ValueError, match='source definition changed'):
+        edits.from_verified(app, identity, row['path'])
+    assert source.read_bytes() == original
