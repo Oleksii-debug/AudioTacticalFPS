@@ -5,22 +5,13 @@ on:
     branches:
       - resonance/nvda-real-20261203
       - resonance/product-finish-20261202
-    paths:
-      - .github/workflows/res13-nvda-qualification.yml
-      - carr-library/tests/nvda/**
-      - carr-library/tests/ui/test_res13_nvda_receipt_admission.py
-      - carr-library/tests/ui/probe_literature_matrix_providers.py
-      - carr-library/src/carr_library/ui/literature_matrix.py
-      - carr-library/src/carr_library/ui/studio_dialog_language.py
-      - carr-library/packaging/windows-cp311.lock
-      - carr-library/pyproject.toml
 
 permissions:
   contents: read
 
 concurrency:
   group: res13-nvda-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   actual-nvda:

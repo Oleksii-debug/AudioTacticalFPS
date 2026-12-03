@@ -103,10 +103,19 @@ $process = Get-Process -Id $rows[0].OwningProcess
 $expected = Join-Path $env:ProgramFiles 'nvda\nvda.exe'
 if (![string]::Equals($process.Path, $expected, [StringComparison]::OrdinalIgnoreCase)) { throw 'RPC owner is not the installed pinned NVDA' }
 $item = Get-Item -LiteralPath $process.Path
+$stream = [IO.File]::Open($process.Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+$hasher = $null
+try {
+  $hasher = [Security.Cryptography.SHA256]::Create()
+  $digest = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+} finally {
+  if ($null -ne $hasher) { $hasher.Dispose() }
+  $stream.Dispose()
+}
 [ordered]@{
   pid = $process.Id; address = $rows[0].LocalAddress; port = 8270
   exe_path = $process.Path
-  exe_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $process.Path).Hash.ToLowerInvariant()
+  exe_sha256 = $digest
   product_version = $item.VersionInfo.ProductVersion
 } | ConvertTo-Json -Compress
 """
