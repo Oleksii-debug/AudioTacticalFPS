@@ -1,0 +1,51 @@
+{
+  "schema": "res11-checklist-msaa-independent-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "workspace_recovery",
+  "source_core_before_delta": "1b675d177b7af9be433296a466a21980362d6371",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/checklist_accessibility.py",
+      "blob": "431774c796c30bf24190a6a8cfe5c9239c810adb",
+      "scope": "New MSAA simple-child adapter with actual IsChecked state and default action"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "blob": "71e65c4c2d7a39ef5856c862f8fc460f116b1fc2",
+      "baseline_blob": "e038ccd5a328068eac563b070fc899e8e314e62d",
+      "exact_reverse_delta_equal": true,
+      "scope": "Only import, post-default attachment, one bound event handler, notification before unchanged options_changed"
+    },
+    {
+      "path": "carr-library/tests/ui/test_checklist_accessibility.py",
+      "blob": "e2506c8c0b38e7947c9b98b1f8825456c3ba2da0",
+      "static_cases": 17,
+      "actual_execution": "NOT_RUN"
+    }
+  ],
+  "findings": [],
+  "reviewed_contracts": [
+    "MSAA child IDs remain native index+1; GetChild returns ACC_OK/None for simple children.",
+    "Actual IsChecked determines CHECKED independently of selected/highlighted state.",
+    "Focused/enabled/visible states follow the live control; invalid child IDs are rejected.",
+    "Native GetFocus, Navigate, GetLocation, HitTest and Select remain delegated.",
+    "NotifyEvent uses OBJECT_STATECHANGE/OBJID_CLIENT/current child after native check mutation.",
+    "Default action toggles only the requested check mark and emits the same wx command event; no focus/selection change or synthetic speech.",
+    "Existing source-library identity, initial checked state, controller invalidation and other native assertions unchanged.",
+    "Other wx ports retain their existing native accessibility and controller invalidation."
+  ],
+  "primary_references": [
+    "https://docs.wxpython.org/wx.Accessible.html",
+    "https://raw.githubusercontent.com/wxWidgets/wxWidgets/v3.2.8/src/msw/ole/access.cpp",
+    "https://raw.githubusercontent.com/wxWidgets/wxWidgets/v3.2.8/src/msw/checklst.cpp"
+  ],
+  "native_library_version_binding": "Existing actual715 raw log confirms wxPython4.2.4 / wxWidgets3.2.8; upstream3.2.8 source was read for API semantics.",
+  "execution": {
+    "compile": "NOT_RUN",
+    "portable_cases": "NOT_RUN",
+    "windows_msaa": "NOT_RUN",
+    "nvda_fixed_behavior": "NOT_RUN"
+  },
+  "product_changes_by_reviewer": false,
+  "refs_changed": false
+}

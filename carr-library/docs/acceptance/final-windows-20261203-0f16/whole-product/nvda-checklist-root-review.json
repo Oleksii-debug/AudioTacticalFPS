@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "status": "APPROVED_SOURCE_ONLY",
+  "scope": "Canonical real-NVDA checkbox observation, its parser rejection tests, strict complete-check counters and offline receiver binding",
+  "reviewed": {
+    "probe": "c8156988326297db97941ac4aa215c72581c49d5",
+    "oracle_tests": "2b2914c9987aee24f0a635d5abd50bc04a5437a0",
+    "standard_installer_probe": "da251b082390564d3277e0d6a1be8442eb084642",
+    "producer_workflow": "8252c9e4eeb64913b698a36ed3c249cbefb98f9a",
+    "offline_receiver": "a3a9ec6069d60d8108c5dd0c93ccff976d6e87ed"
+  },
+  "findings": {
+    "existing_native_checks_preserved": 32,
+    "added_native_checks": 4,
+    "required_complete_checks": 36,
+    "steps": [
+      "Native Shift+Tab/Home observes the initially checked source library.",
+      "Native Space unchecks and requires fresh NVDA not-checked speech with absent CHECKED state.",
+      "Native Space rechecks and requires fresh checked speech plus CHECKED state, rejecting negative checked phrases.",
+      "Native Tab restores the spoken Search Center query."
+    ],
+    "oracle_identity": [
+      "Actual target process ID",
+      "Exact current item name",
+      "CHECKBOX role",
+      "CHECKED state equals actual intended boolean",
+      "Actual focused native control, selected first item and IsChecked agreement",
+      "Fresh sequence boundary before native input",
+      "Unchanged read-only observer"
+    ],
+    "old_parser_test_methods": 8,
+    "new_parser_test_methods": 7,
+    "parser_cases_preserved": true,
+    "observer_blob_unchanged": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+    "required_product_module_added": "carr_library.ui.checklist_accessibility",
+    "source_test_module_added_to_three_full_suites": "tests/ui/test_checklist_accessibility.py"
+  },
+  "exact_reverse_comparisons": {
+    "standard_installer_probe": {
+      "baseline": "a1fe2eac56a4f0ccdf3900bae1dca293dd399c7c",
+      "changes": "Only two strict32-to36 count lines.",
+      "byte_equal_after_reversal": true
+    },
+    "workflow": {
+      "baseline": "19f86baa2b62870d8fb81f2b74744ba7141dd23d",
+      "changes": "Only two strict32-to36 count lines and three complete test-module additions.",
+      "byte_equal_after_reversal": true
+    },
+    "receiver": {
+      "baseline": "e40a85576f6d4c147cdd5906918bfb9b66e7d0a6",
+      "changes": "Only two immutable producer/probe pins plus one strict count and its failure text.",
+      "byte_equal_after_reversal": true
+    }
+  },
+  "additional_consumers_reviewed": {
+    "external_nvda_workflow": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+    "external_workflow_hardcoded_check_count": false,
+    "external_source_and_installed_exit_guards_unchanged": true,
+    "standard_installer_tests": "c32bbeaef1162ccbfb6ac1e3ffa3c26ab19227c7",
+    "standard_test_32_constants": "Unrelated diagnostic-size/inventory limits, no NVDA count consumer."
+  },
+  "upstream_mapping_review": "3a45bcc173e0de5bcd3e57fb318f024ed2089db9",
+  "not_in_this_review": [
+    "Product accessibility helper implementation (independent workspace review).",
+    "Compilation or native execution of these newly reviewed bytes.",
+    "A completed artifact or private installed ASR/OpenVoice execution."
+  ],
+  "new_bytes_compilation": "NOT_RUN",
+  "actual_fixed_nvda_execution": "NOT_RUN",
+  "artifact_verification": "NOT_RUN"
+}

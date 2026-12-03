@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "scope": "Historical Research715 Windows2022 installed qualification; not a result for the successor whole product",
+  "source_commit": "715af90a68ed2096db75932fcb9041850b4eebf0",
+  "source_root_tree": "dcaa35ba91e962901efabbcb8b1f6f4216f87411",
+  "product_tree": "022adb1a779931a7f73318d72e9484639c1dc7e4",
+  "workflow_head": "ad5f732900ecc33da5accce6df1da705ae6e8674",
+  "run_id": 47039929719,
+  "job_id": 144025417414,
+  "runner_profile": "windows-2022",
+  "job_conclusion": "failure",
+  "full_raw_job_log_blob": "3dfc3478abdabdf539a3a8778176241ad58c02e3",
+  "actual_scoped_results": {
+    "steps_1_through_18": "SUCCESS",
+    "native_cmd_lf_to_crlf_preflight": "PASS",
+    "shipped_setup_and_desktop": "PASS",
+    "installed_cli_minilm_docx_backup_restore": "PASS",
+    "strict_suites": 12,
+    "strict_passed": 158,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "all_pytest_exit_zero": true,
+    "strict_suite_results": [
+      {
+        "path": "tests/e2e/test_semantic_runtime.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 9.78
+      },
+      {
+        "path": "tests/e2e/test_academic_workflow.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 7.34
+      },
+      {
+        "path": "tests/e2e/test_academic_workflows.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 6.05
+      },
+      {
+        "path": "tests/e2e/test_notebook_research_workflow.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 40.78
+      },
+      {
+        "path": "tests/e2e/test_academic_document_export.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 12.59
+      },
+      {
+        "path": "tests/e2e/test_research_workflow_roundtrip.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.7
+      },
+      {
+        "path": "tests/e2e/test_research_workflows.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 21.22
+      },
+      {
+        "path": "tests/e2e/test_advanced_research_search.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 7.98
+      },
+      {
+        "path": "tests/audio/test_publication_alias.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.05
+      },
+      {
+        "path": "tests/audio/test_res12_stage_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.03
+      },
+      {
+        "path": "tests/audio/test_managed_playback_queue.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 37.41
+      },
+      {
+        "path": "tests/ui/test_managed_playback_queue.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 19.67
+      }
+    ],
+    "ocr_and_native_academic_notebook": "PASS",
+    "nvda_english": "FAIL",
+    "nvda_ukrainian": "FAIL",
+    "nvda_exact_failure": "TimeoutError: NVDA speech: unchecked source state",
+    "observed_failure": "Actual native Space changed IsChecked, but NVDA exposed LISTITEM and selection states/words instead of checkbox state. This repeats the Windows2025 observation.",
+    "nvda_failure_reports": [
+      {
+        "status": "FAIL",
+        "checks": 10,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 413, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: unchecked source state\n",
+          "NVDA keyboard acceptance exceeded 180 seconds."
+        ],
+        "report": "D:\\a\\_temp\\res11-transferable-research\\evidence\\nvda\\en\\result.json"
+      },
+      {
+        "status": "FAIL",
+        "checks": 10,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 413, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: unchecked source state\n",
+          "NVDA keyboard acceptance exceeded 180 seconds."
+        ],
+        "report": "D:\\a\\_temp\\res11-transferable-research\\evidence\\nvda\\uk\\result.json"
+      }
+    ]
+  },
+  "final_gate": {
+    "step19": "failure",
+    "step21": "failure",
+    "product_upload_step23": "skipped",
+    "qualified_product_uploaded": false,
+    "evidence_upload_step24": "success"
+  },
+  "artifacts": [
+    {
+      "id": 15696036611,
+      "name": "res11-transfer-evidence-47039929719-1",
+      "size_in_bytes": 414484,
+      "digest": "sha256:3ca9d974f6923284138f2f71a8a7b799002f19a5853612df650383d9c1d145ae",
+      "expired": false,
+      "workflow_run": {
+        "id": 47039929719,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "delivery/resonance-windows-20261203-0f16",
+        "head_sha": "ad5f732900ecc33da5accce6df1da705ae6e8674"
+      }
+    }
+  ],
+  "evidence_method": "Terminal GitHub job status, full actual decoded job log, and GitHub artifact API metadata. Artifact ZIP was not downloaded; this does not claim to reproduce the exact bytes of its internal JSON.",
+  "related_windows2025": {
+    "run_id": 47036943567,
+    "outcome_blob": "ba4b017e2e1c28312d8f36f18f374fddb939e236"
+  },
+  "successor_8f_actual_acceptance": "PENDING"
+}

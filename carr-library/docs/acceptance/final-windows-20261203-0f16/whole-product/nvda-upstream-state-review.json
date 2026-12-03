@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "status": "APPROVED_SOURCE_ONLY",
+  "scope": "NVDA standard ListBox accessibility overlay mapping at both the canonical whole-product pin and observed Research-failure release",
+  "repository": "nvaccess/nvda",
+  "ref": "release-2026.3.2",
+  "sources": [
+    {
+      "path": "source/NVDAObjects/IAccessible/__init__.py",
+      "git_blob": "49f635710e6be76fa423b441a7c76169ea00cd80",
+      "findings": [
+        "ListBox/ComboLBox inaccessible-owner-drawn item overlay is conditioned on ROLE_SYSTEM_LISTITEM.",
+        "No ListBox-wide or ListBox CHECKBUTTON static overlay overrides the child role.",
+        "The SysListView32 CHECKBUTTON mapping is a different window class."
+      ]
+    },
+    {
+      "path": "source/IAccessibleHandler/__init__.py",
+      "git_blob": "f61808cd13686620cbc661e6e1f1f568344f7a7c",
+      "findings": [
+        "ROLE_SYSTEM_CHECKBUTTON maps to controlTypes.Role.CHECKBOX.",
+        "STATE_SYSTEM_CHECKED maps to controlTypes.State.CHECKED.",
+        "IAccessible roles and states are derived from actual accRole/accState."
+      ]
+    },
+    {
+      "path": "source/controlTypes/roleAndStateSpecialCases.py",
+      "git_blob": "2f65d0cbea9085c701f88aa759c20321b3243639",
+      "findings": [
+        "The role/state transform does not rewrite checkbox role or checked state."
+      ]
+    }
+  ],
+  "product_fix_execution": "NOT_RUN",
+  "actual_nvda_checkbox_transition": "NOT_RUN",
+  "limits": [
+    "Static upstream mapping review only.",
+    "The final installed product must still prove actual checkbox role, actual checked and unchecked state and fresh speech through the unmodified read-only NVDA observer."
+  ],
+  "canonical_whole_product": {
+    "version": "2026.3.1",
+    "commit": "08788e99cd9db570966063b549d2cd1f7496493a",
+    "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052"
+  },
+  "observed_research_failure": {
+    "version": "2026.3.2",
+    "ref": "release-2026.3.2",
+    "run_id": 47036943567,
+    "job_id": 144015411754
+  },
+  "binding": {
+    "comparison": "Read each of the three source files independently using the exact canonical immutable commit; Git blob identities and full decoded content equal the individually read release-2026.3.2 sources.",
+    "files_compared": 3,
+    "equal": 3
+  },
+  "supersedes_scope_only_review": "7e56d4680520a89abc0aa5056296c5e309ceb5b8"
+}

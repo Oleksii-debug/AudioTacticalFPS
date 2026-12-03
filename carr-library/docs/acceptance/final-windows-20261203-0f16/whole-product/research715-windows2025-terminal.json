@@ -1,0 +1,236 @@
+{
+  "schema": "res11-windows-installed-research-actual-outcome/1",
+  "source_commit": "715af90a68ed2096db75932fcb9041850b4eebf0",
+  "workflow_head": "f443684a0cb4324b830f5c455e0189e9eea7ce35",
+  "run_id": 47036943567,
+  "job_id": 144015411754,
+  "overall": "FAIL",
+  "product_published": false,
+  "raw_job_log_blob": "34e7a9d8517b0e9dca653c44ac45b582ff3a441f",
+  "evidence_artifact": {
+    "id": 15694287272,
+    "bytes": 416739,
+    "sha256": "a78db4a099eb1fd856a3e7e7128a825fe6ea82169608ac49e5c4000d57791e85"
+  },
+  "extraction": "Native setup and installed-setup observations parsed from the complete timestamp-stripped job output, not downloaded artifact bytes.",
+  "native_cmd_smoke": {
+    "schema": 1,
+    "status": "PASS",
+    "platform": "win32",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "cases": {
+      "baseline_lf": {
+        "fixture": "D:\\a\\_temp\\res11-transferable-research\\setup-cmd-smoke\\baseline_lf",
+        "setup_blob": "9fdcf4766b317215442382cea368709d361c4013",
+        "helper_blob": "23e320e961667c60231eb340ca7185dce556eedf",
+        "exit_code": 1,
+        "timed_out": false,
+        "junction_removed": true,
+        "log": "D:\\a\\_temp\\res11-transferable-research\\evidence\\setup-cmd-smoke-baseline_lf.log",
+        "error": null,
+        "seconds": 0.047000000000025466,
+        "install_trap_called": false,
+        "venv_present": false,
+        "log_bytes": 416,
+        "log_truncated": false,
+        "log_text": "'\"' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'1\"' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'/d' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n'�рібен' is not recognized as an internal or external command,\r\noperable program or batch file.\r\nPress any key to continue . . . \r\n",
+        "log_sha256": "6eaf8078a9a7c1acb47e65eb881149f4d43b41db662ff11dae84342018215891",
+        "usage_present": false,
+        "cmd_parse_error": true,
+        "status": "PASS"
+      },
+      "candidate_crlf": {
+        "fixture": "D:\\a\\_temp\\res11-transferable-research\\setup-cmd-smoke\\candidate_crlf",
+        "setup_blob": "29b284598eebfa45444aa52204613c63f710ead5",
+        "helper_blob": "23e320e961667c60231eb340ca7185dce556eedf",
+        "exit_code": 130,
+        "timed_out": false,
+        "junction_removed": true,
+        "log": "D:\\a\\_temp\\res11-transferable-research\\evidence\\setup-cmd-smoke-candidate_crlf.log",
+        "error": null,
+        "seconds": 1.8279999999999745,
+        "install_trap_called": false,
+        "venv_present": false,
+        "log_bytes": 830,
+        "log_truncated": false,
+        "log_text": "usage: setup_local_native.py [-h] [--interactive] [--language {uk,en}]\r\n                             [--details]\r\n\r\nPrepare the official Microsoft C++ prerequisite before the offline installer.\r\nDefault is a read-only plan. --interactive requires YES before a fixed\r\nofficial download and opens Microsoft's ordinary installer, including its EULA\r\nand UAC. No Microsoft executable or DLL is shipped inside a Resonance\r\ndelivery.\r\n\r\noptions:\r\n  -h, --help          Show these instructions without preparing or installing\r\n                      anything.\r\n  --interactive       Require YES before the official download and\r\n                      installation.\r\n  --language {uk,en}  Language of the setup instructions.\r\n  --details           Show the exact source URL, hash and diagnostic details.\r\nPress any key to continue . . . \r\n",
+        "log_sha256": "32acf6d16e96e504ba27e477557c971261848b13225b78337072c5525fe7582f",
+        "usage_present": true,
+        "cmd_parse_error": false,
+        "status": "PASS"
+      }
+    },
+    "baseline_blob": "9fdcf4766b317215442382cea368709d361c4013",
+    "candidate_blob": "29b284598eebfa45444aa52204613c63f710ead5",
+    "helper_blob": "23e320e961667c60231eb340ca7185dce556eedf",
+    "fixture_setup_bytes": "UNMODIFIED",
+    "source_files_unchanged": true,
+    "product_installation": "NOT_RUN",
+    "microsoft_installer_execution": "NOT_RUN",
+    "network_download": "NOT_RUN"
+  },
+  "installed_setup": {
+    "status": "PASS",
+    "setup_exit": 0,
+    "help_exit": 130,
+    "help_left_application_uninstalled": true,
+    "timed_out": false,
+    "native_prerequisite": {
+      "status": "PASS",
+      "registry_version": [
+        14,
+        52,
+        37029,
+        0
+      ],
+      "libraries": [
+        {
+          "path": "C:\\Windows\\system32\\msvcp140.dll",
+          "version": [
+            14,
+            52,
+            37029,
+            0
+          ]
+        },
+        {
+          "path": "C:\\Windows\\system32\\msvcp140_1.dll",
+          "version": [
+            14,
+            52,
+            37029,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "installed_contracts": {
+    "status": "PASS",
+    "cases": 158,
+    "suites": [
+      {
+        "path": "tests/e2e/test_semantic_runtime.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 7.98
+      },
+      {
+        "path": "tests/e2e/test_academic_workflow.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.34
+      },
+      {
+        "path": "tests/e2e/test_academic_workflows.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.78
+      },
+      {
+        "path": "tests/e2e/test_notebook_research_workflow.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 33.47
+      },
+      {
+        "path": "tests/e2e/test_academic_document_export.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 6.3
+      },
+      {
+        "path": "tests/e2e/test_research_workflow_roundtrip.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 2.83
+      },
+      {
+        "path": "tests/e2e/test_research_workflows.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 23.56
+      },
+      {
+        "path": "tests/e2e/test_advanced_research_search.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 6.75
+      },
+      {
+        "path": "tests/audio/test_publication_alias.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.24
+      },
+      {
+        "path": "tests/audio/test_res12_stage_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 2.08
+      },
+      {
+        "path": "tests/audio/test_managed_playback_queue.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 48.39
+      },
+      {
+        "path": "tests/ui/test_managed_playback_queue.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 26.17
+      }
+    ]
+  },
+  "completed_other_native_steps": [
+    "actual installed CLI/MiniLM/DOCX/backup-restore",
+    "bundled OCR engine and native language controls",
+    "native academic/notebook controls"
+  ],
+  "nvda": {
+    "status": "FAIL",
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "observed_pass": [
+      "actual Search Center query name speech",
+      "selected library name speech",
+      "Space actually unchecks the source"
+    ],
+    "failure": "TimeoutError: NVDA speech: unchecked source state",
+    "overall_timeout_seconds": 180,
+    "selection_is_not_checkbox_state": true
+  },
+  "limits": [
+    "No qualified product artifact was uploaded.",
+    "This older research-only source is not the current complete-product release.",
+    "Unexecuted later speech assertions and full-product scope are not claimed."
+  ]
+}

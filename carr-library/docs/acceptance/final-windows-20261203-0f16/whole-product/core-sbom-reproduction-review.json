@@ -1,0 +1,40 @@
+{
+  "schema": "res11-independent-extended-sbom-and-core-epoch-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "workflow_path": ".github/workflows/carr-windows.yml",
+  "baseline_blob": "19dbfe1bc7c9c076a3b6eec7ea5f7f1fc1c86ab5",
+  "candidate_blob": "19f86baa2b62870d8fb81f2b74744ba7141dd23d",
+  "canonical_builder_blob": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+  "delta": {
+    "hunks": 5,
+    "added_lines": 18,
+    "removed_lines": 3,
+    "reverse_delta_recovers_baseline_bytes": true,
+    "source_date_epoch_jobs": [
+      "integrated-desktop",
+      "native-local-preinstall"
+    ],
+    "changed_assertion": "Replace impossible raw-base SBOM hash comparison with exact canonical 55-component base plus the existing independently admitted Spylls component; compare both sealed manifest hash and actual SBOM bytes.",
+    "receipt_additions": [
+      "runtime_sbom_sha256",
+      "base_runtime_sbom_sha256",
+      "base_runtime_components",
+      "sealed_runtime_components",
+      "spellcheck_wheel_sha256"
+    ]
+  },
+  "preserved": "All other workflow bytes, source and installed cohorts, timeouts, artifact gates, transfer restrictions and native assertions are unchanged.",
+  "source_checks": [
+    "validate_runtime_sbom requires the exact selected 55-pin base inventory",
+    "spellcheck_snapshot verifies the actual CORE wheel against the fixed reviewed code-only digest, provenance, license and source component",
+    "spellcheck_sbom_bytes performs the identical canonical one-component extension used by build_bundle",
+    "Both receipt producers bind the same actual runtime/base SBOM digests and fixed spelling-wheel digest"
+  ],
+  "limits": {
+    "local_compile": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "native_execution": "NOT_RUN_FOR_THIS_DELTA",
+    "core_reproduction": "NOT_PROVED_BY_SOURCE_REVIEW; prospective private rebuild must equal observed public manifest before installed private inference",
+    "inno_binary_reproducibility": "NOT_CLAIMED"
+  }
+}
