@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 748, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 743, in main
+    worker(context, args.work, args.evidence, args.source_report)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 666, in worker
+    raise primary.with_traceback(primary.__traceback__)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 569, in worker
+    report['original_signature'] = signature(context, original_exe, output, 'original-signature')
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 407, in signature
+    result, process = powershell(context,
+                      ^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 396, in powershell
+    executable = plain(Path(os.environ['SystemRoot']) /
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 100, in plain
+    require(stat.S_ISDIR(info.st_mode) if directory else
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_nemo_utf8_source.py", line 64, in require
+    raise ValueError(message)
+ValueError: Use an ordinary directory or independently owned file.

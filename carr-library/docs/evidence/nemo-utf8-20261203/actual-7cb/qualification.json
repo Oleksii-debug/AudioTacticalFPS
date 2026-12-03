@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "kind": "actual-nemo-utf8-attempt",
+  "control": "7cb6fed6d3f493b52096dd99823b84e864013027",
+  "control_tree": "7298bd7e941a707a8e8d1954a13d534e565fe2df",
+  "product": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+  "run": 47164074395,
+  "job": 144459186678,
+  "original_conclusion": "failure",
+  "source": {
+    "status": "PASS",
+    "modules": [
+      {
+        "suite": "tests/packaging/test_nemo_utf8_diagnostic.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.53
+      },
+      {
+        "suite": "tests/packaging/test_nemo_utf8_manifest.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.7
+      },
+      {
+        "suite": "scripts/qualification/res07/test_native_diarization_probe.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.8
+      },
+      {
+        "suite": "scripts/qualification/res07/test_product_diarization_probe.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.44
+      },
+      {
+        "suite": "tests/packaging/test_nemo_diarization_package.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 4.52
+      },
+      {
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 79,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 28.08
+      }
+    ],
+    "passed": 156,
+    "failed": 0,
+    "skipped": 0,
+    "python": "3.11.18 x64"
+  },
+  "native": {
+    "status": "FAIL",
+    "last_recorded_phase": "public_preparation",
+    "original_public_pack_unchanged": true,
+    "failure": {
+      "path": "qualify_nemo_utf8_source.py:powershell -> plain",
+      "message": "Use an ordinary directory or independently owned file.",
+      "predicate": "regular file AND st_nlink == 1",
+      "actual_stat_operands": "NOT_RECORDED"
+    },
+    "authenticode": "NOT_RUN",
+    "pe_derivation": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "unicode_path_result": "NOT_RUN"
+  },
+  "application_build_install": "NOT_RUN",
+  "artifact_metadata_only": [
+    {
+      "id": 15756808222,
+      "name": "res07-nemo-utf8-7cb6fed6d3f493b52096dd99823b84e864013027",
+      "bytes": 553131,
+      "digest": "sha256:7f4d518994b78a91af9c5d0d5bd4c1fa631e5c73fb6340c477e951fbe0e10382",
+      "archive_downloaded_by_this_review": false
+    }
+  ],
+  "original_files": {
+    "primary.log": {
+      "bytes": 166808,
+      "sha256": "8c487ad53a21bbb219055d7e889464a94f24993fd01026b9fe0b4cf8154a025b"
+    },
+    "source-stdout.log": {
+      "bytes": 43785,
+      "sha256": "64c01305ae01e6054947ab3a9e77d8abe4e0d0c86b0bf2df5181baddfe13d50a"
+    },
+    "source-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-report.json": {
+      "bytes": 12553,
+      "sha256": "96ed03aad3b39f658654f2f92ab3912eca16497bc6087929d233101d8dcee300"
+    },
+    "worker-stdout.log": {
+      "bytes": 10738,
+      "sha256": "6b03c93feb25242e8b419c95fce71d2efc6976749b9a0690846579fe29ad9851"
+    },
+    "worker-stderr.log": {
+      "bytes": 1796,
+      "sha256": "d940dc2ccff646aa5ea801e5bc56e3dc2c7a4ea3f9c5f1c73bc3979289b8f5f3"
+    },
+    "worker-report.json": {
+      "bytes": 10719,
+      "sha256": "2bd58a25ce153471b17d374d8be2f7ea9ef53afe94b4604377ee1e08a61b1554"
+    },
+    "qualification-emitted.json": {
+      "bytes": 24416,
+      "sha256": "99d393ecd9e49bf16c8cc1b37c83acb7ac47cea2ecc5d503a408e651e45dc8f8"
+    }
+  }
+}
