@@ -108,6 +108,26 @@ def named_edit_speech_observed(rows, *, event_kind, process_id, window_handle, c
         for row in rows)
 
 
+
+def dialog_caption_speech_observed(rows, *, event_kind, process_id,
+                                  window_handle, caption):
+    """Require the owned native dialog's actual utterance before reporting focus."""
+    if not caption:
+        return False
+    for row in rows:
+        focus = row.get("focus", {})
+        if (row.get("kind") != event_kind
+                or focus.get("process_id") != process_id
+                or caption.casefold() not in row.get("text", "").casefold()):
+            continue
+        if any(obj.get("role") == "DIALOG" and obj.get("name") == caption
+               and obj.get("process_id") == process_id
+               and obj.get("window_handle") == window_handle
+               for obj in (focus, *focus.get("ancestors", ()))):
+            return True
+    return False
+
+
 def native_window_belongs_to(window, owner):
     """Follow only this probe's native parent chain, without adopting a window."""
     if owner is None:
@@ -528,6 +548,108 @@ def press_nvda_current_line(wx, simulator, foreground, control, actions):
     actions.append({"key": wx.WXK_UP, "nvda_modifier": wx.WXK_INSERT})
 
 
+
+def press_nvda_current_focus(wx, simulator, foreground, control, actions):
+    """Ask pinned NVDA to report this actual focused edit through real keys."""
+    def require_owner():
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        if focus != control or owner is None or foreground() != owner.GetHandle():
+            raise RuntimeError("The tested edit does not own native foreground input.")
+
+    require_owner()
+    primary = None
+    try:
+        if not simulator.KeyDown(wx.WXK_INSERT):
+            raise RuntimeError("Windows did not accept the NVDA modifier key.")
+        require_owner()
+        if not simulator.Char(wx.WXK_TAB):
+            raise RuntimeError("Windows did not accept the NVDA report-focus command.")
+        require_owner()
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            if not simulator.KeyUp(wx.WXK_INSERT):
+                raise RuntimeError("Windows did not release the NVDA modifier key.")
+        except BaseException as error:
+            if primary is None:
+                raise
+            primary.add_note("NVDA modifier release also failed: " +
+                             type(error).__name__ + ": " + str(error))
+    actions.append({"key": wx.WXK_TAB, "nvda_modifier": wx.WXK_INSERT,
+                    "command": "report_current_focus"})
+
+
+def initial_dialog_edit_speech(wx, simulator, foreground, control, dialog, actions, *,
+                               event_kind, process_id, observer_pid, caption,
+                               dialog_caption, start, read_rows, wait, clock=monotonic):
+    """Keep dialog speech, real focus reporting and edit speech in one 12s budget.
+
+    A long native dialog description can still be in eSpeak's queue when the
+    generated edit name has appeared. The normal already-spoken path is retained.
+    Otherwise, after the dialog's actual utterance and our opener's cleared Ctrl
+    are observed, desktop NVDA+Tab requests the current real focused object's
+    speech. It neither changes the synthesizer nor substitutes accessible text.
+    """
+    deadline = clock() + 12
+    window_handle, dialog_handle = control.GetHandle(), dialog.GetHandle()
+    value = control.GetValue()
+
+    def remaining():
+        seconds = deadline - clock()
+        if seconds <= 0:
+            raise TimeoutError("NVDA speech: dialog and search input")
+        return seconds
+
+    def require_owner():
+        focus = wx.Window.FindFocus()
+        if (focus != control or wx.GetTopLevelParent(focus) != dialog
+                or control.GetHandle() != window_handle
+                or dialog.GetHandle() != dialog_handle
+                or foreground() != dialog_handle):
+            raise RuntimeError("The tested query does not own native foreground input.")
+        if control.GetValue() != value:
+            raise AssertionError("The focus-report command changed the exact query value.")
+
+    def edit_observed(first):
+        require_owner()
+        return named_edit_speech_observed(read_rows()[first:], event_kind=event_kind,
+            process_id=process_id, window_handle=window_handle, caption=caption)
+
+    def dialog_observed():
+        require_owner()
+        return dialog_caption_speech_observed(read_rows()[start:], event_kind=event_kind,
+            process_id=process_id, window_handle=dialog_handle, caption=dialog_caption)
+
+    yield from wait(dialog_observed, "NVDA speech: actual Search Center dialog", remaining())
+    remaining()
+    if not edit_observed(start):
+        # Ctrl came from this probe's Ctrl+Alt+F opener. Read-only NVDA evidence
+        # must acknowledge its real key-up and empty modifier set at this edit.
+        released_at = len(read_rows())
+        release_owned_control(wx, simulator, foreground, control, actions)
+        def released():
+            require_owner()
+            return control_release_observed(read_rows()[released_at:],
+                observer_pid=observer_pid, process_id=process_id,
+                window_handle=window_handle, caption=caption)
+        yield from wait(released, "NVDA speech: query opener modifiers released", remaining())
+        remaining()
+        if not edit_observed(start):
+            reported_at = len(read_rows())
+            press_nvda_current_focus(wx, simulator, foreground, control, actions)
+            yield from wait(lambda: edit_observed(reported_at),
+                            "NVDA speech: reported actual query focus", remaining())
+    remaining()
+    require_owner()
+    if not dialog_observed() or not edit_observed(start):
+        raise AssertionError("The exact dialog and query speech were not retained.")
+    return [row for row in read_rows()[start:] if row.get("kind") == event_kind
+            and row.get("focus", {}).get("process_id") == process_id]
+
+
 def start_nvda(root, profile, log, requested_synth):
     executable = root / "nvda.exe"
     if not executable.is_file():
@@ -857,6 +979,14 @@ def main():
             "center": "Research Search Center" if en else "Центр наукового пошуку",
             "query": "Search query (Enter starts search)" if en else "Пошуковий запит (Enter запускає пошук)",
             "libraries": "Libraries to search (Space selects)" if en else "Бібліотеки для пошуку (пробіл позначає)",
+            "help_button": "Search help (F1)" if en else "Довідка про пошук (F1)",
+            "help": "Search help" if en else "Довідка про пошук",
+            "help_text": (
+                "Check the libraries to search. Space checks or unchecks a focused library. "
+                "Results retain their source library; quotations can be saved only to its topics."
+                if en else
+                "Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. "
+                "Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах."),
             "results": "Search results with library and verification status" if en else "Результати пошуку з бібліотекою та станом перевірки",
             "details": "Selected source details, excerpt and verification status" if en else "Відомості про джерело, уривок і стан перевірки",
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
@@ -1101,7 +1231,10 @@ def main():
 
             def observe_list(control, key, caption, spoken_value, *, index=0):
                 yield from enter_observed_control(control, key)
-                press(wx.WXK_HOME)
+                # Home cancels NVDA's pending speech. If the native first row is
+                # already selected, it creates no new selection event to read.
+                if control.GetSelection() != 0:
+                    press(wx.WXK_HOME)
                 yield from wait(lambda: control.GetSelection() == 0, key + " first native item")
                 for target in range(1, index + 1):
                     press(wx.WXK_DOWN)
@@ -1243,9 +1376,63 @@ def main():
                 details = named(center, captions["details"])
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
-                yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
+                rows = yield from initial_dialog_edit_speech(
+                    wx, simulator, foreground, query, center, actions,
+                    event_kind=event_kind, process_id=os.getpid(), observer_pid=process.pid,
+                    caption=captions["query"], dialog_caption=captions["center"],
+                    start=marks["open"], read_rows=lambda: read_events(events_path), wait=wait)
+                report.setdefault("speech_assertions", []).append({
+                    "name": "dialog and search input",
+                    "required_text": [captions["center"], captions["query"]],
+                    "sequences": [r["sequence"] for r in rows],
+                    "actual_text": [r["text"] for r in rows],
+                })
                 check("NVDA names the actual Search Center query field",
                       named_edit_observed(query, captions["query"], "open"))
+                # The long guidance is explicitly opened, rather than repeated
+                # automatically before each returned result announcement.
+                help_button = named(center, captions["help_button"])
+                mark("search_help_button")
+                press(wx.WXK_TAB, wx.MOD_SHIFT)
+                yield from wait(lambda: wx.Window.FindFocus() == libraries,
+                                "help navigation passes the original library control")
+                press(wx.WXK_TAB, wx.MOD_SHIFT)
+                yield from wait(lambda: wx.Window.FindFocus() == help_button,
+                                "Shift+Tab reaches the appended native Help button")
+                yield from speech("search_help_button", [captions["help"]],
+                                  "native Search Center Help button", observed=lambda: any(
+                    row.get("focus", {}).get("role") == "BUTTON"
+                    and row["focus"].get("window_handle") == help_button.GetHandle()
+                    and row["focus"].get("name") == captions["help_button"]
+                    for row in speech_since("search_help_button")))
+                press(wx.WXK_TAB)
+                yield from wait(lambda: wx.Window.FindFocus() == libraries,
+                                "Help Tab preserves the original first control")
+                press(wx.WXK_TAB)
+                yield from wait(lambda: wx.Window.FindFocus() == query,
+                                "Help navigation returns to the original query")
+                mark("search_help")
+                press(wx.WXK_F1)
+                yield from wait(lambda: modal(captions["help"]) is not None,
+                                "F1 opens the actual native search guidance")
+                help_dialog = modal(captions["help"])
+                help_reader = named(help_dialog, captions["help"])
+                yield from wait(lambda: wx.Window.FindFocus() == help_reader,
+                                "search guidance starts in its labelled native reader")
+                yield from speech("search_help", [captions["help"]], "native search guidance reader",
+                    observed=lambda: named_edit_observed(help_reader, captions["help"], "search_help"))
+                check("native search guidance retains every original instruction",
+                      not help_reader.IsEditable() and help_reader.GetValue() == captions["help_text"])
+                mark("search_help_return")
+                press(wx.WXK_ESCAPE)
+                yield from wait(lambda: modal(captions["help"]) is None
+                                and wx.Window.FindFocus() == query,
+                                "Escape from search guidance restores its exact query")
+                # This is automatic focus speech: no report-focus fallback is
+                # used for either help dismissal or the later result return.
+                yield from speech("search_help_return", [captions["query"]],
+                                  "automatic query speech after search help",
+                    observed=lambda: named_edit_observed(query, captions["query"], "search_help_return"))
                 mark("libraries")
                 press(wx.WXK_TAB, wx.MOD_SHIFT)
                 yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")

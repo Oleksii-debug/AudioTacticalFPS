@@ -222,6 +222,93 @@ class ConsentObservation(NativeObservation):
         self.item_reads.append(identifier)
         return self.items.get(identifier)
 
+class TaskConsentObservation(ConsentObservation):
+    """Replay the retained TaskDialog Win32 shape; this is not native evidence."""
+    def __init__(self, probe):
+        from types import SimpleNamespace
+        super().__init__(probe)
+        self.items = {}
+        self.records[21].update(title="&Yes", control_id=0, style=1342177280)
+        self.records[22].update(title="&No", control_id=0, style=1342177281)
+        self.descendants = [21, 22]
+        self.c = SimpleNamespace(WINFUNCTYPE=lambda *args: lambda callback: callback,
+                                 c_int=int, c_ssize_t=int)
+        self.w = SimpleNamespace(BOOL=bool, HWND=int, LPARAM=int)
+        def enumerate_children(owner, callback, data):
+            assert owner == 20
+            for child in self.descendants:
+                if not callback(child, data):
+                    return False
+            return True
+        self.user.EnumChildWindows = enumerate_children
+        self.user.GetDlgCtrlID = lambda child: self.records[child]["control_id"]
+        self.user.GetWindowLongPtrW = lambda child, index: self.records[child]["style"]
+
+
+def test_actual_zero_id_taskdialog_pair_is_found_without_input_or_direct_ids(probe):
+    native = TaskConsentObservation(probe)
+    assert probe.native_consent_buttons(native, 20) == (21, 22)
+    assert set(native.item_reads) == {6, 7}
+    assert native.items == {} and native.focus() == 22
+
+
+@pytest.mark.parametrize("damage", [
+    "missing-yes", "duplicate-no", "changed-no", "nonzero-id", "not-default",
+    "foreign-button", "wrong-root", "disabled-no", "hidden-yes", "wrong-class",
+])
+def test_taskdialog_caption_alone_cannot_authorize_a_native_choice(probe, damage):
+    native = TaskConsentObservation(probe)
+    if damage == "missing-yes":
+        native.descendants.remove(21)
+    elif damage == "duplicate-no":
+        native.records[21]["title"] = "&No"
+    elif damage == "changed-no":
+        native.records[22]["title"] = "&Continue"
+    elif damage == "nonzero-id":
+        native.records[22]["control_id"] = 99
+    elif damage == "not-default":
+        native.records[22]["style"] = 1342177280
+    elif damage == "foreign-button":
+        native.records[22]["pid"] += 1
+    elif damage == "wrong-root":
+        native.roots[22] = 99
+    elif damage == "disabled-no":
+        native.records[22]["enabled"] = False
+    elif damage == "hidden-yes":
+        native.records[21]["visible"] = False
+    else:
+        native.records[22]["class_name"] = "Edit"
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.focus() == 22
+
+
+def test_taskdialog_foreign_descendant_is_refused_without_reading_its_title(probe):
+    native = TaskConsentObservation(probe)
+    native.records[21]["pid"] += 1
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.read_titles == []
+
+
+def test_taskdialog_native_read_failure_never_becomes_readiness(probe):
+    native = TaskConsentObservation(probe)
+    def failed(_child, _index):
+        raise OSError("Actual native read failed")
+    native.user.GetWindowLongPtrW = failed
+    assert probe.native_consent_buttons(native, 20) is None
+    assert native.focus() == 22
+
+
+def test_taskdialog_enumeration_is_bounded_and_duplicate_handles_are_refused(probe):
+    native = TaskConsentObservation(probe)
+    native.descendants.append(22)
+    assert probe.native_consent_buttons(native, 20) is None
+    native = TaskConsentObservation(probe)
+    for child in range(1000, 1129):
+        native.records[child] = dict(native.records[21], class_name="Static")
+    native.descendants = list(range(1000, 1129)) + [21, 22]
+    assert probe.native_consent_buttons(native, 20) is None
+    assert len(native.read_titles) == 128
+
 
 def test_native_consent_waits_for_dialog_and_controls_before_reading_choice(probe):
     native = ConsentObservation(probe)
@@ -271,7 +358,8 @@ def test_native_consent_does_not_inspect_foreign_dialog_controls(probe):
 
 
 @pytest.mark.parametrize("approved", [False, True])
-def test_actual_permission_generator_waits_inside_its_original_deadline(probe, approved):
+@pytest.mark.parametrize("layout", ["ordinary", "taskdialog"])
+def test_actual_permission_generator_waits_inside_its_original_deadline(probe, approved, layout):
     import ast
     from types import SimpleNamespace
     tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
@@ -279,7 +367,7 @@ def test_actual_permission_generator_waits_inside_its_original_deadline(probe, a
     nodes = [node for node in ast.walk(tree)
              if isinstance(node, ast.FunctionDef) and node.name in names]
     assert {node.name for node in nodes} == names and len(nodes) == 3
-    native = ConsentObservation(probe)
+    native = (TaskConsentObservation if layout == "taskdialog" else ConsentObservation)(probe)
     native.records[20]["visible"] = False
     checks, inputs = [], []
     def checked(label, condition):
@@ -360,3 +448,151 @@ def test_changed_modal_unwind_is_rejected_before_any_code_runs(probe, tmp_path, 
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/windows_transcription_package_gui_smoke.py"))
     with pytest.raises(ValueError, match="exact reviewed"):
         probe.modal_failure_utilities()
+
+
+class DirectoryObservation:
+    """Observed common-dialog shape; no native execution is simulated as PASS."""
+    def __init__(self, probe, path, *, retained_focus):
+        from types import SimpleNamespace
+        observed_native_class, _installed_identity = probe.utilities()
+        self.directory_ready = lambda handle, address, expected: observed_native_class.directory_ready(
+            self, handle, address, expected)
+        self.pid = probe.os.getpid()
+        self.foreground = 20
+        self.focused = 21 if retained_focus else 23
+        self.records = {
+            20: {"pid": self.pid, "root": 20, "class_name": "#32770",
+                 "visible": True, "enabled": True, "text": "Owned folder picker"},
+            21: {"pid": self.pid, "root": 20, "class_name": "Edit",
+                 "visible": False, "enabled": True, "text": str(path)},
+        }
+        self.title_reads = []
+        self.user = SimpleNamespace(
+            GetForegroundWindow=lambda: self.foreground,
+            IsWindowVisible=lambda hwnd: self.records[hwnd]["visible"],
+            IsWindowEnabled=lambda hwnd: self.records[hwnd]["enabled"],
+            GetAncestor=lambda hwnd, flag: self.records[hwnd]["root"])
+    def process_id(self, hwnd):
+        return self.records[hwnd]["pid"]
+    def text(self, hwnd, *, class_name=False):
+        self.title_reads.append(hwnd)
+        return self.records[hwnd]["class_name" if class_name else "text"]
+    def address(self, handle):
+        assert handle == 20
+        return 21
+    def focus(self):
+        return self.focused
+    def confirmation(self, handle):
+        assert handle == 20
+        return 22
+
+
+def directory_sequence(probe, native, path):
+    """Run the actual nested picker generator around its native observation seam."""
+    import ast
+    from types import SimpleNamespace
+    tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
+    nodes = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+             and node.name in {"choose_directory", "wait"}]
+    assert {node.name for node in nodes} == {"choose_directory", "wait"} and len(nodes) == 2
+    inputs, checks = [], []
+    def chooser(title):
+        assert title == "Owned folder picker"
+        if False:
+            yield
+        return 20
+    def paste(address, handle, value):
+        assert (address, handle, value) == (21, 20, str(path))
+        if False:
+            yield
+    def focus(button, handle):
+        assert (button, handle) == (22, 20)
+        native.focused = button
+        return button
+    def checked(label, condition):
+        assert condition, label
+        checks.append(label)
+    namespace = dict(native=native, native_directory_ready=probe.native_directory_ready,
+        chooser=chooser, paste=paste, focus=focus, checked=checked, os=probe.os,
+        key=lambda *args: inputs.append(args),
+        wx=SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_SPACE=32))
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(probe.__file__), "exec"), namespace)
+    return namespace["choose_directory"]("Owned folder picker", path), inputs, checks
+
+
+@pytest.mark.parametrize("retained_focus", [False, True])
+def test_actual_directory_generator_accepts_hidden_address_without_requiring_focus_loss(
+        probe, tmp_path, retained_focus):
+    path = tmp_path.resolve(strict=True)
+    marker = path / "original.txt"
+    marker.write_bytes(b"unchanged directory")
+    native = DirectoryObservation(probe, path, retained_focus=retained_focus)
+    sequence, inputs, checks = directory_sequence(probe, native, path)
+    present, label, timeout = next(sequence)
+    assert present() is True and timeout == 20
+    ready, label, timeout = next(sequence)
+    assert label == "native directory navigation finished" and timeout == 20
+    assert ready() is True and native.focus() == (21 if retained_focus else 23)
+    focused, label, timeout = next(sequence)
+    assert label == "native directory confirmation focus" and timeout == 20 and focused() is True
+    with pytest.raises(StopIteration):
+        next(sequence)
+    assert inputs == [(68, 20, 1), (13, 20), (32, 20)]
+    assert checks == ["the requested directory identity is unchanged before native confirmation"]
+    assert marker.read_bytes() == b"unchanged directory"
+
+
+@pytest.mark.parametrize("damage", [
+    "foreign-picker", "foreign-address", "wrong-root", "wrong-class", "wrong-path",
+    "visible-address", "hidden-picker", "wrong-foreground", "disabled-picker",
+])
+def test_actual_directory_generator_cannot_confirm_an_unready_or_different_folder(
+        probe, tmp_path, damage):
+    path = tmp_path.resolve(strict=True)
+    native = DirectoryObservation(probe, path, retained_focus=True)
+    if damage == "foreign-picker":
+        native.records[20]["pid"] += 1
+    elif damage == "foreign-address":
+        native.records[21]["pid"] += 1
+    elif damage == "wrong-root":
+        native.records[21]["root"] = 99
+    elif damage == "wrong-class":
+        native.records[21]["class_name"] = "Button"
+    elif damage == "wrong-path":
+        native.records[21]["text"] = str(path / "different")
+    elif damage == "visible-address":
+        native.records[21]["visible"] = True
+    elif damage == "hidden-picker":
+        native.records[20]["visible"] = False
+    elif damage == "wrong-foreground":
+        native.foreground = 99
+    else:
+        native.records[20]["enabled"] = False
+    sequence, inputs, checks = directory_sequence(probe, native, path)
+    next(sequence)
+    ready, label, timeout = next(sequence)
+    assert label == "native directory navigation finished" and timeout == 20
+    assert ready() is False and checks == [] and inputs == [(68, 20, 1), (13, 20)]
+    if damage.startswith("foreign-"):
+        assert native.title_reads == []
+    sequence.close()
+
+
+def test_actual_directory_generator_refuses_replaced_selected_folder_before_confirmation(probe, tmp_path):
+    path = (tmp_path / "selected")
+    path.mkdir()
+    path = path.resolve(strict=True)
+    original = path / "original.txt"
+    original.write_bytes(b"retained")
+    native = DirectoryObservation(probe, path, retained_focus=True)
+    sequence, inputs, checks = directory_sequence(probe, native, path)
+    next(sequence)
+    ready, _, _ = next(sequence)
+    assert ready() is True
+    retained = tmp_path / "retained-original"
+    path.rename(retained)
+    path.mkdir()
+    with pytest.raises(AssertionError, match="directory identity is unchanged"):
+        next(sequence)
+    assert inputs == [(68, 20, 1), (13, 20)] and checks == []
+    assert (retained / "original.txt").read_bytes() == b"retained"

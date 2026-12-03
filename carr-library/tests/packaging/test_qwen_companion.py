@@ -417,3 +417,88 @@ def test_final_revalidation_preserves_deadline_and_cancellation(tmp_path, monkey
         assert all(not reader.is_alive() for reader in session.readers)
     finally:
         session.stop()
+
+
+@pytest.mark.parametrize("name", ["audio/jobs.py", "audio/capture_process.py", "audio/model_manifest.py"])
+def test_original_component_support_stays_exact_while_host_changes(tmp_path, name):
+    _raw, lock = builder._read_lock()
+    source = builder._retained_source(PROJECT, name)
+    original = source.read_bytes()
+    assert source == PROJECT / "packaging/qwen-retained-support" / name
+    assert builder._blob(original) == lock["support_blobs"][name]
+    assert (PROJECT / "src/carr_library" / name).read_bytes() != original
+    target = tmp_path / "support/carr_library" / name
+    digest = builder._source(source, target, lock["support_blobs"][name])
+    assert target.read_bytes() == original and digest == sha(original)
+
+
+@pytest.mark.parametrize("name", ["audio/jobs.py", "audio/capture_process.py", "audio/model_manifest.py"])
+def test_rewritten_retained_support_cannot_change_component_authority(tmp_path, monkeypatch, name):
+    _raw, lock = builder._read_lock()
+    here = tmp_path / "builder/packaging"
+    source = here / "qwen-retained-support" / name
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"# synthetic replacement is not the original support\n")
+    monkeypatch.setattr(builder, "HERE", here)
+    target = tmp_path / "published" / name
+    with pytest.raises(ValueError, match="retained product source changed"):
+        builder._source(builder._retained_source(PROJECT, name), target, lock["support_blobs"][name])
+    assert not target.exists()
+    assert source.read_bytes() == b"# synthetic replacement is not the original support\n"
+
+
+def test_shipped_recipe_keeps_original_support_and_current_publication(tmp_path):
+    from carr_library import local_planner_runtime
+    staged = tmp_path / "bundle"
+    staged.mkdir()
+    bundle = builder.COMMON.BUNDLE
+    bundle.stage_local_planner_setup(staged)
+    root = staged / "tools/planner-setup/builder"
+    names = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+    assert names == set(local_planner_runtime.SETUP_FILES) == set(bundle.PLANNER_SETUP_FILES)
+    assert len(names) == 37
+    assert local_planner_runtime.BUILDER_BLOB == builder._blob(
+        (root / "packaging/build_qwen_companion.py").read_bytes())
+    assert (root / "src/carr_library/file_publication.py").read_bytes() == (
+        PROJECT / "src/carr_library/file_publication.py").read_bytes()
+    _raw, lock = builder._read_lock()
+    for name, blob in lock["support_blobs"].items():
+        assert builder._blob((root / "retained-product/src/carr_library" / name).read_bytes()) == blob
+    assert (staged / "LOCAL_PLANNER_SETUP.txt").read_bytes() == (
+        PROJECT / "docs/LOCAL_PLANNER_SETUP.txt").read_bytes()
+
+
+@pytest.mark.parametrize("name", ["audio/jobs.py", "audio/capture_process.py", "audio/model_manifest.py"])
+def test_bundle_recipe_rejects_changed_original_support(tmp_path, monkeypatch, name):
+    bundle = builder.COMMON.BUNDLE
+    source = PROJECT / "packaging/qwen-retained-support" / name
+    changed = tmp_path / "changed.py"
+    changed.write_bytes(source.read_bytes() + b"\n# unadmitted\n")
+    original = bundle.regular
+    def regular(path):
+        return original(changed if Path(path) == source else path)
+    monkeypatch.setattr(bundle, "regular", regular)
+    staged = tmp_path / "bundle"
+    staged.mkdir()
+    with pytest.raises(ValueError, match="retained planner support"):
+        bundle.stage_local_planner_setup(staged)
+    assert not (staged / "bundle-manifest.json").exists()
+    assert changed.read_bytes().endswith(b"# unadmitted\n")
+
+
+@pytest.mark.parametrize("name", ["audio/jobs.py", "audio/capture_process.py", "audio/model_manifest.py"])
+def test_shipped_fallback_uses_only_the_independently_pinned_support(tmp_path, monkeypatch, name):
+    _raw, lock = builder._read_lock()
+    original = builder._retained_source(PROJECT, name).read_bytes()
+    here = tmp_path / "recipe/packaging"
+    here.mkdir(parents=True)
+    product = tmp_path / "recipe/retained-product"
+    source = product / "src/carr_library" / name
+    source.parent.mkdir(parents=True)
+    source.write_bytes(original)
+    monkeypatch.setattr(builder, "HERE", here)
+    selected = builder._retained_source(product, name)
+    assert selected == source
+    target = tmp_path / "copied" / name
+    builder._source(selected, target, lock["support_blobs"][name])
+    assert target.read_bytes() == original

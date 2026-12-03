@@ -558,7 +558,18 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     if stage_identity() != admitted:
         raise ValueError('Publication paths changed before commit.')
     if os.name == 'nt':
-        os.rename(source, destination)
+        from ..file_publication import _windows_rename_no_replace
+
+        def before_retry():
+            check_cancelled(cancelled)
+            if (parent_identity(source.parent) != source_parent
+                    or parent_identity(destination.parent) != destination_parent):
+                raise ValueError('Publication paths changed before retry.')
+            require_absent_destination()
+            if stage_identity() != admitted:
+                raise ValueError('Publication stage changed before retry.')
+
+        _windows_rename_no_replace(source, destination, before_retry=before_retry)
         # Native same-file success can be a no-op. It cannot grant ownership
         # of an existing destination or permission to remove either name.
         try:

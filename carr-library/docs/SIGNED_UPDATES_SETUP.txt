@@ -1,0 +1,69 @@
+Резонанс: підписані оновлення
+=============================
+
+Відкрийте «Довідка → Ліцензія й підписані оновлення».
+Програма читає налаштування оновлень лише після цієї команди. З’єднання із
+сервером починається лише після «Перевірити налаштоване джерело в інтернеті».
+Для локального носія залишена команда «Перевірити локальне сховище оновлень».
+
+Якщо для цієї копії немає профілю власника, вікно пояснить це. Отримайте
+повний новий пакунок у власника програми. Адреса сайту, завантажений JSON
+або контрольна сума окремого ZIP не є дозволом змінити довіреного видавця.
+
+Перед завантаженням прочитайте версію, збірку, канал, відомості про зміни
+й обсяг пакунка у вікні «Перегляд підписаного оновлення». Команда
+«Завантажити перевірений пакунок» починає окрему операцію. Поточний поступ
+показує кількість реально отриманих байтів; перевірка підписів і підготовка
+теки можуть мати невідому тривалість. Для зупинки використовуйте наявну
+команду скасування поточної операції.
+
+Після перевірки виберіть «Підготувати нову теку програми», її батьківську
+теку та нову назву. Поточну теку програми, теку дослідницької бібліотеки
+й кеш оновлень для цього використовувати не можна. Наявні теки не
+перезаписуються. Після підготовки відкрийте нову теку та запустіть Install.cmd.
+Автоматичного запуску інсталятора чи заміни відкритої програми немає.
+
+Перед відкриттям наявних даних іншою версією створіть резервну копію.
+Підписаний канал у цій версії приймає лише підтримувану схему даних.
+Між різними схемами використовуйте окрему нову інсталяцію та перевірену
+процедуру власника; перевірка підпису не дозволяє обійти цю межу.
+
+For the distributor
+-------------------
+This optional route needs an explicitly reviewed owner update profile, not an
+endpoint discovered at startup. No production publisher, signing key, bootstrap
+root, build counter or live repository is supplied by this source change.
+
+Use the complete optional runtime profile:
+  packaging/windows-trusted-client-cp311.lock
+  packaging/windows-trusted-client-sbom.cdx.json
+or the semantic profile:
+  packaging/windows-semantic-trusted-client-cp311.lock
+  packaging/windows-semantic-trusted-client-sbom.cdx.json
+
+They retain the existing 18 / 55 runtime identities and add only the already
+reviewed trusted-client dependencies, resulting in 21 / 57 distributions.
+The ordinary Windows and semantic lock/SBOM files are unchanged.
+
+Pass --update-source OWNER_PROFILE and --update-source-sha256 REVIEWED_SHA256
+to build_windows_bundle.py together with the exact --source-commit and pinned
+--python-archive. The independent profile digest must come from owner review.
+Do not compute authority from a downloaded repository or ZIP.
+
+The UTF-8 JSON profile has exactly these fields:
+  schema: "resonance.owner-update-source.v1"
+  installed_source_commit: exact source commit used for this application wheel
+  product: the owner's existing product identity
+  channel: the owner's existing channel identity
+  current_build: the owner's positive installed build counter
+  target: the explicitly selected signed target path
+  endpoint: the owner's fixed HTTPS repository base URL, ending in /
+  bootstrap_root_base64: exact independently approved TUF root bytes in base64
+  bootstrap_sha256: the independent SHA256 of those exact root bytes
+
+The builder refuses a different source identity, malformed endpoint, missing
+independent digest, incomplete trusted-client wheel closure or changed profile.
+It includes the admitted bytes as updates/owner-source.json inside the sealed
+bundle inventory. Runtime checks reopen that same profile under the running
+installation lease before each operation. An update cannot select a new root,
+server, product, channel or build counter through downloaded metadata.

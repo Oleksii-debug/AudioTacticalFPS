@@ -493,3 +493,141 @@ def test_secondary_failure_does_not_replace_first_panel_observation():
     fail("secondary cleanup error")
     assert events == original
     assert report["errors"] == ["original selection timeout", "secondary cleanup error"]
+
+
+def _actual_directory_navigation(operation, tmp_path, *, retained_focus):
+    """Run each real generator around a data-only native window observation."""
+    import ast
+    import os
+    from types import SimpleNamespace
+    path = (tmp_path / ("selected-" + operation))
+    path.mkdir()
+    path = path.resolve(strict=True)
+    (path / "original.txt").write_bytes(b"unchanged")
+    pid = os.getpid()
+    rows = {
+        20: dict(pid=pid, root=20, class_name="#32770", text="Owned folder",
+                 visible=True, enabled=True),
+        21: dict(pid=pid, root=20, class_name="Edit", text=str(path),
+                 visible=True, enabled=True),
+    }
+    observation = {"foreground": 20, "focus": 21, "text_reads": []}
+    native = object.__new__(PROBE["NativeWindows"])
+    native.user = SimpleNamespace(
+        GetForegroundWindow=lambda: observation["foreground"],
+        IsWindowVisible=lambda hwnd: rows[hwnd]["visible"],
+        IsWindowEnabled=lambda hwnd: rows[hwnd]["enabled"],
+        GetAncestor=lambda hwnd, _flag: rows[hwnd]["root"])
+    native.process_id = lambda hwnd: rows[hwnd]["pid"]
+    def text(hwnd, *, class_name=False):
+        observation["text_reads"].append(hwnd)
+        return rows[hwnd]["class_name" if class_name else "text"]
+    native.text = text
+    native.chooser = lambda owner, title: 20 if owner == 10 else None
+    native.address = lambda owner: 21 if owner == 20 else None
+    native.focus = lambda: observation["focus"]
+    native.confirmation = lambda owner: 22 if owner == 20 else None
+    events, checks = [], []
+    def key(code, owner, modifiers=0):
+        assert owner == 20
+        events.append((code, owner, modifiers))
+        if code == 13:
+            rows[21]["visible"] = False
+            observation["focus"] = 21 if retained_focus else 23
+    def focus(button, owner):
+        assert (button, owner) == (22, 20)
+        observation["focus"] = button
+        return button
+    def action(_name):
+        if False:
+            yield
+    def checked(label, condition):
+        assert condition, label
+        checks.append(label)
+    clipboard = SimpleNamespace(Open=lambda: True, Close=lambda: None,
+        SetData=lambda value: value == str(path))
+    owner = SimpleNamespace(GetHandle=lambda: 10)
+    source = Path(__file__).resolve().parents[2] / "scripts/windows_local_companion_gui_smoke.py"
+    names = {operation, "wait"}
+    nodes = [node for node in ast.walk(ast.parse(source.read_text(encoding="utf-8")))
+             if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert len(nodes) == 2 and {node.name for node in nodes} == names
+    namespace = dict(native=native, os=os, companion=path,
+        state={"panel": owner, "translation": owner},
+        specification={"chooser": "Owned folder"}, translate=lambda value: value,
+        translation_t=lambda value: value, capture_panel_state=lambda label: None,
+        activate=action, translation_action=action, checked=checked,
+        focus_native=focus, key=key,
+        wx=SimpleNamespace(MOD_ALT=1, MOD_CONTROL=2, WXK_RETURN=13,
+                           WXK_SPACE=32, TheClipboard=clipboard, TextDataObject=lambda value: value))
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), "exec"), namespace)
+    sequence = namespace[operation](*((path,) if operation == "choose_export" else ()))
+    for _step in range(3):  # The actual chooser, address and exact pasted-path waits.
+        predicate, _label, timeout = next(sequence)
+        assert timeout == 15 and predicate() is True
+    predicate, label, timeout = next(sequence)
+    assert "navigation" in label and timeout == 15
+    return sequence, predicate, native, rows, observation, events, checks, path
+
+
+@pytest.mark.parametrize("operation", ("choose_package", "choose_export"))
+@pytest.mark.parametrize("retained_focus", (False, True))
+def test_actual_package_and_export_generators_accept_the_observed_hidden_address(
+        tmp_path, operation, retained_focus):
+    sequence, ready, native, _rows, _observation, events, checks, path = _actual_directory_navigation(
+        operation, tmp_path, retained_focus=retained_focus)
+    assert native.focus() == (21 if retained_focus else 23) and ready() is True
+    focused, label, timeout = next(sequence)
+    assert "confirmation focus" in label and timeout == 15 and focused() is True
+    _returned, label, timeout = next(sequence)
+    assert "returned" in label and timeout == (180 if operation == "choose_package" else 15)
+    sequence.close()
+    assert events == [(68, 20, 1), (65, 20, 2), (86, 20, 2), (13, 20, 0), (32, 20, 0)]
+    assert len(checks) == 1 and "directory identity is unchanged" in checks[0]
+    assert (path / "original.txt").read_bytes() == b"unchanged"
+
+
+@pytest.mark.parametrize("damage", (
+    "foreign-picker", "foreign-address", "wrong-root", "wrong-class", "wrong-path",
+    "visible-address", "hidden-picker", "wrong-foreground", "disabled-picker",
+))
+def test_shared_native_navigation_refuses_false_completion_before_any_confirmation(tmp_path, damage):
+    sequence, ready, _native, rows, observation, events, checks, _path = _actual_directory_navigation(
+        "choose_package", tmp_path, retained_focus=True)
+    observation["text_reads"].clear()
+    if damage == "foreign-picker":
+        rows[20]["pid"] += 1
+    elif damage == "foreign-address":
+        rows[21]["pid"] += 1
+    elif damage == "wrong-root":
+        rows[21]["root"] = 99
+    elif damage == "wrong-class":
+        rows[21]["class_name"] = "Button"
+    elif damage == "wrong-path":
+        rows[21]["text"] += "-different"
+    elif damage == "visible-address":
+        rows[21]["visible"] = True
+    elif damage == "hidden-picker":
+        rows[20]["visible"] = False
+    elif damage == "wrong-foreground":
+        observation["foreground"] = 99
+    else:
+        rows[20]["enabled"] = False
+    assert ready() is False and checks == [] and all(row[0] != 32 for row in events)
+    if damage.startswith("foreign-"):
+        assert observation["text_reads"] == []
+    sequence.close()
+
+
+@pytest.mark.parametrize("operation", ("choose_package", "choose_export"))
+def test_actual_native_folder_generators_refuse_parent_replacement_before_confirmation(tmp_path, operation):
+    sequence, ready, _native, _rows, _observation, events, checks, path = _actual_directory_navigation(
+        operation, tmp_path, retained_focus=True)
+    assert ready() is True
+    retained = tmp_path / "original-retained"
+    path.rename(retained)
+    path.mkdir()
+    with pytest.raises(AssertionError, match="directory identity is unchanged"):
+        next(sequence)
+    assert all(row[0] != 32 for row in events) and checks == []
+    assert (retained / "original.txt").read_bytes() == b"unchanged"

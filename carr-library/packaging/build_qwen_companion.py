@@ -126,6 +126,17 @@ def _extra_native(package, destination, lock):
     return {"archive_sha256": pin["sha256"], **extra}
 
 
+def _retained_source(product_root, name):
+    # The component keeps its exact qualified support; the current application
+    # may independently fix publication or staging supervision on the host.
+    if name in ("audio/jobs.py", "audio/capture_process.py", "audio/model_manifest.py"):
+        retained = HERE / "qwen-retained-support" / name
+        if retained.exists() or retained.is_symlink():
+            return retained
+    # Shipped recipes already carry the same pinned bytes in retained-product.
+    return product_root / "src/carr_library" / name
+
+
 def _stage_model(model, destination, lock):
     model = local_path(model)
     pins = lock["model"]["files"]
@@ -185,7 +196,7 @@ def build(*, product_root, python_archive, server_archive, native_package, model
                      maximum=512 * 1024**2)
         runtime = COMMON._extract_python(python_snapshot, scratch / "unpacked")
         native_report = COMMON._stage_native_runtime(native, runtime, records / "native-runtime", native_admission)
-        runtime.rename(stage / "runtime")
+        COMMON.BUNDLE.publish_bundle(runtime, stage / "runtime")
         runtime = stage / "runtime"
         runtime_report = _stage_server(server_archive, stage / "server", lock)
         # Original C++ dependencies are app-local to this child executable.
@@ -203,7 +214,7 @@ def build(*, product_root, python_archive, server_archive, native_package, model
             _relative(name)
             destination = "support/carr_library/" + name
             retained_sources[destination] = _source(
-                product_root / "src/carr_library" / name, stage / destination, blob)
+                _retained_source(product_root, name), stage / destination, blob)
         (stage / "qwen_companion.py").write_bytes(launcher_raw)
         (stage / "windows_companion_process.py").write_bytes(helper_raw)
         (records / "qwen-owner-inputs.json").write_bytes(lock_raw)

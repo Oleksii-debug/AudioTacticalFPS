@@ -408,6 +408,25 @@ class NativeWindows:
             return focused
         return None
 
+    def directory_ready(self, chooser, address, expected_path):
+        """Observe the exact owned path after its address edit becomes hidden.
+
+        Windows can retain focus on that hidden edit when the same directory is
+        chosen again. Native confirmation and the caller's selected-path and
+        package/export verification still follow.
+        """
+        if self.process_id(chooser) != os.getpid() or self.process_id(address) != os.getpid():
+            return False  # Do not inspect another process's text.
+        return bool(
+            self.user.GetForegroundWindow() == chooser
+            and self.user.IsWindowVisible(chooser) and self.user.IsWindowEnabled(chooser)
+            and self.text(chooser, class_name=True) == "#32770"
+            and self.user.GetAncestor(address, 2) == chooser
+            and self.text(address, class_name=True) == "Edit"
+            and self.text(address) == str(expected_path)
+            and not self.user.IsWindowVisible(address)
+        )
+
     def confirmation(self, chooser):
         self.require_foreground(chooser)
         button = self.user.GetDlgItem(chooser, 1)  # Native common-dialog IDOK.
@@ -825,6 +844,7 @@ def run_probe(arguments, report, persist):
                 and (mode != "translation" or state["panel"].IsModal()))
 
     def choose_package():
+        selected_identity = companion.stat()
         capture_panel_state("before-native-package-chooser")
         yield from activate("choose")
         found = {}
@@ -851,9 +871,10 @@ def run_probe(arguments, report, persist):
         yield from wait(lambda: native.text(address) == str(companion),
                         "exact Unicode path in the real native folder address")
         key(wx.WXK_RETURN, chooser)
-        yield from wait(lambda: (native.user.GetForegroundWindow() == chooser
-                                and native.focus() != address),
+        yield from wait(lambda: native.directory_ready(chooser, address, companion),
                         "native folder navigation completed before confirmation")
+        checked("the selected package directory identity is unchanged before native confirmation",
+                os.path.samestat(selected_identity, companion.stat()))
         confirmation = native.confirmation(chooser)
         focus_native(confirmation, chooser)
         yield from wait(lambda: native.focus() == confirmation, "native folder confirmation focus")
@@ -1066,6 +1087,8 @@ def run_probe(arguments, report, persist):
             yield from wait(lambda: target.GetSelection() == matches[0], "exact native language selection")
 
         def choose_export(parent):
+            parent = parent.resolve(strict=True)
+            selected_identity = parent.stat()
             yield from translation_action("&Export derivative")
             observed = {}
             title = "Choose a parent folder outside the library for a NEW translation export"
@@ -1091,8 +1114,10 @@ def run_probe(arguments, report, persist):
             key(ord("V"), chooser, wx.MOD_CONTROL)
             yield from wait(lambda: native.text(address) == str(parent), "exact native export path")
             key(wx.WXK_RETURN, chooser)
-            yield from wait(lambda: native.user.GetForegroundWindow() == chooser
-                            and native.focus() != address, "native export folder navigation")
+            yield from wait(lambda: native.directory_ready(chooser, address, parent),
+                            "native export folder navigation")
+            checked("the export parent directory identity is unchanged before native confirmation",
+                    os.path.samestat(selected_identity, parent.stat()))
             confirmation = native.confirmation(chooser)
             focus_native(confirmation, chooser)
             yield from wait(lambda: native.focus() == confirmation, "native export confirmation focus")

@@ -7,6 +7,8 @@ from ..security.controller import TrustController, release_text
 from ..security.refresh import IdleRenewalHost
 from .command_registry import CommandSpec
 from .keyboard_settings import register_menu_command
+from .trust_labels import translator, readable_status
+from .signed_update_flow import named_reader, check_update, show_release, show_setup_information
 
 
 class GrantReviewDialog(wx.Dialog):
@@ -35,23 +37,23 @@ class GrantReviewDialog(wx.Dialog):
 
 class TrustStatusDialog(wx.Dialog):
     def __init__(self, frame, controller, *, status_text=None):
-        super().__init__(frame, title='License and signed updates', size=(700, 450),
+        tr = translator(frame)
+        super().__init__(frame, title=tr('License and signed updates'), size=(760, 520),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self.frame, self.controller = frame, controller
+        self.frame, self.controller, self.tr = frame, controller, tr
         layout = wx.BoxSizer(wx.VERTICAL)
         # A configured store may call the OS vault. Its snapshot is prepared
         # by the existing job executor before this native dialog is shown.
         if status_text is None:
             status_text = (controller.status_text() if controller.entitlement is None
                            else 'Choose Refresh license status to verify the saved permission.')
-        self.text = wx.TextCtrl(self, value=status_text, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.text.SetName('License and update status')
-        layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 8)
+        self.text = named_reader(wx, self, layout, tr('License and update status'),
+                                 readable_status(controller, tr, status_text))
         self.buttons = []
-        actions = wx.BoxSizer(wx.HORIZONTAL)
+        actions = wx.BoxSizer(wx.VERTICAL)
         def add(label, callback):
-            button = wx.Button(self, label=label)
-            button.SetName(label)
+            button = wx.Button(self, label=tr(label))
+            button.SetName(tr(label))
             button.Bind(wx.EVT_BUTTON, callback)
             actions.Add(button, 0, wx.ALL, 5)
             self.buttons.append(button)
@@ -61,8 +63,11 @@ class TrustStatusDialog(wx.Dialog):
         if controller.refresh is not None:
             add('Check renewal now', self.on_refresh)
         if controller.updates is not None:
+            if getattr(controller, 'online_endpoint', None) is not None:
+                add('Check configured online source', self.on_online_update)
             add('Check offline update repository', self.on_update)
-        actions.Add(wx.Button(self, wx.ID_CANCEL, label='Close'), 0, wx.ALL, 5)
+        add('Update setup information', lambda event: show_setup_information(self))
+        actions.Add(wx.Button(self, wx.ID_CANCEL, label=tr('Close')), 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
         self.text.SetFocus()
@@ -91,14 +96,18 @@ class TrustStatusDialog(wx.Dialog):
             failed=lambda error: self.frame.report('Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.'))
 
     def on_update(self, event=None):
-        with wx.DirDialog(self, 'Choose the signed offline repository folder') as chooser:
+        from pathlib import Path
+        with wx.DirDialog(self, self.tr('Choose the signed offline repository folder')) as chooser:
             if chooser.ShowModal() != wx.ID_OK:
                 return
-            repository = chooser.GetPath()
+            repository = Path(chooser.GetPath())
         self.EndModal(wx.ID_OK)
-        self.frame.run_job('Check signed offline update',
-            lambda: self.controller.check_repository(repository, cancelled=self.frame.cancel_event.is_set),
-            done=lambda release: show_update_review(self.frame, self.controller, repository, release))
+        wx.CallAfter(check_update, self.frame, self.controller, repository)
+
+    def on_online_update(self, event=None):
+        repository = self.controller.online_endpoint
+        self.EndModal(wx.ID_OK)
+        wx.CallAfter(check_update, self.frame, self.controller, repository)
 
 
 def show_permission_review(frame, controller, review):
@@ -112,27 +121,7 @@ def show_permission_review(frame, controller, review):
 
 
 def show_update_review(frame, controller, repository, release):
-    dialog = wx.Dialog(frame, title='Review signed update', size=(740, 540),
-                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    layout = wx.BoxSizer(wx.VERTICAL)
-    text = wx.TextCtrl(dialog, value=release_text(release), style=wx.TE_MULTILINE | wx.TE_READONLY)
-    text.SetName('Verified update details')
-    layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
-    buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
-    dialog.FindWindow(wx.ID_OK).SetLabel('Download verified package')
-    dialog.FindWindow(wx.ID_OK).SetName('Download verified package')
-    layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
-    dialog.SetSizer(layout)
-    text.SetFocus()
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
-            return
-    finally:
-        dialog.Destroy()
-    frame.run_job('Prepare signed update package',
-        lambda: controller.download_review(repository, release, cancelled=frame.cancel_event.is_set),
-        done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)
-            + '\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))
+    return show_release(frame, controller, repository, release)
 
 
 def _display_status(frame, controller, value=None):
@@ -156,8 +145,22 @@ def _read_status(frame, controller):
 
 
 def show_trust_status(frame):
-    controller = getattr(frame, 'trust_controller', None) or TrustController()
-    if controller.entitlement is None:
+    controller = getattr(frame, 'trust_controller', None)
+    if controller is None:
+        # Explicit menu use is the first profile read. Application startup does
+        # not discover an endpoint, build a network client or contact a server.
+        from ..security.installed_updates import load_installed_update_controller
+        tr = translator(frame)
+        def load():
+            result = load_installed_update_controller(cancelled=frame.cancel_event.is_set)
+            return result, result.status_text()
+        def loaded(value):
+            selected, status = value
+            frame.trust_controller = selected
+            _display_status(frame, selected, status)
+        frame.run_job(tr('Read signed client status'), load, done=loaded,
+            failed=lambda error: frame.report(tr('Signed update operation stopped: {error}', error=error)))
+    elif controller.entitlement is None:
         _display_status(frame, controller)
     else:
         _read_status(frame, controller)

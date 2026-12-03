@@ -12,6 +12,13 @@ from .scope_bindings import scope_labels
 from .search_labels import search_caption, search_accessible_name
 
 
+SEARCH_HELP_TEXT = (
+    'Check the libraries to search. Space checks or unchecks a focused library. '
+    'Results retain their source library; quotations can be saved only to its topics.'
+)
+SEARCH_ORIENTATION = 'Search checked libraries. Help: F1.'
+
+
 MODES = FEDERATED_MODES
 PRESENTATIONS = ('short', 'thematic')
 LIMITS = (10, 25, 50, 100)
@@ -501,9 +508,7 @@ class NativeSearchCenter:
         self.window.SetMinSize((800, 700))
         self.libraries = tuple(libraries)
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self.window, label=caption(
-            'Check the libraries to search. Space checks or unchecks a focused library. '
-            'Results retain their source library; quotations can be saved only to its topics.'))
+        explanation = wx.StaticText(self.window, label=caption(SEARCH_ORIENTATION))
         explanation.Wrap(920)
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=5)
@@ -586,6 +591,9 @@ class NativeSearchCenter:
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         self.close_button = make_button('&Close')
         layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
+        # Append Help after the existing controls, retaining their native Tab order.
+        self.help_button = make_button('Search &help (F1)')
+        layout.Add(self.help_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.window.SetSizer(layout)
         self.window.SetEscapeId(self.close_button.GetId())
         self.controller = SearchCenter(frame, self)
@@ -617,6 +625,7 @@ class NativeSearchCenter:
         for control in (self.retrieval, self.presentation, self.limit):
             control.Bind(wx.EVT_CHOICE, lambda event: controller.options_changed())
         self.close_button.Bind(wx.EVT_BUTTON, self._close)
+        self.help_button.Bind(wx.EVT_BUTTON, self._help)
         self.window.Bind(wx.EVT_CLOSE, self._close)
         self.window.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
@@ -649,8 +658,28 @@ class NativeSearchCenter:
     def _key(self, event):
         if event.GetKeyCode() == self.wx.WXK_ESCAPE:
             self._close()
+        elif event.GetKeyCode() == self.wx.WXK_F1:
+            self._help()
         else:
             event.Skip()
+
+    def _help(self, event=None):
+        if not self._window_alive or not self.help_button.IsEnabled():
+            return
+        previous = self.wx.Window.FindFocus()
+        try:
+            NativeDialogs().show(self.window, search_caption('Search help', self._language),
+                                 search_caption(SEARCH_HELP_TEXT, self._language))
+        finally:
+            # Restore only this live dialog's own prior control. Help never
+            # changes the source scope, selection, query or search operation.
+            if self._window_alive and previous is not None:
+                try:
+                    if (self.wx.GetTopLevelParent(previous) is self.window
+                            and previous.IsShown() and previous.IsEnabled()):
+                        previous.SetFocus()
+                except RuntimeError:
+                    pass
 
     def _close(self, event=None):
         if not self._window_alive:
@@ -663,7 +692,7 @@ class NativeSearchCenter:
     def set_busy(self, busy):
         for control in (self.libraries_control, self.query, self.retrieval, self.presentation,
                         self.limit, *self.filters.values(), self.search_button, self.results,
-                        self.builder_button, self.close_button):
+                        self.builder_button, self.close_button, self.help_button):
             control.Enable(not busy)
         self.cancel_button.Enable(busy)
         self.next_button.Enable(not busy and self.controller.next_cursor is not None)

@@ -338,7 +338,11 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
             if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
                 raise AudioError('Audio worker output is not a regular file.')
             if stat.S_ISDIR(info.st_mode):
-                with os.scandir(path) as entries:
+                try:
+                    entries = os.scandir(path)
+                except FileNotFoundError:
+                    continue  # The owned child may move a stage after lstat.
+                with entries:
                     for entry in entries:
                         count += 1
                         if count > budget.max_staging_files:

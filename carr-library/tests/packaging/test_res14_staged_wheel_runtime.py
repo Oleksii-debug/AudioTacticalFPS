@@ -46,6 +46,10 @@ def layout(tmp_path, monkeypatch):
         path = support / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b'synthetic placeholder\n')
+    for name in ('audio/jobs.py', 'audio/capture_process.py', 'audio/model_manifest.py'):
+        retained = here / 'qwen-retained-support' / name
+        retained.parent.mkdir(parents=True, exist_ok=True)
+        retained.write_bytes((source.parent / 'qwen-retained-support' / name).read_bytes())
     for name in ('LICENSE.bzip2.txt', 'LICENSE.cpython.txt', 'LICENSE.libffi.txt', 'LICENSE.liblzma.txt',
                  'LICENSE.libuuid.txt', 'LICENSE.openssl-3.txt', 'LICENSE.sqlite.txt', 'LICENSE.tcl.txt',
                  'LICENSE.tix.txt', 'SOURCES.json'):

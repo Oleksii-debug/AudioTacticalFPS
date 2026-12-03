@@ -5,15 +5,16 @@ from types import SimpleNamespace
 
 import pytest
 
+from carr_library import file_publication
 from carr_library.audio import jobs, music
 
 
 def native_rename(monkeypatch, operation):
     # Select only jobs' native branch. Real paths, fsync, file identities and
     # publication/rollback code still run on the host filesystem.
-    monkeypatch.setattr(jobs, 'os', SimpleNamespace(**(vars(os) | {
-        'name': 'nt', 'rename': operation,
-    })))
+    proxy = SimpleNamespace(**(vars(os) | {'name': 'nt', 'rename': operation}))
+    monkeypatch.setattr(jobs, 'os', proxy)
+    monkeypatch.setattr(file_publication, 'os', proxy)
     if os.name != 'nt':
         monkeypatch.setattr(jobs, '_open_payload_file', jobs._open_posix_regular)
 

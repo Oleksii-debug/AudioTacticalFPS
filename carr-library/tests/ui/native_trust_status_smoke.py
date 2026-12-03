@@ -82,7 +82,8 @@ def main(argv=None):
                   and bool(default.text.GetWindowStyleFlag() & wx.TE_READONLY)
                   and bool(default.text.GetWindowStyleFlag() & wx.TE_MULTILINE))
             check('Private default shows perpetual operation and no fake authority actions',
-                  'Private perpetual' in default.text.GetValue() and not default.buttons)
+                  'Private perpetual' in default.text.GetValue()
+                  and [button.GetLabelText() for button in default.buttons] == ['Update setup information'])
             default.Destroy()
             key = Ed25519PrivateKey.generate()
             terms = 'Synthetic owner terms. No production account, billing or publisher is represented.'

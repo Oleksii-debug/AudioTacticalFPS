@@ -74,6 +74,7 @@ jobs:
               "carr-library/docs/ACADEMIC_ACQUISITION.md",
               "carr-library/docs/LOCAL_PLANNER_SETUP.txt",
               "carr-library/docs/LOCAL_TRANSLATION_SETUP.txt",
+              "carr-library/docs/SIGNED_UPDATES_SETUP.txt",
               "carr-library/docs/START_V3_UK.txt",
               "carr-library/docs/WORK_STATUS_UK.md",
               "carr-library/packaging/NEMO_DIARIZATION.md",
@@ -102,9 +103,16 @@ jobs:
               "carr-library/packaging/prepare_nemo_diarization.py",
               "carr-library/packaging/qwen-notices/llama.cpp-LICENSE.txt",
               "carr-library/packaging/qwen-owner-inputs.json",
+              "carr-library/packaging/qwen-retained-support/audio/capture_process.py",
+              "carr-library/packaging/qwen-retained-support/audio/jobs.py",
+              "carr-library/packaging/qwen-retained-support/audio/model_manifest.py",
               "carr-library/packaging/windows-acestep-cpu-cp311.lock",
               "carr-library/packaging/windows-madlad-cp311.lock",
               "carr-library/packaging/windows-omnivoice-cpu-cp311.lock",
+              "carr-library/packaging/windows-semantic-trusted-client-cp311.lock",
+              "carr-library/packaging/windows-semantic-trusted-client-sbom.cdx.json",
+              "carr-library/packaging/windows-trusted-client-cp311.lock",
+              "carr-library/packaging/windows-trusted-client-sbom.cdx.json",
               "carr-library/scripts/ci_check.py",
               "carr-library/scripts/madlad_companion.py",
               "carr-library/scripts/qualification/res07/product_diarization_probe.py",
@@ -131,11 +139,14 @@ jobs:
               "carr-library/src/carr_library/assistant/translation_qwen.py",
               "carr-library/src/carr_library/assistant/translation_state.py",
               "carr-library/src/carr_library/assistant/translation_structure.py",
+              "carr-library/src/carr_library/audio/capture_process.py",
+              "carr-library/src/carr_library/audio/jobs.py",
               "carr-library/src/carr_library/audio/kx47_omnivoice.py",
               "carr-library/src/carr_library/audio/model_manifest.py",
               "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
               "carr-library/src/carr_library/audio/production.py",
               "carr-library/src/carr_library/audio/production_markers.py",
+              "carr-library/src/carr_library/file_publication.py",
               "carr-library/src/carr_library/legacy_ui_preferences.py",
               "carr-library/src/carr_library/local_companion_host.py",
               "carr-library/src/carr_library/local_companion_install.py",
@@ -147,7 +158,10 @@ jobs:
               "carr-library/src/carr_library/providers.py",
               "carr-library/src/carr_library/research/export_file.py",
               "carr-library/src/carr_library/runtime_settings.py",
+              "carr-library/src/carr_library/security/controller.py",
+              "carr-library/src/carr_library/security/installed_updates.py",
               "carr-library/src/carr_library/security/update_http_worker.py",
+              "carr-library/src/carr_library/security/update_source.py",
               "carr-library/src/carr_library/security/update_transport.py",
               "carr-library/src/carr_library/security/updates.py",
               "carr-library/src/carr_library/transcription_cli.py",
@@ -163,6 +177,7 @@ jobs:
               "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
               "carr-library/src/carr_library/ui/catalog_insights_actions.py",
               "carr-library/src/carr_library/ui/desktop_app.py",
+              "carr-library/src/carr_library/ui/federated_search.py",
               "carr-library/src/carr_library/ui/job_control_state.py",
               "carr-library/src/carr_library/ui/keyboard_settings.py",
               "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
@@ -170,6 +185,8 @@ jobs:
               "carr-library/src/carr_library/ui/local_planner.py",
               "carr-library/src/carr_library/ui/local_translation.py",
               "carr-library/src/carr_library/ui/menu_localization.py",
+              "carr-library/src/carr_library/ui/search_labels.py",
+              "carr-library/src/carr_library/ui/signed_update_flow.py",
               "carr-library/src/carr_library/ui/studio_labels.py",
               "carr-library/src/carr_library/ui/transcription_dialog.py",
               "carr-library/src/carr_library/ui/transcription_diarization.py",
@@ -177,6 +194,8 @@ jobs:
               "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
               "carr-library/src/carr_library/ui/translation_dialog.py",
               "carr-library/src/carr_library/ui/translation_labels.py",
+              "carr-library/src/carr_library/ui/trust_labels.py",
+              "carr-library/src/carr_library/ui/trust_status.py",
               "carr-library/tests/acquisition/test_acquisition_cli.py",
               "carr-library/tests/acquisition/test_acquisition_security.py",
               "carr-library/tests/acquisition/test_acquisition_workflow.py",
@@ -188,10 +207,12 @@ jobs:
               "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
               "carr-library/tests/audio/test_omnivoice_output_signal.py",
               "carr-library/tests/audio/test_publication.py",
+              "carr-library/tests/audio/test_publication_alias.py",
               "carr-library/tests/audio/test_res03_marker_receipt.py",
               "carr-library/tests/audio/test_res03_marker_receipt_integration.py",
               "carr-library/tests/audio/test_res03_receipt_provenance.py",
               "carr-library/tests/audio/test_res03_stem_inventory.py",
+              "carr-library/tests/audio/test_windows_directory_publication.py",
               "carr-library/tests/e2e/test_managed_ocr_import.py",
               "carr-library/tests/loopback/test_translation_qwen_adapter.py",
               "carr-library/tests/packaging/test_acestep_companion.py",
@@ -201,10 +222,13 @@ jobs:
               "carr-library/tests/packaging/test_omnivoice_cpu_companion.py",
               "carr-library/tests/packaging/test_qwen_companion.py",
               "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+              "carr-library/tests/packaging/test_signed_update_bundle_profile.py",
               "carr-library/tests/packaging/test_transcription_package_gui_probe.py",
               "carr-library/tests/packaging/test_windows_bundle.py",
+              "carr-library/tests/security/test_installed_updates.py",
               "carr-library/tests/security/test_res14_download_identity.py",
               "carr-library/tests/security/test_update_https.py",
+              "carr-library/tests/security/test_update_source.py",
               "carr-library/tests/test_local_companion_host.py",
               "carr-library/tests/test_local_companion_install.py",
               "carr-library/tests/test_local_companion_settings.py",
@@ -220,6 +244,7 @@ jobs:
               "carr-library/tests/ui/native_nvda_research_smoke.py",
               "carr-library/tests/ui/native_res11_exact_edition_smoke.py",
               "carr-library/tests/ui/native_source_origins.py",
+              "carr-library/tests/ui/native_trust_status_smoke.py",
               "carr-library/tests/ui/nvda_capture_plugin.py",
               "carr-library/tests/ui/probe_catalog_quality_providers.py",
               "carr-library/tests/ui/probe_literature_matrix_providers.py",
@@ -242,6 +267,8 @@ jobs:
               "carr-library/tests/ui/test_res13_composed_menu_contract.py",
               "carr-library/tests/ui/test_res13_job_control_state.py",
               "carr-library/tests/ui/test_res15_translation_lifecycle.py",
+              "carr-library/tests/ui/test_search_center_native_labels.py",
+              "carr-library/tests/ui/test_signed_update_flow.py",
               "carr-library/tests/ui/test_transcription_dialog.py",
               "carr-library/tests/ui/test_transcription_diarization.py",
               "carr-library/tests/ui/test_transcription_subtitle_editor.py",
@@ -283,6 +310,9 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_publication_alias.py \
+            tests/audio/test_windows_directory_publication.py \
+            tests/ui/test_search_center_native_labels.py \
             tests/test_local_companion_settings.py \
             tests/test_local_companion_host.py \
             tests/test_local_companion_install.py \
@@ -381,6 +411,10 @@ jobs:
             tests/packaging/test_ci_check.py \
             tests/audio/test_model_manifest.py \
             tests/ui/test_modeless_job_focus_probe.py \
+            tests/security/test_update_source.py \
+            tests/security/test_installed_updates.py \
+            tests/ui/test_signed_update_flow.py \
+            tests/packaging/test_signed_update_bundle_profile.py \
             | tee ci-results/companion/required-source.txt
       - name: Require explicitly admitted local provider and signed HTTPS transports
         run: |
@@ -407,6 +441,8 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/resonance-companion-source-host/bin/python" -I -B scripts/ci_check.py --jobs 2 --installed \
+            tests/audio/test_publication_alias.py \
+            tests/audio/test_windows_directory_publication.py \
             tests/audio/test_dordiai_discovery.py \
             tests/audio/test_dordiai_output_identity.py \
             tests/test_local_companion_install.py \
@@ -437,6 +473,10 @@ jobs:
             tests/test_transcription_diarization.py \
             tests/ui/test_transcription_diarization.py \
             tests/audio/test_model_manifest.py \
+            tests/security/test_update_source.py \
+            tests/security/test_installed_updates.py \
+            tests/ui/test_signed_update_flow.py \
+            tests/packaging/test_signed_update_bundle_profile.py \
             | tee ci-results/companion/required-installed.txt
           git diff --exit-code
       - name: Require the signed HTTPS owned worker from the installed application
@@ -618,6 +658,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $required = @(
+            'tests/audio/test_windows_directory_publication.py',
             'tests/ui/test_literal_static_text.py',
             'tests/ui/test_res11_exact_edition_search.py',
             'tests/ui/test_search_panel_accessibility.py',

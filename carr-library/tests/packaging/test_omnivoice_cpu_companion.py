@@ -65,7 +65,7 @@ def assembly(tmp_path, monkeypatch):
                   extra={"numpy/_core/_multiarray_umath.pyd": b"inert extension fixture"})
     numpy_hash = digest(numpy)
     lock = inputs / "windows-omnivoice-cpu-cp311.lock"
-    lock.write_text("numpy==1.26.4 --hash=sha256:" + numpy_hash + "\n", encoding="ascii")
+    lock.write_bytes(("numpy==1.26.4 --hash=sha256:" + numpy_hash + "\n").encode("ascii"))
     monkeypatch.setattr(builder, "NUMPY_SHA256", numpy_hash)
     monkeypatch.setattr(builder, "WHEEL_LOCK", lock)
     payloads = {

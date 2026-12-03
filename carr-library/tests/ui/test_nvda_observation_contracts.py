@@ -13,6 +13,7 @@ from tests.ui.native_nvda_research_smoke import (
     held_control_observed, held_control_chord, close_native_input_sequence,
     named_edit_speech_observed, native_window_belongs_to, NativeModalFailureUnwind,
     SearchFocusObservation,
+    dialog_caption_speech_observed, press_nvda_current_focus, initial_dialog_edit_speech,
 )
 
 
@@ -1339,3 +1340,394 @@ def test_focus_observer_setup_failure_is_diagnostic_only(monkeypatch):
     observation.stop()
     assert not observation.started and observation.stopped
     assert observation.errors == ["RuntimeError: observer setup unavailable"]
+
+
+@pytest.fixture
+def actual_list_observation():
+    """Run the actual nested choreography with a cancellable speech queue double."""
+    import ast
+    from pathlib import Path
+    from tests.ui import native_nvda_research_smoke as probe
+    tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
+    matches = [node for node in ast.walk(tree)
+               if isinstance(node, ast.FunctionDef) and node.name == "observe_list"]
+    assert len(matches) == 1
+    compiled = compile(ast.fix_missing_locations(
+        ast.Module(body=matches, type_ignores=[])), str(probe.__file__), "exec")
+
+    def exercise(initial, index=0, *, corrupt_item=False):
+        selected = [initial]
+        keys, waits, spoken_checks, rows, pending = [], [], [], [], []
+        names = [ITEM, "3. Third NVDA subtitle cue"]
+        requested = names[index]
+        control = SimpleNamespace(GetSelection=lambda: selected[0],
+                                  GetString=lambda row: names[row],
+                                  GetHandle=lambda: HWND)
+
+        def item(row):
+            value = record(kind="synth_speech")
+            value["focus"]["name"] = names[row]
+            value["text"] = names[row]
+            if corrupt_item:
+                value["focus"]["window_handle"] = HWND + 1
+            return value
+
+        def enter(actual, key):
+            assert actual is control
+            entry = record(kind="synth_speech")
+            entry["focus"] = deepcopy(entry["focus"]["ancestors"][0])
+            entry["text"] = CAPTION
+            rows.append(entry)
+            if selected[0] >= 0:
+                pending.append(item(min(selected[0], 1)))
+            yield from ()
+
+        def press(key):
+            keys.append(key)
+            # Ordinary native Home cancels queued speech in pinned NVDA.
+            # A real changed selection produces the replacement item event.
+            pending.clear()
+            next_row = 0 if key == "HOME" else selected[0] + 1
+            if next_row != selected[0]:
+                selected[0] = next_row
+                pending.append(item(next_row))
+
+        def wait(predicate, label, timeout=12):
+            waits.append((label, timeout))
+            yield predicate, label, timeout
+
+        def speech(key, parts, label):
+            assert parts == [CAPTION, requested]
+            assert all(any(part in row["text"] for row in rows) for part in parts)
+            spoken_checks.append(label)
+            yield from ()
+
+        namespace = dict(enter_observed_control=enter, press=press, wait=wait,
+                         speech=speech, speech_since=lambda key: rows,
+                         list_item_observed=list_item_observed,
+                         wx=SimpleNamespace(WXK_HOME="HOME", WXK_DOWN="DOWN"),
+                         os=SimpleNamespace(getpid=lambda: PID),
+                         event_kind="synth_speech")
+        exec(compiled, namespace)
+        driver = namespace["observe_list"](control, "outputs", CAPTION,
+                                           requested, index=index)
+        for predicate, label, timeout in driver:
+            assert timeout == 12
+            if not predicate():
+                rows.extend(pending)
+                pending.clear()
+            if not predicate():
+                raise AssertionError(label)
+        return keys, waits, spoken_checks, rows
+
+    return exercise
+
+
+@pytest.mark.parametrize("initial,index,expected", [
+    (0, 0, []),
+    (1, 0, ["HOME"]),
+    (-1, 0, ["HOME"]),
+    (0, 1, ["DOWN"]),
+    (1, 1, ["HOME", "DOWN"]),
+])
+def test_actual_list_choreography_keeps_pending_selected_row_speech(
+        actual_list_observation, initial, index, expected):
+    keys, waits, spoken_checks, rows = actual_list_observation(initial, index)
+    assert keys == expected
+    assert spoken_checks == ["outputs list and selected row"]
+    assert waits[-1] == (
+        "outputs NVDA observes the actual list caption and focused item", 12)
+    assert any(row["kind"] == "synth_speech"
+               and row["focus"].get("role") == "LISTITEM" for row in rows)
+
+
+def test_no_redundant_home_does_not_relax_the_scoped_item_speech_oracle(actual_list_observation):
+    with pytest.raises(AssertionError, match="actual list caption and focused item"):
+        actual_list_observation(0, corrupt_item=True)
+
+# Initial-dialog focus reporting uses real keys and the original aggregate budget.
+QUERY_CAPTION = "Пошуковий запит (Enter запускає пошук)"
+DIALOG_CAPTION = "Центр наукового пошуку"
+DIALOG_HWND = HWND + 50
+
+
+def dialog_speech(kind="synth_speech", *, on_dialog=False):
+    dialog = dict(role="DIALOG", name=DIALOG_CAPTION,
+                  process_id=PID, window_handle=DIALOG_HWND)
+    focus = dialog if on_dialog else dict(
+        role="EDITABLETEXT", name=QUERY_CAPTION, process_id=PID,
+        window_handle=HWND, ancestors=[dialog])
+    return dict(kind=kind, sequence=200, text=DIALOG_CAPTION + " native description",
+                focus=focus)
+
+
+def observed_dialog(rows, kind="synth_speech"):
+    return dialog_caption_speech_observed(rows, event_kind=kind, process_id=PID,
+        window_handle=DIALOG_HWND, caption=DIALOG_CAPTION)
+
+
+@pytest.mark.parametrize("kind", ["synth_speech", "generated_speech"])
+@pytest.mark.parametrize("on_dialog", [False, True])
+def test_initial_dialog_caption_is_actual_speech_from_its_native_lineage(kind, on_dialog):
+    assert observed_dialog([dialog_speech(kind, on_dialog=on_dialog)], kind)
+
+
+@pytest.mark.parametrize("target,field,value", [
+    ("event", "kind", "generated_speech"),
+    ("event", "text", QUERY_CAPTION),
+    ("focus", "process_id", PID + 1),
+    ("focus", "ancestors", []),
+    ("ancestor", "role", "PANE"),
+    ("ancestor", "name", "Another dialog"),
+    ("ancestor", "process_id", PID + 1),
+    ("ancestor", "window_handle", DIALOG_HWND + 1),
+])
+def test_queued_text_or_another_dialog_cannot_authorize_the_real_focus_command(target, field, value):
+    row = dialog_speech()
+    destination = row if target == "event" else (
+        row["focus"] if target == "focus" else row["focus"]["ancestors"][0])
+    destination[field] = value
+    assert not observed_dialog([row])
+
+
+def focus_keyboard_fixture():
+    wx, simulator, state, actions, _ = keyboard_fixture()
+    wx.WXK_TAB = 9
+    control = state["focus"]
+    invoke = lambda: press_nvda_current_focus(
+        wx, simulator, lambda: state["foreground"], control, actions)
+    return wx, simulator, state, actions, invoke
+
+
+def test_current_focus_uses_real_nvda_tab_and_releases_only_its_insert():
+    wx, simulator, _, actions, invoke = focus_keyboard_fixture()
+    invoke()
+    assert simulator.mock_calls == [call.KeyDown(wx.WXK_INSERT),
+                                    call.Char(wx.WXK_TAB), call.KeyUp(wx.WXK_INSERT)]
+    assert actions == [{"key": wx.WXK_TAB, "nvda_modifier": wx.WXK_INSERT,
+                        "command": "report_current_focus"}]
+
+
+@pytest.mark.parametrize("field,value", [("focus", None), ("focus", object()),
+                                        ("foreground", HWND + 1)])
+def test_current_focus_refuses_input_when_the_original_edit_does_not_own_foreground(field, value):
+    _, simulator, state, actions, invoke = focus_keyboard_fixture()
+    state[field] = value
+    with pytest.raises(RuntimeError, match="foreground input"):
+        invoke()
+    assert simulator.mock_calls == [] and actions == []
+
+
+@pytest.mark.parametrize("method", ["KeyDown", "Char"])
+@pytest.mark.parametrize("raises", [False, True])
+def test_current_focus_releases_owned_insert_after_native_delivery_failure(method, raises):
+    wx, simulator, _, actions, invoke = focus_keyboard_fixture()
+    if raises:
+        getattr(simulator, method).side_effect = RuntimeError("native delivery failure")
+    else:
+        getattr(simulator, method).return_value = False
+    with pytest.raises(RuntimeError):
+        invoke()
+    simulator.KeyUp.assert_called_once_with(wx.WXK_INSERT)
+    assert actions == []
+
+
+def test_current_focus_keeps_primary_delivery_failure_when_insert_release_also_fails():
+    _, simulator, _, actions, invoke = focus_keyboard_fixture()
+    original = RuntimeError("original native command failure")
+    simulator.Char.side_effect = original
+    simulator.KeyUp.return_value = False
+    with pytest.raises(RuntimeError) as caught:
+        invoke()
+    assert caught.value is original and actions == []
+    assert any("modifier release also failed" in note for note in original.__notes__)
+
+
+def test_current_focus_releases_insert_if_the_real_command_changes_native_focus():
+    wx, simulator, state, actions, invoke = focus_keyboard_fixture()
+    def escaped(_):
+        state["focus"] = object()
+        return True
+    simulator.Char.side_effect = escaped
+    with pytest.raises(RuntimeError, match="foreground input"):
+        invoke()
+    simulator.KeyUp.assert_called_once_with(wx.WXK_INSERT)
+    assert actions == []
+
+
+class InitialQueryFixture:
+    """Drive the actual generator; recorded speech and native input are explicit doubles."""
+    def __init__(self):
+        self.rows, self.actions, self.clock = [], [], 0.0
+        self.value, self.foreground = "", DIALOG_HWND
+        self.handle = HWND
+        self.control = SimpleNamespace(GetHandle=lambda: self.handle,
+                                       GetValue=lambda: self.value)
+        self.dialog = SimpleNamespace(GetHandle=lambda: DIALOG_HWND)
+        self.focus = self.control
+        self.wx = SimpleNamespace(
+            WXK_CONTROL=308, WXK_INSERT=322, WXK_TAB=9,
+            Window=SimpleNamespace(FindFocus=lambda: self.focus),
+            GetTopLevelParent=lambda control: self.dialog)
+        self.simulator = Mock(spec=("KeyDown", "Char", "KeyUp"))
+        self.simulator.KeyDown.return_value = True
+        self.simulator.Char.return_value = True
+        self.simulator.KeyUp.return_value = True
+
+    def wait(self, predicate, label, seconds):
+        yield predicate, label, seconds
+
+    def start(self, mark=0):
+        return initial_dialog_edit_speech(
+            self.wx, self.simulator, lambda: self.foreground,
+            self.control, self.dialog, self.actions,
+            event_kind="synth_speech", process_id=PID, observer_pid=9001,
+            caption=QUERY_CAPTION, dialog_caption=DIALOG_CAPTION,
+            start=mark, read_rows=lambda: list(self.rows), wait=self.wait,
+            clock=lambda: self.clock)
+
+    def query(self, kind="synth_speech", hwnd=HWND):
+        row = dialog_speech(kind)
+        row["sequence"], row["text"] = len(self.rows) + 500, QUERY_CAPTION + " edit blank"
+        row["focus"]["window_handle"] = hwnd
+        self.rows.append(row)
+
+    def release(self):
+        raw, settled = release_rows()
+        raw["sequence"] = len(self.rows) + 300
+        settled["sequence"], settled["key_up_sequence"] = raw["sequence"] + 1, raw["sequence"]
+        settled["focus"]["name"] = QUERY_CAPTION
+        self.rows.extend([raw, settled])
+
+
+def test_initial_query_already_spoken_path_sends_no_additional_native_keys():
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech())
+    fixture.query()
+    driver = fixture.start()
+    pending = next(driver)
+    assert pending[0]() and pending[2] == 12
+    with pytest.raises(StopIteration) as stopped:
+        next(driver)
+    assert stopped.value.value == fixture.rows
+    assert fixture.simulator.mock_calls == [] and fixture.actions == []
+
+
+def test_initial_query_reports_real_focus_only_after_dialog_speech_and_fresh_empty_modifiers():
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech("generated_speech"))
+    fixture.query("generated_speech")
+    driver = fixture.start()
+    caption = next(driver)
+    assert not caption[0]() and fixture.simulator.mock_calls == []
+    fixture.clock = 2.0
+    fixture.rows.append(dialog_speech())
+    assert caption[0]()
+    release = next(driver)
+    assert release[2] == 10 and not release[0]()
+    assert fixture.simulator.mock_calls == [call.KeyUp(308)]
+    fixture.release()
+    assert release[0]()
+    fixture.clock = 3.0
+    spoken = next(driver)
+    assert spoken[2] == 9
+    assert fixture.simulator.mock_calls == [
+        call.KeyUp(308), call.KeyDown(322), call.Char(9), call.KeyUp(322)]
+    assert not spoken[0]()  # Generated query text cannot satisfy actual synthesis.
+    fixture.query(hwnd=HWND + 1)
+    assert not spoken[0]()
+    fixture.clock = 4.0
+    fixture.query()
+    assert spoken[0]()
+    with pytest.raises(StopIteration) as stopped:
+        next(driver)
+    assert observed_dialog(stopped.value.value)
+    assert named_edit_speech_observed(stopped.value.value, event_kind="synth_speech",
+        process_id=PID, window_handle=HWND, caption=QUERY_CAPTION)
+
+
+def test_initial_query_cannot_reuse_speech_or_modifier_rows_from_before_the_new_mark():
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech())
+    fixture.query()
+    fixture.release()
+    driver = fixture.start(mark=len(fixture.rows))
+    caption = next(driver)
+    assert not caption[0]()
+    fixture.rows.append(dialog_speech())
+    assert caption[0]()
+    released = next(driver)
+    assert not released[0]() and fixture.simulator.mock_calls == [call.KeyUp(308)]
+    driver.close()
+
+
+def test_initial_query_that_finishes_while_ctrl_release_is_observed_needs_no_report_command():
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech())
+    driver = fixture.start()
+    assert next(driver)[0]()
+    released = next(driver)
+    fixture.query()
+    fixture.release()
+    assert released[0]()
+    with pytest.raises(StopIteration):
+        next(driver)
+    assert fixture.simulator.mock_calls == [call.KeyUp(308)]
+
+
+@pytest.mark.parametrize("stage", ["dialog", "release", "reported"])
+def test_initial_query_keeps_one_inclusive_twelve_second_budget_for_every_stage(stage):
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech())
+    driver = fixture.start()
+    assert next(driver)[0]()
+    if stage != "dialog":
+        pending = next(driver)
+        fixture.release()
+        assert pending[0]()
+        if stage == "reported":
+            pending = next(driver)
+            fixture.query()
+            assert pending[0]()
+    fixture.clock = 12.0
+    with pytest.raises(TimeoutError, match="dialog and search input"):
+        next(driver)
+    assert len([entry for entry in fixture.actions if entry.get("command")]) <= 1
+
+
+@pytest.mark.parametrize("field,value", [
+    ("focus", object()), ("foreground", DIALOG_HWND + 1),
+    ("handle", HWND + 1), ("value", "changed actual query"),
+])
+def test_initial_query_rechecks_native_target_and_value_before_any_focus_reporting(field, value):
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech())
+    driver = fixture.start()
+    pending = next(driver)
+    setattr(fixture, field, value)
+    with pytest.raises((RuntimeError, AssertionError)):
+        pending[0]()
+    assert fixture.simulator.mock_calls == []
+    driver.close()
+
+
+def test_current_focus_release_failure_cannot_be_reported_as_a_delivered_command():
+    _, simulator, _, actions, invoke = focus_keyboard_fixture()
+    simulator.KeyUp.return_value = False
+    with pytest.raises(RuntimeError, match="release the NVDA modifier"):
+        invoke()
+    assert actions == []
+
+
+def test_initial_query_never_reports_focus_while_actual_nvda_modifiers_remain_held():
+    fixture = InitialQueryFixture()
+    fixture.rows.append(dialog_speech())
+    driver = fixture.start()
+    assert next(driver)[0]()
+    pending = next(driver)
+    fixture.release()
+    fixture.rows[-1]["modifiers"] = [[0xA2, False]]
+    assert not pending[0]()
+    assert fixture.simulator.mock_calls == [call.KeyUp(308)]
+    assert fixture.rows[-1]["modifiers"] == [[0xA2, False]]
+    driver.close()

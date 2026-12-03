@@ -155,6 +155,9 @@ _UK = {
     '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
     '{original} (choice {number})': '{original} (варіант {number})',
     'Research Search Center': 'Центр наукового пошуку',
+    'Search checked libraries. Help: F1.': 'Пошук у позначених бібліотеках. Довідка — F1.',
+    'Search &help (F1)': 'Довідка про пошук (F1)',
+    'Search help': 'Довідка про пошук',
     'Check the libraries to search. Space checks or unchecks a focused library. '
     'Results retain their source library; quotations can be saved only to its topics.':
         'Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. '
