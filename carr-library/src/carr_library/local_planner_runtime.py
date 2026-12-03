@@ -133,7 +133,7 @@ def _tools():
         held.enter_context(verified_reader(root / "bundle-manifest.json"))
         manifest = _manifest(root)
         directory = checked_directory(root / DIRECTORY)
-        if _complete_inventory(directory, directory / ".no-manifest", cancelled=lambda: False) != set(SETUP_FILES):
+        if _complete_inventory(directory, None, cancelled=lambda: False) != set(SETUP_FILES):
             raise LocalPlannerUnavailable("The shipped planner setup source is incomplete or contains extra files.")
         raw_files = {}
         for name in SETUP_FILES:
@@ -194,17 +194,27 @@ def _owned_work(parent):
     work = Path(tempfile.mkdtemp(prefix="resonance-planner-setup-", dir=parent))
     info = work.lstat()
     identity = (info.st_dev, info.st_ino)
+    primary = None
     try:
         yield work
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        current_parent = checked_directory(parent).stat()
-        current = work.lstat()
-        if ((current_parent.st_dev, current_parent.st_ino) != (parent_info.st_dev, parent_info.st_ino)
-                or not stat.S_ISDIR(current.st_mode)
-                or getattr(current, "st_file_attributes", 0) & 0x400
-                or (current.st_dev, current.st_ino) != identity):
-            raise RuntimeError("The local setup directory moved or changed; ambiguous files were retained.")
-        shutil.rmtree(work)
+        try:
+            current_parent = checked_directory(parent).stat()
+            current = work.lstat()
+            if ((current_parent.st_dev, current_parent.st_ino) != (parent_info.st_dev, parent_info.st_ino)
+                    or not stat.S_ISDIR(current.st_mode)
+                    or getattr(current, "st_file_attributes", 0) & 0x400
+                    or (current.st_dev, current.st_ino) != identity):
+                raise RuntimeError("The local setup directory moved or changed; ambiguous files were retained.")
+            shutil.rmtree(work)
+        except Exception as cleanup:
+            if primary is None:
+                raise
+            primary.add_note("Owned planner staging cleanup also failed: " +
+                             type(cleanup).__name__ + ": " + str(cleanup))
 
 
 def _observe(callback):
@@ -219,47 +229,56 @@ def _observe(callback):
 class _PreparationProgress:
     def __init__(self, count, callback):
         self.callback, self.completed = callback, 0
-        parent = current_progress()
-        self.batch = (_observe(lambda: parent.child("Downloading original planner inputs",
+        self.errors = []
+        parent = self.observe(current_progress)
+        self.batch = (self.observe(lambda: parent.child("Downloading original planner inputs",
                       total=count, unit="files")) if parent is not None else None)
+
+    def observe(self, callback):
+        try:
+            return callback()
+        except Exception as error:
+            if len(self.errors) < 4:
+                self.errors.append(type(error).__name__ + ": " + str(error)[:256])
+            return None
 
     def __enter__(self):
         return self
 
     def __exit__(self, kind, error, traceback):
         if error is not None and self.batch is not None:
-            _observe(lambda: self.batch.cancel(str(error)) if isinstance(error, InterruptedError) else self.batch.fail(str(error)))
+            self.observe(lambda: self.batch.cancel(str(error)) if isinstance(error, InterruptedError) else self.batch.fail(str(error)))
         return False
 
     def phase(self, value):
-        _observe(lambda: report_progress(phase=value))
+        self.observe(lambda: report_progress(phase=value))
 
     def acquire(self, pin, path, *, cancelled):
-        child = (_observe(lambda: self.batch.child(path.name, total=pin.get("bytes"), unit="bytes"))
+        child = (self.observe(lambda: self.batch.child(path.name, total=pin.get("bytes"), unit="bytes"))
                  if self.batch is not None else None)
         def observed(row):
             if child is not None:
-                _observe(lambda: child.update(completed=row["received_bytes"], phase=row["phase"]))
+                self.observe(lambda: child.update(completed=row["received_bytes"], phase=row["phase"]))
             if self.callback is not None:
-                _observe(lambda: self.callback(row))
+                self.observe(lambda: self.callback(row))
         try:
             result = acquire_pinned(pin, path, cancelled=cancelled, progress=observed)
         except BaseException as error:
             if child is not None:
-                _observe(lambda: child.cancel(str(error)) if isinstance(error, InterruptedError) else child.fail(str(error)))
+                self.observe(lambda: child.cancel(str(error)) if isinstance(error, InterruptedError) else child.fail(str(error)))
             if self.batch is not None:
-                _observe(lambda: self.batch.cancel(str(error)) if isinstance(error, InterruptedError) else self.batch.fail(str(error)))
+                self.observe(lambda: self.batch.cancel(str(error)) if isinstance(error, InterruptedError) else self.batch.fail(str(error)))
             raise
         if child is not None:
-            _observe(lambda: child.complete(verified=True))
+            self.observe(lambda: child.complete(verified=True))
         self.completed += 1
         if self.batch is not None:
-            _observe(lambda: self.batch.update(completed=self.completed))
+            self.observe(lambda: self.batch.update(completed=self.completed))
         return result
 
     def downloaded(self):
         if self.batch is not None:
-            _observe(lambda: self.batch.complete(verified=True))
+            self.observe(lambda: self.batch.complete(verified=True))
 
 
 def prepare_companion(destination, *, accept_downloads=False, accept_model_license=False,
@@ -339,7 +358,7 @@ def prepare_companion(destination, *, accept_downloads=False, accept_model_licen
             run_setup(command, cwd=work, env=environment, cancelled=cancelled,
                       timeout=900, max_output_bytes=MAX_WORK_BYTES, watch=(work,),
                       max_staging_files=40960,
-                      on_status=(lambda value: _observe(lambda: on_status(value))) if on_status is not None else None)
+                      on_status=(lambda value: observations.observe(lambda: on_status(value))) if on_status is not None else None)
             observations.phase("Verifying the complete local planner")
             identity = _replacement_identity(prepared.lstat())
             _, checksum = _read_json_snapshot(prepared / "companion-manifest.json", max_bytes=16 * 1024**2)
@@ -360,7 +379,8 @@ def prepare_companion(destination, *, accept_downloads=False, accept_model_licen
     # A complete verified publication may survive Stop. It is never selected
     # after cancellation, and a subsequent Choose operation revalidates it.
     chosen = choose_companion(destination, cancelled=cancelled)
-    return {**report, **chosen, "status": "VERIFIED", "outcome": "PREPARED", "runtime_started": False}
+    return {**report, **chosen, "status": "VERIFIED", "outcome": "PREPARED", "runtime_started": False,
+            **({"progress_observation": "UNAVAILABLE"} if observations.errors else {})}
 
 
 def ensure_profile(store, ready):

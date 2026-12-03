@@ -427,3 +427,120 @@ def test_directory_replacement_after_verification_is_not_adopted_for_publication
         preparation.invoke()
     assert not preparation.destination.exists()
     assert "choose" not in preparation.events
+
+
+@pytest.mark.parametrize("name", ["unlisted.py", ".no-manifest"])
+def test_no_unlisted_setup_source_is_exempt_from_complete_inventory(installed_tools, name):
+    path = installed_tools.root / runtime.DIRECTORY / name
+    path.write_bytes(b"not part of the reviewed source closure")
+    with pytest.raises(runtime.LocalPlannerUnavailable, match="incomplete or contains extra"):
+        with runtime._tools():
+            pytest.fail("An unlisted setup source was admitted.")
+
+
+@pytest.mark.parametrize("failure", ["replaced-parent", "missing-work", "delete-error"])
+@pytest.mark.parametrize("operation", ["cancel", "build"])
+def test_work_cleanup_cannot_replace_the_original_operation_error(tmp_path, monkeypatch, failure, operation):
+    parent = tmp_path / "chosen"
+    parent.mkdir()
+    original = (InterruptedError("actual preparation cancellation") if operation == "cancel"
+                else RuntimeError("actual builder failure"))
+    retained = None
+    with pytest.raises(type(original)) as caught:
+        with runtime._owned_work(parent) as work:
+            marker = work / "owned-input"
+            marker.write_bytes(b"original owned input")
+            if failure == "replaced-parent":
+                moved = tmp_path / "moved"
+                parent.rename(moved)
+                parent.mkdir()
+                foreign = parent / work.name
+                foreign.mkdir()
+                (foreign / "unrelated").write_bytes(b"retain foreign data")
+                retained = moved / work.name / "owned-input"
+            elif failure == "missing-work":
+                runtime.shutil.rmtree(work)
+            else:
+                def refuse(path):
+                    assert path == work
+                    raise OSError("actual cleanup refusal")
+                monkeypatch.setattr(runtime.shutil, "rmtree", refuse)
+                retained = marker
+            raise original
+    assert caught.value is original
+    assert any("cleanup also failed" in note for note in original.__notes__)
+    if retained is not None:
+        assert retained.read_bytes() == b"original owned input"
+    if failure == "replaced-parent":
+        assert (foreign / "unrelated").read_bytes() == b"retain foreign data"
+
+
+@pytest.mark.parametrize("failure", ["hub", "setup-status"])
+def test_progress_failure_does_not_hide_the_actual_verified_publication(preparation, monkeypatch, failure):
+    from carr_library.progress import ProgressHub, finish_result
+    value = preparation
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("synthetic observer failure")
+    if failure == "hub":
+        monkeypatch.setattr(runtime, "report_progress", unavailable)
+    original_run = runtime.run_setup
+    def run(command, **kwargs):
+        kwargs["on_status"]("setup_started")
+        result = original_run(command, **kwargs)
+        kwargs["on_status"]("setup_finished")
+        return result
+    monkeypatch.setattr(runtime, "run_setup", run)
+    parent = ProgressHub().start("Preparing the local planner")
+    with parent.bind():
+        result = runtime.prepare_companion(value.destination, accept_downloads=True,
+            accept_model_license=True, trust_reviewed_runtime=True,
+            cancelled=lambda: value.cancelled,
+            on_status=unavailable if failure == "setup-status" else lambda value: None)
+    assert result["status"] == "VERIFIED" and result["outcome"] == "PREPARED"
+    assert result["progress_observation"] == "UNAVAILABLE"
+    assert (value.destination / "payload.bin").read_bytes() == b"verified payload"
+    assert value.events[-1] == "choose" and value.events.count("choose") == 1
+    assert finish_result(parent, result).state == "complete"
+
+
+def test_failed_download_observer_does_not_discard_verified_actual_bytes(tmp_path, monkeypatch):
+    from carr_library.progress import ProgressHub
+    from tests.test_local_companion_install import transport, record
+    raw = b"exact original despite presentation failure"
+    transport(monkeypatch, raw)
+    def unavailable(row):
+        raise RuntimeError("native dispatch unavailable")
+    parent = ProgressHub().start("Preparing the local planner")
+    with parent.bind(), runtime._PreparationProgress(1, unavailable) as progress:
+        report = progress.acquire(record(raw), tmp_path / "input.bin", cancelled=lambda: False)
+        progress.downloaded()
+    assert (tmp_path / "input.bin").read_bytes() == raw
+    assert report["sha256"] == sha256(raw).hexdigest()
+    assert progress.errors and len(progress.errors) <= 4
+    assert progress.batch.event.state == "complete" and progress.batch.event.completed == 1
+    assert parent.event.total is None
+
+
+def test_progress_child_cleanup_failure_keeps_the_actual_cancellation(tmp_path, monkeypatch):
+    from carr_library.progress import ProgressHub
+    from tests.test_local_companion_install import record
+    original = InterruptedError("actual input cancellation")
+    def acquire(pin, path, **kwargs):
+        raise original
+    monkeypatch.setattr(runtime, "acquire_pinned", acquire)
+    parent = ProgressHub().start("Preparing the local planner")
+    with parent.bind():
+        progress = runtime._PreparationProgress(1, None)
+        child = progress.batch.child
+        def create(*args, **kwargs):
+            reporter = child(*args, **kwargs)
+            def refuse(*args, **kwargs):
+                raise RuntimeError("observer cleanup unavailable")
+            monkeypatch.setattr(reporter, "cancel", refuse)
+            return reporter
+        monkeypatch.setattr(progress.batch, "child", create)
+        with pytest.raises(InterruptedError) as caught:
+            with progress:
+                progress.acquire(record(b"unused"), tmp_path / "input.bin", cancelled=lambda: False)
+    assert caught.value is original and progress.errors
+    assert not (tmp_path / "input.bin").exists()

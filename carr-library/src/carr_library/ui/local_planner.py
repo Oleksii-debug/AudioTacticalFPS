@@ -14,6 +14,7 @@ UK = {
     "Local planner — Qwen": "Локальний планувальник — Qwen",
     "Installed local planner": "Встановлений локальний планувальник",
     "Planner status": "Стан планувальника",
+    "Progress reporting is unavailable.": "Відображення перебігу недоступне.",
     "Prepare local planner...": "Підготувати локальний планувальник...",
     "Choose installed planner...": "Вибрати встановлений планувальник...",
     "Start planner": "Запустити планувальник",
@@ -215,6 +216,7 @@ def show_local_planner(frame):
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             self.parent_close_requested = False
             self.finalized = False
+            self._progress_unavailable = False
             self.layout = wx.BoxSizer(wx.VERTICAL)
 
             def field(label, **kwargs):
@@ -283,10 +285,23 @@ def show_local_planner(frame):
         def stopped(self):
             return self.session.cancel.is_set() or frame.cancel_event.is_set() or not self.session.valid()
 
+        def _observe_progress(self, callback):
+            try:
+                return callback()
+            except Exception:
+                self._progress_unavailable = True
+                return None
+
+        def _dispatch_progress(self, callback):
+            token = self.session.active
+            def present():
+                if (token is not None and self.session.active is token
+                        and not self.finalized and not self.session.closing):
+                    self._observe_progress(callback)
+            self._observe_progress(lambda: wx.CallAfter(present))
+
         def progress(self, event):
             def show():
-                if self.finalized or self.session.closing:
-                    return
                 if event["phase"] == "verified":
                     self.report(t("Verified original: {name}", name=event["filename"]))
                 else:
@@ -295,16 +310,19 @@ def show_local_planner(frame):
                     self.report(t("Downloading {name}: {received} MiB{total}",
                                   name=event["filename"], received=round(event["received_bytes"] / 1024**2, 1),
                                   total=suffix))
-            wx.CallAfter(show)
+            self._dispatch_progress(show)
 
         def setup_status(self, value):
             message = ("Building the local copy from verified originals." if value == "setup_started"
                        else "The setup worker finished; verifying the complete local copy.")
-            wx.CallAfter(self.report, message)
+            self._dispatch_progress(lambda: self.report(message))
 
         def selected(self, result):
-            self.refresh()
-            self.report(t("Selected local planner: {path}", path=result["root"]))
+            self._observe_progress(self.refresh)
+            message = t("Selected local planner: {path}", path=result["root"])
+            if (result.get("progress_observation") == "UNAVAILABLE" or self._progress_unavailable):
+                message += " " + t("Progress reporting is unavailable.")
+            self._observe_progress(lambda: self.report(message))
 
         def choose(self, event=None):
             if self.session.busy or self.session.closing or self.session.has_owner():
@@ -317,6 +335,7 @@ def show_local_planner(frame):
                 root = Path(chooser.GetPath())
             finally:
                 chooser.Destroy()
+            self._progress_unavailable = False
             self.session.begin(t("Verifying the local planner"),
                 lambda: runtime.choose_companion(root, cancelled=self.stopped), self.selected)
 
@@ -338,11 +357,15 @@ def show_local_planner(frame):
                 destination = Path(chooser.GetPath()) / ("Resonance-Planner-" + uuid4().hex[:8])
             finally:
                 chooser.Destroy()
-            self.session.begin(t("Preparing the local planner"),
-                lambda: runtime.prepare_companion(destination, accept_downloads=True,
+            self._progress_unavailable = False
+            def work():
+                result = runtime.prepare_companion(destination, accept_downloads=True,
                     accept_model_license=True, trust_reviewed_runtime=True,
-                    cancelled=self.stopped, progress=self.progress, on_status=self.setup_status),
-                self.selected)
+                    cancelled=self.stopped, progress=self.progress, on_status=self.setup_status)
+                if self._progress_unavailable:
+                    result = {**result, "progress_observation": "UNAVAILABLE"}
+                return result
+            self.session.begin(t("Preparing the local planner"), work, self.selected)
 
         def start(self, event=None):
             if self.session.has_owner():

@@ -156,8 +156,7 @@ def test_cleanup_failure_is_not_hidden_by_a_timer_retry_or_early_close(session):
     assert panel.closed and owned.stop.call_count == 2
 
 
-@pytest.mark.parametrize("language", ["en", "uk"])
-def test_native_fields_have_preceding_visible_labels_and_explicit_names(tmp_path, monkeypatch, language):
+def _native_window(tmp_path, monkeypatch, language):
     import sys
     created, deferred = [], []
     class Control:
@@ -198,6 +197,15 @@ def test_native_fields_have_preceding_visible_labels_and_explicit_names(tmp_path
         run_job=Mock(), working=False, _closing=False, cancel_event=threading.Event(),
         Bind=Mock(), Unbind=Mock(), Close=Mock())
     window = ui.show_local_planner(frame)
+    return SimpleNamespace(window=window, frame=frame, wx=wx, created=created,
+                           deferred=deferred, TextCtrl=TextCtrl, StaticText=StaticText)
+
+
+@pytest.mark.parametrize("language", ["en", "uk"])
+def test_native_fields_have_preceding_visible_labels_and_explicit_names(tmp_path, monkeypatch, language):
+    native = _native_window(tmp_path, monkeypatch, language)
+    window, frame, created = native.window, native.frame, native.created
+    TextCtrl, StaticText = native.TextCtrl, native.StaticText
     try:
         fields = [control for control in created if isinstance(control, TextCtrl)]
         assert len(fields) == 2
@@ -226,3 +234,90 @@ def test_api_connections_opens_the_native_planner_after_ending_its_modal():
     calls = [node for node in handler.body if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)]
     assert [ast.unparse(node.value.func) for node in calls] == ["self.EndModal", "wx.CallAfter"]
     assert ast.unparse(calls[1].value.args[0]) == "show_local_planner"
+
+
+@pytest.mark.parametrize("language", ["en", "uk"])
+@pytest.mark.parametrize("failure", ["dispatch", "presentation"])
+def test_native_progress_failure_cannot_replace_the_verified_worker_result(tmp_path, monkeypatch, language, failure):
+    from carr_library.progress import ProgressHub, finish_result
+    native = _native_window(tmp_path, monkeypatch, language)
+    window, wx = native.window, native.wx
+    wx.YES, wx.NO, wx.YES_NO, wx.NO_DEFAULT, wx.ICON_QUESTION = 1, 0, 2, 4, 8
+    wx.DD_DEFAULT_STYLE, wx.DD_DIR_MUST_EXIST = 8, 16
+    wx.MessageBox = lambda *args, **kwargs: wx.YES
+    wx.DirDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: wx.ID_OK, GetPath=lambda: str(tmp_path), Destroy=lambda: None)
+    monkeypatch.setattr(ui.runtime, "QUALIFIED_MANIFESTS", frozenset(("a" * 64,)))
+    original_report = window.report
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("synthetic native observer failure")
+    if failure == "dispatch":
+        wx.CallAfter = unavailable
+    else:
+        wx.CallAfter = lambda callback, *args: callback(*args)
+        window.report = unavailable
+    committed = []
+    def prepare(destination, **kwargs):
+        kwargs["progress"]({"phase": "download", "filename": "original.gguf",
+            "received_bytes": 3, "total_bytes": 10})
+        kwargs["on_status"]("setup_started")
+        committed.append(destination)  # already-verified worker outcome, not a real model build
+        return {"root": str(destination), "status": "VERIFIED", "outcome": "PREPARED"}
+    monkeypatch.setattr(ui.runtime, "prepare_companion", prepare)
+    native.frame.run_job.return_value = Future()
+    try:
+        window.prepare()
+        assert committed == []  # setup remains on the frame's worker
+        _title, work = native.frame.run_job.call_args.args
+        parent = ProgressHub().start("Preparing the local planner")
+        with parent.bind():
+            result = work()
+        assert len(committed) == 1 and result["root"] == str(committed[0])
+        assert result["status"] == "VERIFIED" and result["outcome"] == "PREPARED"
+        assert result["progress_observation"] == "UNAVAILABLE"
+        assert finish_result(parent, result).state == "complete"
+        window.report = original_report
+        native.frame.run_job.call_args.kwargs["done"](result)
+        fallback = ui.UK["Progress reporting is unavailable."] if language == "uk" else "Progress reporting is unavailable."
+        assert str(committed[0]) in window.status.value and fallback in window.status.value
+        assert not window.session.busy
+    finally:
+        window.report = original_report
+        window.session.active = None
+        window.close()
+
+
+@pytest.mark.parametrize("change", ["settled", "new-operation", "closing"])
+def test_queued_native_progress_cannot_overwrite_a_settled_or_different_operation(tmp_path, monkeypatch, change):
+    native = _native_window(tmp_path, monkeypatch, "en")
+    window = native.window
+    try:
+        window.session.active = object()
+        window.report("retained final result")
+        window.setup_status("setup_started")
+        window.progress({"phase": "verified", "filename": "original.gguf"})
+        if change == "settled":
+            window.session.active = None
+        elif change == "new-operation":
+            window.session.active = object()
+        else:
+            window.session.closing = True
+        while native.deferred:
+            callback, args = native.deferred.pop(0)
+            callback(*args)
+        assert window.status.value == "retained final result"
+    finally:
+        window.session.active = None
+        window.close()
+
+
+def test_selected_result_remains_visible_when_the_optional_refresh_observer_fails(tmp_path, monkeypatch):
+    native = _native_window(tmp_path, monkeypatch, "en")
+    window = native.window
+    try:
+        window.refresh = Mock(side_effect=RuntimeError("native folder display unavailable"))
+        window.selected({"root": "/qualified/planner", "status": "VERIFIED", "outcome": "PREPARED"})
+        assert "/qualified/planner" in window.status.value
+        assert "Progress reporting is unavailable." in window.status.value
+    finally:
+        window.close()
