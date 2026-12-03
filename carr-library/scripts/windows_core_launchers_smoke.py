@@ -35,6 +35,21 @@ def exercise(base):
         if result.returncode:
             raise RuntimeError("Original product entrypoint failed: " + str(command[-1]) + "\n" +
                                (result.stdout + result.stderr)[-6000:])
+        observations = []
+        for line in result.stdout.splitlines():
+            try:
+                value = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(value, dict):
+                observations.append(value)
+        native = command[-1] == "--check-installation" or command[-1].endswith("CheckInstallation.cmd")
+        if native:
+            passed = any(v.get("status") == "PASS" and v.get("windows_execution") == "PASS" for v in observations)
+        else:
+            passed = any(v.get("status") == "PASS" and bool(v.get("checks")) for v in observations)
+        if not passed:
+            raise RuntimeError("The original entrypoint returned without the actual successful application diagnostics.")
         if (base / "bundle-manifest.json").read_bytes() != raw or (base / ".venv").exists():
             raise ValueError("An original entrypoint changed or partially installed the transferable core.")
         verifier.verify(base, manifest_bytes=raw)

@@ -531,7 +531,8 @@ def _install(root, raw, value, verifier, args):
 
 def _child_environment(target):
     environment = {key: value for key, value in os.environ.items()
-                   if not key.upper().startswith(('CARR_', 'PYTHON', 'PIP_'))}
+                   if not key.upper().startswith(('PYTHON', 'PIP_'))
+                   and key.upper() not in ('CARR_PROGRAM_DIR', 'CARR_OCR_DIR')}
     environment.update(ORT_DISABLE_TELEMETRY='1', HF_HUB_OFFLINE='1',
                        HF_HUB_DISABLE_TELEMETRY='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
     environment['CARR_PROGRAM_DIR'] = str(target)

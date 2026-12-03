@@ -47,6 +47,11 @@ def qualify(base, installed, evidence, commit):
     derived = verifier._manifest(installed, derived_raw)
     require(derived.get("source_commit") == commit and derived.get("bundled_native_runtime") is True,
             "The owner-local installed profile is missing its exact native supplement.")
+    omitted = {"files", "bundled_native_runtime"}
+    require({k: v for k, v in derived.items() if k not in omitted}
+            == {k: v for k, v in manifest.items() if k not in omitted}
+            and {k: v for k, v in derived["files"].items() if not k.startswith("native-runtime/")}
+            == manifest["files"], "The installed profile changed original core bytes or profile fields.")
     require((installed / ".venv/.installation-complete").is_file(), "The installed activation gate is incomplete.")
     verifier.verify(installed, manifest_bytes=derived_raw)
     setup = record("owner-local-setup.json")
