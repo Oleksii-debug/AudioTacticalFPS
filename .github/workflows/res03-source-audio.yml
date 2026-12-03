@@ -26,6 +26,7 @@ on:
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
@@ -55,6 +56,7 @@ on:
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
@@ -74,7 +76,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -258,6 +260,17 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Exact completed publication source receipt types
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_source_types.py --junitxml=res03-source-results/publication-source-types.xml 2>&1 | tee res03-source-results/publication-source-types.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-source-types.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 8, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Two-chapter selective render
