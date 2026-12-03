@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "source_commit": "7eecc41ed3fa7c7d4cdaf1b01f48992fd64a4cf8",
+  "run_id": 47155529040,
+  "job_id": 144428369129,
+  "original_log": {
+    "characters": 755050,
+    "utf8_bytes": 756562,
+    "sha256": "1f77bfd477e6c2522c73a3b24352dbfd32c2875cd0ebf90aadc2625cfb4f4f48"
+  },
+  "artifact": {
+    "id": 15751523501,
+    "name": "res02-nvda-source-7eecc41ed3fa7c7d4cdaf1b01f48992fd64a4cf8-1",
+    "size_in_bytes": 2368323,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15751523501",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15751523501/zip",
+    "expired": false,
+    "created_at": "2026-12-03T17:05:45Z",
+    "expires_at": "2026-12-10T17:05:44Z",
+    "updated_at": "2026-12-03T17:05:45Z",
+    "digest": "sha256:36532865b18d1ee9efca1a432b6c4b9bb604975b7a2354bcb3c366ddb34cd596",
+    "workflow_run": {
+      "id": 47155529040,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-nvda-source-composed-20261203",
+      "head_sha": "7eecc41ed3fa7c7d4cdaf1b01f48992fd64a4cf8"
+    }
+  },
+  "source_contracts": "162 passed; source step SUCCESS",
+  "powershell_contracts": "18 + 6 passed; producer step SUCCESS",
+  "product_source_regressions": "8 complete modules; step SUCCESS",
+  "actual_native_providers": {
+    "reader": "SUCCESS",
+    "research_en": "SUCCESS",
+    "research_uk": "SUCCESS"
+  },
+  "ordinary_prerequisites": "Current-run ordinary kernel/catalog/member, signed owned tools, exact VBCABLE installation and selected owned-speaker admission step SUCCESS",
+  "reader": {
+    "status": "FAIL",
+    "completed_checks": [
+      "owned official NVDA and actual eSpeak driver started in fresh profile",
+      "Ukrainian main window announced by real NVDA",
+      "first source text announced",
+      "real NVDA source-control focus provider",
+      "next exact source read by native NVDA say-all command",
+      "source location name announced after native shortcut",
+      "exact current location exposed by NVDA provider",
+      "previous exact source read by native NVDA say-all command",
+      "only the owned NVDA process shut down normally"
+    ],
+    "first_failure": "Exact focused Name expected Previous source location but observed Previous source location (Ctrl+PageUp); actual queued speech also includes shortcut.",
+    "audio": {
+      "status": "FAIL",
+      "packets": 1575,
+      "frames": 756000,
+      "bytes": 6048000,
+      "nonzero_samples": 0,
+      "signal_packets": 0,
+      "silent_packets": 0,
+      "peak_normalized": 0,
+      "first_packet_sha256": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "all_packets_equal_first_sha": true,
+      "elapsed_seconds": 15.764999999999986
+    },
+    "owned_nvda_shutdown": {
+      "status": "PASS",
+      "owned_pid": 5992,
+      "forced_termination": false,
+      "window_handle": 655838,
+      "request": "WM_QUIT to owned PID window",
+      "exit_code": 0
+    }
+  },
+  "research": {
+    "en": "FAIL",
+    "en_primary": "12-second wait for actual English and Ukrainian source queued speech expires; original tail instead records generated and queued Rate 95 after intended context say-all.",
+    "en_secondary": "Failure callback EndModal on inactive outer modal raises wx IsRunning assertion; 10-minute workflow step timeout.",
+    "uk": "NOT_RUN",
+    "original_expected_source_text": "UNCHANGED",
+    "root_cause_scope": "Modifier/gesture and nested-modal lifecycle investigation; no attribution to source translation or audio-driver implementation."
+  },
+  "cleanup": {
+    "status": "FAIL",
+    "actual_boundary": "An NVDA process already exists. No instance or configuration will be replaced.",
+    "device_removal": "NOT_REACHED_IN_THIS_RUN",
+    "previous_service_residue": "NOT_REASSESSED"
+  },
+  "printed_transcript_scope": "Exact JSON decoded from the workflow's printed diagnostic tails; printed Unicode may be lossy. No original artifact file digest or unchanged Unicode claim is inferred from this view.",
+  "actual_zip_bytes": "NOT_DOWNLOADED",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "physical_hearing": "NOT_RUN",
+  "execution_after_correction": "NOT_RUN"
+}

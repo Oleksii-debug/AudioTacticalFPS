@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "scope": "Independent read of unchanged original Qwen3 public80 runtime; no repeated model inference.",
+  "status": "INTEGRATION_TRACE_COMPLETE_CAUSE_NOT_PROVEN",
+  "original": {
+    "control": "e84a91f359edb39f2d7f1590ca37fc97117eda88",
+    "product": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "run": 47146847571,
+    "job": 144397085491,
+    "artifact": 15751809378,
+    "archive_bytes": 491911,
+    "archive_sha256": "92dbff1b184079dca26183104c4def4f34a1373f028dd11d2c187d0f900879f9"
+  },
+  "collection": {
+    "control": "6b65101be1dc17ed29b591824baccea80741ab82",
+    "run": 47164565172,
+    "job": 144460955957,
+    "bytes": 394176,
+    "sha256": "91bc2ec5b649b00f25a51dde0e81d188bf47171d5ed4796863cbf73a56d7fc38",
+    "members": 12,
+    "chunks": 52,
+    "totalMemberBytes": 268261
+  },
+  "row_match": {
+    "rows": 80,
+    "exactFields": [
+      "id",
+      "direction",
+      "source",
+      "derivative",
+      "reference",
+      "source_sha256",
+      "derivative_sha256"
+    ]
+  },
+  "observations": [
+    {
+      "kind": "OBSERVED",
+      "finding": "The original server loaded qwen3 architecture, gpt2 vocabulary with qwen2 pretokenizer, vocabulary 151936 and add_bos_token=false. It selected ggml-cpu-sapphirerapids.dll, used two CPU threads, offloaded zero layers, and used context4096/batch128/ubatch64.",
+      "source": "originals/server.stderr.log"
+    },
+    {
+      "kind": "OBSERVED",
+      "finding": "Raw HTTP requests2/5/8 use native completion with the exact hard nonthinking prompt, general translation instruction, JSON schema, seed42 and presence_penalty1.5. Raw responses echo those prompts/settings, report EOS without truncation, and already contain the observed semantic errors.",
+      "sources": [
+        "originals/probe/http-2.request.json",
+        "originals/probe/http-2.response.json",
+        "originals/probe/http-5.request.json",
+        "originals/probe/http-5.response.json",
+        "originals/probe/http-8.request.json",
+        "originals/probe/http-8.response.json"
+      ]
+    },
+    {
+      "kind": "SOURCE_TRACE",
+      "finding": "Native /completion does not apply the chat template a second time; it parses special tokens. The manual one-turn no-tools hard nonthinking suffix matches the pinned publisher template.",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/blob/4762ad7316dcdec20016ab5985fb46a27902204d/tools/server/server.cpp",
+      "runtime_blob": "022b5d0b310340044bfa3e3233d7700cfa83246f",
+      "template_source": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e/docs/source/assets/qwen3_nonthinking.jinja",
+      "template_blob": "2f196ec2df32c5cb3534ac1a7d2f564bb14c6d6a"
+    },
+    {
+      "kind": "SOURCE_TRACE",
+      "finding": "The exact server resets the sampler then accepts all prompt tokens into its chain. The penalties sampler retains the last64 tokens and subtracts presence_penalty for any candidate in that window. Source text can therefore be penalized even before it appears in the translation.",
+      "sources": [
+        {
+          "path": "tools/server/server.cpp",
+          "blob": "022b5d0b310340044bfa3e3233d7700cfa83246f"
+        },
+        {
+          "path": "common/sampling.cpp",
+          "blob": "9c04d35fd00a290a0710a82788dc9c754a37e25b"
+        },
+        {
+          "path": "src/llama-sampling.cpp",
+          "blob": "bfbf5fa23011240c0dec57b390670ef1ff47079b"
+        }
+      ],
+      "revision": "4762ad7316dcdec20016ab5985fb46a27902204d"
+    },
+    {
+      "kind": "PUBLISHER_CONTEXT",
+      "finding": "The original quantized model card itself recommends presence1.5 and warns that it can slightly reduce performance and occasionally mix languages. This is a plausible configuration mechanism, not proof of the cause of any particular error.",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/raw/7c41481f57cb95916b40956ab2f0b139b296d974/README.md",
+      "blob": "3b55dd0ba5cb12c559f87dea67edf8c48154ec62",
+      "sha256": "913fd918b4afb4511accca0874f701248b024013e804fa7a463639ead74e4dcb"
+    }
+  ],
+  "decision": {
+    "original_linguistic_acceptance": "NOT_ACCEPTED",
+    "proven_integration_defect": "NONE_IDENTIFIED_BY_THIS_TRACE",
+    "hypothesis": "Presence penalty applied to original source tokens may contribute to errors.",
+    "next": "Sixteen new diagnostic requests: eight frozen known error/control rows, each at presence1.5 and0, same owned server/model/runtime/prompt/seed/all other sampling fields. This is not holdout or acceptance.",
+    "model_default_change": "NONE",
+    "application_build_install": "NOT_RUN"
+  }
+}

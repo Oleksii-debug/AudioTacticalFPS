@@ -1,0 +1,79 @@
+{
+  "schema": "res02-omnivoice-consumer-original-budget-refusal/1",
+  "source": {
+    "commit": "4a8444a09d62ac2f80423454891b82282b722a1d",
+    "tree": "c8c80f274399c3ef83071222b97ee10e0f434a59",
+    "product": "4fb660975d74a13e4d20b484bfb60d2715fb83b4"
+  },
+  "run": 47149322810,
+  "source_job": {
+    "id": 144406053821,
+    "status": "success",
+    "tests": 141,
+    "failures": 0,
+    "skips": 0,
+    "seconds": 15.418,
+    "python": "3.11.18",
+    "primary": {
+      "bytes": 100297,
+      "sha256": "60d736260724fccd370d7f94b5a73b70c9d61693f028a53fbd4dec958cd06b74"
+    }
+  },
+  "native_job": {
+    "id": 144407368226,
+    "status": "failure",
+    "primary": {
+      "bytes": 64302,
+      "sha256": "e132ad5a7194b848a5ed7a936439927ebc0b87b4d7f6b6d2e2be6b68492b0f5e"
+    },
+    "observed_error": "ValueError: Choose a finite model-operation allowance of at most one hour.",
+    "boundary": "qualify -> models._budget(5400), before first directory, artifact API, download, model/reference preparation or inference."
+  },
+  "artifact_api_metadata": [
+    {
+      "id": 15747812901,
+      "name": "res02-fixed-cpu-native-observations-4a8444a09d62ac2f80423454891b82282b722a1d",
+      "size_in_bytes": 2322,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15747812901",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15747812901/zip",
+      "expired": false,
+      "created_at": "2026-12-03T16:23:14Z",
+      "expires_at": "2026-12-17T16:23:13Z",
+      "updated_at": "2026-12-03T16:23:14Z",
+      "digest": "sha256:986f53a3df0026ceca55b69997ff4079cd864049070818a8d39c56052b65a986",
+      "workflow_run": {
+        "id": 47149322810,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-omnivoice-cpu-inference-20261203",
+        "head_sha": "4a8444a09d62ac2f80423454891b82282b722a1d"
+      }
+    },
+    {
+      "id": 15747188773,
+      "name": "res02-fixed-cpu-inference-contracts-4a8444a09d62ac2f80423454891b82282b722a1d",
+      "size_in_bytes": 13195,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15747188773",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15747188773/zip",
+      "expired": false,
+      "created_at": "2026-12-03T16:21:51Z",
+      "expires_at": "2026-12-17T16:21:51Z",
+      "updated_at": "2026-12-03T16:21:51Z",
+      "digest": "sha256:5e44c1e9c9fe2efd4d462e075e26e87f1f78b6d7fb4ed3ae06fc5e07d9a4631c",
+      "workflow_run": {
+        "id": 47149322810,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-omnivoice-cpu-inference-20261203",
+        "head_sha": "4a8444a09d62ac2f80423454891b82282b722a1d"
+      }
+    }
+  ],
+  "limits": {
+    "artifact_download_hash": "NOT_INDEPENDENTLY_COLLECTED",
+    "model_inference": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "new_fix_execution": "NOT_RUN",
+    "native_failure": "Original failure retained; not relabelled by a source correction."
+  }
+}

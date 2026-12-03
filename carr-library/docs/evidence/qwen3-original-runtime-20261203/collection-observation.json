@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "status": "ORIGINAL_BYTES_RECONSTRUCTED_AND_HASH_VERIFIED",
+  "collector_commit": "6b65101be1dc17ed29b591824baccea80741ab82",
+  "run": 47164565172,
+  "job": 144460955957,
+  "primary": {
+    "bytes": 394176,
+    "sha256": "91bc2ec5b649b00f25a51dde0e81d188bf47171d5ed4796863cbf73a56d7fc38",
+    "members": 12,
+    "chunks": 52,
+    "totalMemberBytes": 268261
+  },
+  "members": [
+    {
+      "bytes": 1347,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "invocation.json",
+      "sha256": "ae83e561913ae6314dfaf1a756ce98a146844e7ef77291bd14d97a96faecbafd"
+    },
+    {
+      "bytes": 1241,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe.process.json",
+      "sha256": "09073fe2f3a34fe775ea93c86dc3b81d84cf2a41c4439d77dbc93b82dd754d80"
+    },
+    {
+      "bytes": 567,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-1.response.json",
+      "sha256": "0e76b0faaa4016933ffec1b78fdceaaca47499b7c2b61aab821f2dfd6b219152"
+    },
+    {
+      "bytes": 1141,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-2.request.json",
+      "sha256": "b1ac86474dfe3fcc7e1e339f5f08b870d023142642509d1b29134ed2bfa64852"
+    },
+    {
+      "bytes": 2285,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-2.response.json",
+      "sha256": "e234734d7c36238785e665d4e3af3be953a23dadd8505ca026210844d2941f47"
+    },
+    {
+      "bytes": 1119,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-5.request.json",
+      "sha256": "dd6ac5e78b0f896cb8a16cf50dd7168592585dd8b12dab4e28b2c886da0a6f95"
+    },
+    {
+      "bytes": 2209,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-5.response.json",
+      "sha256": "90d1621d17cbd368ec6f7ab111a37989d42f10cf6793105979bcfeec208f7331"
+    },
+    {
+      "bytes": 1120,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-8.request.json",
+      "sha256": "22f6ba38a920b60e9e485bc17d5c383d428846aae92d3598034b0a1d38ee4707"
+    },
+    {
+      "bytes": 2202,
+      "chunks": 1,
+      "encoding": "base64",
+      "path": "probe/http-8.response.json",
+      "sha256": "4c35896789dc381f0bec0a474f14a7163cb0c1dd80ab130b89bd88d2f9b1c1ec"
+    },
+    {
+      "bytes": 147141,
+      "chunks": 24,
+      "encoding": "base64",
+      "path": "probe/runtime-evidence.json",
+      "sha256": "b2280af2c19c4769311323ba6a70ae1e7ee5bcf9acb5540309f641736af87263"
+    },
+    {
+      "bytes": 18527,
+      "chunks": 4,
+      "encoding": "base64",
+      "path": "qualification.json",
+      "sha256": "f7ba1db80ed0947d37e8271ff74302da3223222ada13dc0a8e0a64eda259e154"
+    },
+    {
+      "bytes": 89362,
+      "chunks": 15,
+      "encoding": "base64",
+      "path": "server.stderr.log",
+      "sha256": "031957069396b41dad8de05c6888219bdf853a32343d0721655d8696b1cac474"
+    }
+  ],
+  "runtime_rows": {
+    "rows": 80,
+    "exactFields": [
+      "id",
+      "direction",
+      "source",
+      "derivative",
+      "reference",
+      "source_sha256",
+      "derivative_sha256"
+    ]
+  },
+  "frame": {
+    "application_build_install": "NOT_RUN",
+    "collector_commit": "6b65101be1dc17ed29b591824baccea80741ab82",
+    "error": null,
+    "linguistic_acceptance": "NOT_GRANTED_BY_COLLECTION",
+    "model_inference": "NOT_REPEATED",
+    "original_artifact": 15751809378,
+    "original_control": "e84a91f359edb39f2d7f1590ca37fc97117eda88",
+    "original_job": 144397085491,
+    "original_run": 47146847571,
+    "parameter_changes": "NONE",
+    "product": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "schema": 1,
+    "status": "COLLECTED"
+  },
+  "method": "Decode each complete indexed base64 chunk, verify its byte count/SHA256, concatenate in exact order, verify each original member byte count/SHA256, then decode complete UTF8 only for Git storage. No newline normalization."
+}

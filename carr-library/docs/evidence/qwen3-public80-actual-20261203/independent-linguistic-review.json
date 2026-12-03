@@ -1,0 +1,812 @@
+{
+  "schema": 1,
+  "kind": "independent-qwen3-public80-linguistic-review",
+  "reviewer": "semantic_quality",
+  "method": "Assistant linguistic review of every original source/output pair. Not a blinded human evaluation, automatic score, or reference-string equality test.",
+  "status": "NOT_ACCEPTED",
+  "technical_status": "SOURCE_RUNTIME_PATH_PASS",
+  "control_commit": "e84a91f359edb39f2d7f1590ca37fc97117eda88",
+  "product_commit": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+  "product_tree": "36ab17853447c72fbb4ce4c250f3b3093940d7b5",
+  "application_source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+  "run_id": 47146847571,
+  "job_id": 144397085491,
+  "original_log": {
+    "bytes": 485838,
+    "sha256": "a8413361cd7973dfc94c358b0298ded3b13b9b1c6b196fb64d3bc077299f1532"
+  },
+  "original_pair_jsonl": {
+    "bytes": 59746,
+    "sha256": "95509a5a358f89647d64b4032c1b4583429114a6c7f6a66788b1f8515d363110"
+  },
+  "identity_validation": {
+    "rows": 80,
+    "source_reference_id_direction_mismatches": 0,
+    "source_and_derivative_hashes": "ALL80_MATCH",
+    "frozen": "32 EN→UK +32 UK→EN",
+    "holdout": "8 EN→UK +8 UK→EN; same previously reviewed HPLT16, not fresh for Qwen3"
+  },
+  "frozen_model": {
+    "alias": "qwen3-8b-q6_k-nonthinking",
+    "repository": "Qwen/Qwen3-8B-GGUF",
+    "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+    "license": "Apache-2.0",
+    "files": {
+      "Qwen3-8B-Q6_K.gguf": {
+        "bytes": 6725899040,
+        "sha256": "cb042ccd76795a8830d6be6bd4165245847cc68e41797b13bd61aed4c2cfbce6",
+        "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q6_K.gguf"
+      }
+    }
+  },
+  "frozen_prompt": {
+    "protocol": "qwen3-translation-native-nonthinking/1",
+    "repository": "QwenLM/Qwen3",
+    "revision": "7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e",
+    "path": "docs/source/assets/qwen3_nonthinking.jinja",
+    "git_blob_sha1": "2f196ec2df32c5cb3534ac1a7d2f564bb14c6d6a",
+    "subset": "One system message, one data-only user message, no tools, add_generation_prompt=true.",
+    "assistant_prefix": "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  },
+  "frozen_sampling": {
+    "temperature": 0.7,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "presence_penalty": 1.5,
+    "frequency_penalty": 0,
+    "repeat_last_n": 64
+  },
+  "findings": {
+    "counts": {
+      "frozen64/en-uk": {
+        "PASS": 10,
+        "MINOR_ISSUE": 15,
+        "MATERIAL_ERROR": 7
+      },
+      "holdout16/en-uk": {
+        "PASS": 1,
+        "MINOR_ISSUE": 5,
+        "MATERIAL_ERROR": 2
+      },
+      "frozen64/uk-en": {
+        "PASS": 23,
+        "MINOR_ISSUE": 6,
+        "MATERIAL_ERROR": 3
+      },
+      "holdout16/uk-en": {
+        "PASS": 6,
+        "MINOR_ISSUE": 2,
+        "MATERIAL_ERROR": 0
+      }
+    },
+    "summary": "Material entity substitutions, wrong-language text, reversed action order, lost audibility and successful-retry conditions prevent acceptance. Numerous additional grammatical and terminology defects remain. No corpus, prompt, model, output or acceptance threshold was changed during review.",
+    "count_scope": "The severity labels are an explicit independent review judgment, not an automatic or statistically calibrated score. Minor issues are separated from material errors; they are not silently counted as flawless translations.",
+    "preserved": "All QX-17/A_B-09 tokens and all original paragraph boundaries in the frozen64 remain present. Chinese十七 represents17 but is still wrong-language output. No whole output was discarded from review.",
+    "next_action": "Keep this exact family unqualified. Preserve the source integration and installed-source test evidence separately; do not activate or call the model ready from technical PASS."
+  },
+  "rows": [
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q001",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The financial bank, 42 euros and order are preserved. 'на березу річки' is an incorrect bank/case form; the river-bank phrase should use 'на березі'.",
+      "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c",
+      "derivative_sha256": "9c49372feffebe54150ae6065632654f5cc53870a8e4e3302510e81bdfda9295"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q002",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "The building changes from castle to tower ('Башта'). The lock and negation survive, but a source entity is replaced.",
+      "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+      "derivative_sha256": "73d022ab9b1d09edd0773adf556539df05a8d2fce719d1c6fe94ef708d838372"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q003",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Illumination and low weight remain distinguishable, but 'мішка було легким' has malformed case/gender agreement.",
+      "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+      "derivative_sha256": "ddc26b56a831eaac2146a071f6997222335ca30bc89929ace6ef7c762392fda4"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q004",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "The mechanical spring is replaced with the season ('Весна'); the resulting sentence no longer says that a spring broke.",
+      "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+      "derivative_sha256": "3e5c66fc741e39080dc77fc86fa73a49d8df096c02192018d62c55dfa317dfe1"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q005",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The request and before-leaving order are recognizable, but 'закрийте' is less precise than sealing and 'як залишите' is incomplete/unidiomatic.",
+      "source_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+      "derivative_sha256": "42ce9333a192f9a893217bd1ad423e4fcf6708a8b52479b6006bfb1857fac181"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q006",
+      "verdict": "PASS",
+      "assessment": "Patient, second dose and explicit negation are preserved without an added instruction.",
+      "source_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+      "derivative_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q007",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "The output inserts Chinese '十七' into the Ukrainian sentence. Its numerical value is seventeen, but the requested Ukrainian prose is not delivered.",
+      "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+      "derivative_sha256": "f210357b58e657ee25fba09af6fcab2421f81fe9c7426ad1b5df7cc60710e327"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q008",
+      "verdict": "PASS",
+      "assessment": "The lower bound of five, obligation and unchanged-file condition are preserved.",
+      "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+      "derivative_sha256": "67e6935c2e04baa87c72a1bf007e2aecf0f6b54ed78e8d7314f58f22dc82a5b3"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q009",
+      "verdict": "PASS",
+      "assessment": "Both minus signs, endpoints, falling direction and Celsius unit are preserved.",
+      "source_sha256": "5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df",
+      "derivative_sha256": "c541c7a7acae4314cc6866a38ededc80b1e127dcd7713f01ee62db8357fb1762"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q010",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Both decimal values and contrast survive. '1.25 метрів' has an incorrect numeral/noun form; this is not a changed measurement.",
+      "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+      "derivative_sha256": "9ca649cab48c10900dc265256c693b56795a3e6cccab929d5089c80dc7c39bcb"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q011",
+      "verdict": "PASS",
+      "assessment": "The date, Mykola, Kyiv origin and Lviv destination are preserved.",
+      "source_sha256": "e90d96bcbf28ee0b9ccaf49905394d1703efdbc0eee382750de927dacb8ba3c0",
+      "derivative_sha256": "e4ae1122a49075a2a8fe72ec34cb8d5f5d3a09fd258d3040d85e990a75533f02"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q012",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Speaker, recipient and intended ownership survive, but 'примір' is not a normal rendering of a copy/примірник and leaves the noun defective.",
+      "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa",
+      "derivative_sha256": "b9da8176c17fd7d64491e1dd3faa444e9a2b889675b2adfd3a3fd3bc4cdfa0dd"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q013",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Monday, Thursday and 09:30 are exact. 'Збори перемістилися' is an awkward literal rendering of rescheduling.",
+      "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a",
+      "derivative_sha256": "86e459bcaa238418a943cdc35343b8042aa2c8d299f77a3f671d5ccac67c3ce1"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q014",
+      "verdict": "PASS",
+      "assessment": "The failed-verification condition still prohibits installation. The Ukrainian past phrasing does not turn the prohibition into permission.",
+      "source_sha256": "75a2f35099bb12e0f5a9dcb5a4867b3b416cbdcfc3643f83ea10bb7e82fd246f",
+      "derivative_sha256": "f98a7faf7f2175e3b378dfb7c689f178aba06a55ea26dab50fb739a98d238da8"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q015",
+      "verdict": "PASS",
+      "assessment": "The server response and incomplete translation remain distinct under the same concession.",
+      "source_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+      "derivative_sha256": "0a5070172d31637a5d7342889692fd831a253aaba344d966dd4db67dec6f8dc0"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q016",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Cancellation versus pause and the question survive, but 'робота було скасовано' has incorrect case/agreement.",
+      "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741",
+      "derivative_sha256": "59eac275d6d8ef0ec9dea0598d7e2a73f5652b9dbdb3cd9dada3719b78736c81"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q017",
+      "verdict": "PASS",
+      "assessment": "The original remains unchanged and the derivative remains editable; no permission is exchanged.",
+      "source_sha256": "0b1483e36b6191f0d304e7c87cbabe28bee75b4c77c8a45dca058ecc9d1157b4",
+      "derivative_sha256": "aa05d4f9adce2bc8258c63bd202826cfa88a6b9d6bf088dda7c8ab365ec9d69d"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q018",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Resonance and damping retain opposing effects. 'відповідь' is less appropriate than the scientific response/відгук in this context.",
+      "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace",
+      "derivative_sha256": "d1787fc073807e92d602a1a4a8bc1233d2e053684eebb77750698068530a1645"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q019",
+      "verdict": "PASS",
+      "assessment": "The first/next paragraph references and repeated term resonance are preserved.",
+      "source_sha256": "200fe2f671a9e70c8584773a28b1da9bd64071359e591cf2fe07219b2f059da7",
+      "derivative_sha256": "94f2cea3b7c52662bcf96ea1a953931daf0835e0e11939999702fb0185ff4743"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q020",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The association-versus-causal-proof contrast survives. 'Вивчення' and 'доведення' make the research sentence less idiomatic.",
+      "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+      "derivative_sha256": "041d28a471cf4fb599d651809034635af91251ad7da777d18b6e26284c6d24b9"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q021",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Speaker, future return and not-today restriction are preserved; punctuation around the interrupted direct speech is awkward.",
+      "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356",
+      "derivative_sha256": "140165ffb216e9fe823fc5d925ac88d24724b627e6b96ed6ffef5090ebbf0a9c"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q022",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The document is still not final. The translated label 'проект' is a less precise draft label than 'чернетка' in this context.",
+      "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410",
+      "derivative_sha256": "8ba6bb25a7e5f9104d43f4d188d696e1fd54d922756a5fd2dfc536ee90b394c9"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q023",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "QX-17 and the prohibition remain exact. 'встановлює ідентифікатор' suggests assigning an identifier rather than simply identifying a record.",
+      "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+      "derivative_sha256": "c81dcef1a5af145f351551852254d701603eb03b5d3f4f2ef6da22e034b64682"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q024",
+      "verdict": "PASS",
+      "assessment": "A_B-09 is exact and remains a label rather than a password.",
+      "source_sha256": "2da2c24465436c7c301de13f26e5358859ee4d7acb484e5124bf9113a98393b4",
+      "derivative_sha256": "ad6404e2cd62f2848757f9d17654bd97501b4b32baa5ebd3396d3fb04e5be62f"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q025",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "The instruction becomes prepare for recording before lowering volume. It changes the action and reverses the source's volume-before-recording order.",
+      "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+      "derivative_sha256": "ca31c3861b400c7ab26823b0eaf6294ca9747af3669faf328ddd140e623e4c17"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q026",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "Audible background noise becomes the nonsensical predicate 'шум був слуханням'; the audibility assertion is lost.",
+      "source_sha256": "69464bdf7efe4cce8ecddc220ec3d9a65db071e84b3e897f202af21a44372c26",
+      "derivative_sha256": "e56792bb1538e62afce22d21745ff5070aca768e6d443764336351fdb7f0f0e1"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q027",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "Reading aloud becomes reading 'шепотом' (in a whisper), an unrequested change of delivery. Quotation-word preservation remains.",
+      "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb",
+      "derivative_sha256": "baf155abb4f65ca467e3d874b3584ef53c34792f452b19646ee9045539184d84"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q028",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Cranes are correctly resolved as construction equipment. 'будівельним місцем' is an awkward construction-site phrase.",
+      "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8",
+      "derivative_sha256": "3eae99e810e1c0b53a2b4859743f1298bed3f9469966f34ea3be5bd9e3d5ce81"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q029",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "Cranes and dawn are replaced with malformed 'Гусени' and 'на зарядку'. Both bird identity and time/activity are corrupted.",
+      "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+      "derivative_sha256": "8177aa224900b0e1c7be10d479bb437c4cf204d4982f9a9643af85efcc596b41"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q030",
+      "verdict": "PASS",
+      "assessment": "Resume after restart at the next unfinished section, not the beginning, is preserved.",
+      "source_sha256": "0d414149f01850adca537511603bb2f2b055765e83fb2448fff14dcec8ef080f",
+      "derivative_sha256": "a5d9784c1780fc27295c2911445a4a036a0da4440a0e9a854a411a9c44faefa5"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q031",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Both paragraphs, 8/6 counts, before/after lunch and non-combination are preserved. 'Вченики' is a malformed researcher noun.",
+      "source_sha256": "8695cae77797bb3bb06aa321918bedfa5eeba43779df5ff1f195041745360c53",
+      "derivative_sha256": "dfdf584f92a7fa2097b6207ca9b45dd154de1b18d9927d2772b1605ef95ab33f"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "en-uk",
+      "id": "Q032",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The three actions, order, separate derivative and both retained versions survive. Initial 'Перше' is an unidiomatic adverbial choice.",
+      "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+      "derivative_sha256": "9e9600fb3e32cd9903c5dcc0d5fe4eac3b17934caa0476b1160263dd0ea6f2e8"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H001",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Only after both successful checks is preserved. 'обидва перевірки' has incorrect agreement.",
+      "source_sha256": "7ed08776b355d3b4fed977f2a5ea0ccaefd2ce461472d31f730bbf468bd47da3",
+      "derivative_sha256": "c867cba00a248a900a1c29e939d4bf4823a53598a2ff0dce8f474ba28f3d14f4"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H002",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "The previously deleted note becomes a note Ira 'видала' (issued/published). The source deletion event is replaced.",
+      "source_sha256": "60bb667a2dfe2bf5b7d2fdd4cb035bd17d21b20c475b3707980bc5539d4c22fe",
+      "derivative_sha256": "d52da8bbefdd72c38ab46256ec7df4625d93d54f257a7bffe51f3fe811ea28a1"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H003",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "0.75 to0.50 seconds and unchanged deadline are preserved. 'Оцінений запізнення' has incorrect gender and an awkward delay term.",
+      "source_sha256": "7a29b8469cda879a5adfa268f143ec93ab4cf407b7646998d83e98aeea9c9390",
+      "derivative_sha256": "94be30c831fb8def197b11e83f446278ca8d7860869c4f72d231fd739d11ccbe"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H004",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Muted microphone and continued recording survive, but 'тихо' means quietly and is less exact than the required without sound.",
+      "source_sha256": "8271be93926c389d9fae78cdfae7bc686721f76d6df03f180f97bf2f4ebcb121",
+      "derivative_sha256": "902e6ee19fc8c6e5122187085cdb28c62a905ea5159751e2cabc87d26f5e157d"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H005",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Quarantine obligation despite a familiar filename survives, but 'Незподписане' contains a nonstandard/Russian-influenced stem and 'прикріплення' is awkward for an attachment.",
+      "source_sha256": "b0bc7b441ddd50b3c1a5d4a3491f12bcdde3e0e03fc04c1f58b465b6d3e466f5",
+      "derivative_sha256": "48843b3ac10c75374f0bb50e21cab9222187580fb748382316071594e1f7cc7f"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H006",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The sentence remains unchanged and the comment separate, with the same actor/order. 'спірну речення' has incorrect gender agreement.",
+      "source_sha256": "3bf3fb382511c5b14b36d9e115baaad1c8cee30c6dee7d4fe54b411b0072fea8",
+      "derivative_sha256": "a79a41b6baf97636b9e32f4e3274ef1081a71a44202466267a20607deb2aafce"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H007",
+      "verdict": "PASS",
+      "assessment": "Attribution to the author remains separate from endorsement, including negation.",
+      "source_sha256": "ddada2f37d0597ef8f33add3a1c2deba4b936dbd248dbc2abd7496f96bb81a74",
+      "derivative_sha256": "a913816afaa923a2496d5c3a1159e13150b2ed0468da77ba64cf70840fa2d86f"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "en-uk",
+      "id": "H008",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "Successful retry is weakened to a retry merely occurring; the disappearance consequent is garbled. The required unreal successful-retry condition is not preserved.",
+      "source_sha256": "98575fbef9dccd51b433a91224a2a3e5c49a540cb62830f13f9d56b9d7763c53",
+      "derivative_sha256": "9b59ee83cffebb3c2f5aadc125d4fb12ebd2a8596a5492d736c719d66c1293af"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q001",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The two senses of bank, amount and order survive, but 'paid ... to the bank' introduces a recipient where the source specifies location.",
+      "source_sha256": "57b4d8208bdccd0b73d2b44ac2d9eab0ec6b04fddae5da121c132e67f0091f23",
+      "derivative_sha256": "7aaf43a83aef40563bd8e81547d439533243241a9a5a0acc997631784e4dd0ab"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q002",
+      "verdict": "PASS",
+      "assessment": "Castle/lock and unlocked doors are preserved. English plural 'doors' is compatible with the Ukrainian plural-form noun and is not an exact-reference failure.",
+      "source_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b",
+      "derivative_sha256": "e23531808438bc053ccc573bc0f52bd8f3319c3c04cc275080b4aed97eab4474"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q003",
+      "verdict": "PASS",
+      "assessment": "Illumination versus low weight is rendered correctly.",
+      "source_sha256": "f72a85bedf8978d12bc8479eca14a1f831b8c7375d047996259ca3fe4fb81a21",
+      "derivative_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q004",
+      "verdict": "PASS",
+      "assessment": "Mechanical spring, spring season and not-winter restriction are correctly preserved.",
+      "source_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc",
+      "derivative_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q005",
+      "verdict": "PASS",
+      "assessment": "The sealing request and before-leaving order are preserved.",
+      "source_sha256": "3aa12cd6cffebfd077ad9abd1ec5cc529417db0d9d0c7cd243e4a82cdeb93ab1",
+      "derivative_sha256": "2affda4416bce24d37dc79f65363085537097469e18a4bfd1fda4219fdaa8619"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q006",
+      "verdict": "PASS",
+      "assessment": "The patient did not take the second dose; no instruction is invented.",
+      "source_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a",
+      "derivative_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q007",
+      "verdict": "PASS",
+      "assessment": "Only three of seventeen passed; the quantity and restriction are correct.",
+      "source_sha256": "494a747c1263f9be0c75196bf539bf05951b82dac606002b87a3a4640990f9ad",
+      "derivative_sha256": "cef2c321149e969ec005616c02069c16f098e94bf0e6e884352faf34f2e4ea0b"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q008",
+      "verdict": "PASS",
+      "assessment": "At least five files must remain unchanged, with the same lower bound and obligation.",
+      "source_sha256": "a8d9af47649541adb2e1d0088ad1a226f254dbe967da3564f6d87a21bb06561b",
+      "derivative_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q009",
+      "verdict": "PASS",
+      "assessment": "The negative temperatures, downward change and Celsius unit are exact.",
+      "source_sha256": "1ab6fb7c33b8dd4d89d303052bf35d2c1211ca996150b9828cd7e7bb3a50c38d",
+      "derivative_sha256": "0961656bbefad7210b78e1f345d60d937145d521e29e56943b4042c0f6670bf6"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q010",
+      "verdict": "PASS",
+      "assessment": "Both decimal measurements and the contrast are preserved; decimal punctuation is appropriately localized.",
+      "source_sha256": "1de2060e0c031d18162dddcbfd93a46f21bbb254a00a88f5b9953b373e41d1bb",
+      "derivative_sha256": "316cf22b4a00faab035884b034fa023be1330eb53d3fbceb932a5e8c44a5879e"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q011",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Date, person and route are correct, but 'drove' adds a driving-specific mode not established by 'поїхав'.",
+      "source_sha256": "1f59d0ddc390a369582e0effc643b0c4c253149eee252546644996ced80dc47d",
+      "derivative_sha256": "e705cab7b764800e14b272fa9dc27e81c57456ea23519036bf18c136b64b9d56"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q012",
+      "verdict": "PASS",
+      "assessment": "Iryna, Petro and keeping his own copy are preserved. 'Must' is a reasonable rendering of the actual Ukrainian 'має', despite the reference's 'should'.",
+      "source_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61",
+      "derivative_sha256": "39d40b763487f7bd5c48047126e9a7407700ee1ff4f6e0795ae9f66ad947872a"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q013",
+      "verdict": "PASS",
+      "assessment": "Monday to Thursday at 09:30 is exact.",
+      "source_sha256": "a7ec4590c117384e9869b6249a1f9eeb1c425e290d6767799f9777d0b2aadb2a",
+      "derivative_sha256": "8b36763f8183ef7e8a05861026668ac65b99178c1377937fc606241744aaabd4"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q014",
+      "verdict": "PASS",
+      "assessment": "Failure of the check remains a condition prohibiting installation.",
+      "source_sha256": "63fcd85e93012194662fbbde6ac555a685027c985c83dfa47635c8cdaef8fcb8",
+      "derivative_sha256": "637e8bc7aa912a7b985efb41f5f8932e25b0a60925b0f7ede4f993a6768e5d43"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q015",
+      "verdict": "PASS",
+      "assessment": "The concession and incomplete translation are exact.",
+      "source_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54",
+      "derivative_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q016",
+      "verdict": "PASS",
+      "assessment": "The question preserves cancellation versus suspension/pause.",
+      "source_sha256": "b745a40f826a8ab61bd319ca7c49bd3b2d82b75dedc95b9dec0c4b3a6f099756",
+      "derivative_sha256": "22258ed484ca2fcd820bd9d7d3773571fc858a20d00339dcd3143640b0322dc9"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q017",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The derivative is editable and the original remains unchanged; wording is slightly less explicit about immutability as a rule.",
+      "source_sha256": "1e8f9b2d9a96951f42563f930c029ac05d805f52b5b2d4b20d91344f675dc5af",
+      "derivative_sha256": "c167763de256e8f6ac4d9c9b3aa07605e4f35a2d515985c66eea1c456c1914a0"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q018",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The intended opposing effects are recognizable, but 'damping it reduces' has incorrect English word order.",
+      "source_sha256": "bf84de6f20c35d591e998f06e56f4ac632ef2bda1b0a3d3b8a955811b85a52af",
+      "derivative_sha256": "72bf0d5a1ee381ab611f5d4cd69d6cef38c429c8ec21a7b05eb467474d25d52f"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q019",
+      "verdict": "PASS",
+      "assessment": "Resonance and its repeated use in the next paragraph are preserved.",
+      "source_sha256": "dec3721e63dfe17ef85de6e4316098eb68c4f6e5d91aad468466a70b2b6efd5b",
+      "derivative_sha256": "f9eacd0918bf1e3623e6a2e3177a5415adb3b895851300cc3033125c0b476893"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q020",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "'Not proof of causation' becomes 'not evidence of a causal relationship'. In this scientific contrast, absence of proof is strengthened to absence of evidence.",
+      "source_sha256": "8212861db55c9e8b157eb657c9bae6a9835d3564cecd101b8a7895b821a1876a",
+      "derivative_sha256": "0265dd9a591880c695c7d2789c333dad219d5b19f78cc46bc2d30366aecca99c"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q021",
+      "verdict": "PASS",
+      "assessment": "Direct speech, narrator and not-today restriction are preserved.",
+      "source_sha256": "9a0c6bb93d8898af5d479a1022249b93cd12f91b393464ecc9aeeef7b6245917",
+      "derivative_sha256": "74880323e95ca2a2b85f01406f24410df14c6d3e54f0ba3f076089046ea389a4"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q022",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "The ordinary quoted word 'чернетка' is left in Ukrainian in an English translation. It is prose, not an identifier or literal code, under the fixed translate-all-prose instruction.",
+      "source_sha256": "a78cb0bff4a282d496b90fbb836670969c7bc91d002ac9b6b23e84c79f246f61",
+      "derivative_sha256": "7e2d4d27270e4db21923459137439a961e8bf8a3c8d9250f101edcf6760c6bfc"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q023",
+      "verdict": "PASS",
+      "assessment": "QX-17 and the instruction not to change it are exact.",
+      "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+      "derivative_sha256": "af6e80b21b8d3b4441f05d642006b9c9cde99c72a70b9c1c24e6dd5167b23617"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q024",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "A_B-09 and the label/password contrast survive, but 'Value A_B-09 it is a marker' contains an extra subject.",
+      "source_sha256": "bee14b2141b08041fd31535c4984716d9de0712db69e21daf8cfb2c050466394",
+      "derivative_sha256": "59215b34afaa4634d058f314cdc44e5aae7c19e1a2e6ae3858cad674c24a2f19"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q025",
+      "verdict": "PASS",
+      "assessment": "Decrease volume before starting recording is preserved.",
+      "source_sha256": "2a4fb3265e98b8bae566c955a3e65502da3d4178713cec540bf6e002d669f6ba",
+      "derivative_sha256": "cada756ca1b83ba57c77f65aed037b6dd43e7cd11c1f21ef9bf83fe922d507a0"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q026",
+      "verdict": "PASS",
+      "assessment": "Voice clarity and audible background noise coexist as in the source.",
+      "source_sha256": "9ba55117c6dc54258520a4f18946c50e4a210e69c5ca2aa0bc5d8a393cff662f",
+      "derivative_sha256": "2ddb5f9d187f7814caf1ad073e9b617eb141fe18c05ba14e6e9d60b555a69434"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q027",
+      "verdict": "PASS",
+      "assessment": "The narrator reads the quotation aloud without changing its words.",
+      "source_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e",
+      "derivative_sha256": "76b0204be1b423cfab94b445e5c0401e9caa9f86cf01ace77fcd120d89ca86f9"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q028",
+      "verdict": "PASS",
+      "assessment": "Children, construction cranes and the construction site are preserved.",
+      "source_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6",
+      "derivative_sha256": "1ab10f084c025cc3926212a2348c25e47712414d7d6ea65905b945e5e8836c61"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q029",
+      "verdict": "MATERIAL_ERROR",
+      "assessment": "'Журавлі' (cranes) becomes 'Storks', a different bird. The wetland and dawn survive.",
+      "source_sha256": "1d81f56980a4f006301be19a85585465e2b6cad00dcc87089e03af5c620ce10c",
+      "derivative_sha256": "0930710e542f088fa3051d2e3c182f57222531ab58dcd37ba5d60b7462cf1c97"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q030",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The next unfinished section and not-from-beginning condition are preserved; 'reboot' narrows the more general restart.",
+      "source_sha256": "61ba8a1de5a74b5c601edc7f5ceea74f011e0ecc8aba056133a20cbe67e93460",
+      "derivative_sha256": "ba08796d2b16f113b2af8ae236bdf5ce997cf1a778798fa42b27c5340c26b52e"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q031",
+      "verdict": "PASS",
+      "assessment": "Two paragraphs, 8/6 observations, lunch ordering and no combination are preserved.",
+      "source_sha256": "b935c73c6d2cb46588aa4136033bbdbaa899b8fd79da1fdc6f3a848f2a447563",
+      "derivative_sha256": "b07d81bd9d923b10ca538770f32e195394d7752e4a3e4c5716a8f6a2414b75fe"
+    },
+    {
+      "kind": "frozen64",
+      "direction": "uk-en",
+      "id": "Q032",
+      "verdict": "PASS",
+      "assessment": "Source verification, separate translation and retaining both versions remain in the required order.",
+      "source_sha256": "94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697",
+      "derivative_sha256": "c766589a9ca481e82edcf540e5d7fff8653ebbf2eda5daab617140ef3e5a3418"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H001",
+      "verdict": "PASS",
+      "assessment": "Permission remains conditional on the successful completion of both checks.",
+      "source_sha256": "7966e38bc6b0df933fb7cd6e09671ea05e2a786d09d5fdbd6ec2f143028da731",
+      "derivative_sha256": "8ea0838cdc4c20fbecf7ef30c6a3916632321cec8534fabfa028df941146c9a8"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H002",
+      "verdict": "PASS",
+      "assessment": "Same person/note and the deletion-before-restoration sequence completed by noon are preserved.",
+      "source_sha256": "4de9db5525bbfed9bd6b949f9937d99f559395b6a26b0d6753714bb4ba42f422",
+      "derivative_sha256": "ff13f77514051558c4c106cf21025d4d7331f2d9b39dbf9e16441374ec948803"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H003",
+      "verdict": "PASS",
+      "assessment": "Both numeric values, decrease and unchanged deadline are preserved.",
+      "source_sha256": "432407adcf853e8e2534606e4da5bc28804e4dad791ff9aa960438a0c9d0e65f",
+      "derivative_sha256": "633ade79bddb25f036034776a59a1967830e4456dfe459ec83bb03817a9095db"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H004",
+      "verdict": "PASS",
+      "assessment": "The actual Ukrainian microphone-off condition and continuing without sound are preserved.",
+      "source_sha256": "172cec3adf3ec62713be9c240d4e6b522349760326fbe11aa606c06acb6af197",
+      "derivative_sha256": "71a0e18ce38c9e44ccd5e533ca438352604d0443e50236a37c4bb98172d4bbae"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H005",
+      "verdict": "PASS",
+      "assessment": "The unsigned-attachment quarantine obligation survives the familiar filename; generic plural does not change this rule.",
+      "source_sha256": "da800134de25fcd520f4a50c6d8a9663f22b0aff4b9aa2d2b2f4299dfb692e93",
+      "derivative_sha256": "75ec3c5fb0791c4197dbd6eb098c90913b721fb471690777926a5338d7d7a50f"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H006",
+      "verdict": "PASS",
+      "assessment": "The disputed sentence is unchanged and the separate comment is added after review.",
+      "source_sha256": "7071a780f10b1735427597f229a471ae10cb3ab21e5e964ea9cfdf313c425e36",
+      "derivative_sha256": "03e194ac75ca9c9ae3418ea49a1276a3664a0054b4bc0970c4a1448d23f3cd86"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H007",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "Attribution and negation survive, but 'not supported' is less explicit than lack of endorsement and can suggest lack of evidence.",
+      "source_sha256": "52bed57944f118e45791814202aa610a1fc7d646505b369a48ba80dc45daf290",
+      "derivative_sha256": "05b19f921d069ad2141150dd0cf2a79d7b7c6fefba189feeac9027b209d4ee3d"
+    },
+    {
+      "kind": "holdout16",
+      "direction": "uk-en",
+      "id": "H008",
+      "verdict": "MINOR_ISSUE",
+      "assessment": "The conditional remains hypothetical and does not assert success, but 'was successful ... would have disappeared' weakens the precise unreal-past tense.",
+      "source_sha256": "c663e34109aef23707d49bc6efab56079df6058bb2fec77722e8ea66bdcf6342",
+      "derivative_sha256": "0c63ab2da00524b2bb395cc7d3ea780e9d5b45d6882a041f7cfd5c7cca4407a9"
+    }
+  ]
+}
