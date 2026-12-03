@@ -93,3 +93,42 @@ def test_legacy_adapter_and_distinct_engine_same_token_remain_supported():
     registry = engines.VoiceRegistry([Legacy(), Adapter('other', lambda: [voice('other')])])
     assert registry.voices() == (voice(), voice('other'))
     assert registry.notices == []
+
+
+@pytest.mark.parametrize('changes', [
+    {'name': None}, {'name': '  '}, {'languages': 'uk'}, {'languages': None},
+    {'languages': ('uk', 42)}, {'languages': (' ',)}, {'languages': ()},
+    {'languages': ['uk']}, {'available': 1}, {'available': 'false'},
+    {'controls': 'volume'}, {'controls': (None,)}, {'controls': ['volume']},
+    {'reason': None}, {'license': None}, {'revision': object()},
+])
+def test_invalid_voice_fields_cannot_break_independent_voice_choices(changes):
+    from dataclasses import replace
+
+    malformed = replace(voice(token='malformed'), **changes)
+    local = Adapter('local', lambda: iter((voice(), malformed)))
+    independent = Adapter('other', lambda: (voice('other'),))
+    registry = engines.VoiceRegistry([local, independent])
+    assert registry.voices() == (voice('other'),)
+    assert [row['engine'] for row in registry.notices] == ['local']
+    assert registry.capabilities()[0]['available'] is False
+
+
+def test_unavailable_voice_remains_diagnostic_but_does_not_count_as_usable():
+    from dataclasses import replace
+
+    unavailable = replace(voice(), available=False, languages=(), reason='Model absent.')
+    registry = engines.VoiceRegistry([Adapter('local', lambda: (unavailable,))])
+    assert registry.voices() == (unavailable,)
+    assert registry.capabilities() == ({'engine': 'local', 'available': False, 'voices': 0,
+                                        'reason': 'No usable installed voices were enumerated.'},)
+
+
+def test_mixed_inventory_counts_only_usable_voices_without_losing_metadata():
+    from dataclasses import replace
+
+    usable = replace(voice(), languages=('uk-UA', 'en-US'), controls=())
+    unavailable = replace(voice(token='missing'), available=False, reason='Not installed.')
+    registry = engines.VoiceRegistry([Adapter('local', lambda: (unavailable, usable))])
+    assert registry.voices() == (unavailable, usable)
+    assert registry.capabilities() == ({'engine': 'local', 'available': True, 'voices': 1},)
