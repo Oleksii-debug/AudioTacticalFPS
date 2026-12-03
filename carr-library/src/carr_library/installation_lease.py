@@ -1,17 +1,20 @@
-"""Cooperating application/maintenance leases for the standard Windows layout.
+"""Cooperating application/maintenance leases for installed Windows layouts.
 
-The portable distribution is unchanged. A managed installation has an ``app``
+A managed installation has an ``app``
 directory beside ``managed-install.ini`` and a persistent, empty lease file.
 Windows sharing rules (not process IDs or stale lock contents) own the lease.
 POSIX flock supports the same lifecycle in source tests. This is a same-user
 coordination boundary, not protection against an administrator or malicious
-code running with the user's credentials.
+code running with the user's credentials. Owner-local bundles use the same OS
+lease in a stable sibling control directory, outside the program tree replaced
+by their existing update transaction.
 """
 from __future__ import annotations
 
 from contextlib import contextmanager
 import ctypes
 from functools import wraps
+from hashlib import sha256
 import os
 from pathlib import Path
 import stat
@@ -24,6 +27,7 @@ LEASE = 'installation.lease'
 _application_holds = {}
 _application_hold_lock = threading.RLock()
 _issued_leases = set()
+OWNER_STATE = 'maintenance.json'
 
 
 class _HeldLease:
@@ -185,15 +189,104 @@ def installation_lease(root: Path, *, exclusive=False, owner=None):
             os.close(descriptor)
 
 
+def owner_local_control(program: Path, *, create=False):
+    """Return the stable per-program control directory, including during rename."""
+    program = Path(program).absolute()
+    plain(program.parent, directory=True)
+    if '..' in program.parts or not program.name:
+        raise ValueError('The owner-local program path is invalid.')
+    identity = sha256(os.path.normcase(str(program)).encode('utf-8')).hexdigest()
+    root = program.parent / ('.resonance-owner-' + identity)
+    if create:
+        root.mkdir(mode=0o700, exist_ok=True)
+    if os.path.lexists(root):
+        plain(root, directory=True)
+    return root
+
+
+def owner_local_state(program: Path):
+    """Read bounded recovery admission without following a supplied journal."""
+    from .security._files import json_value, read_bytes
+    program = Path(program).absolute()
+    root = owner_local_control(program)
+    path = root / OWNER_STATE
+    if not os.path.lexists(path):
+        return None
+    value = json_value(read_bytes(path, 8192), maximum=8192)
+    if (type(value) is not dict or set(value) != {'schema', 'program', 'journal', 'transaction', 'state'}
+            or type(value['schema']) is not int or value['schema'] != 1
+            or type(value['program']) is not str
+            or os.path.normcase(value['program']) != os.path.normcase(str(program))
+            or value['state'] not in ('pending', 'ready')
+            or type(value['transaction']) is not str or len(value['transaction']) != 32
+            or any(c not in '0123456789abcdef' for c in value['transaction'])
+            or type(value['journal']) is not str or len(value['journal']) > 4096
+            or not Path(value['journal']).is_absolute() or '..' in Path(value['journal']).parts
+            or Path(value['journal']).name != 'activation.json'):
+        raise ValueError('Invalid owner-local maintenance state. Use the existing update recovery procedure.')
+    return value
+
+
 @contextmanager
-def _process_application_hold(root):
+def owner_local_lease(program: Path, *, exclusive=False):
+    """Share the existing native lease implementation outside the renamed tree."""
+    root = owner_local_control(program, create=True)
+    path = root / LEASE
+    if not os.path.lexists(path):
+        try:
+            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY
+                                  | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(descriptor)
+    plain(path)
+    with installation_lease(root, exclusive=exclusive) as held:
+        yield held
+
+
+def owner_local_phase(program: Path, journal: Path, record, *, owner):
+    """Persist launch admission while the existing updater owns its OS lease."""
+    from .security._files import atomic_write, json_bytes
+    program, journal = Path(program).absolute(), Path(journal).absolute()
+    root = owner_local_control(program)
+    owner.check(root, True)
+    phase = record['phase']
+    if phase not in ('prepared', 'complete', 'rolled-back'):
+        return
+    prior = owner_local_state(program)
+    if prior is not None and os.path.normcase(prior['journal']) != os.path.normcase(str(journal)):
+        raise ValueError('The owner-local installation belongs to a different recovery workspace.')
+    raw = json_bytes(dict(schema=1, program=str(program), journal=str(journal),
+                          transaction=record['transaction'],
+                          state='pending' if phase == 'prepared' else 'ready'))
+    if len(raw) > 8192:
+        raise ValueError('Owner-local maintenance state exceeds its byte budget.')
+    atomic_write(root / OWNER_STATE, raw)
+
+
+def _owner_local_layout(program):
+    if os.path.lexists(owner_local_control(program)):
+        return True
+    path = program / 'bundle-manifest.json'
+    if not os.path.lexists(path):
+        return False
+    from .security._files import json_value, read_bytes
+    value = json_value(read_bytes(path, 8 * 1024**2), maximum=8 * 1024**2)
+    return (type(value) is dict and value.get('bundled_python') is True
+            and type(value.get('files')) is dict
+            and 'tools/native-setup/setup_local_native.py' in value['files'])
+
+
+@contextmanager
+def _process_application_hold(root, *, lease_factory=None):
     # Nested CLI dispatch and concurrent jobs share one actual OS lease. The
     # short registry lock is never retained while an application job executes.
     key = (os.getpid(), os.path.normcase(str(root)))
     with _application_hold_lock:
         held = _application_holds.get(key)
         if held is None:
-            context = installation_lease(root)
+            context = installation_lease(root) if lease_factory is None else lease_factory()
             context.__enter__()
             held = [context, 0]
             _application_holds[key] = held
@@ -210,10 +303,28 @@ def _process_application_hold(root):
 
 @contextmanager
 def application_lease(arguments=(), *, prefix=None, allow_bootstrap_self_test=False):
-    """Guard all ordinary installed entrypoints, retaining portable behavior."""
+    """Guard ordinary installed entrypoints and the exact bootstrap self-test."""
     environment = Path(sys.prefix if prefix is None else prefix).absolute()
     program, root = environment.parent, environment.parent.parent
     if environment.name.casefold() != '.venv' or program.name.casefold() != 'app' or not os.path.lexists(root / MARKER):
+        if environment.name.casefold() == '.venv' and _owner_local_layout(program):
+            state = owner_local_state(program)
+            # The installer and health gate run only this isolated synthetic
+            # operation while the updater owns its exclusive native lease.
+            if (allow_bootstrap_self_test and list(arguments) == ['--self-test']
+                    and (state is not None and state['state'] == 'pending'
+                         or not (environment / '.installation-complete').is_file())):
+                yield
+                return
+            control = owner_local_control(program, create=True)
+            with _process_application_hold(control, lease_factory=lambda: owner_local_lease(program)):
+                state = owner_local_state(program)
+                if state is not None and state['state'] != 'ready':
+                    raise RuntimeError('The owner-local installation has pending maintenance. Finish update recovery before opening the application.')
+                if plain(environment / '.installation-complete').st_size != 0:
+                    raise RuntimeError('Installation is incomplete. Finish the owner-local installation first.')
+                yield
+            return
         yield
         return
     def state():

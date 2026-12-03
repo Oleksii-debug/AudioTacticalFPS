@@ -7,8 +7,8 @@ Failed/crashed activation retains the previous installation and backup.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
-from dataclasses import asdict
+from contextlib import contextmanager, nullcontext
+from dataclasses import asdict, dataclass
 import hashlib
 import os
 from pathlib import Path
@@ -33,6 +33,18 @@ class BundleAdapter(Protocol):
     def prepare(self, root: Path, release: Release) -> None: ...
     def activate(self, root: Path, release: Release) -> None: ...
     def health(self, root: Path, release: Release) -> bool: ...
+
+
+@dataclass(frozen=True)
+class CandidatePreparation:
+    """Bounded proof of a trusted local extension of an authenticated core.
+
+    Only explicitly configured adapters may prepare a candidate. The original
+    target receipt remains unchanged, and the transaction separately captures
+    the actual derived manifest before any installed directory moves.
+    """
+    core_manifest: bytes
+    binding: bytes
 
 
 def verify_package(package: VerifiedPackage):
@@ -353,20 +365,35 @@ class UpdateTransaction:
     def _write(self, record, phase):
         record['phase'] = phase
         atomic_write(self.journal, json_bytes(record))
+        self._note_phase(record)
+
+    def _note_phase(self, record):
+        observer = getattr(self.adapter, 'note_phase', None)
+        if observer is not None:
+            observer(self.installed, self.journal, record)
+
+    def _maintenance(self):
+        lease = getattr(self.adapter, 'maintenance_lease', None)
+        return nullcontext() if lease is None else lease(self.installed, self.journal)
 
     def _record(self):
         value = json_value(read_bytes(self.journal, 16384), maximum=16384)
         keys = {'version', 'phase', 'program', 'data', 'transaction', 'stage', 'previous', 'failed',
                 'backup', 'backup_sha256', 'before', 'release'}
         if (type(value) is not dict or type(value.get('version')) is not int
-                or value['version'] not in (1, 2)):
+                or value['version'] not in (1, 2, 3)):
             raise TrustError('Unsupported update recovery journal.')
-        if value['version'] == 2:
+        if value['version'] in (2, 3):
             keys.update(('previous_manifest_sha256', 'candidate_manifest_sha256'))
+        if value['version'] == 3:
+            keys.update(('core_manifest_sha256', 'native_binding_sha256'))
         if set(value) != keys:
             raise TrustError('Unsupported update recovery journal.')
-        if value['version'] == 2:
-            for name in ('previous_manifest_sha256', 'candidate_manifest_sha256'):
+        if value['version'] in (2, 3):
+            digests = ['previous_manifest_sha256', 'candidate_manifest_sha256']
+            if value['version'] == 3:
+                digests.extend(('core_manifest_sha256', 'native_binding_sha256'))
+            for name in digests:
                 digest = value[name]
                 if not isinstance(digest, str) or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
                     raise TrustError('Invalid captured bundle manifest digest.')
@@ -402,6 +429,44 @@ class UpdateTransaction:
         return (self.work / record['stage'], self.installed.parent / record['previous'],
                 self.work / record['failed'])
 
+    def _proof_paths(self, record):
+        # Names are derived only from the validated transaction identity. A
+        # recovery record never supplies arbitrary metadata or native paths.
+        return (self.work / ('core-manifest-' + record['transaction'] + '.json'),
+                self.work / ('native-binding-' + record['transaction'] + '.json'))
+
+    def _capture_preparation(self, root, record, preparation, original):
+        if (type(preparation) is not CandidatePreparation
+                or type(preparation.core_manifest) is not bytes
+                or type(preparation.binding) is not bytes
+                or not 0 < len(preparation.core_manifest) <= 16 * 1024**2
+                or not 0 < len(preparation.binding) <= 16384
+                or preparation.core_manifest != original):
+            raise TrustError('Local preparation changed the authenticated core identity.')
+        record.update(version=3,
+            core_manifest_sha256=hashlib.sha256(original).hexdigest(),
+            native_binding_sha256=hashlib.sha256(preparation.binding).hexdigest())
+        self._check_binding(root, record, original, preparation.binding)
+        for path, raw in zip(self._proof_paths(record), (original, preparation.binding)):
+            if os.path.lexists(path):
+                raise TrustError('Local update proof unexpectedly exists.')
+            atomic_write(path, raw)
+
+    def _check_binding(self, root, record, core_raw, binding_raw):
+        if (hashlib.sha256(core_raw).hexdigest() != record['core_manifest_sha256']
+                or hashlib.sha256(binding_raw).hexdigest() != record['native_binding_sha256']):
+            raise TrustError('The captured local update proof changed.')
+        binding = json_value(binding_raw, maximum=16384)
+        if (type(binding) is not dict
+                or binding.get('core_manifest_sha256') != record['core_manifest_sha256']
+                or binding.get('derived_manifest_sha256') != record['candidate_manifest_sha256']
+                or binding.get('source_commit') != record['release']['source_commit']):
+            raise TrustError('The local update proof differs from the signed release or captured manifests.')
+        verifier = getattr(self.adapter, 'verify_binding', None)
+        if not callable(verifier):
+            raise TrustError('This update requires its trusted local preparation verifier.')
+        verifier(root, core_raw, binding_raw)
+
     @staticmethod
     def _anchor_committed(before, release, current):
         return (current.sequence == release.build and current.digest == release.sha256
@@ -423,14 +488,18 @@ class UpdateTransaction:
     def _verify_previous(self, root, record):
         directory(root)
         actual = self.adapter.verify(root)
-        if record.get('version') == 2 and actual != record['previous_manifest_sha256']:
+        if record.get('version') in (2, 3) and actual != record['previous_manifest_sha256']:
             raise TrustError('The retained previous bundle manifest changed. Reviewed recovery is required.')
 
     def _verify_candidate(self, root, record):
         directory(root)
         actual = self.adapter.verify(root)
-        if record.get('version') == 2 and actual != record['candidate_manifest_sha256']:
+        if record.get('version') in (2, 3) and actual != record['candidate_manifest_sha256']:
             raise TrustError('The verified update bundle manifest changed. Reviewed recovery is required.')
+        if record.get('version') == 3:
+            core, binding = self._proof_paths(record)
+            self._check_binding(root, record, read_bytes(core, 16 * 1024**2),
+                                read_bytes(binding, 16384))
 
     def _verify_terminal_program(self, record, release):
         if record['phase'] == 'rolled-back':
@@ -469,19 +538,23 @@ class UpdateTransaction:
 
     def recover(self):
         """After restart, finish a committed healthy update or roll back to A."""
-        if not os.path.lexists(self.journal):
+        if not os.path.lexists(self.journal) and getattr(self.adapter, 'maintenance_lease', None) is None:
             return 'nothing-to-recover'
-        with locked(self.work, '.update.lock'), self.idle_lease():
+        with locked(self.work, '.update.lock'), self.idle_lease(), self._maintenance():
+            if not os.path.lexists(self.journal):
+                return 'nothing-to-recover'
             record, before, release = self._record()
             current = self.anchor.load()
             terminal = self._terminal_phase(record, before, release, current)
             if terminal is not None:
                 self._verify_terminal_program(record, release)
+                self._note_phase(record)
                 return terminal
             if self._anchor_committed(before, release, current):
                 self._verify_candidate(self.installed, record)
                 if not self.adapter.health(self.installed, release):
                     raise TrustError('A committed update failed recovery health checks. Preserve data and use owner recovery.')
+                self._verify_candidate(self.installed, record)
                 self._write(record, 'complete')
                 return 'complete'
             if current != before:
@@ -498,7 +571,7 @@ class UpdateTransaction:
         if (release.product, release.channel, release.data_schema) != (
                 self.policy.product, self.policy.channel, self.policy.data_schema):
             raise TrustError('Update product, channel or schema does not match.')
-        with locked(self.work, '.update.lock'), self.idle_lease():
+        with locked(self.work, '.update.lock'), self.idle_lease(), self._maintenance():
             _cancel(cancelled)
             existing = self._record() if os.path.lexists(self.journal) else None
             before, now = self.anchor.load(), int(self.clock())
@@ -535,9 +608,30 @@ class UpdateTransaction:
                         or any(c not in '0123456789abcdef' for c in candidate_manifest)):
                     raise TrustError('Invalid verified candidate bundle manifest digest.')
                 record['candidate_manifest_sha256'] = candidate_manifest
+            preparer = getattr(self.adapter, 'prepare_candidate', None)
+            original = None
+            if preparer is not None:
+                if not callable(preparer) or prior_manifest is None:
+                    raise TrustError('Local preparation requires captured previous and core manifests.')
+                original = read_bytes(stage / 'bundle-manifest.json', 16 * 1024**2)
+                if hashlib.sha256(original).hexdigest() != candidate_manifest:
+                    raise TrustError('The authenticated core changed before local preparation.')
             _cancel(cancelled)
             self.adapter.prepare(stage, release)
             _cancel(cancelled)
+            if preparer is not None:
+                if read_bytes(stage / 'bundle-manifest.json', 16 * 1024**2) != original:
+                    raise TrustError('Core validation changed the authenticated candidate.')
+                preparation = preparer(stage, release, installed=self.installed,
+                                       previous_manifest_sha256=prior_manifest, cancelled=cancelled)
+                _cancel(cancelled)
+                derived_manifest = self.adapter.verify(stage)
+                if (not isinstance(derived_manifest, str) or len(derived_manifest) != 64
+                        or any(c not in '0123456789abcdef' for c in derived_manifest)):
+                    raise TrustError('Invalid verified locally prepared manifest digest.')
+                record['candidate_manifest_sha256'] = derived_manifest
+                self._capture_preparation(stage, record, preparation, original)
+                _cancel(cancelled)
             record['backup_sha256'] = create_backup(self.app, self.work / record['backup'], cancelled=cancelled)
             _cancel(cancelled)
             if os.path.lexists(previous) or os.path.lexists(failed):

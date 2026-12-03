@@ -83,13 +83,10 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
         raise ValueError("The local installed receipt must contain the reviewed native supplement.")
     if not delivery.LOCAL_NATIVE_SETUP_FILES.issubset(core["files"]):
         raise ValueError("The transfer core lacks the explicit owner-local native setup route.")
-    ignored = {"files", "bundled_native_runtime"}
-    if ({key: value for key, value in core.items() if key not in ignored}
-            != {key: value for key, value in local.items() if key not in ignored}):
-        raise ValueError("Local native preparation changed the source or core profile.")
     additions = _native_inventory(verifier, native_raw)
-    if local["files"] != {**core["files"], **additions}:
-        raise ValueError("Local preparation must preserve every core byte and add only the exact native inventory.")
+    from carr_library.native_runtime import bind_core_extension
+    bind_core_extension(core, local, {name.removeprefix("native-runtime/"): digest
+                                      for name, digest in additions.items()})
     binding = {"schema": 1, "kind": "transfer-core-to-owner-local-installation",
                "status": "PASS", "source_commit": commit, "platform": "win32",
                "core_manifest_sha256": _sha(core_raw),

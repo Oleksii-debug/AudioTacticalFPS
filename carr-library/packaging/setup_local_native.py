@@ -525,7 +525,7 @@ def _install(root, raw, value, verifier, args):
     if shortcut:
         print('Меню Пуск / Start menu: ' + str(shortcut))
     else:
-        print('Запускайте ResearchLibrary.cmd у початковій папці комплекту. / Use the original ResearchLibrary.cmd.')
+        print('Запускайте ResearchLibrary.cmd у показаній папці програми. / Use ResearchLibrary.cmd in the program folder shown above.')
     return output
 
 

@@ -132,7 +132,7 @@ def show_update_review(frame, controller, repository, release):
     frame.run_job('Prepare signed update package',
         lambda: controller.download_review(repository, release, cancelled=frame.cancel_event.is_set),
         done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)
-            + '\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))
+            + '\nClose Resonance after saving your work. The configured external maintenance host can install this reviewed release with research-library-trust apply-update. Interrupted maintenance uses recover-update with the same recovery folder. The independently trusted update configuration and protected owner state are required.'))
 
 
 def _display_status(frame, controller, value=None):
