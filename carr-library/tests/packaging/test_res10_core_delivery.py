@@ -38,7 +38,8 @@ def sha(raw):
 
 
 @pytest.fixture
-def prepared(tmp_path):
+def prepared(tmp_path, request):
+    model, launcher = getattr(request, "param", (False, False))
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     bundle, evidence, output = (tmp_path / name for name in ("core", "evidence", "delivery"))
     bundle.mkdir()
@@ -51,6 +52,11 @@ def prepared(tmp_path):
                "install_windows.py", "setup-dependencies.json", "native-runtime/source-lock.json",
                "native-runtime/pe-compatibility.json", "native-runtime/README.txt"}
     names.update("tools/native-setup/" + name for name in toolkit)
+    if model:
+        names.update({"models/minilm/model_optimized.onnx", "models/minilm-manifest.json",
+                      "models/MODEL_LICENSE.txt"})
+    if launcher:
+        names.update({"ResearchLibrary.exe", "native-launcher-build.json"})
     files = {name: b"SYNTHETIC NEVER-EXECUTED WINDOWS PAYLOAD\n" for name in names}
     files["install.lock"] = b"fixture==1.0 --hash=sha256:" + b"0" * 64 + b"\n"
     files.update({name: encoded({"synthetic": True}) for name in package.CORE_METADATA})
@@ -60,7 +66,7 @@ def prepared(tmp_path):
         target.write_bytes(body)
     manifest = dict(schema=1, source_commit=commit, source_tree="1" * 40,
                     target="Windows x64 / CPython 3.11", bundled_python=True, bundled_ocr=True,
-                    bundled_model=False, bundled_audio_runtime=False, bundled_launcher=False,
+                    bundled_model=model, bundled_audio_runtime=False, bundled_launcher=launcher,
                     files={name: sha(body) for name, body in files.items()})
     (bundle / "bundle-manifest.json").write_bytes(encoded(manifest))
     observed = copy.deepcopy(manifest)
@@ -101,6 +107,8 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
+@pytest.mark.parametrize("prepared", [(False, False), (True, False), (False, True), (True, True)],
+                         ids=["ocr", "ocr-model", "ocr-launcher", "full-core"], indirect=True)
 def test_core_delivery_preserves_every_observed_byte_and_transfers_no_native_payload(prepared):
     bundle, evidence, commit, output = prepared
     before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
@@ -138,6 +146,7 @@ def test_failed_or_missing_installed_gate_refuses_core_delivery(prepared, gate, 
 
 
 @pytest.mark.parametrize("case", ["core-source", "installed-source", "core-profile", "installed-profile",
+                                  "core-launcher", "installed-launcher",
                                   "missing-local-runtime", "core-native-flag", "core-native-payload",
                                   "core-audio-payload", "missing-setup", "changed-core-file",
                                   "extra-local-file", "missing-local-file", "wrong-native-license",
@@ -157,6 +166,8 @@ def test_receipts_cannot_broaden_what_is_installed_or_transferred(prepared, case
     elif case == "installed-source": local["source_commit"] = "0" * 40
     elif case == "core-profile": original["bundled_model"] = True
     elif case == "installed-profile": local["bundled_model"] = True
+    elif case == "core-launcher": original["bundled_launcher"] = True
+    elif case == "installed-launcher": local["bundled_launcher"] = True
     elif case == "missing-local-runtime": local["bundled_native_runtime"] = False
     elif case == "core-native-flag": original["bundled_native_runtime"] = True
     elif case == "core-native-payload": original["files"]["Native-Runtime/foreign.dll"] = "0" * 64
@@ -230,3 +241,33 @@ def test_non_windows_host_cannot_create_actual_installed_binding(prepared, monke
     with pytest.raises(RuntimeError, match="actual Windows"):
         core.bind_core(bundle, bundle.parent / "local", evidence / "windows-qualification.json", commit, output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize("prepared", [(True, True)], ids=["full-core"], indirect=True)
+@pytest.mark.parametrize("missing", ["models/minilm/model_optimized.onnx", "ResearchLibrary.exe"],
+                         ids=["model", "launcher"])
+def test_matching_profile_flags_cannot_hide_missing_component_payload(prepared, missing):
+    bundle, evidence, commit, output = prepared
+    original = json.loads((evidence / core.PROOFS[0]).read_bytes())
+    local = json.loads((evidence / core.PROOFS[1]).read_bytes())
+    receipt = json.loads((evidence / core.PROOFS[3]).read_bytes())
+    binding = json.loads((evidence / core.PROOFS[4]).read_bytes())
+    actual = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    for manifest in (original, local, actual):
+        manifest["files"].pop(missing)
+    (bundle / missing).unlink()
+    (bundle / "bundle-manifest.json").write_bytes(encoded(actual))
+    original_raw, local_raw = encoded(original), encoded(local)
+    receipt["manifest_sha256"] = sha(local_raw)
+    receipt_raw = encoded(receipt)
+    # Keep every proof hash coherent so the actual installer inventory must
+    # reject the missing payload, even though both profile flags still agree.
+    binding.update(core_manifest_sha256=sha(original_raw), local_manifest_sha256=sha(local_raw),
+                   windows_qualification_sha256=sha(receipt_raw),
+                   core_payload_files=len(original["files"]))
+    for name, raw in ((core.PROOFS[0], original_raw), (core.PROOFS[1], local_raw),
+                      (core.PROOFS[3], receipt_raw), (core.PROOFS[4], encoded(binding))):
+        (evidence / name).write_bytes(raw)
+    with pytest.raises(ValueError, match="bundled model|native launcher"):
+        core.deliver_core(*prepared)
+    assert not output.exists() and not list(output.parent.glob("res10-qualified-*"))

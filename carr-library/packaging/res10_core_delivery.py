@@ -73,10 +73,15 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
             or receipt.get("manifest_sha256") != _sha(local_raw)):
         raise ValueError("A successful Windows receipt for the exact locally installed manifest is required.")
     for flag, expected in (("bundled_python", True), ("bundled_ocr", True),
-                           ("bundled_model", False), ("bundled_audio_runtime", False),
-                           ("bundled_launcher", False)):
+                           ("bundled_audio_runtime", False)):
         if core.get(flag) is not expected or local.get(flag) is not expected:
-            raise ValueError("The evidence does not describe the reviewed OCR transfer-core profile.")
+            raise ValueError("The evidence does not describe the reviewed transfer-core profile.")
+    # Optional transferable components remain in the exact sealed core; local
+    # native preparation cannot enable or remove them.
+    for flag in ("bundled_model", "bundled_launcher"):
+        selected = core.get(flag)
+        if type(selected) is not bool or local.get(flag) is not selected:
+            raise ValueError("Local preparation changed the bundled model or launcher selection.")
     delivery = _module("create_delivery")
     delivery._require_transferable_runtime_inventory(core)
     if local.get("bundled_native_runtime") is not True:
