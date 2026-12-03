@@ -122,6 +122,26 @@ def test_local_verification_requires_manifest_bound_receipt(prepared):
     assert_no_publication(output)
 
 
+@pytest.mark.parametrize("schema", [True, 1.0], ids=["boolean", "float"])
+def test_local_verification_rejects_noninteger_receipt_schema_before_staging(
+        prepared, monkeypatch, schema):
+    bundle, evidence, commit, output = prepared
+    path = evidence / "qualification.json"
+    receipt = json.loads(path.read_bytes())
+    receipt["schema"] = schema
+    path.write_bytes(encoded(receipt))
+    before, observed = snapshot(bundle), snapshot(evidence)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Malformed receipt reached temporary staging.")
+
+    monkeypatch.setattr(package.tempfile, "TemporaryDirectory", forbidden)
+    with pytest.raises(ValueError, match="successful Windows receipt"):
+        package.verify_local(bundle, evidence, commit)
+    assert snapshot(bundle) == before and snapshot(evidence) == observed
+    assert_no_publication(output)
+
+
 def test_local_verification_does_not_authorize_delivery(prepared):
     bundle, evidence, commit, output = prepared
     assert package.verify_local(bundle, evidence, commit)["transfer_clearance"] == "NOT_ESTABLISHED"

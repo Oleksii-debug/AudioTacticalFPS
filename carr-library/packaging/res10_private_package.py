@@ -152,7 +152,8 @@ def _reconstruct(bundle, evidence, commit, output):
     manifest = verifier._manifest(evidence, raw)
     gates = ("offline_install", "production_native_checks", "shipped_launchers", "installed_desktop",
              "installed_contracts", "native_ocr_controls", "installed_payload_integrity")
-    if (type(receipt) is not dict or receipt.get("schema") != 1
+    if (type(receipt) is not dict or type(receipt.get("schema")) is not int
+            or receipt["schema"] != 1
             or receipt.get("status") != "PASS" or receipt.get("platform") != "win32"
             or receipt.get("source_commit") != commit or manifest.get("source_commit") != commit
             or any(receipt.get(gate) != "PASS" for gate in gates)
