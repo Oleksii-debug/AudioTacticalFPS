@@ -1,0 +1,91 @@
+name: Signed-update long-directory real TLS regression
+
+on:
+  push:
+    branches: ['resonance/signed-update-worker-cwd-fix-7c61-20261203']
+    paths:
+      - .github/workflows/resonance-signed-update-worker-cwd-regression.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-signed-update-cwd-regression-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: c5119c4ba3cf4dc605b7dc569ca785f0b16b4222
+      SOURCE_TREE: 749810016d73521acf99aba47a0f6c50622023f4
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve exact source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c5119c4ba3cf4dc605b7dc569ca785f0b16b4222
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Admit the exact correction and original loopback policy
+        shell: python -I -B -X utf8 {0}
+        run: |
+          import hashlib,os,pathlib,subprocess,sys
+          assert sys.version_info[:3]==(3,11,9)
+          for ref,wanted in [('HEAD',os.environ['SOURCE_SHA']),('HEAD^{tree}',os.environ['SOURCE_TREE'])]:
+              assert subprocess.check_output(['git','rev-parse',ref],text=True).strip()==wanted
+          product=pathlib.Path('carr-library')
+          pins={
+            'src/carr_library/security/update_transport.py':'67e6d2fe35621fedd47877d7aa18c4eb00d11ef1',
+            'tests/security/test_update_https.py':'dd4941213144dfeb2c9ee7db18faffabde3a2df7',
+            'scripts/ci_check.py':'23cb8be8e56e5500c5041ca88226249f08737878',
+            'packaging/trusted-client.lock':'6c4b48ac09572dc259d62d0d801057ab47c04583',
+          }
+          for relative,expected in pins.items():
+              raw=(product/relative).read_bytes()
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+              assert actual==expected,(relative,actual)
+          subprocess.run(['git','diff','--exit-code','HEAD','--','.'],check=True)
+      - name: Install the original optional trusted client and fixed test runner
+        timeout-minutes: 5
+        shell: python -I -B -X utf8 {0}
+        run: |
+          import subprocess,sys
+          subprocess.run([sys.executable,'-m','pip','--isolated','install','--only-binary=:all:',
+              'pytest==9.0.2','packaging==26.4'],check=True)
+          subprocess.run([sys.executable,'-m','pip','--isolated','install','--only-binary=:all:',
+              '--no-deps','--require-hashes','-r','carr-library/packaging/trusted-client.lock'],check=True)
+      - name: Run all25 real TLS cases through the unchanged strict loopback runner
+        timeout-minutes: 8
+        shell: python -I -B -X utf8 {0}
+        run: |
+          import hashlib,json,os,pathlib,re,subprocess,sys
+          product=pathlib.Path('carr-library').resolve()
+          suite='tests/security/test_update_https.py'
+          result=subprocess.run([sys.executable,'-I','-B','-X','utf8','scripts/ci_check.py',
+              '--allow-loopback',suite],cwd=product,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=420)
+          raw=result.stdout
+          assert len(raw)<=8*1024**2
+          text=raw.decode('utf-8','strict')
+          print(text,end='' if text.endswith('\n') else '\n')
+          pattern=r'^PASS: '+re.escape(suite)+r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),'
+          rows=re.findall(pattern,text,re.M)
+          receipt={'schema':'resonance-signed-update-cwd-source/1','source_commit':os.environ['SOURCE_SHA'],
+              'source_tree':os.environ['SOURCE_TREE'],'platform':sys.platform,'suite':suite,
+              'exit':result.returncode,'summary':rows,'log_bytes':len(raw),'log_sha256':hashlib.sha256(raw).hexdigest(),
+              'installed_gui':'NOT_RUN','certificate_store_mutation':'NONE','live_publisher':'NOT_RUN'}
+          print(json.dumps(receipt,sort_keys=True))
+          assert result.returncode==0 and rows==[('25','0','0','0')]
+          subprocess.run(['git','diff','--exit-code','HEAD','--','.'],cwd=product,check=True)
