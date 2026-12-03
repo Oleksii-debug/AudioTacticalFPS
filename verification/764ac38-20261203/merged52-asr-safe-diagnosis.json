@@ -1,0 +1,48 @@
+{
+  "schema": "actual-private-asr-safe-failure-inspection/1",
+  "status": "PASS",
+  "qualification_commit": "483413e26127059c75dcf237e145f48648b63a1d",
+  "run_id": 47168991073,
+  "job_id": 144476829267,
+  "original_failure_receipt": "5dd978c80ade8689caddc822eb46b640c7ce6466",
+  "raw_safe_log": "a04194cf45fa74ea0ee244dcc9ee475054dca5e4",
+  "result": {
+    "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "archive_sha256": "bb4485aaeaae200a15979824784c7f904bf4f806d5e02fc28b6da75fe7511919",
+    "classification": "EXACT_PUBLIC_REQUIRE_MESSAGE",
+    "exception_type": "ValueError",
+    "expanded_bytes": 34485,
+    "inventory_sha256": "6e39ca3cc558e0cf63e31e65de0744a5b693cd42e6f45ef45ccfe71cb347582e",
+    "job_id": 144464379998,
+    "log_bytes": 1178,
+    "log_sha256": "f2b92b7df9346785e4da83004da32fa68130924580452e06d48cbf732182c533",
+    "members": 15,
+    "original_qualification": "6bde4b2ae7bf27a0ba66c1bf864441d3292171bc",
+    "private_bytes_published": false,
+    "private_payload_execution": "NOT_RUN",
+    "public_helper_frames": [
+      {
+        "function": "main",
+        "line": 535
+      },
+      {
+        "function": "prepare",
+        "line": 464
+      },
+      {
+        "function": "natural_inputs",
+        "line": 242
+      },
+      {
+        "function": "require",
+        "line": 62
+      }
+    ],
+    "public_source_message": "The checkpoint lacks an exact previously inspected natural fixture.",
+    "run_id": 47165508573,
+    "schema": 1,
+    "status": "EXACT_PRIVATE_ARCHIVE_INSPECTED"
+  },
+  "application_or_input_mutation": "NONE",
+  "repair": "NOT_IMPLEMENTED"
+}

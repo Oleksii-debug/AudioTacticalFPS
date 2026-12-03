@@ -1,0 +1,260 @@
+{
+  "schema": "bounded-receipt-digest-correction/1",
+  "reason": "A caller supplied UTF-8 byte arrays to a helper accepting text. Its encodeURIComponent step serialized arrays as comma-separated decimal characters. The helper itself matches standard SHA256 test vectors. This affected descriptive digest fields only; exact Git blob identities and reviewed executable source bytes were preserved.",
+  "scope": [
+    "a17034650182ae26b781cadee6fe786d1c493d20",
+    "10633cc8f987e66ff2947fbd0184b857398f41ff",
+    "819eb2024537279f024f94e7acff15a269a33649"
+  ],
+  "original_receipts": "PRESERVED_UNCHANGED",
+  "corrections": [
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "manual_engine.pure_union.sha256",
+      "source_blob": "370a45789bbd611fceb68009240d5c2028c6e006",
+      "recorded_sha256": "5164431da34b20b05422e2e4401d82f9873317dddaeccccc30aa9fd99a8a704a",
+      "correct_sha256": "7b8ce8c6ed8619b2abbb6c56a272bbd74c23392e91db5991866260670a543f1c",
+      "utf8_bytes": 19600,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "manual_engine_tests.pure_union.sha256",
+      "source_blob": "2704c4c406188b64bfbe334bcae76acc6cd1dd40",
+      "recorded_sha256": "f33c500bafb948268fe723982290fbbdfd8b5571c894865e431364d87bbcc808",
+      "correct_sha256": "4b5faaa2083dd3db0099c259222b6ce4a30e4ae6f41d6b867fe81e52d066ae55",
+      "utf8_bytes": 14479,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "language_deltas[0].final.sha256",
+      "source_blob": "5806eecc358a080e353f1d449d01c95fa175d209",
+      "recorded_sha256": "cbe68e50642f2c4f74da55bc946df6fe7e14346c33b8402135dd831340e14dbb",
+      "correct_sha256": "5a3eb6a9f71296f06c0cdef8638b68e88524030342f75ac5b1e909b90c6fcef4",
+      "utf8_bytes": 4916,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "language_deltas[1].final.sha256",
+      "source_blob": "825923c374903b0427a984c521653e57c975fc0b",
+      "recorded_sha256": "1dd10507524299ccd5d07d2d6bc0ab3a537edd15b215889051bf5757140ceb74",
+      "correct_sha256": "bdbdbbb6df9e80f395a5cf5c9085de0868901ebcb7461bb09e71547bd0add441",
+      "utf8_bytes": 144458,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "language_deltas[2].final.sha256",
+      "source_blob": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d",
+      "recorded_sha256": "ef49cf742b504ccb068b4a35dab3ac49110e0a6b91ff3484de0d76c35886ce2b",
+      "correct_sha256": "9a53577c80c05d4e310b785b2801c24e0336dfc14b1e0a2b48c75f568a0b3be5",
+      "utf8_bytes": 19732,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "language_deltas[3].final.sha256",
+      "source_blob": "68bd7fda7ffdcff4c3cda3fa838425756a3d1201",
+      "recorded_sha256": "be57425ed633ce7ab9c34d2e2c983b1dd04ac24d706ecbef65c12495b9566bad",
+      "correct_sha256": "6aeda28190a0445bc9c4df642f2a9faddfde30183f0677337977e117b324c34b",
+      "utf8_bytes": 14714,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "a17034650182ae26b781cadee6fe786d1c493d20",
+      "field": "language_deltas[4].final.sha256",
+      "source_blob": "608664ac292c5cfddaab755af774df560954c558",
+      "recorded_sha256": "5f12dcb0eba21ced2f8e6f9c03b6a95ca800a45052f950bf4a7bd234a72a42a6",
+      "correct_sha256": "bb8cf939eb921368de8876a7fb2834faba696da31b5c87dbe603fd7981f3f768",
+      "utf8_bytes": 9685,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "10633cc8f987e66ff2947fbd0184b857398f41ff",
+      "field": "sha256",
+      "source_blob": "f51b0afdb7dab4a2e406b6a5c0da9b400868492b",
+      "recorded_sha256": "a18d5f666bde45622ca794933486190a0e341647e4f7ab2a983e710b89fd790f",
+      "correct_sha256": "f00a60572e0603a2d0c2257a9c4993ad0dcb2d52c80bdf7ceb13640b2a3047e7",
+      "utf8_bytes": 41739,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "819eb2024537279f024f94e7acff15a269a33649",
+      "field": "files[0].sha256",
+      "source_blob": "c9c9c8ec4300f0094f10e0cd04689c8e8a51c13f",
+      "recorded_sha256": "fdff676b172c21cdc646c7b5958e6b5de4e421cd644008f717006aec9158ced1",
+      "correct_sha256": "45257c22dc8a7e36f0937f6ab207650f3fb068f51f0617ed71ee98767827e1cc",
+      "utf8_bytes": 21055,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "819eb2024537279f024f94e7acff15a269a33649",
+      "field": "files[1].sha256",
+      "source_blob": "a546630f254fecade45b7316af10b44c30fefe51",
+      "recorded_sha256": "d550e0a1dfefb175fe795ca99af7d62d333dc8cb6295b457fb2a656f33a05608",
+      "correct_sha256": "736cc1f20e3408540ed4a640d0690a99bfad39334882848beb2437662869e622",
+      "utf8_bytes": 25661,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    },
+    {
+      "packet": "819eb2024537279f024f94e7acff15a269a33649",
+      "field": "files[2].sha256",
+      "source_blob": "f51b0afdb7dab4a2e406b6a5c0da9b400868492b",
+      "recorded_sha256": "a18d5f666bde45622ca794933486190a0e341647e4f7ab2a983e710b89fd790f",
+      "correct_sha256": "f00a60572e0603a2d0c2257a9c4993ad0dcb2d52c80bdf7ceb13640b2a3047e7",
+      "utf8_bytes": 41739,
+      "recorded_is_wrong_text_api_argument": true,
+      "correction_required": true
+    }
+  ],
+  "selected_sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "adac75e1b50328d903c700ac9de39b6706e6e7f8",
+      "sha256": "2742d91b6f93aa8e9b4b88e28abffc3001572a82ce97a3eb32be7938b06d4e88",
+      "utf8_bytes": 109128,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "git_blob": "3b989fba4c7556c8f8102ca8ebc205b043b7495d",
+      "sha256": "bb52ab2b31f811c5b17ae8962cae6d36834ee1a466fe6d73cf4f1c34c499cbf0",
+      "utf8_bytes": 26564,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "825923c374903b0427a984c521653e57c975fc0b",
+      "sha256": "bdbdbbb6df9e80f395a5cf5c9085de0868901ebcb7461bb09e71547bd0add441",
+      "utf8_bytes": 144458,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "git_blob": "fbd9ad6fd89619c39674e27bbe05fb7d4e350647",
+      "sha256": "be9acaf27c246cf610b4fdd95157d91901752f3b7762300c33bb573cf7d7a12f",
+      "utf8_bytes": 92220,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "git_blob": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d",
+      "sha256": "9a53577c80c05d4e310b785b2801c24e0336dfc14b1e0a2b48c75f568a0b3be5",
+      "utf8_bytes": 19732,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "git_blob": "a5a734efac58fa7aa31349023decef835ba1f7d0",
+      "sha256": "4c450bc980238974ab8be7a1abc659a68f6546a0d40c58a19117cb0f20ec478c",
+      "utf8_bytes": 21637,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "git_blob": "30d33b33505bbc0e9bc964810041e1bb900fabec",
+      "sha256": "fb601931b0dbd93533872eb9467760a9cbc3499294f11ffdf9d0a2762bacefb4",
+      "utf8_bytes": 40788,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "git_blob": "683daef7b62adbe3887678b381b9275032feb54b",
+      "sha256": "601c38aa6d5175565d18dade5293985a1227a1a2dd6d0eec2eceebea8558c712",
+      "utf8_bytes": 35026,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "git_blob": "461623a03459f12085e937e519f32479620afba2",
+      "sha256": "0f9c239caf605251bc4b18a674fae47d4929b105274f56854f86b0068537b1f1",
+      "utf8_bytes": 33358,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_engine_settings.py",
+      "git_blob": "68bd7fda7ffdcff4c3cda3fa838425756a3d1201",
+      "sha256": "6aeda28190a0445bc9c4df642f2a9faddfde30183f0677337977e117b324c34b",
+      "utf8_bytes": 14714,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/local_component_setup.py",
+      "git_blob": "5806eecc358a080e353f1d449d01c95fa175d209",
+      "sha256": "5a3eb6a9f71296f06c0cdef8638b68e88524030342f75ac5b1e909b90c6fcef4",
+      "utf8_bytes": 4916,
+      "actual52_tree_match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_local_component_setup.py",
+      "git_blob": "608664ac292c5cfddaab755af774df560954c558",
+      "sha256": "bb8cf939eb921368de8876a7fb2834faba696da31b5c87dbe603fd7981f3f768",
+      "utf8_bytes": 9685,
+      "actual52_tree_match": true
+    }
+  ],
+  "active_executable_audit": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "41c3e46308270dccae461de8b8aba1cee964b69e",
+      "sha256": "e3e779bb1dda191f42ae1ddbea0ede6c7a3fd86740e07b3a8b6ae7f463a0129a",
+      "stale_receipt_sha_occurrences": 0
+    },
+    {
+      "path": "carr-library/scripts/ci_windows_full_bundle.ps1",
+      "git_blob": "68ae18b2ff505958d5350e158ee9d11b8aac6f30",
+      "sha256": "cb62aaad26a07b5ac48b2d5c0d6d94e91a34962cb7d74835643df3128bcdac95",
+      "stale_receipt_sha_occurrences": 0
+    },
+    {
+      "path": "carr-library/scripts/ci_windows_create_delivery.ps1",
+      "git_blob": "15863bb04d8cbef97e7bf239de4e6c4408a6b1c2",
+      "sha256": "b70bcf4adbd82b260b6455628bf958d1da7aeba853c49c94f1966eea6c8f693b",
+      "stale_receipt_sha_occurrences": 0
+    },
+    {
+      "path": "isolated/.github/workflows/resonance-native-accessibility.yml",
+      "git_blob": "90282a5f566b9eea153db6e1b77039c993a311ba",
+      "sha256": "7d075008371173c9630eb2a8ae97609e2dff53e6bc2265bc232ca6dbbaf59cd4",
+      "stale_receipt_sha_occurrences": 0
+    },
+    {
+      "path": "isolated/carr-library/scripts/qualify_native_accessibility.ps1",
+      "git_blob": "a546630f254fecade45b7316af10b44c30fefe51",
+      "sha256": "736cc1f20e3408540ed4a640d0690a99bfad39334882848beb2437662869e622",
+      "stale_receipt_sha_occurrences": 0
+    }
+  ],
+  "active_native_packet": "b2a5659a2f01df18ff0666b484b36ccac9d58421",
+  "active_native_peer": "f9a1d2cd4284867d0d9a7f7d68d2b801a293c6f5",
+  "active_application": {
+    "commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+  },
+  "runtime_evidence": "Python/hashlib-emitted actual runtime/wheel results and root's separately computed hashes are not changed by this metadata addendum.",
+  "source_mutations": 0,
+  "qualification_reruns_for_metadata": 0,
+  "test_vectors": {
+    "empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "multiblock": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+    "million_a": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
+  },
+  "native_run": {
+    "commit": "5b7d2e6ce80fadd5e2f6767d76ea1d83a7e12f9e",
+    "run": 47165551857,
+    "status": "QUEUED"
+  }
+}

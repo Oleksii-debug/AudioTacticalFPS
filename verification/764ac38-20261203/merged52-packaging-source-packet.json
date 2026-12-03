@@ -1,0 +1,982 @@
+{
+  "schema": 1,
+  "status": "SOURCE_RECONCILIATION_REVIEW_READY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+    "tree": "52328f5d00b1e5ed5fae9785490ad73faf976df4"
+  },
+  "ours": {
+    "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"
+  },
+  "theirs": {
+    "commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+    "tree": "9aa04882776eb48730123db1b7a432b6471c896b"
+  },
+  "actual_merge_inspection": {
+    "run": 47153207836,
+    "job": 144420053906,
+    "report_blob": "e918f751f846109589725085e47027eb32a0a33f",
+    "conflicts": 26,
+    "clean_changes": 221
+  },
+  "scope": "Complete packaging/native-setup reconciliation; no refs mutated, no application or Windows execution.",
+  "overrides": [
+    {
+      "path": "carr-library/packaging/setup_local_native_copy.py",
+      "mode": "100644",
+      "base_blob": "146211de5f18e5995110863d35de2de194f60a52",
+      "blob": "825c69ed367c9dd7aa32be55d527fb88f0079fcc",
+      "bytes": 41759,
+      "reason": "Preserve incoming complete owner-local preparation/install/shortcut implementation in the existing distinct private-copy namespace.",
+      "transforms": [
+        {
+          "before": "TOOLKIT = 'tools/native-setup/'",
+          "after": "TOOLKIT = 'tools/native-copy/'",
+          "count": 1
+        },
+        {
+          "before": "SUPPORT = ('setup_local_native.py',",
+          "after": "SUPPORT = ('setup_local_native_copy.py',",
+          "count": 1
+        },
+        {
+          "before": "'SetupLocalNative.cmd', 'LOCAL_NATIVE_SETUP.txt'",
+          "after": "'SetupLocalNative.cmd', 'LOCAL_NATIVE_COPY_SETUP.txt'",
+          "count": 1
+        },
+        {
+          "before": "str(helpers / 'setup_local_native.py')",
+          "after": "str(helpers / 'setup_local_native_copy.py')",
+          "count": 1
+        },
+        {
+          "before": "HERE.name == 'native-setup'",
+          "after": "HERE.name == 'native-copy'",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalNative.cmd",
+      "mode": "100644",
+      "base_blob": "9b1fa7ca340eff049d6cd5a0d423f857344535a8",
+      "blob": "e6227683a44d854fdb9c6a59f01fa27798d112eb",
+      "bytes": 485,
+      "reason": "Use the complete copy/install route through its correct sealed private-copy helper; retain explicit consent, exit status and pause.",
+      "transforms": [
+        {
+          "before": "tools\\native-setup\\setup_local_native.py",
+          "after": "tools\\native-copy\\setup_local_native_copy.py",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_NATIVE_COPY_SETUP.md",
+      "mode": "100644",
+      "base_blob": "3e84ca72fa29184ccad1a625237b2853ed19924b",
+      "blob": "b06d6e12ba74cb7c20a977694e7d6edae1a4fdd3",
+      "bytes": 6006,
+      "reason": "Keep incoming complete first-use handoff guidance under the existing distinct private-copy guide.",
+      "transforms": [
+        {
+          "before": "tools\\native-setup\\setup_local_native.py",
+          "after": "tools\\native-copy\\setup_local_native_copy.py",
+          "count": 1
+        },
+        {
+          "before": "tools/native-setup/setup-dependencies.json",
+          "after": "tools/native-copy/setup-dependencies.json",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_native_copy.py",
+      "mode": "100644",
+      "base_blob": "3779e5b3c59c3a5b1188e2213bc196bbea988c73",
+      "blob": "c046e4047e69e42ef1c4d82b853c2b05abc384e4",
+      "bytes": 17063,
+      "reason": "Retarget the existing complete private-copy source suite, keeping the incoming sealed already-native fixture admission.",
+      "transforms": [
+        {
+          "before": "packaging/setup_local_native.py",
+          "after": "packaging/setup_local_native_copy.py",
+          "count": 1
+        },
+        {
+          "before": "'docs/LOCAL_NATIVE_SETUP.md', root / 'LOCAL_NATIVE_SETUP.txt'",
+          "after": "'docs/LOCAL_NATIVE_COPY_SETUP.md', root / 'LOCAL_NATIVE_COPY_SETUP.txt'",
+          "count": 1
+        },
+        {
+          "before": "str(core / setup.TOOLKIT / 'setup_local_native.py')",
+          "after": "str(core / setup.TOOLKIT / 'setup_local_native_copy.py')",
+          "count": 1
+        },
+        {
+          "before": "tools/native-setup/",
+          "after": "tools/native-copy/",
+          "count": 2
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_native_handoff.py",
+      "mode": "100644",
+      "base_blob": "7dd4d81b092803f378b9347e293815ace668023a",
+      "blob": "f86b9d82e66d9b0110ead2b01787bb84ddf32273",
+      "bytes": 16793,
+      "reason": "Use the actual private-copy fixture through its complete tests-package import, avoiding the distinct official prerequisite module.",
+      "transforms": [
+        {
+          "before": "from test_local_native_setup import core, inventory, seal, setup, sha",
+          "after": "from tests.packaging.test_local_native_copy import core, inventory, seal, setup, sha",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/res10_core_delivery.py",
+      "mode": "100644",
+      "base_blob": "3c5ef63932e74c67431acaf7d3ce3879d162e6e0",
+      "blob": "dbe3f8dea3f333640869fb9e2cb0dd1817880478",
+      "bytes": 12985,
+      "reason": "Bind transfer-core qualification to the actual complete private-copy group.",
+      "transforms": [
+        {
+          "before": "\"SetupLocalNative.cmd\", \"LOCAL_NATIVE_SETUP.txt\"",
+          "after": "\"SetupLocalNative.cmd\", \"LOCAL_NATIVE_COPY_SETUP.txt\"",
+          "count": 1
+        },
+        {
+          "before": "tools/native-setup/",
+          "after": "tools/native-copy/",
+          "count": 5
+        },
+        {
+          "before": "tools/native-copy/setup_local_native.py",
+          "after": "tools/native-copy/setup_local_native_copy.py",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res10_core_delivery.py",
+      "mode": "100644",
+      "base_blob": "085be7a78932ad609f2af2b3d8a77e96f8113bab",
+      "blob": "1fd7c8ab5c69714333e8565b8e1a161a1c8c0c36",
+      "bytes": 20843,
+      "reason": "Retain complete core-delivery tests using the matching sealed private-copy fixture paths.",
+      "transforms": [
+        {
+          "before": "\"SetupLocalNative.cmd\", \"LOCAL_NATIVE_SETUP.txt\"",
+          "after": "\"SetupLocalNative.cmd\", \"LOCAL_NATIVE_COPY_SETUP.txt\"",
+          "count": 1
+        },
+        {
+          "before": "toolkit = {\"setup_local_native.py\",",
+          "after": "toolkit = {\"setup_local_native_copy.py\",",
+          "count": 1
+        },
+        {
+          "before": "\"tools/native-setup/\"",
+          "after": "\"tools/native-copy/\"",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "mode": "100644",
+      "base_blob": "fc82c2c0a35e1e3b3d4c80de0c94e747cab2100b",
+      "blob": "6bc2b3e53b444c21c8d9009836ad9f493aa709e8",
+      "bytes": 53848,
+      "reason": "Retain both complete native setup groups and add the incoming complete voice/Qwen/MusicGen setup commands, locks, guides and original notices.",
+      "transforms": [
+        {
+          "before": "\"SetupLocalAudio.cmd\", \"Setup.cmd\"):",
+          "after": "\"SetupLocalAudio.cmd\", \"Setup.cmd\", \"SetupUkrainianVoices.cmd\",\n                     \"SetupLocalModel.cmd\", \"StartLocalModel.cmd\", \"SetupLocalMusicGen.cmd\"):",
+          "count": 1
+        },
+        {
+          "before": "        shutil.copyfile(HERE.parent / \"docs\" / \"RUNNING.md\"",
+          "after": "        voice_setup = staged / \"tools\" / \"ukrainian-voices\"\n        voice_setup.mkdir(parents=True)\n        for name in (\"setup_ukrainian_voices.py\", \"prepare_piper_voice.py\", \"piper-windows.lock.json\"):\n            shutil.copyfile(regular(HERE / name), voice_setup / name)\n        shutil.copyfile(regular(HERE.parent / \"docs\" / \"UKRAINIAN_VOICES.md\"),\n                        staged / \"UKRAINIAN_VOICES.txt\")\n        # MusicGen downloads its reviewed runtime and model on the owner computer.\n        # Only the setup source, exact input lock and original notices enter the core.\n        musicgen_setup = staged / \"tools\" / \"musicgen-setup\"\n        musicgen_setup.mkdir(parents=True)\n        shutil.copyfile(regular(HERE / \"setup_local_musicgen.py\"), musicgen_setup / \"setup_local_musicgen.py\")\n        for name in (\"source-lock.json\", \"TRANSFORMERS_LICENSE.txt\", \"MUSICGEN_MODEL_CARD.md\"):\n            shutil.copyfile(regular(HERE / \"musicgen-setup\" / name), musicgen_setup / name)\n        # Only the reviewed optional controller and notices enter the core.\n        # The model and native runtime are prepared in a new external folder.\n        model_setup = staged / \"tools\" / \"qwen-setup\"\n        model_setup.mkdir(parents=True)\n        shutil.copyfile(regular(HERE / \"setup_local_model.py\"), model_setup / \"setup_local_model.py\")\n        for name in (\"source-lock.json\", \"LLAMA_LICENSE.txt\", \"LLVM_LICENSE.txt\",\n                     \"QWEN_LICENSE.txt\", \"QWEN_MODEL_CARD.md\"):\n            shutil.copyfile(regular(HERE / \"qwen-setup\" / name), model_setup / name)\n        for name in (\"LOCAL_MODEL_SETUP_UK.txt\", \"LOCAL_MODEL_SETUP_EN.txt\"):\n            shutil.copyfile(regular(HERE.parent / \"docs\" / name), staged / name)\n        shutil.copyfile(regular(HERE.parent / \"docs\" / \"LOCAL_TRANSLATION_SETUP_UK.md\"),\n                        staged / \"LOCAL_TRANSLATION_SETUP_UK.txt\")\n        shutil.copyfile(HERE.parent / \"docs\" / \"RUNNING.md\"",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+      "mode": "100644",
+      "base_blob": "7daaa4a1f16e2b89de9fb2fa5f2e1302617350e2",
+      "blob": "af912beb358b00f8d98fbd50a243d788994f79b2",
+      "bytes": 10717,
+      "reason": "Retain all incoming component fixtures and the current complete official/private native fixtures.",
+      "transforms": [
+        {
+          "before": "'SetupLocalNative.cmd', 'setup_local_native.py', 'prepare_native_runtime.py',",
+          "after": "'Setup.cmd', 'SetupLocalNative.cmd', 'setup_local_native.py',\n                 'setup_local_native_copy.py', 'prepare_native_runtime.py',",
+          "count": 1
+        },
+        {
+          "before": "'LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES.md',",
+          "after": "'LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'LOCAL_NATIVE_COPY_SETUP.md',\n                 'UKRAINIAN_VOICES.md',",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_audio.py",
+      "mode": "100644",
+      "base_blob": "17dfb1082041956dc9f824204dff6dca385916bb",
+      "blob": "96d14c59b6a4eebce7f56c21e1f412a1016f782e",
+      "bytes": 22641,
+      "reason": "Merge incoming explicit activation/pause with the existing Ukrainian/English instructions and unchanged pinned preparation/network/admission code.",
+      "transforms": [
+        {
+          "before": "The runtime stays outside the installation and no engine setting is changed.",
+          "after": "The runtime stays outside the installation. Explicit --activate also remembers\nthe verified local runtime for the application's existing audio discovery.",
+          "count": 1
+        },
+        {
+          "before": "        \"keep\": \"Збережіть усю папку аудіокомпонентів. FFprobe розташовано поруч із FFmpeg:\",",
+          "after": "        \"activate_plan\": \"Після успішної перевірки цей локальний аудіокомпонент буде вибрано для наступних запусків програми.\",\n        \"activation_failed\": \"Підготовку завершено, але вибір аудіокомпонента не вдалося зберегти: {error}\",\n        \"manual_selection\": \"Перевірені файли збережено. Виберіть показаний виконуваний файл FFmpeg в аудіостудії:\",\n        \"activated\": \"Локальне аудіо налаштовано. Відкрийте аудіостудію повторно або перезапустіть програму.\",\n        \"speaker_audio\": \"Для визначення мовців виберіть цей самий файл ffmpeg.exe.\",\n        \"pause\": \"Натисніть Enter, щоб закрити це вікно налаштування: \",\n        \"keep\": \"Збережіть усю папку аудіокомпонентів. FFprobe розташовано поруч із FFmpeg:\",",
+          "count": 1
+        },
+        {
+          "before": "        \"keep\": \"Keep the entire runtime folder. FFprobe is beside FFmpeg:\",",
+          "after": "        \"activate_plan\": \"After successful verification, select this local audio runtime for future application launches.\",\n        \"activation_failed\": \"Preparation completed, but the audio selection could not be saved: {error}\",\n        \"manual_selection\": \"The verified runtime is retained. Select its FFmpeg executable in Audio Studio:\",\n        \"activated\": \"Local audio is now configured. Reopen Audio Studio or restart the application to use it.\",\n        \"speaker_audio\": \"In Detect speakers, use Choose FFmpeg... to select the same ffmpeg.exe.\",\n        \"pause\": \"Press Enter to close this setup window: \",\n        \"keep\": \"Keep the entire runtime folder. FFprobe is beside FFmpeg:\",",
+          "count": 1
+        },
+        {
+          "before": "def _show_plan(record, output, archive, *, language='en'):",
+          "after": "def _show_plan(record, output, archive, *, language='en', activate=False):",
+          "count": 1
+        },
+        {
+          "before": "    print(_text(language, 'no_upload'))\n    print(_text(language, 'rights'))",
+          "after": "    print(_text(language, 'no_upload'))\n    if activate:\n        print(_text(language, 'activate_plan'))\n    print(_text(language, 'rights'))",
+          "count": 1
+        },
+        {
+          "before": "    parser.add_argument('--language', choices=('uk', 'en'), default='en', help='Language of the setup instructions.')",
+          "after": "    parser.add_argument('--pause', action='store_true', help='Keep the setup console open until Enter is pressed.')\n    parser.add_argument('--activate', action='store_true',\n                        help='Remember the verified audio runtime for future application launches after preparation.')\n    parser.add_argument('--language', choices=('uk', 'en'), default='en', help='Language of the setup instructions.')",
+          "count": 1
+        },
+        {
+          "before": "_show_plan(record, output, archive, language=args.language)",
+          "after": "_show_plan(record, output, archive, language=args.language, activate=args.activate)",
+          "count": 1
+        },
+        {
+          "before": "        print(_text(args.language, 'choose', production=studio_text(args.language, 'Production'),\n                    choose=studio_text(args.language, 'Choose FFmpeg executable')))",
+          "after": "        if args.activate:\n            from carr_library.preferences import remember_audio_runtime\n            try:\n                remember_audio_runtime(report['runtime'])\n            except (OSError, ValueError, RuntimeError) as error:\n                print(_text(args.language, 'activation_failed', error=str(error)), file=sys.stderr)\n                print(_text(args.language, 'manual_selection'))\n                print(report['ffmpeg'])\n                return 1\n            print(_text(args.language, 'activated'))\n        else:\n            print(_text(args.language, 'choose', production=studio_text(args.language, 'Production'),\n                        choose=studio_text(args.language, 'Choose FFmpeg executable')))",
+          "count": 1
+        },
+        {
+          "before": "        print(report['ffprobe'])\n        return 0",
+          "after": "        print(report['ffprobe'])\n        print(_text(args.language, 'speaker_audio'))\n        return 0",
+          "count": 1
+        },
+        {
+          "before": "        print(_text(args.language, 'retained'), file=sys.stderr)\n        return 1",
+          "after": "        print(_text(args.language, 'retained'), file=sys.stderr)\n        return 1\n    finally:\n        if args.pause:\n            try:\n                input(_text(args.language, 'pause'))\n            except (EOFError, KeyboardInterrupt):\n                pass",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalAudio.cmd",
+      "mode": "100644",
+      "base_blob": "ee9262a1e4204818ff6980489cb7b902df58cae7",
+      "blob": "70d3abaf97eb1c72bfed143cd25ce2962360d46d",
+      "bytes": 829,
+      "reason": "Keep current Ukrainian console/overridable language/error handling and add the incoming explicit saved-runtime activation.",
+      "transforms": [
+        {
+          "before": "--interactive --language uk %*",
+          "after": "--interactive --activate --language uk %*",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+      "mode": "100644",
+      "base_blob": "a7b7336a5bf6897a82669860884cd20adac3c08c",
+      "blob": "c474c3fdd7b27b10d553e68cc2b71d1f29f68740",
+      "bytes": 7208,
+      "reason": "Retain incoming activation/desktop flow documentation and current bilingual setup defaults and literal Studio guidance.",
+      "transforms": [
+        {
+          "before": "After installing the application, open **Audio Studio",
+          "after": "## Мова підготовки / Setup language\n\n**SetupLocalAudio.cmd** показує основні інструкції українською. Щоб вибрати\nанглійську, запустіть **SetupLocalAudio.cmd --language en**. В обох мовах\nпідготовка починається лише після точного підтвердження **YES**. Параметри\n--output і --archive працюють так само.\n\nПісля успішної підготовки звичайний CMD і команда в аудіостудії зберігають\nперевірену папку аудіокомпонентів. Відкрийте аудіостудію повторно або\nперезапустіть програму. Якщо Python-помічник запущено без --activate, відкрийте\nаудіостудію, вкладку **Виробництво**, кнопку **Вибрати виконуваний файл FFmpeg**\nі виберіть показаний ffmpeg.exe. Збережіть усю папку разом із ffprobe.exe,\nліцензіями й документацією.\n\nThe CMD entry point uses Ukrainian instructions by default; pass **--language en**\nfor English or **--language uk** explicitly. The Python helper keeps its existing\nEnglish default. The exact confirmation **YES**, archive identity checks and\noutput boundaries are unchanged. Explicit --activate saves the verified audio\nselection only after preparation succeeds.\n\nAfter installing the application, open **Audio Studio",
+          "count": 1
+        },
+        {
+          "before": "form with --activate and accepts --output and --archive arguments.",
+          "after": "form with --activate and accepts --output, --archive and --language arguments.",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/setup_ukrainian_voices.py",
+      "mode": "100644",
+      "base_blob": "33fce95bdca82fdd6f4e3d542c11ca91847bcce4",
+      "blob": "6f91f75971a980ea6223e2a8d059a42fddef7146",
+      "bytes": 17125,
+      "reason": "Make the existing missing-native error direct users to the complete core preparation route; keep all admission checks identical.",
+      "transforms": [
+        {
+          "before": "raise ValueError('Finish Install.cmd and its local native runtime preparation before adding voices.')",
+          "after": "raise ValueError('This installation has no reviewed local native supplement. Run SetupLocalNative.cmd '\n                         'from a fresh complete core package, then open its new Start-menu shortcut before adding voices.')",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_setup_ukrainian_voices.py",
+      "mode": "100644",
+      "base_blob": "70545adceb589ae0f33b42891f1d6380c5de89ab",
+      "blob": "67ad95924bcac8c4e6db41a2b06a267a93550e92",
+      "bytes": 12988,
+      "reason": "Preserve the strict missing-native rejection test while checking the corrected user-facing recovery command.",
+      "transforms": [
+        {
+          "before": "with pytest.raises(ValueError, match='Install.cmd'):",
+          "after": "with pytest.raises(ValueError, match='SetupLocalNative.cmd'):",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_musicgen.py",
+      "mode": "100644",
+      "base_blob": "c88b4109fd98c77653a9f8bf2c344de68950bc6e",
+      "blob": "a259def57ef305eaa7c2b6ff65b3bf9d787a86dc",
+      "bytes": 40813,
+      "reason": "Make the existing missing-supplement error direct users to the complete native copy/install route; explicit source and all native checks remain unchanged.",
+      "transforms": [
+        {
+          "before": "raise ValueError('Set up the reviewed native prerequisites in the core first.')",
+          "after": "raise ValueError('This installation has no reviewed local native supplement. Run SetupLocalNative.cmd '\n                         'from a fresh complete core package, then open its new Start-menu shortcut before setting up MusicGen.')",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "mode": "100644",
+      "base_blob": "4a7e5bf7c314bc4a11222b0baf30d547b4bf4fb7",
+      "blob": "bf12288b64c7603cdb02510d40305a1468272005",
+      "bytes": 33367,
+      "reason": "Keep incoming complete handoff and translation guidance, retain the official setup alternative and persisted language, and describe actual saved audio activation.",
+      "transforms": [
+        {
+          "before": "inputs; see **LOCAL_NATIVE_SETUP.txt** in the package.",
+          "after": "inputs; see **LOCAL_NATIVE_COPY_SETUP.txt** in the package.\n\nThe separate **Setup.cmd** route remains available for the official Microsoft\nsystem prerequisite and installation in the extracted folder. It verifies the\npackage, asks for **YES** before an official download and may require Windows\nadministrator permission or a restart. See **LOCAL_NATIVE_SETUP.txt**.\nThis route does not add the reviewed local native supplement used by the optional\nvoice and MusicGen setup helpers. To use those helpers, complete the\n**SetupLocalNative.cmd** route above from a fresh extracted core package.\n\nThe initial interface language is Ukrainian. Later launches retain your saved\nlanguage choice; an explicit `ResearchLibrary.cmd --ui-language en` selects English.",
+          "count": 1
+        },
+        {
+          "before": "a fresh program folder and run `Install.cmd` there.",
+          "after": "a fresh program folder and repeat the installation steps above.",
+          "count": 1
+        },
+        {
+          "before": "models. After successful verification, choose the reported executable through\n**Audio Studio → Production → Choose FFmpeg executable** and retain the whole\nruntime directory with its notices. Existing configured runtimes can be selected\nthrough the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).",
+          "after": "models. After successful verification, the CMD and desktop setup remember the\nverified runtime for later launches. Reopen Audio Studio or restart the application,\nand retain the whole runtime directory with its notices. For manual selection,\nuse **Audio Studio → Production → Choose FFmpeg executable**. See\n**LOCAL_AUDIO_SETUP.txt** in the installed package; pass **--language en** to\nthe setup CMD for English instructions.",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "mode": "100644",
+      "base_blob": "5402fc604976dcda5630d175efa559ff9789ea70",
+      "blob": "702e34d3d7cb8efb404960570968a2d06500150a",
+      "bytes": 19693,
+      "reason": "Preserve incoming complete setup steps, current translated menu guidance, official alternative and saved interface language.",
+      "transforms": [
+        {
+          "before": "   Докладніше: LOCAL_NATIVE_SETUP.txt.",
+          "after": "   Докладніше: LOCAL_NATIVE_COPY_SETUP.txt.",
+          "count": 1
+        },
+        {
+          "before": "   Під час першого запуску інтерфейс буде українською.",
+          "after": "   Під час першого запуску інтерфейс буде українською; наступні запуски\n   зберігають вибрану мову. Для англійської: ResearchLibrary.cmd --ui-language en.",
+          "count": 1
+        },
+        {
+          "before": "ОНОВЛЕННЯ ПОПЕРЕДНЬОЇ ВЕРСІЇ",
+          "after": "Окремий Setup.cmd збережено як альтернативу: він перевіряє комплект,\nпоказує план офіційного інсталятора Microsoft і після явного YES запускає\nйого та Install.cmd у розпакованій теці. Windows може попросити дозвіл\nадміністратора або перезапуск. Подробиці: LOCAL_NATIVE_SETUP.txt;\nангломовні підказки: Setup.cmd --language en; діагностика: Setup.cmd --details.\nЦей шлях не додає локального native-runtime, потрібного помічникам голосів\nі MusicGen. Для них використайте повний шлях SetupLocalNative.cmd вище\nз нової розпакованої копії комплекту.\n\nОНОВЛЕННЯ ПОПЕРЕДНЬОЇ ВЕРСІЇ",
+          "count": 1
+        },
+        {
+          "before": "Спочатку створіть резервну копію через меню Library, Back up all libraries",
+          "after": "Спочатку в меню «Бібліотека» виберіть «Створити резервну копію всіх бібліотек»",
+          "count": 1
+        },
+        {
+          "before": "За потреби виберіть Library, Open existing library folder. Після оновлення",
+          "after": "За потреби в меню «Бібліотека» виберіть «Відкрити папку наявної бібліотеки». Після оновлення",
+          "count": 1
+        },
+        {
+          "before": "Alt+F — меню File:",
+          "after": "Alt+F — меню «Файл» (File):",
+          "count": 1
+        },
+        {
+          "before": "Alt+O — меню Options:",
+          "after": "Alt+O — меню «Параметри» (Options):",
+          "count": 1
+        },
+        {
+          "before": "Alt+L — меню Library:",
+          "after": "Alt+L — меню «Бібліотека» (Library):",
+          "count": 1
+        },
+        {
+          "before": "Alt+A — меню Academic:",
+          "after": "Alt+A — меню «Академічна бібліотека» (Academic):",
+          "count": 1
+        },
+        {
+          "before": "Alt+B — меню Bibliography:",
+          "after": "Alt+B — меню «Бібліографія» (Bibliography):",
+          "count": 1
+        },
+        {
+          "before": "Alt+D — меню Reading:",
+          "after": "Alt+D — меню «Читання» (Reading):",
+          "count": 1
+        },
+        {
+          "before": "Alt+R — меню Research:",
+          "after": "Alt+R — меню «Дослідження» (Research):",
+          "count": 1
+        },
+        {
+          "before": "Alt+S — меню Source:",
+          "after": "Alt+S — меню «Джерело» (Source):",
+          "count": 1
+        },
+        {
+          "before": "Alt+H — меню Help:",
+          "after": "Alt+H — меню «Довідка» (Help):",
+          "count": 1
+        },
+        {
+          "before": "У меню Options виберіть Keyboard shortcuts, команду та нове скорочення.",
+          "after": "У меню «Параметри» виберіть «Клавіатурні скорочення», команду та нове скорочення.",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "mode": "100644",
+      "base_blob": "f2d528647c2067e14d5f212d0e72a644314316eb",
+      "blob": "708f92413391c5e14dc4f26014b7c7fde073a71e",
+      "bytes": 23736,
+      "reason": "Retain incoming SAPI4/MusicGen/translation user steps and route native setup to its exact guide, with official alternative and preinstalled-native branch.",
+      "transforms": [
+        {
+          "before": "Для першого встановлення запустіть SetupLocalNative.cmd із повністю\nрозпакованої папки. Перегляньте показаний план і підтвердьте YES. Команда",
+          "after": "Якщо в комплекті немає теки native-runtime, для першого встановлення\nзапустіть SetupLocalNative.cmd із повністю розпакованої папки.\nПерегляньте показаний план і підтвердьте YES. Команда",
+          "count": 1
+        },
+        {
+          "before": "зберігаються. Додаткові пояснення — LOCAL_NATIVE_SETUP.txt.",
+          "after": "зберігаються. Додаткові пояснення — LOCAL_NATIVE_COPY_SETUP.txt.\nЯкщо native-runtime вже входить до комплекту, відкрийте Install.cmd,\nа після завершення — ResearchLibrary.cmd.\n\nSetup.cmd лишається окремим шляхом офіційної підготовки Microsoft\nта встановлення в початковій теці. Його план, ліцензійні умови та можливий\nперезапуск Windows описано в LOCAL_NATIVE_SETUP.txt. Для помічників\nголосів і MusicGen потрібна повна локальна копія з native-runtime;\nїї створює SetupLocalNative.cmd за кроками вище.",
+          "count": 1
+        },
+        {
+          "before": "Деталі й контрольна сума: LOCAL_AUDIO_SETUP.md.",
+          "after": "Деталі й контрольна сума: LOCAL_AUDIO_SETUP.txt.",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "mode": "100644",
+      "base_blob": "4af2878a977daede132e9c56ea0ca206b9e256fe",
+      "blob": "a7bf913be687ef18b2135e296ed73ab4ec172156",
+      "bytes": 30353,
+      "reason": "Keep every current transfer/license/publication guard and setup-aware API; update only extraction and first-use guidance for the complete private-copy route and explicit official alternative.",
+      "transforms": [
+        {
+          "before": "def _start_here(application_name, source_name, reused, *, setup=False):\n    source_note = (\"Архів джерел використано повторно: він залишається у попередньому місці. \"\n                   \"Візьміть його разом з архівом програми.\\n\" if reused else \"\")\n    preparation = (\n        \"4. Запустіть Setup.cmd. Якщо потрібні компоненти Microsoft, програма покаже план \"\n        \"і запитає YES перед завантаженням. У вікні офіційного інсталятора перегляньте \"\n        \"ліцензію та дозвольте встановлення. Якщо потрібен перезапуск Windows, виконайте \"\n        \"його та знову відкрийте Setup.cmd. Дочекайтеся завершення встановлення програми.\\n\\n\"\n        if setup else\n        \"4. Якщо є SetupLocalNative.cmd, а теки native-runtime немає, відкрийте \"\n        \"SetupLocalNative.cmd. Перегляньте план, введіть YES і натисніть Enter. \"\n        \"Після підготовки відкрийте надрукований повний шлях до нового Install.cmd. \"\n        \"Якщо додаткова підготовка не потрібна, запустіть Install.cmd у розпакованій теці. \"\n        \"Дочекайтеся успішного завершення.\\n\\n\")\n    return (\"Universal Research Library — встановлення у Windows x64\\n\\n\"\n            \"1. Потрібні обидва ZIP-архіви:\\n\"\n            + application_name + \"\\n\" + source_name + \"\\n\" + source_note + \"\\n\"\n            \"2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. \"\n            \"Обидва архіви мають утворити одну спільну папку Universal-Research-Library.\\n\\n\"\n            \"3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. \"\n            \"Самого архіву програми недостатньо. Файл .tar залиште як є: установник \"\n            \"перевірить його разом з іншими файлами комплекту.\\n\\n\"\n            + preparation +\n            \"5. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення \"\n            \"використовуйте CheckInstallation.cmd.\\n\\n\"\n            \"Якщо в комплекті є SetupLocalAudio.cmd, після встановлення через нього \"\n            \"можна підготувати FFmpeg для аудіостудії. Подробиці: LOCAL_AUDIO_SETUP.txt.\\n\\n\"\n            \"delivery-verification.json містить точну версію коду й контрольні суми архівів. \"\n            \"Цей приватний пакет призначений для локального встановлення.\\n\")\n\n",
+          "after": "def _start_here(application_name, source_name, reused, *, setup=False):\n    source_note = (\"Архів джерел використано повторно: він залишається у попередньому місці. \"\n                   \"Візьміть його разом з архівом програми.\\n\" if reused else \"\")\n    alternative = (\n        \"Окремий Setup.cmd є альтернативою для офіційного системного компонента Microsoft \"\n        \"та встановлення у розпакованій теці. Він запитує YES перед завантаженням; \"\n        \"перегляньте ліцензію й дозвольте встановлення у звичайному вікні Microsoft. \"\n        \"Якщо потрібен перезапуск Windows, повторно відкрийте Setup.cmd після нього. \"\n        \"Для помічників голосів і MusicGen використовуйте повну локальну копію, створену \"\n        \"через SetupLocalNative.cmd. Подробиці: LOCAL_NATIVE_SETUP.txt та \"\n        \"LOCAL_NATIVE_COPY_SETUP.txt.\\n\\n\" if setup else \"\")\n    return (\"Universal Research Library — встановлення у Windows x64\\n\\n\"\n            \"1. Потрібні обидва ZIP-архіви:\\n\"\n            + application_name + \"\\n\" + source_name + \"\\n\" + source_note + \"\\n\"\n            \"2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. \"\n            \"Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають \"\n            \"утворити одну спільну папку Universal-Research-Library.\\n\\n\"\n            \"3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. \"\n            \"Самого архіву програми недостатньо. Файл .tar залиште як є: установник \"\n            \"перевірить його разом з іншими файлами комплекту. Якщо є SetupLocalNative.cmd, а теки \"\n            \"native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, \"\n            \"для підготовки й встановлення введіть YES і натисніть Enter. Дочекайтеся \"\n            \"повідомлення про завершення. Програма встановиться й додасть ярлик у меню Пуск.\\n\\n\"\n            \"4. Натисніть клавішу Windows і введіть Резонанс. Відкрийте створений ярлик. \"\n            \"Якщо тека native-runtime вже входить до комплекту, спочатку запустіть Install.cmd \"\n            \"у його початковій теці, а потім ResearchLibrary.cmd.\\n\\n\"\n            + alternative +\n            \"Для перевірки встановлення \"\n            \"використовуйте CheckInstallation.cmd.\\n\\n\"\n            \"Якщо в комплекті є SetupLocalAudio.cmd, після встановлення через нього \"\n            \"можна підготувати FFmpeg для аудіостудії. Подробиці: LOCAL_AUDIO_SETUP.txt.\\n\\n\"\n            \"delivery-verification.json містить точну версію коду й контрольні суми архівів. \"\n            \"Цей приватний пакет призначений для локального встановлення.\\n\")\n\n",
+          "count": 1
+        },
+        {
+          "before": "                \"When Setup.cmd is included, run it to prepare the official Microsoft prerequisite \"\n                \"and start the local installation. Otherwise, if SetupLocalNative.cmd is included \"\n                \"and native-runtime is absent, run that setup first and use Install.cmd in its \"\n                \"reported new local folder. Otherwise run Install.cmd in the extracted folder. \"\n                \"The application ZIP alone is incomplete.\")",
+          "after": "                \"If SetupLocalNative.cmd is included and native-runtime is absent, run it to prepare \"\n                \"and install a complete local copy, then use its Start-menu shortcut. Otherwise run \"\n                \"Install.cmd in the extracted folder. Setup.cmd, when included, remains the separate \"\n                \"official Microsoft system-prerequisite and local-install alternative. It does not \"\n                \"add the reviewed local native supplement used by optional voice and MusicGen setup. \"\n                \"The application ZIP alone is incomplete.\")",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/res10_private_package.py",
+      "mode": "100644",
+      "base_blob": "d71942b1896e08a8948c87389f13caa9d096af02",
+      "blob": "c8785ec354e04c488ef28ec27c8e6e076ee48e76",
+      "bytes": 20271,
+      "reason": "Retain the complete incoming transfer-core/local-verification implementation and current explicit deliver CLI transfer refusal guidance.",
+      "transforms": [
+        {
+          "before": "delivery = commands.add_parser(\"deliver\")",
+          "after": "delivery = commands.add_parser(\"deliver\", help=\"Apply the transfer gate; native supplement archives are refused\")",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res10_private_package.py",
+      "mode": "100644",
+      "base_blob": "8cabf3457dc6174395958b9be7ed324eb759acfb",
+      "blob": "e1e6720e9016501017f451e0657f04291d35cac5",
+      "bytes": 19027,
+      "reason": "Keep all incoming transfer-core/model tests and both current complete native-transfer/refusal-at-publication regressions with their original assertions.",
+      "transforms": [
+        {
+          "before": " not the approved MiniLM revision.\" in completed.stderr\n    assert \"ModuleNotFoundError\" not in completed.stderr\n    assert not work.exists() and not list(directory.iterdir())\n    assert manifest.read_bytes() == b\"{}\\n\"\n",
+          "after": " not the approved MiniLM revision.\" in completed.stderr\n    assert \"ModuleNotFoundError\" not in completed.stderr\n    assert not work.exists() and not list(directory.iterdir())\n    assert manifest.read_bytes() == b\"{}\\n\"\n\n\ndef test_qualified_native_profile_refuses_transfer_without_mutating_inputs(prepared):\n    bundle, evidence, commit, output = prepared\n    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob(\"*\") if path.is_file()}\n    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob(\"*\") if path.is_file()}\n    # Successful local Windows qualification proves execution and integrity;\n    # it does not authorize redistribution of the supplemental native runtime.\n    with pytest.raises(ValueError, match=\"Supplemental native runtime distribution clearance\"):\n        package.deliver(*prepared)\n    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob(\"*\") if path.is_file()} == before\n    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob(\"*\") if path.is_file()} == observed\n    assert not output.exists()\n    assert not list(output.parent.glob(\"res10-qualified-*\"))\n    assert not list(output.parent.glob(\".carr-delivery-*\"))\n    assert not list(output.parent.rglob(\"*.zip\"))\n\n\ndef test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, monkeypatch):\n    bundle, evidence, commit, output = prepared\n    original = (evidence / \"qualification.json\").read_bytes()\n    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob(\"*\") if path.is_file()}\n    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob(\"*\") if path.is_file()}\n    load = package.module\n    delivery = load(\"create_delivery\")\n    create = delivery.create_delivery\n    calls = []\n\n    def mutate_after_validation(staged, *args, **kwargs):\n        calls.append(staged)\n        assert (evidence / \"qualification.json\").read_bytes() == original\n        # Metadata newline adaptation retains the observed Windows bytes even\n        # though the complete native profile cannot enter a transfer archive.\n        for relative in (*package.METADATA, \"bundle-manifest.json\"):\n            assert (staged / relative).read_bytes() == (evidence / relative).read_bytes()\n        (evidence / \"qualification.json\").write_bytes(b'{\"status\":\"FAIL\"}')\n        return create(staged, *args, **kwargs)\n\n    monkeypatch.setattr(delivery, \"create_delivery\", mutate_after_validation)\n    monkeypatch.setattr(package, \"module\", lambda name: delivery if name == \"create_delivery\" else load(name))\n    with pytest.raises(ValueError, match=\"Supplemental native runtime distribution clearance\"):\n        package.deliver(*prepared)\n    assert len(calls) == 1\n    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob(\"*\") if path.is_file()} == before\n    observed[Path(\"qualification.json\")] = b'{\"status\":\"FAIL\"}'\n    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob(\"*\") if path.is_file()} == observed\n    assert not output.exists()\n    assert not list(output.parent.glob(\"res10-qualified-*\"))\n    assert not list(output.parent.glob(\".carr-delivery-*\"))\n    assert not list(output.parent.rglob(\"*.zip\"))\n",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/MICROSOFT_PREREQUISITE_SETUP.md",
+      "mode": "100644",
+      "base_blob": "d164549f19b4393a752649ef7e5bbbce3be2d390",
+      "blob": "7a09762a3818f029f17f87d8d1276c5058a964fd",
+      "bytes": 6865,
+      "reason": "Correct the source-only alias guide's cross-reference to the distinct complete private-copy guide; alias helper remains unshipped and unchanged.",
+      "transforms": [
+        {
+          "before": "відкрийте `SetupLocalNative.cmd` і дотримуйтесь `LOCAL_NATIVE_SETUP.txt`:",
+          "after": "відкрийте `SetupLocalNative.cmd` і дотримуйтесь `LOCAL_NATIVE_COPY_SETUP.txt`:",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/UKRAINIAN_VOICES.md",
+      "mode": "100644",
+      "base_blob": "533ac4056c09ceca494cfd0181c3ba2839f868e7",
+      "blob": "56bcdcd3a0f6d716fc535b7f945cc70bb0b2719a",
+      "bytes": 9051,
+      "reason": "Align the voice setup prerequisite with its retained exact native supplement admission and the primary complete core install route.",
+      "transforms": [
+        {
+          "before": "1. Запустіть Install.cmd, якщо програму ще не встановлено.",
+          "after": "1. Якщо програму ще не встановлено, виконайте кроки START_UK.txt.\n   Для комплекту без native-runtime запустіть SetupLocalNative.cmd:\n   він створить повну локальну копію, встановить її й додасть ярлик.\n   Якщо native-runtime вже входить до комплекту, достатньо Install.cmd.\n   Потрібна саме встановлена копія з перевіреним локальним native-runtime.",
+          "count": 1
+        }
+      ],
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "remote_readback": "EXACT"
+    }
+  ],
+  "retained_overrides": [
+    {
+      "path": "carr-library/packaging/Setup.cmd",
+      "sha": "9fdcf4766b317215442382cea368709d361c4013",
+      "reason": "Restore current official setup launcher, deleted by incoming; unchanged alternative.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_native.py",
+      "sha": "23e320e961667c60231eb340ca7185dce556eedf",
+      "reason": "Retain current official Microsoft prerequisite helper byte-exact in its original namespace.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_NATIVE_SETUP.md",
+      "sha": "099e6c4dbe1095e3f645843d86746ff26cc865c7",
+      "reason": "Retain matching official prerequisite documentation byte-exact.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_native_setup.py",
+      "sha": "a01fc88eee36e2e55da64dbadd0d933828c83418",
+      "reason": "Retain current complete official prerequisite regressions.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "sha": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+      "reason": "Retain stricter complete official/private/legacy sealed-group validator and all current installer logic.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "sha": "10feafbd5459111568836221e9f7ec095cacb94e",
+      "reason": "Accept actual automatic merge retaining all current strict native cases and all new component source closures.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_audio_setup.py",
+      "sha": "3a321fa485493d4d2b645b7e8d36127bd766e463",
+      "reason": "Retain incoming complete setup and activation regressions.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/packaging/prepare_native_runtime.py",
+      "sha": "14c8d03bafe35778a57862e896e17da57ebc719e",
+      "reason": "Accept incoming deterministic LF manifest writer; unchanged pins/preparation.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_windows.py",
+      "sha": "c372e9dcfc39f72472483baac7bdedc285ab20ea",
+      "reason": "Use saved-language-compatible incoming launcher probe; no forced language, as product/root agreed.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/packaging/ResearchLibrary.cmd",
+      "sha": "8237cff7bee47d0aafea270700ce145b66d7f849",
+      "reason": "Use the incoming/base launcher without a forced UI language; the merged preferences default to Ukrainian and retain the saved English/Ukrainian choice. Product peer explicitly confirmed this contract.",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.c",
+      "sha": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+      "reason": "Use the incoming/base launcher without a forced UI language; the merged preferences default to Ukrainian and retain the saved English/Ukrainian choice. Product peer explicitly confirmed this contract.",
+      "mode": "100644"
+    }
+  ],
+  "unchanged_incoming_family": [
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_EN.txt",
+      "sha": "030cd74280b45273d893fa9fa62aabc70bb97e3b",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_UK.txt",
+      "sha": "0ecc382f33aa77b496efdbfed7631b573db5d5cd",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/docs/LOCAL_TRANSLATION_ADAPTER.md",
+      "sha": "ab0e3fec3e568d220cf46dc150aa4b7c1bd4ca4f",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/docs/LOCAL_TRANSLATION_SETUP_UK.md",
+      "sha": "17c1ab3e003e2cd2e480839d524c7370c470b162",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/docs/LOCAL_VOICES_AND_MUSIC.md",
+      "sha": "945515139c83a1564c664b80ef3bba46c6b5f14f",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/.gitattributes",
+      "sha": "342045ec1c63b31f284582913ccd1aed80d37efd",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/NEMO_DIARIZATION.md",
+      "sha": "bdcef0b4358da6220c636614e07f304832c903d1",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalModel.cmd",
+      "sha": "5a5d4ef89b0285574b277c9137195f681bdf6e9b",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalMusicGen.cmd",
+      "sha": "3d98842c8fe676575180c03cfc3582c498fd1b61",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/SetupMicrosoftPrerequisite.cmd",
+      "sha": "fd3760d692af09794f656e4c3227176c7a632a85",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/SetupUkrainianVoices.cmd",
+      "sha": "0f71d14e5958316ca9040f2536df08b5b246308f",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/StartLocalModel.cmd",
+      "sha": "5473817f86ebca7652ef30218ae383723e099b6c",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/build_supplied_asr_companion.py",
+      "sha": "73cc59dcfdccbed9e9e2babe570293774af4d89d",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/musicgen-setup/MUSICGEN_MODEL_CARD.md",
+      "sha": "39a8aedec12016f9d880ff296fd473f6119d621f",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/musicgen-setup/TRANSFORMERS_LICENSE.txt",
+      "sha": "68b7d66c97d66c58de883ed0c451af2b3183e6f3",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/musicgen-setup/source-lock.json",
+      "sha": "049b39c46e9bb626f366ef6684a933d3527cdc88",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/piper-windows.lock.json",
+      "sha": "3be20b1384a11cfbd7dfbb610dca7cad2e908a08",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/prepare_nemo_diarization.py",
+      "sha": "51d5513449150122b776e821a1280ea28fcf7681",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/prepare_piper_voice.py",
+      "sha": "51190462ea568fa069576f253f6f50af0471763b",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/LLAMA_LICENSE.txt",
+      "sha": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/LLVM_LICENSE.txt",
+      "sha": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/QWEN_LICENSE.txt",
+      "sha": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/QWEN_MODEL_CARD.md",
+      "sha": "4e9536cebaeb5cac673952ad5d0eeae469900f81",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/source-lock.json",
+      "sha": "fe41486242086f745062a45c06d460fbad36c749",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/retain_owner_draft.py",
+      "sha": "6bc58bcfb811c6c85013ce6685dc26b6fbff14b7",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "sha": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/packaging/setup_microsoft_prerequisite.py",
+      "sha": "f677c6a7981800f7c73ab310fb7113bfa20f71c2",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "sha": "fb380a1597704a034fda9a7968b70c1a5ab092cc",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_full_bundle_evidence.py",
+      "sha": "ae572ab2b0cfcb92f90c04f982258f223f94ed8c",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_model_setup.py",
+      "sha": "bb7076129afe39f6da2a45e21f724c94f9cfe48d",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_microsoft_prerequisite_setup.py",
+      "sha": "b83f2a61eb0a70f91d581f7df5f6600381b81a41",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_nemo_diarization_package.py",
+      "sha": "62080e85f50d610627c74d8aa7a9f127409e810e",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "sha": "45da6f62d9ce7fd3bc4a887e3549c8851af89c76",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_draft_retention.py",
+      "sha": "13cb7c334340057dd1a386ebbdc6ef1f8ad76efd",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res14_native_preparation.py",
+      "sha": "e874b1226dc8cabee2964dfafc6fffa9eca95d11",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res15_local_ocr_reconstruction.py",
+      "sha": "08fdbd2997f641a99353da4bc95573d48db265f8",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_sapi4_native_abi.py",
+      "sha": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_setup_local_musicgen.py",
+      "sha": "5b7af3775fb9eb59e91b30153b33488c0c20c3cb",
+      "deleted": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_supplied_asr_companion.py",
+      "sha": "8ad5e0a9b095ec4d7cd28afef079f615530e7b52",
+      "deleted": false
+    }
+  ],
+  "contracts": {
+    "official_native": "Setup.cmd; tools/native-setup/setup_local_native.py; LOCAL_NATIVE_SETUP.txt remain the exact current official system-prerequisite/Install.cmd route.",
+    "complete_copy": "SetupLocalNative.cmd explicitly selects --interactive --install; tools/native-copy/setup_local_native_copy.py keeps default prepare-only API, exact input pins, installer/source seals, owned cleanup, new output, shortcut readback and no overwrite. LOCAL_NATIVE_COPY_SETUP.txt is its matching guide.",
+    "optional_native": "Incoming voices and MusicGen still require the exact reviewed app-local native supplement. Only the missing-supplement recovery messages change; no admission check is relaxed.",
+    "local_audio": "Current bilingual strings/defaults and Studio labels remain; incoming --activate and --pause are added. CMD keeps Ukrainian UTF-8 default with user override; desktop caller must propagate its existing selected language.",
+    "delivery": "Current installer complete official/private/legacy layout validation and every transfer/native-license/publication guard remain. Only owner startup guidance changes; _start_here setup keyword/caller are preserved.",
+    "component_groups": "Incoming voices, Qwen and MusicGen commands, setup helpers, locks, guides and notices are retained and copied by the current dual-native-group builder.",
+    "language": "ResearchLibrary.cmd and launcher.c use incoming/base arguments without --ui-language uk. Fresh preferences default to Ukrainian and later launches preserve selected language.",
+    "source_inventory": "MANIFEST.in remains incoming/current 52aff1bfb489c21a7e0bbae66c1f366e6d1115ea recursive packaging/docs/test rules; no dependency or model pin change.",
+    "current_regressions": "All current native inventory tests retained by actual auto merge 10fe; official suite unchanged; current two full native-transfer/refusal-at-publication tests appended verbatim beside incoming core/model tests."
+  },
+  "exact_caller_changes": [
+    {
+      "kind": "direct private-copy preparation",
+      "before": "tools/native-setup/setup_local_native.py",
+      "after": "tools/native-copy/setup_local_native_copy.py",
+      "official_cli_unchanged": true
+    },
+    {
+      "kind": "copy guide",
+      "before": "LOCAL_NATIVE_SETUP.txt",
+      "after": "LOCAL_NATIVE_COPY_SETUP.txt",
+      "official_guide_unchanged": true
+    },
+    {
+      "kind": "test fixture import",
+      "before": "from test_local_native_setup import core, inventory, seal, setup, sha",
+      "after": "from tests.packaging.test_local_native_copy import core, inventory, seal, setup, sha"
+    }
+  ],
+  "workflow_ownership": "Root retains all workflow/extracted PS changes, main new complete source suites, installed additions and exact separate --allow-loopback local-model gate. Current full script already uses the correct private-copy path. No workflow override is in this packet.",
+  "required_complete_modules": [
+    "tests/packaging/test_local_native_setup.py",
+    "tests/packaging/test_local_native_copy.py",
+    "tests/packaging/test_local_native_handoff.py",
+    "tests/packaging/test_microsoft_prerequisite_setup.py",
+    "tests/packaging/test_windows_bundle.py",
+    "tests/packaging/test_res14_staged_wheel_runtime.py",
+    "tests/packaging/test_res10_private_package.py",
+    "tests/packaging/test_res10_core_delivery.py",
+    "tests/packaging/test_local_audio_setup.py",
+    "tests/packaging/test_setup_ukrainian_voices.py",
+    "tests/packaging/test_setup_local_musicgen.py",
+    "tests/ui/test_local_component_setup.py"
+  ],
+  "separate_loopback_module": "tests/packaging/test_local_model_setup.py",
+  "validation": {
+    "all_transforms_unique_forward_inverse": "PASS",
+    "all_created_blobs_remote_readback": "PASS",
+    "compilation": "NOT_RUN",
+    "source_test_execution": "NOT_RUN",
+    "native_Windows": "NOT_RUN"
+  },
+  "supersedes": "1626322041013fb82555ed9754e7fcfefbd76265",
+  "independent_reviews": [
+    {
+      "scope": "LocalAudio activation/language/desktop interface",
+      "blob": "900914390cb18a7d9605a7bc22887fb731bbac74",
+      "verdict": "No source blocker; no execution claim"
+    }
+  ]
+}

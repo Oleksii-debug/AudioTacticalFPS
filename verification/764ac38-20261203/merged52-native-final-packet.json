@@ -1,0 +1,234 @@
+{
+  "schema": "resonance-native52-merged-diagnostic-rebind/1",
+  "qualification_base_commit": "85f2a62df5650eefb9c9e021461dfc7fcecb00f2",
+  "qualification_base_tree": "da3e8209276fb07f71e4e495e0f47eeae5115d10",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "files": [
+    {
+      "path": ".github/workflows/resonance-native-accessibility.yml",
+      "before": "88db9e0d5033bf3a4d7bedbf2f138deea51a27be",
+      "after": "90282a5f566b9eea153db6e1b77039c993a311ba",
+      "transforms": [
+        {
+          "before": "4baf6f77044a8d543aa19d3d614dc580b2733e49",
+          "after": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "count": 4
+        },
+        {
+          "before": "7581182d88e8318c7b8e4c81443e53fe69991da7",
+          "after": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "count": 2
+        },
+        {
+          "before": "Native accessibility / 4baf6f7 /",
+          "after": "Native accessibility / 52d8e37 /",
+          "count": 1
+        },
+        {
+          "before": "resonance-native-accessibility-4baf6f7-",
+          "after": "resonance-native-accessibility-52d8e37-",
+          "count": 1
+        },
+        {
+          "before": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+          "after": "f51b0afdb7dab4a2e406b6a5c0da9b400868492b",
+          "count": 1
+        },
+        {
+          "before": "bbf9d76e489d4223727d9ebb87eae1bc2b6937f9",
+          "after": "fbd9ad6fd89619c39674e27bbe05fb7d4e350647",
+          "count": 1
+        },
+        {
+          "before": "1dbe916f0a915bc60e405c68296e4f17c41d027b",
+          "after": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+          "count": 1
+        },
+        {
+          "before": "649ca044e57965024721318da300786da3506e0f",
+          "after": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+          "count": 1
+        }
+      ],
+      "bytes": 21055,
+      "sha256": "7d075008371173c9630eb2a8ae97609e2dff53e6bc2265bc232ca6dbbaf59cd4"
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "before": "246819111e224b359c4c2e2bd2be8622d52c9b8a",
+      "after": "a546630f254fecade45b7316af10b44c30fefe51",
+      "transforms": [
+        {
+          "before": "4baf6f77044a8d543aa19d3d614dc580b2733e49",
+          "after": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "count": 4
+        },
+        {
+          "before": "7581182d88e8318c7b8e4c81443e53fe69991da7",
+          "after": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "count": 4
+        },
+        {
+          "before": "The application checkout remains exact 4baf6f7.",
+          "after": "The application checkout remains exact 52d8e37.",
+          "count": 1
+        },
+        {
+          "before": "Use the exact 4baf6f7 application checkout.",
+          "after": "Use the exact 52d8e37 application checkout.",
+          "count": 1
+        },
+        {
+          "before": "'6ff36f7772d4b38ef5239602bfcde8496776c9eb', '649ca044e57965024721318da300786da3506e0f'",
+          "after": "'f51b0afdb7dab4a2e406b6a5c0da9b400868492b', '6ff36f7772d4b38ef5239602bfcde8496776c9eb'",
+          "count": 1
+        },
+        {
+          "before": "== 457",
+          "after": "== 474",
+          "count": 1
+        },
+        {
+          "before": "assert len(members) == len({info.filename for info in members})",
+          "after": "assert len(members) == len({info.filename for info in members}) == 563",
+          "count": 1
+        },
+        {
+          "before": "assert count == 544",
+          "after": "assert count == 562",
+          "count": 1
+        },
+        {
+          "before": "installed_python_files=457, installed_wheel_members=count,",
+          "after": "installed_python_files=474, installed_wheel_members=count, archive_wheel_members=len(members),",
+          "count": 1
+        },
+        {
+          "before": "installed_python_files=457; installed_wheel_members=544;",
+          "after": "installed_python_files=474; installed_wheel_members=562; archive_wheel_members=563;",
+          "count": 1
+        }
+      ],
+      "bytes": 25661,
+      "sha256": "736cc1f20e3408540ed4a640d0690a99bfad39334882848beb2437662869e622"
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "before": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+      "after": "f51b0afdb7dab4a2e406b6a5c0da9b400868492b",
+      "transforms": [
+        {
+          "before": "import sys\nfrom tempfile",
+          "after": "import sys\nimport threading\nfrom tempfile",
+          "count": 1
+        },
+        {
+          "before": "        def fail(reason):\n            failures.append(reason)\n            _stop_native_probe(wx, gui, timers)\n",
+          "after": "        def fail(reason):\n            failures.append(reason)\n            waiting = state.pop(\"studio_wait\", None)\n            if waiting is not None:\n                # Read-only failure evidence: no widget action, source text or frame locals.\n                try:\n                    studio, reload_voices = waiting\n                    native_api.GetFocus.argtypes = []\n                    native_api.GetFocus.restype = ctypes.c_void_p\n                    focus_handle = int(native_api.GetFocus() or 0)\n                    front_handle = int(foreground() or 0)\n                    wx_focus = wx.Window.FindFocus()\n                    observation = {\n                        \"app_pid\": os.getpid(), \"dialog_hwnd\": int(studio.GetHandle()),\n                        \"dialog_enabled\": bool(studio.IsEnabled()),\n                        \"dialog_intrinsic_enabled\": bool(studio.IsThisEnabled()),\n                        \"reload_hwnd\": int(reload_voices.GetHandle()),\n                        \"reload_enabled\": bool(reload_voices.IsEnabled()),\n                        \"reload_intrinsic_enabled\": bool(reload_voices.IsThisEnabled()),\n                        \"foreground_hwnd\": front_handle,\n                        \"foreground_pid\": io_observer[\"owner_pid\"](native_api, front_handle),\n                        \"native_focus_hwnd\": focus_handle,\n                        \"native_focus_pid\": io_observer[\"owner_pid\"](native_api, focus_handle),\n                        \"wx_focus_hwnd\": int(wx_focus.GetHandle()) if wx_focus is not None else 0,\n                        \"worker_stacks\": [],\n                    }\n                    package_root = Path(studio_module.__file__).resolve().parents[1]\n                    frames = sys._current_frames()\n                    workers = [thread for thread in threading.enumerate()\n                               if thread.name.startswith(\"audio-studio\")]\n                    observation[\"worker_thread_count\"] = len(workers)\n                    for thread in workers[:16]:\n                        locations = []\n                        current = frames.get(thread.ident)\n                        while current is not None and len(locations) < 24:\n                            filename = Path(current.f_code.co_filename)\n                            module = (filename.relative_to(package_root).as_posix()\n                                      if filename.is_relative_to(package_root) else filename.name)\n                            locations.append({\"module\": module, \"function\": current.f_code.co_name,\n                                              \"line\": current.f_lineno})\n                            current = current.f_back\n                        observation[\"worker_stacks\"].append({\n                            \"thread_name\": thread.name[:80], \"thread_id\": thread.ident,\n                            \"locations\": locations, \"truncated\": current is not None,\n                        })\n                    report[\"studio_wait_diagnostics\"] = observation\n                except Exception as error:\n                    report[\"studio_wait_diagnostics\"] = {\"capture_error\": type(error).__name__}\n            _stop_native_probe(wx, gui, timers)\n",
+          "count": 1
+        },
+        {
+          "before": "                yield from wait(lambda: reload_voices.IsEnabled()\n                                and foreground() == studio.GetHandle(),\n                                \"Studio local voice discovery is idle\", 20)\n                press(wx.WXK_F6)\n",
+          "after": "                state[\"studio_wait\"] = (studio, reload_voices)\n                yield from wait(lambda: reload_voices.IsEnabled()\n                                and foreground() == studio.GetHandle(),\n                                \"Studio local voice discovery is idle\", 20)\n                state.pop(\"studio_wait\", None)\n                press(wx.WXK_F6)\n",
+          "count": 1
+        }
+      ],
+      "bytes": 41739,
+      "sha256": "f00a60572e0603a2d0c2257a9c4993ad0dcb2d52c80bdf7ceb13640b2a3047e7"
+    }
+  ],
+  "all_inverses_exact": true,
+  "source_contracts_retained": {
+    "modal_state": 271,
+    "namespace": 13,
+    "landing": 14,
+    "text_reading": 14
+  },
+  "actual_inventory_source": {
+    "receipt": "b0642b1a6d0c771759aa5ae7e2009b69cdbff477",
+    "run": 47163343220,
+    "job": 144456568188,
+    "python_members": 474,
+    "installed_wheel_members_excluding_record": 562,
+    "payload_files": 546,
+    "sql_members": 0,
+    "archive_wheel_members_including_record": 563,
+    "count_definition": "Original independent job counts every regular archive member, including the single RECORD. The unchanged installed comparison skips RECORD because installer metadata is rewritten; the source verifier already validates its complete hash table. New explicit archive count563 is added alongside installed count562."
+  },
+  "diagnostic_packet": "10633cc8f987e66ff2947fbd0184b857398f41ff",
+  "no_application_changes": true,
+  "main_source_research_baseline": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+  "qualification_research_helper": "f51b0afdb7dab4a2e406b6a5c0da9b400868492b",
+  "compile_and_native": "NOT_RUN",
+  "preserved": "All native keyboard/speech assertions, complete before-after inventory,20s Studio predicate,180s research deadline, exact NVDA pins, firewall and owned cleanup.",
+  "supersedes_unpublished_packet": "819eb2024537279f024f94e7acff15a269a33649",
+  "application_baseline_map": [
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "expected": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "actual": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "expected": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+      "actual": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "expected": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+      "actual": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_nvda_text_reading.py",
+      "expected": "752a94b0c2dbec3bcc93347e7dab6bdd6221bd96",
+      "actual": "752a94b0c2dbec3bcc93347e7dab6bdd6221bd96",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "expected": "3fb70317bfde8bbf64145f4a235459a13e1e1fad",
+      "actual": "3fb70317bfde8bbf64145f4a235459a13e1e1fad",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+      "expected": "1661e6a3fceed90d44d3645bc0f330a9024a78c6",
+      "actual": "1661e6a3fceed90d44d3645bc0f330a9024a78c6",
+      "match": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "expected": "fbd9ad6fd89619c39674e27bbe05fb7d4e350647",
+      "actual": "fbd9ad6fd89619c39674e27bbe05fb7d4e350647",
+      "match": true
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "expected": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+      "actual": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_res11_academic_edition_smoke.py",
+      "expected": "27f550ef6389dd533a133e110bf271aa2d3f57b6",
+      "actual": "27f550ef6389dd533a133e110bf271aa2d3f57b6",
+      "match": true
+    },
+    {
+      "path": "carr-library/tests/ui/nvda_capture_plugin.py",
+      "expected": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "actual": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "match": true
+    }
+  ],
+  "corrections": {
+    "workflow_application_baseline": "Replace the unique stale649ca research source baseline with actual6ff at c9ab; qualifier-only diagnostics remain f51.",
+    "digest_metadata": "Earlier packet supplied a byte array to a text SHA256 helper. Recomputed all three metadata fields from exact UTF-8 text; Git blob IDs and inverse source proofs unchanged. Empty,abc,multiblock vectors independently checked.",
+    "diagnostic_peer": "2485e1d59bb3097eee8716a1dd04f123cf9e2e78"
+  },
+  "hash_vectors_verified": true
+}

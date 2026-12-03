@@ -1,0 +1,48 @@
+{
+  "schema": "native-source-review-current52-pin-correction/1",
+  "status": "SOURCE_READY",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "original_failure": {
+    "run_id": 47163343682,
+    "job_id": 144456573483,
+    "log": "2e814560655ba651ccd53672d13bcabbf3efd5d7",
+    "message": "A reviewed helper differs: scripts/ci_check.py"
+  },
+  "paths": {
+    ".github/workflows/carr-trusted-client.yml": "920d06099a7d2979104cb4802431857ab8937a85",
+    "carr-library/tests/ui/native_source_review_smoke.py": "3652ff0dd5c3eb33957ee16d5084226636be70d8"
+  },
+  "tree": "e5d78a0f692a759b98e4c62d07393b34e00d05f6",
+  "changes": {
+    "native_review": [
+      {
+        "before": "IDENTITY_BLOB = \"1dbe916f0a915bc60e405c68296e4f17c41d027b\"",
+        "after": "IDENTITY_BLOB = \"5dc6c08d9903be0b5523982cd8291008e7acea3a\"",
+        "count": 1
+      },
+      {
+        "before": "EXPECTED_PYTHON_FILES = 457",
+        "after": "EXPECTED_PYTHON_FILES = 474",
+        "count": 1
+      }
+    ],
+    "workflow": [
+      {
+        "before": "    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/ui-locale-candidate-20261203-764ac38]",
+        "after": "    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/ui-locale-candidate-20261203-764ac38, resonance/source-review-52d8-20261203-764ac38]",
+        "count": 1
+      }
+    ]
+  },
+  "scope": "Two qualification literals and one additive isolated trigger; all native assertions, source/digest checks, time bounds, installed-origin and source mutation protections unchanged.",
+  "identity_verifier": "The complete INSTALLED_IDENTITY string is byte-identical between original1dbe and actual5dc.",
+  "inventory_proof": {
+    "receipt": "b0642b1a6d0c771759aa5ae7e2009b69cdbff477",
+    "actual_python_files": 474,
+    "actual_archive_entries": 563,
+    "actual_installed_members": 562
+  },
+  "provider_blob": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944",
+  "provider_unchanged": true,
+  "actual_native": "NOT_RUN"
+}

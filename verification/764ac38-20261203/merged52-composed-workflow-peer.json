@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_NO_CONCRETE_BLOCKER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "packet": "dea99efb8ecb6f1fc4fb96dae1950f516b3e5450",
+  "before": "ee92b7b8a7c8353f4de32aac58dbf798c3c1f29d",
+  "candidate": "9611240ce9730d831cba26f5c9eff9b14fb49e7a",
+  "sha256": "13e9da9728c4ce19f2a50512822b09e5974d31887f93e7966163f13cda840812",
+  "inverse": {
+    "forward": true,
+    "inverse": true,
+    "transforms": 2,
+    "appended_job": true
+  },
+  "checks": [
+    "Full two unique replacements and appended job independently reconstruct/reverse the exact workflow; all original source/loopback steps remain.",
+    "Eight full module selectors are added to the existing strict offline source command; no test selector is narrowed or network policy widened.",
+    "New independent10-minute job checks exact GITHUB_SHA/tree, builds one no-deps/no-build-isolation application wheel with the explicit pinned build tools, without installing the app.",
+    "The unchanged current source_wheel verifier signature is exactly (wheel, repository, source_commit); project.parent is the correct repository root and proof source identities are checked.",
+    "Counts are measured from actual non-directory wheel members and verifier-returned runtime/payload inventory, not guessed. Git source identity is rechecked afterward.",
+    "Only application-wheel-source.json under the proof output directory is uploaded. Wheel/runtime/model payload is outside that artifact path."
+  ],
+  "separate_actual_evidence": {
+    "receipt": "b0642b1a6d0c771759aa5ae7e2009b69cdbff477",
+    "run": 47163343220,
+    "job": 144456568188,
+    "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "required_runtime_files": 474,
+    "wheel_members": 563,
+    "payload_files": 546,
+    "application_installation": "NOT_RUN",
+    "native_execution": "NOT_RUN"
+  },
+  "review_execution": "SOURCE_READ_ONLY_NO_LOCAL_EXECUTION",
+  "refs": "NONE"
+}

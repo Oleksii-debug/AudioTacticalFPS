@@ -1,0 +1,346 @@
+{
+  "schema": "resonance-supplied-asr-merged-consumer-rebind/1",
+  "status": "SOURCE_RECONSTRUCTED_INVERSE_VERIFIED_NATIVE_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+    "required_runtime_files": 474,
+    "python_members": 474,
+    "sql_members": 0,
+    "archive_members": 563,
+    "installed_non_record_members": 562,
+    "source_wheel_receipt": "b0642b1a6d0c771759aa5ae7e2009b69cdbff477"
+  },
+  "input_provenance": {
+    "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "metadata_receipt": "9aaaef6a5b255cb6a2d31d1993f970f641c9dffd",
+    "relay_run": 47149326853,
+    "attempt": 2,
+    "job": 144422811826,
+    "session_deleted": true,
+    "input_contract_blob": "22712bb7f5f0090a04f33c9481c18ff54fcd66d6",
+    "input_contract_bytes": 777,
+    "input_contract_sha256": "e427df60857636c7cc320118eb199dfd798325aebba4e41a32741bf3bc1182de"
+  },
+  "original_packet": "80f97896a1999bc3dd6ec2337dcb9dd4d53d81e8",
+  "original_peer": "71a92aabac69722a316ecb328be051ca51ab4397",
+  "prior_source_execution": {
+    "status": "PASS",
+    "run": 47146752321,
+    "job": 144396749205,
+    "tests": 21,
+    "publisher": 13,
+    "input_reader": 8,
+    "receipt": "952128dc15cfcdb11ebd28f8e9cfca4920b25027",
+    "scope": "Earlier exact helper versions only; merged rebind remains to execute."
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr_owner_pack.py",
+      "base_blob": "dd3e6e91c147c2031def8ebbe954146facfc038b",
+      "reason": "Bind the prepared pack to the exact merged consuming application and its two deterministic-LF source helpers; original worker/runtime/model/fixture pins stay unchanged.",
+      "transforms": [
+        {
+          "before": "APP_COMMIT = \"47616c6d0940060fe7286db22a475fbfc279778b\"",
+          "after": "APP_COMMIT = \"52d8e377992ac68c86cf598cdc3f69d15e66c726\"",
+          "count": 1
+        },
+        {
+          "before": "APP_TREE = \"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142\"",
+          "after": "APP_TREE = \"c9abece6d9dd8a49a3280aff2ab9ad623427b492\"",
+          "count": 1
+        },
+        {
+          "before": "abd370ae7ab603c8fda2560187ec1f9b5337ca14",
+          "after": "73cc59dcfdccbed9e9e2babe570293774af4d89d",
+          "count": 1
+        },
+        {
+          "before": "535b8c03046e3b803cb2411cb47fb4c80d7421c2",
+          "after": "14c8d03bafe35778a57862e896e17da57ebc719e",
+          "count": 1
+        }
+      ],
+      "new_blob": "a79f55191a5d2f6b99a3976e2168f7732f681359",
+      "sha256": "9029bdd29c0f89473a082a1b3c4acc15cdf8756a6970d4538284489c0cfddf7c",
+      "bytes": 31163
+    },
+    {
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "base_blob": "86e988915549a788f150568d7ded24edf2ad3f47",
+      "reason": "Rebind only the reused installed CORE admission identity and exact measured inventory; this ASR route does not invoke its MusicGen workload.",
+      "transforms": [
+        {
+          "before": "APP_COMMIT = \"47616c6d0940060fe7286db22a475fbfc279778b\"",
+          "after": "APP_COMMIT = \"52d8e377992ac68c86cf598cdc3f69d15e66c726\"",
+          "count": 1
+        },
+        {
+          "before": "APP_TREE = \"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142\"",
+          "after": "APP_TREE = \"c9abece6d9dd8a49a3280aff2ab9ad623427b492\"",
+          "count": 1
+        },
+        {
+          "before": "        require(len(members) == len({row.filename for row in members}), \"Duplicate wheel members.\")",
+          "after": "        require(len(members) == len({row.filename for row in members}), \"Duplicate wheel members.\")\n        require(len(members) == 563 and sum(row.filename.endswith(\".dist-info/RECORD\") for row in members) == 1,\n                \"The measured complete wheel archive inventory changed.\")",
+          "count": 1
+        },
+        {
+          "before": "require(count == 544, \"The complete installed wheel-member count changed.\")",
+          "after": "require(count == 562, \"The complete installed wheel-member count changed.\")",
+          "count": 1
+        },
+        {
+          "before": "identity[\"verify_packaged_python\"](project, selected) == 457",
+          "after": "identity[\"verify_packaged_python\"](project, selected) == 474",
+          "count": 1
+        },
+        {
+          "before": "\"installed_python_files\": 457,",
+          "after": "\"installed_python_files\": 474,",
+          "count": 1
+        },
+        {
+          "before": "\"installed_wheel_members\": count, \"core_versions\": pins, \"python\": sys.version,",
+          "after": "\"installed_wheel_members\": count, \"wheel_archive_members\": len(members),\n            \"core_versions\": pins, \"python\": sys.version,",
+          "count": 1
+        }
+      ],
+      "new_blob": "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",
+      "sha256": "0156567da5d3dc231123ccef1a2f7f26a303225d340c89722ff23cb9a18933c4",
+      "bytes": 25426
+    },
+    {
+      "path": "carr-library/scripts/qualify_supplied_asr_owner_pack.py",
+      "base_blob": "d1113e297566d129893b33e3e6153411fdf7ee70",
+      "reason": "Rebind the consuming application and exact updated shared installed-admission bytes; preserve both ordinary service modes and all ownership/identity/export/diagnostic checks.",
+      "transforms": [
+        {
+          "before": "APP_COMMIT = \"47616c6d0940060fe7286db22a475fbfc279778b\"",
+          "after": "APP_COMMIT = \"52d8e377992ac68c86cf598cdc3f69d15e66c726\"",
+          "count": 1
+        },
+        {
+          "before": "APP_TREE = \"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142\"",
+          "after": "APP_TREE = \"c9abece6d9dd8a49a3280aff2ab9ad623427b492\"",
+          "count": 1
+        },
+        {
+          "before": "SHARED_SHA = \"04e9dc93cee9023ce706413aee825eb7a0e8171bf8c55a0053d00d5691b6a210\"",
+          "after": "SHARED_SHA = \"0156567da5d3dc231123ccef1a2f7f26a303225d340c89722ff23cb9a18933c4\"",
+          "count": 1
+        }
+      ],
+      "new_blob": "fa338377606113e1ddaaa521438950ccf3f446ea",
+      "sha256": "c3af77fb3f76f63dc72e707ce307f86797e52e0693de4b22af8cbd8f6d7604f0",
+      "bytes": 23670
+    },
+    {
+      "path": "carr-library/scripts/qualify_supplied_asr_owner_pack.ps1",
+      "base_blob": "c10cc5049f61ffda9268c6ae48cd82461853081b",
+      "reason": "Rebind the CORE-state application precondition only; preserve all twelve program paths,24 firewall rules, owned deadlines and finally cleanup.",
+      "transforms": [
+        {
+          "before": "47616c6d0940060fe7286db22a475fbfc279778b",
+          "after": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "count": 1
+        }
+      ],
+      "new_blob": "3c2eafe6a81b7aca75b3562f1243ebc08d7870fe",
+      "sha256": "816a569e226460257f90869a9ff0a83aade1872c87ff868e8ef1b3f404cdde12",
+      "bytes": 8953
+    },
+    {
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "base_blob": "ab04146de1033673f113d4b913a595c6cf24573d",
+      "reason": "Rebind the exact CORE source and measured474 runtime file expectation; retain the existing sealed CORE18 and native-copy/offline installation flow.",
+      "transforms": [
+        {
+          "before": "47616c6d0940060fe7286db22a475fbfc279778b",
+          "after": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "count": 1
+        },
+        {
+          "before": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+          "after": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "count": 1
+        },
+        {
+          "before": "assert proof['required_runtime_files'] == 457",
+          "after": "assert proof['required_runtime_files'] == 474",
+          "count": 1
+        }
+      ],
+      "new_blob": "18f79042d06839850efa175f5b25b69796d6f143",
+      "sha256": "cca7c3dff97eadc66d2d678d9c01c323800152c60d6d3896fb67eccbfa258f9f",
+      "bytes": 10352
+    },
+    {
+      "path": "carr-library/scripts/bind_supplied_asr_owner_handoff.py",
+      "base_blob": "0d4d6269854581ac5382a01b7ea46328ddd00793",
+      "reason": "Separate the immutable476 input provenance from the merged consuming app, and bind the ready owner delivery to measured474 Python/562 installed non-RECORD plus563 archive members.",
+      "transforms": [
+        {
+          "before": "TREE = \"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142\"\n",
+          "after": "TREE = \"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142\"\nINPUT_APPLICATION = \"47616c6d0940060fe7286db22a475fbfc279778b\"\n",
+          "count": 1
+        },
+        {
+          "before": "inputs[\"status\"] == \"PASS\" and inputs[\"application_commit\"] == APP",
+          "after": "inputs[\"status\"] == \"PASS\" and inputs[\"application_commit\"] == INPUT_APPLICATION",
+          "count": 1
+        },
+        {
+          "before": "              \"input_receipt_sha256\": inputs_sha, \"exports_rechecked\": exports,\n",
+          "after": "              \"input_receipt_sha256\": inputs_sha, \"exports_rechecked\": exports,\n              \"input_provenance\": {\"application_commit\": inputs[\"application_commit\"],\n                  \"repository\": inputs[\"repository\"], \"release\": inputs[\"release\"],\n                  \"input_contract_sha256\": inputs[\"input_contract_sha256\"]},\n",
+          "count": 1
+        },
+        {
+          "before": "APP = \"47616c6d0940060fe7286db22a475fbfc279778b\"",
+          "after": "APP = \"52d8e377992ac68c86cf598cdc3f69d15e66c726\"",
+          "count": 1
+        },
+        {
+          "before": "TREE = \"9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142\"",
+          "after": "TREE = \"c9abece6d9dd8a49a3280aff2ab9ad623427b492\"",
+          "count": 1
+        },
+        {
+          "before": "and installed[\"installed_python_files\"] == 457",
+          "after": "and installed[\"installed_python_files\"] == 474",
+          "count": 1
+        },
+        {
+          "before": "and installed[\"installed_wheel_members\"] == 544, \"installed_complete_inventory\")",
+          "after": "and installed[\"installed_wheel_members\"] == 562\n            and installed[\"wheel_archive_members\"] == 563, \"installed_complete_inventory\")",
+          "count": 1
+        }
+      ],
+      "new_blob": "3baae8c94f9438fdc6322329c8a71f8f1b36d499",
+      "sha256": "9a29cc650e3b099618eba622be3f55162cbaf91d7b48ee220df046701cdea2a4",
+      "bytes": 16625
+    },
+    {
+      "path": ".github/workflows/resonance-supplied-asr-owner.yml",
+      "base_blob": "09303b3dcf7e799ad1767641b96b8b6c02e06836",
+      "reason": "Use exact merged consuming checkout and publish its completed handoff/diagnostics with that application identity; all source gates, private-input access, model/runtime inputs and workload remain unchanged.",
+      "transforms": [
+        {
+          "before": "47616c6d0940060fe7286db22a475fbfc279778b",
+          "after": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "count": 3
+        }
+      ],
+      "new_blob": "db3f5661b7c0719becd49b3eed6720a460ef8fce",
+      "sha256": "f19cd3bca3e842f45c89052ace926d9d40bef4ccc5345ace0e688a2b4106d2fa",
+      "bytes": 17016
+    }
+  ],
+  "exact_unchanged_paths": [
+    {
+      "path": "carr-library/scripts/materialize_supplied_asr_inputs.py",
+      "blob": "267df4222b79fc6e9e975a62bb308dc1348e3445"
+    },
+    {
+      "path": "carr-library/scripts/publish_owner_draft.py",
+      "blob": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+    },
+    {
+      "path": "carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt",
+      "blob": "4962bf738dc53cc37c1b5ea54d6b64ad28b1bf49"
+    },
+    {
+      "path": "carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_EN.txt",
+      "blob": "15c1805c019d821168eb1f2573906a7b9a7f097b"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_supplied_asr_owner_inputs.py",
+      "blob": "c22cbda762f1063bbd29487ea21876e940339520"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+      "blob": "5200ea7f3539e827d108e8721896d9749a3ecf32"
+    }
+  ],
+  "final_sources": {
+    "carr-library/scripts/prepare_supplied_asr_owner_pack.py": "a79f55191a5d2f6b99a3976e2168f7732f681359",
+    "carr-library/scripts/qualify_supplied_asr_owner_pack.py": "fa338377606113e1ddaaa521438950ccf3f446ea",
+    "carr-library/scripts/qualify_supplied_asr_owner_pack.ps1": "3c2eafe6a81b7aca75b3562f1243ebc08d7870fe",
+    "carr-library/scripts/materialize_supplied_asr_inputs.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "carr-library/scripts/bind_supplied_asr_owner_handoff.py": "3baae8c94f9438fdc6322329c8a71f8f1b36d499",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "18f79042d06839850efa175f5b25b69796d6f143",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt": "4962bf738dc53cc37c1b5ea54d6b64ad28b1bf49",
+    "carr-library/packaging/SUPPLIED_ASR_OWNER_SETUP_EN.txt": "15c1805c019d821168eb1f2573906a7b9a7f097b",
+    "carr-library/tests/packaging/test_supplied_asr_owner_inputs.py": "c22cbda762f1063bbd29487ea21876e940339520",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    ".github/workflows/resonance-supplied-asr-owner.yml": "db3f5661b7c0719becd49b3eed6720a460ef8fce",
+    "carr-library/packaging/supplied-asr-owner-inputs.json": "22712bb7f5f0090a04f33c9481c18ff54fcd66d6"
+  },
+  "source_api_review": {
+    "complete_merged_tree_leaf_count": 3254,
+    "pinned_preparer_sources": {
+      "unchanged_count": 6,
+      "changed": [
+        {
+          "path": "packaging/build_supplied_asr_companion.py",
+          "before": "abd370ae7ab603c8fda2560187ec1f9b5337ca14",
+          "after": "73cc59dcfdccbed9e9e2babe570293774af4d89d",
+          "scope": "Only deterministic UTF-8/LF text writing."
+        },
+        {
+          "path": "packaging/prepare_native_runtime.py",
+          "before": "535b8c03046e3b803cb2411cb47fb4c80d7421c2",
+          "after": "14c8d03bafe35778a57862e896e17da57ebc719e",
+          "scope": "Only deterministic LF text writing."
+        }
+      ]
+    },
+    "service": {
+      "before": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+      "after": "48fea0d0ec6df370a0d7e466d58245fc09361fde",
+      "scope": "Only explicit -X utf8 on the same owned supplied-worker launch; prepare/run/completed APIs and all other behavior unchanged."
+    },
+    "defaults_exports_scorer": "Byte-identical to476.",
+    "core18_locks_sbom_source_wheel": "Byte-identical to476.",
+    "native_copy": "Merged helper retains plan/download-without-install CLI; the existing CORE preparer separately performs its unchanged offline install."
+  },
+  "preserved": {
+    "source_contracts": 21,
+    "modes": [
+      "uk",
+      "auto"
+    ],
+    "natural_inputs": 3,
+    "expected_exports": 24,
+    "service_seconds": 600,
+    "owner_seconds": 1500,
+    "maximum_log_bytes": 16777216,
+    "firewall_programs": 12,
+    "firewall_rules": 24,
+    "private_diagnostics": true,
+    "public_payload_artifacts": false,
+    "model_and_runtime_pins": "UNCHANGED",
+    "input_reader_and_anonymous_404_guards": "UNCHANGED"
+  },
+  "count_definitions": {
+    "wheel_archive_members": 563,
+    "record_members": 1,
+    "installed_verified_non_record_members": 562,
+    "required_runtime_files": 474,
+    "python_members": 474,
+    "sql_members": 0,
+    "authority_receipt": "b0642b1a6d0c771759aa5ae7e2009b69cdbff477",
+    "authority_raw": "bdd07cc61f67ebd902e58a1a475205c5efbc0429"
+  },
+  "current_execution": {
+    "source_contracts": "NOT_RUN",
+    "powershell_parse": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "private_handoff": "NOT_RUN"
+  },
+  "privacy": "No signed transfer URLs, tokens, private worker bytes, model weights or raw worker diagnostics are present in this source packet."
+}

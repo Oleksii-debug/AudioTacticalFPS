@@ -1,0 +1,49 @@
+{
+  "schema": "retained-asr52-preparation-failure/1",
+  "status": "ORIGINAL_NATIVE_FAILURE_PRESERVED",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "qualification_commit": "6bde4b2ae7bf27a0ba66c1bf864441d3292171bc",
+  "run_id": 47165508573,
+  "job_id": 144464379998,
+  "conclusion": "failure",
+  "original_public_log": "40176cc56137ac0e2fb2d817ca44dfea7f33614e",
+  "observed": {
+    "source_contracts": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private_input_materialization": "PASS",
+    "core18_build_native_prepare_offline_install_selftest_source_proof": "PASS",
+    "companion_preparation": "FAIL",
+    "inference": "NOT_RUN",
+    "exports": "NOT_RUN",
+    "ready_delivery": "NOT_RUN",
+    "private_diagnostic_collection": "PASS",
+    "private_diagnostic_retention": "PASS"
+  },
+  "failed_preparation_seconds_approx": 1.06,
+  "cause": "UNOBSERVED; timing does not establish a cause.",
+  "diagnostics": "Exact original complete diagnostic ZIP is retained only in the authenticated private owner draft; raw stderr and private input bytes are not copied into this public receipt.",
+  "next_read_only_probe": {
+    "source_files": [
+      {
+        "path": "carr-library/scripts/inspect_private_asr_failure.py",
+        "sha": "8d8d2bb497e36c6c8ce73754ddde579f93d78469",
+        "bytes": 8771,
+        "sha256": "c29682ab00120b1f4cab4b99bf539c0ba4e2c22739b0e9f2a315f0770c1c348f"
+      },
+      {
+        "path": ".github/workflows/resonance-asr-private-failure-inspection.yml",
+        "sha": "bb0027ae489a0f51c1af510907c5ffa5a23e19b9",
+        "bytes": 2045,
+        "sha256": "c59f940d95bbc306838afa0b43f16d606b448d2e8f9f79fe13c46d861ff7bff5"
+      }
+    ],
+    "network": "Exact original11,487-byte retained diagnostic archive only; same-repository private draft/asset guards and byte/inner-inventory checks.",
+    "disclosure": "Only literal require() messages and validated function/line coordinates from the already-public pinned preparer; all other private content suppressed.",
+    "private_payload_execution": "NONE",
+    "source_or_app_mutations": "NONE",
+    "refs": "NOT_PUBLISHED"
+  }
+}

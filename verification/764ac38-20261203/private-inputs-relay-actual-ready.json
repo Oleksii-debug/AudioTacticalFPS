@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_PRIVATE_INPUT_RELAY_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "qualification_commit": "243aa87c6f63d6de2ec04d88f7cd41b2a2f43397",
+  "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "run_id": 47149326853,
+  "run_attempt": 2,
+  "job_id": 144422811826,
+  "job_conclusion": "success",
+  "original_log": {
+    "blob": "50eeef3c185428884e2274b95c67289ac18c2ca3",
+    "bytes": 560212,
+    "sha256": "b619624d245cb277f392ee86b9215be777462ebc8cbee38f36b298d28083f71f"
+  },
+  "original_safe_records": [
+    {
+      "timestamp": "2026-12-03T16:44:50.4923020Z",
+      "status": "PASS",
+      "source": "243aa87c6f63d6de2ec04d88f7cd41b2a2f43397",
+      "contracts": [
+        {
+          "module": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+          "passed": 13,
+          "skipped": 0
+        },
+        {
+          "module": "carr-library/tests/packaging/test_owner_input_relay.py",
+          "passed": 33,
+          "skipped": 0
+        }
+      ],
+      "scope": "synthetic boundary tests; no private session or Library transfer"
+    },
+    {
+      "timestamp": "2026-12-03T16:44:50.8754269Z",
+      "status": "PASS",
+      "known_answer_vectors": 3,
+      "tampered_or_malformed_inputs_rejected": 13,
+      "existing_outputs_unchanged": 3,
+      "scope": "public cryptographic and byte-IO contracts; no private session or transfer"
+    },
+    {
+      "timestamp": "2026-12-03T16:44:51.4821678Z",
+      "release_id": 467956780,
+      "status": "KNOWN_SESSION_ABSENT"
+    },
+    {
+      "timestamp": "2026-12-03T16:45:00.5987869Z",
+      "status": "SESSION_READY",
+      "release_id": 468048266,
+      "run_id": "47149326853",
+      "run_attempt": "2",
+      "source": "47616c6d0940060fe7286db22a475fbfc279778b",
+      "expires_at_unix": 1796318998,
+      "last_anonymous_api_request": {
+        "category": "release_metadata",
+        "method": "GET",
+        "api_request": true,
+        "authenticated": false,
+        "status": 404,
+        "observed_at_unix": 1796316300,
+        "rate_headers": {
+          "X-RateLimit-Remaining": "12",
+          "X-RateLimit-Reset": "1796317928",
+          "Retry-After": null
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:16:14.1063386Z",
+      "status": "PRIVATE_INPUTS_READY",
+      "run_id": "47149326853",
+      "run_attempt": "2",
+      "source": "47616c6d0940060fe7286db22a475fbfc279778b",
+      "release_id": 468084801,
+      "asset_count": 8,
+      "session_deleted": true,
+      "packet_commit": "e5da74e9410cd264bd4e8fb8b59c5e3f623901d4"
+    }
+  ],
+  "private_delivery": {
+    "id": 468084801,
+    "tag_name": "resonance-owner-47149326853-2-d7b02d88",
+    "draft": true,
+    "published_at": null,
+    "target_commitish": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "container_target_is_application_source": false,
+    "assets": [
+      {
+        "id": 828203484,
+        "name": "dordiai-core-0.13.1-dev.4-backup-001.zip",
+        "bytes": 441806133,
+        "digest": "sha256:df784b0a8d65ca598dfaa5faf6c8fe118fe9dddef6bfb75b757ecf413ce453ea",
+        "state": "uploaded"
+      },
+      {
+        "id": 828202001,
+        "name": "dordiai-core-0.13.1-dev.4-backup-002.zip",
+        "bytes": 441806133,
+        "digest": "sha256:cec5b88d4cab27cfc6456b5b4bfe52a313f87e173cc719bd50e1bc03314dc11c",
+        "state": "uploaded"
+      },
+      {
+        "id": 828198919,
+        "name": "dordiai-core-0.13.1-dev.4-backup-003.zip",
+        "bytes": 441806133,
+        "digest": "sha256:b28854f1d0884c629f6fb5692c944deb31e1b9c559a240f34a7091a059ed9f86",
+        "state": "uploaded"
+      },
+      {
+        "id": 828200417,
+        "name": "dordiai-core-0.13.1-dev.4-backup-004.zip",
+        "bytes": 441806133,
+        "digest": "sha256:15b80d60e8cd8a7783b1695c34bc9ea1abbf3a1eff26f557e14966dd9cc83a30",
+        "state": "uploaded"
+      },
+      {
+        "id": 828200227,
+        "name": "dordiai-core-0.13.1-dev.4-backup-tools.zip",
+        "bytes": 12649,
+        "digest": "sha256:ae2c21383c23ef8884d7c0cad8b9684327aaae0d9635cca3134c992408b799fb",
+        "state": "uploaded"
+      },
+      {
+        "id": 828198570,
+        "name": "dordiai-private-current-integration-cd179.zip",
+        "bytes": 2090220,
+        "digest": "sha256:f75a0e69579d6537f7f03607c27659e902abd5f0b8558b9dd41e0e68929ce032",
+        "state": "uploaded"
+      },
+      {
+        "id": 828198435,
+        "name": "private-asr-current-host-checkpoint-2026-11-27.zip",
+        "bytes": 269757,
+        "digest": "sha256:e61ece7589fa427176bba0553f214d6ad42d07d1e4fa16e69fdf25c224dd9977",
+        "state": "uploaded"
+      },
+      {
+        "id": 828198759,
+        "name": "res07-small-natural-fleurs-checkpoint-292ae64.zip",
+        "bytes": 5458604,
+        "digest": "sha256:62517961f80e29a1b33049d24973a89a63ba0f80af44f0f4165ea0d040ffa6ff",
+        "state": "uploaded"
+      }
+    ]
+  },
+  "scope": [
+    "Same reviewed receiver attempt2; no replacement session or packet.",
+    "Root submitted exactly one authenticated ciphertext packet after the recorded reset; no fresh pre-submission quota count is claimed.",
+    "Original receiver completed private materialization and canonical draft-only upload of eight original files; remote asset digests independently read after success.",
+    "Original status explicitly confirms session_deleted=true. Private keys/nonces/helpers/complete transfer objects were neither logged nor retained in this receipt.",
+    "13 publisher +33 receiver contracts and three official crypto vectors/13 rejection checks passed in this actual job.",
+    "This is input acquisition/identity/private handoff evidence, not engine execution, output-quality or product acceptance."
+  ],
+  "no_public_payload_artifact": true,
+  "new_engine_execution": "NOT_RUN",
+  "prior_attempts": "Retain first PATCH-identity failure, second unexplained403, and third attempt1 proven quota403 separately; none relabeled by this success."
+}

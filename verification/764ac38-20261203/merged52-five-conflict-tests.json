@@ -1,0 +1,247 @@
+{
+  "schema": "resonance.five-nonpackaging-merge-resolution.v1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "merge_report": "e918f751f846109589725085e47027eb32a0a33f",
+  "base": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+  "ours": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "theirs": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+  "scope": "Exactly five assigned test files; no production, workflow, commit or ref mutation.",
+  "changes": [
+    {
+      "path": "carr-library/tests/audio/test_legacy_playlist.py",
+      "mode": "100644",
+      "base": "482510e974f83995c0b207a6c131591358896a5c",
+      "ours": "c17b8045bdce9c900609d1b6881565c5e02a000d",
+      "theirs": "60b852ebc23afece697edd87cbb5413ab14fadf2",
+      "after": "60b852ebc23afece697edd87cbb5413ab14fadf2",
+      "utf8_bytes": 16723,
+      "sha256": "0d8e54aafe36581672f46c36e075231f7902d22fabf55be6a7af76d9f3872039",
+      "reuse": "theirs",
+      "decision": "Use incoming complete blob: both sides use the same historical v5 fixture and assert_v5_snapshot; consolidate its qualified helper import at module scope. The archived queue assertions and every other test remain.",
+      "from_ours_transforms": [
+        {
+          "before": "from carr_library.ui.audio_studio import StudioController\n",
+          "after": "from carr_library.ui.audio_studio import StudioController\nfrom tests.storage.test_legacy_state_portability import (\n    historical_catalog_v5, assert_v5_snapshot,\n)\n"
+        },
+        {
+          "before": "def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tmp_path):\n    from tests.storage.test_legacy_state_portability import (\n        historical_catalog_v5, assert_v5_snapshot)\n\n",
+          "after": "def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tmp_path):\n"
+        }
+      ],
+      "source_coverage": {
+        "path": "carr-library/tests/audio/test_legacy_playlist.py",
+        "candidate_test_functions": 13,
+        "parents": [
+          {
+            "stage": 2,
+            "original_test_functions": 13,
+            "missing": [],
+            "changed": [
+              "test_archived_queue_import_never_needs_old_absolute_root_or_source_device"
+            ]
+          },
+          {
+            "stage": 3,
+            "original_test_functions": 13,
+            "missing": [],
+            "changed": []
+          }
+        ]
+      },
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_source_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+      "mode": "100644",
+      "base": "b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902",
+      "ours": "db824741555af8782cf09c7b9679715308d7c9a2",
+      "theirs": "7f091d379dc2335a1a340b61e4b792d5c51e9d02",
+      "after": "7f091d379dc2335a1a340b61e4b792d5c51e9d02",
+      "utf8_bytes": 10757,
+      "sha256": "a526835c44225bfc16d38fd7b370cb4fbb64de5a86c8fc769ec091d2f5a327d4",
+      "reuse": "theirs",
+      "decision": "Use incoming complete blob: compile both exact production _studio_text and _play_after_progress AST nodes, binding the real studio_text function. All nine test function bodies are byte-identical on both parents.",
+      "from_ours_transforms": [
+        {
+          "before": "from carr_library.ui.audio_studio import _studio_text\n",
+          "after": "from carr_library.ui.studio_labels import studio_text\n"
+        },
+        {
+          "before": "    module = ast.Module(body=[method], type_ignores=[])\n    namespace = {'Path': Path, '_studio_text': _studio_text,\n                 '__package__': 'carr_library.ui'}\n",
+          "after": "    helper, = [node for node in tree.body if isinstance(node, ast.FunctionDef)\n               and node.name == '_studio_text']\n    module = ast.Module(body=[helper, method], type_ignores=[])\n    namespace = {'Path': Path, 'studio_text': studio_text, '__package__': 'carr_library.ui'}\n"
+        }
+      ],
+      "source_coverage": {
+        "path": "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+        "candidate_test_functions": 9,
+        "parents": [
+          {
+            "stage": 2,
+            "original_test_functions": 9,
+            "missing": [],
+            "changed": []
+          },
+          {
+            "stage": 3,
+            "original_test_functions": 9,
+            "missing": [],
+            "changed": []
+          }
+        ]
+      },
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_source_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_worker_publication.py",
+      "mode": "100644",
+      "base": "979bcf390352ae35661e19a453dc407cbff2e698",
+      "ours": "bffab61dadff96dc63b8404de3af630946eafac5",
+      "theirs": "2066661fc2f462ca72d378c0384e68b607392cca",
+      "after": "46509e3ca2b751c864d2193e4df921a915aa5e75",
+      "utf8_bytes": 31037,
+      "sha256": "1366f816fd870274c2affc8b2bd1e342a66e351b59c6dba11b7011b7d33059da",
+      "reuse": "new reconciled blob",
+      "decision": "Preserve default-cache 256-fragment/60-second before-candidate variant, canonical without-candidate cache variant, and incoming explicit-spill/header variant. Rename only incoming internal boundary to before-candidate-spilled. Incoming test retains cancel/crash only; ours full40 plus2 gives expected42.",
+      "from_ours_transforms": [
+        {
+          "before": "\"\"\"Actual child-process races around the catalog's durable SQLite commit.\n\nOnly scheduling barriers are injected into the trusted child bootstrap. The\napplication, catalog, source retention, extraction, publication and supervisor\nare the real production implementations, with synthetic local documents.\n\"\"\"\n",
+          "after": "\"\"\"Actual child-process races around the catalog's durable SQLite commit.\n\nScheduling barriers and a small SQLite cache are injected into the trusted\nchild bootstrap to expose exact rollback boundaries. The application, catalog,\nsource retention, extraction, publication and supervisor remain the real\nproduction implementations, with synthetic local documents.\n\"\"\"\n"
+        },
+        {
+          "before": "    elif boundary == 'after':\n",
+          "after": "    elif boundary == 'before-candidate-spilled':\n        # Force a real rollback-journal spill before the sidecar candidate can\n        # exist. The production writer, transaction and native owner remain.\n        code += '''\nfrom carr_library.storage.revisions import Storage\n_storage = Storage.__init__\ndef _small_cache(self, *args, **kwargs):\n    _storage(self, *args, **kwargs)\n    self.db.execute('PRAGMA cache_size=1')\n    self.db.execute('PRAGMA cache_spill=1')\nStorage.__init__ = _small_cache\n_candidate = _worker.record_publication_candidate\ndef _before_candidate(root, *args, **kwargs):\n    with (Path(root) / 'library.sqlite-journal').open('rb') as journal:\n        if journal.read(8) != bytes.fromhex('d9d505f920a163d7'):\n            raise RuntimeError('The fixture did not spill a real rollback journal.')\n    _pause()\n    return _candidate(root, *args, **kwargs)\n_worker.record_publication_candidate = _before_candidate\n'''\n    elif boundary == 'after':\n"
+        },
+        {
+          "before": "@pytest.mark.parametrize('kind', ('txt', 'pdf', 'docx'))\n@pytest.mark.parametrize('competitor_kind', ('direct', 'second-request', 'forged-sidecar'))\ndef test_competing_commit_after_kill_does_not_complete_stopped_request(",
+          "after": "@pytest.mark.parametrize('termination', ('cancel', 'crash'))\ndef test_stopped_child_before_candidate_recovers_hot_catalog_and_resumes_owned_source(\n        tmp_path, monkeypatch, termination):\n    app = LibraryApp(tmp_path / 'private')\n    workspace = app.create_workspace('Rollback before candidate')\n    source = _source(tmp_path, 'txt')\n    original = ('Hot journal proof.\\n' + ('Uncommitted source ' + 'x' * 8192 + '\\f') * 4).encode('utf-8')\n    source.write_bytes(original)\n    marker = tmp_path / 'before-candidate'\n    with monkeypatch.context() as scheduling:\n        _barrier(scheduling, marker, boundary='before-candidate-spilled',\n                 exit_after=termination == 'crash')\n        result = worker.run_request(app.root, workspace, source, _metadata(), Config(),\n            cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15.0)\n    # The barrier requires a real SQLite journal header before creating its\n    # marker. Native cleanup happens before ordinary guarded recovery.\n    assert marker.exists(), result\n    assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed'}[termination], result\n    assert not result.get('publication_recovered')\n    record = worker.load_request(app.root, result['request_id'])\n    assert record['publication_candidate'] is None\n    assert record['job'] and record['asset_sha256']\n    assert app.browse(workspace) == ()\n    with app.read(workspace) as db:\n        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0\n        assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0\n        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'\n    assert source.read_bytes() == original\n    source.unlink()\n    resumed = app.resume_import(workspace, result['request_id'])\n    assert resumed['state'] == 'complete', resumed\n    assert resumed['id'] == record['job']\n    assert app.assets.resolve(resumed['asset']).read_bytes() == original\n    assert app.search(workspace, 'Hot journal proof')[0].verified\n\n\n@pytest.mark.parametrize('kind', ('txt', 'pdf', 'docx'))\n@pytest.mark.parametrize('competitor_kind', ('direct', 'second-request', 'forged-sidecar'))\ndef test_competing_commit_after_kill_does_not_complete_stopped_request("
+        }
+      ],
+      "source_coverage": {
+        "path": "carr-library/tests/e2e/test_import_worker_publication.py",
+        "candidate_test_functions": 13,
+        "parents": [
+          {
+            "stage": 2,
+            "original_test_functions": 12,
+            "missing": [],
+            "changed": []
+          },
+          {
+            "stage": 3,
+            "original_test_functions": 12,
+            "missing": [],
+            "changed": [
+              "test_stopped_child_before_candidate_recovers_hot_catalog_and_resumes_owned_source"
+            ]
+          }
+        ]
+      },
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_source_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "mode": "100644",
+      "base": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+      "ours": "a558ffbeac18df33a40a9d47482069f366df39a0",
+      "theirs": "4470eb1716a43371044eaf6cc00170c33c7be441",
+      "after": "a558ffbeac18df33a40a9d47482069f366df39a0",
+      "utf8_bytes": 22181,
+      "sha256": "55ae73ef7173917fb06295a763d6ad156c654721e577cb88d546901e68aa2065",
+      "reuse": "ours",
+      "decision": "Retain ours complete blob: both parents assert current V6 schema in a V5 backup; use CURRENT_SCHEMA_VERSION instead of an incidental literal. All current model/source evidence and four test functions retained.",
+      "from_ours_transforms": [],
+      "source_coverage": {
+        "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+        "candidate_test_functions": 4,
+        "parents": [
+          {
+            "stage": 2,
+            "original_test_functions": 4,
+            "missing": [],
+            "changed": []
+          },
+          {
+            "stage": 3,
+            "original_test_functions": 4,
+            "missing": [],
+            "changed": [
+              "test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore"
+            ]
+          }
+        ]
+      },
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_source_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "mode": "100644",
+      "base": "10a2209c4081fa18da9b3f9e0b6de623b4a58e0a",
+      "ours": "241ecfd76de48ec6d850cdf3a9f4dec74e5e0599",
+      "theirs": "ecdb39d26d5456d93f8be525e1c466fdbe8a0915",
+      "after": "c4a944d65c9318770aeeee19e35101fb267f0200",
+      "utf8_bytes": 6012,
+      "sha256": "2e364fa0eeec5836becfe42785326e676d3f216fcf4a223f7bbe25268b377b44",
+      "reuse": "new reconciled blob",
+      "decision": "Combine incoming explicit backup envelope version5 assertion with ours CURRENT_SCHEMA_VERSION. No configuration parsing/admission/resume/source/receipt assertion removed.",
+      "from_ours_transforms": [
+        {
+          "before": "    assert verify_backup(folder, digest)['schema_version'] == CURRENT_SCHEMA_VERSION\n",
+          "after": "    backup_manifest = verify_backup(folder, digest)\n    assert backup_manifest['version'] == 5\n    assert backup_manifest['schema_version'] == CURRENT_SCHEMA_VERSION\n"
+        }
+      ],
+      "source_coverage": {
+        "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+        "candidate_test_functions": 6,
+        "parents": [
+          {
+            "stage": 2,
+            "original_test_functions": 6,
+            "missing": [],
+            "changed": [
+              "test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority"
+            ]
+          },
+          {
+            "stage": 3,
+            "original_test_functions": 6,
+            "missing": [],
+            "changed": [
+              "test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority"
+            ]
+          }
+        ]
+      },
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_source_readback": "EXACT"
+    }
+  ],
+  "invariants": [
+    "All test function names from both parents are present.",
+    "All original worker test function bodies from ours are byte-identical.",
+    "The incoming worker test body differs only in its unique internal barrier selector; the explicit cache settings and rollback journal magic assertion remain.",
+    "All resolved files contain no merge markers.",
+    "Complete candidate bytes were reconstructed from the original merge output; every outside-conflict automatic change remains.",
+    "Only two new blobs were needed; the remaining three reuse complete existing parent blobs."
+  ],
+  "expected_publication_cases": 42,
+  "qualification": {
+    "python_ast": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "source_execution": "NOT_RUN",
+    "windows": "NOT_RUN"
+  },
+  "peer_map": {
+    "test_import_worker_publication.py": "Root/read-only reviewer should verify the distinct two-case incoming barrier and retained three-case default-cache branch before actual full-module execution.",
+    "test_publication_config_compatibility.py": "Root/read-only reviewer should verify both envelope and current catalog assertions.",
+    "other_three": "Complete selected parent blobs with explicit behavior equivalence and all tests retained; exact transforms provided."
+  }
+}

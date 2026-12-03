@@ -1,0 +1,275 @@
+{
+  "schema": "resonance-source-semantic-merge/1",
+  "status": "SOURCE_REVIEW_CANDIDATE_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": "e92a00910715c4f86d49d9cce5c8b75adf4515dd",
+  "current": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "incoming": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+  "actual_merge_report": "e918f751f846109589725085e47027eb32a0a33f",
+  "selections": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "selected": "adac75e1b50328d903c700ac9de39b6706e6e7f8",
+      "mode": "retain_current_exact",
+      "reason": "Retain typed-plan path plus final cancellation check; incoming only comments/alternate early return."
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "selected": "3b989fba4c7556c8f8102ca8ebc205b043b7495d",
+      "mode": "automatic_union_reviewed",
+      "reason": "Exact current relocation plus incoming MADLAD/SAPI4 allowlists, review and lazy adapter."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "selected": "825923c374903b0427a984c521653e57c975fc0b",
+      "mode": "automatic_union_plus_language",
+      "automatic": "405ff03cb08526f3dc1279b2ffa5a0d1f09c5657",
+      "reason": "Both existing native captions plus incoming setup buttons/status translation; audio setup follows current frame language."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "selected": "fbd9ad6fd89619c39674e27bbe05fb7d4e350647",
+      "mode": "automatic_union_reviewed",
+      "reason": "Current static title/label localization, incoming saved-language callback and guarded library-open behavior."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "selected": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d",
+      "mode": "manual_semantic_union_plus_language",
+      "pure_union": "370a45789bbd611fceb68009240d5c2028c6e006",
+      "reason": "Preserve both captions and full captured-profile relocation; add incoming SAPI4/component actions and audio language handoff."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "selected": "a5a734efac58fa7aa31349023decef835ba1f7d0",
+      "mode": "automatic_union_reviewed",
+      "reason": "Current six relocation templates and all incoming SAPI4/component setup templates retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "selected": "30d33b33505bbc0e9bc964810041e1bb900fabec",
+      "mode": "retain_current_exact",
+      "reason": "Retain live native checkbox role/state/event provider; incoming difference is only a comment."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "selected": "683daef7b62adbe3887678b381b9275032feb54b",
+      "mode": "incoming_complete_superset",
+      "reason": "All three current preceding native captions retained and translated; owned source text/cursor/worker logic unchanged by localization."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "selected": "461623a03459f12085e937e519f32479620afba2",
+      "mode": "automatic_union_reviewed",
+      "reason": "Retain all current static prompt translations plus incoming preceding readonly-field caption."
+    },
+    {
+      "path": "carr-library/tests/ui/test_engine_settings.py",
+      "selected": "68bd7fda7ffdcff4c3cda3fa838425756a3d1201",
+      "mode": "manual_union_plus_language_contract",
+      "pure_union": "2704c4c406188b64bfbe334bcae76acc6cd1dd40",
+      "reason": "Both complete test tails and both fixture buttons retained; incoming component case extended to EN/UK."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/local_component_setup.py",
+      "selected": "5806eecc358a080e353f1d449d01c95fa175d209",
+      "mode": "audio_language_seam",
+      "baseline": "ebd9714be31a2094b45e5b0fb035d66bb4f30473",
+      "reason": "Optional validated audio-only language; no changes to other helper arguments, acquisition consent or subprocess policy."
+    },
+    {
+      "path": "carr-library/tests/ui/test_local_component_setup.py",
+      "selected": "608664ac292c5cfddaab755af774df560954c558",
+      "mode": "audio_language_contract",
+      "baseline": "fd61c76124eba5eeb7df26a9b635ecf58f7f6379",
+      "reason": "Original security/argv checks retained; audio no-option/EN/UK, invalid language/no spawn and real Studio→setup argv cases."
+    }
+  ],
+  "manual_engine": {
+    "incoming": "825a1da3636bb0e8a73680c6fa27eca1367caa4c",
+    "pure_union": {
+      "sha": "370a45789bbd611fceb68009240d5c2028c6e006",
+      "bytes": 19600,
+      "sha256": "5164431da34b20b05422e2e4401d82f9873317dddaeccccc30aa9fd99a8a704a"
+    },
+    "transforms": [
+      {
+        "before": "        self.details = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY)\n",
+        "after": "        layout.Add(wx.StaticText(window, label=self._text(\n            'Selected manifest identity, license and registration status')), 0, wx.ALL, 5)\n        self.details = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY)\n",
+        "count": 1
+      },
+      {
+        "before": "        self.status = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 80))\n",
+        "after": "        layout.Add(wx.StaticText(window, label=self._text(\n            'Local engine operation progress and errors')), 0, wx.ALL, 5)\n        self.status = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 80))\n",
+        "count": 1
+      },
+      {
+        "before": "            ('review', 'Rechec&k selected profile'), ('toggle', '&Enable or disable selected'),",
+        "after": "            ('review', 'Rechec&k selected profile'), ('relocate', '&Locate moved music installation...'),\n            ('toggle', '&Enable or disable selected'),",
+        "count": 1
+      },
+      {
+        "before": "                                 toggle=self.toggle, remove=self.remove, refresh=self.refresh,",
+        "after": "                                 relocate=self.relocate, toggle=self.toggle, remove=self.remove, refresh=self.refresh,",
+        "count": 1
+      },
+      {
+        "before": "            self.buttons[key].Enable(idle and selected)\n",
+        "after": "            self.buttons[key].Enable(idle and selected)\n        self.buttons['relocate'].Enable(idle and selected\n            and self.profiles[self.list.GetSelection()].engine in MUSIC_ENGINES)\n",
+        "count": 1
+      },
+      {
+        "before": "    def toggle(self, event=None):\n",
+        "after": "    def relocate(self, event=None):\n        try:\n            profile = self._selected()\n            if profile.engine not in MUSIC_ENGINES:\n                raise ValueError('Choose a saved local music profile to locate its moved installation.')\n            generation, profiles, reviewed = self.session.generation, self.profiles, self.reviewed\n            selection = self.list.GetSelection()\n            def current_intent():\n                return (self._idle() and self.session.generation == generation\n                        and self.profiles is profiles and self.reviewed is reviewed\n                        and self.list.GetSelection() == selection)\n            picker = self.wx.FileDialog(self.dialog, self._text('Locate the same moved music installation'),\n                wildcard=self._text('JSON manifest (*.json)|*.json'),\n                style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)\n            try:\n                if picker.ShowModal() != self.wx.ID_OK or not current_intent():\n                    return\n                path = picker.GetPath()\n                if not current_intent():\n                    return\n                def moved(result):\n                    self.reviewed = None\n                    self.refresh()\n                    self.report(self._text(\n                        'Updated the location of {name}. Saved scene references and the enabled state are unchanged. No engine has run.',\n                        name=result.name))\n                self.session.submit(self._text('Verifying the complete moved music installation'),\n                    lambda: self.store.relocate(profile, path, cancelled=self.session.stopped),\n                    moved, kind='configure')\n            finally:\n                picker.Destroy()\n        except Exception as exc:\n            self.report(_error_text(exc))\n\n    def toggle(self, event=None):\n",
+        "count": 1
+      }
+    ]
+  },
+  "manual_engine_tests": {
+    "incoming": "b6efc07897b056ba226a324e7277d1229030b8c9",
+    "pure_union": {
+      "sha": "2704c4c406188b64bfbe334bcae76acc6cd1dd40",
+      "bytes": 14479,
+      "sha256": "f33c500bafb948268fe723982290fbbdfd8b5571c894865e431364d87bbcc808"
+    },
+    "transforms": [
+      {
+        "before": "        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}",
+        "after": "        ('choose', 'register', 'review', 'relocate', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}",
+        "count": 1
+      },
+      {
+        "append": "\ndef moved_music_picker(view, tmp_path, *, result=1, on_show=lambda: None):\n    from carr_library.runtime_settings import EngineProfile\n    selected = EngineProfile('a' * 32, 'Користувацька назва {raw}', 'musicgen',\n                             str(tmp_path / 'old' / 'manifest.json'), 'b' * 64, False)\n    view.dialog = object()\n    view.profiles = (selected,)\n    view.list.SetSelection(0)\n    view.wx.ID_OK, view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 1, 2, 4\n    path = str(tmp_path / 'нове розташування' / 'manifest.json')\n    picker = SimpleNamespace(GetPath=Mock(return_value=path), Destroy=Mock())\n    def show():\n        on_show()\n        return result\n    picker.ShowModal = show\n    view.wx.FileDialog = Mock(return_value=picker)\n    view.store.relocate = Mock(return_value=selected)\n    return selected, path, picker\n\n\n@pytest.mark.parametrize('language', ['en', 'uk'])\ndef test_locate_moved_music_runs_in_shared_worker_with_exact_captured_profile(tmp_path, language):\n    view, finish = view_fixture(tmp_path)\n    view.frame.ui_language = language\n    selected, path, picker = moved_music_picker(view, tmp_path)\n    view.controls()\n    assert view.buttons['relocate'].enabled\n    view.relocate()\n    view.store.relocate.assert_not_called()\n    picker.Destroy.assert_called_once()\n    assert view.session.busy and not view.buttons['relocate'].enabled\n    finish()\n    view.store.relocate.assert_called_once_with(selected, path, cancelled=view.session.stopped)\n    assert selected.name in view.status.GetValue()\n    expected_title = ('Locate the same moved music installation' if language == 'en'\n                      else 'Знайти той самий перенесений музичний рушій')\n    assert view.wx.FileDialog.call_args.args[1] == expected_title\n    assert ('No engine has run.' if language == 'en' else 'Рушій не запускався.') in view.status.GetValue()\n    assert not selected.enabled\n\n\n@pytest.mark.parametrize('change', ['selection', 'library', 'close'])\ndef test_moved_music_picker_cannot_publish_after_the_user_intent_changes(tmp_path, change):\n    view, finish = view_fixture(tmp_path)\n    def changed():\n        if change == 'selection':\n            view.list.SetSelection(-1)\n        elif change == 'library':\n            view.frame.library = SimpleNamespace(root=tmp_path / 'another-library')\n        else:\n            view.session.request_close()\n    _, _, picker = moved_music_picker(view, tmp_path, on_show=changed)\n    view.relocate()\n    view.store.relocate.assert_not_called()\n    assert not view.session.busy\n    picker.Destroy.assert_called_once()\n\n\ndef test_cancelling_moved_music_picker_does_not_touch_registration(tmp_path):\n    view, finish = view_fixture(tmp_path)\n    selected, _, picker = moved_music_picker(view, tmp_path, result=0)\n    view.relocate()\n    view.store.relocate.assert_not_called()\n    assert view.profiles == (selected,) and not view.session.busy\n    picker.Destroy.assert_called_once()\n\n\ndef test_failed_moved_music_verification_keeps_the_original_profile_visible(tmp_path):\n    view, finish = view_fixture(tmp_path)\n    selected, _, picker = moved_music_picker(view, tmp_path)\n    view.store.relocate.side_effect = ValueError('The local model manifest has changed.')\n    view.relocate()\n    finish()\n    assert view.profiles == (selected,)\n    assert 'changed' in view.status.GetValue() and 'Updated the location' not in view.status.GetValue()\n    picker.Destroy.assert_called_once()\n\n\ndef test_locate_moved_music_is_unavailable_for_a_speech_profile(tmp_path):\n    view, finish = view_fixture(tmp_path)\n    view.profiles = (profile(),)\n    view.list.SetSelection(0)\n    view.wx.FileDialog = Mock()\n    view.controls()\n    assert not view.buttons['relocate'].enabled\n    view.relocate()\n    view.wx.FileDialog.assert_not_called()\n    assert 'saved local music profile' in view.status.GetValue()\n"
+      }
+    ]
+  },
+  "language_deltas": [
+    {
+      "key": "local-component",
+      "transforms": [
+        {
+          "before": "def launch_component_setup(component, *, library_root=None):",
+          "after": "def launch_component_setup(component, *, library_root=None, ui_language=None):",
+          "count": 1
+        },
+        {
+          "before": "    if component not in _COMPONENTS:\n        raise ValueError('Choose a supported local component.')\n",
+          "after": "    if component not in _COMPONENTS:\n        raise ValueError('Choose a supported local component.')\n    if ui_language is not None and (component != 'audio' or type(ui_language) is not str\n                                    or ui_language not in ('en', 'uk')):\n        raise ValueError('Choose English or Ukrainian for audio setup.')\n",
+          "count": 1
+        },
+        {
+          "before": "    if component == 'audio':\n        command.append('--activate')\n",
+          "after": "    if component == 'audio':\n        command.append('--activate')\n        if ui_language is not None:\n            command.extend(('--language', ui_language))\n",
+          "count": 1
+        }
+      ],
+      "final": {
+        "sha": "5806eecc358a080e353f1d449d01c95fa175d209",
+        "bytes": 4916,
+        "sha256": "cbe68e50642f2c4f74da55bc946df6fe7e14346c33b8402135dd831340e14dbb"
+      }
+    },
+    {
+      "key": "studio",
+      "transforms": [
+        {
+          "before": "            self._audio_setup_process = launch_component_setup('audio')",
+          "after": "            language = 'uk' if getattr(self.parent, 'ui_language', 'en') == 'uk' else 'en'\n            self._audio_setup_process = launch_component_setup('audio', ui_language=language)",
+          "count": 1
+        }
+      ],
+      "final": {
+        "sha": "825923c374903b0427a984c521653e57c975fc0b",
+        "bytes": 144458,
+        "sha256": "1dd10507524299ccd5d07d2d6bc0ab3a537edd15b215889051bf5757140ceb74"
+      }
+    },
+    {
+      "key": "engine",
+      "transforms": [
+        {
+          "before": "        options = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}\n        launch_component_setup(component, **options)",
+          "after": "        options = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}\n        if component == 'audio':\n            options['ui_language'] = 'uk' if getattr(frame, 'ui_language', 'en') == 'uk' else 'en'\n        launch_component_setup(component, **options)",
+          "count": 1
+        }
+      ],
+      "final": {
+        "sha": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d",
+        "bytes": 19732,
+        "sha256": "ef49cf742b504ccb068b4a35dab3ac49110e0a6b91ff3484de0d76c35886ce2b"
+      }
+    },
+    {
+      "key": "engine-tests",
+      "transforms": [
+        {
+          "before": "def test_component_menu_passes_current_library_only_to_library_components(tmp_path, monkeypatch, component):",
+          "after": "@pytest.mark.parametrize('language', ['en', 'uk'])\ndef test_component_menu_passes_current_library_only_to_library_components(tmp_path, monkeypatch, component, language):",
+          "count": 1
+        },
+        {
+          "before": "    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path / 'current-library'), report=Mock())",
+          "after": "    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path / 'current-library'), report=Mock(),\n                            ui_language=language)",
+          "count": 1
+        },
+        {
+          "before": "    expected = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}\n    launch.assert_called_once_with(component, **expected)",
+          "after": "    expected = {'library_root': frame.library.root} if component in ('ukrainian_voices', 'musicgen') else {}\n    if component == 'audio':\n        expected['ui_language'] = language\n    launch.assert_called_once_with(component, **expected)",
+          "count": 1
+        },
+        {
+          "before": "    assert 'Opening' in frame.report.call_args.args[0]",
+          "after": "    assert ('Opening' if language == 'en' else 'Відкриваємо') in frame.report.call_args.args[0]",
+          "count": 1
+        }
+      ],
+      "final": {
+        "sha": "68bd7fda7ffdcff4c3cda3fa838425756a3d1201",
+        "bytes": 14714,
+        "sha256": "be57425ed633ce7ab9c34d2e2c983b1dd04ac24d706ecbef65c12495b9566bad"
+      }
+    },
+    {
+      "key": "local-tests",
+      "transforms": [
+        {
+          "before": "def test_audio_uses_verified_installed_python_and_explicit_console_consent(installed):\n    root, _, calls, process = installed\n    assert setup.launch_component_setup('audio') is process",
+          "after": "@pytest.mark.parametrize('language', [None, 'en', 'uk'])\ndef test_audio_uses_verified_installed_python_and_explicit_console_consent(installed, language):\n    root, _, calls, process = installed\n    assert setup.launch_component_setup('audio', ui_language=language) is process",
+          "count": 1
+        },
+        {
+          "before": "         '--interactive', '--activate', '--pause'],",
+          "after": "         '--interactive', '--activate', *(['--language', language] if language is not None else []), '--pause'],",
+          "count": 1
+        },
+        {
+          "append": "\n\n@pytest.mark.parametrize('component,language', [\n    ('audio', ''), ('audio', 'de'), ('audio', True),\n    ('musicgen', 'uk'), ('ukrainian_voices', 'en'), ('local_model_setup', 'uk'),\n])\ndef test_invalid_setup_language_never_starts_a_process(installed, component, language):\n    _, library, calls, _ = installed\n    with pytest.raises(ValueError, match='English or Ukrainian'):\n        setup.launch_component_setup(component, ui_language=language,\n            **({'library_root': library} if component in ('musicgen', 'ukrainian_voices') else {}))\n    assert calls == []\n\n\n@pytest.mark.parametrize('language', ['en', 'uk'])\ndef test_studio_audio_setup_uses_the_actual_parent_language_without_implicit_download(installed, language):\n    from carr_library.ui.audio_studio import AudioStudioDialog\n    root, _, calls, process = installed\n    view = object.__new__(AudioStudioDialog)\n    view.parent = SimpleNamespace(ui_language=language)\n    messages, errors = [], []\n    view._message = lambda text, **options: messages.append((text, options))\n    view._error = errors.append\n    view.setup_local_audio()\n    assert not errors and view._audio_setup_process is process\n    command, options = calls[0]\n    assert len(calls) == 1 and command[-5:] == ['--interactive', '--activate', '--language', language, '--pause']\n    assert command[:5] == [str(root / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8']\n    assert '--interactive' in command and '--download' not in command\n    assert options['shell'] is False and options['creationflags'] == 0x10\n    assert len(messages) == 1 and messages[0][1] == {'focus': True}\n    assert messages[0][0].startswith('Встановлення аудіокомпонентів відкрито' if language == 'uk'\n                                    else 'Audio setup is open')\n    assert 'YES' in messages[0][0]\n"
+        }
+      ],
+      "final": {
+        "sha": "608664ac292c5cfddaab755af774df560954c558",
+        "bytes": 9685,
+        "sha256": "5f12dcb0eba21ced2f8e6f9c03b6a95ca800a45052f950bf4a7bd234a72a42a6"
+      }
+    }
+  ],
+  "exact_readback": true,
+  "all_transforms_inverse": true,
+  "launcher_decision": {
+    "cmd": "8237cff7bee47d0aafea270700ce145b66d7f849",
+    "native_launcher": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+    "probe": "c372e9dcfc39f72472483baac7bdedc285ab20ea",
+    "reason": "Incoming __main__1bd8/prefs cd7c use saved EN/UK with initial uk; forced launcher uk would override saved EN. Existing incoming test_desktop_preferences84945 tests actual shipped-CMD/CLI precedence."
+  },
+  "protected_scopes": {
+    "music_profile_relocate_method": "byte-identical to current476",
+    "native_checkbox_provider": "current full source retained exact",
+    "studio_native_captions": "both retained",
+    "engine_native_captions": "both retained",
+    "incoming_sapi4_and_component_actions": "full source retained aside from explicit audio language option",
+    "audio_consent": "--interactive/YES unchanged; no --download added",
+    "production_backend_and_model_parameters": "unchanged",
+    "quality_corpus": "untouched; no quality promotion"
+  },
+  "qualification": "Actual compile, complete source modules and native rerun are required on combined source; no execution result inferred."
+}

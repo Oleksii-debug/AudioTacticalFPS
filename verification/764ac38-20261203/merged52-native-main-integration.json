@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_NO_CALLER_OR_SCHEMA_BLOCKER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_before": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "source_overrides": [
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "mode": "100644",
+      "before": "b9194239baba22968aaaa1727cb6c6064573af52",
+      "blob": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "bytes": 29465,
+      "sha256": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725"
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "mode": "100644",
+      "before": "649ca044e57965024721318da300786da3506e0f",
+      "blob": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+      "bytes": 38552,
+      "sha256": "d9ae30591812c49b1f456c7f65ce2c917b61d52eef4f302bdb101bde6c4313f4"
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_nvda_text_reading.py",
+      "mode": "100644",
+      "before": null,
+      "blob": "752a94b0c2dbec3bcc93347e7dab6bdd6221bd96",
+      "bytes": 11257,
+      "sha256": "ff85d2bb72837d8868d413dabb1b72308e636b9ede97c2da3956226548a08b0a",
+      "test_count": 14
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "mode": "100644",
+      "before": "143a2eb32ec3c6cb2d6bcbe9c961792c9961b49a",
+      "blob": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+      "bytes": 11796,
+      "sha256": "f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269",
+      "test_count": 14
+    }
+  ],
+  "unchanged_delivery_caller": {
+    "path": "carr-library/scripts/ci_windows_create_delivery.ps1",
+    "source_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "sha256": "b70bcf4adbd82b260b6455628bf958d1da7aeba853c49c94f1966eea6c8f693b",
+    "change_required": false
+  },
+  "workflow_additions": {
+    "path": ".github/workflows/carr-windows.yml",
+    "before": "048f97a9b6c5db84e09badbd8b0a46b5f2b45ca5",
+    "blob": "41c3e46308270dccae461de8b8aba1cee964b69e",
+    "bytes": 138797,
+    "sha256": "e3e779bb1dda191f42ae1ddbea0ede6c7a3fd86740e07b3a8b6ae7f463a0129a",
+    "transforms": [
+      {
+        "label": "Complete landing and caret-reading source modules on Windows",
+        "before": "            'tests/ui/test_native_installed_origin_guard.py',\n",
+        "after": "            'tests/ui/test_native_installed_origin_guard.py',\n            'tests/ui/test_windows_installed_nvda_smoke.py',\n            'tests/ui/test_native_nvda_text_reading.py',\n",
+        "count": 1
+      },
+      {
+        "label": "Complete landing and caret-reading source modules on Linux",
+        "before": "            tests/ui/test_native_installed_origin_guard.py \\\n",
+        "after": "            tests/ui/test_native_installed_origin_guard.py \\\n            tests/ui/test_windows_installed_nvda_smoke.py \\\n            tests/ui/test_native_nvda_text_reading.py \\\n",
+        "count": 1
+      },
+      {
+        "label": "Installed caret-reading contracts beside unchanged complete landing contracts",
+        "before": "            & $installed -I -B -X utf8 -m unittest discover -s tests/ui -p test_windows_installed_nvda_smoke.py -v 2>&1 | Tee-Object ci-results/full-transfer-nvda-contracts.txt\n            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+        "after": "            & $installed -I -B -X utf8 -m unittest discover -s tests/ui -p test_windows_installed_nvda_smoke.py -v 2>&1 | Tee-Object ci-results/full-transfer-nvda-contracts.txt\n            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n            & $installed -I -B -X utf8 -m unittest discover -s tests/ui -p test_native_nvda_text_reading.py -v 2>&1 | Tee-Object ci-results/full-transfer-nvda-reading-contracts.txt\n            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+        "count": 1
+      }
+    ],
+    "forward": "EXACT",
+    "inverse": "EXACT"
+  },
+  "checks": [
+    "All four full source candidates and their three current preimages independently fetched. Only the requested helper/test paths are selected; no separate qualifier workflow, trust or SourceReview source is copied.",
+    "Landing CLI flags and argument destinations are unchanged. The original NVDA pin/profile/deadlines, five EXPECTED observations, prepare/prepared, read_log, captured_speech and validate_observations functions are byte-identical. The change binds the actual live application and propagates observer errors before/after child completion.",
+    "All original eight retained-announcement test methods remain byte-identical, plus six lifecycle/error contracts, giving 14. The new independent caret-reading module contains 14 complete stdlib methods and loads its exact sibling research helper.",
+    "Research CLI/source_override and report schemas remain compatible. The original 12 required speech assertion names, generated-event sequence/raw text fields, three Studio observations, native identities and no-audio/listening claims are retained.",
+    "Main's installed wrapper computes helper hashes from the current checkout for the research helper, unchanged capture plugin and landing IO parser; it verifies packaged bytes/manifest/helper bytes before and after. No frozen qualifier pin needs to be copied.",
+    "The unchanged delivery script still rederives all 12 research assertions from the same raw owned NVDA event rows and all three Studio observations from exact native PID/HWND/name and fresh IO ranges. The new caret/Control events are additive keyboard evidence and do not remove any original assertion.",
+    "Existing installed unittest discovery already executes the complete revised landing module. Add the complete caret-reading module beside it before private NVDA prepare/run, with unchanged exit-code gate.",
+    "Add both full modules to the existing strict source lists on Windows and Linux beside test_native_installed_origin_guard. Existing 13 namespace guards, all native deadlines/firewalls and full55/transfer/Setup assertions remain unchanged.",
+    "Three workflow additions were applied once and reversed exactly against the root's reviewed combined048f candidate; use these exact fragments if root has other pending workflow changes."
+  ],
+  "boundaries": {
+    "compile": "NOT_RUN",
+    "source_execution": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "new_studio_idle_failure": "Owned separately by product_failures; these four overrides do not claim that native gate is closed.",
+    "refs_changed": false
+  }
+}

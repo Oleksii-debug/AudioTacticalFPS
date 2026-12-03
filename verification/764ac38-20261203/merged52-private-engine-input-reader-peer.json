@@ -1,0 +1,56 @@
+{
+  "schema": "independent-owner-engine-private-input-reader-review/1",
+  "reviewer": "runtime_route",
+  "packet": "566f3520c5edf9aef1f38fefd02080fddb027d5b",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "sources": [
+    {
+      "path": "carr-library/scripts/materialize_owner_engine_input.py",
+      "blob": "8db7213f78759f8d7d321b673f499d90bd643282",
+      "bytes": 12959,
+      "sha256": "3d200c0b6a868a8baeeb56dae4500c216234284154818fe16c531ab8f31fe4d0",
+      "transforms": 17
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_engine_inputs.py",
+      "blob": "5cd8fa222107d7a01f51f7d26994834adc66c3b2",
+      "bytes": 11803,
+      "sha256": "123d84098756c64dd99fce676e9e57f49a654ca90e87ef3637ff128520d33a83",
+      "transforms": 4
+    },
+    {
+      "path": "carr-library/packaging/owner-engine-inputs/piper.json",
+      "blob": "24fd69a06170f44334cdf1eda523d1134863b5c0",
+      "bytes": 772,
+      "sha256": "10a1d964738fb1ff3d9b14c4034236178c3cfb8fbd06f38782a512010d14383c",
+      "transforms": 0
+    },
+    {
+      "path": "carr-library/packaging/owner-engine-inputs/musicgen.json",
+      "blob": "d2c8484c9c326c7e6e3eac7277418e7723fc6711",
+      "bytes": 823,
+      "sha256": "d94ac7c98907f86d672882edb1f49c47eac256d80958a9c0ec59d265220b0ac2",
+      "transforms": 0
+    }
+  ],
+  "baseline_reader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+  "baseline_test_module": "c22cbda762f1063bbd29487ea21876e940339520",
+  "checked": [
+    "Full reader and10-method test source read; all17 reader and4 test transformations apply uniquely and reverse exactly to the prior reviewed source.",
+    "Both admitted contract raw-byte SHA256 pins match their exact committed JSONs; engine-specific repository/name/size/asset-count maps remain closed.",
+    "guard is byte-identical; download is byte-identical except the fixed User-Agent. Same-repository API authentication never follows approved CDN redirects.",
+    "Original ordinary-file, no-replace, size/digest, redirect, connection close and partial cleanup behavior remains.",
+    "Input476 provenance and consuming52 identity are separate receipt fields; runtime/model content is not acquired by this source review.",
+    "Tests explicitly load the new reader and both actual committed contracts; seven other original methods remain and two new cross/unknown-engine refusal methods precede unchanged networking fixtures.",
+    "900-second bounded input-reader deadline accommodates the already-approved760MB delivered kit without altering any model or consumer execution deadline."
+  ],
+  "execution": {
+    "source_tests": "NOT_RUN",
+    "network_download": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "limits": [
+    "Caller must use the exact same-repository workflow token and complete its separate installed/application/kit proof.",
+    "New receipt field names must be consumed explicitly by the forthcoming native owner binder."
+  ]
+}
