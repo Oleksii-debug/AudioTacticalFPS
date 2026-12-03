@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-piper-windows-crt-review/1",
+  "status": "DONE_STATIC_DEPENDENCY_REVIEW",
+  "observed_date_utc": "2026-12-03",
+  "proof": {
+    "file": "pe-dependency-review.json",
+    "bytes": 94832,
+    "sha256": "d501dd147b3b451d60585e8a9528b0554c362c9ba5983afa07af4fbfee84bb55",
+    "git_blob": "715943304c13dd28d0e90ae4f4acb0bb4e2031de"
+  },
+  "source_context": {
+    "original_review": "a32151baa0ca9911267369e787b915b496e8ac31",
+    "unchanged_pin_files_verified_at": "46def4097562f8004662f04001fec26e809b79bf",
+    "source_lock_git_blob": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+    "pe_compatibility_git_blob": "62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32"
+  },
+  "observed": {
+    "piper_archive": {
+      "filename": "piper_windows_amd64.zip",
+      "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+      "size": 22477236
+    },
+    "actual_piper_pe_files": 5,
+    "actual_selected_crt_pe_files": 3,
+    "piper_non_os_symbols_and_ordinals_checked": 319,
+    "unresolved_non_os_symbols": [],
+    "delay_import_directories": "zero in all eight inspected PE files"
+  },
+  "required_owner_local_files": {
+    "msvcp140.dll": {
+      "bytes": 652136,
+      "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+    },
+    "vcruntime140.dll": {
+      "bytes": 124544,
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+    },
+    "vcruntime140_1.dll": {
+      "bytes": 49792,
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    }
+  },
+  "implementation_scope": "Copy the three already admitted owner-local DLLs beside piper.exe, preserve the original manifest and captured licenses/provenance, and bind all files in a separate complete local model manifest before profile registration. The sealed application bundle is read only.",
+  "limitations": [
+    "Static PE and exact pinned byte inspection only; no Windows execution result.",
+    "No installed-application, audio playback, listening-quality or voice-cloning claim.",
+    "No 3e1911 or 46def4 live Piper PASS is asserted by this record.",
+    "No runtime, model, audio or installer binary is included in this evidence commit."
+  ]
+}

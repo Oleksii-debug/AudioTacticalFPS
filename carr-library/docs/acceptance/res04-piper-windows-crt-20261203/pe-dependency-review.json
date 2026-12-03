@@ -1,0 +1,3377 @@
+{
+  "application_source_commit": "a32151baa0ca9911267369e787b915b496e8ac31",
+  "archive": {
+    "filename": "piper_windows_amd64.zip",
+    "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+    "size": 22477236
+  },
+  "piper_import_evidence": {
+    "archive": {
+      "filename": "piper_windows_amd64.zip",
+      "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+      "size": 22477236
+    },
+    "checked_symbols": {
+      "espeak-ng.dll": {
+        "VCRUNTIME140.dll": 9
+      },
+      "onnxruntime.dll": {
+        "MSVCP140.dll": 139,
+        "VCRUNTIME140.dll": 16,
+        "VCRUNTIME140_1.dll": 1
+      },
+      "onnxruntime_providers_shared.dll": {
+        "VCRUNTIME140.dll": 3
+      },
+      "piper.exe": {
+        "MSVCP140.dll": 112,
+        "VCRUNTIME140.dll": 12,
+        "VCRUNTIME140_1.dll": 1,
+        "espeak-ng.dll": 2,
+        "onnxruntime.dll": 1,
+        "piper_phonemize.dll": 5
+      },
+      "piper_phonemize.dll": {
+        "MSVCP140.dll": 2,
+        "VCRUNTIME140.dll": 12,
+        "VCRUNTIME140_1.dll": 1,
+        "espeak-ng.dll": 2,
+        "onnxruntime.dll": 1
+      }
+    },
+    "crt_export_evidence": {
+      "blobs": {
+        "msvcp140.dll": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+        "msvcp140_1.dll": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9",
+        "vcruntime140.dll": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+        "vcruntime140_1.dll": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+      },
+      "path": "carr-library/packaging/native-runtime/pe-compatibility.json",
+      "sha256": "dd2fe3da5bff6d0488f09cded05d9e8a5a87d54edd6ea75cb4084a13c55d9350"
+    },
+    "crt_transitive_imports": {
+      "msvcp140.dll": {
+        "KERNEL32.dll": [
+          "GetModuleHandleExW",
+          "RaiseException",
+          "CompareStringEx",
+          "MultiByteToWideChar",
+          "GetCPInfo",
+          "InitializeSListHead",
+          "WideCharToMultiByte",
+          "LCMapStringEx",
+          "GetLocaleInfoEx",
+          "ReleaseSRWLockExclusive",
+          "AcquireSRWLockExclusive",
+          "CreateDirectoryW",
+          "FindClose",
+          "FindFirstFileExW",
+          "FindNextFileW",
+          "GetDiskFreeSpaceExW",
+          "GetFileAttributesExW",
+          "GetFileInformationByHandle",
+          "GetSystemTimeAsFileTime",
+          "GetCurrentProcessId",
+          "IsProcessorFeaturePresent",
+          "GetProcAddress",
+          "GetModuleHandleW",
+          "CloseThreadpoolWait",
+          "SetThreadpoolWait",
+          "CreateThreadpoolWait",
+          "CloseThreadpoolTimer",
+          "WaitForThreadpoolTimerCallbacks",
+          "SetThreadpoolTimer",
+          "CreateThreadpoolTimer",
+          "GetTickCount64",
+          "GetCurrentProcessorNumber",
+          "FlushProcessWriteBuffers",
+          "CreateSemaphoreExW",
+          "CreateEventExW",
+          "GetTempPathW",
+          "InitOnceExecuteOnce",
+          "GetStringTypeW",
+          "DeleteCriticalSection",
+          "InitializeCriticalSectionEx",
+          "LeaveCriticalSection",
+          "EnterCriticalSection",
+          "GetSystemTimePreciseAsFileTime",
+          "QueryPerformanceFrequency",
+          "QueryPerformanceCounter",
+          "RtlPcToFileHeader",
+          "CloseThreadpoolWork",
+          "SubmitThreadpoolWork",
+          "CreateThreadpoolWork",
+          "FreeLibraryWhenCallbackReturns",
+          "RtlCaptureStackBackTrace",
+          "TryAcquireSRWLockExclusive",
+          "GetLogicalProcessorInformationEx",
+          "GetExitCodeThread",
+          "SwitchToThread",
+          "Sleep",
+          "WaitForSingleObjectEx",
+          "GetCurrentThreadId",
+          "SleepConditionVariableSRW",
+          "WakeAllConditionVariable",
+          "WakeConditionVariable",
+          "FormatMessageA",
+          "LocalFree",
+          "DecodePointer",
+          "EncodePointer",
+          "CreateSymbolicLinkW",
+          "GetFileInformationByHandleEx",
+          "CreateHardLinkW",
+          "CopyFile2",
+          "GetLastError",
+          "CloseHandle",
+          "AreFileApisANSI",
+          "CreateFile2",
+          "SetFileTime",
+          "SetFileInformationByHandle",
+          "SetFileAttributesW"
+        ],
+        "VCRUNTIME140.dll": [
+          "__current_exception_context",
+          "__C_specific_handler",
+          "memcmp",
+          "__uncaught_exceptions",
+          "__uncaught_exception",
+          "memchr",
+          "memmove",
+          "__std_terminate",
+          "_purecall",
+          "memset",
+          "memcpy",
+          "_CxxThrowException",
+          "__AdjustPointer",
+          "__current_exception",
+          "__std_exception_destroy",
+          "__std_type_info_destroy_list",
+          "__std_exception_copy"
+        ],
+        "VCRUNTIME140_1.dll": [
+          "__CxxFrameHandler4"
+        ],
+        "api-ms-win-crt-convert-l1-1-0.dll": [
+          "strtof",
+          "wcstof",
+          "wcstod",
+          "strtod"
+        ],
+        "api-ms-win-crt-environment-l1-1-0.dll": [
+          "_wgetcwd"
+        ],
+        "api-ms-win-crt-filesystem-l1-1-0.dll": [
+          "_wchdir",
+          "_wrename",
+          "_lock_file",
+          "_wrmdir",
+          "_wremove",
+          "_unlock_file"
+        ],
+        "api-ms-win-crt-heap-l1-1-0.dll": [
+          "_callnewh",
+          "malloc",
+          "calloc",
+          "free",
+          "realloc"
+        ],
+        "api-ms-win-crt-locale-l1-1-0.dll": [
+          "_wsetlocale",
+          "___mb_cur_max_func",
+          "localeconv",
+          "setlocale",
+          "___lc_codepage_func",
+          "__pctype_func",
+          "_lock_locales",
+          "_unlock_locales",
+          "___lc_collate_cp_func",
+          "___lc_locale_name_func"
+        ],
+        "api-ms-win-crt-math-l1-1-0.dll": [
+          "pow",
+          "powf",
+          "frexp",
+          "lgammal",
+          "lgammaf",
+          "lgamma",
+          "_fdclass",
+          "_dclass",
+          "_dsign",
+          "_ldclass",
+          "_fdsign"
+        ],
+        "api-ms-win-crt-runtime-l1-1-0.dll": [
+          "_beginthreadex",
+          "_initterm",
+          "_initterm_e",
+          "_endthreadex",
+          "terminate",
+          "_cexit",
+          "_configure_narrow_argv",
+          "_crt_atexit",
+          "_execute_onexit_table",
+          "_register_onexit_function",
+          "_errno",
+          "_initialize_onexit_table",
+          "abort",
+          "_initialize_narrow_environment",
+          "_seh_filter_dll",
+          "_set_new_handler"
+        ],
+        "api-ms-win-crt-stdio-l1-1-0.dll": [
+          "fseek",
+          "_fsopen",
+          "_wfsopen",
+          "fputs",
+          "__acrt_iob_func",
+          "_get_stream_buffer_pointers",
+          "fclose",
+          "fflush",
+          "fgetc",
+          "fgetpos",
+          "fputc",
+          "fgetwc",
+          "fputwc",
+          "ungetwc",
+          "ungetc",
+          "setvbuf",
+          "fwrite",
+          "_fseeki64",
+          "fsetpos",
+          "fread",
+          "__stdio_common_vsprintf_s"
+        ],
+        "api-ms-win-crt-string-l1-1-0.dll": [
+          "strcspn",
+          "tolower",
+          "__strncnt",
+          "wcsnlen",
+          "wcscpy_s",
+          "islower",
+          "_wcsdup",
+          "isspace",
+          "isupper"
+        ],
+        "api-ms-win-crt-time-l1-1-0.dll": [
+          "_Wcsftime",
+          "_W_Gettnames",
+          "_W_Getmonths",
+          "_W_Getdays",
+          "_Gettnames",
+          "_Getmonths",
+          "_Strftime",
+          "_Getdays"
+        ],
+        "api-ms-win-crt-utility-l1-1-0.dll": [
+          "rand_s"
+        ]
+      }
+    },
+    "os_imports": [
+      "advapi32.dll",
+      "api-ms-win-core-debug-l1-1-0.dll",
+      "api-ms-win-core-errorhandling-l1-1-0.dll",
+      "api-ms-win-core-file-l1-1-0.dll",
+      "api-ms-win-core-file-l1-2-0.dll",
+      "api-ms-win-core-handle-l1-1-0.dll",
+      "api-ms-win-core-heap-l1-1-0.dll",
+      "api-ms-win-core-heap-l2-1-0.dll",
+      "api-ms-win-core-interlocked-l1-1-0.dll",
+      "api-ms-win-core-libraryloader-l1-2-0.dll",
+      "api-ms-win-core-localization-l1-2-0.dll",
+      "api-ms-win-core-memory-l1-1-0.dll",
+      "api-ms-win-core-path-l1-1-0.dll",
+      "api-ms-win-core-processenvironment-l1-1-0.dll",
+      "api-ms-win-core-processthreads-l1-1-0.dll",
+      "api-ms-win-core-processthreads-l1-1-1.dll",
+      "api-ms-win-core-processtopology-l1-1-0.dll",
+      "api-ms-win-core-profile-l1-1-0.dll",
+      "api-ms-win-core-rtlsupport-l1-1-0.dll",
+      "api-ms-win-core-string-l1-1-0.dll",
+      "api-ms-win-core-synch-l1-1-0.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "api-ms-win-core-sysinfo-l1-1-0.dll",
+      "api-ms-win-core-sysinfo-l1-2-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-eventing-provider-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "pe": {
+      "espeak-ng.dll": {
+        "delay_import_directory": [
+          0,
+          0
+        ],
+        "exports": {
+          "GetFileLength": 1,
+          "create_text_decoder": 2,
+          "destroy_text_decoder": 3,
+          "espeak_Cancel": 4,
+          "espeak_Char": 5,
+          "espeak_CompileDictionary": 6,
+          "espeak_GetCurrentVoice": 7,
+          "espeak_GetParameter": 8,
+          "espeak_Info": 9,
+          "espeak_Initialize": 10,
+          "espeak_IsPlaying": 11,
+          "espeak_Key": 12,
+          "espeak_ListVoices": 13,
+          "espeak_SetParameter": 14,
+          "espeak_SetPhonemeCallback": 15,
+          "espeak_SetPhonemeTrace": 16,
+          "espeak_SetPunctuationList": 17,
+          "espeak_SetSynthCallback": 18,
+          "espeak_SetUriCallback": 19,
+          "espeak_SetVoiceByFile": 20,
+          "espeak_SetVoiceByName": 21,
+          "espeak_SetVoiceByProperties": 22,
+          "espeak_Synchronize": 23,
+          "espeak_Synth": 24,
+          "espeak_Synth_Mark": 25,
+          "espeak_Terminate": 26,
+          "espeak_TextToPhonemes": 27,
+          "espeak_TextToPhonemesWithTerminator": 28,
+          "espeak_ng_Cancel": 29,
+          "espeak_ng_ClearErrorContext": 30,
+          "espeak_ng_CompileDictionary": 31,
+          "espeak_ng_CompileIntonation": 32,
+          "espeak_ng_CompileIntonationPath": 33,
+          "espeak_ng_CompilePhonemeData": 34,
+          "espeak_ng_CompilePhonemeDataPath": 35,
+          "espeak_ng_EncodingFromName": 36,
+          "espeak_ng_GetSampleRate": 37,
+          "espeak_ng_GetStatusCodeMessage": 38,
+          "espeak_ng_Initialize": 39,
+          "espeak_ng_InitializeOutput": 40,
+          "espeak_ng_InitializePath": 41,
+          "espeak_ng_PrintStatusCodeMessage": 42,
+          "espeak_ng_SetConstF0": 43,
+          "espeak_ng_SetOutputHooks": 44,
+          "espeak_ng_SetParameter": 45,
+          "espeak_ng_SetPhonemeEvents": 46,
+          "espeak_ng_SetPunctuationList": 47,
+          "espeak_ng_SetRandSeed": 48,
+          "espeak_ng_SetVoiceByFile": 49,
+          "espeak_ng_SetVoiceByName": 50,
+          "espeak_ng_SetVoiceByProperties": 51,
+          "espeak_ng_SpeakCharacter": 52,
+          "espeak_ng_SpeakKeyName": 53,
+          "espeak_ng_Synchronize": 54,
+          "espeak_ng_Synthesize": 55,
+          "espeak_ng_SynthesizeMark": 56,
+          "espeak_ng_Terminate": 57,
+          "strncpy0": 58,
+          "text_decoder_decode_string": 59,
+          "text_decoder_decode_string_auto": 60,
+          "text_decoder_decode_string_multibyte": 61,
+          "text_decoder_decode_wstring": 62,
+          "text_decoder_eof": 63,
+          "text_decoder_get_buffer": 64,
+          "text_decoder_getc": 65,
+          "text_decoder_peekc": 66,
+          "utf8_in": 67
+        },
+        "imports": {
+          "ADVAPI32.dll": [
+            {
+              "name": "RegQueryValueExA"
+            },
+            {
+              "name": "RegOpenKeyExA"
+            }
+          ],
+          "KERNEL32.dll": [
+            {
+              "name": "FindNextFileA"
+            },
+            {
+              "name": "FindFirstFileA"
+            },
+            {
+              "name": "FindClose"
+            },
+            {
+              "name": "IsDebuggerPresent"
+            },
+            {
+              "name": "InitializeSListHead"
+            },
+            {
+              "name": "DisableThreadLibraryCalls"
+            },
+            {
+              "name": "GetSystemTimeAsFileTime"
+            },
+            {
+              "name": "GetCurrentThreadId"
+            },
+            {
+              "name": "GetCurrentProcessId"
+            },
+            {
+              "name": "QueryPerformanceCounter"
+            },
+            {
+              "name": "IsProcessorFeaturePresent"
+            },
+            {
+              "name": "TerminateProcess"
+            },
+            {
+              "name": "GetCurrentProcess"
+            },
+            {
+              "name": "SetUnhandledExceptionFilter"
+            },
+            {
+              "name": "UnhandledExceptionFilter"
+            },
+            {
+              "name": "RtlVirtualUnwind"
+            },
+            {
+              "name": "RtlLookupFunctionEntry"
+            },
+            {
+              "name": "RtlCaptureContext"
+            }
+          ],
+          "VCRUNTIME140.dll": [
+            {
+              "name": "wcschr"
+            },
+            {
+              "name": "__C_specific_handler"
+            },
+            {
+              "name": "__std_type_info_destroy_list"
+            },
+            {
+              "name": "memmove"
+            },
+            {
+              "name": "strstr"
+            },
+            {
+              "name": "memcmp"
+            },
+            {
+              "name": "strchr"
+            },
+            {
+              "name": "memcpy"
+            },
+            {
+              "name": "memset"
+            }
+          ],
+          "api-ms-win-crt-convert-l1-1-0.dll": [
+            {
+              "name": "atoi"
+            },
+            {
+              "name": "wcstod"
+            },
+            {
+              "name": "strtol"
+            }
+          ],
+          "api-ms-win-crt-environment-l1-1-0.dll": [
+            {
+              "name": "getenv"
+            }
+          ],
+          "api-ms-win-crt-filesystem-l1-1-0.dll": [
+            {
+              "name": "_stat64i32"
+            },
+            {
+              "name": "remove"
+            }
+          ],
+          "api-ms-win-crt-heap-l1-1-0.dll": [
+            {
+              "name": "free"
+            },
+            {
+              "name": "realloc"
+            },
+            {
+              "name": "calloc"
+            },
+            {
+              "name": "malloc"
+            }
+          ],
+          "api-ms-win-crt-locale-l1-1-0.dll": [
+            {
+              "name": "setlocale"
+            }
+          ],
+          "api-ms-win-crt-math-l1-1-0.dll": [
+            {
+              "name": "sqrt"
+            },
+            {
+              "name": "cos"
+            },
+            {
+              "name": "pow"
+            },
+            {
+              "name": "ldexp"
+            },
+            {
+              "name": "exp"
+            }
+          ],
+          "api-ms-win-crt-runtime-l1-1-0.dll": [
+            {
+              "name": "_errno"
+            },
+            {
+              "name": "strerror_s"
+            },
+            {
+              "name": "_cexit"
+            },
+            {
+              "name": "_execute_onexit_table"
+            },
+            {
+              "name": "_initialize_onexit_table"
+            },
+            {
+              "name": "_initialize_narrow_environment"
+            },
+            {
+              "name": "exit"
+            },
+            {
+              "name": "_initterm"
+            },
+            {
+              "name": "_initterm_e"
+            },
+            {
+              "name": "_seh_filter_dll"
+            },
+            {
+              "name": "_configure_narrow_argv"
+            }
+          ],
+          "api-ms-win-crt-stdio-l1-1-0.dll": [
+            {
+              "name": "fflush"
+            },
+            {
+              "name": "fgets"
+            },
+            {
+              "name": "fopen"
+            },
+            {
+              "name": "fputc"
+            },
+            {
+              "name": "fread"
+            },
+            {
+              "name": "fseek"
+            },
+            {
+              "name": "ftell"
+            },
+            {
+              "name": "feof"
+            },
+            {
+              "name": "fclose"
+            },
+            {
+              "name": "__stdio_common_vfprintf"
+            },
+            {
+              "name": "tmpnam"
+            },
+            {
+              "name": "fgetc"
+            },
+            {
+              "name": "__acrt_iob_func"
+            },
+            {
+              "name": "fwrite"
+            },
+            {
+              "name": "rewind"
+            },
+            {
+              "name": "ungetc"
+            },
+            {
+              "name": "__stdio_common_vsprintf"
+            },
+            {
+              "name": "__stdio_common_vsscanf"
+            }
+          ],
+          "api-ms-win-crt-string-l1-1-0.dll": [
+            {
+              "name": "strncpy"
+            },
+            {
+              "name": "isalnum"
+            },
+            {
+              "name": "isalpha"
+            },
+            {
+              "name": "wcsncmp"
+            },
+            {
+              "name": "_stricmp"
+            },
+            {
+              "name": "_strdup"
+            },
+            {
+              "name": "wcsncpy"
+            },
+            {
+              "name": "strtok"
+            },
+            {
+              "name": "tolower"
+            },
+            {
+              "name": "strncmp"
+            },
+            {
+              "name": "isdigit"
+            },
+            {
+              "name": "strcmp"
+            },
+            {
+              "name": "isspace"
+            }
+          ],
+          "api-ms-win-crt-time-l1-1-0.dll": [
+            {
+              "name": "_time64"
+            }
+          ],
+          "api-ms-win-crt-utility-l1-1-0.dll": [
+            {
+              "name": "qsort"
+            }
+          ]
+        },
+        "ordinal_exports": {
+          "1": null,
+          "10": null,
+          "11": null,
+          "12": null,
+          "13": null,
+          "14": null,
+          "15": null,
+          "16": null,
+          "17": null,
+          "18": null,
+          "19": null,
+          "2": null,
+          "20": null,
+          "21": null,
+          "22": null,
+          "23": null,
+          "24": null,
+          "25": null,
+          "26": null,
+          "27": null,
+          "28": null,
+          "29": null,
+          "3": null,
+          "30": null,
+          "31": null,
+          "32": null,
+          "33": null,
+          "34": null,
+          "35": null,
+          "36": null,
+          "37": null,
+          "38": null,
+          "39": null,
+          "4": null,
+          "40": null,
+          "41": null,
+          "42": null,
+          "43": null,
+          "44": null,
+          "45": null,
+          "46": null,
+          "47": null,
+          "48": null,
+          "49": null,
+          "5": null,
+          "50": null,
+          "51": null,
+          "52": null,
+          "53": null,
+          "54": null,
+          "55": null,
+          "56": null,
+          "57": null,
+          "58": null,
+          "59": null,
+          "6": null,
+          "60": null,
+          "61": null,
+          "62": null,
+          "63": null,
+          "64": null,
+          "65": null,
+          "66": null,
+          "67": null,
+          "7": null,
+          "8": null,
+          "9": null
+        },
+        "sha256": "9588480f8197df62fd8461a8431f8eaec6e8e7749c5ffcbe7fee656fe40a2189",
+        "size": 380928
+      },
+      "onnxruntime.dll": {
+        "delay_import_directory": [
+          0,
+          0
+        ],
+        "exports": {
+          "OrtGetApiBase": 1,
+          "OrtSessionOptionsAppendExecutionProvider_CPU": 2
+        },
+        "imports": {
+          "MSVCP140.dll": [
+            {
+              "name": "??0_Locinfo@std@@QEAA@PEBD@Z"
+            },
+            {
+              "name": "??0?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAA@PEAV?$basic_streambuf@_WU?$char_traits@_W@std@@@1@_N@Z"
+            },
+            {
+              "name": "?imbue@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAA?AVlocale@2@AEBV32@@Z"
+            },
+            {
+              "name": "_Xtime_get_ticks"
+            },
+            {
+              "name": "??5?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@AEAF@Z"
+            },
+            {
+              "name": "_Query_perf_counter"
+            },
+            {
+              "name": "?get@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@H@Z"
+            },
+            {
+              "name": "?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_N@Z"
+            },
+            {
+              "name": "?_Throw_C_error@std@@YAXH@Z"
+            },
+            {
+              "name": "?_Xlength_error@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "_Mtx_destroy_in_situ"
+            },
+            {
+              "name": "_Mtx_lock"
+            },
+            {
+              "name": "_Mtx_init_in_situ"
+            },
+            {
+              "name": "_Mtx_unlock"
+            },
+            {
+              "name": "?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEBD_J@Z"
+            },
+            {
+              "name": "?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEAD_J@Z"
+            },
+            {
+              "name": "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ"
+            },
+            {
+              "name": "?_Pninc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAPEADXZ"
+            },
+            {
+              "name": "??0?$basic_ios@DU?$char_traits@D@std@@@std@@IEAA@XZ"
+            },
+            {
+              "name": "??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z"
+            },
+            {
+              "name": "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+            },
+            {
+              "name": "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+            },
+            {
+              "name": "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ"
+            },
+            {
+              "name": "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+            },
+            {
+              "name": "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z"
+            },
+            {
+              "name": "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+            },
+            {
+              "name": "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z"
+            },
+            {
+              "name": "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+            },
+            {
+              "name": "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z"
+            },
+            {
+              "name": "??1?$basic_ios@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Xout_of_range@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "?uncaught_exception@std@@YA_NXZ"
+            },
+            {
+              "name": "?_Xbad_function_call@std@@YAXXZ"
+            },
+            {
+              "name": "?sputn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@QEAA_JPEB_W_J@Z"
+            },
+            {
+              "name": "?_Osfx@?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAAXXZ"
+            },
+            {
+              "name": "?flush@?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAAAEAV12@XZ"
+            },
+            {
+              "name": "?setstate@?$basic_ios@_WU?$char_traits@_W@std@@@std@@QEAAXH_N@Z"
+            },
+            {
+              "name": "?sputc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@QEAAG_W@Z"
+            },
+            {
+              "name": "??0?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@IEAA@XZ"
+            },
+            {
+              "name": "?_Pninc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@IEAAPEA_WXZ"
+            },
+            {
+              "name": "??0?$basic_ios@_WU?$char_traits@_W@std@@@std@@IEAA@XZ"
+            },
+            {
+              "name": "??0?$basic_iostream@_WU?$char_traits@_W@std@@@std@@QEAA@PEAV?$basic_streambuf@_WU?$char_traits@_W@std@@@1@@Z"
+            },
+            {
+              "name": "??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Lock@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAAXXZ"
+            },
+            {
+              "name": "?_Unlock@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UEAAXXZ"
+            },
+            {
+              "name": "?showmanyc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAA_JXZ"
+            },
+            {
+              "name": "?uflow@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAGXZ"
+            },
+            {
+              "name": "?xsgetn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAA_JPEA_W_J@Z"
+            },
+            {
+              "name": "?xsputn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAA_JPEB_W_J@Z"
+            },
+            {
+              "name": "?setbuf@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAPEAV12@PEA_W_J@Z"
+            },
+            {
+              "name": "?sync@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAHXZ"
+            },
+            {
+              "name": "?imbue@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MEAAXAEBVlocale@2@@Z"
+            },
+            {
+              "name": "??1?$basic_ios@_WU?$char_traits@_W@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "??1?$basic_iostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Xbad_alloc@std@@YAXXZ"
+            },
+            {
+              "name": "?setw@std@@YA?AU?$_Smanip@_J@1@_J@Z"
+            },
+            {
+              "name": "?sputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAA_JPEBD_J@Z"
+            },
+            {
+              "name": "?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z"
+            },
+            {
+              "name": "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ"
+            },
+            {
+              "name": "?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ"
+            },
+            {
+              "name": "?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@P6AAEAVios_base@1@AEAV21@@Z@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_K@Z"
+            },
+            {
+              "name": "?_Getcvt@_Locinfo@std@@QEBA?AU_Cvtvec@@XZ"
+            },
+            {
+              "name": "?id@?$ctype@D@std@@2V0locale@2@A"
+            },
+            {
+              "name": "?unshift@?$codecvt@DDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEAD1AEAPEAD@Z"
+            },
+            {
+              "name": "?_Fiopen@std@@YAPEAU_iobuf@@PEB_WHH@Z"
+            },
+            {
+              "name": "?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXXZ"
+            },
+            {
+              "name": "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A"
+            },
+            {
+              "name": "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z"
+            },
+            {
+              "name": "?_Xinvalid_argument@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "?id@?$ctype@_W@std@@2V0locale@2@A"
+            },
+            {
+              "name": "?classic@locale@std@@SAAEBV12@XZ"
+            },
+            {
+              "name": "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA_N_N@Z"
+            },
+            {
+              "name": "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ"
+            },
+            {
+              "name": "?in@?$codecvt@DDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEBD1AEAPEBDPEAD3AEAPEAD@Z"
+            },
+            {
+              "name": "?out@?$codecvt@DDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEBD1AEAPEBDPEAD3AEAPEAD@Z"
+            },
+            {
+              "name": "_Query_perf_frequency"
+            },
+            {
+              "name": "??1_Locinfo@std@@QEAA@XZ"
+            },
+            {
+              "name": "?_Getfalse@_Locinfo@std@@QEBAPEBDXZ"
+            },
+            {
+              "name": "?_Gettrue@_Locinfo@std@@QEBAPEBDXZ"
+            },
+            {
+              "name": "??0facet@locale@std@@IEAA@_K@Z"
+            },
+            {
+              "name": "??1facet@locale@std@@MEAA@XZ"
+            },
+            {
+              "name": "?imbue@?$basic_ios@_WU?$char_traits@_W@std@@@std@@QEAA?AVlocale@2@AEBV32@@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAAAEAV01@_J@Z"
+            },
+            {
+              "name": "?id@?$numpunct@D@std@@2V0locale@2@A"
+            },
+            {
+              "name": "_Thrd_id"
+            },
+            {
+              "name": "?wclog@std@@3V?$basic_ostream@_WU?$char_traits@_W@std@@@1@A"
+            },
+            {
+              "name": "??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAAAEAV01@K@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAAAEAV01@H@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@K@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@G@Z"
+            },
+            {
+              "name": "?_Syserror_map@std@@YAPEBDH@Z"
+            },
+            {
+              "name": "?_Winerror_map@std@@YAHH@Z"
+            },
+            {
+              "name": "??5?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@AEAH@Z"
+            },
+            {
+              "name": "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z"
+            },
+            {
+              "name": "?cout@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@M@Z"
+            },
+            {
+              "name": "_Thrd_hardware_concurrency"
+            },
+            {
+              "name": "?_Incref@facet@locale@std@@UEAAXXZ"
+            },
+            {
+              "name": "?_Decref@facet@locale@std@@UEAAPEAV_Facet_base@3@XZ"
+            },
+            {
+              "name": "?_Addfac@_Locimp@locale@std@@AEAAXPEAVfacet@23@_K@Z"
+            },
+            {
+              "name": "?in@?$codecvt@_WDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEBD1AEAPEBDPEA_W3AEAPEA_W@Z"
+            },
+            {
+              "name": "?out@?$codecvt@_WDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEB_W1AEAPEB_WPEAD3AEAPEAD@Z"
+            },
+            {
+              "name": "??0?$codecvt@_WDU_Mbstatet@@@std@@QEAA@_K@Z"
+            },
+            {
+              "name": "??1?$codecvt@_WDU_Mbstatet@@@std@@MEAA@XZ"
+            },
+            {
+              "name": "??4?$_Yarn@D@std@@QEAAAEAV01@PEBD@Z"
+            },
+            {
+              "name": "?id@?$codecvt@_WDU_Mbstatet@@@std@@2V0locale@2@A"
+            },
+            {
+              "name": "?_Init@locale@std@@CAPEAV_Locimp@12@_N@Z"
+            },
+            {
+              "name": "?_New_Locimp@_Locimp@locale@std@@CAPEAV123@AEBV123@@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@I@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@PEBX@Z"
+            },
+            {
+              "name": "??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@P6AAEAV01@AEAV01@@Z@Z"
+            },
+            {
+              "name": "??0?$basic_iostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@@Z"
+            },
+            {
+              "name": "?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBADD@Z"
+            },
+            {
+              "name": "?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@D@Z"
+            },
+            {
+              "name": "?cerr@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A"
+            },
+            {
+              "name": "??Bid@locale@std@@QEAA_KXZ"
+            },
+            {
+              "name": "?always_noconv@codecvt_base@std@@QEBA_NXZ"
+            },
+            {
+              "name": "?_Getcat@?$ctype@D@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z"
+            },
+            {
+              "name": "?widen@?$ctype@_W@std@@QEBA_WD@Z"
+            },
+            {
+              "name": "?_Getcat@?$ctype@_W@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z"
+            },
+            {
+              "name": "?getloc@ios_base@std@@QEBA?AVlocale@2@XZ"
+            },
+            {
+              "name": "??1?$basic_istream@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QEAAAEAV01@I@Z"
+            },
+            {
+              "name": "??1?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_J@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@F@Z"
+            },
+            {
+              "name": "?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "??1_Lockit@std@@QEAA@XZ"
+            },
+            {
+              "name": "??0_Lockit@std@@QEAA@H@Z"
+            },
+            {
+              "name": "??0?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z"
+            }
+          ],
+          "VCRUNTIME140.dll": [
+            {
+              "name": "memcpy"
+            },
+            {
+              "name": "memcmp"
+            },
+            {
+              "name": "__std_type_info_compare"
+            },
+            {
+              "name": "memchr"
+            },
+            {
+              "name": "memmove"
+            },
+            {
+              "name": "_purecall"
+            },
+            {
+              "name": "_CxxThrowException"
+            },
+            {
+              "name": "memset"
+            },
+            {
+              "name": "__std_exception_destroy"
+            },
+            {
+              "name": "__current_exception_context"
+            },
+            {
+              "name": "__std_exception_copy"
+            },
+            {
+              "name": "strchr"
+            },
+            {
+              "name": "__current_exception"
+            },
+            {
+              "name": "__std_terminate"
+            },
+            {
+              "name": "__std_type_info_destroy_list"
+            },
+            {
+              "name": "__C_specific_handler"
+            }
+          ],
+          "VCRUNTIME140_1.dll": [
+            {
+              "name": "__CxxFrameHandler4"
+            }
+          ],
+          "api-ms-win-core-debug-l1-1-0.dll": [
+            {
+              "name": "DebugBreak"
+            },
+            {
+              "name": "OutputDebugStringW"
+            },
+            {
+              "name": "IsDebuggerPresent"
+            }
+          ],
+          "api-ms-win-core-errorhandling-l1-1-0.dll": [
+            {
+              "name": "SetLastError"
+            },
+            {
+              "name": "SetUnhandledExceptionFilter"
+            },
+            {
+              "name": "GetLastError"
+            },
+            {
+              "name": "UnhandledExceptionFilter"
+            }
+          ],
+          "api-ms-win-core-file-l1-1-0.dll": [
+            {
+              "name": "GetFinalPathNameByHandleW"
+            },
+            {
+              "name": "FindFirstFileW"
+            },
+            {
+              "name": "GetFileSizeEx"
+            },
+            {
+              "name": "DeleteFileW"
+            },
+            {
+              "name": "ReadFile"
+            },
+            {
+              "name": "CreateDirectoryW"
+            },
+            {
+              "name": "FindClose"
+            },
+            {
+              "name": "FindNextFileW"
+            },
+            {
+              "name": "GetFileAttributesW"
+            },
+            {
+              "name": "SetFilePointerEx"
+            },
+            {
+              "name": "GetFileAttributesA"
+            },
+            {
+              "name": "RemoveDirectoryW"
+            },
+            {
+              "name": "CreateDirectoryA"
+            }
+          ],
+          "api-ms-win-core-file-l1-2-0.dll": [
+            {
+              "name": "CreateFile2"
+            }
+          ],
+          "api-ms-win-core-handle-l1-1-0.dll": [
+            {
+              "name": "CloseHandle"
+            }
+          ],
+          "api-ms-win-core-heap-l1-1-0.dll": [
+            {
+              "name": "HeapFree"
+            },
+            {
+              "name": "HeapAlloc"
+            },
+            {
+              "name": "GetProcessHeap"
+            }
+          ],
+          "api-ms-win-core-heap-l2-1-0.dll": [
+            {
+              "name": "LocalFree"
+            }
+          ],
+          "api-ms-win-core-interlocked-l1-1-0.dll": [
+            {
+              "name": "InitializeSListHead"
+            }
+          ],
+          "api-ms-win-core-libraryloader-l1-2-0.dll": [
+            {
+              "name": "GetModuleFileNameW"
+            },
+            {
+              "name": "GetModuleHandleA"
+            },
+            {
+              "name": "GetModuleHandleExW"
+            },
+            {
+              "name": "LoadLibraryExW"
+            },
+            {
+              "name": "GetModuleHandleW"
+            },
+            {
+              "name": "GetModuleFileNameA"
+            },
+            {
+              "name": "GetProcAddress"
+            },
+            {
+              "name": "FreeLibrary"
+            }
+          ],
+          "api-ms-win-core-localization-l1-2-0.dll": [
+            {
+              "name": "FormatMessageW"
+            },
+            {
+              "name": "FormatMessageA"
+            }
+          ],
+          "api-ms-win-core-memory-l1-1-0.dll": [
+            {
+              "name": "MapViewOfFile"
+            },
+            {
+              "name": "CreateFileMappingW"
+            },
+            {
+              "name": "UnmapViewOfFile"
+            }
+          ],
+          "api-ms-win-core-path-l1-1-0.dll": [
+            {
+              "name": "PathCchRemoveFileSpec"
+            },
+            {
+              "name": "PathCchRemoveBackslash"
+            }
+          ],
+          "api-ms-win-core-processenvironment-l1-1-0.dll": [
+            {
+              "name": "GetEnvironmentVariableA"
+            }
+          ],
+          "api-ms-win-core-processthreads-l1-1-0.dll": [
+            {
+              "name": "TerminateProcess"
+            },
+            {
+              "name": "GetCurrentThread"
+            },
+            {
+              "name": "GetCurrentProcessId"
+            },
+            {
+              "name": "GetCurrentProcess"
+            },
+            {
+              "name": "GetCurrentThreadId"
+            }
+          ],
+          "api-ms-win-core-processthreads-l1-1-1.dll": [
+            {
+              "name": "IsProcessorFeaturePresent"
+            },
+            {
+              "name": "GetCurrentProcessorNumber"
+            }
+          ],
+          "api-ms-win-core-processtopology-l1-1-0.dll": [
+            {
+              "name": "SetThreadGroupAffinity"
+            }
+          ],
+          "api-ms-win-core-profile-l1-1-0.dll": [
+            {
+              "name": "QueryPerformanceCounter"
+            }
+          ],
+          "api-ms-win-core-rtlsupport-l1-1-0.dll": [
+            {
+              "name": "RtlLookupFunctionEntry"
+            },
+            {
+              "name": "RtlVirtualUnwind"
+            },
+            {
+              "name": "RtlCaptureContext"
+            }
+          ],
+          "api-ms-win-core-string-l1-1-0.dll": [
+            {
+              "name": "MultiByteToWideChar"
+            },
+            {
+              "name": "WideCharToMultiByte"
+            }
+          ],
+          "api-ms-win-core-synch-l1-1-0.dll": [
+            {
+              "name": "WaitForSingleObject"
+            },
+            {
+              "name": "ReleaseSRWLockExclusive"
+            },
+            {
+              "name": "AcquireSRWLockExclusive"
+            },
+            {
+              "name": "AcquireSRWLockShared"
+            },
+            {
+              "name": "ReleaseSRWLockShared"
+            }
+          ],
+          "api-ms-win-core-synch-l1-2-0.dll": [
+            {
+              "name": "Sleep"
+            },
+            {
+              "name": "InitOnceComplete"
+            },
+            {
+              "name": "InitOnceBeginInitialize"
+            },
+            {
+              "name": "WakeAllConditionVariable"
+            },
+            {
+              "name": "WakeConditionVariable"
+            },
+            {
+              "name": "SleepConditionVariableSRW"
+            }
+          ],
+          "api-ms-win-core-sysinfo-l1-1-0.dll": [
+            {
+              "name": "GetSystemTimeAsFileTime"
+            },
+            {
+              "name": "GetLogicalProcessorInformationEx"
+            },
+            {
+              "name": "GetSystemInfo"
+            }
+          ],
+          "api-ms-win-core-sysinfo-l1-2-0.dll": [
+            {
+              "name": "GetSystemTimePreciseAsFileTime"
+            }
+          ],
+          "api-ms-win-crt-convert-l1-1-0.dll": [
+            {
+              "name": "atoi"
+            },
+            {
+              "name": "_strtoi64"
+            },
+            {
+              "name": "strtof"
+            },
+            {
+              "name": "strtol"
+            },
+            {
+              "name": "strtoll"
+            },
+            {
+              "name": "strtoull"
+            },
+            {
+              "name": "strtod"
+            }
+          ],
+          "api-ms-win-crt-filesystem-l1-1-0.dll": [
+            {
+              "name": "_lock_file"
+            },
+            {
+              "name": "_unlock_file"
+            },
+            {
+              "name": "_wstat64i32"
+            },
+            {
+              "name": "_fstat64i32"
+            }
+          ],
+          "api-ms-win-crt-heap-l1-1-0.dll": [
+            {
+              "name": "_callnewh"
+            },
+            {
+              "name": "_aligned_malloc"
+            },
+            {
+              "name": "_aligned_free"
+            },
+            {
+              "name": "calloc"
+            },
+            {
+              "name": "free"
+            },
+            {
+              "name": "malloc"
+            }
+          ],
+          "api-ms-win-crt-locale-l1-1-0.dll": [
+            {
+              "name": "_free_locale"
+            },
+            {
+              "name": "_create_locale"
+            },
+            {
+              "name": "localeconv"
+            }
+          ],
+          "api-ms-win-crt-math-l1-1-0.dll": [
+            {
+              "name": "acosf"
+            },
+            {
+              "name": "_fdclass"
+            },
+            {
+              "name": "_dclass"
+            },
+            {
+              "name": "pow"
+            },
+            {
+              "name": "cosf"
+            },
+            {
+              "name": "powf"
+            },
+            {
+              "name": "coshf"
+            },
+            {
+              "name": "exp"
+            },
+            {
+              "name": "sin"
+            },
+            {
+              "name": "sinf"
+            },
+            {
+              "name": "expf"
+            },
+            {
+              "name": "floor"
+            },
+            {
+              "name": "atanf"
+            },
+            {
+              "name": "sinhf"
+            },
+            {
+              "name": "asinf"
+            },
+            {
+              "name": "ceil"
+            },
+            {
+              "name": "floorf"
+            },
+            {
+              "name": "ldexp"
+            },
+            {
+              "name": "sqrt"
+            },
+            {
+              "name": "_dsign"
+            },
+            {
+              "name": "sqrtf"
+            },
+            {
+              "name": "fmod"
+            },
+            {
+              "name": "tanhf"
+            },
+            {
+              "name": "fmodf"
+            },
+            {
+              "name": "roundf"
+            },
+            {
+              "name": "log"
+            },
+            {
+              "name": "log10"
+            },
+            {
+              "name": "fmax"
+            },
+            {
+              "name": "tanf"
+            },
+            {
+              "name": "scalbnf"
+            },
+            {
+              "name": "ilogb"
+            },
+            {
+              "name": "scalbn"
+            },
+            {
+              "name": "ilogbf"
+            },
+            {
+              "name": "ceilf"
+            },
+            {
+              "name": "llroundl"
+            },
+            {
+              "name": "rint"
+            },
+            {
+              "name": "rintf"
+            },
+            {
+              "name": "tanh"
+            },
+            {
+              "name": "cos"
+            },
+            {
+              "name": "logf"
+            },
+            {
+              "name": "remainderf"
+            },
+            {
+              "name": "_fdsign"
+            },
+            {
+              "name": "asinhf"
+            },
+            {
+              "name": "atanhf"
+            },
+            {
+              "name": "acoshf"
+            },
+            {
+              "name": "log2"
+            },
+            {
+              "name": "log1pf"
+            },
+            {
+              "name": "nearbyintf"
+            },
+            {
+              "name": "log2f"
+            }
+          ],
+          "api-ms-win-crt-runtime-l1-1-0.dll": [
+            {
+              "name": "_register_onexit_function"
+            },
+            {
+              "name": "_initialize_onexit_table"
+            },
+            {
+              "name": "_initialize_narrow_environment"
+            },
+            {
+              "name": "_configure_narrow_argv"
+            },
+            {
+              "name": "_seh_filter_dll"
+            },
+            {
+              "name": "_initterm_e"
+            },
+            {
+              "name": "_initterm"
+            },
+            {
+              "name": "abort"
+            },
+            {
+              "name": "_set_errno"
+            },
+            {
+              "name": "_crt_atexit"
+            },
+            {
+              "name": "strerror"
+            },
+            {
+              "name": "strerror_s"
+            },
+            {
+              "name": "_execute_onexit_table"
+            },
+            {
+              "name": "_set_doserrno"
+            },
+            {
+              "name": "_invalid_parameter_noinfo"
+            },
+            {
+              "name": "_beginthreadex"
+            },
+            {
+              "name": "__doserrno"
+            },
+            {
+              "name": "_cexit"
+            },
+            {
+              "name": "_invalid_parameter_noinfo_noreturn"
+            },
+            {
+              "name": "terminate"
+            },
+            {
+              "name": "_errno"
+            }
+          ],
+          "api-ms-win-crt-stdio-l1-1-0.dll": [
+            {
+              "name": "_fseeki64"
+            },
+            {
+              "name": "fputc"
+            },
+            {
+              "name": "fread"
+            },
+            {
+              "name": "_get_stream_buffer_pointers"
+            },
+            {
+              "name": "setvbuf"
+            },
+            {
+              "name": "fsetpos"
+            },
+            {
+              "name": "fgetc"
+            },
+            {
+              "name": "__stdio_common_vsnprintf_s"
+            },
+            {
+              "name": "_sopen_s"
+            },
+            {
+              "name": "ungetc"
+            },
+            {
+              "name": "__stdio_common_vswprintf"
+            },
+            {
+              "name": "_wsopen_s"
+            },
+            {
+              "name": "__stdio_common_vsprintf_s"
+            },
+            {
+              "name": "fwrite"
+            },
+            {
+              "name": "__acrt_iob_func"
+            },
+            {
+              "name": "fflush"
+            },
+            {
+              "name": "fgetpos"
+            },
+            {
+              "name": "fclose"
+            },
+            {
+              "name": "__stdio_common_vfprintf"
+            },
+            {
+              "name": "__stdio_common_vsprintf"
+            },
+            {
+              "name": "_read"
+            },
+            {
+              "name": "_write"
+            },
+            {
+              "name": "_close"
+            }
+          ],
+          "api-ms-win-crt-string-l1-1-0.dll": [
+            {
+              "name": "strcmp"
+            },
+            {
+              "name": "isalnum"
+            },
+            {
+              "name": "towlower"
+            },
+            {
+              "name": "strncmp"
+            },
+            {
+              "name": "isalpha"
+            },
+            {
+              "name": "_towlower_l"
+            },
+            {
+              "name": "_towupper_l"
+            },
+            {
+              "name": "strnlen"
+            },
+            {
+              "name": "strncpy_s"
+            },
+            {
+              "name": "isspace"
+            },
+            {
+              "name": "isdigit"
+            },
+            {
+              "name": "tolower"
+            }
+          ],
+          "api-ms-win-crt-time-l1-1-0.dll": [
+            {
+              "name": "_difftime64"
+            },
+            {
+              "name": "_localtime64_s"
+            },
+            {
+              "name": "_gmtime64_s"
+            },
+            {
+              "name": "_mktime64"
+            },
+            {
+              "name": "wcsftime"
+            }
+          ],
+          "api-ms-win-eventing-provider-l1-1-0.dll": [
+            {
+              "name": "EventSetInformation"
+            },
+            {
+              "name": "EventWriteTransfer"
+            },
+            {
+              "name": "EventUnregister"
+            },
+            {
+              "name": "EventRegister"
+            }
+          ]
+        },
+        "ordinal_exports": {
+          "1": null,
+          "2": null
+        },
+        "sha256": "a630f67f4a82b6689e4178bf81d362d945522dd907b2a92cb43cebf72c83a06f",
+        "size": 9271704
+      },
+      "onnxruntime_providers_shared.dll": {
+        "delay_import_directory": [
+          0,
+          0
+        ],
+        "exports": {
+          "Provider_GetHost": 1,
+          "Provider_SetHost": 2
+        },
+        "imports": {
+          "VCRUNTIME140.dll": [
+            {
+              "name": "__std_type_info_destroy_list"
+            },
+            {
+              "name": "memset"
+            },
+            {
+              "name": "__C_specific_handler"
+            }
+          ],
+          "api-ms-win-core-debug-l1-1-0.dll": [
+            {
+              "name": "IsDebuggerPresent"
+            }
+          ],
+          "api-ms-win-core-errorhandling-l1-1-0.dll": [
+            {
+              "name": "UnhandledExceptionFilter"
+            },
+            {
+              "name": "SetUnhandledExceptionFilter"
+            }
+          ],
+          "api-ms-win-core-interlocked-l1-1-0.dll": [
+            {
+              "name": "InitializeSListHead"
+            }
+          ],
+          "api-ms-win-core-libraryloader-l1-2-0.dll": [
+            {
+              "name": "DisableThreadLibraryCalls"
+            }
+          ],
+          "api-ms-win-core-processthreads-l1-1-0.dll": [
+            {
+              "name": "GetCurrentThreadId"
+            },
+            {
+              "name": "GetCurrentProcessId"
+            },
+            {
+              "name": "GetCurrentProcess"
+            },
+            {
+              "name": "TerminateProcess"
+            }
+          ],
+          "api-ms-win-core-processthreads-l1-1-1.dll": [
+            {
+              "name": "IsProcessorFeaturePresent"
+            }
+          ],
+          "api-ms-win-core-profile-l1-1-0.dll": [
+            {
+              "name": "QueryPerformanceCounter"
+            }
+          ],
+          "api-ms-win-core-rtlsupport-l1-1-0.dll": [
+            {
+              "name": "RtlCaptureContext"
+            },
+            {
+              "name": "RtlLookupFunctionEntry"
+            },
+            {
+              "name": "RtlVirtualUnwind"
+            }
+          ],
+          "api-ms-win-core-sysinfo-l1-1-0.dll": [
+            {
+              "name": "GetSystemTimeAsFileTime"
+            }
+          ],
+          "api-ms-win-crt-runtime-l1-1-0.dll": [
+            {
+              "name": "_cexit"
+            },
+            {
+              "name": "_initterm"
+            },
+            {
+              "name": "_execute_onexit_table"
+            },
+            {
+              "name": "_initialize_onexit_table"
+            },
+            {
+              "name": "_configure_narrow_argv"
+            },
+            {
+              "name": "_initterm_e"
+            },
+            {
+              "name": "_initialize_narrow_environment"
+            },
+            {
+              "name": "_seh_filter_dll"
+            }
+          ]
+        },
+        "ordinal_exports": {
+          "1": null,
+          "2": null
+        },
+        "sha256": "71705b9bd76baced583eb37fe5ec2101946b4de50f1e9bdb156109f7e8082980",
+        "size": 22424
+      },
+      "piper.exe": {
+        "delay_import_directory": [
+          0,
+          0
+        ],
+        "exports": {},
+        "imports": {
+          "KERNEL32.dll": [
+            {
+              "name": "InitializeSListHead"
+            },
+            {
+              "name": "GetSystemTimeAsFileTime"
+            },
+            {
+              "name": "QueryPerformanceCounter"
+            },
+            {
+              "name": "TerminateProcess"
+            },
+            {
+              "name": "GetCurrentProcess"
+            },
+            {
+              "name": "IsProcessorFeaturePresent"
+            },
+            {
+              "name": "SetUnhandledExceptionFilter"
+            },
+            {
+              "name": "UnhandledExceptionFilter"
+            },
+            {
+              "name": "IsDebuggerPresent"
+            },
+            {
+              "name": "RtlVirtualUnwind"
+            },
+            {
+              "name": "GetStdHandle"
+            },
+            {
+              "name": "WriteFile"
+            },
+            {
+              "name": "GetCurrentProcessId"
+            },
+            {
+              "name": "GetCurrentThreadId"
+            },
+            {
+              "name": "GetModuleFileNameW"
+            },
+            {
+              "name": "GetDynamicTimeZoneInformation"
+            },
+            {
+              "name": "GetConsoleMode"
+            },
+            {
+              "name": "WriteConsoleA"
+            },
+            {
+              "name": "SetConsoleOutputCP"
+            },
+            {
+              "name": "GetConsoleScreenBufferInfo"
+            },
+            {
+              "name": "SetConsoleTextAttribute"
+            },
+            {
+              "name": "FormatMessageA"
+            },
+            {
+              "name": "GetLocaleInfoEx"
+            },
+            {
+              "name": "GetFullPathNameW"
+            },
+            {
+              "name": "AreFileApisANSI"
+            },
+            {
+              "name": "GetLastError"
+            },
+            {
+              "name": "GetModuleHandleW"
+            },
+            {
+              "name": "MultiByteToWideChar"
+            },
+            {
+              "name": "WideCharToMultiByte"
+            },
+            {
+              "name": "ReleaseSRWLockExclusive"
+            },
+            {
+              "name": "AcquireSRWLockExclusive"
+            },
+            {
+              "name": "WakeAllConditionVariable"
+            },
+            {
+              "name": "SleepConditionVariableSRW"
+            },
+            {
+              "name": "RtlCaptureContext"
+            },
+            {
+              "name": "RtlLookupFunctionEntry"
+            },
+            {
+              "name": "LocalFree"
+            }
+          ],
+          "MSVCP140.dll": [
+            {
+              "name": "?unshift@?$codecvt@DDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEAD1AEAPEAD@Z"
+            },
+            {
+              "name": "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z"
+            },
+            {
+              "name": "??Bios_base@std@@QEBA_NXZ"
+            },
+            {
+              "name": "?good@ios_base@std@@QEBA_NXZ"
+            },
+            {
+              "name": "?flags@ios_base@std@@QEBAHXZ"
+            },
+            {
+              "name": "?width@ios_base@std@@QEBA_JXZ"
+            },
+            {
+              "name": "?width@ios_base@std@@QEAA_J_J@Z"
+            },
+            {
+              "name": "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ"
+            },
+            {
+              "name": "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ"
+            },
+            {
+              "name": "?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ"
+            },
+            {
+              "name": "?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z"
+            },
+            {
+              "name": "?sputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAA_JPEBD_J@Z"
+            },
+            {
+              "name": "?eback@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBAPEADXZ"
+            },
+            {
+              "name": "?gptr@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBAPEADXZ"
+            },
+            {
+              "name": "?pbase@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBAPEADXZ"
+            },
+            {
+              "name": "?pptr@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBAPEADXZ"
+            },
+            {
+              "name": "?egptr@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBAPEADXZ"
+            },
+            {
+              "name": "?gbump@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXH@Z"
+            },
+            {
+              "name": "?setg@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXPEAD00@Z"
+            },
+            {
+              "name": "?epptr@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBAPEADXZ"
+            },
+            {
+              "name": "?_Gndec@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAPEADXZ"
+            },
+            {
+              "name": "?_Gninc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAPEADXZ"
+            },
+            {
+              "name": "?_Gnavail@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBA_JXZ"
+            },
+            {
+              "name": "?pbump@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXH@Z"
+            },
+            {
+              "name": "?setp@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXPEAD0@Z"
+            },
+            {
+              "name": "?setp@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXPEAD00@Z"
+            },
+            {
+              "name": "?_Pninc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAPEADXZ"
+            },
+            {
+              "name": "?_Pnavail@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEBA_JXZ"
+            },
+            {
+              "name": "?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXXZ"
+            },
+            {
+              "name": "?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAAXPEAPEAD0PEAH001@Z"
+            },
+            {
+              "name": "?in@?$codecvt@DDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEBD1AEAPEBDPEAD3AEAPEAD@Z"
+            },
+            {
+              "name": "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+            },
+            {
+              "name": "??1?$basic_ios@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z"
+            },
+            {
+              "name": "?tie@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBAPEAV?$basic_ostream@DU?$char_traits@D@std@@@2@XZ"
+            },
+            {
+              "name": "?rdbuf@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBAPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@XZ"
+            },
+            {
+              "name": "?fill@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBADXZ"
+            },
+            {
+              "name": "?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBADD@Z"
+            },
+            {
+              "name": "??0?$basic_ios@DU?$char_traits@D@std@@@std@@IEAA@XZ"
+            },
+            {
+              "name": "??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z"
+            },
+            {
+              "name": "??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@P6AAEAV01@AEAV01@@Z@Z"
+            },
+            {
+              "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_J@Z"
+            },
+            {
+              "name": "?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@D@Z"
+            },
+            {
+              "name": "?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEBD_J@Z"
+            },
+            {
+              "name": "?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ"
+            },
+            {
+              "name": "??0?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z"
+            },
+            {
+              "name": "??1?$basic_istream@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA_N_N@Z"
+            },
+            {
+              "name": "??0?$basic_iostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@@Z"
+            },
+            {
+              "name": "??1?$basic_iostream@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+            },
+            {
+              "name": "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z"
+            },
+            {
+              "name": "?_Fiopen@std@@YAPEAU_iobuf@@PEB_WHH@Z"
+            },
+            {
+              "name": "?_Xbad_function_call@std@@YAXXZ"
+            },
+            {
+              "name": "?_Incref@facet@locale@std@@UEAAXXZ"
+            },
+            {
+              "name": "?_Decref@facet@locale@std@@UEAAPEAV_Facet_base@3@XZ"
+            },
+            {
+              "name": "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z"
+            },
+            {
+              "name": "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+            },
+            {
+              "name": "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z"
+            },
+            {
+              "name": "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+            },
+            {
+              "name": "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ"
+            },
+            {
+              "name": "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+            },
+            {
+              "name": "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+            },
+            {
+              "name": "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A"
+            },
+            {
+              "name": "?id@?$numpunct@D@std@@2V0locale@2@A"
+            },
+            {
+              "name": "?cin@std@@3V?$basic_istream@DU?$char_traits@D@std@@@1@A"
+            },
+            {
+              "name": "?cout@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A"
+            },
+            {
+              "name": "?cerr@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A"
+            },
+            {
+              "name": "?rdstate@ios_base@std@@QEBAHXZ"
+            },
+            {
+              "name": "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z"
+            },
+            {
+              "name": "?out@?$codecvt@DDU_Mbstatet@@@std@@QEBAHAEAU_Mbstatet@@PEBD1AEAPEBDPEAD3AEAPEAD@Z"
+            },
+            {
+              "name": "??0_Lockit@std@@QEAA@H@Z"
+            },
+            {
+              "name": "??1_Lockit@std@@QEAA@XZ"
+            },
+            {
+              "name": "_Xtime_get_ticks"
+            },
+            {
+              "name": "_Query_perf_counter"
+            },
+            {
+              "name": "_Query_perf_frequency"
+            },
+            {
+              "name": "?always_noconv@codecvt_base@std@@QEBA_NXZ"
+            },
+            {
+              "name": "?uncaught_exception@std@@YA_NXZ"
+            },
+            {
+              "name": "?_Xbad_alloc@std@@YAXXZ"
+            },
+            {
+              "name": "?_Xinvalid_argument@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "?_Xlength_error@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "?_Xout_of_range@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "_Thrd_join"
+            },
+            {
+              "name": "_Thrd_id"
+            },
+            {
+              "name": "_Mtx_init_in_situ"
+            },
+            {
+              "name": "_Mtx_destroy_in_situ"
+            },
+            {
+              "name": "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ"
+            },
+            {
+              "name": "?_Init@locale@std@@CAPEAV_Locimp@12@_N@Z"
+            },
+            {
+              "name": "??1facet@locale@std@@MEAA@XZ"
+            },
+            {
+              "name": "??0facet@locale@std@@IEAA@_K@Z"
+            },
+            {
+              "name": "??Bid@locale@std@@QEAA_KXZ"
+            },
+            {
+              "name": "?c_str@?$_Yarn@D@std@@QEBAPEBDXZ"
+            },
+            {
+              "name": "?_Gettrue@_Locinfo@std@@QEBAPEBDXZ"
+            },
+            {
+              "name": "?_Getfalse@_Locinfo@std@@QEBAPEBDXZ"
+            },
+            {
+              "name": "?_Getcvt@_Locinfo@std@@QEBA?AU_Cvtvec@@XZ"
+            },
+            {
+              "name": "??1_Locinfo@std@@QEAA@XZ"
+            },
+            {
+              "name": "??0_Locinfo@std@@QEAA@PEBD@Z"
+            },
+            {
+              "name": "?_Winerror_map@std@@YAHH@Z"
+            },
+            {
+              "name": "?_Syserror_map@std@@YAPEBDH@Z"
+            },
+            {
+              "name": "?_Throw_Cpp_error@std@@YAXH@Z"
+            },
+            {
+              "name": "_Cnd_do_broadcast_at_thread_exit"
+            },
+            {
+              "name": "_Cnd_signal"
+            },
+            {
+              "name": "_Cnd_wait"
+            },
+            {
+              "name": "_Cnd_destroy_in_situ"
+            },
+            {
+              "name": "_Cnd_init_in_situ"
+            },
+            {
+              "name": "_Mtx_unlock"
+            },
+            {
+              "name": "_Mtx_lock"
+            },
+            {
+              "name": "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z"
+            }
+          ],
+          "VCRUNTIME140.dll": [
+            {
+              "name": "__current_exception_context"
+            },
+            {
+              "name": "__current_exception"
+            },
+            {
+              "name": "memset"
+            },
+            {
+              "name": "memmove"
+            },
+            {
+              "name": "memcpy"
+            },
+            {
+              "name": "__C_specific_handler"
+            },
+            {
+              "name": "memchr"
+            },
+            {
+              "name": "_CxxThrowException"
+            },
+            {
+              "name": "__std_exception_destroy"
+            },
+            {
+              "name": "__std_exception_copy"
+            },
+            {
+              "name": "__std_terminate"
+            },
+            {
+              "name": "memcmp"
+            }
+          ],
+          "VCRUNTIME140_1.dll": [
+            {
+              "name": "__CxxFrameHandler4"
+            }
+          ],
+          "api-ms-win-crt-convert-l1-1-0.dll": [
+            {
+              "name": "strtoll"
+            },
+            {
+              "name": "strtol"
+            },
+            {
+              "name": "strtof"
+            },
+            {
+              "name": "strtod"
+            },
+            {
+              "name": "strtoull"
+            }
+          ],
+          "api-ms-win-crt-filesystem-l1-1-0.dll": [
+            {
+              "name": "_lock_file"
+            },
+            {
+              "name": "_unlock_file"
+            }
+          ],
+          "api-ms-win-crt-heap-l1-1-0.dll": [
+            {
+              "name": "_callnewh"
+            },
+            {
+              "name": "malloc"
+            },
+            {
+              "name": "_set_new_mode"
+            },
+            {
+              "name": "calloc"
+            },
+            {
+              "name": "free"
+            }
+          ],
+          "api-ms-win-crt-locale-l1-1-0.dll": [
+            {
+              "name": "_configthreadlocale"
+            },
+            {
+              "name": "___lc_codepage_func"
+            },
+            {
+              "name": "localeconv"
+            }
+          ],
+          "api-ms-win-crt-math-l1-1-0.dll": [
+            {
+              "name": "_fdclass"
+            },
+            {
+              "name": "_dclass"
+            },
+            {
+              "name": "ceilf"
+            },
+            {
+              "name": "_ldclass"
+            },
+            {
+              "name": "__setusermatherr"
+            },
+            {
+              "name": "_dsign"
+            }
+          ],
+          "api-ms-win-crt-runtime-l1-1-0.dll": [
+            {
+              "name": "__p___argv"
+            },
+            {
+              "name": "_invalid_parameter_noinfo_noreturn"
+            },
+            {
+              "name": "__p___argc"
+            },
+            {
+              "name": "_exit"
+            },
+            {
+              "name": "_errno"
+            },
+            {
+              "name": "_initterm_e"
+            },
+            {
+              "name": "_initterm"
+            },
+            {
+              "name": "_c_exit"
+            },
+            {
+              "name": "_get_initial_narrow_environment"
+            },
+            {
+              "name": "_set_app_type"
+            },
+            {
+              "name": "_seh_filter_exe"
+            },
+            {
+              "name": "_cexit"
+            },
+            {
+              "name": "_crt_atexit"
+            },
+            {
+              "name": "_register_onexit_function"
+            },
+            {
+              "name": "_beginthreadex"
+            },
+            {
+              "name": "terminate"
+            },
+            {
+              "name": "_initialize_onexit_table"
+            },
+            {
+              "name": "_initialize_narrow_environment"
+            },
+            {
+              "name": "_configure_narrow_argv"
+            },
+            {
+              "name": "_register_thread_local_exe_atexit_callback"
+            },
+            {
+              "name": "exit"
+            }
+          ],
+          "api-ms-win-crt-stdio-l1-1-0.dll": [
+            {
+              "name": "__acrt_iob_func"
+            },
+            {
+              "name": "_set_fmode"
+            },
+            {
+              "name": "__stdio_common_vsnprintf_s"
+            },
+            {
+              "name": "__stdio_common_vsprintf"
+            },
+            {
+              "name": "__stdio_common_vfprintf"
+            },
+            {
+              "name": "__p__commode"
+            },
+            {
+              "name": "_get_stream_buffer_pointers"
+            },
+            {
+              "name": "_setmode"
+            },
+            {
+              "name": "ungetc"
+            },
+            {
+              "name": "setvbuf"
+            },
+            {
+              "name": "fwrite"
+            },
+            {
+              "name": "_fseeki64"
+            },
+            {
+              "name": "fsetpos"
+            },
+            {
+              "name": "fread"
+            },
+            {
+              "name": "fputc"
+            },
+            {
+              "name": "fgetpos"
+            },
+            {
+              "name": "fgetc"
+            },
+            {
+              "name": "fflush"
+            },
+            {
+              "name": "fclose"
+            },
+            {
+              "name": "_fileno"
+            }
+          ],
+          "api-ms-win-crt-string-l1-1-0.dll": [
+            {
+              "name": "strcmp"
+            },
+            {
+              "name": "isdigit"
+            }
+          ],
+          "api-ms-win-crt-time-l1-1-0.dll": [
+            {
+              "name": "strftime"
+            },
+            {
+              "name": "_localtime64_s"
+            },
+            {
+              "name": "_gmtime64_s"
+            }
+          ],
+          "espeak-ng.dll": [
+            {
+              "name": "espeak_Terminate"
+            },
+            {
+              "name": "espeak_Initialize"
+            }
+          ],
+          "onnxruntime.dll": [
+            {
+              "ordinal": 1
+            }
+          ],
+          "piper_phonemize.dll": [
+            {
+              "name": "?tashkeel_run@tashkeel@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V23@AEAUState@1@@Z"
+            },
+            {
+              "name": "?phonemize_eSpeak@piper@@YAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUeSpeakPhonemeConfig@1@AEAV?$vector@V?$vector@_UV?$allocator@_U@std@@@std@@V?$allocator@V?$vector@_UV?$allocator@_U@std@@@std@@@2@@3@@Z"
+            },
+            {
+              "name": "?phonemes_to_ids@piper@@YAXAEBV?$vector@_UV?$allocator@_U@std@@@std@@AEAUPhonemeIdConfig@1@AEAV?$vector@_JV?$allocator@_J@std@@@3@AEAV?$map@_U_KU?$less@_U@std@@V?$allocator@U?$pair@$$CB_U_K@std@@@2@@3@@Z"
+            },
+            {
+              "name": "?tashkeel_load@tashkeel@@YAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUState@1@@Z"
+            },
+            {
+              "name": "?phonemize_codepoints@piper@@YAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUCodepointsPhonemeConfig@1@AEAV?$vector@V?$vector@_UV?$allocator@_U@std@@@std@@V?$allocator@V?$vector@_UV?$allocator@_U@std@@@std@@@2@@3@@Z"
+            }
+          ]
+        },
+        "ordinal_exports": {},
+        "sha256": "96f3da3811151580073e40bb4dd20eb0fb8115f5f5f76e2fb54282b3edfa5c1f",
+        "size": 509952
+      },
+      "piper_phonemize.dll": {
+        "delay_import_directory": [
+          0,
+          0
+        ],
+        "exports": {
+          "?phonemes_to_ids@piper@@YAXAEBV?$vector@_UV?$allocator@_U@std@@@std@@AEAUPhonemeIdConfig@1@AEAV?$vector@_JV?$allocator@_J@std@@@3@AEAV?$map@_U_KU?$less@_U@std@@V?$allocator@U?$pair@$$CB_U_K@std@@@2@@3@@Z": 1,
+          "?phonemize_codepoints@piper@@YAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUCodepointsPhonemeConfig@1@AEAV?$vector@V?$vector@_UV?$allocator@_U@std@@@std@@V?$allocator@V?$vector@_UV?$allocator@_U@std@@@std@@@2@@3@@Z": 2,
+          "?phonemize_eSpeak@piper@@YAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUeSpeakPhonemeConfig@1@AEAV?$vector@V?$vector@_UV?$allocator@_U@std@@@std@@V?$allocator@V?$vector@_UV?$allocator@_U@std@@@std@@@2@@3@@Z": 3,
+          "?tashkeel_load@tashkeel@@YAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUState@1@@Z": 4,
+          "?tashkeel_run@tashkeel@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V23@AEAUState@1@@Z": 5
+        },
+        "imports": {
+          "KERNEL32.dll": [
+            {
+              "name": "GetCurrentProcess"
+            },
+            {
+              "name": "InitializeSListHead"
+            },
+            {
+              "name": "DisableThreadLibraryCalls"
+            },
+            {
+              "name": "GetSystemTimeAsFileTime"
+            },
+            {
+              "name": "GetCurrentThreadId"
+            },
+            {
+              "name": "IsProcessorFeaturePresent"
+            },
+            {
+              "name": "SetUnhandledExceptionFilter"
+            },
+            {
+              "name": "UnhandledExceptionFilter"
+            },
+            {
+              "name": "IsDebuggerPresent"
+            },
+            {
+              "name": "RtlVirtualUnwind"
+            },
+            {
+              "name": "RtlLookupFunctionEntry"
+            },
+            {
+              "name": "RtlCaptureContext"
+            },
+            {
+              "name": "TerminateProcess"
+            },
+            {
+              "name": "QueryPerformanceCounter"
+            },
+            {
+              "name": "GetCurrentProcessId"
+            }
+          ],
+          "MSVCP140.dll": [
+            {
+              "name": "?_Xout_of_range@std@@YAXPEBD@Z"
+            },
+            {
+              "name": "?_Xlength_error@std@@YAXPEBD@Z"
+            }
+          ],
+          "VCRUNTIME140.dll": [
+            {
+              "name": "memcpy"
+            },
+            {
+              "name": "memmove"
+            },
+            {
+              "name": "__current_exception"
+            },
+            {
+              "name": "__std_type_info_destroy_list"
+            },
+            {
+              "name": "__C_specific_handler"
+            },
+            {
+              "name": "__std_terminate"
+            },
+            {
+              "name": "memcmp"
+            },
+            {
+              "name": "__current_exception_context"
+            },
+            {
+              "name": "__std_exception_copy"
+            },
+            {
+              "name": "__std_exception_destroy"
+            },
+            {
+              "name": "_CxxThrowException"
+            },
+            {
+              "name": "memset"
+            }
+          ],
+          "VCRUNTIME140_1.dll": [
+            {
+              "name": "__CxxFrameHandler4"
+            }
+          ],
+          "api-ms-win-crt-heap-l1-1-0.dll": [
+            {
+              "name": "_callnewh"
+            },
+            {
+              "name": "malloc"
+            },
+            {
+              "name": "free"
+            }
+          ],
+          "api-ms-win-crt-runtime-l1-1-0.dll": [
+            {
+              "name": "_cexit"
+            },
+            {
+              "name": "_initterm"
+            },
+            {
+              "name": "_initterm_e"
+            },
+            {
+              "name": "_crt_atexit"
+            },
+            {
+              "name": "_execute_onexit_table"
+            },
+            {
+              "name": "_register_onexit_function"
+            },
+            {
+              "name": "_initialize_onexit_table"
+            },
+            {
+              "name": "_initialize_narrow_environment"
+            },
+            {
+              "name": "_configure_narrow_argv"
+            },
+            {
+              "name": "_seh_filter_dll"
+            },
+            {
+              "name": "terminate"
+            },
+            {
+              "name": "_invalid_parameter_noinfo_noreturn"
+            }
+          ],
+          "api-ms-win-crt-string-l1-1-0.dll": [
+            {
+              "name": "strcmp"
+            }
+          ],
+          "espeak-ng.dll": [
+            {
+              "name": "espeak_SetVoiceByName"
+            },
+            {
+              "name": "espeak_TextToPhonemesWithTerminator"
+            }
+          ],
+          "onnxruntime.dll": [
+            {
+              "ordinal": 1
+            }
+          ]
+        },
+        "ordinal_exports": {
+          "1": null,
+          "2": null,
+          "3": null,
+          "4": null,
+          "5": null
+        },
+        "sha256": "4b5f344b2f31204a8a94a0bf485f93e4971671e81188a0d67f326e113bfb0b2e",
+        "size": 407040
+      }
+    },
+    "required_missing_app_local_dlls": [
+      "msvcp140.dll",
+      "vcruntime140.dll",
+      "vcruntime140_1.dll"
+    ],
+    "schema": 1,
+    "scope": "static PE import/export inspection; no clean Windows execution",
+    "unresolved_non_os_symbols": []
+  },
+  "previous_report_sha256": "bac79311e75ca81c2b6bf2fa01c04c47c7d6ea42a2180eaff95d18da5c70e26b",
+  "result": "PASS_STATIC_CLOSURE",
+  "schema": 1,
+  "scope": "Static exact pinned Windows Piper and CRT dependency closure; no clean-host Windows execution",
+  "selected_crt": {
+    "msvcp140.dll": {
+      "delay_import_directory": [
+        0,
+        0
+      ],
+      "imports": {
+        "KERNEL32.dll": [
+          "GetModuleHandleExW",
+          "RaiseException",
+          "CompareStringEx",
+          "MultiByteToWideChar",
+          "GetCPInfo",
+          "InitializeSListHead",
+          "WideCharToMultiByte",
+          "LCMapStringEx",
+          "GetLocaleInfoEx",
+          "ReleaseSRWLockExclusive",
+          "AcquireSRWLockExclusive",
+          "CreateDirectoryW",
+          "FindClose",
+          "FindFirstFileExW",
+          "FindNextFileW",
+          "GetDiskFreeSpaceExW",
+          "GetFileAttributesExW",
+          "GetFileInformationByHandle",
+          "GetSystemTimeAsFileTime",
+          "GetCurrentProcessId",
+          "IsProcessorFeaturePresent",
+          "GetProcAddress",
+          "GetModuleHandleW",
+          "CloseThreadpoolWait",
+          "SetThreadpoolWait",
+          "CreateThreadpoolWait",
+          "CloseThreadpoolTimer",
+          "WaitForThreadpoolTimerCallbacks",
+          "SetThreadpoolTimer",
+          "CreateThreadpoolTimer",
+          "GetTickCount64",
+          "GetCurrentProcessorNumber",
+          "FlushProcessWriteBuffers",
+          "CreateSemaphoreExW",
+          "CreateEventExW",
+          "GetTempPathW",
+          "InitOnceExecuteOnce",
+          "GetStringTypeW",
+          "DeleteCriticalSection",
+          "InitializeCriticalSectionEx",
+          "LeaveCriticalSection",
+          "EnterCriticalSection",
+          "GetSystemTimePreciseAsFileTime",
+          "QueryPerformanceFrequency",
+          "QueryPerformanceCounter",
+          "RtlPcToFileHeader",
+          "CloseThreadpoolWork",
+          "SubmitThreadpoolWork",
+          "CreateThreadpoolWork",
+          "FreeLibraryWhenCallbackReturns",
+          "RtlCaptureStackBackTrace",
+          "TryAcquireSRWLockExclusive",
+          "GetLogicalProcessorInformationEx",
+          "GetExitCodeThread",
+          "SwitchToThread",
+          "Sleep",
+          "WaitForSingleObjectEx",
+          "GetCurrentThreadId",
+          "SleepConditionVariableSRW",
+          "WakeAllConditionVariable",
+          "WakeConditionVariable",
+          "FormatMessageA",
+          "LocalFree",
+          "DecodePointer",
+          "EncodePointer",
+          "CreateSymbolicLinkW",
+          "GetFileInformationByHandleEx",
+          "CreateHardLinkW",
+          "CopyFile2",
+          "GetLastError",
+          "CloseHandle",
+          "AreFileApisANSI",
+          "CreateFile2",
+          "SetFileTime",
+          "SetFileInformationByHandle",
+          "SetFileAttributesW"
+        ],
+        "VCRUNTIME140.dll": [
+          "__current_exception_context",
+          "__C_specific_handler",
+          "memcmp",
+          "__uncaught_exceptions",
+          "__uncaught_exception",
+          "memchr",
+          "memmove",
+          "__std_terminate",
+          "_purecall",
+          "memset",
+          "memcpy",
+          "_CxxThrowException",
+          "__AdjustPointer",
+          "__current_exception",
+          "__std_exception_destroy",
+          "__std_type_info_destroy_list",
+          "__std_exception_copy"
+        ],
+        "VCRUNTIME140_1.dll": [
+          "__CxxFrameHandler4"
+        ],
+        "api-ms-win-crt-convert-l1-1-0.dll": [
+          "strtof",
+          "wcstof",
+          "wcstod",
+          "strtod"
+        ],
+        "api-ms-win-crt-environment-l1-1-0.dll": [
+          "_wgetcwd"
+        ],
+        "api-ms-win-crt-filesystem-l1-1-0.dll": [
+          "_wchdir",
+          "_wrename",
+          "_lock_file",
+          "_wrmdir",
+          "_wremove",
+          "_unlock_file"
+        ],
+        "api-ms-win-crt-heap-l1-1-0.dll": [
+          "_callnewh",
+          "malloc",
+          "calloc",
+          "free",
+          "realloc"
+        ],
+        "api-ms-win-crt-locale-l1-1-0.dll": [
+          "_wsetlocale",
+          "___mb_cur_max_func",
+          "localeconv",
+          "setlocale",
+          "___lc_codepage_func",
+          "__pctype_func",
+          "_lock_locales",
+          "_unlock_locales",
+          "___lc_collate_cp_func",
+          "___lc_locale_name_func"
+        ],
+        "api-ms-win-crt-math-l1-1-0.dll": [
+          "pow",
+          "powf",
+          "frexp",
+          "lgammal",
+          "lgammaf",
+          "lgamma",
+          "_fdclass",
+          "_dclass",
+          "_dsign",
+          "_ldclass",
+          "_fdsign"
+        ],
+        "api-ms-win-crt-runtime-l1-1-0.dll": [
+          "_beginthreadex",
+          "_initterm",
+          "_initterm_e",
+          "_endthreadex",
+          "terminate",
+          "_cexit",
+          "_configure_narrow_argv",
+          "_crt_atexit",
+          "_execute_onexit_table",
+          "_register_onexit_function",
+          "_errno",
+          "_initialize_onexit_table",
+          "abort",
+          "_initialize_narrow_environment",
+          "_seh_filter_dll",
+          "_set_new_handler"
+        ],
+        "api-ms-win-crt-stdio-l1-1-0.dll": [
+          "fseek",
+          "_fsopen",
+          "_wfsopen",
+          "fputs",
+          "__acrt_iob_func",
+          "_get_stream_buffer_pointers",
+          "fclose",
+          "fflush",
+          "fgetc",
+          "fgetpos",
+          "fputc",
+          "fgetwc",
+          "fputwc",
+          "ungetwc",
+          "ungetc",
+          "setvbuf",
+          "fwrite",
+          "_fseeki64",
+          "fsetpos",
+          "fread",
+          "__stdio_common_vsprintf_s"
+        ],
+        "api-ms-win-crt-string-l1-1-0.dll": [
+          "strcspn",
+          "tolower",
+          "__strncnt",
+          "wcsnlen",
+          "wcscpy_s",
+          "islower",
+          "_wcsdup",
+          "isspace",
+          "isupper"
+        ],
+        "api-ms-win-crt-time-l1-1-0.dll": [
+          "_Wcsftime",
+          "_W_Gettnames",
+          "_W_Getmonths",
+          "_W_Getdays",
+          "_Gettnames",
+          "_Getmonths",
+          "_Strftime",
+          "_Getdays"
+        ],
+        "api-ms-win-crt-utility-l1-1-0.dll": [
+          "rand_s"
+        ]
+      },
+      "raw_objdump_sha256": "ad1d6b3ea69577c61266b44f1b9c9f62e77e9d0b952c9d1251976bfd9288c822",
+      "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+      "size": 652136,
+      "source_archive": {
+        "sha256": "fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b",
+        "size": 836810,
+        "url": "https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda"
+      }
+    },
+    "vcruntime140.dll": {
+      "delay_import_directory": [
+        0,
+        0
+      ],
+      "imports": {
+        "KERNEL32.dll": [
+          "GetLastError",
+          "IsProcessorFeaturePresent",
+          "TerminateProcess",
+          "GetCurrentProcess",
+          "SetUnhandledExceptionFilter",
+          "UnhandledExceptionFilter",
+          "RtlVirtualUnwind",
+          "RtlCaptureContext",
+          "GetSystemTimeAsFileTime",
+          "GetCurrentThreadId",
+          "GetCurrentProcessId",
+          "QueryPerformanceCounter",
+          "RtlLookupFunctionEntry",
+          "RtlUnwindEx",
+          "RtlUnwind",
+          "GetModuleHandleW",
+          "GetModuleFileNameW",
+          "LoadLibraryExW",
+          "EncodePointer",
+          "RaiseException",
+          "RtlPcToFileHeader",
+          "InterlockedPushEntrySList",
+          "InterlockedFlushSList",
+          "EnterCriticalSection",
+          "LeaveCriticalSection",
+          "DeleteCriticalSection",
+          "FreeLibrary",
+          "SetLastError",
+          "InitializeCriticalSectionAndSpinCount",
+          "TlsAlloc",
+          "TlsGetValue",
+          "TlsSetValue",
+          "TlsFree",
+          "GetProcAddress"
+        ],
+        "api-ms-win-crt-convert-l1-1-0.dll": [
+          "atol"
+        ],
+        "api-ms-win-crt-heap-l1-1-0.dll": [
+          "free",
+          "malloc",
+          "calloc"
+        ],
+        "api-ms-win-crt-runtime-l1-1-0.dll": [
+          "terminate",
+          "abort"
+        ],
+        "api-ms-win-crt-stdio-l1-1-0.dll": [
+          "__stdio_common_vsprintf_s",
+          "__stdio_common_vsprintf"
+        ],
+        "api-ms-win-crt-string-l1-1-0.dll": [
+          "strncmp",
+          "wcsncmp",
+          "strcmp",
+          "strcpy_s",
+          "strlen"
+        ]
+      },
+      "raw_objdump_sha256": "f50089ca0420ab86d826e34e8a9d034c44d9b41c62e3ac03aabb07ca38426a7a",
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "size": 124544,
+      "source_archive": {
+        "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+        "size": 25470122,
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+      }
+    },
+    "vcruntime140_1.dll": {
+      "delay_import_directory": [
+        0,
+        0
+      ],
+      "imports": {
+        "KERNEL32.dll": [
+          "IsProcessorFeaturePresent",
+          "TerminateProcess",
+          "GetCurrentProcess",
+          "SetUnhandledExceptionFilter",
+          "UnhandledExceptionFilter",
+          "RtlVirtualUnwind",
+          "RtlCaptureContext",
+          "GetSystemTimeAsFileTime",
+          "GetCurrentThreadId",
+          "GetCurrentProcessId",
+          "QueryPerformanceCounter",
+          "RtlUnwindEx",
+          "RtlLookupFunctionEntry",
+          "LoadLibraryExW",
+          "GetProcAddress",
+          "FreeLibrary",
+          "TlsFree",
+          "TlsSetValue",
+          "TlsGetValue",
+          "TlsAlloc",
+          "InitializeCriticalSectionAndSpinCount",
+          "SetLastError",
+          "GetLastError",
+          "EncodePointer",
+          "RaiseException",
+          "RtlPcToFileHeader",
+          "DeleteCriticalSection"
+        ],
+        "VCRUNTIME140.dll": [
+          "memcpy",
+          "__processing_throw",
+          "__C_specific_handler",
+          "memmove",
+          "__current_exception"
+        ],
+        "api-ms-win-crt-heap-l1-1-0.dll": [
+          "free",
+          "malloc",
+          "calloc"
+        ],
+        "api-ms-win-crt-runtime-l1-1-0.dll": [
+          "terminate",
+          "abort"
+        ],
+        "api-ms-win-crt-string-l1-1-0.dll": [
+          "wcsncmp",
+          "strcmp",
+          "strcpy_s",
+          "strlen"
+        ]
+      },
+      "raw_objdump_sha256": "d2e07aba1bada604e46ac9728dd275cb58ee0ad0a4254b8e466e307b9c61a7a7",
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+      "size": 49792,
+      "source_archive": {
+        "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+        "size": 25470122,
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+      }
+    }
+  },
+  "unresolved_crt_symbols": []
+}
