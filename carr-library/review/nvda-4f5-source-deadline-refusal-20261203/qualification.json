@@ -1,0 +1,79 @@
+{
+  "schema": "res02-original-source-contract-failure/1",
+  "control_commit": "4f5d28dc5820d31918dec8cd8782df490803406a",
+  "run_id": 47131451861,
+  "job_id": 144341954795,
+  "status": "FAIL",
+  "source_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_vbcable_receipt.py",
+      "test_windows_prerequisite_command.py"
+    ],
+    "tests": 151,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "successful_methods": 149,
+  "failed_methods": 2,
+  "failed_subtests": [
+    "FAIL: test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select (test_windows_render_endpoints.SpeakerSelectionContracts.test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select) (change='guid')",
+    "FAIL: test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select (test_windows_render_endpoints.SpeakerSelectionContracts.test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select) (change='range')",
+    "FAIL: test_zero_or_multiple_native_speaker_matches_remain_refused (test_windows_render_endpoints.SpeakerSelectionContracts.test_zero_or_multiple_native_speaker_matches_remain_refused) (matches=0)",
+    "FAIL: test_zero_or_multiple_native_speaker_matches_remain_refused (test_windows_render_endpoints.SpeakerSelectionContracts.test_zero_or_multiple_native_speaker_matches_remain_refused) (matches=2)"
+  ],
+  "powershell_contracts": {
+    "producer": 18,
+    "speaker_consumer": 6,
+    "status": "PASS",
+    "native_operations": "NOT_RUN"
+  },
+  "complete_product_source_suites": {
+    "modules": 7,
+    "passed": 332,
+    "failed": 0,
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "native_providers": "NOT_RUN",
+  "current_run_kernel_verification": "NOT_RUN",
+  "driver_installation": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "wasapi": "NOT_RUN",
+  "physical_hearing": "NOT_RUN",
+  "raw_log": {
+    "characters": 194344,
+    "utf8_bytes": 194350,
+    "sha256": "fedc2f1e5902e09e6c7f6f55a79d0c8b64ab0929ab9af604bc986669833278e6"
+  },
+  "observed_boundary": "Four subtest failures in two speaker-selection methods. The underlying inventory timeout guard refuses before COM initialization; two subsequent cleanup assertions observe no native event. No clock operands are recorded by this original run.",
+  "source_diagnosis": {
+    "path": "carr-library/scripts/windows_render_endpoints.py",
+    "function": "_observe_worker",
+    "expression": "(start + timeout) - now",
+    "binary64_example": {
+      "start": 6.036,
+      "now": 6.036,
+      "timeout": 10,
+      "remaining": 10.000000000000002
+    },
+    "qualification": "A reproducible source arithmetic boundary, not a recorded original clock operand.",
+    "pinned_runtime_source": {
+      "repository": "python/cpython",
+      "ref": "v3.11.9",
+      "path": "Python/pytime.c",
+      "blob": "f4f112feae4720fa4a1ec5a7f1535244c74c5715",
+      "windows_monotonic_implementation": "GetTickCount64()"
+    }
+  },
+  "artifact_verification": "API_METADATA_ONLY; original archive not downloaded or independently hashed."
+}
