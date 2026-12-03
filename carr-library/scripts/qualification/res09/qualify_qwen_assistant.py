@@ -27,8 +27,8 @@ import time
 from types import SimpleNamespace
 import uuid
 
-APP = "8c179ec256487b92f230111e40dcb8b2e49209e3"
-TREE = "98b36db24d4561c38222f930c07b4459e329f090"
+APP = "9f806f90f663d399a6e21ed31f339d594a3d25d9"
+TREE = "409a645fad9bbfc7bfaeb2caf82538ed63f73242"
 HERE = "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py"
 PROBE = "carr-library/scripts/qualification/res09/qwen_assistant_probe.py"
 FIREWALL = "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1"
