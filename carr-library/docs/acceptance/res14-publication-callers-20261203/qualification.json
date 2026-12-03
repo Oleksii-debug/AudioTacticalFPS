@@ -1,0 +1,119 @@
+{
+  "boundaries": {
+    "actual_windows_execution": "NOT_RUN",
+    "distributable_build": "NOT_RUN",
+    "full_product_acceptance": "NOT_CLAIMED",
+    "installed_application": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "complete_modules": 45,
+  "environment": {
+    "application_distribution_installed": null,
+    "bytecode_disabled": true,
+    "executable": "/workspace/scratch/2c4d37d21fca/runtime-final/bin/python",
+    "native_tools": {
+      "ffmpeg": {
+        "path": "/usr/bin/ffmpeg",
+        "sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+        "version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ffprobe": {
+        "path": "/usr/bin/ffprobe",
+        "sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46",
+        "version": "ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "tesseract": {
+        "path": "/usr/bin/tesseract",
+        "sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+        "version": "tesseract 5.5.0"
+      }
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pytest": "9.0.2",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "evidence_sha256": {
+    "audio.log": "82db98d07944b5594fee2c6884d11706ce24ebbb846f6f01434c679ef65aaf9e",
+    "ingest.log": "c4a7b3fee917011248b94a5563dea5ca0b74f6108885af324f60740bbb25621d",
+    "plan.json": "79c3c3544cd48cc2d69bfc5043b665e0385fb3ddd1c581d81e7ec15f75373426",
+    "results.json": "633a25e75d19f14ff30a25f9a62c4ff397d060fdf9ac96e1fa18bfb73feb5a97"
+  },
+  "failed": 0,
+  "group_process_exit_codes": {
+    "audio": 0,
+    "ingest": 0
+  },
+  "passed": 1090,
+  "results": {
+    "audio": {
+      "failed": 0,
+      "modules": 25,
+      "passed": 532,
+      "skipped": 0
+    },
+    "ingest": {
+      "failed": 0,
+      "modules": 20,
+      "passed": 558,
+      "skipped": 0
+    }
+  },
+  "schema": 1,
+  "scope": "Full source caller modules for publication no-replace alias admission and stopped-ingest recovery",
+  "skipped": 0,
+  "source_blobs": {
+    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "carr-library/scripts/ci_check.py": "54fceacfdd960df079be325c208bc0f0c72517d5",
+    "carr-library/src/carr_library/audio/jobs.py": "39899fe69875b473fdce823efc2bf52fd90692cd",
+    "carr-library/src/carr_library/ingest/worker.py": "cad85805200ef4090ef57136e4a95c74ba255aa1",
+    "carr-library/tests/audio/test_audio_publication.py": "c0606c48e0400404f3dfe40a44b138c4d4edf56a",
+    "carr-library/tests/audio/test_book_batch.py": "be753d2e0c9069e27298cf4dfbb3e726608b3c82",
+    "carr-library/tests/audio/test_clip_consolidation.py": "c3f808c36d5f7a72c1e793258f7ad1970d014682",
+    "carr-library/tests/audio/test_job_integrity.py": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+    "carr-library/tests/audio/test_legacy_playlist.py": "482510e974f83995c0b207a6c131591358896a5c",
+    "carr-library/tests/audio/test_managed_playback_queue.py": "1df1781dba20a16e869a4d50bbd9fb59e9b8e018",
+    "carr-library/tests/audio/test_measured_book_audio.py": "e895651d24d2a82c84990c195a50d4b744fcb904",
+    "carr-library/tests/audio/test_media_conversion.py": "90db88df8d46847862e84eed4c8b6ff57f852145",
+    "carr-library/tests/audio/test_music.py": "9951b86926c08e27dd7319e8741f713f05ee3022",
+    "carr-library/tests/audio/test_music_checkpoint_safety.py": "200fcdd24e501b2816250a92a2a46730a41be455",
+    "carr-library/tests/audio/test_music_scratch_ownership.py": "ec8139d8aec50188fcd8b9226cd16f0e70907eed",
+    "carr-library/tests/audio/test_production_integrity.py": "53bfda2b544824d48032c5bd2a9de524a6ac00c9",
+    "carr-library/tests/audio/test_project_backup.py": "fbc106bd62b92a3a3597109ba777b9c3aeecf3ae",
+    "carr-library/tests/audio/test_project_backup_publication.py": "f4e8ffa23a7b08efdd5c11a3c52a8f2864c6caab",
+    "carr-library/tests/audio/test_publication.py": "49f87048069e89d612b607db3b37760fe7cb7d4a",
+    "carr-library/tests/audio/test_publication_acceptance.py": "81dcf79e29f2a3f946aa8645b38761dd05389bf6",
+    "carr-library/tests/audio/test_publication_alias.py": "753ae0bdcbba6906e37d556a07323675c373cb09",
+    "carr-library/tests/audio/test_publication_cleanup.py": "926680854e2a651e79a14bf212e7b361181f2471",
+    "carr-library/tests/audio/test_publication_fsync.py": "a7167081ba7a3878398c1ec48feac181b1840eae",
+    "carr-library/tests/audio/test_res12_publication_admission.py": "f55d865eeb27862d7e3e531b6837d3c757be227b",
+    "carr-library/tests/audio/test_res12_publication_copy.py": "ab3160bca0739bb73b4ae28d41ea91799caf2dac",
+    "carr-library/tests/audio/test_res12_publication_digest.py": "cfac67085a94576e04bd8800eee26976ae6cb5ad",
+    "carr-library/tests/audio/test_res12_publication_json.py": "a5cff97f126ba3da56370e5aff9d560ad6b70998",
+    "carr-library/tests/e2e/test_import_batches.py": "24cf16cf627fb345c21c3d3100b6a5cbede2efce",
+    "carr-library/tests/e2e/test_import_batches_ocr.py": "22b421b7ff5158f2352fa9ea8b6ac6d7e15eeccb",
+    "carr-library/tests/e2e/test_import_worker.py": "d36e31add67d749785b055d2a63141e2362a2c7b",
+    "carr-library/tests/e2e/test_import_worker_publication.py": "78d279808231a22b55cf9b2f0cbdac7b340e6ee1",
+    "carr-library/tests/e2e/test_managed_ocr_import.py": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+    "carr-library/tests/ingest/test_bundle.py": "3aefefbf4767e46292e3a5b2bf9f7551f0384691",
+    "carr-library/tests/ingest/test_canonical_publication_binding.py": "1dcafa4393aefafbab6ea4d03ddb93990fc74c9f",
+    "carr-library/tests/ingest/test_res10_worker_guard.py": "f15dcdf87a5e96fbff01cd8edbf3ae4564b47b11",
+    "carr-library/tests/ingest/test_res10_worker_write_read_symmetry.py": "2810ebfa4f92e951eebd91399c3e31999035b886",
+    "carr-library/tests/ingest/test_restore.py": "baa6e013ca662ef9c87f9e3807c3f91b260b29d5",
+    "carr-library/tests/ingest/test_retained_assets.py": "1cc0b8c7280a0c219152715d3e3552dbfdfa4d66",
+    "carr-library/tests/ingest/test_retained_assets_recovery.py": "554a844fcec80096a4f00f45cd45ab9c9eb20efc",
+    "carr-library/tests/ingest/test_worker_isolated_launch.py": "ccca34153d9acafcc12725be7ed9c7e57237cea0",
+    "carr-library/tests/ingest/test_worker_process_ownership.py": "15543bd583c713daa66b3133db5bb33d71339865",
+    "carr-library/tests/ingest/test_worker_publication_boundary.py": "d25115fc38941535341d2c255e1729b671408d52",
+    "carr-library/tests/storage/test_backup_pending_integration.py": "346efe759616ea687477206f6956c3d187dc8ed3",
+    "carr-library/tests/storage/test_complete_pending_backup.py": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
+    "carr-library/tests/storage/test_crash_backup.py": "56f62614c5f32aff2435f76c08b37a7e451fd875",
+    "carr-library/tests/storage/test_library_backup.py": "e24e6b50ff4e31010970ccc212d19933ef33d8a1",
+    "carr-library/tests/storage/test_pending_backup.py": "ae3ebeabb6d605c2d6190e32248a3655a4dda489",
+    "carr-library/tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+    "carr-library/tests/test_transcription_service.py": "8c03f4abbccc0d907a28b3c52121b5b6d62aa6ae"
+  },
+  "source_changes": "NONE",
+  "source_commit": "fddd30d02ca7bedef26767fad358c930d4c055f7",
+  "source_tree": "8e2bbcccef2152300a665d7a94663c9c2b041a6e",
+  "status": "PASS"
+}
