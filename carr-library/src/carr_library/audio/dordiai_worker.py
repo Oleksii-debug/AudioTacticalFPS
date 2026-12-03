@@ -64,7 +64,7 @@ def _path(value, *, directory=False):
         raise ValueError('Invalid native child path.')
     path = Path(value)
     if (not path.is_absolute() or value.startswith(('\\\\', '//'))
-            or any(':' in part for part in path.parts[1:])):
+            or '..' in path.parts or any(':' in part for part in path.parts[1:])):
         raise ValueError('Native child paths must be absolute and local.')
     for part in (path, *path.parents):
         info = part.lstat()
@@ -133,6 +133,7 @@ def run(worker, document, arguments):
                 document['config']['path'], '--profiles', document['profiles']]
     expected_cwd = document['cwd']
     original_popen = subprocess.Popen
+    expected_flags = (subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
     launch_started = False
     admitted = False
 
@@ -155,14 +156,12 @@ def run(worker, document, arguments):
     def reviewed_popen(argv, *positional, **options):
         nonlocal launch_started, admitted
         allowed = {'cwd', 'stdin', 'stdout', 'stderr', 'creationflags', 'env'}
-        flags = (getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-                 | getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)) if os.name == 'nt' else 0
         if (launch_started or positional or set(options) - allowed
                 or not {'cwd', 'stdin', 'stdout', 'stderr', 'creationflags'} <= set(options)
                 or type(argv) is not list or argv != expected
                 or any(type(item) is not str for item in argv)
                 or options['cwd'] is None or os.fspath(options['cwd']) != expected_cwd
-                or type(options['creationflags']) is not int or options['creationflags'] != flags
+                or type(options['creationflags']) is not int or options['creationflags'] != expected_flags
                 or type(options['stdin']) is not int or options['stdin'] != subprocess.PIPE
                 or type(options['stdout']) is not int or options['stdout'] != subprocess.PIPE
                 or type(options['stderr']) is not int or options['stderr'] != subprocess.DEVNULL
