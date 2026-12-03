@@ -12,6 +12,16 @@ class Orientation:
     engine: str = 'Tesseract OSD via pytesseract'
 
 
+def _finite_number(value):
+    """Reject non-numeric and non-representable public resource arguments."""
+    if type(value) not in (int, float):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 def detect_orientation(image, *, timeout=15, min_confidence=15.0, max_pixels=20_000_000, dpi=300):
     """Use upstream OSD on a bounded, already-rendered PIL image, not a path.
 
@@ -21,8 +31,8 @@ def detect_orientation(image, *, timeout=15, min_confidence=15.0, max_pixels=20_
     from PIL import Image
     if not isinstance(image, Image.Image):
         raise TypeError('expected a rendered PIL image')
-    if not (isfinite(timeout) and 0 < timeout <= 120 and
-            isfinite(min_confidence) and min_confidence >= 0 and
+    if not (_finite_number(timeout) and 0 < timeout <= 120 and
+            _finite_number(min_confidence) and min_confidence >= 0 and
             type(max_pixels) is int and 0 < max_pixels <= 20_000_000 and
             type(dpi) is int and 72 <= dpi <= 400):
         raise ValueError('invalid orientation limits')
@@ -36,6 +46,8 @@ def detect_orientation(image, *, timeout=15, min_confidence=15.0, max_pixels=20_
         raw = pytesseract.image_to_osd(image, lang='osd', config=f'--dpi {dpi}', timeout=timeout)
     except pytesseract.TesseractNotFoundError:
         return Orientation('engine_missing')
+    except InterruptedError:
+        raise
     except (OSError, RuntimeError):
         return Orientation('osd_failed_or_timed_out')
     return parse_osd(raw, min_confidence=min_confidence)
@@ -43,7 +55,7 @@ def detect_orientation(image, *, timeout=15, min_confidence=15.0, max_pixels=20_
 
 def parse_osd(raw, *, min_confidence=15.0):
     """Reuse one parser for both the wrapper and the pinned native CLI."""
-    if not isfinite(min_confidence) or min_confidence < 0:
+    if not _finite_number(min_confidence) or min_confidence < 0:
         raise ValueError('invalid orientation confidence threshold')
     # Only the two required fixed English fields are interpreted; retain raw OSD.
     fields = {}
@@ -74,6 +86,8 @@ def candidate_image(image, evidence):
     from PIL import Image
     if not isinstance(evidence, Orientation) or evidence.status != 'candidate':
         raise ValueError('orientation is not a candidate')
+    if type(evidence.clockwise) is not int:
+        raise ValueError('invalid right-angle rotation')
     transforms = {90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180,
                   270: Image.Transpose.ROTATE_90}
     if evidence.clockwise == 0:

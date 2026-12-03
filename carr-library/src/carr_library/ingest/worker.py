@@ -4,7 +4,6 @@ This is process isolation with time/resource limits, not an OS security sandbox.
 The existing ingest journal remains the only extraction/checkpoint pipeline.
 """
 from contextlib import ExitStack, closing, contextmanager, redirect_stdout
-from dataclasses import asdict
 from hashlib import sha256
 import json
 import math
@@ -22,6 +21,7 @@ from uuid import uuid4
 
 from .pipeline import Ingest, canonical
 from ..extract.document_formats import MIME_SUFFIXES
+from ..extract.page_ocr import config_dict
 
 MAX_REQUEST = 64_000
 MAX_REPLY = 64_000
@@ -46,13 +46,43 @@ def _path(root, request_id):
     return _directory(root) / (request_id + '.json')
 
 
+def _validate_sidecar_value(value):
+    """Apply the same JSON tree constraints before persistence and after reading."""
+    # Import/review state has no recursive document content. Reject values
+    # that cannot be persisted as strict UTF-8 JSON or safely revisited.
+    pending = [(value, 0)]
+    while pending:
+        item, depth = pending.pop()
+        if depth > 64:
+            raise ValueError('Import state is nested too deeply.')
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if not isinstance(key, str):
+                    raise ValueError('Import state keys must be strings.')
+                key.encode('utf-8', errors='strict')
+                pending.append((child, depth + 1))
+        elif isinstance(item, (list, tuple)):
+            pending.extend((child, depth + 1) for child in item)
+        elif isinstance(item, str):
+            item.encode('utf-8', errors='strict')
+        elif isinstance(item, float) and not math.isfinite(item):
+            raise ValueError('Nonfinite import state value.')
+
+
+def _read_sidecar(path, limit, kind):
+    """Use the shared bounded snapshot reader for private import state."""
+    from ..audio.jobs import read_json
+    try:
+        value = read_json(path, limit=limit)
+        _validate_sidecar_value(value)
+        return value
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f'Invalid import {kind} file.') from exc
+
+
 def load_request(root, request_id):
     path = _path(root, request_id)
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REQUEST
-            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise ValueError('Invalid import request file.')
-    record = json.loads(path.read_text(encoding='utf-8'))
+    record = _read_sidecar(path, MAX_REQUEST, 'request')
     if (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] not in (1, 2, 3)
             or record.get('request_id') != request_id
             or record.get('data_dir') != str(Path(root).resolve())):
@@ -68,29 +98,51 @@ def load_request(root, request_id):
     return record
 
 
+def _discard_owned_stage(path, owner):
+    """Clean up only the inode acquired by this private sidecar writer."""
+    if owner is None:
+        return
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    if (info.st_dev, info.st_ino) == owner:
+        path.unlink(missing_ok=True)
+
+
 def _store(root, request_id, record, *, create=False):
     path = _path(root, request_id)
+    _validate_sidecar_value(record)
     raw = (canonical(record) + '\n').encode('utf-8')
     if len(raw) > MAX_REQUEST:
         raise ValueError('Import request metadata is too large.')
     if create and os.path.lexists(path):
         raise FileExistsError('Import request identity already exists.')
     temporary = path.with_name(request_id + '-' + uuid4().hex + '.tmp')
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    owner = None
     try:
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, 'wb') as stream:
+        info = os.fstat(descriptor)
+        owner = (info.st_dev, info.st_ino)
+        stream = os.fdopen(descriptor, 'wb')
+        descriptor = None  # The stream now owns the descriptor.
+        with stream:
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        if os.name != 'nt':
-            directory = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+        from ..audio.jobs import publish_noreplace, _sync_directory
+        if create:
+            publish_noreplace(temporary, path)
+        else:
+            os.replace(temporary, path)
+            _sync_directory(path.parent)
     finally:
-        temporary.unlink(missing_ok=True)
+        if descriptor is not None:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+        _discard_owned_stage(temporary, owner)
 
 
 def record_progress(root, request_id, **changes):
@@ -229,7 +281,7 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
                     'metadata', 'config', 'expected_manifest') +
                     (('source_profile',) if expected['version'] >= 2 else ())))
             or config is None
-            or asdict(config) != asdict(validate_configuration(expected['config']))
+            or config_dict(config) != config_dict(validate_configuration(expected['config']))
             or expected['pinned_asset'] not in (None, record.get('asset_sha256'))
             or expected['resume_job'] not in (None, revision)):
         raise ValueError('Import publication attempt changed.')
@@ -248,9 +300,7 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
     candidate = record.get('publication_candidate')
-    if candidate is None:
-        return None
-    if (record.get('attempt') != attempt or not isinstance(candidate, dict)
+    if candidate is not None and (record.get('attempt') != attempt or not isinstance(candidate, dict)
             or set(candidate) != {'attempt', 'revision', 'sha256', 'completed', 'manifest'}
             or candidate.get('attempt') != attempt
             or not isinstance(candidate.get('revision'), str)
@@ -263,7 +313,12 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     from ..application import LibraryApp
     from ..citations.anchors import Identity
 
+    # A stopped child can spill SQLite pages before it records a publication
+    # candidate. Recover its rollback journal through the existing guarded
+    # writer before ordinary mode=ro readers regain access to the library.
     app = LibraryApp(root)
+    if candidate is None:
+        return None
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()
@@ -397,11 +452,7 @@ def load_reviews(root, request_id):
     path = _review_path(root, request_id)
     if not os.path.lexists(path):
         return {}
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REVIEWS
-            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise ValueError('Invalid import review file.')
-    result = json.loads(path.read_text(encoding='utf-8'))
+    result = _read_sidecar(path, MAX_REVIEWS, 'review')
     if not isinstance(result, dict) or len(result) > 1000:
         raise ValueError('Invalid import review records.')
     return result
@@ -435,9 +486,12 @@ def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
                 or sha256(row['payload'].encode('utf-8')).hexdigest() != row['digest']):
             raise ValueError('Import review checkpoint integrity failed.')
         record = json.loads(row['payload'])
-        if (canonical(record) != row['payload'] or record.get('status') != 'review_required'
-                or record.get('physical_index') != row['ordinal']
-                or record.get('provenance', {}).get('asset_sha256') != job['asset']
+        if (not isinstance(record, dict) or canonical(record) != row['payload']
+                or record.get('status') != 'review_required'
+                or type(record.get('physical_index')) is not int
+                or record['physical_index'] != row['ordinal']
+                or not isinstance(record.get('provenance'), dict)
+                or record['provenance'].get('asset_sha256') != job['asset']
                 or request.get('asset_sha256') != job['asset']
                 or not isinstance(record.get('raw_text'), str) or not record['raw_text'].strip()):
             raise ValueError('No intact extracted PDF text is available for review.')
@@ -449,8 +503,15 @@ def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
             renderer, fingerprint = isolated_render_file_fingerprint(path, row['ordinal'], profile,
                                                                     expected_digest=job['asset'], cancelled=cancelled)
         else:
-            data = RetainedAssets(Path(root) / 'originals').resolve(job['asset']).read_bytes()
-            renderer, fingerprint = isolated_render_fingerprint(data, row['ordinal'], cancelled=cancelled)
+            from ..catalog.intake import snapshot
+            originals = Path(root) / 'originals'
+            path = RetainedAssets(originals).resolve(job['asset'], cancelled=cancelled)
+            check_cancelled(cancelled)
+            original = snapshot(originals, path.name)
+            if original.digest != job['asset'] or original.mime != 'application/pdf':
+                raise ValueError('The retained PDF changed before review rendering.')
+            check_cancelled(cancelled)
+            renderer, fingerprint = isolated_render_fingerprint(original.data, row['ordinal'], cancelled=cancelled)
         check_cancelled(cancelled)
         binding = dict(request_id=request_id, workspace=workspace, job=job['id'], edition=job['edition'],
                        asset_sha256=job['asset'], physical=row['ordinal'],
@@ -490,16 +551,22 @@ def confirm_review(root, workspace, request_id, reviewer, *, confirmed, expected
             raise ValueError('Import review records exceed the supported limit.')
         path = _review_path(root, request_id)
         temporary = path.with_name(uuid4().hex + '.tmp')
+        stream = temporary.open('xb')
+        owner = None
         try:
-            with temporary.open('xb') as stream:
+            with stream:
+                info = os.fstat(stream.fileno())
+                owner = (info.st_dev, info.st_ino)
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
             from .streamed_text import check_cancelled
             check_cancelled(cancelled)
             os.replace(temporary, path)
+            from ..audio.jobs import _sync_directory
+            _sync_directory(path.parent)
         finally:
-            temporary.unlink(missing_ok=True)
+            _discard_owned_stage(temporary, owner)
         return dict(request_id=request_id, physical=current['physical'], state='reviewed',
                     checksum=current['checksum'])
 
@@ -518,7 +585,7 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
     metadata['edition_id'] = metadata.get('edition_id') or uuid4().hex
     record = dict(version=1, request_id=request_id, data_dir=str(Path(root).resolve()),
                   workspace=workspace, source=str(Path(source).absolute()),
-                  metadata=metadata, config=asdict(config), state='pending')
+                  metadata=metadata, config=config_dict(config), state='pending')
     profile = None
     if source_profile is not None:
         from .source_profiles import profile_from_value
@@ -589,7 +656,7 @@ def _published_after_stop(app, initial, attempt_id):
 def _run_request(root, workspace, source, metadata, config, *, cancelled,
                  timeout, request_id, new, broker=None, source_profile=None):
     if (not callable(cancelled) or type(timeout) not in (int, float)
-            or not math.isfinite(timeout) or not 0.1 <= timeout <= 7200):
+            or not 0.1 <= timeout <= 7200):
         raise ValueError('Import timeout must fit the selected finite source profile.')
     if new:
         record = _request_record(root, workspace, source, metadata, config, request_id,
@@ -854,7 +921,7 @@ def main():
         if not isinstance(message, dict) or set(message) not in (import_keys, render_keys, file_render_keys, conversion_keys, conversion_adapter_keys):
             raise ValueError('Invalid import worker request schema.')
         timeout = message['timeout']
-        if (type(timeout) not in (int, float) or not math.isfinite(timeout)
+        if (type(timeout) not in (int, float)
                 or not 0.1 <= timeout <= (7200 if set(message) == import_keys else 600)):
             raise ValueError('Invalid import worker timeout.')
         _resource_limits(timeout)
@@ -890,7 +957,11 @@ def main():
             info = source.lstat()
             if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 64 * 1024 * 1024:
                 raise ValueError('Invalid PDF review source.')
-            data = source.read_bytes()
+            from ..audio.jobs import file_identity, verified_reader
+            with verified_reader(source, expected_identity=file_identity(info)) as stream:
+                data = stream.read(info.st_size + 1)
+            if len(data) != info.st_size:
+                raise ValueError('PDF review source size changed.')
             if sha256(data).hexdigest() != message['sha256']:
                 raise ValueError('PDF review source digest changed.')
             from ..citations.pdf_review_attestation import render_fingerprint

@@ -7,14 +7,24 @@ from ..extract.ocr_languages import (MAX_SELECTED_MODELS, OcrLanguageError,
     split_languages)
 from ..extract.page_ocr import Config
 from ..extract.pinned_tessdata import POLICY
+from .ocr_selector_labels import OCR_UK
+from .studio_dialog_language import dialog_translator
 
 MODEL_PROFILES = ('installed', 'fast', 'best')
 
 
 class OcrOptionsActions:
     """Model selection handlers separately tested without a native UI verdict."""
+    def _t(self, message, **values):
+        translator = getattr(self, '_translate', None)
+        if translator is not None:
+            return translator(message, **values)
+        return message.format(**values) if values else message
+
     def report(self, text, *, focus=True):
-        self.status.SetValue(text)
+        if self.closed:
+            return
+        self.status.SetValue(self._t(text))
         if focus:
             self.status.SetFocus()
 
@@ -23,14 +33,14 @@ class OcrOptionsActions:
         self.available.SetItems([model_label(code) for code in self.visible_codes])
         self.available.SetSelection(0 if self.visible_codes else -1)
         if event is not None:
-            self.report(f'{len(self.visible_codes)} installed recognition models match the filter.', focus=False)
+            self.report(self._t('{count} installed recognition models match the filter.', count=len(self.visible_codes)), focus=False)
 
     def _show_selected(self, selection=None):
         if selection is None:
             selection = self.chosen.GetSelection()
         codes = self.catalog.selectable if self.catalog else ()
         self.chosen.SetItems([f'{i}. {model_label(code)}' +
-                             ('; not currently installed' if self.catalog and code not in codes else '')
+                             (self._t('; not currently installed') if self.catalog and code not in codes else '')
                              for i, code in enumerate(self.selected_codes, 1)])
         self.chosen.SetSelection(min(max(selection, 0), len(self.selected_codes) - 1))
 
@@ -43,10 +53,10 @@ class OcrOptionsActions:
             if code in self.selected_codes:
                 raise OcrLanguageError('That model is already selected.')
             if len(self.selected_codes) >= MAX_SELECTED_MODELS:
-                raise OcrLanguageError(f'Use at most {MAX_SELECTED_MODELS} models in one OCR pass. Remove one before adding another.')
+                raise OcrLanguageError(self._t('Use at most {count} models in one OCR pass. Remove one before adding another.', count=MAX_SELECTED_MODELS))
             self.selected_codes.append(code)
             self._show_selected(len(self.selected_codes) - 1)
-            self.report(model_label(code) + ' added. Order is the recognition priority.', focus=False)
+            self.report(self._t('{model} added. Order is the recognition priority.', model=model_label(code)), focus=False)
         except ValueError as exc:
             self.report(str(exc))
 
@@ -58,7 +68,7 @@ class OcrOptionsActions:
         removed = self.selected_codes.pop(index)
         self._show_selected(index)
         self.chosen.SetFocus()
-        self.report(model_label(removed) + ' removed from this choice.', focus=False)
+        self.report(self._t('{model} removed from this choice.', model=model_label(removed)), focus=False)
 
     def move_model(self, direction):
         index = self.chosen.GetSelection()
@@ -112,6 +122,7 @@ class OcrOptionsActions:
         pack = getattr(self, 'active_pack', None)
         config = replace(self.initial, languages='+'.join(self.selected_codes),
                          orientation=self.orientation.GetValue(),
+                         automatic_languages=self.automatic.GetValue(),
                          model_policy=('default', POLICY)[index],
                          model_profile=model_profile,
                          model_pack_path=pack[0] if pack else None,
@@ -144,11 +155,11 @@ class OcrOptionsActions:
                         settings.update(model_pack_path=pack[0], model_pack_sha256=pack[1])
                     if self._model_profile() != 'installed':
                         settings['model_profile'] = self._model_profile()
-                    items.append((name, settings, False))
+                    items.append((self._t(name), settings, False))
         if self.preset_root is not None:
             try:
                 for row in load_presets(self.preset_root):
-                    items.append(('Saved: ' + row['name'], {k: v for k, v in row.items() if k != 'name'}, row['name']))
+                    items.append((self._t('Saved: {name}', name=row['name']), {k: v for k, v in row.items() if k != 'name'}, row['name']))
             except (ValueError, OSError) as exc:
                 problem = str(exc)
         self.preset_items = tuple(items)
@@ -176,10 +187,11 @@ class OcrOptionsActions:
                 self.selected_codes = list(split_languages(settings['languages']))
                 self.profile.SetSelection(0 if settings['model_policy'] == 'default' else 1)
                 self.orientation.SetValue(settings['orientation'])
+                self.automatic.SetValue(settings.get('automatic_languages', False))
                 self.filter_models()
                 self._show_selected(0)
                 self.chosen.SetFocus()
-                self.report('Applied ' + label + '. Review the order, then use these settings.', focus=False)
+                self.report(self._t('Applied {label}. Review the order, then use these settings.', label=self._t(label)), focus=False)
 
             if binding != getattr(self, 'active_pack', None) or model_profile != self._model_profile():
                 options = dict(model_pack_path=binding[0], model_pack_sha256=binding[1]) if binding else {}
@@ -201,7 +213,7 @@ class OcrOptionsActions:
             config = self.current_config()
             if self.catalog.integrity == 'unavailable':
                 raise OcrLanguageError('Install and check the OCR models before saving a preset.')
-            dialog = wx.TextEntryDialog(self, 'Name this ordered language selection.', 'Save OCR preset')
+            dialog = wx.TextEntryDialog(self, self._t('Name this ordered language selection.'), self._t('Save OCR preset'))
             try:
                 name = dialog.GetValue().strip() if dialog.ShowModal() == wx.ID_OK else None
             finally:
@@ -211,7 +223,7 @@ class OcrOptionsActions:
             try:
                 store_preset(self.preset_root, name, config)
             except FileExistsError:
-                if wx.MessageBox('Replace the saved preset with this name?', 'Replace OCR preset',
+                if wx.MessageBox(self._t('Replace the saved preset with this name?'), self._t('Replace OCR preset'),
                                  wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     return
                 store_preset(self.preset_root, name, config, replace=True)
@@ -227,8 +239,8 @@ class OcrOptionsActions:
             if self.busy or not 0 <= index < len(self.preset_items) or not self.preset_items[index][2]:
                 raise OcrLanguageError('Choose a saved custom preset to delete. Built-in presets are retained.')
             name = self.preset_items[index][2]
-            if wx.MessageBox('Delete this saved OCR preset? Existing import plans keep their settings.',
-                             'Delete OCR preset', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+            if wx.MessageBox(self._t('Delete this saved OCR preset? Existing import plans keep their settings.'),
+                             self._t('Delete OCR preset'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                 return
             delete_preset(self.preset_root, name)
             self._presets()
@@ -241,6 +253,8 @@ class OcrOptionsActions:
             return
         import wx
         model_profile = self._model_profile()
+        token = object()
+        self._ocr_operation = token
         self.busy = True
         self.cancel_event.clear()
         self.ok.Disable()
@@ -248,14 +262,29 @@ class OcrOptionsActions:
         self._enable_pack_controls(False)
         self.report('Checking the selected local OCR engine and its installed models…', focus=False)
 
+        def settle():
+            if self.closed or getattr(self, '_ocr_operation', None) is not token:
+                return False
+            self._ocr_operation = None
+            self.busy = False
+            self.rescan_button.Enable()
+            self._enable_pack_controls(True)
+            return True
+
+        def fail(exc):
+            self.catalog = None
+            self.visible_codes = ()
+            self.available.SetItems([])
+            self.ok.Disable()
+            self.report(self._t('Model check did not complete: {error} Use Rescan after correcting the installation.', error=self._t(str(exc))))
+
         def finish(future):
             def apply():
-                if self.closed:
+                if not settle():
                     return
-                self.busy = False
-                self.rescan_button.Enable()
-                self._enable_pack_controls(True)
                 try:
+                    if self.cancel_event.is_set():
+                        raise OcrLanguageError('OCR model check was cancelled.')
                     catalog = future.result()
                     if catalog.model_profile != model_profile:
                         raise OcrLanguageError('The returned OCR inventory belongs to a different profile.')
@@ -264,11 +293,11 @@ class OcrOptionsActions:
                     self._show_selected()
                     preset_problem = self._presets()
                     if self.catalog.integrity == 'unavailable':
-                        self.ok.SetLabel('Continue with available text')
+                        self.ok.SetLabel(self._t('Continue with available text'))
                         message = ('No local OCR engine was found. Native text can still be imported; '
                                    'scanned pages will remain for review. No model was downloaded.')
                     else:
-                        self.ok.SetLabel('Use settings')
+                        self.ok.SetLabel(self._t('Use settings'))
                         integrity = ('No models are installed in this managed profile. Use the shared model manager.'
                                      if self.catalog.integrity == 'verified_managed_profile' and not self.catalog.codes else
                                      'Selected managed model profile and license checks passed.'
@@ -278,20 +307,17 @@ class OcrOptionsActions:
                                      'Portable model inventory and SHA256 checks passed.'
                                      if self.catalog.integrity == 'portable_sha256' else
                                      'System-installed models; publisher authenticity is not verified here.')
-                        message = (f'{self.catalog.engine_version}: {len(self.catalog.selectable)} recognition models. '
-                                   + integrity + ' Add one or more models in the required priority order. '
-                                   'OSD checks orientation; it does not select a language.')
+                        message = self._t('{engine}: {count} recognition models. {integrity} Add one or more models '
+                                          'in the required priority order. OSD checks orientation; it does not select a language.',
+                                          engine=self.catalog.engine_version, count=len(self.catalog.selectable),
+                                          integrity=self._t(integrity))
                     if preset_problem:
-                        message += (' Saved presets could not be read and were retained unchanged: '
-                                    + preset_problem + ' Manual model selection is available.')
+                        message = self._t(message) + self._t(' Saved presets could not be read and were retained unchanged: '
+                                                            '{error} Manual model selection is available.', error=preset_problem)
                     self.ok.Enable()
                     self.report(message, focus=False)
                 except Exception as exc:
-                    self.catalog = None
-                    self.visible_codes = ()
-                    self.available.SetItems([])
-                    self.ok.Disable()
-                    self.report(f'Model check did not complete: {exc} Use Rescan after correcting the installation.')
+                    fail(exc)
             if not self.closed:
                 wx.CallAfter(apply)
 
@@ -299,10 +325,15 @@ class OcrOptionsActions:
         options = dict(model_pack_path=pack[0], model_pack_sha256=pack[1]) if pack else {}
         if model_profile != 'installed':
             options['model_profile'] = model_profile
-        self.executor.submit(discover_languages, cancelled=self.cancel_event.is_set, **options).add_done_callback(finish)
+        try:
+            self.executor.submit(discover_languages, cancelled=self.cancel_event.is_set, **options).add_done_callback(finish)
+        except Exception as exc:
+            if settle():
+                fail(exc)
 
     def _enable_pack_controls(self, enabled):
         self.profile.Enable() if enabled else self.profile.Disable()
+        self.automatic.Enable() if enabled else self.automatic.Disable()
         if hasattr(self, 'model_source'):
             self.model_source.Enable() if enabled else self.model_source.Disable()
         for control in getattr(self, 'pack_controls', ()):
@@ -314,6 +345,8 @@ class OcrOptionsActions:
         if self.busy or self.closed:
             return
         import wx
+        token = object()
+        self._ocr_operation = token
         self.busy = True
         self.cancel_event.clear()
         self.ok.Disable()
@@ -323,8 +356,9 @@ class OcrOptionsActions:
 
         def finished(future):
             def apply():
-                if self.closed:
+                if self.closed or getattr(self, '_ocr_operation', None) is not token:
                     return
+                self._ocr_operation = None
                 self.busy = False
                 self.rescan_button.Enable()
                 self._enable_pack_controls(True)
@@ -339,28 +373,32 @@ class OcrOptionsActions:
                     if self.catalog is not None:
                         self.ok.Enable()
                         if self.catalog.integrity != 'unavailable':
-                            self.ok.SetLabel('Use settings')
+                            self.ok.SetLabel(self._t('Use settings'))
                 except Exception as exc:
-                    self.report('OCR pack operation did not complete: ' + str(exc))
+                    self.report(self._t('OCR pack operation did not complete: {error}', error=self._t(str(exc))))
             if not self.closed:
                 wx.CallAfter(apply)
 
         try:
             self.executor.submit(job).add_done_callback(finished)
         except Exception as exc:
+            if self.closed or getattr(self, '_ocr_operation', None) is not token:
+                return
+            self._ocr_operation = None
             self.busy = False
             self.rescan_button.Enable()
             self._enable_pack_controls(True)
             if self.catalog is not None:
                 self.ok.Enable()
-            self.report('OCR pack operation could not start: ' + str(exc))
+            self.report(self._t('OCR pack operation could not start: {error}', error=self._t(str(exc))))
 
     def catalogue_filter(self, event=None):
         from ..extract.ocr_model_catalog import list_models
         try:
             profile = self._selected_pack_profile()
             self.catalogue_models = list_models(profile, query=self.pack_filter.GetValue())
-            self.pack_models.SetItems([f'{model.name} [{model.code}]; {model.kind}; {model.size:,} bytes'
+            self.pack_models.SetItems([self._t('{name} [{code}]; {kind}; {size:,} bytes', name=model.name,
+                                              code=model.code, kind=self._t(model.kind), size=model.size)
                                       for model in self.catalogue_models])
             self.pack_models.SetSelection(0 if self.catalogue_models else -1)
         except (OSError, ValueError, IndexError) as exc:
@@ -405,9 +443,10 @@ class OcrOptionsActions:
         def ready(result):
             self.pack_install_source.SetValue(result.path)
             self.pack_digest.SetValue(result.manifest_sha256)
-            self.report(f'Prepared {len(result.models)} verified {result.profile} models in {result.path}. '
-                f'Keep this manifest SHA256 separately: {result.manifest_sha256}. '
-                'The complete upstream license is included. Review the checksum, choose a new installation folder, then Install reviewed pack.')
+            self.report(self._t('Prepared {count} verified {profile} models in {path}. '
+                'Keep this manifest SHA256 separately: {digest}. '
+                'The complete upstream license is included. Review the checksum, choose a new installation folder, then Install reviewed pack.',
+                count=len(result.models), profile=result.profile, path=result.path, digest=result.manifest_sha256))
         self._pack_job('Verifying the selected local official models and preparing the pack…',
             lambda: prepare_offline_pack(source, destination, codes, profile=profile, max_bytes=budget,
                                          cancelled=self.cancel_event.is_set), ready)
@@ -427,9 +466,9 @@ class OcrOptionsActions:
         def ready(result):
             self.pack_installed.SetValue(result['path'])
             self.pack_digest.SetValue(result['manifest_sha256'])
-            self.report(f'Installed {result["models"]} verified models in {result["path"]}. '
+            self.report(self._t('Installed {count} verified models in {path}. '
                 'Choose Use verified pack to bind this directory and checksum to the OCR settings. '
-                'The portable installation was not modified.')
+                'The portable installation was not modified.', count=result['models'], path=result['path']))
         self._pack_job('Installing the reviewed pack into the new directory…',
             lambda: install_offline_pack(source, destination, expected_manifest_sha256=digest,
                                          max_bytes=budget, cancelled=self.cancel_event.is_set), ready)
@@ -470,6 +509,8 @@ class OcrOptionsActions:
         self.rescan()
 
     def stop_pack(self, event=None):
+        if self.closed or not self.busy:
+            return
         self.cancel_event.set()
         self.report('Stopping the current OCR model operation…', focus=False)
 
@@ -477,7 +518,7 @@ class OcrOptionsActions:
         import wx
         if self.busy:
             return
-        picker = wx.DirDialog(self, 'Choose the parent folder' if new else 'Choose a local model folder',
+        picker = wx.DirDialog(self, self._t('Choose the parent folder' if new else 'Choose a local model folder'),
                               style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
         try:
             parent = picker.GetPath() if picker.ShowModal() == wx.ID_OK else None
@@ -487,8 +528,8 @@ class OcrOptionsActions:
             return
         path = Path(parent)
         if new:
-            prompt = wx.TextEntryDialog(self, 'Name the new folder; existing folders are never overwritten.',
-                                        'New OCR pack folder')
+            prompt = wx.TextEntryDialog(self, self._t('Name the new folder; existing folders are never overwritten.'),
+                                        self._t('New OCR pack folder'))
             try:
                 name = prompt.GetValue().strip() if prompt.ShowModal() == wx.ID_OK else None
             finally:
@@ -508,7 +549,7 @@ class OcrOptionsActions:
         page = wx.ScrolledWindow(notebook)
         page.SetScrollRate(8, 8)
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(page, label=(
+        explanation = wx.StaticText(page, label=self._t(
             'Manage official Fast and Best models in the shared model manager. '
             'Installation uses explicit local files and verifies their pinned upstream identities. '
             'Then choose Managed Fast or Managed Best on the Recognition languages page. '
@@ -516,17 +557,17 @@ class OcrOptionsActions:
         explanation.Wrap(690)
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         self.pack_controls = []
-        manager = wx.Button(page, label='Manage official Fast and Best models...')
-        manager.SetName('Manage official Fast and Best models')
+        manager = wx.Button(page, label=self._t('Manage official Fast and Best models...'))
+        manager.SetName(self._t('Manage official Fast and Best models'))
         manager.Bind(wx.EVT_BUTTON, self.manage_models)
         self.pack_controls.append(manager)
         layout.Add(manager, 0, wx.ALL, 8)
         for label, attribute, value in (
                 ('Existing reviewed pack folder', 'pack_installed', self.initial.model_pack_path or ''),
                 ('Independently recorded manifest SHA256', 'pack_digest', self.initial.model_pack_sha256 or '')):
-            layout.Add(wx.StaticText(page, label=label), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(page, label=self._t(label)), 0, wx.LEFT | wx.RIGHT, 8)
             control = wx.TextCtrl(page, value=value)
-            control.SetName(label)
+            control.SetName(self._t(label))
             setattr(self, attribute, control)
             self.pack_controls.append(control)
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 8)
@@ -534,11 +575,11 @@ class OcrOptionsActions:
                 ('Choose existing reviewed pack...', lambda event: self.choose_pack_directory('pack_installed')),
                 ('Use verified pack', self.use_pack),
                 ('Use bundled or system models', self.use_default_models)):
-            button = wx.Button(page, label=label)
+            button = wx.Button(page, label=self._t(label))
             button.Bind(wx.EVT_BUTTON, handler)
             self.pack_controls.append(button)
             layout.Add(button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.pack_stop = wx.Button(page, label='Stop model verification')
+        self.pack_stop = wx.Button(page, label=self._t('Stop model verification'))
         self.pack_stop.Bind(wx.EVT_BUTTON, self.stop_pack)
         self.pack_stop.Disable()
         layout.Add(self.pack_stop, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -553,10 +594,13 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
+    translator = dialog_translator(parent, OCR_UK)
+
     class OcrOptionsDialog(wx.Dialog, OcrOptionsActions):
         def __init__(self):
-            super().__init__(parent, title='Text recognition languages', size=(800, 730),
+            super().__init__(parent, title=translator('Text recognition languages'), size=(800, 730),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._translate = translator
             self.initial = initial or Config()
             self.active_model_profile = self.initial.model_profile
             self.active_pack = ((self.initial.model_pack_path, self.initial.model_pack_sha256)
@@ -571,26 +615,27 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='ocr-models')
             outer = wx.BoxSizer(wx.VERTICAL)
             self.pages = wx.Notebook(self)
-            self.pages.SetName('OCR languages and offline model packs')
+            self.pages.SetName(self._t('OCR languages and offline model packs'))
             selection = wx.Panel(self.pages)
             layout = wx.BoxSizer(wx.VERTICAL)
-            introduction = wx.StaticText(selection, label='Choose installed languages or script models for scanned pages. '
-                'Filter, add models, then order them. Automatic language detection is not enabled. '
-                'Originals stay unchanged and recognized text still requires review.')
+            introduction = wx.StaticText(selection, label=self._t('Choose installed languages or script models for scanned pages. '
+                'Filter, add models, then order them. Optional automatic review uses only this model pool; '
+                'language confidence is not OCR accuracy, and OSD only checks orientation. '
+                'Originals stay unchanged and recognized text still requires review.'))
             introduction.Wrap(730)
             layout.Add(introduction, 0, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.StaticText(selection, label='&Filter installed languages and scripts'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(selection, label=self._t('&Filter installed languages and scripts')), 0, wx.LEFT | wx.RIGHT, 8)
             self.filter = wx.TextCtrl(selection)
-            self.filter.SetName('Filter installed languages and scripts')
+            self.filter.SetName(self._t('Filter installed languages and scripts'))
             self.filter.Bind(wx.EVT_TEXT, self.filter_models)
             layout.Add(self.filter, 0, wx.EXPAND | wx.ALL, 8)
             lists = wx.BoxSizer(wx.HORIZONTAL)
             for label, attribute in [('Installed recognition models', 'available'),
                                      ('Selected models in recognition order', 'chosen')]:
                 column = wx.BoxSizer(wx.VERTICAL)
-                column.Add(wx.StaticText(selection, label=label), 0, wx.BOTTOM, 4)
+                column.Add(wx.StaticText(selection, label=self._t(label)), 0, wx.BOTTOM, 4)
                 control = wx.ListBox(selection, size=(-1, 155))
-                control.SetName(label)
+                control.SetName(self._t(label))
                 setattr(self, attribute, control)
                 column.Add(control, 1, wx.EXPAND)
                 lists.Add(column, 1, wx.EXPAND | wx.RIGHT, 8)
@@ -600,58 +645,62 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             for label, handler in [('&Add selected', self.add_model), ('&Remove selected', self.remove_model),
                     ('Move &up', lambda event: self.move_model(-1)),
                     ('Move &down', lambda event: self.move_model(1))]:
-                button = wx.Button(selection, label=label)
+                button = wx.Button(selection, label=self._t(label))
                 button.Bind(wx.EVT_BUTTON, handler)
                 actions.Add(button, 0, wx.RIGHT, 6)
             layout.Add(actions, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             profiles = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
             profiles.AddGrowableCol(1)
-            self.model_source = wx.Choice(selection, choices=['Bundled or system models',
-                'Managed Fast models', 'Managed Best models'])
+            self.model_source = wx.Choice(selection, choices=[self._t(label) for label in ('Bundled or system models',
+                'Managed Fast models', 'Managed Best models')])
             self.model_source.SetSelection(MODEL_PROFILES.index(self.active_model_profile))
             self.model_source.Bind(wx.EVT_CHOICE, self.change_model_profile)
-            self.profile = wx.Choice(selection, choices=['Selected models (identity recorded during import)',
-                'Pinned tessdata_fast: English, Ukrainian and Slovak'])
+            self.profile = wx.Choice(selection, choices=[self._t(label) for label in ('Selected models (identity recorded during import)',
+                'Pinned tessdata_fast: English, Ukrainian and Slovak')])
             self.profile.SetSelection(0 if self.initial.model_policy == 'default' else 1)
             self.presets = wx.Choice(selection)
             for label, control in [('Model source', self.model_source),
                                    ('Verification policy', self.profile), ('Recognition presets', self.presets)]:
-                control.SetName(label)
-                profiles.Add(wx.StaticText(selection, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+                control.SetName(self._t(label))
+                profiles.Add(wx.StaticText(selection, label=self._t(label)), 0, wx.ALIGN_CENTER_VERTICAL)
                 profiles.Add(control, 1, wx.EXPAND)
             layout.Add(profiles, 0, wx.EXPAND | wx.ALL, 8)
             presets = wx.BoxSizer(wx.HORIZONTAL)
             for label, handler in [('Use &preset', self.apply_preset), ('&Save preset...', self.save_preset),
                                    ('D&elete saved preset...', self.remove_preset)]:
-                button = wx.Button(selection, label=label)
+                button = wx.Button(selection, label=self._t(label))
                 button.Bind(wx.EVT_BUTTON, handler)
                 if preset_root is None and handler != self.apply_preset:
                     button.Disable()
                 presets.Add(button, 0, wx.RIGHT, 6)
             layout.Add(presets, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.orientation = wx.CheckBox(selection, label='Check page &orientation with the installed OSD model')
-            self.orientation.SetName('Check page orientation with the installed OSD model')
+            self.automatic = wx.CheckBox(selection, label=self._t('Automatic &language review within selected models'))
+            self.automatic.SetName(self._t('Automatic language review within selected models'))
+            self.automatic.SetValue(self.initial.automatic_languages)
+            layout.Add(self.automatic, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            self.orientation = wx.CheckBox(selection, label=self._t('Check page &orientation with the installed OSD model'))
+            self.orientation.SetName(self._t('Check page orientation with the installed OSD model'))
             self.orientation.SetValue(self.initial.orientation)
             layout.Add(self.orientation, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             selection.SetSizer(layout)
-            self.pages.AddPage(selection, 'Recognition languages')
-            self.pages.AddPage(self.create_pack_page(self.pages), 'Offline packs')
+            self.pages.AddPage(selection, self._t('Recognition languages'))
+            self.pages.AddPage(self.create_pack_page(self.pages), self._t('Offline packs'))
             outer.Add(self.pages, 1, wx.EXPAND | wx.ALL, 8)
             layout = outer
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 90))
-            self.status.SetName('OCR model status and validation')
+            self.status.SetName(self._t('OCR model status and validation'))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.rescan_button = wx.Button(self, label='Re&scan installed models')
+            self.rescan_button = wx.Button(self, label=self._t('Res&can installed models'))
             self.rescan_button.Bind(wx.EVT_BUTTON, self.rescan)
             buttons.Add(self.rescan_button, 0, wx.RIGHT, 8)
             buttons.AddStretchSpacer(1)
-            self.ok = wx.Button(self, wx.ID_OK, 'Use settings')
+            self.ok = wx.Button(self, wx.ID_OK, self._t('Use settings'))
             self.ok.Bind(wx.EVT_BUTTON, self.accept)
             self.ok.Disable()
             self.ok.SetDefault()
             buttons.Add(self.ok, 0, wx.RIGHT, 8)
-            buttons.Add(wx.Button(self, wx.ID_CANCEL, 'Cancel'))
+            buttons.Add(wx.Button(self, wx.ID_CANCEL, self._t('Cancel')))
             layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
             self.SetSizer(layout)
             self.SetMinSize((720, 650))

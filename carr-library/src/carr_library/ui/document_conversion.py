@@ -168,6 +168,61 @@ def convert_documents(frame):
     frame.run_job('Converting reading documents', operation, done=done, failed=failed)
 
 
+def export_braille(frame):
+    import wx
+    from ..reader.braille_export import TABLES, export_reading_file
+    from ..reader.narration import protect_original_path
+    from .export_destination import approve_export_destination
+    from .research_actions import NativeDialogs
+
+    if getattr(frame, '_closing', False):
+        return
+    if getattr(frame, 'working', False):
+        frame.report('An operation is already running. Wait or choose Cancel current operation.')
+        return
+    library = frame.library
+    source_dialog = wx.FileDialog(frame, 'Choose UTF-8 reading text for Braille export',
+        wildcard='UTF-8 text (*.txt)|*.txt', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    try:
+        if source_dialog.ShowModal() != wx.ID_OK:
+            return
+        source = Path(source_dialog.GetPath())
+    finally:
+        source_dialog.Destroy()
+
+    index = NativeDialogs().choose(frame, 'Choose a Braille translation table',
+        'Choose the table for the language and grade of this text.',
+        tuple(label for _, label in TABLES))
+    if index is None:
+        return
+    table = TABLES[index][0]
+    target_dialog = wx.FileDialog(frame, 'Export Unicode Braille as UTF-8 text',
+        defaultFile=source.stem + '.braille.txt', wildcard='Braille text (*.txt)|*.txt', style=wx.FD_SAVE)
+    try:
+        if target_dialog.ShowModal() != wx.ID_OK or frame.library is not library:
+            return
+        target = Path(target_dialog.GetPath())
+        protect_original_path(str(source), target)
+        approval = approve_export_destination(frame, target, private_root=library.root)
+    except (OSError, ValueError) as exc:
+        frame.report(str(exc))
+        return
+    finally:
+        target_dialog.Destroy()
+    if approval is None:
+        return
+
+    def stopped():
+        return frame.cancel_event.is_set() or frame.library is not library
+
+    def operation():
+        return export_reading_file(source, target, table=table, private_root=library.root,
+                                   cancelled=stopped, approval=approval)
+
+    frame.run_job('Translating reading text to Unicode Braille locally', operation,
+                  done=lambda result: frame.report('Unicode Braille exported to ' + str(target) + '.'))
+
+
 def install_conversion_actions(frame):
     if getattr(frame, '_carr_conversion_actions_installed', False):
         return
@@ -182,15 +237,18 @@ def install_conversion_actions(frame):
     for index in range(bar.GetMenuCount()):
         if bar.GetMenuLabel(index).replace('&', '') in ('Documents', 'Tools'):
             menu = bar.GetMenu(index)
+            if bar.GetMenuLabel(index) == 'Documents':
+                bar.SetMenuLabel(index, 'Do&cuments')
             break
     if menu is None:
         menu = wx.Menu()
-        bar.Append(menu, 'Documents')
+        bar.Append(menu, 'Do&cuments')
     elif menu.GetMenuItems():
         menu.AppendSeparator()
     for command, label, handler in (
         ('conversion.documents', 'Convert documents to reading text...', convert_documents),
         ('conversion.formats', 'Reading conversion formats and limits...', show_formats),
+        ('conversion.braille', 'Export UTF-8 text to Braille...', export_braille),
     ):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, lambda event, operation=handler: operation(frame), item)

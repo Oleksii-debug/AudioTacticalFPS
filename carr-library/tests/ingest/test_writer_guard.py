@@ -21,19 +21,19 @@ except WriterBusy:
 '''
 
 
-def test_process_contention_and_release(tmp_path):
+def test_process_contention_and_release(tmp_path, source_child_env):
     root = tmp_path / 'Бібліотека with spaces'
     root.mkdir()
     with exclusive_writer(root):
         with pytest.raises(WriterBusy):
             with exclusive_writer(root):
                 pytest.fail('second writer entered')
-        proc = subprocess.run([sys.executable, '-c', CHILD, str(root)], timeout=10)
+        proc = subprocess.run([sys.executable, '-c', CHILD, str(root)], env=source_child_env, timeout=10)
         assert proc.returncode == 7
-    assert subprocess.run([sys.executable, '-c', CHILD, str(root)], timeout=10).returncode == 0
+    assert subprocess.run([sys.executable, '-c', CHILD, str(root)], env=source_child_env, timeout=10).returncode == 0
 
 
-def test_process_death_releases_hard_lock(tmp_path):
+def test_process_death_releases_hard_lock(tmp_path, source_child_env):
     ready = tmp_path / 'ready'
     code = '''
 import sys, time
@@ -43,7 +43,7 @@ with exclusive_writer(sys.argv[1]):
     Path(sys.argv[2]).touch()
     time.sleep(60)
 '''
-    proc = subprocess.Popen([sys.executable, '-c', code, str(tmp_path), str(ready)])
+    proc = subprocess.Popen([sys.executable, '-c', code, str(tmp_path), str(ready)], env=source_child_env)
     try:
         deadline = time.monotonic() + 10
         while not ready.exists() and proc.poll() is None and time.monotonic() < deadline:

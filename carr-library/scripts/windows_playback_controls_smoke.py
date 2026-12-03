@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import sysconfig
 import tempfile
 from time import monotonic
@@ -19,10 +20,20 @@ import wave
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
-    parser.parse_args()
+    parser.add_argument('--focus', action='store_true',
+                        help='Also exercise actual native focus and wx navigation; not physical keys or NVDA.')
+    parser.add_argument('--source', type=Path,
+                        help='Explicit checkout override; the default tests the installed package.')
+    args = parser.parse_args()
     if os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows required.'}))
         return 77
+    source = None
+    if args.source is not None:
+        source = (args.source.resolve() / 'src').resolve()
+        if not (source / 'carr_library' / 'audio' / 'playback_processing.py').is_file():
+            parser.error('--source must name the carr-library checkout.')
+        sys.path.insert(0, str(source))
     import wx
     from carr_library.audio import playback_processing
     from carr_library.audio.ffmpeg import wav_info
@@ -36,6 +47,19 @@ def main():
     deadline = monotonic() + 90
     gui = wx.App(False)
     frame = wx.Frame(None, title='Synthetic independent playback acceptance')
+    opener = None
+    if args.focus:
+        panel = wx.Panel(frame)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        opener = wx.Button(panel, label='Open independent playback controls')
+        opener.SetName('Open independent playback controls')
+        following = wx.Button(panel, label='Next parent control')
+        layout.Add(opener, 0, wx.ALL, 8)
+        layout.Add(following, 0, wx.ALL, 8)
+        panel.SetSizer(layout)
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(panel, 1, wx.EXPAND)
+        frame.SetSizer(outer)
     frame.Show()
     gui.SetTopWindow(frame)
 
@@ -44,6 +68,15 @@ def main():
             raise AssertionError(label)
         checks.append(label)
         print('PASS:', label, flush=True)
+
+    def focused(control):
+        # A native spin control may delegate focus to its embedded edit.
+        current = wx.Window.FindFocus()
+        while current is not None:
+            if current == control:
+                return True
+            current = current.GetParent()
+        return False
 
     def press(button):
         if not isinstance(button, wx.Button) or not button.IsEnabled():
@@ -70,8 +103,9 @@ def main():
         ffmpeg = resolve_ffmpeg()
         check('the prepared reviewed local FFmpeg runtime is available', ffmpeg is not None)
         installed = Path(sysconfig.get_paths()['purelib']).resolve()
-        check('the actual installed playback core is used',
-              installed in Path(playback_processing.__file__).resolve().parents)
+        expected = installed if source is None else source
+        check('the selected installed or checkout playback core is used',
+              Path(playback_processing.__file__).resolve().is_relative_to(expected))
         workspace = PlaybackWorkspace(player, original, library_root=library, ffmpeg=ffmpeg)
 
         def drive():
@@ -95,6 +129,28 @@ def main():
                     check('all eight actions are real named native buttons',
                           len(window.buttons) == 8 and all(isinstance(button, wx.Button)
                           and button.GetName() for button in window.buttons.values()))
+                    if args.focus:
+                        check('modal disables its parent while independent controls own it',
+                              not frame.IsEnabled())
+                        window.fields['speed'].SetFocus()
+                        state['phase'] = 'focus_initial'
+                    else:
+                        state['phase'] = 'configure'
+                elif phase == 'focus_initial':
+                    check('actual native focus reaches the named speed control',
+                          focused(window.fields['speed']))
+                    window.fields['speed'].Navigate(wx.NavigationKeyEvent.IsForward)
+                    state['phase'] = 'focus_forward'
+                elif phase == 'focus_forward':
+                    check('forward native navigation reaches pitch',
+                          focused(window.fields['pitch']))
+                    window.fields['pitch'].Navigate(wx.NavigationKeyEvent.IsBackward)
+                    state['phase'] = 'focus_backward'
+                elif phase == 'focus_backward':
+                    check('backward native navigation returns to speed',
+                          focused(window.fields['speed']))
+                    state['phase'] = 'configure'
+                elif phase == 'configure':
                     window.fields['speed'].SetValue(1.25)
                     window.fields['pitch'].SetValue(3)
                     window.fields['volume'].SetValue(.5)
@@ -125,10 +181,23 @@ def main():
                     check('prepared fields freeze until explicit New settings',
                           all(not field.IsEnabled() for field in window.fields.values()))
                     window.position.ChangeValue('.25')
+                    if args.focus:
+                        window.position.SetFocus()
+                        state['phase'] = 'focus_prepared'
+                    else:
+                        state['phase'] = 'seek_before_play'
+                elif phase == 'focus_prepared':
+                    check('prepared original-time position accepts native focus', focused(window.position))
+                    window.report('Synthetic status update without a focus request.')
+                    window.tick()
+                    check('status refresh neither steals focus nor changes the typed position',
+                          focused(window.position) and window.position.GetValue() == '.25')
+                    state['phase'] = 'seek_before_play'
+                elif phase == 'seek_before_play':
                     press(window.buttons['seek'])
                     check('seeking before explicit Play is rejected through native status',
                           'Start the prepared recording' in window.status.GetValue())
-                    state['pcm'] = pcm.audio
+                    state['pcm'] = workspace.selection.prepared.audio
                     press(window.buttons['reset'])
                     state['phase'] = 'reset'
                 elif phase == 'reset':
@@ -158,11 +227,21 @@ def main():
             window = PlaybackControlsDialog(frame, workspace, executor=executor)
             state['window'] = window
             try:
+                if args.focus:
+                    frame.Raise()
+                    opener.SetFocus()
+                    gui.Yield()
+                    check('native focus is on the originating parent control before the modal',
+                          focused(opener))
                 window.show(on_ready=lambda _: schedule())
             finally:
                 state['active'] = False
                 for timer in timers:
                     timer.Stop()
+        if args.focus:
+            gui.Yield()
+            check('closing the modal returns actual native focus to its originating parent control',
+                  frame.IsEnabled() and focused(opener))
         check('native Close settles file and worker owners before returning',
               window.closed and workspace.closed and workspace.selection is None and not window.busy)
         check('the exact original queue is restored without an automatic start',
@@ -178,7 +257,9 @@ def main():
         print('\n'.join(failures), flush=True)
     result = {'status': 'PASS' if state['done'] and not failures else 'FAIL',
               'checks': checks, 'actual_ffmpeg_pcm': 'EXECUTED', 'actual_wx_controls': 'EXECUTED',
-              'physical_playback': 'NOT_RUN', 'nvda': 'NOT_RUN', 'word_alignment': 'NOT_CLAIMED'}
+              'native_focus': 'EXECUTED' if args.focus and state['done'] and not failures else 'NOT_RUN',
+              'physical_keyboard': 'NOT_RUN', 'physical_playback': 'NOT_RUN',
+              'nvda': 'NOT_RUN', 'word_alignment': 'NOT_CLAIMED'}
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result['status'] == 'PASS' else 1
 

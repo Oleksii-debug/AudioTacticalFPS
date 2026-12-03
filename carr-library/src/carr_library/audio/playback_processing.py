@@ -102,6 +102,8 @@ class PreparedPlayback:
         """Call on an operation worker before a possibly delayed native Play."""
         if self.invalid or self._temporary is None:
             raise ValueError('Prepare the selected playback controls again.')
+        if cancelled():
+            raise InterruptedError('Playback preparation cancelled.')
         if self._reader is not None:
             self.ready()
             return self

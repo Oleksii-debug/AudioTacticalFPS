@@ -12,7 +12,7 @@ import os
 import re
 import stat
 
-from ..audio.jobs import _open_json_file, _json_bytes, atomic_json
+from ..audio.jobs import _open_json_file, _json_bytes, atomic_json, file_identity
 from ..backup_files import local_path, optional_present, regular
 from ..ingest.writer_guard import exclusive_writer
 from ..native_file_metadata import stream_change_time
@@ -35,8 +35,8 @@ class ReaderFont:
         if (type(self.face) is not str or not self.face.strip() or len(self.face) > 128
                 or any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in self.face)):
             raise ValueError('Choose an installed font with a readable face name.')
-        if (type(self.points) not in (int, float) or not math.isfinite(self.points)
-                or not 4 <= self.points <= 144):
+        if (type(self.points) not in (int, float) or not 4 <= self.points <= 144
+                or not math.isfinite(self.points)):
             raise ValueError('Choose a font size between 4 and 144 points.')
         if type(self.weight) is not int or not 1 <= self.weight <= 1000:
             raise ValueError('The selected font weight is invalid.')
@@ -84,25 +84,24 @@ def _bytes(path):
     before = regular(path)
     if not 0 < before.st_size <= MAX_APPEARANCE_BYTES:
         raise ValueError('Saved reader appearance exceeds its size limit.')
-    fields = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
+    identity = file_identity(before)
     with _open_preferences(path) as stream:
         opened = os.fstat(stream.fileno())
         if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
                 or getattr(opened, 'st_file_attributes', 0) & 0x400
                 or not 0 < opened.st_size <= MAX_APPEARANCE_BYTES
-                or any(getattr(before, key) != getattr(opened, key) for key in fields)):
+                or file_identity(opened) != identity):
             raise ValueError('Reader appearance changed before its bounded file was opened.')
         native_before = stream_change_time(stream)
         raw = stream.read(MAX_APPEARANCE_BYTES + 1)
         closed = os.fstat(stream.fileno())
         if (stream_change_time(stream) != native_before
-                or any(getattr(opened, key) != getattr(closed, key) for key in fields)
+                or file_identity(closed) != identity
                 or closed.st_nlink != 1):
             raise ValueError('Reader appearance changed while reading its bounded snapshot.')
     local_path(path, exists=True)
     after = regular(path)
-    if (len(raw) != before.st_size or any(getattr(before, key) != getattr(opened, key)
-            or getattr(before, key) != getattr(after, key) for key in fields)):
+    if len(raw) != before.st_size or file_identity(after) != identity:
         raise ValueError('Reader appearance changed while opening. Reopen its settings.')
     return raw
 

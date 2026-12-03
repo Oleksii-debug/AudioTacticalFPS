@@ -460,8 +460,13 @@ def test_atomic_json_failed_publication_preserves_previous_and_removes_only_own_
     target, unrelated = tmp_path / 'state.json', tmp_path / 'unrelated.json'
     target.write_bytes(b'{"old":1}')
     unrelated.write_bytes(b'{"keep":1}')
-    def fail(source, destination):
+    def fail(source, destination, *, expected_stage_identity, expected_parent_identity,
+             expected_target_identity):
         assert Path(destination) == target
+        assert expected_stage_identity == state._replacement_identity(Path(source).stat())
+        parent = target.parent.stat()
+        assert expected_parent_identity == (parent.st_dev, parent.st_ino)
+        assert expected_target_identity == state._replacement_identity(target.stat())
         assert json.loads(Path(source).read_bytes()) == {'new': 1}
         raise OSError('synthetic native failure')
     monkeypatch.setattr(state, 'replace_json_file', fail)

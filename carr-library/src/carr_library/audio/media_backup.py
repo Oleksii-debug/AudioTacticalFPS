@@ -70,9 +70,11 @@ def _directory(parts):
 
 
 def state_paths(root, *, cancelled=lambda: False):
+    _check(cancelled)
     root = local_path(root, exists=True)
     directory = root / DIRECTORY
     if not optional_present(directory):
+        _check(cancelled)
         return ()
     regular(directory, directory=True)
     result, stack, count, total, jobs = [], [(directory, False, 0)], 0, 0, 0
@@ -129,7 +131,26 @@ def state_paths(root, *, cancelled=lambda: False):
     return tuple(sorted(result))
 
 
+def _job_ids(directory, *, cancelled):
+    """Bound every namespace rescan, even if the earlier inventory was small."""
+    _check(cancelled)
+    selected = []
+    regular(directory, directory=True)
+    with os.scandir(directory) as entries:
+        for count, entry in enumerate(entries, 1):
+            _check(cancelled)
+            if count > MAX_FILES:
+                raise ValueError('The media namespace exceeds its entry allowance.')
+            if _JOB.fullmatch(entry.name):
+                selected.append(entry.name)
+                if len(selected) > MAX_JOBS:
+                    raise ValueError('The media job count exceeds its snapshot allowance.')
+    _check(cancelled)
+    return sorted(selected)
+
+
 def validate_state_tree(db, root, *, cancelled=lambda: False):
+    _check(cancelled)
     root = local_path(root, exists=True)
     paths = state_paths(root, cancelled=cancelled)
     names = {path.relative_to(root).as_posix() for path in paths}
@@ -137,33 +158,39 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
     for path in paths:
         _check(cancelled)
         if path == root / DIRECTORY / 'presets.json':
-            validate_presets(read_json(path, limit=MAX_METADATA_BYTES))
+            presets = read_json(path, limit=MAX_METADATA_BYTES)
+            _check(cancelled)
+            validate_presets(presets)
             expected.add(path.relative_to(root).as_posix())
-    jobs = []
+    _check(cancelled)
     directory = root / DIRECTORY
-    if optional_present(directory):
-        with os.scandir(directory) as entries:
-            for entry in entries:
-                _check(cancelled)
-                if _JOB.fullmatch(entry.name):
-                    jobs.append(entry.name)
-    jobs.sort()
+    jobs = _job_ids(directory, cancelled=cancelled) if optional_present(directory) else ()
     for job_id in jobs:
+        _check(cancelled)
         job = root / DIRECTORY / job_id
         definition = read_definition(job)
-        state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
+        _check(cancelled)
+        raw_state = read_json(job / 'job.json', limit=MAX_METADATA_BYTES)
+        _check(cancelled)
+        state = validate_job(raw_state, definition)
+        _check(cancelled)
         results = verified_results(job, definition, cancelled=cancelled)
+        _check(cancelled)
         if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
             raise ValueError('The saved media checkpoint is missing acknowledged results.')
         prefix = f'{DIRECTORY}/{job_id}/'
         expected.update((prefix + 'definition.json', prefix + 'job.json'))
         expected.update(prefix + row['retained'] for row in definition['inputs'])
         for result in results:
+            _check(cancelled)
             result_prefix = prefix + f"results/{result['index']:06d}/"
             expected.update((result_prefix + 'receipt.json', result_prefix + result['output']['path']))
+        _check(cancelled)
         control = job / 'control.json'
         if optional_present(control):
-            validate_control(read_json(control, limit=MAX_METADATA_BYTES), job_id)
+            raw_control = read_json(control, limit=MAX_METADATA_BYTES)
+            _check(cancelled)
+            validate_control(raw_control, job_id)
             expected.add(prefix + 'control.json')
     if names != expected:
         raise ValueError('The media snapshot contains missing or unbound job files.')
@@ -173,28 +200,22 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
 @contextmanager
 def snapshot_guard(root, *, cancelled=lambda: False):
     """Outer caller owns app writer; then namespace and sorted actual job locks."""
+    _check(cancelled)
     root = local_path(root, exists=True)
     directory = root / DIRECTORY
     _check(cancelled)
     if not optional_present(directory):
+        _check(cancelled)
         yield
         return
     regular(local_path(directory, root=root, exists=True), directory=True)
     with project_lock(directory, lock_name='.state.lock'), ExitStack() as held:
-        selected = []
-        with os.scandir(directory) as entries:
-            for count, entry in enumerate(entries, 1):
-                _check(cancelled)
-                if count > MAX_FILES:
-                    raise ValueError('The media namespace exceeds its entry allowance.')
-                if _JOB.fullmatch(entry.name):
-                    selected.append(entry.name)
-                    if len(selected) > MAX_JOBS:
-                        raise ValueError('The media job count exceeds its snapshot allowance.')
-        for job_id in sorted(selected):
+        for job_id in _job_ids(directory, cancelled=cancelled):
             _check(cancelled)
             job = local_path(directory / identity(job_id), root=directory, exists=True)
             regular(job, directory=True)
             held.enter_context(project_lock(job))
+            _check(cancelled)
             held.enter_context(project_lock(job, lock_name='.control.lock'))
+        _check(cancelled)
         yield

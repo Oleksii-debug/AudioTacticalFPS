@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "kind": "source-review-and-candidate-binding",
+  "recorded_at_utc": "2026-12-03 13:49:52 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "title": "Preserve intrinsic desktop control state while a modal ancestor is disabled",
+  "authority": "Root authorized the minimal JobControlState runtime fix, regression tests and additive existing workflow admission; no reference update or dispatch performed by this agent.",
+  "observed_failure": {
+    "owner_head": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+    "raw_log_blob": "cab6cb8809d9ef247fb6540bdda659340ee6a68c",
+    "preservation_commit": "5462af0fb68755e62178b977cfa2ab8906cd3446",
+    "result_blobs": {
+      "en": "a042e35fba33e61db394d254a09f124626b76fe7",
+      "uk": "6e57a6e0407df2bde7ca84cd732b2d6fc8cd3623"
+    },
+    "event_blobs": {
+      "en": "6f98e7aad70895b3d4f15fc3f6896e9a495e74b1",
+      "uk": "a3b925dad2c191aaa2c27c9465eaeeb63841f387"
+    },
+    "scope": "Both locales reached 40 checks and 11 speech predicates, including exact clipboard QUOTE. Final plain Escape did not satisfy the combined return-to-note focus predicate within 12 seconds. Native event 93 focused the root application PANE and event 94 spoke its title; no note-focus event followed within the observation.",
+    "limitation": "Those events do not independently print every subcondition of the combined predicate or the notebook enabled flag. The intrinsic-state defect is established from the exact reachable source and pinned wx semantics; fixed native completion remains required."
+  },
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "before": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+      "after": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+      "before": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+      "after": "12ec76c69317c97279f9b3593f7848ad7ead5f09"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "after": "daa51b55d55f78be19520367c2a619a8af3a14fd"
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before": "d754d6518381f6e478c29bd9d9137c337c299357",
+      "after": "219b6c928df5f98660fbe48e1bf9ff6f7384fb08"
+    }
+  ],
+  "unchanged_call_path": {
+    "federated_search": "dc8592325b1a741262835489b65738771532b80d",
+    "desktop_app": "0fd5270ec7e7aa55446dc0f2208ee3d2e88fa5ed",
+    "workspace_shell": "454e1986500ad9e886a22111f46613a55169e3fa",
+    "desktop_evidence_panel": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+    "evidence_panel": "d09f4ece276ce56fdf4908da7deb1e52afd75735",
+    "menu_localization": "a7923ee8ccaf5a0b290b3183570a11b5d1e70e7a",
+    "sequence": [
+      "NativeSearchCenter.show enters ShowModal; SearchCenter jobs use the existing DesktopFrame.run_job while the dialog is modal.",
+      "WorkspaceFrame constructs wx.Notebook(self.host), passes the notebook as the DesktopEvidencePanel parent; its EvidencePanel base constructs wx.TextCtrl(self) for note.",
+      "run_job captures JobControlState, locks the same controls, and restores the captured states before completion callbacks.",
+      "Old capture reads inherited IsEnabled()==False under the modal-disabled owner even if the control's own flag is True.",
+      "lock explicitly disables the notebook. Old restore(False) leaves its own flag False after the modal owner is re-enabled; descendants remain disabled.",
+      "New capture reads IsThisEnabled(), preserving the intrinsic flag for unchanged native controls. Explicitly disabled controls still restore disabled."
+    ]
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/common/wincmn.cpp",
+      "finding": "IsEnabled combines IsThisEnabled with ancestor IsEnabled. Modal top-level disabling explicitly does not clear child intrinsic enabled flags."
+    },
+    {
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/include/wx/window.h",
+      "finding": "IsThisEnabled returns m_isEnabled; CanBeFocused still consults effective IsEnabled."
+    },
+    {
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/interface/wx/window.h",
+      "finding": "Public documented IsThisEnabled declaration distinguishes intrinsic state from IsEnabled with ancestor inheritance."
+    },
+    {
+      "url": "https://github.com/wxWidgets/Phoenix/blob/wxPython-4.2.4/etg/window.py",
+      "finding": "The wxWindow Doxygen interface is imported; the public IsThisEnabled method is not ignored or replaced."
+    }
+  ],
+  "runtime_change": {
+    "edits": {
+      "before": "        self.controls = tuple((name, control, bool(control.IsEnabled()))",
+      "after": "        # A modal owner can disable ancestors without changing a control's\n        # own flag. Restore that intrinsic flag when this job finishes.\n        self.controls = tuple((name, control, bool(control.IsThisEnabled()))"
+    },
+    "full_inverse_exact": true,
+    "all_lock_restore_menu_identity_logic_unchanged": true,
+    "no_inherited_fallback": true,
+    "no_focus_predicate_or_modal_close_change": true
+  },
+  "regressions": {
+    "old_cases": 259,
+    "old_calculation": "16 masks x 4 menu orders x 2 progress modes x 2 outcomes + 3 standalone cases",
+    "all_prior_test_bodies_and_assertions_preserved": true,
+    "fixture_edit": {
+      "before": "    def __init__(self, enabled):\n        self.enabled = enabled\n\n    def IsEnabled(self):\n        return self.enabled",
+      "after": "    def __init__(self, enabled, parent=None):\n        self.enabled = enabled\n        self.parent = parent\n\n    def IsEnabled(self):\n        return self.enabled and (self.parent is None or self.parent.IsEnabled())\n\n    def IsThisEnabled(self):\n        return self.enabled"
+    },
+    "added_cases": 12,
+    "expected_total": 271,
+    "added_test": "test_modal_parent_does_not_latch_intrinsically_enabled_controls",
+    "matrix": {
+      "mask": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "outcome": [
+        "success",
+        "failure",
+        "submit_error"
+      ]
+    },
+    "assertions": "Actual AST-extracted DesktopFrame.run_job/_finish_job_controls, disabled modal parent, independent intrinsic choice/book/cancel flags, success/error/submit settlement, unchanged menu flags, correct callbacks, parent still disabled during settlement, then parent re-enable and effective descendant note state matching original notebook flag.",
+    "counterexample_scope": "Source-level reasoning: old capture loses enabled own flags for 9 of the 12 new cases. This is not a recorded test execution.",
+    "full_inverse_exact": true,
+    "adjacent_fixture_review": "Locale tests share the updated Control fixture. Desktop handler controls use unspecced Mock objects. Operation/shared-progress controls do not enter this snapshot; examined desktop evidence/query/federated fixtures use mocked or own job functions. No additional concrete fixture edit was required.",
+    "execution": "NOT_RUN: executor unavailable; first native/source execution is delegated to the next authorized existing main/owner qualification."
+  },
+  "workflow_admission": {
+    "main_edits": [
+      {
+        "kind": "Windows complete source module",
+        "before": "            'tests/ui/test_federated_labels.py',\n",
+        "after": "            'tests/ui/test_federated_labels.py',\n            'tests/ui/test_res13_job_control_state.py',\n"
+      },
+      {
+        "kind": "installed package origin",
+        "before": "          streamed_modules = ('carr_library.ingest.worker', 'carr_library.audio.jobs',\n",
+        "after": "          streamed_modules = ('carr_library.ingest.worker', 'carr_library.audio.jobs',\n                              'carr_library.ui.job_control_state',\n"
+      },
+      {
+        "kind": "complete installed module",
+        "before": "                            'tests/ui/test_operation_progress.py',\n",
+        "after": "                            'tests/ui/test_operation_progress.py',\n                            'tests/ui/test_res13_job_control_state.py',\n"
+      },
+      {
+        "kind": "installed exact count and named cases",
+        "before": " for format in ('docx','html')}; assert required<={c.get('name') for c in cases} and failed==skipped==0;",
+        "after": " for format in ('docx','html')}; required |= {'test_modal_parent_does_not_latch_intrinsically_enabled_controls['+outcome+'-'+str(mask)+']' for outcome in ('success','failure','submit_error') for mask in (0,1,4,5)}; job_cases=[c for c in cases if c.get('classname','').split('.')[-1]=='test_res13_job_control_state']; assert len(job_cases)==271; assert required<={c.get('name') for c in cases} and failed==skipped==0;"
+      },
+      {
+        "kind": "Linux complete module",
+        "before": "            tests/ui/test_operation_progress.py \\\n",
+        "after": "            tests/ui/test_operation_progress.py \\\n            tests/ui/test_res13_job_control_state.py \\\n"
+      }
+    ],
+    "main_full_inverse_exact": true,
+    "owner_edits": [
+      {
+        "kind": "owner source module",
+        "before": "tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'",
+        "after": "tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'"
+      },
+      {
+        "kind": "owner installed module",
+        "before": "tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'",
+        "after": "tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'"
+      }
+    ],
+    "owner_full_inverse_exact": true,
+    "main_jobs_preserved": 3,
+    "original_steps_assertions_deadlines_and_probes_unchanged": true,
+    "installed_origin_guard_added": "carr_library.ui.job_control_state must resolve inside the verified installed .venv",
+    "installed_case_gate": "Exact 271 job-control XML cases; all 12 new parameter IDs required; original failure/skip conditions unchanged.",
+    "owner_native_probe": "Unchanged exact both-locale physical-key/NVDA sequence and final return-to-note assertion; no manual speech or focus bypass."
+  },
+  "reviews": {
+    "reader_convergence": "Prepared source and exact inverses; all four candidate GitHub blobs read back byte-for-byte.",
+    "catalog_convergence": "ACCEPT exact runtime a5977c and tests12ec76; independently verified pinned binding, full notebook-to-note parentage, original test preservation and new matrix. No execution claim.",
+    "readiness_audit": "ACCEPT exact a5977c/12ec76 and daa51b55/219b6c92; independently verified complete inverses, 259+12 count, installed collection origin, classname and parameter order, and retained gates. No execution claim.",
+    "root": "Root accepted minimal runtime direction and is responsible for final composition, both reference updates, qualification and release."
+  },
+  "limits": [
+    "No new commit, branch update, workflow dispatch or cancellation by this agent.",
+    "Current main3cb Windows integrated step43 remains running diagnostically; existing Linux/native completed evidence remains separate.",
+    "Real corrected owner native focus/NVDA result remains NOT_RUN until actual qualification.",
+    "This change does not add ASR inference, native engine weights, network services or private material."
+  ]
+}

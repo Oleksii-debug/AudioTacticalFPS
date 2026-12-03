@@ -8,10 +8,13 @@ The previous sealed application package is not replaced by this source change.
 ## Desktop workflow
 
 Open **Audio > Audio Studio** or open the selected book as a narration copy.
-The Studio uses named native controls and three pages: Script, Preparation and
-Production. Enter text, select an installed local voice, select an output folder,
-preview the production plan, then choose **Render / resume**. Work runs outside
-the UI thread; Cancel preserves accepted checkpoints. Status and errors are
+The Studio uses named native controls on Script, Preparation, Production and
+Playback. Enter text, select an output folder and choose a local voice for lines
+that need synthesis. Projects made from selected recordings, music and clips can
+render on their own. Preview the production plan, then choose **Render / resume**. Work runs outside
+the UI thread. **Pause production** waits for the current audio step to save.
+**Continue production** resumes from that checkpoint. Cancel keeps sealed audio
+chunks for a later **Render / resume**. Status and errors are
 readable text. Ctrl+S saves, Ctrl+Shift+S saves under a new name. Autosave preserves
 a recovery draft; an externally changed project file is not silently replaced.
 
@@ -28,6 +31,14 @@ Preparation supports explicit literal pronunciation substitutions, editable
 reading text, original/difference views, undo/redo and export of the reading copy.
 These edits never approve an OCR quotation or rewrite stored library evidence.
 
+**Suggest Ukrainian stress** in Preparation uses the existing KX-47 dictionary.
+In a structured script, select the spoken words after a role's colon. In a
+literal narration, select a passage or review the whole reading copy. The same
+dictionary is available from **Prepare speech text** in the Reading Editor.
+Review the proposed text before applying. The dictionary keeps manually marked,
+ambiguous and unknown forms. A review reads at most 24,000 characters and keeps
+punctuation and line breaks. Each Apply is undoable.
+
 **Back up audio project** includes the saved project, recoverable drafts, assets,
 cache, generated audio, MIDI and manifests in a checksummed ZIP64 snapshot.
 **Restore audio snapshot** verifies a snapshot into a fresh folder and rebinds
@@ -35,7 +46,25 @@ the output location. Stop a running render before backing it up. This snapshot
 is separate from the research-library backup and from installed model/voice
 assets. API keys, executable runtimes and unrelated private files are excluded.
 
+### Scene markers
+
+In Production, open **Edit scene markers**, choose a chapter, and enter the
+name and the number of seconds from its start. Add, edit or remove a marker,
+then save the project. Undo is available through the Studio draft history.
+After rendering, use **Playback chapters and segments** to reach markers
+within the measured chapter. All saved markers are recorded in the JSON
+timeline. Marker edits reuse the existing audio cache.
+
 ## Explicit script directions
+
+Set optional composition details in a scene's music directive. For example,
+`[music genre=classical instrumentation=strings key=D mode=minor meter=3/4 intensity=0.5 fade_in=0.3 fade_out=0.3]`.
+For a separate WAV cue, use **Generate local audio** and choose
+**Music with composition directions**.
+The MIDI file carries the selected note score, key, meter and General MIDI
+program. Procedural audio provides a tone preview. The fade lengths apply
+to the generated WAV. Local model prompts and FluidSynth use the existing
+engine profiles.
 
 Select Structured production script, then define roles before their first spoken line. No arbitrary code, shell command
 or FFmpeg filter expression is accepted in a script. Unknown directions fail
@@ -54,6 +83,8 @@ Narrator: This is an original script.
 Alice: Hello.
 [pause 2]
 Bob: Hello again.
+[take alternate.wav]
+Alice: This line uses the selected local recording.
 # Second chapter
 Narrator: This chapter has no background music.
 ```
@@ -64,6 +95,47 @@ explicitly supplied PCM WAV in the project's `assets` folder. A sound asset's
 hash participates in the render identity. Unsupported voice-language or
 pitch/rate controls fail instead of silently substituting a different engine.
 
+To use a recorded or cloned WAV for one spoken line, place the cursor on the
+line in Script and choose **Dialogue take at script cursor** in Production.
+Select the local WAV, listen to the selected recording or return to synthesis.
+An independent WAV copy is retained in the project's assets folder. The take
+stays bound to its line when the project is saved. The line keeps its subtitle
+text and role pan, gain and effects. Replacing a WAV reuses the unchanged
+verified speech chunks. The timeline identifies the selected asset and its hash.
+
+For a retained dialogue recording, **Dialogue take at script cursor** also offers
+**Shape the pitch contour of the selected recording**. Use the existing local
+VoiceWorkshop installation and choose semitone offsets for the beginning, middle
+and end of the voiced phrase. Praat renders a new WAV take with the original timing.
+Save the project to keep the selected take. Confirm the delivery by listening.
+
+**Dialogue language at script cursor** selects a language declared by the
+role's installed voice for this line only. To edit the structured script
+directly, place `[language uk]` immediately before the spoken line. Restore
+the role language by removing the directive. The voice, the words, the
+delivery settings and any retained WAV stay in place. On render, a language
+outside the chosen engine's capabilities produces an explicit error.
+
+**Dialogue delivery at script cursor** applies a statement, question,
+exclamation, dry reply or ironic reply preset to one line. Adjust tempo, pitch,
+gain and the pause after that line individually. Settings use the existing
+audio effects chain for synthesized and selected recordings. The voice engine
+still supplies pronunciation and natural inflection. Pauses remain separate
+from the measured subtitle bounds.
+
+**Play rendered dialogue line at script cursor** verifies the current saved
+render and plays the line's measured interval once from the WAV master. It
+works after reopening the project if its typed script still matches the
+completed render. Use **Playback** for the whole scene and **Dialogue take
+at script cursor** to audition an individual retained recording.
+
+**Export rendered dialogue line at script cursor** saves those measured mix
+frames in a standalone PCM WAV. The clip keeps the master's channel balance,
+sample rate and sound under the selected line. For a word check, import that
+WAV in Local speech transcription, explicitly choose the line's language and
+compare the verified TXT with the expected words. Export accepts a range of
+up to 32 MiB of PCM.
+
 Production writes a PCM WAV master, chapter WAV files, separate role/music/effect
 stems, SRT with measured line boundaries, chapter metadata, timeline JSON,
 checksums and measured peak/loudness. Word timing is not inferred. Compressed
@@ -73,11 +145,36 @@ ducking. A numerical level measurement does not establish listening quality.
 
 ## Local engines and large jobs
 
+In the Production tab, **KX-47 voice profiles and transfer** uses the selected
+existing KX-47 installation for local OpenVoice V2. Create a new `.npz` from
+one to eight authorized recordings of the same speaker. Each PCM WAV reference
+must be between 1.5 and 60 seconds. To transfer that timbre, select a voice
+profile and a PCM WAV carrier of up to 600 seconds, then choose a new output
+WAV. The carrier provides the words, pronunciation and delivery. The WAV can
+be auditioned in Playback or used as a selected dialogue clip. The Studio
+reports the processing phase and allows cancellation. The profile contains
+the speaker embedding used for conversion. Quality of a professional trained
+voice is a separate acceptance step.
+
+From a source checkout, use `python -m carr_library --audio-kx47-enroll REF.wav
+--audio-kx47-root LOCAL_FOLDER --audio-output VOICE.npz` or `python -m
+carr_library --audio-kx47-transfer SPEECH.wav --audio-kx47-profile VOICE.npz
+--audio-kx47-root LOCAL_FOLDER --audio-output TAKE.wav`. The local worker checks
+the expected KX-47 script identity and never overwrites an output.
+
 SAPI 5 uses installed Windows voices. The backend also supports reviewed local
 Piper and dordiai-voices manifests and eSpeak when installed. On builds containing
 FFmpeg's Flite filter, five basic English voices are discoverable. These are not
-proof of natural Ukrainian or Slovak speech. Legacy SAPI 4 and ACE-Step remain
-explicitly unavailable until their compatibility adapters are validated.
+proof of natural Ukrainian or Slovak speech. When Windows cannot use the
+ordinary SAPI 5 inventory, the desktop uses the native COM inventory of locally
+installed voices. Legacy SAPI 4 has its own compatibility gate.
+
+**Generate local audio** in Production saves a new WAV and its settings and
+checksum. Select an instrumental music engine or a procedural door, click,
+chime or noise cue. For ACE-Step and MusicGen, supply a reviewed local manifest
+and optionally describe the music. FluidSynth uses a reviewed SoundFont.
+Procedural music also saves the score as MIDI. Add the generated WAV through
+**Edit chapter clips**. Music generation can resume a matching saved score.
 
 The procedural music engine produces actual original instrumental PCM and MIDI
 from a deterministic score. MusicGen has an optional local adapter with a

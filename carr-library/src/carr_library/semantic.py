@@ -4,9 +4,10 @@ The nine hashes below were sealed by packaging/model_bundle.py against the
 publisher's exact Hugging Face revision. Loading never downloads anything.
 Model scores rank source slices; they do not verify quotations or citations.
 """
+from contextlib import ExitStack, contextmanager
 import hashlib
 import importlib.metadata
-import json
+from itertools import islice
 import math
 import os
 from pathlib import Path
@@ -15,8 +16,8 @@ import sqlite3
 import stat
 from time import monotonic
 
-from .search.semantic_windows import TOKEN_LIMIT, search_windowed
-from .search.thematic import Passage, search_active
+from .search.semantic_windows import TOKEN_LIMIT, SemanticCapacityExceeded, search_windowed
+from .search.thematic import Passage, search_active, _source_id, _close_owned
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 APPROVED_MANIFEST = {
@@ -44,12 +45,19 @@ def verify_model_bundle(directory, manifest=None):
     this application's independently sealed publisher revision. As with the
     build-time helper, the bundle must live in a private quiescent directory.
     """
+    with _verified_model_bundle(directory, manifest) as root:
+        return root
+
+
+@contextmanager
+def _verified_model_bundle(directory, manifest):
+    from .audio.jobs import file_identity, read_json, verified_reader
+
     if manifest is not None:
         if isinstance(manifest, (str, Path)):
-            path = Path(manifest)
-            if path.stat().st_size > 64_000:
-                raise ValueError('Model manifest is too large.')
-            manifest = json.loads(path.read_text(encoding='utf-8'))
+            # Reuse the bounded local JSON snapshot reader: reject linked or
+            # nonregular inputs and ambiguous keys before admitting any model.
+            manifest = read_json(manifest, limit=64_000)
         if manifest != APPROVED_MANIFEST:
             raise ValueError('The model manifest is not the approved MiniLM revision.')
     root = Path(directory).absolute()
@@ -60,23 +68,27 @@ def verify_model_bundle(directory, manifest=None):
         if (not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode)
                 or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             raise ValueError('Model directories must be local and unlinked.')
-    if {path.name for path in root.iterdir()} != set(APPROVED_MANIFEST['hashes']):
+    hashes = APPROVED_MANIFEST['hashes']
+    if {path.name for path in root.iterdir()} != set(hashes):
         raise ValueError('Missing or unexpected model files.')
-    for name, expected in APPROVED_MANIFEST['hashes'].items():
-        path = root / name
-        info = path.lstat()
-        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
-                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-            raise ValueError('Model files must be regular files without links.')
-        with path.open('rb') as stream:
+    with ExitStack() as readers:
+        for name, expected in hashes.items():
+            path = root / name
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                raise ValueError('Model files must be regular files without links.')
+            stream = readers.enter_context(verified_reader(path, expected_identity=file_identity(info)))
             actual = hashlib.file_digest(stream, 'sha256').hexdigest()
-        if actual != expected:
-            raise ValueError('Model file SHA256 mismatch: ' + name)
-    return root
+            if actual != expected:
+                raise ValueError('Model file SHA256 mismatch: ' + name)
+        yield root
+        if {path.name for path in root.iterdir()} != set(hashes):
+            raise ValueError('The model inventory changed during initialization.')
 
 
 def _unit(vector):
-    vector = tuple(float(value) for value in vector)
+    vector = tuple(float(value) for value in islice(vector, 385))
     if len(vector) != 384 or not all(map(math.isfinite, vector)):
         raise ValueError('Invalid MiniLM embedding.')
     norm = math.hypot(*vector)
@@ -89,22 +101,21 @@ class OfflineSemanticRanker:
     """Pinned FastEmbed CPU inference, with complete token coverage checks."""
     def __init__(self, directory, manifest=None, *, minimum_similarity=0.25):
         if (type(minimum_similarity) not in (int, float)
-                or not math.isfinite(minimum_similarity) or not 0 <= minimum_similarity <= 1):
+                or not 0 <= minimum_similarity <= 1):
             raise ValueError('Invalid similarity threshold.')
-        root = verify_model_bundle(directory, manifest)
-        if importlib.metadata.version('fastembed') != '0.9.1':
-            raise ValueError('This model runtime requires the pinned FastEmbed 0.9.1.')
-        from .offline_policy import disable_native_telemetry
-        disable_native_telemetry()
-        from fastembed import TextEmbedding
-        from fastembed.common.preprocessor_utils import load_tokenizer
-        self.tokenizer, _ = load_tokenizer(root)
-        self.tokenizer.no_truncation()
-        self.tokenizer.no_padding()
-        self.engine = TextEmbedding(model_name=MODEL_NAME, specific_model_path=str(root),
-                                    local_files_only=True, providers=['CPUExecutionProvider'],
-                                    threads=2)
-        verify_model_bundle(root, manifest)
+        with _verified_model_bundle(directory, manifest) as root:
+            if importlib.metadata.version('fastembed') != '0.9.1':
+                raise ValueError('This model runtime requires the pinned FastEmbed 0.9.1.')
+            from .offline_policy import disable_native_telemetry
+            disable_native_telemetry()
+            from fastembed import TextEmbedding
+            from fastembed.common.preprocessor_utils import load_tokenizer
+            self.tokenizer, _ = load_tokenizer(root)
+            self.tokenizer.no_truncation()
+            self.tokenizer.no_padding()
+            self.engine = TextEmbedding(model_name=MODEL_NAME, specific_model_path=str(root),
+                                        local_files_only=True, providers=['CPUExecutionProvider'],
+                                        threads=2)
         self.minimum_similarity = float(minimum_similarity)
         self.directory = root
         self.cache = None
@@ -140,9 +151,14 @@ class OfflineSemanticRanker:
                 raise TimeoutError('Semantic search cancelled or timed out.')
 
         check()
-        candidates = tuple(candidates)
-        if len(candidates) > 500:
-            raise ValueError('Semantic candidate budget exceeded.')
+        bounded = []
+        for candidate in candidates:
+            check()
+            if len(bounded) >= 500:
+                raise SemanticCapacityExceeded('Semantic candidate budget exceeded.')
+            bounded.append(candidate)
+        candidates = tuple(bounded)
+        check()
         keys = [key for key, _ in candidates]
         if len(set(keys)) != len(keys):
             raise ValueError('Duplicate semantic locator.')
@@ -157,18 +173,41 @@ class OfflineSemanticRanker:
             if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
                 raise ValueError('Untruncated semantic coverage tokenizer required.')
             complete = self.tokenizer.encode(text, add_special_tokens=True)
-            if len(complete.ids) > TOKEN_LIMIT or complete.overflowing:
+            if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
+                raise ValueError('Untruncated semantic coverage tokenizer required.')
+            complete_ids = complete.ids
+            if complete.overflowing:
                 raise ValueError('Semantic text exceeds complete token budget.')
+            if len(complete_ids) > TOKEN_LIMIT:
+                raise SemanticCapacityExceeded('Semantic text exceeds complete token budget.')
+            if not complete_ids or any(type(token) is not int or token < 0 for token in complete_ids):
+                raise ValueError('Invalid semantic coverage token IDs.')
             actual = runtime_tokenizer.encode(text, add_special_tokens=True)
-            ids = [token for token, active in zip(actual.ids, actual.attention_mask) if active]
-            if actual.overflowing or ids != complete.ids:
+            actual_ids, mask = actual.ids, actual.attention_mask
+            # zip alone silently ignores surplus values. Only binary integer
+            # attention masks and one contiguous active region are valid here.
+            if (actual.overflowing or not len(actual_ids) == len(mask) <= TOKEN_LIMIT
+                    or any(type(token) is not int or token < 0 for token in actual_ids)
+                    or any(type(active) is not int or active not in (0, 1) for active in mask)):
+                raise ValueError('Invalid runtime tokenizer encoding.')
+            ids = [token for token, active in zip(actual_ids, mask) if active]
+            if ids != complete_ids:
                 raise ValueError('Runtime tokenizer changed or truncated source text.')
+            first = mask.index(1)
+            if mask[first:first + len(ids)] != [1] * len(ids):
+                raise ValueError('Runtime attention mask splits active source tokens.')
         # Cache keys include the exact model/preprocessor, current source text
         # and workspace/revision/window. Authorization and complete token checks
         # above are never replaced by cache membership.
         cache = cache if cache is not None else getattr(self, 'cache', None)
         identities = []
         cached = {}
+        if cache is not None:
+            from .semantic_cache import model_identity
+            # Reuse donor #208: the selected cache cannot authorize a different
+            # model/runtime/preprocessing namespace. Do not touch foreign data.
+            if cache.model != model_identity(APPROVED_MANIFEST):
+                cache = None
         if cache is not None:
             from .semantic_cache import content_identity
             identities = [content_identity(cache.model, query)]
@@ -185,7 +224,12 @@ class OfflineSemanticRanker:
         for start in range(0, len(missing), 16):
             indices = missing[start:start + 16]
             check()
-            batch = tuple(self.engine.embed([texts[i] for i in indices], batch_size=16))
+            batch = []
+            for vector in self.engine.embed([texts[i] for i in indices], batch_size=16):
+                check()
+                if len(batch) >= len(indices):
+                    raise ValueError('Semantic embedding count mismatch.')
+                batch.append(vector)
             check()
             if len(batch) != len(indices):
                 raise ValueError('Semantic embedding count mismatch.')
@@ -203,6 +247,13 @@ class OfflineSemanticRanker:
         check()
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
+        prominence = getattr(self, 'minimum_prominence', None)
+        if prominence is not None:
+            from .search.semantic_prominence import passes_prominence
+            if not passes_prominence((score for _, score in scored), prominence):
+                check()
+                return []
+            check()
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= self.minimum_similarity]
 
@@ -211,9 +262,9 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                     timeout=60.0, cancelled=lambda: False, on_status=None, cache=None):
     """Read active pages and rank windows inside the caller's authorized snapshot."""
     if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
-            or not isinstance(workspace, str) or not workspace
+            or not _source_id(workspace) or len(workspace) > 256
             or not isinstance(allowed, dict) or len(allowed) > 500
-            or any(not isinstance(value, str) or not value
+            or any(not _source_id(value) or len(value) > 256
                    for pair in allowed.items() for value in pair)
             or not isinstance(ranker, OfflineSemanticRanker)
             or type(limit) is not int or not 1 <= limit <= 100
@@ -221,6 +272,11 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             or not callable(cancelled)
             or (on_status is not None and not callable(on_status))):
         raise ValueError('An authorized snapshot and bounded semantic scope are required.')
+    from .citations.anchors import Locator
+
+    # Keep the admitted scope fixed even when a progress/cancel callback changes
+    # the caller's mapping during native search or lexical fallback.
+    allowed = dict(allowed)
     deadline = monotonic() + timeout
     latched = False
 
@@ -250,38 +306,68 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                              timeout=remaining(), cancelled=stopped)
         for hit in hits:
             hit['reason'] = 'Semantic window limit reached; using lexical thematic search. ' + reason
+        check()
         return hits
 
     check()
     if not allowed:
         return []
     placeholders = ','.join('?' for _ in allowed)
+    # Same aggregate character ceiling as the existing semantic-window and
+    # thematic engines. Reject oversized SQLite values before Python transfer.
+    max_chars = 10_000_000
     cursor = db.execute('SELECT id,workspace,edition,revision,asset,ordinal,physical,printed,'
-                        'verified,raw,digest FROM active_page WHERE workspace=? AND edition IN ('
-                        + placeholders + ') ORDER BY edition,ordinal,id', (workspace, *allowed))
-    passages, metadata = [], {}
+                        "verified,CASE WHEN typeof(raw)='text' AND length(CAST(raw AS BLOB)) <= ? "
+                        'THEN raw END,digest FROM active_page WHERE workspace=? AND edition IN ('
+                        + placeholders + ') ORDER BY edition,ordinal,id', (max_chars * 4, workspace, *allowed))
+    passages, metadata, seen_page_ids = [], {}, set()
+    size = 0
+    too_many = False
+    primary = None
     try:
-        for row in cursor:
+        for count, row in enumerate(cursor, 1):
             check()
+            if count > 20000:
+                raise ValueError('Active semantic source row budget exceeded.')
             page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, raw_hash = row
-            if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
+            if (ws != workspace or edition not in allowed
+                    or not _source_id(revision) or len(revision) > 256
+                    or type(page_id) is not int or page_id < 1
                     or type(ordinal) is not int or ordinal < 1 or type(verified) is not int
-                    or verified not in (0, 1) or (physical is None and (printed is not None or verified))
+                    or verified not in (0, 1)
+                    or (physical is not None and (type(physical) is not int or physical < 1))
+                    or (physical is None and (printed is not None or verified))
+                    or (verified and (not isinstance(printed, str) or not printed.strip()))
                     or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
-                    or not isinstance(raw, str) or '\x00' in raw
-                    or hashlib.sha256(raw.encode('utf-8')).hexdigest() != raw_hash):
+                    or not isinstance(raw, str) or '\x00' in raw):
+                raise ValueError('Invalid active semantic source identity or digest.')
+            Locator('logical_segment' if physical is None else 'physical_page',
+                    ordinal if physical is None else physical, printed, bool(verified))
+            if page_id in seen_page_ids:
+                raise ValueError('Duplicate active semantic page identity.')
+            seen_page_ids.add(page_id)
+            size += len(raw)
+            if size > max_chars:
+                raise ValueError('Active semantic source character budget exceeded.')
+            if hashlib.sha256(raw.encode('utf-8')).hexdigest() != raw_hash:
                 raise ValueError('Invalid active semantic source identity or digest.')
             if not raw:
                 continue
             if len(passages) >= 500:
-                return fallback('More than 500 active source pages.')
+                too_many = True
+                continue
             key = str(page_id)
             metadata[key] = page_id, asset, printed if verified else None, bool(verified)
             passages.append(Passage(ws, allowed[edition], edition, revision, key, physical,
                                     0, len(raw), raw, raw_hash, ordinal if physical is None else None))
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        cursor.close()
+        _close_owned(cursor, primary, 'semantic source cursor')
     check()
+    if too_many:
+        return fallback('More than 500 active source pages.')
 
     def rank(query, candidates):
         check()
@@ -292,12 +378,12 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                                semantic_ranker=rank, limit=limit, timeout=remaining(),
                                cancelled=stopped)
-    except ValueError as exc:
-        if 'budget' in str(exc).lower() or 'semantic window' in str(exc).lower():
-            return fallback(str(exc))
-        raise
+    except SemanticCapacityExceeded as exc:
+        return fallback(str(exc))
     except sqlite3.OperationalError as exc:
-        if stopped():
+        # Do not call a potentially failing cancellation callback after a
+        # native error. Translate only an interrupt of an already latched stop.
+        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('Semantic search cancelled or timed out.') from exc
         raise
     for hit in hits:

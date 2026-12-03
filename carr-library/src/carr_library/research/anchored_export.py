@@ -1,7 +1,8 @@
 """Bridge authenticated saved anchors to existing export, without cached raw text."""
 from dataclasses import dataclass
-from ..citations.anchors import Anchor, resolve_span
-from .evidence_export import Evidence, export_topic
+import re
+from ..citations.anchors import Anchor, Identity, Locator, Metadata, resolve_span, validate_span
+from .evidence_export import Evidence, _identity, _validate_export_format, export_topic
 
 
 @dataclass(frozen=True)
@@ -26,19 +27,57 @@ def export_saved(workspace, topic, rows, load_page, *, format='text', title='Res
     saved anchor is trusted only after repository authentication, including
     its metadata snapshot and topic membership. No active-revision fallback.
     """
-    if not all(isinstance(v, str) and v.strip() for v in (workspace, topic)):
-        raise ValueError('scope required')
+    _validate_export_format(format)
+    try:
+        _identity(workspace)
+        _identity(topic)
+    except ValueError as exc:
+        raise ValueError('scope required') from exc
+    if not callable(load_page):
+        raise ValueError('trusted historical page loader required')
     rows = tuple(rows)
     seen = set()
     for row in rows:
         if (not isinstance(row, SavedEvidence) or not isinstance(row.anchor, Anchor)
-                or row.topic_id != topic or row.anchor.identity.workspace != workspace
-                or not isinstance(row.evidence_id, str) or not row.evidence_id.strip()
-                or row.evidence_id in seen or not isinstance(row.note, str)
-                or type(row.span) is not tuple or row.anchors[0] != row.anchor
-                or any(not isinstance(a, Anchor) or a.identity.workspace != workspace
-                       for a in row.anchors)):
+                or row.topic_id != topic or not isinstance(row.note, str)
+                or type(row.span) is not tuple or row.anchors[0] != row.anchor):
             raise ValueError('invalid or cross-scope saved evidence')
+        _identity(row.evidence_id)
+        if row.evidence_id in seen:
+            raise ValueError('invalid or cross-scope saved evidence')
+        try:
+            row.note.encode('utf-8', errors='strict')
+        except UnicodeError as exc:
+            raise ValueError('invalid saved evidence note Unicode') from exc
+        # Preflight the entire batch before resolving any page. A late malformed
+        # span must not cause earlier historical sources to be opened first.
+        for anchor in row.anchors:
+            if (not isinstance(anchor, Anchor) or not isinstance(anchor.identity, Identity)
+                    or not isinstance(anchor.locator, Locator)
+                    or anchor.identity.workspace != workspace):
+                raise ValueError('invalid or cross-scope saved evidence')
+            meta = anchor.metadata
+            if (not isinstance(meta, Metadata) or not isinstance(meta.title, str)
+                    or any(value is not None and not isinstance(value, str)
+                           for value in (meta.author, meta.edition, meta.volume))):
+                raise ValueError('invalid saved evidence metadata')
+            for value in (meta.title, meta.author, meta.edition, meta.volume):
+                if value is not None:
+                    try:
+                        value.encode('utf-8', errors='strict')
+                    except UnicodeError as exc:
+                        raise ValueError('invalid saved evidence metadata Unicode') from exc
+        validate_span(row.anchors)
+        for anchor in row.anchors:
+            if (not isinstance(anchor.raw_sha256, str)
+                    or re.fullmatch('[0-9a-f]{64}', anchor.raw_sha256) is None
+                    or not isinstance(anchor.quote, str)
+                    or len(anchor.quote) != anchor.end - anchor.start):
+                raise ValueError('invalid saved source digest or quotation')
+            try:
+                anchor.quote.encode('utf-8', errors='strict')
+            except UnicodeError as exc:
+                raise ValueError('invalid saved quotation Unicode') from exc
         seen.add(row.evidence_id)
     resolved = []
     for row in rows:

@@ -337,8 +337,9 @@ def test_streamed_model_hash_rejects_unread_mutation_with_unchanged_metadata(syn
     source = _large_streaming_model(s, monkeypatch)
     # Windows metadata can be cached/coarse while another handle is open.
     # Keep real device/inode/size checks and require the pinned hash to reject.
-    monkeypatch.setattr(store_module, '_stamp',
+    monkeypatch.setattr(store_module, 'file_identity',
                         lambda info: (info.st_dev, info.st_ino, info.st_size, 0, 0))
+    monkeypatch.setattr(store_module, 'stream_change_time', lambda stream: None)
     changed = False
 
     def progress(identifier, completed, total):
@@ -422,15 +423,15 @@ def test_manifest_publication_failure_preserves_old_selection_and_retry(syntheti
 def test_existing_target_appearing_at_publication_is_never_overwritten(synthetic, monkeypatch):
     s = synthetic
     target = s.profile / 'tessdata/eng.traineddata'
-    original_link = os.link
+    publish = store_module.publish_noreplace
     other_bytes = b'preexisting user file; must not overwrite'
 
-    def raced_link(source, destination, *args, **kwargs):
+    def raced_publish(source, destination, **kwargs):
         if Path(destination) == target:
             target.write_bytes(other_bytes)
-        return original_link(source, destination, *args, **kwargs)
+        return publish(source, destination, **kwargs)
 
-    monkeypatch.setattr(store_module.os, 'link', raced_link)
+    monkeypatch.setattr(store_module, 'publish_noreplace', raced_publish)
     with pytest.raises(FileExistsError):
         s.store.install('fast', s.source, ('eng',))
     assert target.read_bytes() == other_bytes and s.store.available('fast') == ()

@@ -27,7 +27,7 @@ from email.message import EmailMessage
 from hashlib import sha256
 from html import unescape
 from html.parser import HTMLParser
-import math
+from .document_formats import _finite_deadline
 import platform
 import quopri
 import re
@@ -220,27 +220,41 @@ class _HTMLPreview(HTMLParser):
         self.current = []
         self.current_chars = 0
         self.ordinal = 0
+        self.block_record_start = len(budget.records)
+        self.block_has_text = False
         self.title = []
         self.title_chars = 0
         self.has_markup = False
         budget.warnings.update(('html_text_preview', 'html_styles_not_applied',
                                 'html_images_and_media_not_transcribed'))
 
-    def _flush(self):
+    def _flush(self, *, continuation=False):
         if self.current:
             text = ''.join(self.current)
             self.current.clear()
             self.current_chars = 0
-            if text.strip():
+            self.block_has_text = self.block_has_text or bool(text.strip())
+            # A size boundary is not a logical block boundary. Keep even a
+            # whitespace-only chunk until the whole block has been seen.
+            if continuation or self.block_has_text:
                 self.ordinal += 1
-                self.budget.add(text, (*self.prefix, self.ordinal), counted=True)
+                self.budget.add(text, (*self.prefix, self.ordinal), counted=True,
+                                keep_whitespace=True)
+        if not continuation:
+            if not self.block_has_text:
+                # Ignore entirely whitespace-only blocks, including formatting
+                # between tags. Do not leave gaps in the logical locators.
+                self.ordinal -= len(self.budget.records) - self.block_record_start
+                del self.budget.records[self.block_record_start:]
+            self.block_record_start = len(self.budget.records)
+            self.block_has_text = False
 
     def _append(self, data):
         self.budget.consume(data)
         for start in range(0, len(data), _SEGMENT):
             piece = data[start:start + _SEGMENT]
             if self.current_chars + len(piece) > _SEGMENT:
-                self._flush()
+                self._flush(continuation=True)
             self.current.append(piece)
             self.current_chars += len(piece)
 
@@ -284,8 +298,12 @@ class _HTMLPreview(HTMLParser):
                     raise ValueError('Document character encoding declarations conflict.')
         if tag in _BLOCKS or tag in _OMITTED:
             self._flush()
+        hidden = ('hidden' in values or (values.get('aria-hidden') or '').lower() == 'true'
+                  or bool(_HIDDEN_STYLE.search(values.get('style') or '')))
         if tag == 'br':
-            if not self.stack or not self.stack[-1][1]:
+            if hidden:
+                self.budget.warnings.add('html_hidden_content_omitted')
+            elif not self.stack or not self.stack[-1][1]:
                 self._append('\n')
             return
         if tag in ('script', 'style', 'iframe', 'object', 'embed', 'applet',
@@ -293,8 +311,6 @@ class _HTMLPreview(HTMLParser):
             self.budget.warnings.add('html_active_or_nontext_content_omitted')
         if tag in ('link', 'base') or any(key.startswith('on') for key in values):
             self.budget.warnings.add('html_external_resources_and_actions_ignored')
-        hidden = ('hidden' in values or (values.get('aria-hidden') or '').lower() == 'true'
-                  or bool(_HIDDEN_STYLE.search(values.get('style') or '')))
         if hidden:
             self._flush()
             self.budget.warnings.add('html_hidden_content_omitted')
@@ -580,8 +596,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     if (type(max_bytes) is not int or max_bytes <= 0
             or type(max_chars) is not int or max_chars <= 0):
         raise ValueError('Document resource budgets are invalid.')
-    if (deadline is not None and (isinstance(deadline, bool)
-            or not isinstance(deadline, (int, float)) or not math.isfinite(deadline))):
+    if (deadline is not None and not _finite_deadline(deadline)):
         raise ValueError('Document extraction deadline is invalid.')
     if cancelled is not None and not callable(cancelled):
         raise ValueError('Document cancellation callback is invalid.')
@@ -609,9 +624,14 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         raise ValueError('Document has no supported nonempty text body.')
     budget.check()
     encodings = sorted(budget.encodings)
+    provenance = dict(asset_sha256=sha256(data).hexdigest(), engine=engine,
+                      version=platform.python_version(), format=suffix[1:],
+                      encoding=encodings[0] if len(encodings) == 1 else 'mixed',
+                      encodings=encodings)
+    # HTML previews can also be embedded in EML. Distinguish older extraction
+    # settings so resumed jobs cannot mix pre-fix and post-fix segments.
+    if suffix in ('.html', '.htm', '.xhtml', '.eml'):
+        provenance['html_preview_revision'] = 2
     return dict(status='review_required', records=budget.records,
                 warnings=sorted(budget.warnings), metadata=metadata,
-                provenance=dict(asset_sha256=sha256(data).hexdigest(), engine=engine,
-                                version=platform.python_version(), format=suffix[1:],
-                                encoding=encodings[0] if len(encodings) == 1 else 'mixed',
-                                encodings=encodings))
+                provenance=provenance)

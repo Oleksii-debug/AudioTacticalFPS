@@ -139,9 +139,27 @@ def _rows(cursor, limit, check, name):
 
 
 def _topics(db, workspace, check, text_budget):
+    check()
+    scope = '''FROM research_topic t JOIN visible v ON v.id=t.id WHERE t.workspace=?'''
+    # Admit raw metadata inside SQLite before transferring topic records. The
+    # caller's consistent read snapshot keeps both selections identical.
+    count, size, invalid = db.execute(_VISIBLE + '''SELECT COUNT(*),
+        COALESCE(SUM(bytes),0),COALESCE(SUM(invalid),0) FROM (
+        SELECT COALESCE(length(CAST(t.id AS BLOB)),0)
+            +COALESCE(length(CAST(t.parent AS BLOB)),0)
+            +COALESCE(length(CAST(t.name AS BLOB)),0) AS bytes,
+            CASE WHEN typeof(t.id)!='text' OR typeof(t.parent) NOT IN ('null','text')
+                OR typeof(t.name)!='text' THEN 1 ELSE 0 END AS invalid
+        ''' + scope + ' LIMIT ?)', (*((workspace,) * 3), MAX_TOPICS + 1)).fetchone()
+    check()
+    if count > MAX_TOPICS:
+        raise ValueError('Too many research topics for this report.')
+    if invalid:
+        raise ValueError('Invalid catalog topic metadata.')
+    if size > MAX_METADATA_BYTES - text_budget.used:
+        raise ValueError('Catalog metadata exceeds the report limit. Choose a smaller collection.')
     rows = {}
-    query = _VISIBLE + '''SELECT t.id,t.parent,t.name FROM research_topic t
-        JOIN visible v ON v.id=t.id WHERE t.workspace=? ORDER BY t.id'''
+    query = _VISIBLE + 'SELECT t.id,t.parent,t.name ' + scope + ' ORDER BY t.id'
     for identity, parent, name in _rows(db.execute(query, (workspace,) * 3),
                                       MAX_TOPICS, check, 'research topics'):
         text_budget.add(identity, parent, name)
@@ -342,7 +360,7 @@ def display_value(value):
     for char in value:
         if char in '\r\n\t':
             result.append(' ')
-        elif ord(char) < 32 or 127 <= ord(char) <= 159 or char in '\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069':
+        elif ord(char) < 32 or 127 <= ord(char) <= 159 or char in '\u061c\u200e\u200f\u2028\u2029\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069':
             result.append(f'\\u{ord(char):04x}')
         else:
             result.append(char)
@@ -355,7 +373,7 @@ def _heading(analysis, title):
         scope += '\nCollection: ' + display_value(analysis.collection_name)
     else:
         scope += '\nScope: all sources in this library.'
-    return [title, scope, NOTICE, *analysis.warnings]
+    return [title, scope, NOTICE, *(display_value(warning) for warning in analysis.warnings)]
 
 
 def format_overview(analysis):

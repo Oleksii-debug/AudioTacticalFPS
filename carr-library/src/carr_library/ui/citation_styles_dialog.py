@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 
 from ..research.export_file import capture_export_destination
+from .citation_labels import UK
+from .studio_dialog_language import accessible_caption, dialog_translator
 
 from ..citations.bibliography_workbench import (
     BibliographyWorkbench, EXPORT_FORMATS, LOCALES, METADATA_NOTICE, NAME_MODES,
@@ -13,11 +15,13 @@ from ..citations.bibliography_workbench import (
 def create_citation_styles_dialog(parent, controller, *, selected_identity=None, executor=None):
     import wx
     from ..citations.csl import ATTRIBUTION, available_styles
+    t = dialog_translator(parent, UK)
 
     class CitationStylesDialog(wx.Dialog):
         def __init__(self):
-            super().__init__(parent, title='Citation styles and bibliography', size=(860, 800),
+            super().__init__(parent, title=t('Citation styles and bibliography'), size=(860, 800),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self.SetName(t('Citation styles and bibliography'))
             self.workbench = BibliographyWorkbench(controller)
             self.selected_identity = selected_identity
             self.styles = available_styles()
@@ -29,66 +33,80 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.owns_executor = executor is None
             self.executor = executor or ThreadPoolExecutor(max_workers=1, thread_name_prefix='csl-preview')
             layout = wx.BoxSizer(wx.VERTICAL)
-            explanation = wx.StaticText(self, label=METADATA_NOTICE)
+            explanation = wx.StaticText(self, label=t(METADATA_NOTICE))
             explanation.Wrap(790)
             layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
             grid = wx.FlexGridSizer(rows=0, cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1)
-            self.style_choice = wx.Choice(self, choices=[item.title for item in self.styles])
-            self.style_choice.SetSelection(0)
-            scopes = ['All active references in this library']
-            if selected_identity is not None:
-                scopes.append('Selected reference only')
-            self.scope_choice = wx.Choice(self, choices=scopes)
-            self.scope_choice.SetSelection(1 if selected_identity is not None else 0)
-            self.names_choice = wx.Choice(self, choices=[label for _, label in NAME_MODES])
-            self.names_choice.SetSelection(0)
-            self.locale_choice = wx.Choice(self, choices=[label for _, label in LOCALES])
-            self.locale_choice.SetSelection(0)
-            for label, control in (
-                ('Citation style', self.style_choice),
-                ('References to format; independent of list filters', self.scope_choice),
-                ('Author-name convention; organisations can be enclosed in braces', self.names_choice),
-                ('Citation language', self.locale_choice),
-            ):
-                control.SetName(label)
-                grid.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            # Native MSW controls use the immediately preceding static sibling
+            # as their accessible label. Keep creation order equal to tab order.
+            def choice(label, choices, selection=0):
+                caption = t(label)
+                grid.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
+                control = wx.Choice(self, choices=choices)
+                control.SetName(caption)
+                control.SetSelection(selection)
                 grid.Add(control, 1, wx.EXPAND)
                 control.Bind(wx.EVT_CHOICE, self.on_options_changed)
+                return control
+
+            self.style_choice = choice('Citation style', [item.title for item in self.styles])
+            scopes = [t('All active references in this library')]
+            if selected_identity is not None:
+                scopes.append(t('Selected reference only'))
+            self.scope_choice = choice('References to format; independent of list filters',
+                                       scopes, 1 if selected_identity is not None else 0)
+            self.names_choice = choice('Author-name convention; organisations can be enclosed in braces',
+                                       [t(label) for _, label in NAME_MODES])
+            self.locale_choice = choice('Citation language', [t(label) for _, label in LOCALES])
             layout.Add(grid, 0, wx.EXPAND | wx.ALL, 8)
-            self.custom_style_button = wx.Button(self, label='Load custom &style file...')
+            self.custom_style_button = wx.Button(self, label=t('Load custom &style file...'))
+            self.custom_style_button.SetName(accessible_caption(t('Load custom &style file...')))
             self.custom_style_button.Bind(wx.EVT_BUTTON, self.on_load_style)
             layout.Add(self.custom_style_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.generate = wx.Button(self, label='&Preview formatting')
+            self.generate = wx.Button(self, label=t('&Preview formatting'))
+            self.generate.SetName(accessible_caption(t('&Preview formatting')))
             self.generate.Bind(wx.EVT_BUTTON, self.on_preview)
             layout.Add(self.generate, 0, wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label=t('Formatted bibliography and citation examples')),
+                       0, wx.LEFT | wx.RIGHT, 8)
             self.output = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-            self.output.SetName('Formatted bibliography and citation examples')
+            self.output.SetName(t('Formatted bibliography and citation examples'))
             layout.Add(self.output, 1, wx.EXPAND | wx.ALL, 8)
             actions = wx.BoxSizer(wx.HORIZONTAL)
-            self.copy_bibliography = wx.Button(self, label='Copy &bibliography')
-            self.copy_citations = wx.Button(self, label='Copy citation e&xamples')
-            self.export_button = wx.Button(self, label='&Export bibliography')
+            self.copy_bibliography = wx.Button(self, label=t('Copy &bibliography'))
+            self.copy_bibliography.SetName(accessible_caption(t('Copy &bibliography')))
+            self.copy_citations = wx.Button(self, label=t('Copy citation e&xamples'))
+            self.copy_citations.SetName(accessible_caption(t('Copy citation e&xamples')))
+            self.export_button = wx.Button(self, label=t('&Export bibliography'))
+            self.export_button.SetName(accessible_caption(t('&Export bibliography')))
+            self.word_button = wx.Button(self, label=t('Already-open &Word...'))
+            self.word_button.SetName(t('Review citations in already-open Word'))
+            self.word_button.Bind(wx.EVT_BUTTON, self.on_word)
             self.copy_bibliography.Bind(wx.EVT_BUTTON, lambda event: self.on_copy('bibliography'))
             self.copy_citations.Bind(wx.EVT_BUTTON, lambda event: self.on_copy('citations'))
             self.export_button.Bind(wx.EVT_BUTTON, self.on_export)
-            for button in (self.copy_bibliography, self.copy_citations, self.export_button):
+            for button in (self.copy_bibliography, self.copy_citations, self.export_button, self.word_button):
                 button.Enable(False)
                 actions.Add(button, 0, wx.ALL, 4)
             layout.Add(actions, 0, wx.ALL, 4)
-            self.regenerate_button = wx.Button(self, label='Regenerate saved citation document...')
+            self.regenerate_button = wx.Button(self, label=t('Regenerate saved citation document...'))
+            self.regenerate_button.SetName(t('Regenerate saved citation document...'))
             self.regenerate_button.Bind(wx.EVT_BUTTON, self.on_regenerate)
             layout.Add(self.regenerate_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.status = wx.TextCtrl(self, value='Choose a style and preview the selected references.',
+            layout.Add(wx.StaticText(self, label=t('Citation formatting status')),
+                       0, wx.LEFT | wx.RIGHT, 8)
+            self.status = wx.TextCtrl(self, value=t('Choose a style and preview the selected references.'),
                                       style=wx.TE_MULTILINE | wx.TE_READONLY)
-            self.status.SetName('Citation formatting status')
+            self.status.SetName(t('Citation formatting status'))
             self.status.SetMinSize((-1, 55))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
             attribution = wx.StaticText(self, label=ATTRIBUTION)
-            attribution.SetName('Citation processor attribution')
+            attribution.SetName(t('Citation processor attribution'))
             attribution.Wrap(790)
             layout.Add(attribution, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
+            self.close_button = wx.Button(self, wx.ID_CANCEL, t('&Close'))
+            self.close_button.SetName(accessible_caption(t('&Close')))
             self.close_button.Bind(wx.EVT_BUTTON, self.on_close)
             layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
             self.SetSizer(layout)
@@ -101,7 +119,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.style_choice.SetFocus()
 
         def report(self, message, *, focus=True):
-            self.status.SetValue(message)
+            self.status.SetValue(t(message))
             self.status.SetInsertionPoint(0)
             if focus:
                 self.status.SetFocus()
@@ -109,7 +127,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
         def controls(self, *, pending):
             for control in (*self.options, self.generate, self.regenerate_button):
                 control.Enable(not pending)
-            for control in (self.copy_bibliography, self.copy_citations, self.export_button):
+            for control in (self.copy_bibliography, self.copy_citations, self.export_button, self.word_button):
                 control.Enable(not pending and self.preview is not None)
 
         def on_options_changed(self, event=None):
@@ -126,8 +144,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             if self.pending is not None:
                 return
             try:
-                chooser = wx.FileDialog(self, 'Open a custom CSL style',
-                    wildcard='Citation Style Language (*.csl)|*.csl',
+                chooser = wx.FileDialog(self, t('Open a custom CSL style'),
+                    wildcard=t('Citation Style Language (*.csl)|*.csl'),
                     style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 try:
                     if chooser.ShowModal() != wx.ID_OK:
@@ -135,7 +153,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     custom = load_style_file(chooser.GetPath())
                 finally:
                     chooser.Destroy()
-                label = 'Custom: ' + custom.info.title
+                label = t('Custom: {title}', title=custom.info.title)
                 if self.custom_style is None:
                     self.style_choice.Append(label)
                 else:
@@ -146,7 +164,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.report('Custom style loaded locally. Preview to review its formatting.', focus=False)
                 self.style_choice.SetFocus()
             except (ImportError, OSError, ValueError, RuntimeError) as exc:
-                self.report(f'Custom style not loaded: {exc}')
+                self.report(t('Custom style not loaded: {error}', error=t(str(exc))))
 
         def on_preview(self, event=None):
             if self.pending is not None:
@@ -180,7 +198,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             except Exception as exc:
                 self.pending = None
                 self.controls(pending=False)
-                self.report(f'Formatting not completed: {exc}')
+                self.report(t('Formatting not completed: {error}', error=t(str(exc))))
 
         def on_ready(self, future):
             if not self.alive or self.cancelled.is_set() or self.pending is not future:
@@ -192,12 +210,13 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.preview = preview
                 self.output.SetValue(preview.explanation)
                 self.output.SetInsertionPoint(0)
-                self.report(f'Formatted {len(preview.result.entries)} references. '
-                            'Read the preview and review notes before using the bibliography.', focus=False)
+                self.report(t('Formatted {count} references. '
+                            'Read the preview and review notes before using the bibliography.',
+                            count=len(preview.result.entries)), focus=False)
                 self.output.SetFocus()
             except Exception as exc:
                 self.preview = None
-                self.report(f'Formatting not completed: {exc}')
+                self.report(t('Formatting not completed: {error}', error=t(str(exc))))
             self.controls(pending=False)
 
         def on_copy(self, part):
@@ -212,33 +231,75 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     wx.TheClipboard.Close()
                 self.report('Bibliography copied.' if part == 'bibliography' else 'Citation examples copied.')
             except Exception as exc:
-                self.report(f'Text not copied: {exc}')
+                self.report(t('Text not copied: {error}', error=t(str(exc))))
+
+        def on_word(self, event=None):
+            if self.pending is not None:
+                return
+            dialog = None
+            try:
+                selected = self.preview
+                self.workbench.check(selected)
+                library, workspace = controller.library, controller.workspace
+                chain, node, host = [], self, None
+                while node is not None and all(node is not item for item in chain):
+                    chain.append(node)
+                    if getattr(node, 'library', None) is library:
+                        host = node
+                        break
+                    node = node.GetParent()
+                if host is None:
+                    raise ValueError('Open this workbench from the selected library desktop before using Word.')
+                host_scope = host.active
+                if not isinstance(host_scope, tuple) or not host_scope or host_scope[0] != workspace:
+                    raise ValueError('The active desktop workspace differs from this bibliography.')
+
+                def current():
+                    if (not self.alive or self.preview is not selected
+                            or controller.library is not library or controller.workspace != workspace
+                            or host.library is not library or host.active != host_scope or getattr(host, '_closing', False)
+                            or any(getattr(owner, 'alive', True) is False for owner in chain)):
+                        raise ValueError('The library or bibliography review changed. Reopen Word review.')
+
+                current()
+                from .word_citations_dialog import create_word_citation_dialog
+                dialog = create_word_citation_dialog(self, self.workbench, selected,
+                    executor=self.executor, guard=current)
+                dialog.ShowModal()
+                current()
+                self.report('Word review closed. Return to Word to inspect the document.')
+            except Exception as exc:
+                if self.alive:
+                    self.report(t('Word review unavailable: {error}', error=t(str(exc))))
+            finally:
+                if dialog is not None:
+                    dialog.Destroy()
 
         def on_regenerate(self, event=None):
             if self.pending is not None:
                 return
             try:
                 question = wx.MessageDialog(self,
-                    'Create a NEW Word document from its saved citation snapshot?\n'
+                    t('Create a NEW Word document from its saved citation snapshot?\n'
                     'Visible edits made in Word are kept in the original file and are not imported. '
-                    'The original style and processor must still match. This does not verify source quotations.',
-                    'Regenerate citation document', style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                    'The original style and processor must still match. This does not verify source quotations.'),
+                    t('Regenerate citation document'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
                 try:
                     if question.ShowModal() != wx.ID_YES:
                         return
                 finally:
                     question.Destroy()
-                picker = wx.FileDialog(self, 'Open a saved citation document',
-                    wildcard='Word document (*.docx)|*.docx', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+                picker = wx.FileDialog(self, t('Open a saved citation document'),
+                    wildcard=t('Word document (*.docx)|*.docx'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 try:
                     if picker.ShowModal() != wx.ID_OK:
                         return
                     source = picker.GetPath()
                 finally:
                     picker.Destroy()
-                chooser = wx.FileDialog(self, 'Save regenerated document to a NEW file',
+                chooser = wx.FileDialog(self, t('Save regenerated document to a NEW file'),
                     defaultFile='regenerated-citations.docx',
-                    wildcard='Word document (*.docx)|*.docx', style=wx.FD_SAVE)
+                    wildcard=t('Word document (*.docx)|*.docx'), style=wx.FD_SAVE)
                 try:
                     if chooser.ShowModal() != wx.ID_OK:
                         return
@@ -261,7 +322,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             except Exception as exc:
                 self.pending = None
                 self.controls(pending=False)
-                self.report(f'Citation document not regenerated: {exc}')
+                self.report(t('Citation document not regenerated: {error}', error=t(str(exc))))
 
         def on_regenerate_ready(self, future, destination):
             if not self.alive or self.cancelled.is_set() or self.pending is not future:
@@ -269,10 +330,10 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.pending = None
             try:
                 future.result()
-                self.report(f'Regenerated citation snapshot saved to {destination}. '
-                            'Original document and its visible edits were kept.')
+                self.report(t('Regenerated citation snapshot saved to {destination}. '
+                            'Original document and its visible edits were kept.', destination=destination))
             except Exception as exc:
-                self.report(f'Citation document not regenerated: {exc}')
+                self.report(t('Citation document not regenerated: {error}', error=t(str(exc))))
             self.controls(pending=False)
 
         def on_export(self, event=None):
@@ -280,8 +341,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 return
             try:
                 self.workbench.check(self.preview)
-                choice = wx.SingleChoiceDialog(self, 'Choose the bibliography file format.',
-                    'Export bibliography', [label for _, label, _ in EXPORT_FORMATS])
+                choice = wx.SingleChoiceDialog(self, t('Choose the bibliography file format.'),
+                    t('Export bibliography'), [t(label) for _, label, _ in EXPORT_FORMATS])
                 try:
                     if choice.ShowModal() != wx.ID_OK:
                         return
@@ -291,9 +352,9 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     format, label, extension = EXPORT_FORMATS[index]
                 finally:
                     choice.Destroy()
-                chooser = wx.FileDialog(self, 'Save formatted bibliography',
+                chooser = wx.FileDialog(self, t('Save formatted bibliography'),
                     defaultFile='bibliography.' + extension,
-                    wildcard=f'{label} (*.{extension})|*.{extension}',
+                    wildcard=f'{t(label)} (*.{extension})|*.{extension}',
                     style=wx.FD_SAVE)
                 try:
                     if chooser.ShowModal() != wx.ID_OK:
@@ -308,8 +369,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     private_root=controller.library.root)
                 if not approval.require_absent:
                     question = wx.MessageDialog(self,
-                        f'Replace the existing bibliography file?\n{destination}',
-                        'Replace bibliography file',
+                        t('Replace the existing bibliography file?\n{destination}', destination=destination),
+                        t('Replace bibliography file'),
                         style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
                     try:
                         if question.ShowModal() != wx.ID_YES:
@@ -327,7 +388,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             except Exception as exc:
                 self.pending = None
                 self.controls(pending=False)
-                self.report(f'Bibliography not exported: {exc}')
+                self.report(t('Bibliography not exported: {error}', error=t(str(exc))))
 
         def on_export_ready(self, future, destination):
             if not self.alive or self.cancelled.is_set() or self.pending is not future:
@@ -335,12 +396,12 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.pending = None
             try:
                 receipt = future.result()
-                notice = f'Bibliography saved to {destination}.'
+                notice = t('Bibliography saved to {destination}.', destination=destination)
                 if receipt.cleanup_warning:
                     notice += ' ' + receipt.cleanup_warning
                 self.report(notice)
             except Exception as exc:
-                self.report(f'Bibliography not exported: {exc}')
+                self.report(t('Bibliography not exported: {error}', error=t(str(exc))))
             self.controls(pending=False)
 
         def on_close(self, event=None):

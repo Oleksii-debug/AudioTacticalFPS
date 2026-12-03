@@ -20,7 +20,8 @@ import time
 import wave
 
 from .ffmpeg import WaveInfo, wav_info
-from .jobs import regular_file
+from .jobs import file_identity, regular_file, verified_reader
+from ..native_file_metadata import stream_change_time
 from .model_manifest import local_path
 
 
@@ -181,12 +182,27 @@ class _PositionCounter:
     def update(self, kind, raw):
         if kind not in (1, 2, 4):
             return None
-        if kind != self.kind:
-            self.kind, self.last, self.wraps = kind, raw, 0
-        if raw < self.last and self.last - raw > 2**31:
-            self.wraps += 2**32
-        self.last = raw
-        total = self.wraps + raw
+        if self.kind is None:
+            total = raw
+        else:
+            # WinMM can return a different unit on each position request.
+            # Re-anchor a changed unit to the last observed frame position;
+            # for the same unit retain its exact sub-frame counter remainder.
+            if kind == self.kind:
+                reference = self.wraps + self.last
+            elif kind == 2:
+                reference = self.frames
+            elif kind == 4:
+                reference = self.frames * self.align
+            else:
+                reference = self.frames * 1000 // self.rate
+            # Select the nearest non-ambiguous epoch, including a delayed
+            # sample from before a wrap. Polling must be more frequent than
+            # half a DWORD period; a longer gap cannot be inferred reliably.
+            total = raw + ((reference - raw + 2**31) // 2**32) * 2**32
+            if total < 0 or (kind == self.kind and total < reference):
+                return self.frames
+        self.kind, self.last, self.wraps = kind, raw, total - raw
         value = total if kind == 2 else total // self.align if kind == 4 else total * self.rate // 1000
         self.frames = max(self.frames, value)
         return self.frames
@@ -277,7 +293,7 @@ class _WinMMBackend:
 
 
 def _identity(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+    return file_identity(info)
 
 
 class PCMPlayer:
@@ -296,17 +312,33 @@ class PCMPlayer:
         self._factory = _backend_factory or _WinMMBackend
         self._native = _backend_factory is None
         self._lock, self._commands = threading.Lock(), queue.Queue(maxsize=32)
+        self._play_admission = threading.Lock()
+        self._stop_generation = 0
         self._wake, self._cancel = threading.Event(), threading.Event()
         self._thread, self._snapshot, self._closed = None, PlaybackStatus(), False
         self._cleanup_error = None
         self._range_end = 0
+        self._commands_open = False
 
     def status(self) -> PlaybackStatus:
         with self._lock:
             return self._snapshot
 
-    def _update(self, **values):
+    def _update(self, *, _expected_generation=None, _only_if_cancelled=False,
+                _unless_cancelled=False, **values):
         with self._lock:
+            if _expected_generation is not None and _expected_generation != self._stop_generation:
+                return
+            if _unless_cancelled and self._cancel.is_set():
+                return
+            if values.get("state") == "completed" and self._cancel.is_set():
+                values.update(state="closed" if self._closed else "stopped", position_frames=0)
+            if _only_if_cancelled and not self._cancel.is_set():
+                return  # A newer admitted Play has already cleared the stop.
+            # A concurrent close can finish before a pending start notification.
+            if ((self._closed and values.get("state") == "starting") or
+                    (self._snapshot.state == "closed" and values.get("state") not in ("closed", "error", "unavailable"))):
+                return
             self._snapshot = replace(self._snapshot, **values)
             snapshot = self._snapshot
         if self.on_status is not None:
@@ -315,9 +347,26 @@ class PCMPlayer:
             except Exception:
                 pass  # An already-closed GUI observer must not leak a native buffer.
 
-    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
+    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
+        # The synchronous starting/stopped observer can request another play
+        # before the new worker is assigned. Do not lose ownership of either.
+        with self._lock:
+            if not self._play_admission.acquire(blocking=False):
+                raise PlaybackError("Another playback start is in progress.")
+            generation = self._stop_generation
+        try:
+            return self._play(path, start_seconds=start_seconds, end_seconds=end_seconds,
+                              device_id=device_id, start_paused=start_paused, generation=generation)
+        finally:
+            self._play_admission.release()
+
+    def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused, generation):
         if self._closed:
+            if self._cleanup_error is not None:
+                raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + self._cleanup_error)
             raise PlaybackError("The audio player is closed.")
+        if type(start_paused) is not bool:
+            raise ValueError("Choose a Boolean initial playback pause state.")
         if self._thread is threading.current_thread():
             raise PlaybackError("Schedule a new play request outside the playback status callback.")
         if device_id is not None and (type(device_id) is not int or not 0 <= device_id <= 4095):
@@ -328,33 +377,76 @@ class PCMPlayer:
             raise PlaybackUnavailable(message)
         selected = local_path(path)
         identity = _identity(regular_file(selected))
-        info = wav_info(selected)
-        start = self._frame(start_seconds, info.rate, info.frames)
-        end = info.frames if end_seconds is None else self._frame(end_seconds, info.rate, info.frames)
-        if end < start:
-            raise ValueError("The playback end must not precede the starting position.")
-        self.stop()
-        self._range_end = end
-        self._commands = queue.Queue(maxsize=32)
-        self._cancel.clear()
-        self._wake.clear()
-        self._update(state="starting", path=str(selected), position_frames=start,
+        with verified_reader(selected, expected_identity=identity) as source:
+            change = stream_change_time(source)
+            info = wav_info(selected)
+        start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
+        # Stopping the previous worker is part of this Play, not a new
+        # user's Stop. A separate Stop during validation/cleanup invalidates
+        # the pending admission and must never be undone by clearing cancel.
+        self._stop(invalidate=False)
+        with self._lock:
+            if self._closed:
+                raise PlaybackError("The audio player is closed.")
+            if generation != self._stop_generation:
+                return
+            self._range_end = end
+            self._commands = queue.Queue(maxsize=32)
+            self._cancel.clear()
+            self._wake.clear()
+        self._update(_expected_generation=generation, state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
-        self._thread = threading.Thread(target=self._run, args=(selected, identity, info, start, end, device_id),
-                                        name="CARR native PCM playback", daemon=True)
-        self._thread.start()
+        # Stop/Close from the synchronous starting observer must not start a
+        # new device after the observer returns.
+        # Publish and start the thread atomically with respect to stop/close.
+        # Never hold this lock while joining or invoking a status observer.
+        launch_error = None
+        with self._lock:
+            if self._cancel.is_set() or self._closed or generation != self._stop_generation:
+                return
+            try:
+                self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
+                                                name="CARR native PCM playback", daemon=True)
+                self._thread.start()
+            except Exception as exc:
+                # A failed launch owns no live worker or native device. Do not
+                # leave a phantom starting state or admit controls to it.
+                self._thread = None
+                self._commands_open = False
+                self._cancel.set()
+                self._wake.set()
+                launch_error = exc
+            else:
+                self._commands_open = True
+        if launch_error is not None:
+            message = "Could not start playback worker: " + str(launch_error)
+            self._update(_expected_generation=generation, state="error", buffered_bytes=0, error=message)
+            raise PlaybackError(message) from launch_error
 
     @staticmethod
     def _frame(seconds, rate, total):
-        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 <= seconds <= total / rate:
+        if type(seconds) not in (int, float) or not 0 <= seconds <= total / rate:
             raise ValueError("Choose a playback position within this audio file, in seconds.")
         return min(total, round(seconds * rate))
 
+    @classmethod
+    def _bounds(cls, start_seconds, end_seconds, rate, total):
+        start = cls._frame(start_seconds, rate, total)
+        end = total if end_seconds is None else cls._frame(end_seconds, rate, total)
+        if end_seconds is not None and end_seconds < start_seconds:
+            raise ValueError("The playback end must not precede the starting position.")
+        return start, end
+
     def _command(self, operation, value=None):
+        with self._lock:
+            self._command_locked(operation, value)
+
+    def _command_locked(self, operation, value=None):
         if self._closed:
             raise PlaybackError("The audio player is closed.")
-        if self._thread is None or not self._thread.is_alive():
+        if (not self._commands_open or self._cancel.is_set()
+                or self._thread is None or not self._thread.is_alive()):
             raise PlaybackError("Start playback before using this control.")
         try:
             self._commands.put_nowait((operation, value))
@@ -369,18 +461,28 @@ class PCMPlayer:
         self._command("resume")
 
     def seek(self, seconds):
-        status = self.status()
-        if not status.sample_rate:
-            raise PlaybackError("Load an audio file before seeking.")
-        self._command("seek", self._frame(seconds, status.sample_rate, self._range_end))
+        # Bind the rate, endpoint and command queue to one playback epoch.
+        # Otherwise a concurrent Play can enqueue an old frame in a new file.
+        with self._lock:
+            status = self._snapshot
+            if not status.sample_rate:
+                raise PlaybackError("Load an audio file before seeking.")
+            self._command_locked("seek", self._frame(seconds, status.sample_rate, self._range_end))
 
     def stop(self, *, timeout=3):
-        if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 30:
+        self._stop(timeout=timeout, invalidate=True)
+
+    def _stop(self, *, timeout=3, invalidate):
+        if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError("Use a positive playback cleanup timeout of at most 30 seconds.")
-        thread = self._thread
-        if thread is not None and thread.is_alive():
+        with self._lock:
+            if invalidate:
+                self._stop_generation += 1
+            generation = self._stop_generation
             self._cancel.set()
             self._wake.set()
+            thread = self._thread
+        if thread is not None and thread.is_alive():
             if thread is threading.current_thread():
                 return
             thread.join(timeout)
@@ -391,12 +493,21 @@ class PCMPlayer:
         if cleanup_error is not None:
             raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + cleanup_error)
         if self.status().state not in ("error", "unavailable", "closed"):
-            self._update(state="stopped", position_frames=0, buffered_bytes=0)
+            self._update(_expected_generation=generation, _only_if_cancelled=True,
+                         state="stopped", position_frames=0, buffered_bytes=0)
 
     def close(self):
+        # Reject reentrant play from the synchronous stopped observer before
+        # stopping, not after it has already been allowed to launch a worker.
+        with self._lock:
+            self._closed = True
         self.stop()
-        self._closed = True
-        if self.status().state not in ("error", "unavailable"):
+        state = self.status().state
+        # A worker observer cannot join itself. Defer the terminal notification
+        # until its device is released; _run preserves the closed state.
+        if self._thread is threading.current_thread() and state in ("starting", "playing", "paused"):
+            return
+        if state not in ("error", "unavailable", "closed"):
             self._update(state="closed")
 
     def __enter__(self):
@@ -405,22 +516,37 @@ class PCMPlayer:
     def __exit__(self, *_):
         self.close()
 
-    def _run(self, path, expected_identity, info, start, end, device_id):
+    def _run(self, path, expected_identity, expected_change, info, start, end, device_id, start_paused):
         backend, pending = None, deque()
         state, failure, cleanup_error = "stopped", None, None
         base, cursor, completed = start, start, 0
-        paused, native_paused = False, True
+        paused, native_paused = start_paused, True
         align = info.channels * 2
         block_frames = max(1, info.rate * self.buffer_ms // 1000)
         try:
-            with path.open("rb") as source:
-                if _identity(os.fstat(source.fileno())) != expected_identity:
+            if self._cancel.is_set():
+                return
+            with verified_reader(path, expected_identity=expected_identity) as source:
+                if stream_change_time(source) != expected_change:
                     raise PlaybackError("The selected audio file changed before playback started.")
+
+                def check_source():
+                    if (stream_change_time(source) != expected_change
+                            or _identity(os.fstat(source.fileno())) != expected_identity
+                            or _identity(regular_file(path)) != expected_identity):
+                        raise PlaybackError("The audio source changed during playback; playback was stopped.")
+
                 source.seek(info.data_offset + start * align)
+                if self._cancel.is_set():
+                    return
                 backend = self._factory(info, device_id)
-                self._update(device_id=backend.device.id, device_name=backend.device.name)
+                self._update(_unless_cancelled=True, device_id=backend.device.id, device_name=backend.device.name)
                 while not self._cancel.is_set():
-                    while True:
+                    # Bound command draining so a producer cannot postpone the
+                    # source/device checks indefinitely. Stop discards queued controls.
+                    for _ in range(self._commands.maxsize):
+                        if self._cancel.is_set():
+                            break
                         try:
                             operation, value = self._commands.get_nowait()
                         except queue.Empty:
@@ -432,14 +558,17 @@ class PCMPlayer:
                             paused = False
                         elif operation == "seek":
                             backend.reset()
+                            if self._cancel.is_set():
+                                break
                             backend.pause()
                             native_paused = True
                             pending.clear()
                             base = cursor = value
                             completed = 0
                             source.seek(info.data_offset + cursor * align)
-                    if _identity(os.fstat(source.fileno())) != expected_identity or _identity(regular_file(path)) != expected_identity:
-                        raise PlaybackError("The audio source changed during playback; playback was stopped.")
+                    if self._cancel.is_set():
+                        break
+                    check_source()
                     while pending and backend.completed(pending[0][0]):
                         token, count = pending.popleft()
                         backend.release(token)
@@ -449,19 +578,40 @@ class PCMPlayer:
                         data = source.read(count * align)
                         if len(data) != count * align:
                             raise PlaybackError("The PCM audio source was truncated during playback.")
+                        if self._cancel.is_set():
+                            break
+                        # Device callbacks and the read can run after the outer
+                        # loop's validation. Recheck before any newly read bytes
+                        # reach the device, including a later initial buffer.
+                        check_source()
                         pending.append((backend.submit(data), count))
                         cursor += count
-                    if not pending and cursor == end:
-                        state = "completed"
-                        self._update(state=state, position_frames=end, buffered_bytes=0)
+                    # A blocked native submit may have returned after Stop.
+                    # Never deliberately restart a paused device in that case.
+                    if self._cancel.is_set():
+                        break
+                    if not paused and not pending and cursor == end:
+                        # A bounded drain may leave a seek/resume queued.
+                        # Do not discard it merely because the old range ended.
+                        with self._lock:
+                            if not self._commands.empty():
+                                continue
+                            # Linearize completion against command admission.
+                            # The worker remains alive while releasing the device.
+                            self._commands_open = False
+                            state = "completed"
                         break
                     if not paused and native_paused:
                         backend.resume()
                         native_paused = False
+                    if self._cancel.is_set():
+                        break
                     position = backend.position()
+                    if self._cancel.is_set():
+                        break
                     precise = position is not None
                     position = max(completed, position if precise else completed)
-                    self._update(state="paused" if paused else "playing",
+                    self._update(_unless_cancelled=True, state="paused" if paused else "playing",
                         position_frames=min(cursor, base + position),
                         buffered_bytes=sum(count * align for _, count in pending),
                         position_accuracy="driver_reported" if precise else "completed_buffers")
@@ -473,6 +623,8 @@ class PCMPlayer:
             if isinstance(exc, _PlaybackCleanupError):
                 cleanup_error = failure
         finally:
+            with self._lock:
+                self._commands_open = False
             if backend is not None:
                 try:
                     backend.close()
@@ -481,8 +633,12 @@ class PCMPlayer:
                     cleanup_error = failure
             with self._lock:
                 self._cleanup_error = cleanup_error
-            self._update(state=state, buffered_bytes=0, error=failure,
-                         **({"position_frames": 0} if state == "stopped" else {}))
+            if state == "completed" and self._cancel.is_set():
+                state = "stopped"
+            final_state = "closed" if self._closed and state in ("completed", "stopped") else state
+            self._update(state=final_state, buffered_bytes=0, error=failure,
+                         **({"position_frames": end} if state == "completed" else
+                            {"position_frames": 0} if state == "stopped" else {}))
 
 
 PlaybackController = PCMPlayer

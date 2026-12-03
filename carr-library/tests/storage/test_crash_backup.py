@@ -1,3 +1,4 @@
+from pathlib import Path
 """Real child-process termination tests for native SQLite persistence."""
 import subprocess
 import sys
@@ -17,8 +18,16 @@ def seed(path):
 
 
 def child(code, *paths):
-    p = subprocess.run([sys.executable, '-c', code, *map(str, paths)],
-                       capture_output=True, text=True, timeout=20)
+    from carr_library.storage import revisions
+    source = Path(revisions.__file__).resolve()
+    prefix = ('import sys, pathlib\n'
+              'expected = pathlib.Path(sys.argv.pop(1))\n'
+              'sys.path.insert(0, str(expected.parents[2]))\n'
+              'from carr_library.storage import revisions\n'
+              'assert pathlib.Path(revisions.__file__).resolve() == expected\n')
+    p = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', prefix + code,
+                        str(source), *map(str, paths)],
+                       capture_output=True, text=True, encoding='utf-8', timeout=20)
     assert p.returncode == 73, (p.returncode, p.stdout, p.stderr)
 
 
@@ -101,20 +110,24 @@ def test_backup_history_and_no_clobber(tmp_path):
 
 
 def test_backup_competing_destination(tmp_path, monkeypatch):
-    from carr_library.storage import revisions
+    from carr_library.audio import jobs
     source, target = tmp_path / 'library.db', tmp_path / 'backup.db'
     seed(source)
-    real_link = revisions.os.link
+    publish = jobs.publish_noreplace
+    calls = []
 
-    def competitor(src, dst):
+    def competitor(src, dst, **kwargs):
+        assert Path(dst) == target
+        calls.append(dst)
         target.write_bytes(b'other writer')
-        real_link(src, dst)
+        return publish(src, dst, **kwargs)
 
-    monkeypatch.setattr(revisions.os, 'link', competitor)
+    monkeypatch.setattr(jobs, 'publish_noreplace', competitor)
     s = Storage(source)
     try:
         with pytest.raises(FileExistsError):
             s.backup(target)
+        assert len(calls) == 1
         assert target.read_bytes() == b'other writer'
         assert not list(tmp_path.glob('.carr-backup-*'))
     finally:

@@ -1,0 +1,75 @@
+name: RES-14 Windows native test-only network qualification
+on:
+  push:
+    branches: ['resonance/res14-wfp-*', 'resonance/res14-source-compose-metadata-*', 'resonance/res14-source-finish-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-egress:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      CARR_RES14_WFP_TEST: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Acquire source-test dependencies before any network-deny filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *config['dependencies'], *config['optional-dependencies']['test']])
+          try:
+              m.distribution(config['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('No installed application allowed in this source gate')
+          PY
+          python -m pip check
+      - name: Compile only the disposable native test fixture (not the application)
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /W4 /TC /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 scripts\res14_wfp_test_guard.c /Fo:"%RUNNER_TEMP%\res14-wfp-guard.obj" /Fe:"%RUNNER_TEMP%\res14-wfp-guard.exe" /link Fwpuclnt.lib Ole32.lib Rpcrt4.lib
+          if errorlevel 1 exit /b 1
+      - name: Native WFP gate, cleanup checks and source regression
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARR_RES14_WFP_GUARD = Join-Path $env:RUNNER_TEMP 'res14-wfp-guard.exe'
+          New-Item -ItemType Directory -Force res14-wfp-results | Out-Null
+          git rev-parse HEAD | Tee-Object res14-wfp-results/tested-commit.txt
+          python scripts/res14_native_wfp_probe.py 2>&1 | Tee-Object res14-wfp-results/native-wfp.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-wfp-${{ github.sha }}
+          path: carr-library/res14-wfp-results/
+          if-no-files-found: warn
+          retention-days: 7

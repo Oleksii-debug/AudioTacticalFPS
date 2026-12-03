@@ -1,0 +1,206 @@
+name: RES-10 Windows OCR, import and recovery qualification
+
+on:
+  push:
+    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/res10-product-qualification.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res10-product-qualification-${{ github.repository }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows-ocr-import-recovery:
+    name: Windows x64 exact source, installed package and native OCR controls
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      RES10_EXPECTED_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Install and identify this exact source and its declared OCR dependencies
+        id: runtime
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'res10-qualification-results' | Out-Null
+          $res10Head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($res10Head -ne $env:RES10_EXPECTED_SHA) { throw 'Checkout does not match the event commit.' }
+          $res10Head | Set-Content -Encoding utf8 'res10-qualification-results/tested-commit.txt'
+          git rev-parse HEAD:carr-library | Set-Content -Encoding utf8 'res10-qualification-results/product-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $res10Environment = Join-Path $env:RUNNER_TEMP 'res10-qualification-python'
+          python -m venv $res10Environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $res10Python = Join-Path $res10Environment 'Scripts/python.exe'
+          "RES10_PYTHON=$res10Python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $res10Python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # This is the declared OCR profile, not a claim about the separate
+          # windows-cp311.lock profile, which pins a different NumPy version.
+          & $res10Python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $res10Python -m pip check | Tee-Object 'res10-qualification-results/pip-check.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $res10Python -m pip list --format=json | Set-Content -Encoding utf8 'res10-qualification-results/installed-packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $res10Python -I -B -c "import importlib.metadata as m,json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); assert m.version('py3langid')=='0.4.0' and m.version('numpy')=='2.3.5'; print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version(),py3langid=m.version('py3langid'),numpy=m.version('numpy'))))" | Tee-Object 'res10-qualification-results/native-python.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare and verify the existing pinned Windows OCR runtime
+        id: ocr
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $res10Work = Join-Path $env:RUNNER_TEMP 'res10-reviewed-ocr'
+          New-Item -ItemType Directory -Force $res10Work | Out-Null
+          $res10Ocr = Join-Path $res10Work 'ocr'
+          & $env:RES10_PYTHON packaging/prepare_windows_ocr.py --cache (Join-Path $res10Work 'cache') --output $res10Ocr --source-archive (Join-Path $res10Work 'corresponding-source.tar') --download 2>&1 | Tee-Object 'res10-qualification-results/ocr-preparation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_OCR_DIR=$res10Ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CI_OCR_DIR=$res10Ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $res10Ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $res10Ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $env:RES10_PYTHON -I -B -c "import json,pathlib,sys; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(sys.argv[1])); runtime.require_languages('eng+ukr+slk',orientation=True); runtime.assert_unchanged(); print(json.dumps(runtime.fingerprint(),sort_keys=True))" $res10Ocr | Tee-Object 'res10-qualification-results/ocr-runtime-identity.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:RES10_PYTHON -I -B -c "import json; from carr_library.extract.language_detection import detector_identity; print(json.dumps(detector_identity(),sort_keys=True))" | Tee-Object 'res10-qualification-results/detector-identity.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require source OCR, real worker publication and recovery contracts
+        id: source
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ocr.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          $suites = @(
+            'tests/test_res10_ocr_empty_candidates.py',
+            'tests/extract/test_res10_region_inventory.py',
+            'tests/extract/test_runtime_identity.py',
+            'tests/extract/test_ocr_language_regions.py',
+            'tests/extract/test_res10_runtime_control_signals.py',
+            'tests/extract/test_automatic_ocr_native.py',
+            'tests/extract/test_ocr_evidence_fidelity.py',
+            'tests/e2e/test_managed_ocr_import.py',
+            'tests/e2e/test_import_worker_publication.py',
+            'tests/e2e/test_import_batches_ocr.py',
+            'tests/storage/test_pending_backup_ocr.py',
+            'tests/ingest/test_automatic_ocr_persistence.py',
+            'tests/storage/test_res12_catalog_publication_digest.py',
+            'tests/packaging/test_ocr_packaged_resources.py',
+            'tests/packaging/test_ocr_language_detector_inventory.py',
+            'tests/packaging/test_windows_bundle.py'
+          )
+          $suites | Set-Content -Encoding utf8 'res10-qualification-results/required-source-suites.txt'
+          & $env:RES10_PYTHON scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object 'res10-qualification-results/source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require exact installed-package OCR, import and recovery contracts
+        id: installed
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ocr.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          $suites = @(
+            'tests/test_res10_ocr_empty_candidates.py',
+            'tests/extract/test_runtime_identity.py',
+            'tests/extract/test_ocr_language_regions.py',
+            'tests/extract/test_res10_runtime_control_signals.py',
+            'tests/extract/test_automatic_ocr_native.py',
+            'tests/extract/test_ocr_evidence_fidelity.py',
+            'tests/e2e/test_managed_ocr_import.py',
+            'tests/e2e/test_import_worker_publication.py',
+            'tests/e2e/test_import_batches_ocr.py',
+            'tests/storage/test_pending_backup_ocr.py',
+            'tests/ingest/test_automatic_ocr_persistence.py',
+            'tests/storage/test_res12_catalog_publication_digest.py'
+          )
+          $suites | Set-Content -Encoding utf8 'res10-qualification-results/required-installed-suites.txt'
+          & $env:RES10_PYTHON -I -B scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object 'res10-qualification-results/installed.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise actual Windows automatic-OCR controls from the source
+        id: native_source
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ocr.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:RES10_PYTHON -I -B scripts/windows_automatic_ocr_smoke.py --source src --report res10-qualification-results/native-source.json 2>&1 | Tee-Object 'res10-qualification-results/native-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise actual Windows automatic-OCR controls from the installed package
+        id: native_installed
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ocr.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:RES10_PYTHON -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report res10-qualification-results/native-installed.json 2>&1 | Tee-Object 'res10-qualification-results/native-installed.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record actual gate outcomes and preserve the tested source identity
+        if: ${{ always() }}
+        env:
+          RES10_RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
+          RES10_OCR_OUTCOME: ${{ steps.ocr.outcome }}
+          RES10_SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          RES10_INSTALLED_OUTCOME: ${{ steps.installed.outcome }}
+          RES10_NATIVE_SOURCE_OUTCOME: ${{ steps.native_source.outcome }}
+          RES10_NATIVE_INSTALLED_OUTCOME: ${{ steps.native_installed.outcome }}
+        run: |
+          New-Item -ItemType Directory -Force 'res10-qualification-results' | Out-Null
+          $res10Outcomes = [ordered]@{
+            source_commit = $env:RES10_EXPECTED_SHA
+            runtime = $env:RES10_RUNTIME_OUTCOME
+            ocr_runtime = $env:RES10_OCR_OUTCOME
+            source_tests = $env:RES10_SOURCE_OUTCOME
+            installed_tests = $env:RES10_INSTALLED_OUTCOME
+            native_source = $env:RES10_NATIVE_SOURCE_OUTCOME
+            native_installed = $env:RES10_NATIVE_INSTALLED_OUTCOME
+            manual_nvda = 'NOT_RUN'
+            final_distribution = 'NOT_RUN'
+          }
+          $res10Outcomes | ConvertTo-Json | Set-Content -Encoding utf8 'res10-qualification-results/outcomes.json'
+          git diff --exit-code -- src tests scripts packaging pyproject.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $res10Required = @($env:RES10_RUNTIME_OUTCOME, $env:RES10_OCR_OUTCOME, $env:RES10_SOURCE_OUTCOME, $env:RES10_INSTALLED_OUTCOME, $env:RES10_NATIVE_SOURCE_OUTCOME, $env:RES10_NATIVE_INSTALLED_OUTCOME)
+          if (@($res10Required | Where-Object { $_ -ne 'success' }).Count -ne 0) {
+            throw 'One or more required RES-10 qualification gates did not pass; inspect outcomes.json and logs.'
+          }
+
+      - name: Upload qualification reports only
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-windows-qualification-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res10-qualification-results/
+          if-no-files-found: error
+          retention-days: 7

@@ -114,10 +114,14 @@ def test_checksum_rejects_same_size_mutation_during_read(tmp_path):
     source = tmp_path / 'input'
     source.write_bytes(b'old input')
     changed = False
+    calls = 0
 
     def mutate():
-        nonlocal changed
-        if not changed:
+        nonlocal changed, calls
+        calls += 1
+        # The first Stop check is before reader admission. Inject only after
+        # verified_reader has captured the opened file and native identity.
+        if calls == 2:
             changed = True
             source.write_bytes(b'new input')
         return False
@@ -135,6 +139,7 @@ def test_checksum_rejects_same_size_mutation_during_read(tmp_path):
     else:
         with pytest.raises(RuntimeError, match='changed'):
             jobs.sha256_file(source, cancelled=mutate)
+        assert changed and source.read_bytes() == b'new input'
 
 
 def test_audio_payload_reader_keeps_content_available_to_other_readers(tmp_path):
@@ -290,9 +295,22 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
             yield Reader()
 
     monkeypatch.setattr(jobs, '_open_json_file', growing_reader)
-    with pytest.raises(ValueError, match='too large'):
+    with pytest.raises(ValueError, match='changed in place'):
         jobs.read_json(path, limit=128)
-    assert observed == [129]
+    # The admitted two-byte snapshot plus one probe byte is stricter than
+    # the caller's 128-byte ceiling; do not read a growing file to EOF.
+    assert observed == [3]
+    assert path.stat().st_size == 2 + 1024 ** 2
+
+
+def test_stable_file_with_different_creation_and_write_times_is_readable(tmp_path):
+    source = tmp_path / 'stable.bin'
+    source.write_bytes(b'verified input')
+    current = source.stat()
+    os.utime(source, ns=(current.st_atime_ns, current.st_mtime_ns - 2_000_000_000))
+    identity = jobs.file_identity(jobs.regular_file(source))
+    with jobs.verified_reader(source, expected_identity=identity) as stream:
+        assert stream.read() == b'verified input'
 
 
 @pytest.mark.parametrize('content', ['{"key":1,"key":2}', '{"key":NaN}', '{"key":Infinity}'])

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "scope": "Exact current Search Center native accessible-name correction",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "current_candidate": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+  "donor": "9d3919f40a473e35c3a52f97dfb82e84dc847401",
+  "observed_failure": {
+    "source": "623342b95cb0877fc971ac34046c50b2637fc4eb",
+    "run": 47006232335,
+    "job": 143911984738,
+    "original_log_blob": "52f0ab01df57d467d71eea4988287c11cff4a434",
+    "detailed_receipt_blob": "3b74849c2aa4c5f7b7f106dbf2665616fc940a1c",
+    "same_runtime_preimage": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+    "observed_focus_role": "EDITABLETEXT",
+    "actual_nvda_text": "Libraries to search (Space selects) edit blank",
+    "expected_control": "Search query (Enter starts search)",
+    "classification": "Actual installed equal-source runtime defect; secondary timeout does not erase earlier wrong native accessible name."
+  },
+  "root": {
+    "status": "ACCEPT",
+    "baseCommit": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+    "oldBlob": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+    "newBlob": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+    "testOldBlob": "2ce01e58a045c02d27c30fd8d40188fad6d8875b",
+    "testNewBlob": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+    "review": "Entire runtime diff reproduced by explicitly reviewed helper order, immediate factories, and details caption. All existing search callbacks, defaults, selections, focus policy, query semantics, localized caption dictionary, and code outside constructor unchanged. Existing tests retained with optional locale fixture; four parametrized constructor-order regression cases add actual creation order and focus policy checks.",
+    "execution": "Source review only; original equal-blob native NVDA failure preserved. Corrected-source constructor tests have donor evidence; actual corrected native NVDA has not run."
+  },
+  "independent": {
+    "reviewer": "readiness_audit",
+    "status": "ACCEPT",
+    "reviewed_runtime_preimage": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+    "reviewed_runtime_result": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+    "reviewed_tests_preimage": "2ce01e58a045c02d27c30fd8d40188fad6d8875b",
+    "reviewed_tests_result": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+    "findings": [
+      "Verified exact a17 preimages.",
+      "Each factory is immediately invoked after its localized native StaticText; no late binding or duplicated controls.",
+      "All nine controls retain types, choices, defaults, focus and event order, query semantics and source guards.",
+      "Expanded details caption already has a Ukrainian translation.",
+      "Four constructor-order regressions distinguish source contracts from actual NVDA evidence.",
+      "Corrected native NVDA remains unexecuted; existing donor run47019807588 failed earlier Setup.cmd --help gate and skipped the actual NVDA stage."
+    ]
+  },
+  "donor_source_execution": {
+    "log_blob": "a8fbf778fdd1912d6d2abb18d6d0f259c1118823",
+    "xml_blob": "b475c65cbec546f23fa2365434fdad552c21818d",
+    "json_blob": "e5dd34078d1610b72fe0fb0d79d7628accea2f62",
+    "scope": "Two full donor source modules; 242 PASS, 0 FAIL/SKIP; four new regression cases previously failed against their original runtime preimage. This is not current integrated native acceptance."
+  },
+  "corrected_native_execution": {
+    "run": 47019807588,
+    "job": 143958371088,
+    "status": "NOT_RUN",
+    "reason": "Earlier Setup.cmd --help gate failed; native NVDA step skipped."
+  },
+  "next_gate": "Unchanged actual research NVDA probe plus original observer, installed application origins verified against the new candidate, both EN/UK and all twelve speech assertions per locale. Existing official Spy scenario remains separate and required.",
+  "status": "SOURCE_REVIEW_ACCEPTED_NATIVE_EXECUTION_PENDING"
+}

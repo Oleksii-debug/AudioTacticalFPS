@@ -7,11 +7,13 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
 from uuid import uuid4
 
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library import pending_backup
 from carr_library.catalog.intake import snapshot
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest.pipeline import canonical
@@ -24,6 +26,45 @@ from carr_library.storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 @pytest.fixture
 def app(tmp_path):
     return LibraryApp(tmp_path / 'source-library')
+
+
+def test_pending_scan_budget_counts_skipped_entries_across_roots(tmp_path, monkeypatch):
+    reviews = tmp_path / 'import-requests' / 'reviews'
+    batches = tmp_path / 'import-batches'
+    reviews.mkdir(parents=True)
+    batches.mkdir()
+    (reviews / ('a' * 32 + '.tmp')).touch()
+    (batches / ('b' * 32 + '.lock')).touch()
+    monkeypatch.setattr(pending_backup, 'MAX_SCAN_ENTRIES', 2)
+    with pytest.raises(ValueError, match='Too many pending import directory entries'):
+        pending_backup._inventory(tmp_path)
+    monkeypatch.setattr(pending_backup, 'MAX_SCAN_ENTRIES', 3)
+    assert pending_backup._inventory(tmp_path) == {}
+
+
+def test_pending_roots_checks_later_lookup_after_finding_journal(tmp_path, monkeypatch):
+    (tmp_path / 'imports.sqlite').touch()
+    denied = tmp_path / 'import-batches'
+    original = Path.lstat
+
+    def lookup(path, *args, **kwargs):
+        if path == denied:
+            raise PermissionError('denied pending batch directory')
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', lookup)
+    with pytest.raises(PermissionError, match='pending batch directory'):
+        pending_backup.pending_roots(tmp_path)
+
+
+def test_pending_inventory_cancels_before_reading_transient_names(tmp_path):
+    requests = tmp_path / 'import-requests'
+    requests.mkdir()
+    for index in range(4):
+        (requests / (f'{index:032x}' + '.tmp')).touch()
+    calls = iter((False, False, True))
+    with pytest.raises(InterruptedError, match='cancelled'):
+        pending_backup._inventory(tmp_path, cancelled=lambda: next(calls))
 
 
 def _source(tmp_path, name='original.txt', text='Original first page.\fOriginal second page.\fOriginal third page.'):
@@ -256,12 +297,16 @@ def test_component_tampering_and_source_retargeting_rejected(app, tmp_path, kind
     assert not (tmp_path / 'restored').exists()
 
 
-def test_backup_never_follows_symlinked_journal_ancestor(app, tmp_path):
+def test_backup_never_follows_linked_journal_ancestor(app, tmp_path):
     _partial(app, tmp_path)
     directory = app.root / 'import-requests'
     moved = tmp_path / 'outside-requests'
     directory.rename(moved)
-    directory.symlink_to(moved, target_is_directory=True)
+    if os.name == 'nt':
+        subprocess.run(['cmd', '/c', 'mklink', '/J', str(directory), str(moved)],
+                       check=True, capture_output=True)
+    else:
+        directory.symlink_to(moved, target_is_directory=True)
     with pytest.raises(ValueError, match='links'):
         _snapshot(app, tmp_path)
 
@@ -429,9 +474,9 @@ def test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot(
                         lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size, 0, 0))
     write = pending_backup._write
     changed = False
-    def mutate_after_copied_sidecar(path, raw):
+    def mutate_after_copied_sidecar(path, raw, **kwargs):
         nonlocal changed
-        result = write(path, raw)
+        result = write(path, raw, **kwargs)
         if not changed and path.parent.name == 'originals':
             original.write_bytes(before.replace(b'Pending quotation', b'Changed quotation'))
             changed = True
@@ -651,3 +696,44 @@ def test_live_recovery_does_not_admit_an_unknown_committed_schema(app, tmp_path)
     with closing(sqlite3.connect(journal.as_uri() + '?mode=ro', uri=True)) as checked:
         assert checked.execute("SELECT name FROM sqlite_master WHERE name='foreign_state'").fetchone()
         assert checked.execute('SELECT error FROM job').fetchall() == [('committed_before_crash',)]
+
+
+
+@pytest.mark.parametrize('record_kind', ['request', 'batch'])
+def test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash(app, tmp_path, monkeypatch, record_kind):
+    if record_kind == 'request':
+        _, _, request, _ = _partial(app, tmp_path)
+        name = 'import-requests/' + request['request_id'] + '.json'
+    else:
+        workspace = app.create_workspace('Manifest binding')
+        planned = app.plan_import_batch(workspace, [_source(tmp_path)])
+        name = 'import-batches/' + planned['batch_id'] + '.json'
+    backup, metadata = _snapshot(app, tmp_path)
+    component = backup / 'pending'
+    path = component / name
+    original = path.read_bytes()
+    value = json.loads(original)
+    if record_kind == 'request':
+        value['metadata']['title'] = 'X' * len(value['metadata']['title'])
+    else:
+        value['rows'][0]['title'] = 'X' * len(value['rows'][0]['title'])
+    replacement = (canonical(value) + '\n').encode('utf-8')
+    assert replacement != original and len(replacement) == len(original)
+    # Model a filesystem on which creation time, size and restored mtime
+    # cannot identify an in-place write between distinct verified reads.
+    frozen_inventory = pending_backup._component_inventory(component)
+    validate = pending_backup._validated_contents
+    changed = []
+    def substitute(*args, **kwargs):
+        path.write_bytes(replacement)
+        changed.append(True)
+        return validate(*args, **kwargs)
+    monkeypatch.setattr(pending_backup, '_component_inventory', lambda *a, **k: frozen_inventory)
+    monkeypatch.setattr(pending_backup, '_validated_contents', substitute)
+    stage = tmp_path / 'verify-stage'
+    stage.mkdir()
+    shutil.copyfile(backup / 'library.sqlite', stage / 'library.sqlite')
+    with pytest.raises(ValueError, match='record checksum mismatch'):
+        pending_backup.verify_pending(component, stage, metadata)
+    assert changed == [True] and path.read_bytes() == replacement
+    assert {item.name for item in stage.iterdir()} == {'library.sqlite'}

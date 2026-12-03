@@ -251,3 +251,181 @@ def test_cli_expired_explicit_execution_is_not_reported_as_success(configured, p
     assert reviewed.returncode == 0 and json.loads(reviewed.stdout)['status'] == 'paused'
     forbidden_override = cli(app.root, '--resume', report['id'], '--max-seconds', '3600', '--run')
     assert forbidden_override.returncode == 2 and 'original approved scope' in forbidden_override.stderr
+
+
+def test_real_audio_handoff_review_managed_reopen_and_render(configured, planner_server, tmp_path):
+    """Actual HTTP, durable job, Studio and shared renderer; only the model is synthetic."""
+    from hashlib import sha256
+    import math
+    import shutil
+    import struct
+    import wave
+    from carr_library.assistant import Plan, Step
+    from carr_library.assistant.production import LocalProduction
+    from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+    from carr_library.audio.engines import FliteEngine, VoiceRegistry
+    from carr_library.audio.ffmpeg import wav_info
+    from carr_library.audio.models import ProductionPlan
+    from carr_library.audio.production import parse_script, render_project
+    from carr_library.ui.audio_studio import StudioController
+
+    binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    if binary is None:
+        pytest.skip('Requires an installed FFmpeg executable.')
+    binary = Path(binary).resolve(strict=True)
+    registry = VoiceRegistry((FliteEngine(binary),))
+    voices = registry.voices()
+    if not voices:
+        pytest.skip('Requires an FFmpeg build with installed Flite voices.')
+    voice = voices[0].id
+    app, store, profile = configured
+    output = tmp_path / 'approved-output'
+    output.mkdir()
+    original = tmp_path / 'original-script.txt'
+    source = ('[output format=wav sample_rate=8000 stems=false disk_budget_mb=256]\n'
+              f'[role Narrator voice={voice} language=en]\n'
+              f'[role Actor voice={voices[-1].id} language=en pan=left]\n'
+              'Narrator: First line.\n[pause 0.125]\n'
+              '[delivery profile=dry tempo=1.02]\nActor: Second line.')
+    original.write_bytes(source.encode('utf-8'))
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    scope = Scope(output_root=output, max_bytes=256 * 1024 ** 2)
+    manual = parse_script(source, title='Reviewed scene', voice=voice, language='en')
+    planner_server['plan'] = {
+        'schema': 'carr-assistant-plan/1', 'summary': 'Prepare an editable scene',
+        'steps': [{'tool': 'audio.plan', 'arguments': {'script': manual.to_dict()}}]}
+    producer = LocalProduction(app.root, registry=registry, ffmpeg=binary)
+    assert producer.renderer is render_project
+    service = AssistantService(app, production=producer)
+    instruction = 'Prepare a detached English audio scene.'
+    request = local_plan_request(instruction)
+    approval = JobApproval(uuid4().hex, profile.fingerprint,
+        (request.fingerprint(profile),), allow_loopback=True)
+    ledger = BudgetLedger(app.root / 'api-operations.sqlite')
+    draft = propose_local_plan(service, ProviderGateway(ledger), profile, instruction,
+        scope, approval=approval, operation_id=uuid4().hex, profile_store=store)
+    assert service.store.identities() == () and not list(output.iterdir())
+    reviewed = service.review(draft)
+    assert service.store.identities() == () and not list(output.iterdir())
+    identity = service.submit(reviewed)
+    restarted = AssistantService(app, production=producer)
+    assert restarted.run(identity).status == 'complete'
+    capture = studio_results(restarted.get(identity))
+    row = current_studio_result(restarted, capture, 0)
+    assert row['rendered'] is False
+    plan = ProductionPlan.from_dict(row['production_plan'])
+    assert plan == manual and not list(output.iterdir())
+
+    studio = StudioController.from_production_plan(app.root, plan,
+        studio_defaults=row.get('studio_defaults'))
+    document = studio.save_in_library()
+    assert studio.plan() == plan and not list(studio.output_dir.iterdir())
+    reopened = StudioController(private_root=app.root, registry=registry,
+                                ffmpeg=binary).open(document)
+    assert reopened.plan() == manual and reopened.renderer is None
+    with pytest.raises(InterruptedError):
+        reopened.render(cancelled=lambda: True)
+    assert not list(reopened.output_dir.iterdir())
+
+    # Both execution modes use the unmodified shared production renderer.
+    approved = restarted.review(Plan(scope, (Step('audio.produce',
+                                                  {'script': plan.to_dict()}),)))
+    assert not list(output.iterdir())
+    report = restarted.run(restarted.submit(approved))
+    assert report.status == 'complete', report
+    direct = report.results[0]
+    rendered = reopened.render()
+    assert rendered['status'] == 'complete'
+    a, b = wav_info(direct['output']), wav_info(rendered['output'])
+    assert a.frames == b.frames and a.rate == b.rate == 8000 and a.channels == b.channels == 2
+    assert a.frames > 1000
+    assert 'First line.' in Path(rendered['subtitles']).read_text('utf-8')
+    initial_master = Path(rendered['output'])
+    initial_hash = sha256(initial_master.read_bytes()).hexdigest()
+
+    # Real asset import through the existing clip editor, never direct agent access.
+    source_wav = tmp_path / 'synthetic-ambience.wav'
+    with wave.open(str(source_wav), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 8000, 'NONE', 'not compressed'))
+        stream.writeframes(b''.join(struct.pack('<h', int(2000 * math.sin(i*2*math.pi*220/8000)))
+                                    for i in range(8000)))
+    asset_hash = sha256(source_wav.read_bytes()).hexdigest()
+    editor = reopened.clip_editor(reopened.clip_snapshot())
+    values = {'start': 0.0, 'duration': 0.5, 'gain_db': -12.0, 'track': 'ambience'}
+    request = {'action': 'add', 'scene_id': plan.scenes[0].id, 'values': values,
+               'source': str(tmp_path / 'missing.wav')}
+    with pytest.raises((OSError, ValueError)):
+        reopened.prepare_clip_edit(editor, request)
+    assert reopened.plan() == manual
+    request['source'] = str(source_wav)
+    candidate = reopened.prepare_clip_edit(editor, request)
+    assert reopened.plan() == manual
+    reopened.accept_clip_edit(candidate)
+    edited = reopened.plan()
+    assert edited != manual and len(edited.scenes[0].clips) == 1
+    assert edited.scenes[0].events == manual.scenes[0].events
+    reopened.save()
+    latest = StudioController(private_root=app.root, registry=registry,
+                              ffmpeg=binary).open(document)
+    assert latest.plan() == edited
+    with pytest.raises(ValueError, match='import its local assets'):
+        restarted.review(Plan(scope, (Step('audio.produce', {'script': edited.to_dict()}),)))
+    final = latest.render()
+    assert final['status'] == 'complete' and Path(final['output']) != initial_master
+    assert sha256(initial_master.read_bytes()).hexdigest() == initial_hash
+    assert wav_info(final['output']).frames >= b.frames
+    assert current_studio_result(restarted, capture, 0) == row
+    assert sha256(source_wav.read_bytes()).hexdigest() == asset_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert len(planner_server['requests']) == 1
+    records = ledger.report(approval.job_id)
+    assert len(records) == 1 and records[0]['state'] == 'complete'
+    assert records[0]['estimate_micros'] == 0
+
+
+@pytest.mark.parametrize('cancel_wait', [False, True])
+def test_real_quiet_local_response_stays_cancellable(configured, planner_server, cancel_wait):
+    """The actual loopback socket waits for first bytes, not another POST."""
+    app, _, _ = configured
+    entered, release, cancelled, done = Event(), Event(), Event(), Event()
+    observed = []
+
+    def quiet_server():
+        entered.set()
+        release.wait(10)
+
+    def plan():
+        try:
+            observed.append(propose(configured, 'Create one named library.',
+                                    Scope(allow_create=True), cancelled=cancelled.is_set))
+        except Exception as exc:
+            observed.append(exc)
+        finally:
+            done.set()
+
+    planner_server['on_request'] = quiet_server
+    worker = Thread(target=plan, daemon=True)
+    worker.start()
+    try:
+        assert entered.wait(5)
+        if cancel_wait:
+            cancelled.set()
+            # Do not let the server send even its first response bytes yet.
+            # The worker must stop while the server is still quiet.
+            assert done.wait(2), 'Local wait ignored cancellation before response headers.'
+        else:
+            assert not done.wait(0.35)
+            release.set()
+            assert done.wait(5)
+        assert len(planner_server['requests']) == 1
+        assert AssistantService(app).jobs() == () and app.workspaces() == ()
+        assert len(observed) == 1
+        if cancel_wait:
+            assert isinstance(observed[0], ProviderError)
+            assert 'uncertain charge status' in str(observed[0])
+        else:
+            assert observed[0].steps[0].arguments == {'name': 'Reviewed library'}
+    finally:
+        release.set()
+        cancelled.set()
+        worker.join(5)

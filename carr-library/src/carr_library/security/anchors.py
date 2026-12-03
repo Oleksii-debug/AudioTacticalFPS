@@ -30,7 +30,7 @@ class Anchor:
                 or type(self.max_utc) is not int or not 0 <= self.max_utc <= 4102444800
                 or (self.digest is not None and
                     (not isinstance(self.digest, str) or not re.fullmatch('[0-9a-f]{64}', self.digest)))
-                or (self.sequence > 0 and self.digest is None)):
+                or ((self.sequence == 0) != (self.digest is None))):
             raise TrustError('Invalid protected state anchor.')
 
     def encode(self):
@@ -107,6 +107,8 @@ class WindowsVaultAnchor:
             raise AnchorUnavailable('Protected client state changed. Retry after the other operation finishes.')
         if replacement.sequence < expected.sequence or replacement.max_utc < expected.max_utc:
             raise TrustError('Protected state cannot move backwards.')
+        if replacement.sequence == expected.sequence and replacement.digest != expected.digest:
+            raise TrustError('Protected digest cannot change at the same sequence.')
         # The vault read above can block. Check cancellation/deadline again at
         # the final reversible boundary before the protected value advances.
         guard()

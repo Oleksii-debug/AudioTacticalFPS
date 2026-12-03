@@ -3,8 +3,10 @@
 The directive contract and native controls adapt canonical PR152 ClipEditor.
 There is no second project store, runtime, renderer or history implementation.
 """
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
+import math
 import shlex
 import shutil
 import tempfile
@@ -13,9 +15,10 @@ from uuid import uuid4
 from . import ffmpeg as audio
 from .clip_audio import CLIP_MIX_REVISION, clip_window, process_clip
 from .jobs import (ChunkCache, check_cancelled, checked_directory, file_identity,
-                   project_lock, publish_new, regular_file, sha256_file, _sync_directory)
+                   project_lock, publish_new, regular_file, sha256_file, verified_reader, _sync_directory)
 from .models import Clip, digest, number, MAX_CLIP_SECONDS
 from .production import PIPELINE_VERSION, parse_script
+from .studio_document import validate_output_settings
 
 
 MAX_SOURCE_BYTES = 8 * 1024 ** 3
@@ -41,9 +44,15 @@ class ClipClipboard:
             raise ValueError('Choose a clip copied in this project session.')
 
 
-def script_fingerprint(script, *, title, voice, language, input_kind, project_dir):
-    return digest({'script': script, 'title': title, 'voice': voice,
-                   'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())})
+def script_fingerprint(script, *, title, voice, language, input_kind, project_dir,
+                       scope=None, output_settings=None):
+    value = {'script': script, 'title': title, 'voice': voice,
+             'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())}
+    if scope is not None:
+        value['scope'] = scope
+    if output_settings:
+        value['output_settings'] = output_settings
+    return digest(value)
 
 
 def clip_directive(clip):
@@ -66,14 +75,21 @@ def retain_pcm_asset(source, project_dir, *, cancelled=lambda: False, expected_s
                                  expected_sha256=expected_sha256, disk_budget_bytes=disk_budget_bytes)
 
 
-def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_budget_bytes):
+def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_budget_bytes, validate_pcm=None):
+    check_cancelled(cancelled)
     path = Path(source).absolute()
     info = regular_file(path)
     if not 0 < info.st_size <= MAX_SOURCE_BYTES:
         raise ValueError('Choose a local PCM WAV/RF64 file of at most eight GiB.')
     stamp = file_identity(info)
-    pcm = audio.wav_info(path)
-    content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
+    # Validate selection and bytes within one admitted source identity. The
+    # native Windows reader also prevents writes/deletion across these checks.
+    with verified_reader(path, expected_identity=stamp):
+        pcm = audio.wav_info(path)
+        if validate_pcm is not None:
+            validate_pcm(pcm)
+        check_cancelled(cancelled)
+        content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
     if expected_sha256 is not None and content != expected_sha256:
         raise ValueError('The selected saved recording no longer has its verified content.')
     assets = checked_directory(root / 'assets', create=True)
@@ -97,23 +113,35 @@ def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_bud
     return target.name, pcm
 
 
+def _line_ending(line):
+    if line.endswith('\r\n'):
+        return '\r\n'
+    if line and line[-1] in '\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029':
+        return line[-1]
+    return ''
+
+
 class ClipEditor:
     def __init__(self, script, project_dir, *, title='Audio project', voice='sapi5:default',
-                 language='en', input_kind='script'):
+                 language='en', input_kind='script', scope=None, output_settings=None):
         if input_kind != 'script':
             raise ValueError('Choose Structured production script explicitly before editing clips.')
         self.root = checked_directory(project_dir)
         self.original = script
         self.title, self.voice, self.language, self.input_kind = title, voice, language, input_kind
+        self.output_settings = validate_output_settings({} if output_settings is None else output_settings)
         self.fingerprint = script_fingerprint(script, title=title, voice=voice,
-                                             language=language, input_kind=input_kind, project_dir=self.root)
+            language=language, input_kind=input_kind, project_dir=self.root,
+            scope=scope, output_settings=self.output_settings)
         # A deliberately blank structured project can begin as a clip chapter.
         self.script = script if script.strip() else '[duration 1]\n'
         self.ranges = []
         self.plan = parse_script(self.script, title=title, voice=voice, language=language,
                                  _ranges=self.ranges)
+        if self.output_settings:
+            self.plan = replace(self.plan, **self.output_settings)
         self.lines = self.script.splitlines(keepends=True)
-        self.newline = '\r\n' if '\r\n' in self.script else '\n'
+        self.newline = next((_line_ending(line) for line in self.lines if _line_ending(line)), '\n')
 
     def _scene(self, identity):
         for index, scene in enumerate(self.plan.scenes):
@@ -151,27 +179,33 @@ class ClipEditor:
         for start, end, replacement in sorted(edits, reverse=True):
             lines[start:end] = replacement
         result = ''.join(lines)
-        parse_script(result, title=self.title, voice=self.voice, language=self.language)
+        plan = parse_script(result, title=self.title, voice=self.voice, language=self.language)
+        if self.output_settings:
+            replace(plan, **self.output_settings)
         return result
 
     def _append(self, scene_index, directive):
         end = self.ranges[scene_index][1]
-        text = directive + self.newline
-        if end > 0 and not self.lines[end - 1].endswith(('\n', '\r')):
+        ending = _line_ending(self.lines[end - 1]) if end > 0 else ''
+        text = directive + (ending or self.newline)
+        if end > 0 and not ending:
             text = self.newline + text
         return end, end, [text]
 
-    def _retained(self, clip, *, cancelled):
+    def _retained(self, clip, *, cancelled, readers=None):
         path = checked_directory(self.root / 'assets') / clip.asset
         stamp = file_identity(regular_file(path))
+        if readers is not None:
+            readers.enter_context(verified_reader(path, expected_identity=stamp))
         info = audio.wav_info(path)
         clip_window(clip, info, self.plan.sample_rate)
         check_cancelled(cancelled)
         return path, stamp, info
 
-    def _retain(self, source, *, cancelled, expected_sha256=None):
+    def _retain(self, source, *, cancelled, expected_sha256=None, validate_pcm=None):
         return _retain_pcm_asset(source, self.root, cancelled=cancelled,
-            expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes)
+            expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes,
+            validate_pcm=validate_pcm)
 
     def _copy(self, clip, *, cancelled):
         path, stamp, _ = self._retained(clip, cancelled=cancelled)
@@ -242,9 +276,52 @@ class ClipEditor:
             raise ValueError('The joined selections do not share an exact project-sample boundary.')
         return first, second, combined
 
+    def _crossfaded(self, first, second, seconds, *, cancelled, readers):
+        """Keep both source selections; overlap only the paired scene boundary."""
+        if first.id == second.id:
+            raise ValueError('Choose two different clips to crossfade.')
+        # Enter each immutable reader before its PCM header or cancellation
+        # callback; Windows native ChangeTime must cover those first reads too.
+        _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+        _, _, second_info = self._retained(second, cancelled=cancelled, readers=readers)
+        rate = self.plan.sample_rate
+
+        def aligned(value, label):
+            number(value, 0, MAX_CLIP_SECONDS, label)
+            position = value * rate
+            frame = round(position)
+            if not math.isclose(position, frame, rel_tol=0,
+                                abs_tol=max(1e-7, 4 * math.ulp(position))):
+                raise ValueError(label + ' must lie on the project sample grid.')
+            return frame
+
+        a = clip_window(first, first_info, rate)
+        b = clip_window(second, second_info, rate)
+        aligned(first.start, 'First clip start')
+        aligned(second.start, 'Second clip start')
+        if b.start_frame < a.start_frame:
+            first, second, a, b = second, first, b, a
+        if a.start_frame + a.frames != b.start_frame:
+            raise ValueError('Crossfade requires two contiguous clips; review gaps or existing overlap.')
+        overlap = aligned(seconds, 'Crossfade duration')
+        if not 0 < overlap <= min(a.frames, b.frames):
+            raise ValueError('Crossfade must contain at least one sample and fit both selected clips.')
+        if first.fade_out or second.fade_in:
+            raise ValueError('Crossfade cannot replace an existing fade at the selected boundary.')
+        if a.fade_in + overlap > a.frames or b.fade_out + overlap > b.frames:
+            raise ValueError('Crossfade would overlap an existing outer fade.')
+        duration = overlap / rate
+        left = replace(first, fade_out=duration)
+        right = replace(second, start=(b.start_frame - overlap) / rate, fade_in=duration)
+        # Preserve the old scene extent so later chapters, spoken events and
+        # navigation points do not move when the right clip starts earlier.
+        extent = number((b.start_frame + b.frames) / rate, 0.000001,
+                        MAX_CLIP_SECONDS, 'Preserved chapter duration')
+        return first, second, left, right, extent
+
     def apply(self, request, *, cancelled=lambda: False):
         """Return a new script; the existing draft owner performs the final edit."""
-        if type(request) is not dict or set(request) - {'action', 'scene_id', 'clip_id', 'source', 'values', 'minimum_duration', 'clipboard', 'position', 'split_at', 'other_id'}:
+        if type(request) is not dict or set(request) - {'action', 'scene_id', 'clip_id', 'source', 'values', 'minimum_duration', 'clipboard', 'position', 'split_at', 'other_id', 'crossfade_seconds'}:
             raise ValueError('Invalid clip editing request.')
         action = request.get('action')
         values = request.get('values', {})
@@ -257,12 +334,11 @@ class ClipEditor:
                 index, scene = self._scene(request['scene_id'])
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
-                # Validate controls before retaining any bytes.
+                # Validate controls and source interval before retaining any bytes.
                 candidate = Clip(uuid4().hex, 'pending.wav', **values)
-                clip_window(candidate, audio.wav_info(Path(request['source']).absolute()), self.plan.sample_rate)
-                name, info = self._retain(request['source'], cancelled=cancelled)
+                name, _ = self._retain(request['source'], cancelled=cancelled,
+                    validate_pcm=lambda info: clip_window(candidate, info, self.plan.sample_rate))
                 candidate = replace(candidate, asset=name)
-                clip_window(candidate, info, self.plan.sample_rate)
                 updated = self._replace([self._append(index, clip_directive(candidate))])
                 selected = candidate.id
             elif action == 'copy':
@@ -284,9 +360,9 @@ class ClipEditor:
                     raise ValueError('A chapter supports at most thirty-two clips.')
                 first, second = self._split(original, request.get('split_at'), cancelled=cancelled)
                 line = self._clip_line(original.id)
-                ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                ending = _line_ending(self.lines[line])
                 updated = self._replace([(line, line + 1,
-                    [clip_directive(first) + self.newline, clip_directive(second) + ending])])
+                    [clip_directive(first) + (ending or self.newline), clip_directive(second) + ending])])
                 selected = second.id
             elif action == 'join':
                 index, _, original = self._clip(request['clip_id'])
@@ -295,17 +371,42 @@ class ClipEditor:
                     raise ValueError('Choose both clips from the same chapter.')
                 first, second, combined = self._joined(original, other, cancelled=cancelled)
                 first_line, second_line = self._clip_line(first.id), self._clip_line(second.id)
-                ending = '\r\n' if self.lines[first_line].endswith('\r\n') else ('\n' if self.lines[first_line].endswith('\n') else '')
+                ending = _line_ending(self.lines[first_line])
                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
                                          (second_line, second_line + 1, [])])
                 selected = combined.id
+            elif action == 'crossfade':
+                index, scene, original = self._clip(request['clip_id'])
+                other_index, _, other = self._clip(request['other_id'])
+                if index != other_index:
+                    raise ValueError('Choose both clips from the same chapter.')
+                # Keep both current immutable readers through the last cancellation
+                # callback and result boundary; their exit checks can still refuse it.
+                with ExitStack() as readers:
+                    first, second, left, right, extent = self._crossfaded(
+                        original, other, request.get('crossfade_seconds'), cancelled=cancelled, readers=readers)
+                    edits = []
+                    for saved, changed in ((first, left), (second, right)):
+                        line = self._clip_line(saved.id)
+                        ending = _line_ending(self.lines[line])
+                        edits.append((line, line + 1, [clip_directive(changed) + ending]))
+                    if scene.minimum_duration < extent:
+                        start, end = self.ranges[index]
+                        line = next((row for row in range(start, end)
+                                     if self.lines[row].strip().startswith('[duration ')), None)
+                        directive = '[duration ' + str(extent) + ']'
+                        edits.append((line, line + 1, [directive + _line_ending(self.lines[line])])
+                                     if line is not None else self._append(index, directive))
+                    updated = self._replace(edits)
+                    check_cancelled(cancelled)
+                    return {'script': updated, 'fingerprint': self.fingerprint, 'clip_id': right.id}
             elif action in ('edit', 'remove', 'move', 'cut'):
                 index, scene, original = self._clip(request['clip_id'])
                 line = self._clip_line(original.id)
                 if action == 'edit':
                     candidate = replace(original, **values)
                     self._retained(candidate, cancelled=cancelled)
-                    ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                    ending = _line_ending(self.lines[line])
                     updated = self._replace([(line, line + 1, [clip_directive(candidate) + ending])])
                     selected = candidate.id
                 else:
@@ -313,7 +414,7 @@ class ClipEditor:
                         copied = self._copy(original, cancelled=cancelled)
                     replacement = []
                     if len(scene.clips) == 1 and not scene.events and not scene.minimum_duration:
-                        replacement = ['[duration 1]' + self.newline]
+                        replacement = ['[duration 1]' + _line_ending(self.lines[line])]
                     edits = [(line, line + 1, replacement)]
                     if action == 'move':
                         destination, target = self._scene(request['scene_id'])
@@ -333,10 +434,10 @@ class ClipEditor:
                 line = next((row for row in range(start, end)
                              if self.lines[row].strip().startswith('[duration ')), None)
                 directive = '[duration ' + str(seconds) + ']'
-                edit = (line, line + 1, [directive + self.newline]) if line is not None else self._append(index, directive)
+                edit = (line, line + 1, [directive + _line_ending(self.lines[line])]) if line is not None else self._append(index, directive)
                 updated, selected = self._replace([edit]), None
             else:
-                raise ValueError('Choose add, edit, remove, move, copy, cut, paste, split, join or chapter duration.')
+                raise ValueError('Choose add, edit, remove, move, copy, cut, paste, split, join, crossfade or chapter duration.')
             check_cancelled(cancelled)
             result = {'script': updated, 'fingerprint': self.fingerprint, 'clip_id': selected}
             if copied is not None:
@@ -358,8 +459,7 @@ class ClipEditor:
         combined = value['clip']
         removed = second if combined.id == first.id else first
         first_line, second_line = self._clip_line(combined.id), self._clip_line(removed.id)
-        ending = ('\r\n' if self.lines[first_line].endswith('\r\n')
-                  else '\n' if self.lines[first_line].endswith('\n') else '')
+        ending = _line_ending(self.lines[first_line])
         updated = self._replace([
             (first_line, first_line + 1, [clip_directive(combined) + ending]),
             (second_line, second_line + 1, [])])
@@ -405,6 +505,7 @@ class ClipEditor:
             if not isinstance(broker, ResourceBroker):
                 raise TypeError('Use the shared typed resource coordinator.')
             preview_plan = replace(self.plan, schema_version=2, master_effects=(), master_mix=1.0,
+                markers=(), audio_schema_version=None,
                 scenes=(Scene('preview', 'Selected clip', (), clips=(replace(clip, start=0),)),))
             request = production_request(preview_plan, self.root, broker.limits,
                                          sound_seconds={clip.asset: info.seconds})

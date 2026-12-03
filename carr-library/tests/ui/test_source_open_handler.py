@@ -11,6 +11,7 @@ from unittest.mock import Mock
 import pytest
 
 from carr_library.ui.source_launch import call_on_ui
+from tests.ui.probe_paged_search_panel import load_class
 
 
 def viewing_copy():
@@ -43,6 +44,8 @@ def panel():
         selected=Mock(return_value=hit), _context_epoch=5, status=Mock(),
         bound_workspace='library', bound_topic='topic', model=SimpleNamespace(workspace='library'))
     obj.bound_library = obj.frame.library
+    base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
+    obj._caption = base._caption.__get__(obj)
     executor = ThreadPoolExecutor(max_workers=1)
     state = SimpleNamespace(scope=scope, obj=obj, queue=queue, executor=executor,
                             source=source, event_thread=event_thread, future=None)

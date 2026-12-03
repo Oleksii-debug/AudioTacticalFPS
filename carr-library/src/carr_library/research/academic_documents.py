@@ -96,7 +96,7 @@ def _blocks(workspace, topic, title, groups, bibliography, references):
         for row in slices:
             if len(slices) > 1:
                 yield 'heading3', f'Source slice {row.span_index} of {row.span_count}'
-            yield 'paragraph', _locator(row)
+            yield 'paragraph', _metadata(_locator(row))
             yield from _source_text(row.quote, 'Exact quotation', 'quotation')
         yield 'heading3', 'Research note'
         if slices[0].note:
@@ -131,7 +131,7 @@ def _blocks(workspace, topic, title, groups, bibliography, references):
             'Source file SHA-256: ' + first.asset_sha256))
         for row in slices:
             yield 'provenance', '\n'.join((
-                f'Source slice {row.span_index} of {row.span_count}: ' + _locator(row),
+                f'Source slice {row.span_index} of {row.span_count}: ' + _metadata(_locator(row)),
                 'Source text SHA-256: ' + row.raw_text_sha256,
                 f'Offsets: [{row.start}, {row.end}) Unicode code points; end excluded.'))
 

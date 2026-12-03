@@ -4,6 +4,7 @@ These focused tests use explicit synthetic source/metadata attestors. Real
 retained originals and app authorization are covered by the notebook E2E suite.
 """
 from dataclasses import FrozenInstanceError, replace
+import sqlite3
 
 import pytest
 
@@ -338,3 +339,100 @@ def test_scope_and_consistent_transaction_are_required(notebook, monkeypatch):
     n.db.commit()
     with pytest.raises(ValueError, match='transaction'):
         n.search('Exact')
+
+
+@pytest.fixture
+def progress_index(notebook, monkeypatch):
+    """Observe a real SQLite progress call without depending on handler names."""
+    for number in range(64):
+        notebook.add(f'progress-{number}', f'Exact quotation source {number}')
+    state = {'inside': False, 'calls': 0, 'interrupt': False, 'connections': []}
+    connect = sqlite3.connect
+
+    class ObservedIndex(sqlite3.Connection):
+        closed = False
+
+        def set_progress_handler(self, handler, steps):
+            def observed():
+                state['inside'] = True
+                state['calls'] += 1
+                try:
+                    if state['interrupt']:
+                        self.interrupt()
+                    return handler()
+                finally:
+                    state['inside'] = False
+            return super().set_progress_handler(observed, steps)
+
+        def close(self):
+            self.closed = True
+            return super().close()
+
+    def open_index(*args, **kwargs):
+        assert args[0] == ':memory:'
+        connection = connect(*args, **kwargs, factory=ObservedIndex)
+        state['connections'].append(connection)
+        return connection
+
+    monkeypatch.setattr(service.sqlite3, 'connect', open_index)
+    return state
+
+
+@pytest.mark.parametrize('failure_site', ['callback', 'truth_value'])
+@pytest.mark.parametrize('failure_type', [RuntimeError, KeyboardInterrupt, SystemExit])
+def test_sqlite_progress_preserves_original_callback_failure(
+        notebook, progress_index, failure_site, failure_type):
+    marker = failure_type('synthetic progress callback failure')
+    failure_calls = []
+
+    class InvalidTruth:
+        def __bool__(self):
+            raise marker
+
+    def cancelled():
+        if not progress_index['inside']:
+            return False
+        failure_calls.append(True)
+        if failure_site == 'callback':
+            raise marker
+        return InvalidTruth()
+
+    with pytest.raises(failure_type) as caught:
+        notebook.search('Exact', cancelled=cancelled)
+    assert caught.value is marker
+    assert isinstance(caught.value.__cause__, sqlite3.OperationalError)
+    assert caught.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_INTERRUPT
+    assert progress_index['calls'] >= 1
+    assert failure_calls == [True]
+    assert progress_index['connections'][0].closed
+    assert notebook.db.in_transaction
+    assert notebook.search('Exact').total_matches == 64
+
+
+def test_sqlite_progress_cancellation_stays_a_timeout_and_closes_index(notebook, progress_index):
+    cancelled_calls = []
+
+    def cancelled():
+        if progress_index['inside']:
+            cancelled_calls.append(True)
+            return True
+        return False
+
+    with pytest.raises(TimeoutError) as caught:
+        notebook.search('Exact', cancelled=cancelled)
+    assert caught.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_INTERRUPT
+    assert cancelled_calls == [True]
+    assert progress_index['connections'][0].closed
+    assert notebook.db.in_transaction
+    assert notebook.search('Exact').total_matches == 64
+
+
+def test_sqlite_external_interrupt_stays_a_timeout_and_closes_index(notebook, progress_index):
+    progress_index['interrupt'] = True
+    with pytest.raises(TimeoutError) as caught:
+        notebook.search('Exact', cancelled=lambda: False)
+    assert caught.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_INTERRUPT
+    assert progress_index['connections'][0].closed
+    assert notebook.db.in_transaction
+    progress_index['interrupt'] = False
+    assert notebook.search('Exact').total_matches == 64

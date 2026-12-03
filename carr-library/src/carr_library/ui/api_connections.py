@@ -17,6 +17,7 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
                          google_v3_parent)
 from ..research.export_file import _filename, _destination
+from ..audio.jobs import publish_noreplace
 
 
 def parse_budget(text):
@@ -67,7 +68,15 @@ class ConnectionsController:
             checked, parent_now, current = _destination(requested, self.root)
             if checked != output or parent_now != parent_identity or current is not None:
                 raise ValueError('The selected output destination changed while the request was running.')
-            os.link(temporary, output)
+            published = Path(temporary).stat()
+            try:
+                publish_noreplace(temporary, output)
+            except OSError:
+                # A directory flush can fail after the result has already
+                # moved. Keep the recovery message tied to the actual file.
+                if not Path(temporary).exists() and output.exists() and os.path.samestat(output.stat(), published):
+                    temporary = str(output)
+                raise
         except Exception:
             if completed:
                 state = f'Recover the complete result from {temporary}' if durable else f'A partial result may remain at {temporary}'
@@ -75,8 +84,6 @@ class ConnectionsController:
                     f'{state}. Operation {operation}; do not repeat the paid request.') from None
             os.unlink(temporary)
             raise
-        else:
-            os.unlink(temporary)
         return {'output': str(output), 'operation': operation,
                 'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
 

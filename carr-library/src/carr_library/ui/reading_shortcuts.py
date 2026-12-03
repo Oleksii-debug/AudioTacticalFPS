@@ -3,6 +3,8 @@ from .keyboard_settings import (
     KeyboardManager, accelerator_tuple, show_command_launcher, show_keyboard_settings,
 )
 
+from .keyboard_labels import command_label, dialog_text, interface_language
+
 
 class ReaderKeyboardAdapter:
     def __init__(self, reader, manager=None):
@@ -63,8 +65,10 @@ class ReaderKeyboardAdapter:
         return self.manager.shortcut(command_id)
 
     def guide(self):
+        language = interface_language(self.manager)
         return '\n'.join(
-            f'{self.shortcut(command.command_id) or "Not assigned"}: {command.label}.'
+            f'{self.shortcut(command.command_id) or dialog_text(language, "Not assigned")}: '
+            f'{command_label(language, command)}.'
             for command in self.manager.registry.commands('reader'))
 
     def commands(self, event=None):

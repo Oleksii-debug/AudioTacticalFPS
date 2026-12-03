@@ -491,6 +491,65 @@ def test_real_child_verified_payload_has_exact_digest_and_leaves_no_staging(isol
     assert_child_finished_and_clean(isolated_child)
 
 
+@pytest.mark.parametrize('mutation', ('same_size', 'replacement', 'growth', 'truncation'))
+def test_real_child_payload_changed_after_verification_cannot_complete(
+        isolated_child, monkeypatch, mutation):
+    """Use actual child bytes and SHA-256; inject only after the first digest.
+
+    A Windows immutable reader may prevent the attempted write/rename. Otherwise
+    the parent must reject it without returning a receipt for different bytes.
+    """
+    from carr_library.acquisition import transport as module
+
+    original_digest = module.sha256
+    attempted, blocked = [], []
+
+    class ObservedDigest:
+        def __init__(self):
+            self.digest = original_digest()
+
+        def update(self, block):
+            self.digest.update(block)
+
+        def hexdigest(self):
+            result = self.digest.hexdigest()
+            if not attempted:
+                attempted.append(mutation)
+                payload, = isolated_child.temporary_root.glob(
+                    'carr-public-acquisition-*/response.bin')
+                data = payload.read_bytes()
+                changed = data.replace(b'Synthetic', b'Changed!!')
+                assert changed != data and len(changed) == len(data)
+                try:
+                    if mutation == 'replacement':
+                        replacement = payload.with_name('replacement.bin')
+                        replacement.write_bytes(changed)
+                        replacement.replace(payload)
+                    elif mutation == 'growth':
+                        with payload.open('ab') as stream:
+                            stream.write(b'X' * 256)
+                    else:
+                        payload.write_bytes(changed if mutation == 'same_size' else data[:8])
+                except PermissionError:
+                    assert os.name == 'nt', 'Only a native immutable lease can prevent this mutation.'
+                    blocked.append(mutation)
+            return result
+
+    monkeypatch.setattr(module, 'sha256', ObservedDigest)
+    output = io.BytesIO()
+    try:
+        info = SafeTransport(consent(purpose='download', max_bytes=128)).download(URL, output)
+    except module.AcquisitionNetworkError as error:
+        assert attempted == [mutation] and not blocked
+        assert str(isolated_child.temporary_root) not in str(error)
+    else:
+        assert blocked == [mutation], 'Changed payload was accepted with the original receipt.'
+        assert info.size == len(output.getvalue())
+        assert info.sha256 == original_digest(output.getvalue()).hexdigest()
+    assert len(output.getvalue()) <= 128
+    assert_child_finished_and_clean(isolated_child)
+
+
 def test_real_child_transfers_preserve_the_cumulative_request_budget(isolated_child):
     transport = SafeTransport(consent(purpose='download'))
     payload = b'%PDF-1.7\nSynthetic bytes.\n'
@@ -552,6 +611,12 @@ def test_completion_marker_cannot_publish_mutable_staging_aliases(tmp_path, monk
                 assert (target / name).stat().st_nlink == 1
                 assert not any((stage / name).exists()
                                for stage in tmp_path.glob('.carr-acquire-*'))
+                if sys.platform == 'win32':
+                    # The actual Windows payload readers must exclude writers
+                    # until the PDF/receipt pair is marked complete.
+                    with pytest.raises(PermissionError):
+                        with (target / name).open('r+b'):
+                            pass
             result = original_unlink(path, *args, **kwargs)
             observed.append('complete')
             return result

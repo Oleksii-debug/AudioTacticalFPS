@@ -1,26 +1,29 @@
 # Local microphone recording
 
-The current desktop reuses the PR149 recorder with the existing local FFmpeg
-resolver, WavePlayer, progress presenter, managed Studio documents and complete
-backup. It does not introduce another speech service or player.
+The desktop uses the existing local FFmpeg resolver, Windows multimedia API
+(WinMM), WavePlayer, progress presenter, managed Studio documents and complete
+backup.
 
 ## User flow
 
 Open **Audio → Record microphone and manage saved inputs**. An installed local
-FFmpeg executable may be chosen explicitly. Refreshing devices only enumerates
-DirectShow microphones. Even a single discovered device remains unselected.
+FFmpeg executable may be chosen explicitly. Refresh first looks for DirectShow
+microphones when FFmpeg is available. If it finds none, it lists identifiable
+WinMM inputs. Even a single discovered device remains unselected.
 Choose a device, title, maximum duration, PCM16 sample rate and channel count,
 then choose **Start recording**.
 
 Start first waits for the shared notification output to stop and for registered
-content players to report a stopped state. It then admits the exact DirectShow
+content players to report a stopped state. It then admits the exact selected
 device through the existing resource broker. No capture occurs on dialog open,
 on discovery, on restore, or while waiting for admission. An outstanding
 recording quiet hold prevents a new content-playback handoff.
 
-**Stop and save** sends only FFmpeg's fixed q command, waits for WAV finalization,
-confirms that the complete owned process family has stopped, and verifies the
-retained PCM. **Cancel** stops the owned family and discards unfinished staging.
+**Stop and save** requests graceful capture stop, waits for WAV finalization
+and native release, and verifies the retained PCM. DirectShow uses FFmpeg's
+fixed q command. WinMM returns queued buffers, including the final partial
+buffer, before closing its device handle. **Cancel** releases the owned input
+and discards unfinished staging.
 A cancellation arriving after the original has been published cannot erase that
 original. If receipt publication fails, its bytes remain an inert recovery input.
 
@@ -37,9 +40,9 @@ retain that original asset even when they remove the directive.
 Completed originals use:
 
 - state/studio/recordings/<32-hex-id>.wav
-- state/studio/recordings/<32-hex-id>.json, exact carr-recording/1 receipt
+- state/studio/recordings/<32-hex-id>.json, typed carr-recording/1, /2 or /3 receipt
 
-The receipt binds the selected device hash/name, the local FFmpeg hash, exact
+The receipt binds the selected device hash/name, the exact capture runtime hash,
 PCM hash/size/rate/channels/frames, UTC creation time, explicit limits and
 completion cause. It contains no executable path or device-open permission.
 
@@ -72,8 +75,8 @@ that exact owner for retry. The recorder transfers staging, its cross-process
 capture guard, the existing ResourceLease and media quiet hold to that owner.
 A returned worker future or closed modal does not by itself release the device.
 
-Capture reservations use operation_id recording:<id> and exclusive device
-dshow:<hash-of-DirectShow-alternative-identity>. One CPU slot, the configured
+Capture reservations use operation_id recording:<id> and bind the selected
+device by its backend and interface identity hash. One CPU slot, the configured
 positive shared RAM pool and the explicit bounded output/staging allowance are
 declared. These are cooperative allowances, not measured CPU/RAM/VRAM usage or
 a memory sandbox. A bounded additional verification allowance follows the chosen

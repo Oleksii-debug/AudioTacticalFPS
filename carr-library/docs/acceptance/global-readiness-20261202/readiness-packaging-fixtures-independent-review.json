@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "kind": "independent-static-review",
+  "status": "ACCEPT_FOR_CANONICAL_EXECUTION",
+  "source_commit": "b4c75a1f189626bf9934ce0e3ccc017764f1d554",
+  "parent_commit": "09c3196765d5e614a4b9a124d72137eb7ce9c362",
+  "tree": "56b8fdc6c8b731c2f83bf8317ecdeb7ceadeff6c",
+  "changed_files": [
+    "carr-library/tests/packaging/test_install_bytecode.py",
+    "carr-library/tests/packaging/test_source_wheel.py"
+  ],
+  "production_changes": false,
+  "execution": "NOT_RUN",
+  "findings": [
+    {
+      "id": "synthetic-lock",
+      "result": "ACCEPT",
+      "detail": "Both synthetic installer fixtures generate one canonical exact-pin row for the application with a SHA256 calculated from their actual synthetic wheel bytes before sealing bundle-manifest.json. This satisfies unchanged _offline_install_plan format and one-to-one wheel inventory checks without weakening installer code."
+    },
+    {
+      "id": "pip-check-lifecycle",
+      "result": "ACCEPT",
+      "detail": "Expected subprocess order now includes both pip install and pip check, matching the existing installer. The independent pip-check failure case retains no-success-marker, preserved data sentinel, partial-environment rejection and manifest-verification assertions."
+    },
+    {
+      "id": "mock-os-contract",
+      "result": "ACCEPT",
+      "detail": "The Windows-oriented SimpleNamespace exposes the actual host os.devnull used by unchanged installer environment sanitization; filesystem/path semantics remain bound to the host."
+    },
+    {
+      "id": "sbom-current-inventory",
+      "result": "ACCEPT",
+      "detail": "Raw live source SBOMs have 18/55 components, document revision4 and application version0.2.0.dev3. Git tree confirms exact pinned f9ca/07abc snapshots. Root comtypes dependency edges and semantic py3langid component are present. Complete raw inventory identity replaces an obsolete historical version-only transformation; runtime locks are unchanged."
+    },
+    {
+      "id": "assertion-scope",
+      "result": "ACCEPT",
+      "detail": "Existing bytecode prohibition, launcher isolation, no premature completion, failure propagation, data preservation and idempotence-refusal assertions remain. Only obsolete expected inventories/stage order and missing fixture metadata are corrected; one additional fail-stage case is added."
+    }
+  ],
+  "observed_git_blobs": [
+    {
+      "path": "carr-library/packaging/audio-runtime/source-lock.json",
+      "git_blob": "53ab236497ca4644713a86714317198853ac9e17",
+      "size": 7780
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "git_blob": "12497a44147518d81057be41df8b9af0fe1ddeb2",
+      "size": 24197
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "size": 34447
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "git_blob": "f9ca8c72355bc8ee300f7ddb0bdb5588ad9476e8",
+      "size": 11116
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "git_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "size": 97313
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "git_blob": "07abc2893d0bfde98c4b1cac90fccdcb68bcaf25",
+      "size": 28275
+    },
+    {
+      "path": "carr-library/tests/packaging/test_install_bytecode.py",
+      "git_blob": "e45f94f946e73ec4e023146094c1969a73e1b79a",
+      "size": 17243
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "git_blob": "72adc10ed7ae227af084fcd2e282359de04bf75b",
+      "size": 18436
+    }
+  ],
+  "limitations": [
+    "Static review does not count as test PASS.",
+    "Synthetic installer fixture tests are not full application installation acceptance.",
+    "No runtime lock, package dependency, signing or distribution-rights decision is changed."
+  ]
+}

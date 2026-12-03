@@ -11,6 +11,7 @@ from ..delivery_contract import EntitlementBoundary, IntegrationContext
 from ._files import TrustError, read_bytes
 from .boundary import ClientEntitlementProvider, ClientUpdateProvider
 from .entitlements import MAX_ENVELOPE, EntitlementStore, private_status
+from .updates import Release
 
 
 def _date(value):
@@ -136,13 +137,17 @@ class TrustController:
     def download_review(self, repository, release, *, cancelled=lambda: False):
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
-        return self.updates.download(repository, self.target, reviewed_sha256=release.sha256, cancelled=cancelled)
+        if type(release) is not Release:
+            raise TrustError('A complete release review is required.')
+        return self.updates.download(repository, self.target, reviewed_sha256=release.sha256,
+                                     reviewed_release=release, cancelled=cancelled)
 
 
 def release_text(release):
     return '\n'.join((
         f'Product: {release.product}', f'Channel: {release.channel}',
         f'Version: {release.version}; build {release.build}',
-        f'Source commit: {release.source_commit}', f'Bytes: {release.length}',
+        f'Source commit: {release.source_commit}', f'Data schema: {release.data_schema}',
+        f'Target: {release.target}', f'Bytes: {release.length}',
         f'Package SHA256: {release.sha256}', '', release.notes,
         '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.'))

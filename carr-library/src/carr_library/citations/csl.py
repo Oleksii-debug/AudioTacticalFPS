@@ -500,7 +500,7 @@ def _safe_url(value):
         url = urlsplit(value)
         if (url.scheme not in ('http', 'https') or not url.hostname
                 or url.username is not None or url.password is not None
-                or any(char.isspace() for char in value)):
+                or '\\' in value or any(char.isspace() for char in value)):
             raise ValueError
         _ = url.port
     except ValueError as exc:
@@ -523,7 +523,7 @@ def _name(value):
             result[key] = item
         else:
             result[key] = _text(item, 'creator name', 4096)
-    if not any(result.get(key) for key in ('literal', 'family', 'given')):
+    if not any(result.get(key, '').strip() for key in ('literal', 'family', 'given')):
         raise ValueError('A CSL creator must have a literal or personal name.')
     return result
 
@@ -588,8 +588,8 @@ def _records(records, budget):
                 row[key] = [_name(item) for item in value]
             elif key in _DATES:
                 row[key] = _date(value)
-            elif key == 'URL' and value:
-                row[key] = _safe_url(value)
+            elif key == 'URL':
+                row[key] = '' if value == '' else _safe_url(value)
             elif type(value) is int:
                 if not -10**12 <= value <= 10**12:
                     raise ValueError('A bibliographic numeric field is outside supported ranges.')
@@ -704,19 +704,26 @@ class _SafeMarkup(HTMLParser):
         elif tag in self._allowed:
             attributes = dict(attrs)
             safe = ''
+            rendered_tag = tag
             if attributes.get('class') in self._classes:
                 safe += ' class="' + attributes['class'] + '"'
-            if tag == 'span' and attributes.get('style', '').replace(' ', '').rstrip(';') == 'font-variant:small-caps':
-                safe += ' style="font-variant:small-caps;"'
-            self.parts.append('<' + tag + safe + '>')
-            self.stack.append(tag)
+            if tag == 'span':
+                style = attributes.get('style', '').replace(' ', '').rstrip(';')
+                if style == 'font-variant:small-caps':
+                    safe += ' style="font-variant:small-caps;"'
+                elif style == 'text-decoration:underline':
+                    # citeproc emits this span for CSL underline. Normalize it
+                    # to the existing safe tag, without admitting arbitrary CSS.
+                    rendered_tag = 'u'
+            self.parts.append('<' + rendered_tag + safe + '>')
+            self.stack.append((tag, rendered_tag))
 
     def handle_endtag(self, tag):
-        if tag in self.stack:
+        if any(original == tag for original, _ in self.stack):
             while self.stack:
-                opened = self.stack.pop()
-                self.parts.append('</' + opened + '>')
-                if opened == tag:
+                original, rendered = self.stack.pop()
+                self.parts.append('</' + rendered + '>')
+                if original == tag:
                     break
 
     def handle_data(self, data):
@@ -725,7 +732,8 @@ class _SafeMarkup(HTMLParser):
     def finish(self):
         self.close()
         while self.stack:
-            self.parts.append('</' + self.stack.pop() + '>')
+            _, rendered = self.stack.pop()
+            self.parts.append('</' + rendered + '>')
         return ''.join(self.parts)
 
 
@@ -741,6 +749,26 @@ _BRIDGE = r'''
     payload.records.forEach(function (row) { records[row.id] = row; ids.push(row.id); });
     CSL.debug = function (message) {
         if (messages.length < 100) messages.push(String(message).slice(0, 1000));
+    };
+    // Independent CSL defines named macros at the root. Retain its original
+    // node objects and order, so citeproc still owns expansion and formatting.
+    // Its static macro lookup otherwise walks the entire style on each use.
+    var getNodesByName = CSL.XmlJSON.prototype.getNodesByName;
+    var macros;
+    CSL.XmlJSON.prototype.getNodesByName = function (root, name, key, result) {
+        if (root !== payload.style || name !== 'macro' || !key || result) {
+            return getNodesByName.call(this, root, name, key, result);
+        }
+        if (!macros) {
+            macros = new Map();
+            root.children.forEach(function (node) {
+                if (node.name !== 'macro') return;
+                var macroName = node.attrs.name;
+                if (!macros.has(macroName)) macros.set(macroName, []);
+                macros.get(macroName).push(node);
+            });
+        }
+        return macros.get(key) || [];
     };
     var sys = {
         retrieveItem: function (id) {

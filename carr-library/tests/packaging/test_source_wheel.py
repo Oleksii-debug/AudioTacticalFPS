@@ -233,7 +233,9 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             info = source_path.lstat()
             assert stat.S_ISREG(info.st_mode), name
             total += info.st_size
-            assert total <= 64 * 1024 * 1024
+            # Retained public qualification logs accompany the full checkout.
+            # The delivered sdist keeps its separate 64 MiB limit below.
+            assert total <= 128 * 1024 * 1024
             destination = project / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source_path, destination)
@@ -339,36 +341,36 @@ def test_development_version_matches_package_and_build_metadata():
     assert Version(version) > Version('0.2.0.dev2')
 
 
-@pytest.mark.parametrize('prefix,count,original_blob', [
-    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),
-    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),
-], ids=['base-17', 'semantic-53'])
-def test_development_sbom_relabels_only_root_identity_and_document_revision(
-        prefix, count, original_blob):
+@pytest.mark.parametrize('prefix,count,reviewed_blob', [
+    ('windows', 18, '9999ae35146cc13ffc070e9407829e795eb4df5f'),
+    ('windows-semantic', 55, 'a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415'),
+], ids=['base-18', 'semantic-55'])
+def test_development_sbom_matches_reviewed_inventory_and_root_revision(
+        prefix, count, reviewed_blob):
     import json
     import carr_library
     path = ROOT / 'packaging' / (prefix + '-sbom.cdx.json')
     raw = path.read_bytes()
     document = json.loads(raw)
     root = document['metadata']['component']
-    assert document['version'] == 4
+    assert document['version'] == 6
     assert root['version'] == carr_library.__version__
     assert root['bom-ref'] == 'universal-research-library-runtime-1@' + carr_library.__version__
     assert len(document['components']) == count
     assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
     assert raw.count(carr_library.__version__.encode()) == 3
-    # The entire prior dependency inventory, hashes, licenses, graph, serial
-    # number and original generation timestamp remain exact. Only the root
-    # association and document revision are changed; no uv rerun is implied.
-    original = raw.replace(carr_library.__version__.encode(), b'0.2.0.dev1')
-    original = original.replace(b'  "version": 4,\n', b'  "version": 3,\n', 1)
-    assert _git_blob_identity(original) == original_blob
+    # These exact reviewed snapshots preserve the accepted 18/55 inventories
+    # and dependency graph while binding the selected-wheel hashes and declared
+    # license provenance added by the reviewed RES-14 metadata updates.
+    # Pin the complete inventory, hashes, licenses and graph; no lock rebuild
+    # or distribution-rights decision is performed by this test.
+    assert _git_blob_identity(raw) == reviewed_blob
 
 
 @pytest.mark.parametrize('relative,original_blob', [
-    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),
-    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),
+    ('windows-cp311.lock', '70203838a49053d37fb3f3edc79bcdf223a40f4b'),
+    ('windows-semantic-cp311.lock', '1179b719c5e61dd8098ffe353d3160ddc5599b8e'),
     ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
-], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])
+], ids=['base-18-lock', 'semantic-55-lock', 'full-ffmpeg-9.1'])
 def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
     assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob

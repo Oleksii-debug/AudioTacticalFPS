@@ -47,7 +47,8 @@ def preview_ris(data: bytes) -> tuple[RisHint, ...]:
     if not isinstance(data, bytes) or not data or len(data) > MAX_BYTES:
         raise ValueError('invalid RIS byte size or type')
     raw = data.decode('utf-8-sig', errors='strict')
-    if any(ord(ch) < 32 and ch not in '\r\n\t' for ch in raw):
+    if any((ord(ch) < 32 and ch not in '\r\n\t') or
+           127 <= ord(ch) <= 159 or ch in '\u2028\u2029' for ch in raw):
         raise ValueError('RIS control character')
     lines = raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')
     if len(lines) > MAX_LINES:

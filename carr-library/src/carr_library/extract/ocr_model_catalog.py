@@ -17,7 +17,9 @@ import shutil
 import sys
 import tempfile
 
-from .ocr_runtime import OcrRuntimeError, _relative, _stamp, _stat, _unique_object
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
+from .ocr_runtime import OcrRuntimeError, _relative, _stat, _unique_object
 from .ocr_languages import valid_model_code
 
 CATALOGUE = 'ocr-model-catalog.json'
@@ -170,14 +172,16 @@ def _checkpoint(cancelled):
 
 def _copy_verified(incoming, target, model, cancelled):
     before = _stat(incoming)
+    identity = file_identity(before)
     if before.st_size != model.size:
         raise OcrRuntimeError(f'OCR model size mismatch: {model.code}.')
     legacy, secure, count = sha1(usedforsecurity=False), sha256(), 0
     legacy.update(f'blob {model.size}\0'.encode('ascii'))
     descriptor = os.open(incoming, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0))
     with os.fdopen(descriptor, 'rb') as read, target.open('xb') as write:
-        if _stamp(os.fstat(read.fileno())) != _stamp(before):
+        if file_identity(os.fstat(read.fileno())) != identity:
             raise OcrRuntimeError('An OCR model changed before verification.')
+        native_before = stream_change_time(read)
         while True:
             _checkpoint(cancelled)
             block = read.read(min(1024 * 1024, model.size - count + 1))
@@ -189,12 +193,13 @@ def _copy_verified(incoming, target, model, cancelled):
             legacy.update(block)
             secure.update(block)
             write.write(block)
-        if _stamp(os.fstat(read.fileno())) != _stamp(before):
+        if (stream_change_time(read) != native_before
+                or file_identity(os.fstat(read.fileno())) != identity):
             raise OcrRuntimeError('An OCR model changed during verification.')
         write.flush()
         os.fsync(write.fileno())
     if (count != model.size or legacy.hexdigest() != model.git_blob_sha1
-            or _stamp(_stat(incoming)) != _stamp(before)):
+            or file_identity(_stat(incoming)) != identity):
         raise OcrRuntimeError(f'OCR model does not match the pinned official bytes: {model.code}.')
     return {'size': count, 'sha256': secure.hexdigest()}
 

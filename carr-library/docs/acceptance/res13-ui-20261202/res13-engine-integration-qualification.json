@@ -1,0 +1,81 @@
+{
+  "schema": "res13-engine-integration-qualification/1",
+  "runtime_commit": "3ce398971a0b1ada7016b0caf2ee568ef5e3a89f",
+  "final_test_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4",
+  "donor": "fb2df16883828fa33163ce2e5b2d562928c46e87",
+  "expected_cases": 147,
+  "final_passed": 147,
+  "initial_fixture_failures": 12,
+  "reason": "Donor SimpleNamespace music profiles are rejected by actual profile_reference, which requires EngineProfile. The fixture now calls actual EngineProfile.from_dict; runtime rejection and all existing assertions remain unchanged.",
+  "source_import": "Full source modules with real runtime_settings.profile_reference; native wx controls mocked.",
+  "attempts": [
+    {
+      "attempt": "initial_donor",
+      "log": "res13-engine-current.log",
+      "sha256": "9dec3fa5525514bf4c945ef90127ec7ec4a405ad96847537b69142ac64defe56",
+      "suites": [
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_engine_settings.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.08
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_engine_projection.py",
+          "passed": 72,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.81
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/ui/test_res13_engine_locale.py",
+          "passed": 56,
+          "failed": 12,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 1.09
+        }
+      ]
+    },
+    {
+      "attempt": "typed_profile_fixture",
+      "log": "res13-engine-current-fixed.log",
+      "sha256": "095c775c6a4872647f0b408ff652cfe3e80623b19b27f05230fa8ece41d56d51",
+      "suites": [
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_engine_settings.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.82
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_engine_projection.py",
+          "passed": 72,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_engine_locale.py",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        }
+      ]
+    }
+  ]
+}

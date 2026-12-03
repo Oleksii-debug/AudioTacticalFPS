@@ -21,6 +21,7 @@ def run_native():
     import wx
     from carr_library.application import LibraryApp
     from carr_library.audio.book_audio import BookAudioService
+    from carr_library.audio.book_export import output_parent
     from carr_library.audio.book_plan import SplitOptions, capture_plan
     from carr_library.audio.models import Role
     from carr_library.ui.desktop_app import DesktopFrame
@@ -68,6 +69,8 @@ def run_native():
         originals = {path.name: sha256(path.read_bytes()).hexdigest() for path in library.assets_dir.iterdir()}
         output = root / 'export'
         output.mkdir()
+        # Retain the same admitted canonical parent as the native output action.
+        output, _ = output_parent(output, library.root)
         engine = SyntheticEngine()
         books = BookAudioService(library, workspace, engine=engine)
         frame = DesktopFrame(library)
@@ -111,6 +114,26 @@ def run_native():
 
         def ready():
             return not view.busy and not frame.working
+
+        def report_failure():
+            details = {'status': 'FAIL', 'phase': state['phase'],
+                'busy': view.busy, 'frame_working': frame.working,
+                'closing': view.closing, 'measured': view.measured is not None,
+                'engine_calls': len(engine.calls)}
+            try:
+                details['report'] = view.report_box.GetValue()[-4000:]
+            except BaseException as error:
+                details['report_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            try:
+                details['exports'] = len(list(output.glob('*/complete.json')))
+            except BaseException as error:
+                details['exports_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            try:
+                print(json.dumps(details), flush=True)
+            except BaseException:
+                # Diagnostics cannot replace the original native failure,
+                # including when a window or the output stream has closed.
+                pass
 
         def poll(event=None):
             if not state['active']:
@@ -210,6 +233,7 @@ def run_native():
                     gui.ExitMainLoop()
             except BaseException:
                 errors.append(traceback.format_exc()[-2000:])
+                report_failure()
                 hold_release.set()
                 state['active'] = False
                 timer.Stop()

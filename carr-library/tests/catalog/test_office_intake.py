@@ -37,7 +37,16 @@ def test_snapshot(tmp_path, suffix):
 @pytest.mark.parametrize('name', ['../escape.xml', '/absolute.xml', 'C:/x.xml', 'a\\b.xml', 'NUL.xml', 'word/DOCUMENT.xml', 'a//b.xml', 'dir./x.xml'])
 def test_unsafe_member(tmp_path, name):
     path = tmp_path / 'book.docx'
-    path.write_bytes(package([(name, b'x')]))
+    # ZipInfo normalizes the host separator at write time on Windows.
+    # Construct the invalid raw name in both local and central records instead.
+    if name == 'a\\b.xml':
+        data = package([('a/b.xml', b'x')])
+        assert data.count(b'a/b.xml') == 2
+        data = data.replace(b'a/b.xml', b'a\\b.xml')
+        assert data.count(b'a\\b.xml') == 2
+        path.write_bytes(data)
+    else:
+        path.write_bytes(package([(name, b'x')]))
     with pytest.raises(IntakeError):
         snapshot(tmp_path, path.name)
 

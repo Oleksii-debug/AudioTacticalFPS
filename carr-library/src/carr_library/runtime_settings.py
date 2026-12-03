@@ -24,8 +24,9 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
-ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth', 'supplied-whisper'))
-SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices'))
+ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'))
+SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
 SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -102,13 +103,20 @@ class ReviewedEngine:
     manifest: LocalModelManifest
     files: int
     bytes: int
+    shared_runtime: LocalModelManifest | None = None
 
     def description(self):
         value = self.manifest
+        runtime = self.shared_runtime
+        details = (f'Shared runtime: {runtime.model_id}\nRuntime revision: {runtime.revision}\n'
+                   f'Runtime license: {runtime.license}\nRuntime manifest SHA-256: {runtime.manifest_sha256}\n'
+                   f'Runtime inventory files: {len(runtime.files)}\n'
+                   f'Declared speech languages: {len(runtime.settings["languages"])}\n'
+                   if runtime is not None else '')
         return (f'Engine: {value.engine}\nModel: {value.model_id}\nRevision: {value.revision}\n'
                 f'License: {value.license}\nManifest SHA-256: {value.manifest_sha256}\n'
                 f'Verified local files: {self.files}; bytes: {self.bytes}\n'
-                'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
+                + details + 'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
 
 
 class EngineProfileStore:
@@ -221,6 +229,20 @@ class EngineProfileStore:
             adapter = PiperEngine(manifest.asset(executable), manifest.path)
             if adapter.manifest.manifest_sha256 != manifest.manifest_sha256:
                 raise ModelManifestError('The local engine manifest changed during admission.')
+        if manifest.engine == 'kx47-openvoice':
+            from .audio.kx47_named_voice import profile_parameters
+            profile_parameters(manifest, cancelled=cancelled)
+        if manifest.engine == 'kx47-omnivoice':
+            from .audio.kx47_omnivoice import profile_parameters, _runtime, _languages
+            from .audio.model_manifest import local_path
+            languages = profile_parameters(manifest, cancelled=cancelled)
+            cfg = manifest.settings
+            toolkit = local_path(cfg['toolkit_root'])
+            if (toolkit.is_relative_to(self.library_root)
+                    or self.library_root.is_relative_to(toolkit)):
+                raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
+            with _runtime(toolkit, cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
+                _languages(languages, codes)
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])
@@ -228,23 +250,43 @@ class EngineProfileStore:
     def register(self, manifest_path, *, name=None, expected_sha256=None, enabled=True, cancelled=lambda: False):
         if type(enabled) is not bool:
             raise ValueError('Choose an explicit enabled state.')
-        reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256, cancelled=cancelled)
-        manifest = reviewed.manifest
-        chosen_name = _label(manifest.model_id if name is None else name)
         with self._writer():
             _cancel(cancelled)
+            # Review the entire installation under the same registry writer as publication.
+            reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256, cancelled=cancelled)
+            manifest = reviewed.manifest
+            chosen_name = _label(manifest.model_id if name is None else name)
             snapshot = self.snapshot()
             same = next((row for row in snapshot.profiles
                          if row.engine == manifest.engine and row.manifest_path == str(manifest.path)
                          and row.manifest_sha256 == manifest.manifest_sha256), None)
-            identity = same.id if same is not None else uuid4().hex
+            if same is not None:
+                identity = same.id
+            elif manifest.engine in SPEECH_ENGINES:
+                # A restored scene keeps its voice links after the exact local
+                # speech profile and any carrier profiles are registered again.
+                portable = None
+                if manifest.engine == 'kx47-openvoice':
+                    portable = manifest.revision
+                elif manifest.engine == 'kx47-omnivoice':
+                    from .audio.kx47_omnivoice import portable_binding
+                    portable = portable_binding(manifest)
+                binding = manifest.engine + '-profile:' + (portable or manifest.manifest_sha256)
+                identity = hashlib.sha256(binding.encode('ascii')).hexdigest()[:32]
+                same = next((row for row in snapshot.profiles if row.id == identity), None)
+                if same is not None and (same.engine != manifest.engine or (portable is None
+                        and same.manifest_sha256 != manifest.manifest_sha256)):
+                    raise ValueError('The restored voice identity conflicts with another local engine.')
+            else:
+                identity = uuid4().hex
             if any(row.id != identity and row.name.casefold() == chosen_name.casefold() for row in snapshot.profiles):
                 raise ValueError('Choose a distinct local profile name.')
             if same is None and len(snapshot.profiles) >= MAX_PROFILES:
                 raise ValueError('The local engine profile-count budget is full.')
-            # Recheck the captured manifest after waiting for the settings lock.
+            # Recheck the captured manifest immediately before publication.
             LocalModelManifest.load(manifest.path, engine=manifest.engine,
                                     expected_sha256=manifest.manifest_sha256)
+            _cancel(cancelled)
             profile = EngineProfile(identity, chosen_name, manifest.engine, str(manifest.path),
                                     manifest.manifest_sha256, enabled)
             rows = [replace(row, enabled=False) if row.manifest_path == str(manifest.path) else row
@@ -274,14 +316,19 @@ class EngineProfileStore:
         if type(enabled) is not bool:
             raise ValueError('Choose an explicit enabled state.')
         original = self.snapshot().profile(identity)
-        if enabled:
-            self.review(identity, cancelled=cancelled)
         with self._writer():
             _cancel(cancelled)
             snapshot = self.snapshot()
             if snapshot.profile(identity) != original:
                 raise ValueError('The local profile changed; select it again.')
-            rows = tuple(replace(row, enabled=enabled) if row.id == identity else row for row in snapshot.profiles)
+            if enabled:
+                self.review(identity, cancelled=cancelled)
+            _cancel(cancelled)
+            # A restored revision at the same path replaces the active one,
+            # just as register() does. Never leave two enabled revisions there.
+            rows = tuple(replace(row, enabled=enabled) if row.id == identity else
+                         replace(row, enabled=False) if enabled and row.manifest_path == original.manifest_path
+                         else row for row in snapshot.profiles)
             self._save(snapshot, rows)
 
     def remove(self, identity):
@@ -311,27 +358,48 @@ class _ProfileSpeechEngine:
         self._adapter = None
 
     def _admit(self, cancelled):
+        if self.engine == 'piper' and self._adapter is not None:
+            # Piper's operation validates this registration and its assets once.
+            return self._adapter
         reviewed = self.store.admit(self.profile_id, engine=self.engine, cancelled=cancelled)
         if self._adapter is None:
             from .audio.engines import DordiaiVoicesEngine, PiperEngine
             manifest = reviewed.manifest
-            self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path)
+            self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path,
+                                        verify_assets=self._verify_registered_piper)
                              if self.engine == 'piper' else DordiaiVoicesEngine(manifest.path))
         if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         return self._adapter
+
+    def _verify_registered_piper(self, *, cancelled):
+        reviewed = self.store.admit(self.profile_id, engine='piper', cancelled=cancelled)
+        if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
+            raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
 
     def _original_voice(self, voice):
         if type(voice) is not str or not voice.startswith(self.id + ':'):
             raise ValueError('Choose a voice from this registered local engine.')
         return self.engine + ':' + voice[len(self.id) + 1:]
 
+    def _describe(self, voice, profile):
+        return replace(voice, id=self.id + ':' + voice.id.split(':', 1)[1], engine=self.id,
+                       name=profile.name + ' — ' + voice.name)
+
     def voices(self, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
         profile = self.store.snapshot().profile(self.profile_id)
-        return tuple(replace(row, id=self.id + ':' + row.id.split(':', 1)[1], engine=self.id,
-                             name=profile.name + ' — ' + row.name)
-                     for row in adapter.voices(cancelled=cancelled))
+        return tuple(self._describe(row, profile) for row in adapter.voices(cancelled=cancelled))
+
+    def review_voice(self, voice, *, cancelled=lambda: False):
+        if self.engine != 'piper':
+            return None
+        adapter = self._admit(cancelled)
+        reviewed, identity = adapter.review_voice(self._original_voice(voice), cancelled=cancelled)
+        profile = self.store.snapshot().profile(self.profile_id)
+        if not profile.enabled or profile.manifest_sha256 != identity['manifest_sha256']:
+            raise ModelManifestError('The local speech profile changed during its voice review.')
+        return self._describe(reviewed, profile), {**identity, 'local_profile_id': self.profile_id}
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
@@ -357,12 +425,37 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
         base.notices.append({'engine': 'local-profiles', 'available': False,
                              'reason': 'Local engine registrations need review. Installed system voices remain available.'})
         return base
+    selected = [row for row in snapshot.profiles if row.enabled and row.engine in SPEECH_ENGINES]
+    configured = {row.engine for row in selected}
     engines = list(base.engines.values())
-    engines.extend(_ProfileSpeechEngine(store, row) for row in snapshot.profiles
-                   if row.enabled and row.engine in SPEECH_ENGINES)
-    configured = {row.engine for row in snapshot.profiles if row.enabled and row.engine in SPEECH_ENGINES}
+    engines.extend(_ProfileSpeechEngine(store, row) for row in selected
+                   if row.engine not in {'kx47-openvoice', 'kx47-omnivoice'})
+    if 'kx47-openvoice' in configured:
+        from .audio.kx47_named_voice import NamedOpenVoiceEngine
+        carriers = VoiceRegistry(engines)
+        engines.extend(NamedOpenVoiceEngine(store, row, carriers) for row in selected
+                       if row.engine == 'kx47-openvoice')
+    if 'kx47-omnivoice' in configured:
+        from .audio.kx47_omnivoice import OmniVoiceEngine
+        engines.extend(OmniVoiceEngine(store, row) for row in selected if row.engine == 'kx47-omnivoice')
     notices = [row for row in base.notices if row.get('engine') not in configured]
     if snapshot.legacy:
         notices.append({'engine': 'local-profiles', 'available': False,
                         'reason': 'Legacy executable settings are preserved but inactive. Register reviewed manifests locally.'})
-    return VoiceRegistry(engines, notices=notices)
+    return _managed_reference_registry(VoiceRegistry(engines, notices=notices), library_root)
+
+
+def _managed_reference_registry(base, library_root):
+    from .audio.engines import VoiceRegistry
+    from .audio.voice_profiles import ManagedVoiceEngine, VoiceProfileStore
+
+    try:
+        store = VoiceProfileStore(library_root)
+        store.snapshot()
+    except (OSError, ValueError, RuntimeError):
+        base.notices.append({'engine': 'managed-profile', 'available': False,
+            'reason': 'Managed voice references need review before they can be bound or used.'})
+        return base
+    return VoiceRegistry([*base.engines.values(), ManagedVoiceEngine(store, base)],
+        notices=[*base.notices, {'engine': 'managed-voice-training', 'available': False,
+            'reason': store.cloning_capability()['reason']}])

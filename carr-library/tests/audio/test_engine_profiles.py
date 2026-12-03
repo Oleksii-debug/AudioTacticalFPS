@@ -62,6 +62,10 @@ def test_registering_the_same_reviewed_installation_preserves_profile_identity(t
     second = registry.register(selected, name='Explicit renamed profile')
     assert first.id == second.id
     assert registry.snapshot().profiles == (second,)
+    restored_root = tmp_path / 'restored-library'
+    restored_root.mkdir()
+    restored = EngineProfileStore(restored_root).register(selected)
+    assert restored.id == first.id and restored.manifest_sha256 == first.manifest_sha256
 
 
 def test_content_change_is_rejected_even_when_size_and_mtime_are_restored(tmp_path):
@@ -273,22 +277,19 @@ def test_music_reference_is_a_registered_id_and_cannot_be_a_project_path(tmp_pat
 
 
 def test_registered_speech_ids_coexist_and_revalidate_before_every_call(tmp_path, monkeypatch):
+    from carr_library.audio.ffmpeg import silence
+
     registry = store(tmp_path)
-    first = registry.register(installation(tmp_path, 'one'))
+    selected = installation(tmp_path, 'one')
+    first = registry.register(selected)
     second = registry.register(installation(tmp_path, 'two'))
     calls = []
-    class SyntheticPiper:
-        def __init__(self, executable, manifest):
-            self.manifest = LocalModelManifest.load(manifest, engine='piper')
-        def voices(self, *, cancelled):
-            return (engines.Voice('piper:voice', 'Synthetic', ('uk',), 'piper'),)
-        def cache_identity(self, voice, *, cancelled):
-            calls.append(('identity', voice))
-            return self.manifest.cache_identity()
-        def synthesize(self, text, output, *, voice, cancelled, **settings):
-            calls.append(('speech', voice, text))
-            return output
-    monkeypatch.setattr(engines, 'PiperEngine', SyntheticPiper)
+
+    def synthesize_child(command, *, data, output, cwd, **kwargs):
+        calls.append((cwd, data.decode('utf-8')))
+        silence(output, 240, sample_rate=24000)
+
+    monkeypatch.setattr(engines, '_run', synthesize_child)
     monkeypatch.setattr(engines, 'default_registry', lambda **options: engines.VoiceRegistry())
     voices = configured_voice_registry(registry.library_root)
     rows = voices.voices()
@@ -296,7 +297,13 @@ def test_registered_speech_ids_coexist_and_revalidate_before_every_call(tmp_path
     chosen = next(row for row in rows if row.engine == 'local-' + first.id)
     assert voices.cache_identity(chosen.id)['local_profile_id'] == first.id
     voices.synthesize('Текст', tmp_path / 'unused.wav', voice=chosen.id, language='uk')
-    assert calls == [('identity', 'piper:voice'), ('speech', 'piper:voice', 'Текст')]
+    assert calls == [(selected.parent, 'Текст')]
+    asset = selected.parent / 'voice.onnx'
+    original = asset.read_bytes()
+    asset.write_bytes(b'x' * len(original))
+    with pytest.raises(ModelManifestError, match='Checksum'):
+        voices.cache_identity(chosen.id)
+    asset.write_bytes(original)
     registry.set_enabled(first.id, False)
     before = list(calls)
     with pytest.raises(ModelManifestError, match='disabled'):

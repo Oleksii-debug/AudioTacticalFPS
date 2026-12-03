@@ -42,3 +42,27 @@ def test_cancel_prevents_import_and_closes_dialog(monkeypatch):
 def test_text_import_needs_no_window(monkeypatch):
     monkeypatch.setitem(sys.modules, 'wx', None)
     assert choose_ocr_config(None, ['source.txt', 'report.docx']).languages == 'eng'
+
+
+def test_summary_distinguishes_optional_language_review_from_osd():
+    from carr_library.ui.ocr_options import config_summary
+    manual = Config(languages='eng+ukr')
+    baseline = config_summary(manual)
+    assert baseline == 'English [eng], Ukrainian [ukr]; installed model profile'
+    automatic = config_summary(Config(languages='eng+ukr', automatic_languages=True))
+    assert automatic == baseline + '; automatic language review within selected models'
+    assert 'orientation' not in automatic
+    assert config_summary(Config(languages='eng+ukr', orientation=True,
+                          automatic_languages=True)) == (
+        baseline + '; orientation check on; automatic language review within selected models')
+
+
+def test_selected_automatic_config_returns_only_after_explicit_acceptance(monkeypatch):
+    observed = []
+    accepted = Config(languages='eng+ukr', automatic_languages=True)
+    dialog = SimpleNamespace(ShowModal=lambda: 1, result=accepted,
+                             Destroy=lambda: observed.append('closed'))
+    monkeypatch.setattr(ocr_language_dialog, 'create_ocr_dialog', lambda *a, **k: dialog)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1))
+    assert choose_ocr_config(None, ['scan.pdf']) is accepted
+    assert observed == ['closed']

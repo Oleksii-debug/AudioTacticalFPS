@@ -19,6 +19,7 @@ import unicodedata
 from uuid import uuid4
 
 from ..ingest.writer_guard import _private_root, _regular_if_present, exclusive_writer
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 
 FILENAME = 'reading-state.json'
@@ -40,7 +41,7 @@ def _text(value, label, *, limit=512):
 
 def _timestamp(value):
     if not isinstance(value, str) or not re.fullmatch(
-            r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z', value):
+            r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z', value):
         raise ValueError('Invalid reading-state timestamp.')
     try:
         datetime.strptime(value, '%Y-%m-%dT%H:%M:%S.%fZ')
@@ -118,14 +119,24 @@ def _unique(pairs):
     return result
 
 
-def _decode(text, *, exported=False):
-    if not isinstance(text, str) or len(text.encode('utf-8')) > MAX_BYTES:
+def _decode(text, *, exported=False, cancelled=lambda: False):
+    _check_cancelled(cancelled)
+    # Every valid UTF-8 character occupies at least one byte. Reject a
+    # certainly oversized string before allocating its encoded copy.
+    if not isinstance(text, str) or len(text) > MAX_BYTES:
+        raise ValueError('Reading state exceeds its size limit.')
+    try:
+        encoded_size = len(text.encode('utf-8'))
+    except UnicodeError as exc:
+        raise ValueError('Reading state must be valid UTF-8. The existing file was kept.') from exc
+    if encoded_size > MAX_BYTES:
         raise ValueError('Reading state exceeds its size limit.')
     try:
         value = json.loads(text, object_pairs_hook=_unique,
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Invalid JSON number.')))
     except (ValueError, RecursionError) as exc:
         raise ValueError('Reading state is invalid; the existing file was kept.') from exc
+    _check_cancelled(cancelled)
     keys = {'kind', 'version', 'positions', 'bookmarks'} | ({'workspace'} if exported else set())
     if (type(value) is not dict or set(value) != keys
             or value['kind'] != ('carr-reading-export' if exported else 'carr-reading-state')
@@ -137,6 +148,7 @@ def _decode(text, *, exported=False):
         _text(value['workspace'], 'library identity')
     positions = {}
     for row in value['positions']:
+        _check_cancelled(cancelled)
         if type(row) is not dict or set(row) != {'location', 'updated_at'}:
             raise ValueError('Invalid saved position.')
         location = _location(row['location'])
@@ -147,6 +159,7 @@ def _decode(text, *, exported=False):
         positions[key] = (location, stamp)
     bookmarks = {}
     for row in value['bookmarks']:
+        _check_cancelled(cancelled)
         if type(row) is not dict or set(row) != {'id', 'label', 'location', 'created_at', 'updated_at'}:
             raise ValueError('Invalid bookmark fields.')
         item = Bookmark(row['id'], row['label'], _location(row['location']),
@@ -157,6 +170,7 @@ def _decode(text, *, exported=False):
     if exported and any(location.workspace != value['workspace'] for location in
                         [row[0] for row in positions.values()] + [b.location for b in bookmarks.values()]):
         raise ValueError('Reading export contains another library.')
+    _check_cancelled(cancelled)
     return positions, bookmarks, value.get('workspace')
 
 
@@ -175,14 +189,15 @@ def _encode(positions, bookmarks, *, workspace=None):
     return text
 
 
-def _decode_bytes(raw):
+def _decode_bytes(raw, *, cancelled=lambda: False):
+    _check_cancelled(cancelled)
     if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES:
         raise ValueError('Reading-state file is empty or exceeds its size limit.')
     try:
         text = raw.decode('utf-8')
     except UnicodeError as exc:
         raise ValueError('Reading state must be valid UTF-8. The existing file was kept.') from exc
-    return _decode(text)
+    return _decode(text, cancelled=cancelled)
 
 
 def snapshot_locations(raw):
@@ -203,7 +218,7 @@ def snapshot_locations(raw):
 
 def _file_identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 class ReadingState:
@@ -225,15 +240,34 @@ class ReadingState:
             before = self.path.lstat()
         except FileNotFoundError:
             return None, None
+        if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                or getattr(before, 'st_file_attributes', 0) & 0x400):
+            raise ValueError('Reading-state file changed while opening.')
         if not 0 < before.st_size <= MAX_BYTES:
             raise ValueError('Reading-state file is empty or exceeds its size limit.')
-        flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-        with os.fdopen(os.open(self.path, flags), 'rb') as stream:
+        flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+                 | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                 | getattr(os, 'O_CLOEXEC', 0))
+        try:
+            descriptor = os.open(self.path, flags)
+        except OSError as exc:
+            raise ValueError('Reading-state file could not be opened safely.') from exc
+        try:
+            stream = os.fdopen(descriptor, 'rb')
+        except BaseException:
+            os.close(descriptor)
+            raise
+        with stream:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                    or getattr(opened, 'st_file_attributes', 0) & 0x400
                     or _file_identity(opened) != _file_identity(before)):
                 raise ValueError('Reading-state file changed while opening.')
-            raw = stream.read(MAX_BYTES + 1)
+            native_before = stream_change_time(stream)
+            raw = stream.read(before.st_size + 1)
+            if (stream_change_time(stream) != native_before
+                    or _file_identity(os.fstat(stream.fileno())) != _file_identity(before)):
+                raise ValueError('Reading-state file changed while reading.')
         if len(raw) != before.st_size or _file_identity(self.path.lstat()) != _file_identity(before):
             raise ValueError('Reading-state file changed while reading.')
         return raw, _file_identity(before)
@@ -263,11 +297,13 @@ class ReadingState:
         positions, bookmarks, _ = _decode_bytes(raw)
         return positions, bookmarks, identity, raw
 
-    def _read(self):
+    def _read(self, *, cancelled=lambda: False):
+        _check_cancelled(cancelled)
         raw, identity = self._snapshot()
+        _check_cancelled(cancelled)
         if raw is None:
             return {}, {}, None
-        positions, bookmarks, _ = _decode_bytes(raw)
+        positions, bookmarks, _ = _decode_bytes(raw, cancelled=cancelled)
         return positions, bookmarks, identity
 
     def _publish(self, positions, bookmarks, previous, *, cancelled=lambda: False):
@@ -281,6 +317,10 @@ class ReadingState:
                 output.write(raw)
                 output.flush()
                 os.fsync(output.fileno())
+            # Run the final caller callback before checking destination identity.
+            # A callback may yield to external work; do not overwrite a change
+            # made while it ran. The cooperative lock is not a storage CAS.
+            _check_cancelled(cancelled)
             _regular_if_present(self.path)
             try:
                 current = _file_identity(self.path.lstat())
@@ -288,7 +328,6 @@ class ReadingState:
                 current = None
             if current != previous:
                 raise ValueError('Reading state changed before saving. Try the action again.')
-            _check_cancelled(cancelled)
             os.replace(temporary, self.path)
             temporary = None
         finally:
@@ -310,7 +349,8 @@ class ReadingState:
         if type(location) is not ReadingLocation:
             raise ValueError('A validated reading location is required.')
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
+            _check_cancelled(cancelled)
             key = location.workspace, location.edition
             if key in positions and positions[key][0] == location:
                 return
@@ -332,7 +372,7 @@ class ReadingState:
         bookmark = Bookmark(uuid4().hex, _text(label, 'bookmark name', limit=200).strip(),
                             location, stamp, stamp)
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             bookmarks[bookmark.id] = bookmark
             self._publish(positions, bookmarks, previous, cancelled=cancelled)
         return bookmark
@@ -350,7 +390,7 @@ class ReadingState:
         _check_cancelled(cancelled)
         label = _text(label, 'bookmark name', limit=200).strip()
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             item = self._selected(bookmarks, workspace, edition, bookmark_id)
             updated = Bookmark(item.id, label, item.location, item.created_at,
                                max(item.updated_at, _now()))
@@ -361,7 +401,7 @@ class ReadingState:
     def delete_bookmark(self, workspace, edition, bookmark_id, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             item = self._selected(bookmarks, workspace, edition, bookmark_id)
             del bookmarks[item.id]
             self._publish(positions, bookmarks, previous, cancelled=cancelled)
@@ -382,7 +422,8 @@ class ReadingState:
         """
         _check_cancelled(cancelled)
         _text(workspace, 'library identity')
-        incoming_positions, incoming_bookmarks, exported_workspace = _decode(text, exported=True)
+        incoming_positions, incoming_bookmarks, exported_workspace = _decode(
+            text, exported=True, cancelled=cancelled)
         if exported_workspace != workspace:
             raise ValueError('This reading export belongs to another library.')
         if not callable(validate_location):
@@ -394,13 +435,16 @@ class ReadingState:
             validate_location(location)
         _check_cancelled(cancelled)
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
+            _check_cancelled(cancelled)
             added = 0
             for key, row in incoming_positions.items():
+                _check_cancelled(cancelled)
                 if key not in positions:
                     positions[key] = row
                     added += 1
             for identity, incoming in incoming_bookmarks.items():
+                _check_cancelled(cancelled)
                 existing = bookmarks.get(identity)
                 if existing is not None:
                     if (existing.location, existing.label) != (incoming.location, incoming.label):
@@ -408,6 +452,7 @@ class ReadingState:
                 else:
                     bookmarks[identity] = incoming
                     added += 1
+            _check_cancelled(cancelled)
             if added:
                 self._publish(positions, bookmarks, previous, cancelled=cancelled)
         return added

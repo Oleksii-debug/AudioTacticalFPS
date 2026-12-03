@@ -15,7 +15,7 @@ import stat
 from tempfile import NamedTemporaryFile
 from time import monotonic
 
-from ..native_file_metadata import _WindowsFileBasicInfo, _windows_file_api
+from ..native_file_metadata import _WindowsFileBasicInfo, _windows_file_api, identity_timestamp_ns
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ def _identity(info):
 
 def _file_state(info):
     return (_identity(info), info.st_mode, info.st_nlink, info.st_size,
-            info.st_mtime_ns, info.st_ctime_ns)
+            info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 def _content_fingerprint(path, expected, check_cancelled):
@@ -100,9 +100,15 @@ def _content_fingerprint(path, expected, check_cancelled):
                 or _file_state(os.fstat(descriptor)) != _file_state(expected)):
             raise ValueError('The export destination changed or could not be verified quickly enough. '
                              'Choose a new filename.')
-        return digest.digest()
-    finally:
+    except BaseException as error:
+        try:
+            os.close(descriptor)
+        except BaseException:
+            error.add_note('Export fingerprint descriptor cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         os.close(descriptor)
+        return digest.digest()
 
 
 def _windows_api_error(operation):
@@ -126,10 +132,17 @@ def _windows_change_time(path):
             raise ValueError('The export destination must be a regular file without links or reparse points.')
         if basic.ChangeTime <= 0:
             raise ValueError('The export destination does not provide a usable Windows change time.')
-        return basic.ChangeTime
-    finally:
+    except BaseException as error:
+        try:
+            if not close(handle):
+                raise _windows_api_error('CloseHandle')
+        except BaseException:
+            error.add_note('Export native handle cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         if not close(handle):
             raise _windows_api_error('CloseHandle')
+        return basic.ChangeTime
 
 
 def _destination(path, private_root, check_cancelled=lambda: None, reject_existing=None,
@@ -215,6 +228,10 @@ class ExportDestination:
     @property
     def require_absent(self):
         return self.state is None
+
+    @property
+    def content_sha256(self):
+        return None if self.state is None else self.state[-1].hex()
 
 
 def _export_paths(path, private_root):
@@ -321,12 +338,21 @@ def _write_payload(path, payload, *, private_root, cancelled, require_absent=Fal
     cleanup_warning = None
     try:
         check_cancelled()
-        with NamedTemporaryFile(mode='wb', prefix='.research-export-',
-                                dir=target.parent, delete=False) as output:
+        output = NamedTemporaryFile(mode='wb', prefix='.research-export-',
+                                    dir=target.parent, delete=False)
+        try:
             temporary = Path(output.name)
             output.write(payload)
             output.flush()
             os.fsync(output.fileno())
+        except BaseException as error:
+            try:
+                output.close()
+            except BaseException:
+                error.add_note('Export staging file close also failed; release could not be confirmed.')
+            raise
+        else:
+            output.close()
 
         check_cancelled()
         reject_existing = (ValueError('The export destination changed. Choose the destination again.')
@@ -365,7 +391,11 @@ def _write_payload(path, payload, *, private_root, cancelled, require_absent=Fal
         else:
             os.replace(temporary, target)
         temporary = None
-    finally:
+    except BaseException as error:
         if temporary is not None:
-            temporary.unlink(missing_ok=True)
+            try:
+                temporary.unlink(missing_ok=True)
+            except BaseException:
+                error.add_note('Export staging file cleanup also failed; a temporary file may remain.')
+        raise
     return ExportReceipt(target, cleanup_warning)

@@ -5,7 +5,7 @@ preserved as saved data; they do not grant current assistant approvals or weaken
 the typed job, project, provider, or source validators used by live services.
 New backups use the registered current producers, never this generic walker.
 """
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 import os
 from pathlib import Path, PurePosixPath
@@ -13,6 +13,7 @@ import re
 import unicodedata
 
 from .backup_files import local_path, regular, sync_directory
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
 
 MAX_STATE_FILES = 100_000
 # The common canonical v4 format separates 32 GiB generated media from a
@@ -42,11 +43,19 @@ def relative_name(value):
     return path
 
 
-def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BYTES):
+def _check_cancelled(cancelled):
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
+
+
+def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BYTES,
+                   cancelled=lambda: False):
+    _check_cancelled(cancelled)
     if not isinstance(entries, list) or len(entries) > min(max_files, MAX_STATE_FILES):
         raise ValueError('Invalid legacy application state manifest.')
     names, directories, portable_paths, total = set(), set(), {}, 0
     for item in entries:
+        _check_cancelled(cancelled)
         if (not isinstance(item, dict) or set(item) != {'filename', 'size_bytes', 'sha256'}
                 or type(item['size_bytes']) is not int or item['size_bytes'] < 0
                 or not isinstance(item['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', item['sha256'])):
@@ -69,6 +78,7 @@ def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BY
             if component != name:
                 directories.add(portable)
         total += item['size_bytes']
+    _check_cancelled(cancelled)
     if names & directories:
         raise ValueError('Conflicting legacy application state file and directory paths.')
     if total > min(max_bytes, MAX_TYPED_ARCHIVE_BYTES):
@@ -77,15 +87,45 @@ def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BY
 
 def _stamp(value):
     return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
-            value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+            value.st_size, value.st_mtime_ns, identity_timestamp_ns(value))
+
+
+@contextmanager
+def _open_state_file(path, expected_stamp):
+    """Open an admitted file without blocking on a substituted POSIX FIFO."""
+    if _stamp(regular(path)) != expected_stamp:
+        raise ValueError('Legacy application state changed before opening.')
+    if os.name == 'nt':
+        # Preserve the existing Windows file-open semantics. The caller also
+        # checks native change time and the exact handle identity.
+        stream = path.open('rb')
+    else:
+        # No blocking read-open of FIFOs; reject final symlinks before they
+        # can redirect the open. Still authenticate the actual descriptor.
+        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, 'O_NOFOLLOW', 0))
+        try:
+            stream = os.fdopen(descriptor, 'rb')
+        except BaseException:
+            os.close(descriptor)
+            raise
+    with stream:
+        if _stamp(os.fstat(stream.fileno())) != expected_stamp:
+            raise ValueError('Legacy application state changed during open.')
+        yield stream
 
 
 def _inventory(source, entries, cancelled, *, ignored=()):
-    expected = {item['filename'] for item in entries}
+    _check_cancelled(cancelled)
+    expected, depth = set(), 0
+    for item in entries:
+        _check_cancelled(cancelled)
+        name = item['filename']
+        if name not in expected:
+            expected.add(name)
+            depth += len(PurePosixPath(name).parts)
     # The historical producer omitted empty directories. They are harmless,
     # but their traversal still needs a finite bound.
-    limit = min(MAX_STATE_FILES * 8, 1 + sum(len(PurePosixPath(name).parts) for name in expected)
-                + MAX_STATE_FILES)
+    limit = min(MAX_STATE_FILES * 8, 1 + depth + MAX_STATE_FILES)
     count, found, aliases = 0, {}, {}
     pending = [source]
     while pending:
@@ -94,6 +134,7 @@ def _inventory(source, entries, cancelled, *, ignored=()):
             raise InterruptedError('Library backup or restore cancelled.')
         with os.scandir(directory) as children:
             for entry in children:
+                _check_cancelled(cancelled)
                 count += 1
                 if count > limit:
                     raise ValueError('Legacy state directory budget exceeded.')
@@ -114,6 +155,7 @@ def _inventory(source, entries, cancelled, *, ignored=()):
                     found[relative] = _stamp(regular(path))
                     if len(found) > len(expected):
                         raise ValueError('Backup has missing or unlisted legacy state.')
+    _check_cancelled(cancelled)
     if set(found) != expected:
         raise ValueError('Backup has missing or unlisted legacy state.')
     return found
@@ -122,13 +164,17 @@ def _inventory(source, entries, cancelled, *, ignored=()):
 def verify_state(source, target, entries, *, cancelled=lambda: False, destination_name=None,
                  ignored=(), max_bytes=MAX_STATE_BYTES):
     """Stream verified bytes, optionally into a fresh private staging tree."""
-    validate_state(entries, max_bytes=max_bytes)
+    validate_state(entries, max_bytes=max_bytes, cancelled=cancelled)
     source = local_path(source, exists=True)
     regular(source, directory=True)
     if target is not None:
         target = local_path(target)
-        target.mkdir(mode=0o700)
+        if target.is_relative_to(source):
+            raise ValueError('The legacy backup target must not be inside its source.')
     before = _inventory(source, entries, cancelled, ignored=ignored)
+    _check_cancelled(cancelled)
+    if target is not None:
+        target.mkdir(mode=0o700)
     directories = set()
     for item in entries:
         if cancelled():
@@ -143,9 +189,10 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
             destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             directories.update((destination.parent, *destination.parent.parents))
         digest, size = sha256(), 0
-        with incoming.open('rb') as read, (destination.open('xb') if destination is not None else nullcontext()) as write:
+        with _open_state_file(incoming, before[name]) as read, (destination.open('xb') if destination is not None else nullcontext()) as write:
             if _stamp(os.fstat(read.fileno())) != before[name]:
                 raise ValueError('Legacy application state changed during read.')
+            native_before = stream_change_time(read)
             while block := read.read(min(1024 * 1024, item['size_bytes'] + 1 - size)):
                 if cancelled():
                     raise InterruptedError('Library backup or restore cancelled.')
@@ -158,7 +205,8 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
             if write is not None:
                 write.flush()
                 os.fsync(write.fileno())
-            if _stamp(os.fstat(read.fileno())) != before[name]:
+            if (stream_change_time(read) != native_before
+                    or _stamp(os.fstat(read.fileno())) != before[name]):
                 raise ValueError('Legacy application state changed during read.')
         if size != item['size_bytes'] or digest.hexdigest() != item['sha256']:
             raise ValueError('Legacy application state checksum mismatch.')
@@ -167,11 +215,13 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
     # Windows creation time and coarse/restored mtimes cannot prove content
     # stability after copying. Reauthenticate the actual declared bytes too.
     for item in entries:
+        _check_cancelled(cancelled)
         path = local_path(source / item['filename'], root=source, exists=True)
         digest, size = sha256(), 0
-        with path.open('rb') as stream:
+        with _open_state_file(path, before[item['filename']]) as stream:
             if _stamp(os.fstat(stream.fileno())) != before[item['filename']]:
                 raise ValueError('Legacy application state changed during verification.')
+            native_before = stream_change_time(stream)
             while block := stream.read(min(1024 * 1024, item['size_bytes'] + 1 - size)):
                 if cancelled():
                     raise InterruptedError('Library backup or restore cancelled.')
@@ -179,12 +229,16 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
                 digest.update(block)
                 if size > item['size_bytes']:
                     raise ValueError('Legacy application state grew during verification.')
-            if (_stamp(os.fstat(stream.fileno())) != before[item['filename']]
+            if (stream_change_time(stream) != native_before
+                    or _stamp(os.fstat(stream.fileno())) != before[item['filename']]
                     or _stamp(regular(path)) != before[item['filename']]):
                 raise ValueError('Legacy application state changed during verification.')
         if size != item['size_bytes'] or digest.hexdigest() != item['sha256']:
             raise ValueError('Legacy application state checksum changed after copying.')
     if target is not None:
         for directory in sorted((path for path in directories if path.is_relative_to(target)), key=lambda p: len(p.parts), reverse=True):
+            _check_cancelled(cancelled)
             sync_directory(directory)
+        _check_cancelled(cancelled)
         sync_directory(target)
+    _check_cancelled(cancelled)

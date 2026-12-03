@@ -1,0 +1,64 @@
+name: RES-14 bootstrap and maintenance source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-bootstrap-maintenance-source.yml'
+      - 'carr-library/packaging/install_windows.py'
+      - 'carr-library/packaging/windows_installer/maintenance.py'
+      - 'carr-library/tests/packaging/test_res14_*'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'resonance/res14-bootstrap-maintenance-ebae42e'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record source and install only test dependency
+        run: |
+          set -euo pipefail
+          mkdir -p res14-bootstrap-results
+          git rev-parse HEAD | tee res14-bootstrap-results/tested-commit.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 packaging==26.4
+          python -m pip check
+      - name: Exact source regression suite (synthetic files, no setup)
+        run: |
+          set -euo pipefail
+          python -m pytest --noconftest -q tests/packaging/test_res14_maintenance_admission.py tests/packaging/test_res14_windows_path_identity.py tests/packaging/test_res14_offline_install_plan.py --junitxml=res14-bootstrap-results/source.xml 2>&1 | tee res14-bootstrap-results/source.txt
+      - name: Existing source bootstrap regressions
+        if: always()
+        run: |
+          set -euo pipefail
+          python -m pytest --noconftest -q tests/packaging/test_install_bytecode.py tests/packaging/test_standard_installer.py tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap --junitxml=res14-bootstrap-results/existing.xml 2>&1 | tee res14-bootstrap-results/existing.txt
+      - name: Preserve source-only evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-bootstrap-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: carr-library/res14-bootstrap-results/
+          if-no-files-found: error
+          retention-days: 7

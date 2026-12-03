@@ -68,7 +68,7 @@ def prepared(tmp_path):
 
 
 def artifacts(job, definition, model_files, *, staged=False, linked=False, empty=False, complete=False,
-              output='group/Synthetic.txt'):
+              output='group/Synthetic.txt', run_scoped=False):
     engine = dict(identity=dict(model_sha256=definition['model_sha256'],
         runtime_sha256=definition['runtime_manifest_sha256'],
         evidence=dict(manifest_sha256=definition['runtime_manifest_sha256'], model_files=model_files,
@@ -122,6 +122,11 @@ def artifacts(job, definition, model_files, *, staged=False, linked=False, empty
                    envelope('outputs', dict(request=request, outputs=[entry])))
     if complete:
         assert not staged
+        if run_scoped:
+            output_root = job / 'results' / RUN_ID
+            target = output_root / output
+            target.parent.mkdir(parents=True)
+            target.write_bytes(raw)
         config = dict(run_id=RUN_ID, job_name=definition['title'],
             folders=[str(job / row['root'])],
             inputs=[dict(row, path=str(job / row['path']), root=str(job / row['root']))],
@@ -173,9 +178,10 @@ def test_prepared_job_survives_lost_original_restore_and_rebackup(tmp_path, monk
 
 
 @pytest.mark.parametrize('empty', [False, True], ids=['text-output', 'empty-no-speech-output'])
-def test_complete_output_is_readable_after_relocation_without_runtime_or_original(tmp_path, empty):
+@pytest.mark.parametrize('run_scoped', [False, True], ids=['original-owner-root', 'private-worker-run-root'])
+def test_complete_output_is_readable_after_relocation_without_runtime_or_original(tmp_path, empty, run_scoped):
     app, job, definition, original, models = prepared(tmp_path)
-    records = artifacts(job, definition, models, empty=empty, complete=True)
+    records = artifacts(job, definition, models, empty=empty, complete=True, run_scoped=run_scoped)
     original.unlink()
     assert not (tmp_path / 'absent-runtime').exists()
     assert not (tmp_path / 'absent-models').exists()
@@ -196,9 +202,33 @@ def test_complete_output_is_readable_after_relocation_without_runtime_or_origina
     assert not (tmp_path / 'absent-models').exists()
 
 
-def test_current_and_historical_execution_bytes_are_preserved_without_reactivation(tmp_path):
+def test_unregistered_output_cannot_enter_a_completed_worker_run(tmp_path):
     app, job, definition, _, models = prepared(tmp_path)
-    artifacts(job, definition, models, complete=True)
+    records = artifacts(job, definition, models, complete=True, run_scoped=True)
+    (records['root'] / 'undeclared.txt').write_text('Unregistered result.', encoding='utf-8')
+    with pytest.raises(ValueError, match='no retained completion declaration'):
+        state_paths(app.root)
+
+
+def test_partial_unsealed_results_do_not_prevent_preserving_the_owned_source(tmp_path):
+    app, job, definition, _, _ = prepared(tmp_path)
+    partial = job / 'results' / RUN_ID / 'group' / 'Synthetic.txt'
+    partial.parent.mkdir(parents=True)
+    partial.write_text('Partial recognition result.', encoding='utf-8')
+    write_json(job / 'execution.json', dict(schema=SCHEMA, state='cancelled',
+        run_id=RUN_ID, updated='2026-11-27T00:00:00+00:00', exit_code=None))
+    archive = tmp_path / 'backup'
+    digest = create_backup(app, archive)
+    restored = restore_backup(archive, tmp_path / 'restored', digest)
+    moved = restored / 'transcription-jobs' / IDENTITY
+    assert read_definition(moved) == definition
+    assert not (moved / partial.relative_to(job)).exists()
+
+
+@pytest.mark.parametrize('run_scoped', [False, True])
+def test_current_and_historical_execution_bytes_are_preserved_without_reactivation(tmp_path, run_scoped):
+    app, job, definition, _, models = prepared(tmp_path)
+    artifacts(job, definition, models, complete=True, run_scoped=run_scoped)
     history = job / 'history' / ('4' * 32)
     history.mkdir(parents=True)
     for name in ('job_config.json', 'job_status.json', 'execution.json'):
@@ -462,3 +492,202 @@ def test_nested_owner_named_json_output_is_retained_as_data(tmp_path):
     assert saved['outputs'][0]['format'] == 'json'
     target = Path(saved['results_root']) / saved['outputs'][0]['path']
     assert json.loads(target.read_text()) == json.loads(records['target'].read_text())
+
+
+@pytest.mark.parametrize('field,value', [
+    (field, invalid)
+    for field, expected in [('done', 1), ('total', 1), ('failed', 0), ('active_count', 0)]
+    for invalid in (expected + 1, -1, str(expected), float(expected), False, None)
+])
+def test_saved_completion_rejects_contradictory_worker_telemetry(tmp_path, field, value):
+    _, job, definition, _, models = prepared(tmp_path)
+    artifacts(job, definition, models, complete=True)
+    path = job / 'job_status.json'
+    status = json.loads(path.read_text())
+    status[field] = value
+    write_json(path, status)
+    with pytest.raises(ValueError, match='saved status'):
+        verify_saved_completion(job, definition)
+
+
+@pytest.mark.parametrize('include_counters', [True, False])
+def test_saved_completion_preserves_optional_telemetry_compatibility(tmp_path, include_counters):
+    _, job, definition, _, models = prepared(tmp_path)
+    artifacts(job, definition, models, complete=True)
+    path = job / 'job_status.json'
+    status = json.loads(path.read_text())
+    if include_counters:
+        status.update(failed=0, active_count=0)
+    else:
+        for key in ('done', 'total', 'failed', 'active_count'):
+            status.pop(key, None)
+    write_json(path, status)
+    assert verify_saved_completion(job, definition)['historical'] is True
+
+
+# RES-12: late Stop must not admit an otherwise valid historical receipt.
+# Use the existing managed-worker fixture; no model inference is implied.
+@pytest.mark.parametrize('point', ['before-read', 'after-hash', 'after-final-stat'])
+def test_res12_artifact_validation_late_stop(tmp_path, monkeypatch, point):
+    from carr_library import transcription_backup as backup
+    path = tmp_path / 'result.txt'
+    raw = 'Збережений результат'.encode('utf-8')
+    path.write_bytes(raw)
+    entry = dict(bytes=len(raw), sha256=sha(raw))
+    stopped = point == 'before-read'
+    calls = []
+    original_plain, original_digest = backup._plain, backup.digest_file
+
+    def plain(*args, **kwargs):
+        nonlocal stopped
+        assert not stopped or point != 'before-read'
+        result = original_plain(*args, **kwargs)
+        calls.append('stat')
+        if point == 'after-final-stat' and calls.count('stat') == 2:
+            stopped = True
+        return result
+
+    def digest(*args, **kwargs):
+        nonlocal stopped
+        result = original_digest(*args, **kwargs)
+        calls.append('hash')
+        if point == 'after-hash':
+            stopped = True
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(backup, '_plain', plain)
+        patch.setattr(backup, 'digest_file', digest)
+        with pytest.raises(InterruptedError, match='Transcription stopped'):
+            backup._verify_file(path, entry, lambda: stopped)
+    assert path.read_bytes() == raw
+    backup._verify_file(path, entry, lambda: False)
+
+
+@pytest.mark.parametrize('point', ['before-definition', 'after-last-member'])
+def test_res12_inventory_late_stop(tmp_path, monkeypatch, point):
+    from carr_library import transcription_backup as backup
+    _, job, definition, _, _ = prepared(tmp_path)
+    stopped = point == 'before-definition'
+    original_definition, original_limit = backup._definition, backup.state_limit
+
+    def read_definition_checked(*args, **kwargs):
+        assert not stopped, 'Stop must precede reading the definition'
+        return original_definition(*args, **kwargs)
+
+    def limit(name):
+        nonlocal stopped
+        result = original_limit(name)
+        # Either member is a valid boundary; use the last of the two.
+        seen.append(name)
+        if len(seen) == 2:
+            stopped = True
+        return result
+
+    seen = []
+    with monkeypatch.context() as patch:
+        patch.setattr(backup, '_definition', read_definition_checked)
+        patch.setattr(backup, 'state_limit', limit)
+        with pytest.raises(InterruptedError, match='Transcription stopped'):
+            backup._inventory(job, cancelled=lambda: stopped)
+    assert backup._inventory(job, cancelled=lambda: False)[0] == definition
+
+
+@pytest.mark.parametrize('point', ['before-envelope', 'first-word', 'last-word', 'empty-segments'])
+def test_res12_inference_word_validation_late_stop(tmp_path, monkeypatch, point):
+    from carr_library import transcription_backup as backup
+    _, job, definition, _, models = prepared(tmp_path)
+    records = artifacts(job, definition, models, empty=point == 'empty-segments')
+    value = json.loads(records['inference'].read_text(encoding='utf-8'))
+    payload = value['payload']
+    if payload['segments']:
+        payload['segments'][0]['words'] = [
+            dict(start=0, end=0.25, word='one'),
+            dict(start=0.25, end=0.5, word='two'),
+            dict(start=0.5, end=1, word='three'),
+        ]
+    value = envelope('inference', payload)
+    engine_id = payload['context']['engine_sha256']
+    engine = json.loads((job / 'logs/integrity-v1/engines' / (engine_id + '.json')).read_text(encoding='utf-8'))['payload']
+    engines = {engine_id: engine}
+    name = records['inference'].stem
+    stopped = point == 'before-envelope'
+    words = []
+    original_finite, original_validate = backup._finite, backup.validate_record
+
+    def finite(number, label):
+        nonlocal stopped
+        result = original_finite(number, label)
+        if label == 'word end':
+            words.append(number)
+            if (point == 'first-word' and len(words) == 1
+                    or point == 'last-word' and len(words) == 3):
+                stopped = True
+        if point == 'empty-segments' and label == 'inference duration':
+            stopped = True
+        return result
+
+    def validate(*args, **kwargs):
+        assert not stopped, 'Stop must precede envelope validation'
+        return original_validate(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(backup, '_finite', finite)
+        patch.setattr(backup, 'validate_record', validate)
+        with pytest.raises(InterruptedError, match='Transcription stopped'):
+            backup._inference(value, definition, name, engines, lambda: stopped)
+    if point == 'first-word':
+        assert len(words) == 1, 'No additional word may be admitted after Stop'
+    assert backup._inference(value, definition, name, engines, lambda: False) == payload
+
+
+@pytest.mark.parametrize('run_scoped', [False, True])
+def test_res12_saved_completion_stop_after_final_input_check(tmp_path, monkeypatch, run_scoped):
+    from carr_library import transcription_backup as backup
+    _, job, definition, original, models = prepared(tmp_path)
+    records = artifacts(job, definition, models, complete=True, run_scoped=run_scoped)
+    original.unlink()
+    before = records['target'].read_bytes()
+    stopped, count = False, 0
+    read = backup.read_definition
+
+    def checked(*args, **kwargs):
+        nonlocal stopped, count
+        result = read(*args, **kwargs)
+        count += 1
+        if count == 2:
+            stopped = True
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(backup, 'read_definition', checked)
+        with pytest.raises(InterruptedError, match='Transcription stopped'):
+            backup.verify_saved_completion(job, definition, cancelled=lambda: stopped)
+    assert count == 2
+    assert records['target'].read_bytes() == before
+    accepted = backup.verify_saved_completion(job, definition)
+    assert accepted['historical'] is True and accepted['runtime_current_verified'] is False
+
+
+@pytest.mark.parametrize('staged', [False, True])
+def test_res12_state_tree_stop_after_final_artifact(tmp_path, monkeypatch, staged):
+    from carr_library import transcription_backup as backup
+    app, job, definition, _, models = prepared(tmp_path)
+    records = artifacts(job, definition, models, staged=staged)
+    target = records['stage'] if staged else records['target']
+    before = target.read_bytes()
+    stopped = False
+    verify = backup._verify_file
+
+    def checked(*args, **kwargs):
+        nonlocal stopped
+        verify(*args, **kwargs)
+        stopped = True
+
+    with monkeypatch.context() as patch:
+        patch.setattr(backup, '_verify_file', checked)
+        with pytest.raises(InterruptedError, match='Transcription stopped'):
+            backup.validate_state_tree(None, app.root, cancelled=lambda: stopped)
+    assert stopped
+    assert target.read_bytes() == before
+    backup.validate_state_tree(None, app.root)

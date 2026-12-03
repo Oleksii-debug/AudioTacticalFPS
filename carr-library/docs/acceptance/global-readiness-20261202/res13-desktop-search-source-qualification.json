@@ -1,0 +1,295 @@
+{
+  "schema": "resonance-res13-desktop-search-source-qualification/1",
+  "status": "PASS_SOURCE_ONLY",
+  "date": "2026-12-02",
+  "source": {
+    "commit": "86e61ceb9944fde994dbfedc1d4854c65d23e66a",
+    "tree": "5ef4a05fcaebdcbbe49c36c39c07cd0b46ec8f5a",
+    "base_commit": "3c6e2b54b91dd4f1d81042411113d40f16ee854d",
+    "base_tree": "fc0673ad68c4244d621170d17cacfd7df3440634",
+    "clean": true,
+    "changed_paths": [
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "blob": "c8e6d3f2bdbbbe5ef725bcefad80774d37a707b6",
+        "sha256": "e305e16bb35347e869cf6d84181947eb937b64aae2847aa4c134dc77daefc455",
+        "bytes": 80631
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/paged_search_panel.py",
+        "blob": "8fa5bfe083f64c845d0788d256ab9a53e38d3be1",
+        "sha256": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9",
+        "bytes": 2528
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/scope_bindings.py",
+        "blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb",
+        "sha256": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8",
+        "bytes": 6107
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_labels.py",
+        "blob": "e076e13344393e33c3e2872723e338a7bdf11b7b",
+        "sha256": "0f91d7a6c607a265c4dffa30d8b5cedc0b3e70faef191a23c29dd90beb3994bf",
+        "bytes": 18402
+      },
+      {
+        "path": "carr-library/tests/ui/probe_paged_search_panel.py",
+        "blob": "1efe45604791ebbbb7be8c84209720cf17be8a32",
+        "sha256": "71155e62923cca7095ffdd9efb65dccf8b44e0eebe74d9691aefae2208f21ae6",
+        "bytes": 4499
+      },
+      {
+        "path": "carr-library/tests/ui/test_desktop_handlers.py",
+        "blob": "5bcaf50a4f037d1a25c651925c2ea8c5c87143f0",
+        "sha256": "91309b75545425c1cc23396402b8703c5dc9e024bab03982adf8ab8a05db1d52",
+        "bytes": 53283
+      },
+      {
+        "path": "carr-library/tests/ui/test_desktop_query_jobs.py",
+        "blob": "029f35a01b9e25add6f1afb0b9ce2b3211ec0e6b",
+        "sha256": "5b29660a63e861850a599a1d8a1030750da7f8b89238b9497f47c40c2a224e24",
+        "bytes": 7704
+      },
+      {
+        "path": "carr-library/tests/ui/test_desktop_result_modes.py",
+        "blob": "b711a8634472ed79651ab414614ef1a3a9340bff",
+        "sha256": "603e3b982973e1c714bc22946f4ac2bcb00777dec44f64ae1381460513b117fd",
+        "bytes": 6730
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_desktop_search_locale.py",
+        "blob": "344a0bd33787b2abd0b43c88671419873fc7ff9b",
+        "sha256": "d83dcfb0e4ef2e4514b05aa9fafaa6029f49c33a5f8854e45480c65ea599d283",
+        "bytes": 9578
+      },
+      {
+        "path": "carr-library/tests/ui/test_search_paging.py",
+        "blob": "9a691329a3bb1f782adb1d9738080f65847cdc61",
+        "sha256": "1fb3180daa10929586ba24f0d9e6d001a1f72565a0f5bf8fbdc8854c041f3975",
+        "bytes": 6698
+      },
+      {
+        "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+        "blob": "5693e972802b52fa3d31d3e52c76ba95cf533999",
+        "sha256": "2eb2171f55d2dded814a8cd209f8778f045e7c0a7fb4086757f7dbc1baf59943",
+        "bytes": 21319
+      },
+      {
+        "path": "carr-library/tests/ui/test_source_open_handler.py",
+        "blob": "838bd54270ee2ecd2f9ef7fb65ed958859c4e34e",
+        "sha256": "529c99e9b19219b51d61ca4d657c7510f533102d5bfb7645198336c8626b1af2",
+        "bytes": 12799
+      }
+    ]
+  },
+  "scope": [
+    "DesktopSearchPanel controls, choices, fixed statuses, count templates, topic consent and original-view presentation",
+    "PagedSearchPanel two fixed status messages",
+    "Additive54 search catalogue templates; prior96 unchanged",
+    "Existing scope_labels optional translation interface reused exactly; domain binding unchanged"
+  ],
+  "reuse": {
+    "search_helpers": "Existing SearchPanel._caption and search_accessible_name; no duplicate translator",
+    "scope_donor_pr": 494,
+    "scope_donor_head": "8c152a6435c15c74ea05b2fff88c70d38cfcda65",
+    "scope_file_blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb",
+    "scope_file_exact_donor": true,
+    "same_function_in_assembled": "0260e38bb72e0ef4990559845e60bd711671ed50",
+    "head_freshness": "PR494 head freshly read with GitHub API and donor blob compared; current PR search found no complete Desktop/Paged locale donor.",
+    "not_adopted": "Other #494 workspace-shell/menu changes; #369 page_context_dialog owned by parent."
+  },
+  "baseline": {
+    "production_commit": "3c6e2b54b91dd4f1d81042411113d40f16ee854d",
+    "selected_files": 4,
+    "cases": 102,
+    "passed": 82,
+    "failed": 20,
+    "skipped": 0,
+    "result": "EXPECTED_FAIL: UK presentation, explicit accessible advanced-button name and optional scope translator absent."
+  },
+  "qualification": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "command": "env PYTHONPATH=src:. TMPDIR=<task-temp> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 timeout 180s <existing-python> -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_desktop_search_locale.py tests/ui/test_search_panel_accessibility.py tests/ui/test_desktop_result_modes.py tests/ui/test_desktop_query_jobs.py tests/ui/test_desktop_handlers.py tests/ui/test_source_open_handler.py tests/ui/test_search_paging.py tests/ui/probe_paged_search_panel.py tests/ui/test_scope_labels.py tests/ui/test_res13_search_labels.py",
+    "cwd": "carr-library",
+    "suites": [
+      {
+        "path": "tests/ui/test_res13_desktop_search_locale.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.2
+      },
+      {
+        "path": "tests/ui/test_search_panel_accessibility.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.28
+      },
+      {
+        "path": "tests/ui/test_desktop_query_jobs.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.7
+      },
+      {
+        "path": "tests/ui/test_desktop_result_modes.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.91
+      },
+      {
+        "path": "tests/ui/test_source_open_handler.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.64
+      },
+      {
+        "path": "tests/ui/test_desktop_handlers.py",
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.06
+      },
+      {
+        "path": "tests/ui/probe_paged_search_panel.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.96
+      },
+      {
+        "path": "tests/ui/test_scope_labels.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.64
+      },
+      {
+        "path": "tests/ui/test_res13_search_labels.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.65
+      },
+      {
+        "path": "tests/ui/test_search_paging.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 8.31
+      }
+    ],
+    "distinct_passed": 259,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0
+  },
+  "fixture_changes": {
+    "actual_caption_inheritance": "Existing AST probes that used PagedSearchPanel=object now load the actual SearchPanel declaration. Source-open method fixture binds that real _caption method. No fake translation lambda or production guard bypass.",
+    "installed_source_origin": "Reused probe load_class resolves actual imported module via find_spec, matching existing installed-compatible paging policy.",
+    "preserved_assertions": "All old domain/authorization/cancellation/source tests retained; UK parameters and exact raw value/service route assertions added.",
+    "native_contract": "Constructor test executes actual SearchPanel→PagedSearchPanel→DesktopSearchPanel with controlled wx widgets; no native claim."
+  },
+  "static_preservation": {
+    "status": "PASS_STATIC_PRESERVATION",
+    "base_commit": "3c6e2b54b91dd4f1d81042411113d40f16ee854d",
+    "runtime_paths": 4,
+    "catalog_added": 54,
+    "catalog_total": 150,
+    "existing_catalog_unchanged": true,
+    "template_fields_equal": true,
+    "duplicate_keys": 0,
+    "domain_and_focus_call_groups_unchanged": [
+      "collections",
+      "search_page",
+      "preview",
+      "_load_context",
+      "verified_copy_service",
+      "save_hit",
+      "prepare_source_file",
+      "launch_source_file",
+      "call_on_ui",
+      "LaunchDefaultApplication",
+      "show_page_context",
+      "Open",
+      "SetData",
+      "Flush",
+      "Close",
+      "SetFocus",
+      "focus_row",
+      "select_rows"
+    ],
+    "job_payloads_and_callbacks_unchanged": 5,
+    "job_titles": "Five presentation-only titles localized; no callbacks or service arguments changed.",
+    "worker_function_bodies_unchanged": [
+      "load",
+      "verify",
+      "save",
+      "prepare",
+      "launch",
+      "check_context",
+      "check_selection",
+      "current_selection"
+    ],
+    "all_existing_if_conditions_and_raises_unchanged": true,
+    "outside_DesktopSearchPanel_AST_unchanged": true,
+    "scope_labels_function_exact_pr494": true,
+    "scope_file_exact_pr494": true,
+    "scope_donor_commit": "8c152a6435c15c74ea05b2fff88c70d38cfcda65",
+    "scope_donor_blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb",
+    "scope_labels_default_english_compatible": true,
+    "outside_scope_labels_AST_unchanged": true,
+    "missing_static_captions": []
+  },
+  "artifacts": [
+    {
+      "file": "res13-desktop-search-current.log",
+      "sha256": "52050205154ae50e148377205a3671f066efc961181a31599dec773c8243651a",
+      "bytes": 44978
+    },
+    {
+      "file": "res13-desktop-search-baseline.log",
+      "sha256": "6a9d68ccdf6e31dc32cb80f2dbf7b1b8788a46e121f1fa5be5d4299992cad209",
+      "bytes": 15557
+    },
+    {
+      "file": "res13-desktop-search-baseline.xml",
+      "sha256": "4aeed4469f649948c8bb31e00a07d950a3a677b472e32124e71ca832d9bee2aa",
+      "bytes": 31814
+    },
+    {
+      "file": "res13-desktop-search-static-preservation.json",
+      "sha256": "379085f36385ccf09317177714c431c22e600a8ba98123ed2f99ff0e065a94f8",
+      "bytes": 1451
+    },
+    {
+      "file": "res13-desktop-search-final.patch",
+      "sha256": "96464d09cac82cd77e0e4515a94e0f75fa8394e53aa2538f61029bc79285e778",
+      "bytes": 60712
+    }
+  ],
+  "boundaries": [
+    "No Windows native, physical keyboard/NVDA or installed application qualification in this receipt.",
+    "Existing 445-case UI suite not rerun; these259 overlap prior source selections and must not be added blindly.",
+    "Raw error objects, diagnostic notes, ordering text, user/source values and metadata remain literal; only fixed own captions or wrappers translate.",
+    "Page context modal, full workspace shell and other inner windows remain separate scopes.",
+    "No publication, PR closure or merge by this worker."
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "schema": "resonance-global-composition-independent-review/1",
+  "verdict": "ACCEPT_PINNED_SOURCE_COMPOSITION",
+  "source": {
+    "label": "final",
+    "commit": "732a92168a981942a96aafd199403c1d5462bb06",
+    "tree": "ecf274d8727cf6f79c1b3f306ced09eb0bb5784d",
+    "parents": [
+      "8eecee14d063b43ed3e0a775824011621364cd95"
+    ]
+  },
+  "review_method": "Read-only exact Git objects, mode/type/blob matrices, focused semantic review, AST equivalence and existing evidence inspection. No tests, build, installation or native GUI execution by this reviewer.",
+  "scope_note": "This review covers the explicitly pinned f38 revision of PR939. It does not include subsequently advanced PR939 head a6b9328966ca925d2840ffad3b0dcf5b567a185e.",
+  "working_tree_boundary": "Reviewed commit732 only. Subsequently staged PR940 acceptance documents are outside this commit identity and require their own final commit binding.",
+  "stage_history": [
+    {
+      "label": "platform_922",
+      "commit": "002bc631b79bc6218c578ad1724609769687de49",
+      "tree": "40e0dd24bfc7863cf71c6ad849c1208dae6693b2",
+      "parents": [
+        "3cf61ec541b482ddbecfb6098764190e863e76e4",
+        "66fa78aa12c65e67ceb5a05e48e3b949c6b0915d"
+      ]
+    },
+    {
+      "label": "bridge_939",
+      "commit": "f38ad58693bcaeac17c513ff0ecd89fcbc5cb635",
+      "tree": "5e4fb4aaa9ab28fe80532205dccfdc99cfa5d125",
+      "parents": [
+        "eeec2ba01e1b672c674fd07c0e1a72650055cb31"
+      ]
+    },
+    {
+      "label": "merge_platform",
+      "commit": "8d16a669fcb42ff46964188e7f207ad367e8d403",
+      "tree": "5776c3694ede698a0022d9b5914532856053cc78",
+      "parents": [
+        "002bc631b79bc6218c578ad1724609769687de49",
+        "f38ad58693bcaeac17c513ff0ecd89fcbc5cb635"
+      ]
+    },
+    {
+      "label": "accepted_940",
+      "commit": "76eb8c7fd2f483347a336024bc3057f0af2e48f6",
+      "tree": "ef272b476c06dfd330b58c2d69214da408a31b8a",
+      "parents": [
+        "bbebbdb2ab790b06f4759b94e66f5b6bb8b5527e"
+      ]
+    },
+    {
+      "label": "merge_940",
+      "commit": "4bbe884e122e4d8385fe724bef1e3b2965c0166a",
+      "tree": "d0d75f90ce5476234d58dde644c5010a20278d3a",
+      "parents": [
+        "8d16a669fcb42ff46964188e7f207ad367e8d403",
+        "76eb8c7fd2f483347a336024bc3057f0af2e48f6"
+      ]
+    },
+    {
+      "label": "apply_next",
+      "commit": "e1d79d7a76307d44ae80da070284d510c47e8095",
+      "tree": "1d8ae4b6fc80e37745e074c107ab3fe5d2b7b8bb",
+      "parents": [
+        "4bbe884e122e4d8385fe724bef1e3b2965c0166a"
+      ]
+    },
+    {
+      "label": "apply_native",
+      "commit": "801531331b1be76306f6392cb6bf3fe9efc25362",
+      "tree": "fc85dfc3a7b24e7e58261f50181fd7c7aa4f0655",
+      "parents": [
+        "e1d79d7a76307d44ae80da070284d510c47e8095"
+      ]
+    },
+    {
+      "label": "spelling_584",
+      "commit": "584b65e5bbdd666c9808b3f79961002c6d0f7961",
+      "tree": "0f1bb8873eb812e28f8e38fe8c85637968106690",
+      "parents": [
+        "002bc631b79bc6218c578ad1724609769687de49"
+      ]
+    },
+    {
+      "label": "merge_spelling",
+      "commit": "c49d50b3ba8b8916cc4bc2a32d3828f6ce8fecb9",
+      "tree": "33f20935dc8e80926f88ddb09357e277e495adfc",
+      "parents": [
+        "801531331b1be76306f6392cb6bf3fe9efc25362",
+        "584b65e5bbdd666c9808b3f79961002c6d0f7961"
+      ]
+    },
+    {
+      "label": "ffmpeg_fixture",
+      "commit": "8eecee14d063b43ed3e0a775824011621364cd95",
+      "tree": "87cf710c07997f60986eaa55b28cd1c816dcd4d8",
+      "parents": [
+        "c49d50b3ba8b8916cc4bc2a32d3828f6ce8fecb9"
+      ]
+    },
+    {
+      "label": "final",
+      "commit": "732a92168a981942a96aafd199403c1d5462bb06",
+      "tree": "ecf274d8727cf6f79c1b3f306ced09eb0bb5784d",
+      "parents": [
+        "8eecee14d063b43ed3e0a775824011621364cd95"
+      ]
+    }
+  ],
+  "accepted_inclusion": {
+    "accepted_6a": {
+      "changed_paths": 249,
+      "exact_accepted": 237,
+      "reconciled": 12,
+      "missing": 0,
+      "reverted_to_prior_base": 0,
+      "reconciled_paths": [
+        {
+          "path": ".github/workflows/carr-audio.yml",
+          "exact_final_donors": [
+            "bridge_939"
+          ],
+          "reason": "Exact pinned bridge939 workflow; retained platform reader checks."
+        },
+        {
+          "path": "carr-library/docs/WORK_STATUS_UK.md",
+          "exact_final_donors": [],
+          "reason": "Composition retains every exact DONE row from accepted6a and both pinned platform donors. New PR940 d5 rows reviewed separately."
+        },
+        {
+          "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+          "exact_final_donors": [
+            "next_native"
+          ],
+          "reason": "Exact independently reviewed d196 extension of the accepted native harness; execution on this global tree is a separate gate."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/desktop_app.py",
+          "exact_final_donors": [],
+          "reason": "Only composed runtime file: all AST outside DesktopSearchPanel equals platform merge4bbe; DesktopSearchPanel equals next70 apart from the retained localized invalid-topic refusal, corrected in732."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/federated_search.py",
+          "exact_final_donors": [
+            "accepted_940",
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact accepted940 localization preserves keys, source metadata and identity."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/live_reading.py",
+          "exact_final_donors": [
+            "platform_922",
+            "bridge_939",
+            "spelling_584"
+          ],
+          "reason": "Exact shared922/939 reader implementation, including settled-cancellation behavior."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/search_labels.py",
+          "exact_final_donors": [
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact reviewed next70 additive Desktop/Paged captions."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/search_panel.py",
+          "exact_final_donors": [
+            "accepted_940",
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact accepted940 base-search chrome."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+          "exact_final_donors": [
+            "bridge_939"
+          ],
+          "reason": "Exact pinned939 composition of accepted dialog localization and platform settlement/selection guards."
+        },
+        {
+          "path": "carr-library/tests/ui/test_federated_search.py",
+          "exact_final_donors": [
+            "accepted_940",
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact accepted940 regression set."
+        },
+        {
+          "path": "carr-library/tests/ui/test_reader_command_dispatch.py",
+          "exact_final_donors": [
+            "platform_922",
+            "spelling_584"
+          ],
+          "reason": "Exact922 fixture with actual native GetLastPosition contract, retaining the reader assertion."
+        },
+        {
+          "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+          "exact_final_donors": [
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact reviewed next70 source contract extension."
+        }
+      ]
+    },
+    "accepted_940": {
+      "changed_paths": 31,
+      "exact_accepted": 25,
+      "reconciled": 6,
+      "missing": 0,
+      "reverted_to_prior_base": 0,
+      "reconciled_paths": [
+        {
+          "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+          "exact_final_donors": [
+            "next_native"
+          ],
+          "reason": "Exact independently reviewed d196 extension of the accepted native harness; execution on this global tree is a separate gate."
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_runtime.py",
+          "exact_final_donors": [
+            "platform_922",
+            "bridge_939",
+            "spelling_584"
+          ],
+          "reason": "Exact922/939 runtime includes accepted940 fixes plus strict finite JSON, nesting and ambiguous manifest-name guards."
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "exact_final_donors": [
+            "platform_922",
+            "bridge_939",
+            "spelling_584"
+          ],
+          "reason": "Exact922/939 runtime preserves accepted940 OCR/interrupt behavior and adds typed limits, physical-page admission and bounded encrypted/oversized PDF guards."
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/search_labels.py",
+          "exact_final_donors": [
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact reviewed next70 additive Desktop/Paged captions."
+        },
+        {
+          "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+          "exact_final_donors": [],
+          "reason": "Composed using the real current builder API; all37 platform assertions and all39 accepted940 assertions retained by exact AST multiset."
+        },
+        {
+          "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+          "exact_final_donors": [
+            "next_ui",
+            "next_native"
+          ],
+          "reason": "Exact reviewed next70 source contract extension."
+        }
+      ]
+    }
+  },
+  "runtime_provenance": {
+    "source_tree_entries": 495,
+    "exact_known_donor_entries": 494,
+    "bounded_composed_entries": [
+      "carr-library/src/carr_library/ui/desktop_app.py"
+    ],
+    "missing_from_any_pinned_922_939_940_source_tree": {
+      "platform_922": [],
+      "bridge_939": [],
+      "accepted_940": []
+    },
+    "matrix": "readiness-global-composition-path-matrix.json",
+    "interpretation": "Exact source provenance is not execution or quality qualification for this new whole tree."
+  },
+  "merge_resolutions": {
+    "922_plus_939": {
+      "automatic_tree": "3c7b9025108be2ddb13dd7f207cc99559fe50391",
+      "actual_commit": "8d16a669fcb42ff46964188e7f207ad367e8d403",
+      "only_manual_differences": [
+        "carr-library/docs/WORK_STATUS_UK.md",
+        "carr-library/tests/ui/test_reader_command_dispatch.py"
+      ],
+      "reader_fixture_exact_922": true
+    },
+    "plus_940": {
+      "automatic_tree": "339368345af6bc22ea498597f78a71fa4dd3a03b",
+      "actual_commit": "4bbe884e122e4d8385fe724bef1e3b2965c0166a",
+      "only_manual_difference": [
+        "carr-library/tests/packaging/test_ocr_language_detector_inventory.py"
+      ]
+    },
+    "next_ui_delta": {
+      "source_base": "968ab2916da11aa258dbe19e9fdc16cb3a7f9fae",
+      "source_head": "70e10a2ac3719b994c6a8a2507c10c30b22d7b5c",
+      "changed_paths": 21,
+      "already_exact": 7,
+      "net_applied": 14,
+      "actual_application": "e1d79d7a76307d44ae80da070284d510c47e8095",
+      "nonexact_at_application": [
+        "DesktopSearchPanel presentation with platform refusal branch",
+        "Two headless fixtures use actual SearchPanel while retaining platform package globals and cases"
+      ]
+    }
+  },
+  "desktop_composition_proofs": {
+    "module_ast_outside_DesktopSearchPanel_exact_platform_4bbe": true,
+    "DesktopSearchPanel_ast_exact_next70_except_one_retained_localized_refusal": true,
+    "refusal_typed_index_admission_and_all_domain_worker_callbacks_unchanged": true,
+    "only_discovered_defect": "The retained refusal called an undefined tr after the local binding was removed; fixed as self._caption in732.",
+    "independent_fix_review": {
+      "file": "readiness-invalid-topic-independent-review.json",
+      "sha256": "d03040ac521df827cee2847e83e8a628bf2e8a419b654b04b2b61b8ca89b25fb",
+      "bytes": 3272
+    },
+    "initial_failure_evidence_retained": {
+      "file": "global-composition-invalid-topic-finding.json",
+      "sha256": "f92b56f6a3d7eeee7f051501128d791a773b4aa2a19f33b69817abf29532fbdc",
+      "bytes": 1017
+    }
+  },
+  "fixture_compositions": {
+    "carr-library/tests/ui/test_desktop_handlers.py": {
+      "all_existing_test_function_ast_unchanged": true,
+      "test_functions": 46,
+      "change": "Actual SearchPanel base and load_class import only; platform package globals retained."
+    },
+    "carr-library/tests/ui/test_desktop_query_jobs.py": {
+      "all_existing_test_function_ast_unchanged": true,
+      "test_functions": 11,
+      "change": "Actual SearchPanel base and load_class import only; platform package globals retained."
+    }
+  },
+  "ocr_inventory": {
+    "platform_assertions": 37,
+    "accepted940_assertions": 39,
+    "final_assertions": 39,
+    "all_assertion_AST_multisets_retained": true,
+    "builder_API": "read_lock; load_runtime_sbom(raw bytes); validate_runtime_sbom(bom,pins)",
+    "strong_cyclonedx_identity_and_unique_references_retained": true
+  },
+  "exact_followups": {
+    "native_harness": {
+      "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+      "donor": "d196b6ec4be8ebccf511a6913e7a298a8e28b423",
+      "blob": "c3c96a335f86745d16ed5e5633f186961ef4b5ec"
+    },
+    "spelling_inventory": {
+      "donor": "584b65e5bbdd666c9808b3f79961002c6d0f7961",
+      "paths": [
+        ".github/workflows/carr-managed-update.yml",
+        "carr-library/tests/spelling/test_component.py"
+      ]
+    },
+    "ffmpeg_fixture": {
+      "file": "readiness-ffmpeg-fixture-independent-review.json",
+      "sha256": "c6383110c9878cede13eb70a62cc7bf1605f5436048a9915875809b995539d82",
+      "bytes": 2965
+    }
+  },
+  "completion_records": {
+    "prior_exact_done_rows_retained": {
+      "accepted_6a": {
+        "exact_rows": 15,
+        "missing": 0
+      },
+      "platform_922": {
+        "exact_rows": 36,
+        "missing": 0
+      },
+      "bridge_939": {
+        "exact_rows": 19,
+        "missing": 0
+      }
+    },
+    "new_four_PR940_rows_reviewed_at_separate_docs_commit": {
+      "file": "completion-work-status-independent-review.json",
+      "sha256": "507702523b89713639ca8fe74bea4c6e68e60a9bfd92427c7573aa59978539d3",
+      "bytes": 1450
+    },
+    "done_scope": "Existing bounded results remain tied to their original executed revisions; no whole-product DONE implied."
+  },
+  "related_production_review": {
+    "file": "pr922-critical-production-independent-review.json",
+    "sha256": "da256025e8be7a6b5d20826f9d3a3d1752f3b65777b0d2869b81d8418a4c6b4e",
+    "bytes": 6466
+  },
+  "path_matrix": {
+    "file": "readiness-global-composition-path-matrix.json",
+    "sha256": "f0289eb204b6b32c02252b860e9a91a88f630b2dcc486cfda5713d228813eda2",
+    "bytes": 400782
+  },
+  "remaining_findings": [],
+  "qualification_limits": [
+    "No PASS is transferred from donor trees to the final composite source tree.",
+    "Actual final global source/native/installed runs remain separate evidence, including Windows FFmpeg denial behavior.",
+    "This review does not accept full-platform readiness, physical keyboard/NVDA, real engine/model quality, live Word/Zotero, or an installed release."
+  ]
+}

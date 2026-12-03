@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
 from tempfile import TemporaryFile
 import time
 
@@ -21,6 +22,7 @@ from defusedxml import ElementTree
 from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from ..extract.document_formats import extract_document
 from .models import ConversionError, ConversionUnavailable
+from .office_profile import PROFILE_BYTES, admit_profile
 
 
 FILTERS = {
@@ -37,7 +39,6 @@ _FILES = ('program/soffice.bin', *(_REGISTRY + name for name in
 _MAX_COMPONENT = 256 * 1024**2
 _MAX_REGISTRY = 16 * 1024**2
 MAX_STAGE_ENTRIES = 4096
-PROFILE_BYTES = 64 * 1024**2
 _NS = '{http://openoffice.org/2001/registry}'
 
 # These are public LibreOffice configuration properties. The source and native
@@ -217,11 +218,31 @@ def _runtime_lease(selection):
         yield
 
 
-def _stage_usage(stage, maximum, deadline):
+def _stage_entry_disappeared(root, path):
+    """Confirm a missing descendant without treating unsafe ancestors as absent."""
+    current = root
+    for part in path.relative_to(root).parts:
+        current = current / part
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            return True
+        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+            return False
+    return False
+
+
+def _stage_usage(stage, maximum, deadline, *, max_entries=None, expected_identity=None):
     """Bound profile, intermediates and transient files without following links."""
     from .adapters import _remaining
     root = checked_directory(stage)
     before = root.stat()
+    if expected_identity is not None and (before.st_dev, before.st_ino) != expected_identity:
+        raise ConversionError('Private LibreOffice profile was replaced.')
+    if max_entries is None:
+        max_entries = MAX_STAGE_ENTRIES
+    if max_entries < 0:
+        raise ConversionError('Selected LibreOffice staging exceeds its entry budget.')
     pending, count, size = [(root, 0)], 0, 0
     while pending:
         directory, depth = pending.pop()
@@ -231,7 +252,7 @@ def _stage_usage(stage, maximum, deadline):
                 for entry in entries:
                     _remaining(deadline)
                     count += 1
-                    if count > MAX_STAGE_ENTRIES or depth > 16:
+                    if count > max_entries or depth > 16:
                         raise ConversionError('Selected LibreOffice staging exceeds its entry budget.')
                     try:
                         info = entry.stat(follow_symlinks=False)
@@ -250,26 +271,53 @@ def _stage_usage(stage, maximum, deadline):
                         # The owned native child can remove its transient files.
                         # Permission, enumeration and unsafe-path failures stay errors.
                         continue
+                    except ValueError as exc:
+                        # checked_directory (also called by regular_file) reports
+                        # a vanished directory as ValueError, not FileNotFoundError.
+                        # Do not suppress other validation failures, or disappearance
+                        # through a newly substituted link/reparse point.
+                        if (str(exc) != 'The project directory does not exist.'
+                                or not _stage_entry_disappeared(root, Path(entry.path))):
+                            raise
+                        continue
         except FileNotFoundError:
             if directory == root:
                 raise
     after = checked_directory(root).stat()
     if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
         raise ConversionError('Private LibreOffice staging was replaced.')
+    return count, size
 
 
-def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROFILE_BYTES):
+def _native_usage(stage, maximum, deadline, external_profile):
+    count, size = _stage_usage(stage, maximum, deadline)
+    if external_profile is not None:
+        path, identity = external_profile
+        # Both trees share the original aggregate budget. Count the new profile
+        # root itself as the directory entry it occupied in the original stage.
+        _stage_usage(path, min(PROFILE_BYTES, maximum - size), deadline,
+                     max_entries=MAX_STAGE_ENTRIES - count - 1,
+                     expected_identity=identity)
+
+
+def _run(args, stage, deadline, *, output=None, output_limit=0,
+         stage_limit=PROFILE_BYTES, external_profile=None):
     from .adapters import _remaining
     environment = {key: value for key, value in os.environ.items()
                    if key in ('SYSTEMROOT', 'WINDIR', 'LANG')}
     environment['PATH'] = (os.pathsep.join((str(Path(args[0]).parent),
         str(Path(environment.get('SYSTEMROOT', 'C:/Windows')) / 'System32')))
         if os.name == 'nt' else os.defpath)
+    if sys.platform.startswith('linux'):
+        # Python's UTF-8 mode does not set the locale of the native process.
+        # With LANG unset or C, LibreOffice may hang on non-ASCII paths.
+        # Use the same deterministic UTF-8 locale for version and conversion.
+        environment.update(LANG='C.UTF-8', LC_ALL='C.UTF-8')
     environment.update(TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage),
                        SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1')
     with TemporaryFile() as stdout, TemporaryFile() as stderr:
         _remaining(deadline)
-        _stage_usage(stage, stage_limit, deadline)
+        _native_usage(stage, stage_limit, deadline, external_profile)
         process = subprocess.Popen([str(arg) for arg in args], cwd=stage, env=environment,
             stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, shell=False,
             start_new_session=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
@@ -280,7 +328,7 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
                     raise ConversionError('Selected LibreOffice diagnostics exceeded their byte budget.')
                 if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:
                     raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
-                _stage_usage(stage, stage_limit, deadline)
+                _native_usage(stage, stage_limit, deadline, external_profile)
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
@@ -294,7 +342,7 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
             process.wait()
 
 
-def office_records(source, data, suffix, budget, deadline, selection):
+def office_records(source, data, suffix, budget, deadline, selection, *, profile_receipt=None):
     if suffix in ('.doc', '.ppt', '.xls') and not data.startswith(bytes.fromhex('d0cf11e0a1b11ae1')):
         raise ConversionError('Legacy Office input must be its actual binary compound document; renamed text is not accepted.')
     if suffix == '.wpd' and not data.startswith(b'\xffWPC'):
@@ -302,10 +350,14 @@ def office_records(source, data, suffix, budget, deadline, selection):
     if suffix == '.pdb' and (len(data) < 78 or data[60:68] != b'TEXtREAd'):
         raise ConversionError('Only PalmDoc TEXt/REAd PDB containers are enabled; other PDB subtypes need explicit adapters.')
     executable = _admit(selection, suffix, deadline)
-    profile, output_dir = source.parent / 'libreoffice-profile', source.parent / 'office-output'
-    if os.path.lexists(profile) or os.path.lexists(output_dir):
+    output_dir = source.parent / 'office-output'
+    profile, identity = ((source.parent / 'libreoffice-profile', None)
+                         if profile_receipt is None else admit_profile(profile_receipt, source.parent))
+    if (identity is None and os.path.lexists(profile)) or os.path.lexists(output_dir):
         raise ConversionError('Private LibreOffice staging already exists.')
-    (profile / 'user').mkdir(parents=True, mode=0o700)
+    # An external root was created by the parent. Never recreate it if it vanished.
+    (profile / 'user').mkdir(parents=identity is None, mode=0o700)
+    profile_options = {'external_profile': (profile, identity)} if identity is not None else {}
     output_dir.mkdir(mode=0o700)
     with (profile / 'user/registrymodifications.xcu').open('xb') as stream:
         stream.write(PROFILE)
@@ -316,7 +368,8 @@ def office_records(source, data, suffix, budget, deadline, selection):
     with _runtime_lease(selection):
         _admit(selection, suffix, deadline)
         stage_limit = 2 * budget.max_source_bytes + PROFILE_BYTES
-        version, _ = _run([*base, '--version'], source.parent, deadline, stage_limit=stage_limit)
+        version, _ = _run([*base, '--version'], source.parent, deadline,
+                          stage_limit=stage_limit, **profile_options)
         version = version.decode('utf-8', 'strict').strip()
         if not re.fullmatch(r'LibreOffice(?:Dev)? [0-9][^\r\n\x00]{0,240}', version):
             raise ConversionUnavailable('The selected executable did not identify a bounded LibreOffice runtime.')
@@ -326,7 +379,7 @@ def office_records(source, data, suffix, budget, deadline, selection):
         _, warnings = _run([*base, '--infilter=' + input_filter,
             '--convert-to', output_suffix + ':' + export_filter, '--outdir', output_dir, source],
             source.parent, deadline, output=output, output_limit=budget.max_source_bytes,
-            stage_limit=stage_limit)
+            stage_limit=stage_limit, **profile_options)
         _admit(selection, suffix, deadline)
     if {path.name for path in output_dir.iterdir()} != {output.name}:
         raise ConversionError('Selected LibreOffice did not produce its single declared intermediate.')

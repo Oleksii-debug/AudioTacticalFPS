@@ -7,7 +7,6 @@ untrusted process while an operation is running.
 """
 from collections import Counter
 from contextlib import contextmanager
-from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 import math
@@ -22,10 +21,10 @@ from filelock import FileLock, Timeout
 
 from ..catalog.intake import MAX_BYTES
 from ..catalog.membership import Catalog
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, config_dict
 from ..extract.document_formats import MIME_SUFFIXES
 from .pipeline import canonical
-from .worker import load_request, prepare_request
+from .worker import load_request, prepare_request, _read_sidecar, _validate_sidecar_value
 
 
 MAX_BATCH = 16 * 1024 * 1024
@@ -42,8 +41,14 @@ _ROW_KEYS = {'row_id', 'work_id', 'edition_id', 'request_id', 'source', 'file', 
 
 
 def _text(value, limit, *, empty=True):
-    return (isinstance(value, str) and len(value) <= limit and '\x00' not in value
-            and (empty or bool(value)))
+    if (not isinstance(value, str) or len(value) > limit or '\x00' in value
+            or (not empty and not value)):
+        return False
+    try:
+        value.encode('utf-8', errors='strict')
+    except UnicodeError:
+        return False
+    return True
 
 
 def _regular(path, *, missing=False):
@@ -133,7 +138,8 @@ class ImportBatchStore:
                     or not _text(row['message'], 4000)
                     or (row['duplicate_of'] is not None and not _text(row['duplicate_of'], 32768))
                     or (row['result'] is not None and (not isinstance(row['result'], dict)
-                        or len(canonical(row['result']).encode('utf-8')) > 64_000))):
+                        or len(json.dumps(row['result'], ensure_ascii=False, allow_nan=False,
+                                          separators=(',', ':')).encode('utf-8')) > 64_000))):
                 raise ValueError('Invalid import batch row.')
             for key, identities in seen.items():
                 identity = row[key]
@@ -157,43 +163,38 @@ class ImportBatchStore:
                 or any(type(value) is not int for value in record['counts'].values())
                 or record['counts'] != counts):
             raise ValueError('Import batch summary differs from its rows.')
+        if record['state'] != self._summary_state(counts, paused=record['state'] == 'paused'):
+            raise ValueError('Import batch state differs from its rows.')
         return record
 
     def _load(self, batch_id):
         path = self._path(batch_id)
-        info = _regular(path)
-        if info.st_size > MAX_BATCH:
-            raise ValueError('Import batch journal exceeds its size limit.')
-        with path.open('rb') as stream:
-            opened = os.fstat(stream.fileno())
-            if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
-                raise ValueError('Import batch journal changed during read.')
-            raw = stream.read(MAX_BATCH + 1)
-        if len(raw) > MAX_BATCH:
-            raise ValueError('Import batch journal exceeds its size limit.')
         try:
-            record = json.loads(raw)
+            record = _read_sidecar(path, MAX_BATCH, 'batch journal')
             return self._validate(record, batch_id)
         except (KeyError, TypeError, UnicodeError, RecursionError) as exc:
             raise ValueError('Invalid import batch journal.') from exc
+
+    @staticmethod
+    def _summary_state(counts, *, paused=False):
+        if counts['running']:
+            return 'running'
+        if counts['queued']:
+            return 'paused' if paused else 'queued'
+        if counts['failed'] or counts['quarantined'] or counts['rejected']:
+            return 'attention'
+        return 'complete'
 
     @staticmethod
     def _refresh(record, *, paused=False):
         counts = dict.fromkeys(STATES, 0)
         counts.update(Counter(row['state'] for row in record['rows']))
         record.update(counts=counts, total=len(record['rows']), updated=_now())
-        if counts['running']:
-            state = 'running'
-        elif counts['queued']:
-            state = 'paused' if paused else 'queued'
-        elif counts['failed'] or counts['quarantined'] or counts['rejected']:
-            state = 'attention'
-        else:
-            state = 'complete'
-        record['state'] = state
+        record['state'] = ImportBatchStore._summary_state(counts, paused=paused)
 
     def _store(self, record, *, create=False, paused=False):
         self._refresh(record, paused=paused)
+        _validate_sidecar_value(record)
         self._validate(record, record['batch_id'])
         raw = (canonical(record) + '\n').encode('utf-8')
         if len(raw) > MAX_BATCH:
@@ -203,9 +204,14 @@ class ImportBatchStore:
         if create and existing is not None:
             raise ValueError('Import batch identity already exists.')
         temporary = path.with_name(path.stem + '-' + uuid4().hex + '.tmp')
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        owner = None
         try:
-            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(descriptor)
+            owner = (info.st_dev, info.st_ino)
+            stream = os.fdopen(descriptor, 'wb')
+            descriptor = None  # The stream now owns the descriptor.
+            with stream:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -221,17 +227,33 @@ class ImportBatchStore:
                 finally:
                     os.close(directory)
         finally:
-            temporary.unlink(missing_ok=True)
+            if descriptor is not None:
+                # Stream adoption failed; do not leak the original descriptor.
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+            if owner is not None:
+                # Only remove the stage acquired by this writer, not a
+                # different operation's file at the same name.
+                try:
+                    current = temporary.lstat()
+                except FileNotFoundError:
+                    pass
+                else:
+                    if (current.st_dev, current.st_ino) == owner:
+                        temporary.unlink(missing_ok=True)
 
     def plan(self, workspace, paths, *, collections=(), recursive=True,
              config=None, cancelled=lambda: False):
         from .batch_scan import MAX_EXISTING_ASSETS, scan_paths
+        from .writer_guard import exclusive_writer
         if (not isinstance(collections, (list, tuple)) or len(collections) > 128
                 or type(recursive) is not bool or not callable(cancelled)):
             raise ValueError('Invalid import batch options.')
         collections = tuple(dict.fromkeys(collections))
         config = config or Config()
-        settings = asdict(config)
+        settings = config_dict(config)
         Config(**settings)
         self._authorize(workspace, collections)
         with self.app.read(workspace) as db:
@@ -250,7 +272,8 @@ class ImportBatchStore:
                       workspace=workspace, created=_now(), updated=_now(), state='queued',
                       collections=list(collections), recursive=recursive, config=settings,
                       rows=rows, counts={}, total=len(rows))
-        with self._lock(record['batch_id']):
+        with exclusive_writer(self.root), self._lock(record['batch_id']):
+            self._scan_slot()
             self._store(record, create=True, paused=bool(cancelled()))
         return _copy(record)
 
@@ -305,7 +328,7 @@ class ImportBatchStore:
         check()
         roots = selected_paths(paths, recursive, check)
         collections = tuple(dict.fromkeys(collections))
-        settings = asdict(config or Config())
+        settings = config_dict(config or Config())
         Config(**settings)
         with exclusive_writer(self.root):
             self._authorize(workspace, collections)
@@ -338,7 +361,7 @@ class ImportBatchStore:
             if value is not None and (type(value) is not int or not 1 <= value <= maximum):
                 raise ValueError('Choose bounded file and entry budgets for the next scan page.')
         if timeout is not None and (type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not 0 < timeout <= 3600):
+                or not 0 < timeout <= 3600 or not math.isfinite(timeout)):
             raise ValueError('Choose a scan time budget between zero and 3600 seconds.')
         def check():
             if cancelled():
@@ -429,7 +452,7 @@ class ImportBatchStore:
             row.update(replacement)
             changed = True
         if changed:
-            self._refresh(record)
+            self._refresh(record, paused=record['state'] == 'paused')
             self._validate(record, record['batch_id'])
         return record
 
@@ -474,7 +497,7 @@ class ImportBatchStore:
             row['state'] = 'queued' if included else 'excluded'
             if included:
                 row.update(duplicate_of=None, message='')
-            self._store(record)
+            self._store(record, paused=record['state'] == 'paused')
             return _copy(record)
 
     @staticmethod
@@ -494,7 +517,7 @@ class ImportBatchStore:
     def run(self, workspace, batch_id, *, cancelled=lambda: False, timeout=120.0,
             retry_failed=False, progress=None):
         if (not callable(cancelled) or type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not 0.1 <= timeout <= 600
+                or not 0.1 <= timeout <= 600 or not math.isfinite(timeout)
                 or type(retry_failed) is not bool or (progress is not None and not callable(progress))):
             raise ValueError('Invalid import batch execution options.')
         self._authorize(workspace)
@@ -515,6 +538,8 @@ class ImportBatchStore:
                 if stop():
                     break
                 if row['state'] in ('complete', 'duplicate', 'rejected', 'excluded'):
+                    continue
+                if row['state'] in ('failed', 'quarantined') and not retry_failed:
                     continue
                 self._authorize(workspace, record['collections'])
                 # A separate batch may have completed since this plan was made.
@@ -540,8 +565,6 @@ class ImportBatchStore:
                 if request.get('state') == 'complete' and isinstance(request.get('result'), dict):
                     self._result(row, request['result'])
                     save(record)
-                    continue
-                if row['state'] in ('failed', 'quarantined') and not retry_failed:
                     continue
                 if stop():
                     break

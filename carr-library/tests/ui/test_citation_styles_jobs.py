@@ -18,7 +18,9 @@ from carr_library.ui.citation_styles_dialog import create_citation_styles_dialog
 class Control:
     def __init__(self, *args, **kwargs):
         self.value = kwargs.get('value', '')
-        self.label = kwargs.get('label', '')
+        self.label = kwargs.get('label', args[2] if len(args) > 2 else '')
+        self.title = kwargs.get('title', '')
+        self.parent = args[0] if args else None
         self.choices = list(kwargs.get('choices', ()))
         self.selection = -1
         self.enabled = True
@@ -31,6 +33,7 @@ class Control:
     def SetValue(self, value): self.value = value
     def SetSelection(self, value): self.selection = value
     def GetSelection(self): return self.selection
+    def GetParent(self): return self.parent
     def Append(self, value): self.choices.append(value)
     def SetString(self, index, value): self.choices[index] = value
     def Enable(self, value): self.enabled = value
@@ -70,10 +73,19 @@ class DeferredExecutor:
 
 
 @pytest.fixture
-def form(tmp_path, monkeypatch):
+def form(tmp_path, monkeypatch, request):
     wx = ModuleType('wx')
     for name in ('Dialog', 'BoxSizer', 'FlexGridSizer', 'StaticText', 'Choice', 'Button', 'TextCtrl'):
         setattr(wx, name, Control)
+    created = []
+    def factory(kind):
+        def make(*args, **kwargs):
+            control = Control(*args, **kwargs)
+            created.append((kind, control))
+            return control
+        return make
+    for kind in ('StaticText', 'Choice', 'TextCtrl', 'Button'):
+        setattr(wx, kind, factory(kind))
     constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
         'EXPAND', 'ALL', 'ALIGN_CENTER_VERTICAL', 'TE_MULTILINE', 'TE_READONLY',
         'LEFT', 'RIGHT', 'BOTTOM', 'ALIGN_RIGHT', 'ID_CANCEL', 'ID_OK', 'EVT_BUTTON',
@@ -94,7 +106,7 @@ def form(tmp_path, monkeypatch):
     wx.TextDataObject = lambda value: value
     monkeypatch.setitem(sys.modules, 'wx', wx)
     executor = DeferredExecutor()
-    dialog = create_citation_styles_dialog(None,
+    dialog = create_citation_styles_dialog(N(ui_language=getattr(request, 'param', 'en')),
         N(workspace='selected-library', library=N(root=tmp_path / 'private')),
         selected_identity='selected-reference', executor=executor)
     dialog.workbench = N(preview=Mock(), check=Mock(),
@@ -106,7 +118,7 @@ def form(tmp_path, monkeypatch):
             callback(*args)
 
     return N(dialog=dialog, executor=executor, wx=wx, drain=drain, destination=destination,
-             private=tmp_path / 'private')
+             private=tmp_path / 'private', created=created)
 
 
 def preview(text):
@@ -496,3 +508,110 @@ def test_saved_export_with_cleanup_warning_remains_successful_and_accessible(for
     assert warning in dialog.status.value and 'not exported' not in dialog.status.value
     assert dialog.status.focused and dialog.pending is None
     assert dialog.generate.enabled and dialog.export_button.enabled
+
+
+@pytest.mark.parametrize('form,title,scope,name', [
+    ('en', 'Citation styles and bibliography', 'Selected reference only', 'Preview formatting'),
+    ('uk', 'Стилі цитування та бібліографія', 'Лише вибране джерело', 'Переглянути оформлення'),
+], indirect=['form'])
+def test_interface_language_preserves_csl_language_and_identity(form, title, scope, name):
+    dialog = form.dialog
+    assert dialog.title == title and dialog.name == title
+    assert dialog.scope_choice.choices[1] == scope
+    assert dialog.generate.name == name
+    assert dialog.style_choice.choices == [style.title for style in dialog.styles]
+    dialog.on_preview()
+    kwargs = form.executor.calls[0][2]
+    assert kwargs == {'identity': 'selected-reference', 'style': dialog.styles[0].id,
+                      'locale': 'en-US', 'name_mode': 'literal'}
+
+
+@pytest.mark.parametrize('form', ['uk'], indirect=True)
+def test_ukrainian_preview_and_copy_preserve_literal_formatted_text(form):
+    text = 'Source {name}: Ångström & Джерело\nCitation {error}.'
+    form.dialog.workbench.preview.return_value = preview(text)
+    form.dialog.on_preview()
+    form.executor.finish(0)
+    form.drain()
+    assert form.dialog.output.value == text
+    assert form.dialog.status.value.startswith('Оформлено джерел: 1.')
+    form.dialog.workbench.copy_text.return_value = text
+    form.dialog.on_copy('citations')
+    form.dialog.workbench.copy_text.assert_called_once_with(form.dialog.preview, part='citations')
+    form.wx.TheClipboard.SetData.assert_called_once_with(text)
+    assert form.dialog.status.value == 'Приклади посилань скопійовано.'
+
+
+@pytest.mark.parametrize('form', ['uk'], indirect=True)
+def test_ukrainian_export_keeps_format_extension_and_exact_destination(form):
+    form.dialog.preview = preview('Exact citations')
+    form.wx.SingleChoiceDialog.return_value.GetSelection = lambda: 2
+    destination = form.destination.with_name('Автор {name}.docx')
+    form.wx.FileDialog.return_value.GetPath = lambda: str(destination)
+    form.dialog.on_export()
+    assert form.executor.calls[0][2]['format'] == 'docx'
+    assert form.executor.calls[0][1] == (form.dialog.preview, str(destination))
+    picker = form.wx.FileDialog.call_args
+    assert picker.args[1] == 'Зберегти оформлену бібліографію'
+    assert picker.kwargs['defaultFile'] == 'bibliography.docx'
+    assert picker.kwargs['wildcard'] == 'Документ Word (*.docx)|*.docx'
+    assert form.executor.calls[0][2]['approval'].requested == destination.absolute()
+
+
+@pytest.mark.parametrize('form', ['uk'], indirect=True)
+def test_ukrainian_overwrite_question_keeps_no_default_and_decline(form):
+    form.dialog.preview = preview('New citation output')
+    form.destination.write_bytes(b'Keep original')
+    form.wx.MessageDialog.return_value.ShowModal = lambda: form.wx.ID_NO
+    form.dialog.on_export()
+    question = form.wx.MessageDialog.call_args
+    assert question.args[1] == 'Замінити наявний файл бібліографії?\n' + str(form.destination)
+    assert question.kwargs['style'] & form.wx.NO_DEFAULT
+    assert not form.executor.calls and form.destination.read_bytes() == b'Keep original'
+
+
+@pytest.mark.parametrize('form', ['uk'], indirect=True)
+def test_ukrainian_error_chrome_preserves_unknown_diagnostic(form):
+    diagnostic = 'Untranslated worker detail {path}: Ångström & literal'
+    form.dialog.workbench.preview.side_effect = RuntimeError(diagnostic)
+    form.dialog.on_preview()
+    form.executor.finish(0)
+    form.drain()
+    assert form.dialog.status.value == 'Оформлення не завершено: ' + diagnostic
+    assert form.dialog.preview is None and not form.dialog.copy_bibliography.enabled
+
+
+@pytest.mark.parametrize('form', ['uk'], indirect=True)
+def test_ukrainian_invalid_selection_is_localized_without_submission(form):
+    form.dialog.style_choice.SetSelection(-1)
+    form.dialog.on_preview()
+    assert not form.executor.calls
+    assert form.dialog.status.value == (
+        'Оформлення не завершено: Виберіть установлений стиль або явно завантажте власний файл CSL.')
+
+
+@pytest.mark.parametrize('form', ['uk'], indirect=True)
+def test_ukrainian_regeneration_still_requires_explicit_new_document_consent(form):
+    form.wx.MessageDialog.return_value.ShowModal = lambda: form.wx.ID_NO
+    form.dialog.on_regenerate()
+    question = form.wx.MessageDialog.call_args
+    assert question.args[1].startswith('Створити НОВИЙ документ Word')
+    assert 'Ця дія не перевіряє цитати з джерел.' in question.args[1]
+    assert question.args[2] == 'Повторно створити документ із посиланнями'
+    assert question.kwargs['style'] & form.wx.NO_DEFAULT
+    form.wx.FileDialog.assert_not_called()
+    assert not form.executor.calls
+
+
+@pytest.mark.parametrize('form', ['en', 'uk'], indirect=True)
+@pytest.mark.parametrize('field', ['style_choice', 'scope_choice', 'names_choice',
+                                   'locale_choice', 'output', 'status'])
+def test_native_label_has_preceding_static_sibling(form, field):
+    control = getattr(form.dialog, field)
+    siblings = [(kind, item) for kind, item in form.created
+                if item.parent is control.parent]
+    index = next(i for i, (_, item) in enumerate(siblings) if item is control)
+    assert index > 0
+    kind, label = siblings[index - 1]
+    assert kind == 'StaticText'
+    assert label.label == control.name

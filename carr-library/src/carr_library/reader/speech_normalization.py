@@ -10,7 +10,10 @@ import math
 import re
 from time import perf_counter_ns
 
+from ..assistant.translation_literals import LINE_BREAK_CHARACTERS, backtick_run_links
+
 MAX_TEXT_CHARACTERS = 200_000
+MAX_STRESS_PREVIEW_CHARACTERS = 24_000
 MAX_OUTPUT_CHARACTERS = 1_000_000
 MAX_EDITS = 5_000
 MAX_TOKENS = 50_000
@@ -40,8 +43,9 @@ class SpeechOptions:
         if any(type(getattr(self, name)) is not str for name in ('mode', 'locale', 'date_format',
                 'decimal_mark', 'number_style', 'headings', 'tables', 'footnotes', 'code')):
             raise ValueError('Speech profile names and choices must be plain text.')
-        if (self.mode not in ('verbatim', 'speech') or self.locale not in ('', *LOCALES)
+        if (self.mode not in ('verbatim', 'speech', 'stress') or self.locale not in ('', *LOCALES)
                 or self.mode == 'speech' and self.locale not in LOCALES
+                or self.mode == 'stress' and self.locale != 'uk-UA'
                 or self.date_format not in ('iso', 'locale')
                 or self.decimal_mark not in ('locale', '.', ',')
                 or self.number_style not in ('cardinal', 'digits')):
@@ -51,10 +55,12 @@ class SpeechOptions:
                 raise ValueError('Speech expansion choices must be booleans.')
         if any(getattr(self, name) not in ACTIONS for name in ('headings', 'tables', 'footnotes', 'code')):
             raise ValueError('Choose keep, read or skip for each supported structure.')
-        if self.mode == 'verbatim' and (any(getattr(self, name) for name in
+        if self.mode != 'speech' and (any(getattr(self, name) for name in
                 ('numbers', 'dates', 'units', 'abbreviations', 'math', 'symbols'))
                 or any(getattr(self, name) != 'keep' for name in ('headings', 'tables', 'footnotes', 'code'))):
-            raise ValueError('Verbatim mode keeps all source text and structure exactly.')
+            if self.mode == 'verbatim':
+                raise ValueError('Verbatim mode keeps all source text and structure exactly.')
+            raise ValueError('Use the explicit speech rules mode for expansions and structure changes.')
 
 
 @dataclass(frozen=True)
@@ -88,11 +94,31 @@ def _text(value, maximum):
     return value
 
 
+def _edit_enabled(edit, options):
+    """Reject edits whose category was not selected in the reviewed profile."""
+    if options.mode == 'stress':
+        return edit.kind == 'stress'
+    if options.mode != 'speech':
+        return False
+    if edit.kind == 'unit':
+        match = _QUANTITY.fullmatch(edit.before)
+        return bool(match and (options.numbers or options.units
+                               or options.symbols and match.group(3) == '%'))
+    structural = {'heading': options.headings, 'table': options.tables,
+                  'footnote': options.footnotes, 'code': options.code}
+    if edit.kind in structural:
+        return structural[edit.kind] != 'keep'
+    return {'number': options.numbers, 'date': options.dates,
+            'abbreviation': options.abbreviations, 'math': options.math,
+            'symbol': options.symbols}.get(edit.kind, False)
+
+
 def validate_preview(preview):
     """Rebuild the exact source-bound proposal before the controller accepts it."""
     if not isinstance(preview, SpeechPreview) or not isinstance(preview.options, SpeechOptions):
         raise ValueError('Preview the current speech preparation before applying it.')
-    _text(preview.source, MAX_TEXT_CHARACTERS)
+    _text(preview.source, MAX_STRESS_PREVIEW_CHARACTERS
+          if preview.options.mode == 'stress' else MAX_TEXT_CHARACTERS)
     _text(preview.text, MAX_OUTPUT_CHARACTERS)
     if (type(preview.edits) is not tuple or len(preview.edits) > MAX_EDITS
             or type(preview.notices) is not tuple or len(preview.notices) > 32
@@ -103,14 +129,24 @@ def validate_preview(preview):
         if (not isinstance(edit, SpeechEdit) or type(edit.start) is not int or type(edit.end) is not int
                 or not offset <= edit.start < edit.end <= len(preview.source)
                 or edit.kind not in ('number', 'date', 'unit', 'abbreviation', 'math', 'symbol',
-                                     'heading', 'table', 'footnote', 'code')
+                                     'heading', 'table', 'footnote', 'code', 'stress')
+                or (edit.kind == 'stress') != (preview.options.mode == 'stress')
                 or preview.source[edit.start:edit.end] != edit.before
                 or type(edit.after) is not str or edit.before == edit.after):
             raise ValueError('The reviewed speech spans no longer match their source.')
+        if not _edit_enabled(edit, preview.options):
+            raise ValueError('The reviewed speech edit was not enabled in the selected profile.')
         reconstructed_length += edit.start - offset + len(edit.after)
         if reconstructed_length > MAX_OUTPUT_CHARACTERS:
             raise ValueError('The reviewed speech exceeds its output allowance.')
         _text(edit.after, MAX_OUTPUT_CHARACTERS)
+        if edit.kind == 'stress':
+            # Lexical review needs the complete token context, not a slice
+            # which can hide an existing stress mark outside its boundaries.
+            if edit.start != 0 or edit.end != len(preview.source):
+                raise ValueError('Review Ukrainian stress over the complete source passage.')
+            from .ukrainian_stress import validate_stress_result
+            validate_stress_result(edit.before, edit.after)
         pieces.extend((preview.source[offset:edit.start], edit.after))
         offset = edit.end
     if reconstructed_length + len(preview.source) - offset > MAX_OUTPUT_CHARACTERS:
@@ -121,6 +157,27 @@ def validate_preview(preview):
             or sha256(preview.text.encode('utf-8')).hexdigest() != preview.output_sha256
             or preview.options.mode == 'verbatim' and (preview.edits or preview.changed)):
         raise ValueError('The speech proposal is not bound to these exact source and output bytes.')
+    return preview
+
+
+def prepare_ukrainian_stress(text, root, *, cancelled=lambda: False):
+    if not callable(cancelled):
+        raise ValueError('Use a callable speech-preparation cancellation check.')
+    _text(text, MAX_STRESS_PREVIEW_CHARACTERS)
+    if cancelled():
+        raise InterruptedError('Speech preparation cancelled; no reading text was applied.')
+    from .ukrainian_stress import suggest_ukrainian_stress
+
+    proposed = suggest_ukrainian_stress(root, text, cancelled=cancelled)
+    if cancelled():
+        raise InterruptedError('Speech preparation cancelled; no reading text was applied.')
+    _text(proposed, MAX_OUTPUT_CHARACTERS)
+    edits = () if proposed == text else (SpeechEdit(0, len(text), text, proposed, 'stress'),)
+    preview = validate_preview(SpeechPreview(sha256(text.encode('utf-8')).hexdigest(),
+        sha256(proposed.encode('utf-8')).hexdigest(), text, proposed, SpeechOptions(mode='stress', locale='uk-UA'),
+        edits, ('Unambiguous dictionary stress suggestions. Review before applying.',)))
+    if cancelled():
+        raise InterruptedError('Speech preparation cancelled; no reading text was applied.')
     return preview
 
 
@@ -173,17 +230,23 @@ _FRACTIONS = (('десята', 'десятих'), ('сота', 'сотих'), ('
 
 def _number(token, options, *, feminine=False):
     sign = ''
-    if token[:1] in ('+', '-'):
+    if token[:1] in ('+', '-', '−'):
         sign, token = token[0], token[1:]
     marker = options.decimal_mark
     if marker == 'locale':
         marker = ',' if options.locale == 'uk-UA' else '.'
-    if not re.fullmatch(r'[0-9]+(?:[.,][0-9]+)?', token):
+    if not re.fullmatch(_UNSIGNED_NUM, token):
         return None
-    if len(token) > 25 or (',' in token or '.' in token) and marker not in token:
+    if (',' in token or '.' in token) and marker not in token:
         return None
     parts = token.split(marker)
     integer, fraction = parts[0], parts[1] if len(parts) == 2 else None
+    if any(separator in integer for separator in _GROUP_SEPARATORS):
+        if not re.fullmatch(_GROUPED_INTEGER, integer):
+            return None
+        integer = integer.translate(_REMOVE_GROUP_SEPARATORS)
+    if fraction is not None and not re.fullmatch(r'[0-9]+', fraction):
+        return None
     if len(integer) > (18 if options.number_style == 'digits' else 9):
         return None
     if options.number_style == 'cardinal' and len(integer) > 1 and integer.startswith('0'):
@@ -244,8 +307,30 @@ _UK_UNIT_ALIASES = dict(zip(
     ('m', 'cm', 'mm', 'km', 'kg', 'g', 'mg', 's', 'ms', 'min', 'h', 'Hz', 'kHz', 'MB', 'GB', 'l', 'ml', 'km/h', 'm/s', 'm²', 'm³')))
 _UNITS.update({alias: _UNITS[key] for alias, key in _UK_UNIT_ALIASES.items()})
 _UNIT_PATTERN = '|'.join(re.escape(key) for key in sorted(_UNITS, key=len, reverse=True))
-_NUM = r'[+-]?[0-9]+(?:[.,][0-9]+)?'
-_QUANTITY = re.compile(r'(' + _NUM + r')([ \t]*)(' + _UNIT_PATTERN + r')')
+# Only nonbreaking spaces explicitly bind digit groups; ordinary spaces
+# remain independent values. The scanner consumes malformed groups whole
+# so the finite numeric validator can refuse rather than speak a fragment.
+_GROUP_SEPARATORS = '\u00a0\u202f'
+_REMOVE_GROUP_SEPARATORS = str.maketrans('', '', _GROUP_SEPARATORS)
+_GROUPED_INTEGER = r'[0-9]{1,3}([\u00a0\u202f])[0-9]{3}(?:\1[0-9]{3})*'
+_DIGIT_RUN = r'[0-9]+(?:[\u00a0\u202f]+[0-9]+)*'
+_UNSIGNED_NUM = _DIGIT_RUN + r'(?:[.,]' + _DIGIT_RUN + r')?'
+_NUM = r'[+−-]?' + _UNSIGNED_NUM
+_UNIT_SPACE = r'[ \t\u00a0\u202f]*'
+# Preserve numeric-looking identifiers or malformed punctuation across a
+# nonbreaking group boundary instead of converting just their first digits.
+_GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
+                   r'(?:[\u00a0\u202f]+[0-9]\w*(?:[.,]\w+)*)+')
+_NUMBER_END = r'(?![\w]|[.,][0-9]|[\u00a0\u202f]+[0-9])'
+# Scientific notation is outside the finite spoken-math profile. Consume
+# the complete numeric expression before ordinary token handling can edit
+# only one side of it. Atomic operands prevent repartitioning digit runs.
+_SCIENTIFIC_NUM = _NUM + r'[eE][+−-]?' + _DIGIT_RUN
+_MATH_JOIN = r'[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*'
+_SCIENTIFIC_EXPRESSION = (r'(?<![\w.,])' + r'(?:(?>' + _NUM + r')' + _MATH_JOIN + r')*'
+                          + _SCIENTIFIC_NUM + r'(?:' + _MATH_JOIN + r'(?>'
+                          + _SCIENTIFIC_NUM + r'|' + _NUM + r'))*' + _NUMBER_END)
+_QUANTITY = re.compile(r'(' + _NUM + r')(' + _UNIT_SPACE + r')(' + _UNIT_PATTERN + r')')
 _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et cetera', 'approx.': 'approximately'}
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
 _ABBREVIATIONS = '|'.join(re.escape(key) for key in sorted(
@@ -269,16 +354,18 @@ _SYMBOLS = {
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
 _TOKEN = re.compile(
     r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-    r'|(?<![\w])[+-]?[0-9]+(?:[.,][0-9]+)?[eE][+-]?[0-9]+(?!\w)'
-    r'|`+[^`\r\n]*`+)'
+    r'|' + _SCIENTIFIC_EXPRESSION
+    + r'|(?<![\w])' + _SCIENTIFIC_NUM + r'(?!\w)'
+    r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'
-    r'|(?P<unit>(?<![\w.,])' + _NUM + r'[ \t]*(?:' + _UNIT_PATTERN + r')(?!\w))'
+    r'|(?P<unit>(?<![\w.,])' + _NUM + _UNIT_SPACE + r'(?:' + _UNIT_PATTERN + r')(?!\w))'
+    r'|(?P<grouped_literal>(?<![\w.,])(?!' + _NUM + _NUMBER_END + r')' + _GROUPED_LEXEME + r')'
     r'|(?P<identifier>(?<![\w.-])(?=[\w.-]*[0-9])(?:[^\W\d_][\w.-]*|[0-9][\w.-]*[^\W\d_][\w.-]*)(?!\w)'
     r'|(?<!\w)[0-9]+(?:,[0-9]+){2,}(?!\w))'
-    r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*' + _NUM + r')+(?![\w]|[.,][0-9]))'
+    r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*(?>' + _GROUPED_LEXEME + r'|' + _NUM + r'))+' + _NUMBER_END + r')'
     r'|(?P<abbreviation>(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w))'
-    r'|(?P<number>(?<![\w.,])' + _NUM + r'(?![\w]|[.,][0-9]))'
+    r'|(?P<number>(?<![\w.,])' + _NUM + _NUMBER_END + r')'
     r'|(?P<symbol>[' + re.escape(''.join(_SYMBOLS)) + r'])'
 )
 _EN_MONTHS = 'January February March April May June July August September October November December'.split()
@@ -317,11 +404,16 @@ def _date(token, options):
 
 
 def _ending(text):
-    return '\r\n' if text.endswith('\r\n') else text[-1:] if text.endswith(('\r', '\n')) else ''
+    return '\r\n' if text.endswith('\r\n') else text[-1:] if text and text[-1] in LINE_BREAK_CHARACTERS else ''
+
+
+def _line_content(line):
+    ending = _ending(line)
+    return line[:-len(ending)] if ending else line
 
 
 def _table_cells(line):
-    value = line.rstrip('\r\n').strip()
+    value = _line_content(line).strip()
     if '\\|' in value or '`' in value:
         raise ValueError('Escaped pipes or inline code in a table need manual reading-copy review.')
     if value.startswith('|'):
@@ -336,12 +428,17 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
     _text(text, MAX_TEXT_CHARACTERS)
     if not isinstance(options, SpeechOptions):
         raise TypeError('Use explicit SpeechOptions.')
+    if options.mode == 'stress':
+        raise ValueError('Choose the existing local KX-47 dictionary for stress suggestions.')
     if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout) or not .001 <= timeout <= 10):
+            or not .001 <= timeout <= 10 or not math.isfinite(timeout)):
         raise ValueError('Choose a speech-preview deadline between 0.001 and 10 seconds.')
+    if not callable(cancelled):
+        raise ValueError('Use a callable speech-preparation cancellation check.')
     numerator, denominator = float(timeout).as_integer_ratio()
     deadline = perf_counter_ns() + numerator * 1_000_000_000 // denominator
     edits, notices, tokens = [], set(), 0
+    emitted_length, emitted_end = 0, 0
 
     def check():
         if cancelled():
@@ -350,14 +447,22 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
             raise TimeoutError('Speech preparation reached its deadline. Select a smaller passage.')
 
     def add(start, end, replacement, kind):
+        nonlocal emitted_length, emitted_end
         check()
         if replacement == text[start:end]:
             return
         if len(edits) >= MAX_EDITS:
             raise ValueError('Speech preparation exceeds 5,000 edits. Select a smaller passage.')
-        if len(replacement) > MAX_OUTPUT_CHARACTERS:
+        # Edits are produced in source order. Charge the already determined
+        # output prefix before retaining another replacement, but do not charge
+        # the unprocessed suffix: a later explicit skip may shorten it.
+        if start < emitted_end:
+            raise ValueError('The prepared speech edits overlap.')
+        length = emitted_length + start - emitted_end + len(replacement)
+        if length > MAX_OUTPUT_CHARACTERS:
             raise ValueError('The prepared speech exceeds its output allowance.')
         edits.append(SpeechEdit(start, end, text[start:end], replacement, kind))
+        emitted_length, emitted_end = length, end
 
     uk = options.locale == 'uk-UA'
     def label(english, ukrainian):
@@ -365,7 +470,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
 
     def convert(match, following):
         kind, token = match.lastgroup, match.group()
-        if kind in ('protected', 'identifier'):
+        if kind in ('protected', 'identifier', 'grouped_literal'):
             return token, kind
         if kind == 'footnote':
             if options.footnotes == 'skip':
@@ -396,7 +501,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 return token, kind
             spoken = checked if options.numbers else number
             if options.units:
-                unsigned = number.lstrip('+-')
+                unsigned = number.lstrip('+-−').translate(_REMOVE_GROUP_SEPARATORS)
                 decimal = '.' in unsigned or ',' in unsigned
                 integer = int(re.split('[.,]', unsigned)[0])
                 noun = forms[5 if decimal else 2 + _plural(integer)] if uk else forms[0 if not decimal and integer == 1 else 1]
@@ -442,7 +547,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 return token, kind
             if token[0].isupper():
                 replacement = replacement[0].upper() + replacement[1:]
-            if not following.strip() or following.lstrip(' \t').startswith(('\r', '\n')):
+            if not following.strip() or following.lstrip(' \t').startswith(tuple(LINE_BREAK_CHARACTERS)):
                 replacement += '.'
             return replacement, kind
         if kind == 'number':
@@ -459,22 +564,46 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
 
     def plain(value, offset=None):
         nonlocal tokens
-        parts, end = [], 0
-        for match in _TOKEN.finditer(value):
+        linked_ends = {}
+        if '`' in value:
+            runs, following = backtick_run_links(value, check=check,
+                run_limit=MAX_TEXT_CHARACTERS, single_line=True)
+            for index, closing in enumerate(following):
+                check()
+                if closing is not None:
+                    linked_ends[runs[index][0]] = runs[closing][1]
+        parts, end, position, length = [], 0, 0, 0
+        while (match := _TOKEN.search(value, position)) is not None:
             check()
+            position = match.end()
+            if match.lastgroup == 'inline_ticks':
+                closing = linked_ends.get(match.start())
+                if closing is None:
+                    continue
             tokens += 1
             if tokens > MAX_TOKENS:
                 raise ValueError('The speech token allowance is exhausted. Select a smaller passage.')
+            if match.lastgroup == 'inline_ticks':
+                # Search ordinary tokens only after the literal closing run.
+                # A URL beginning earlier still consumes its own backticks.
+                length += closing - end
+                if length > MAX_OUTPUT_CHARACTERS:
+                    raise ValueError('The prepared speech exceeds its output allowance.')
+                parts.extend((value[end:match.start()], value[match.start():closing]))
+                end = position = closing
+                continue
             replacement, kind = convert(match, value[match.end():])
+            length += match.start() - end + len(replacement)
+            if length > MAX_OUTPUT_CHARACTERS:
+                raise ValueError('The prepared speech exceeds its output allowance.')
             parts.extend((value[end:match.start()], replacement))
             if offset is not None and replacement != match.group():
                 add(offset + match.start(), offset + match.end(), replacement, kind)
             end = match.end()
-        parts.append(value[end:])
-        result = ''.join(parts)
-        if len(result) > MAX_OUTPUT_CHARACTERS:
+        if length + len(value) - end > MAX_OUTPUT_CHARACTERS:
             raise ValueError('The prepared speech exceeds its output allowance.')
-        return result
+        parts.append(value[end:])
+        return ''.join(parts)
 
     check()
     if options.mode != 'verbatim':
@@ -486,13 +615,14 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
         while index < len(lines):
             check()
             line, first = lines[index], index
-            fence = re.match(r'^[ \t]{0,3}(`{3,}|~{3,})([^\r\n]*)', line)
+            content = _line_content(line)
+            fence = re.fullmatch(r'[ \t]{0,3}(`{3,}|~{3,})(.*)', content)
             if fence:
                 marker = fence.group(1)
                 index += 1
                 while index < len(lines):
                     check()
-                    if re.fullmatch(r'[ \t]{0,3}' + re.escape(marker[0]) + '{' + str(len(marker)) + r',}[ \t]*(?:\r\n|\r|\n)?', lines[index]):
+                    if re.fullmatch(r'[ \t]{0,3}' + re.escape(marker[0]) + '{' + str(len(marker)) + r',}[ \t]*', _line_content(lines[index])):
                         break
                     index += 1
                 closed = index < len(lines)
@@ -512,7 +642,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 continue
             is_table = False
             if '|' in line and index + 1 < len(lines) and '|' in lines[index + 1]:
-                separator = lines[index + 1].rstrip('\r\n').strip().strip('|')
+                separator = _line_content(lines[index + 1]).strip().strip('|')
                 is_table = len(separator.split('|')) >= 2 and all(re.fullmatch(r'[ \t]*:?-{3,}:?[ \t]*', cell)
                                                                     for cell in separator.split('|'))
             if is_table:
@@ -522,23 +652,44 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                     index += 1
                 raw = ''.join(lines[first:index])
                 if options.tables != 'keep':
-                    cells = [_table_cells(row) for row_index, row in enumerate(lines[first:index]) if row_index != 1]
-                    width = len(_table_cells(line))
-                    if width > 32 or len(cells) > 2000 or any(len(row) != width for row in cells):
-                        raise ValueError('Only simple consistent pipe tables of at most 32 columns and 2,000 rows can be prepared.')
+                    header = _table_cells(line)
+                    width = len(header)
+                    separator_cells = _table_cells(lines[first + 1])
+                    table_error = 'Only simple consistent pipe tables of at most 32 columns and 2,000 rows can be prepared.'
+                    if (not 2 <= width <= 32 or index - first - 1 > 2000
+                            or len(separator_cells) != width
+                            or any(re.fullmatch(r'[ \t]*:?-{3,}:?[ \t]*', cell) is None for cell in separator_cells)):
+                        raise ValueError(table_error)
+                    cells = [header]
+                    for row_index in range(first + 2, index):
+                        check()
+                        row = _table_cells(lines[row_index])
+                        if len(row) != width:
+                            raise ValueError(table_error)
+                        cells.append(row)
                     replacement = _ending(raw)
                     if options.tables == 'read':
                         ending = _ending(line) or '\n'
                         rows = []
+                        title = label('Table.', 'Таблиця.')
+                        length = len(title) + len(_ending(raw))
                         for row_index, row in enumerate(cells, 1):
                             check()
-                            columns = [label('Column ', 'Стовпець ') + _cardinal(column, options.locale) + ': ' + plain(cell)
-                                       for column, cell in enumerate(row, 1)]
-                            rows.append(label('Row ', 'Рядок ') + _cardinal(row_index, options.locale) + '. ' + '; '.join(columns))
-                        replacement = label('Table.', 'Таблиця.') + ending + ending.join(rows) + _ending(raw)
+                            row_label = label('Row ', 'Рядок ') + _cardinal(row_index, options.locale) + '. '
+                            length += len(ending) + len(row_label)
+                            columns = []
+                            for column, cell in enumerate(row, 1):
+                                check()
+                                value = label('Column ', 'Стовпець ') + _cardinal(column, options.locale) + ': ' + plain(cell)
+                                length += len(value) + (2 if columns else 0)
+                                if length > MAX_OUTPUT_CHARACTERS:
+                                    raise ValueError('The prepared speech exceeds its output allowance.')
+                                columns.append(value)
+                            rows.append(row_label + '; '.join(columns))
+                        replacement = title + ending + ending.join(rows) + _ending(raw)
                     add(offsets[first], offsets[first] + len(raw), replacement, 'table')
                 continue
-            footnote = re.match(r'^[ \t]{0,3}\[\^([A-Za-z0-9_-]{1,64})\]:[ \t]*(.*?)(?:\r\n|\r|\n)?$', line)
+            footnote = re.fullmatch(r'[ \t]{0,3}\[\^([A-Za-z0-9_-]{1,64})\]:[ \t]*(.*?)', content)
             if footnote:
                 index += 1
                 while index < len(lines) and (lines[index].startswith('    ') or lines[index].startswith('\t')):
@@ -553,7 +704,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                         replacement = label('Footnote ', 'Примітка ') + footnote.group(1) + ': ' + plain(body)
                     add(offsets[first], offsets[first] + len(raw), replacement, 'footnote')
                 continue
-            heading = re.match(r'^[ \t]{0,3}(#{1,6})[ \t]+(.*?)(?:\r\n|\r|\n)?$', line)
+            heading = re.fullmatch(r'[ \t]{0,3}(#{1,6})[ \t]+(.*?)', content)
             if heading:
                 if options.headings != 'keep':
                     replacement = _ending(line)
@@ -565,12 +716,10 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 plain(line, offsets[index])
             index += 1
     check()
+    if emitted_length + len(text) - emitted_end > MAX_OUTPUT_CHARACTERS:
+        raise ValueError('The prepared speech exceeds its output allowance.')
     pieces, offset = [], 0
-    output_length = len(text)
     for edit in edits:
-        output_length += len(edit.after) - len(edit.before)
-        if output_length > MAX_OUTPUT_CHARACTERS:
-            raise ValueError('The prepared speech exceeds its output allowance.')
         pieces.extend((text[offset:edit.start], edit.after))
         offset = edit.end
     pieces.append(text[offset:])

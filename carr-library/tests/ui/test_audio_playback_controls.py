@@ -127,7 +127,53 @@ def test_play_uses_pcm_master_and_the_explicit_selected_output_device(tmp_path):
     view.playback_device.GetSelection.return_value = 1
     view.playback_device_ids = [None, 7]
     view.play()
-    view.playback.play.assert_called_once_with(tmp_path / 'master.wav', device_id=7)
+    view.playback.play.assert_called_once_with(tmp_path / 'master.wav', device_id=7, segment_frames=[])
+
+def test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation(tmp_path):
+    view = studio()
+    view.editing_dirty = False
+    master = tmp_path / 'master.wav'
+    view.controller = SimpleNamespace(result={
+        'output': str(master),
+        'chapters': [{'start_frame': 320, 'title': 'Second'},
+                     {'start_frame': 0, 'title': 'First'}],
+        'playback_markers': [{'frame': 320, 'label': 'Cue'},
+                             {'frame': 17, 'label': 'Початок'}],
+    })
+    view.playback_device = Mock()
+    view.playback_device.GetSelection.return_value = 1
+    view.playback_device_ids = [None, 7]
+    view.play()
+    view.playback.play.assert_called_once_with(
+        master, device_id=7,
+        segment_frames=[(0, 'First'), (17, 'Marker: Початок'),
+                        (320, 'Second — Marker: Cue')])
+    view.playback.set_segments.assert_not_called()
+    view._error.assert_not_called()
+
+
+@pytest.mark.parametrize('chapter,marker', [
+    ({'start_frame': True, 'title': 'Invalid'}, None),
+    ({'start_frame': 0, 'title': '   '}, None),
+    ({'start_frame': 0, 'title': 'Valid'}, {'frame': 1.5, 'label': 'Invalid'}),
+    ({'start_frame': 0, 'title': 'Valid'}, {'frame': 1, 'label': 'Invalid\x00label'}),
+])
+def test_invalid_navigation_metadata_never_starts_playback(tmp_path, chapter, marker):
+    view = studio()
+    view.editing_dirty = False
+    view.controller = SimpleNamespace(result={
+        'output': str(tmp_path / 'master.wav'),
+        'chapters': [chapter],
+        'playback_markers': [] if marker is None else [marker],
+    })
+    view.playback_device = Mock()
+    view.playback_device.GetSelection.return_value = 0
+    view.playback_device_ids = [None]
+    view.play()
+    view.playback.play.assert_not_called()
+    view.playback.set_segments.assert_not_called()
+    assert isinstance(view._error.call_args.args[0], ValueError)
+
 
 
 def test_invalid_runtime_is_explained_without_blocking_the_runtime_chooser(monkeypatch):

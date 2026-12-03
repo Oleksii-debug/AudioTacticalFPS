@@ -14,7 +14,7 @@ import sqlite3
 from ..citations.anchors import Anchor, format_citation
 from .evidence_export import _block, _encoded
 from .saved_evidence import SavedEvidenceStore
-from .topic_tree import TopicTree
+from .topic_tree import Topic, TopicTree, _VISIBLE, _id, _name, _position
 
 
 MAX_WORKSPACE_TOPICS = 10000
@@ -104,6 +104,15 @@ class LiteratureMatrix:
     tag_filter: str | None
 
 
+def _bounded_text(column, limit, *, nullable=False):
+    # Fixed SQL identifiers and the existing TopicTree writer limits only.
+    null_case = f'WHEN {column} IS NULL THEN NULL ' if nullable else ''
+    return (f"CASE {null_case}WHEN typeof({column})='text' "
+            f'AND length(CAST({column} AS BLOB)) <= {4 * limit} '
+            f'AND length({column}) BETWEEN 1 AND {limit} '
+            f'AND instr({column},char(0))=0 THEN {column} ELSE 0 END')
+
+
 def _topics(db, workspace, topic, include_descendants, check):
     # Bound the existing TopicTree traversal before asking it for visible rows.
     count = db.execute('SELECT count(*) FROM (SELECT 1 FROM research_topic '
@@ -112,7 +121,24 @@ def _topics(db, workspace, topic, include_descendants, check):
         raise ValueError('Too many topics for a research overview.')
     tree = TopicTree(db, workspace)
     tree._visible(topic)
-    visible = {row.id: row for row in tree.list_topics()}
+    fields = ','.join((_bounded_text('id', 256),
+        _bounded_text('parent', 256, nullable=True), _bounded_text('name', 512),
+        "CASE WHEN typeof(position)='integer' THEN position END",
+        "CASE WHEN typeof(archived)='integer' THEN archived END"))
+    visible = {}
+    cursor = db.execute(_VISIBLE + f'SELECT {fields} FROM research_topic '
+        'WHERE workspace=? AND id IN (SELECT id FROM visible)',
+        (workspace, workspace, workspace))
+    try:
+        for identity, parent, name, position, archived in cursor:
+            check()
+            identity = _id(identity)
+            if identity in visible or type(archived) is not int or archived != 0:
+                raise ValueError('Invalid visible topic in research overview.')
+            visible[identity] = Topic(identity, _id(parent) if parent is not None else None,
+                                      _name(name), _position(position), False)
+    finally:
+        cursor.close()
     check()
     root = visible[topic]
     children = defaultdict(list)
@@ -158,11 +184,24 @@ def build_literature_matrix(app, workspace, topic, *, include_descendants=False,
     if tag_filter is not None:
         tag_filter.encode('utf-8', errors='strict')
     latched = False
+    callback_error = None
 
     def stopped():
         nonlocal latched
+        if callback_error is not None:
+            raise callback_error
         latched = latched or bool(cancelled())
         return latched
+
+    def progress():
+        # sqlite3 swallows exceptions from progress callbacks. Retain the
+        # original failure and interrupt SQL; the normal Python path re-raises it.
+        nonlocal callback_error
+        try:
+            return stopped()
+        except Exception as exc:
+            callback_error = exc
+            return True
 
     def check():
         if stopped():
@@ -173,7 +212,7 @@ def build_literature_matrix(app, workspace, topic, *, include_descendants=False,
     themes = set()
     total_items = total_bytes = 0
     with app.read(workspace) as db:
-        db.set_progress_handler(stopped, 1000)
+        db.set_progress_handler(progress, 1000)
         try:
             selected = _topics(db, workspace, topic, include_descendants, check)
             load, attest_metadata, _ = app._loaders(db, workspace, cancelled=stopped)
@@ -189,13 +228,22 @@ def build_literature_matrix(app, workspace, topic, *, include_descendants=False,
                 if total_items > MAX_EVIDENCE or total_bytes > MAX_TEXT_BYTES:
                     raise ValueError('Evidence count or text exceeds the research overview limit.')
                 tags = defaultdict(list)
-                cursor = db.execute('SELECT e.evidence,t.name FROM research_evidence_tag e '
-                    'JOIN research_tag t ON t.workspace=e.workspace AND t.id=e.tag '
+                cursor = db.execute(
+                    f"SELECT {_bounded_text('e.evidence', 256)},{_bounded_text('e.tag', 256)},"
+                    f"{_bounded_text('t.name', 512)},"
+                    'EXISTS(SELECT 1 FROM research_evidence r WHERE r.workspace=e.workspace '
+                    'AND r.topic=e.topic AND r.id=e.evidence) FROM research_evidence_tag e '
+                    'LEFT JOIN research_tag t ON t.workspace=e.workspace AND t.id=e.tag '
                     'WHERE e.workspace=? AND e.topic=? ORDER BY e.evidence,t.name',
                     (workspace, selected_topic.id))
                 try:
-                    for evidence_id, tag in cursor:
+                    for evidence_id, tag_id, tag, exists in cursor:
                         check()
+                        _id(evidence_id)
+                        _id(tag_id)
+                        _name(tag)
+                        if not exists or tag in tags[evidence_id]:
+                            raise ValueError('Invalid or duplicate research evidence tag.')
                         tags[evidence_id].append(tag)
                         total_bytes += len(tag.encode('utf-8'))
                         themes.add(tag)

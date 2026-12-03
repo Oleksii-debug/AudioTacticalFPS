@@ -57,6 +57,7 @@ class Control:
         owner.controls.append(self)
 
     def SetName(self, name): self.name = name
+    def GetLabel(self): return self.label
     def SetMinSize(self, size): pass
     def Bind(self, event, callback, *args): self.handlers[event] = callback
     def ChangeValue(self, value): self.value = value
@@ -102,7 +103,7 @@ class WxDouble(SimpleNamespace):
                                      'TE_READONLY', 'TE_MULTILINE', 'TE_DONTWRAP', 'TE_PROCESS_ENTER',
                                      'LEFT', 'RIGHT', 'TOP', 'BOTTOM', 'ALL', 'EXPAND', 'ALIGN_RIGHT')):
             setattr(self, value, 1 << name)
-        for name in ('EVT_CHOICE', 'EVT_BUTTON', 'EVT_TEXT_ENTER', 'EVT_CHAR_HOOK', 'EVT_MENU'):
+        for name in ('EVT_CHOICE', 'EVT_BUTTON', 'EVT_TEXT_ENTER', 'EVT_CHAR_HOOK', 'EVT_MENU', 'EVT_CLOSE'):
             setattr(self, name, object())
         self.ID_CANCEL = 5101
         self.ID_ANY = -1
@@ -112,26 +113,27 @@ class WxDouble(SimpleNamespace):
         self.StaticText = lambda *args, **kwargs: Control(self, **kwargs)
         self.TextCtrl = lambda *args, **kwargs: Control(self, **kwargs)
         self.Choice = lambda *args, **kwargs: Control(self, **kwargs)
-        self.Button = lambda *args, **kwargs: Control(self, **kwargs)
+        self.Button = lambda owner, *args, **kwargs: Control(
+            self, label=args[1] if len(args) > 1 else kwargs.pop('label', ''), **kwargs)
         self.BoxSizer = lambda *args, **kwargs: SimpleNamespace(Add=lambda *a, **kw: None)
 
     def named(self, name):
         return next(control for control in self.controls if control.name == name)
 
     def button(self, label):
-        return next(control for control in self.controls if control.label == label and not control.name)
+        return next(control for control in self.controls if control.label == label)
 
     def click(self, label):
         self.button(label).handlers[self.EVT_BUTTON](None)
 
 
 def run_dialog(monkeypatch, interaction, *, current=lambda: True, initial_ordinal=1,
-               custom_contents=None, custom_chapter=None):
+               custom_contents=None, custom_chapter=None, parent=None, **options):
     contents, chapter, loads = callbacks()
     wx = WxDouble(interaction)
     monkeypatch.setitem(sys.modules, 'wx', wx)
-    show_ebook(None, custom_contents or contents, custom_chapter or chapter,
-               still_current=current, initial_ordinal=initial_ordinal)
+    show_ebook(parent, custom_contents or contents, custom_chapter or chapter,
+               still_current=current, initial_ordinal=initial_ordinal, **options)
     assert wx.controls[0].destroyed
     return loads, wx
 
@@ -581,3 +583,225 @@ def test_menu_installation_is_idempotent_and_binds_keyboard_command(monkeypatch)
     assert install_ebook_actions(frame) is first
     menu.Append.assert_called_once_with(wx.ID_ANY, 'Read electronic book contents\tCtrl+Shift+O')
     assert frame.Bind.call_args.args[1] == first.open
+
+
+# RES-13: contents-reader locale and background lifecycle. Native Windows
+# keyboard/UIA/MSAA/NVDA remain separate acceptance dimensions.
+def test_res13_ukrainian_report_preserves_source_and_unknown_warning():
+    from carr_library.ui.ebook_locale import ebook_translator
+    from carr_library.ui.ebook_model import _WARNING_TEXT, _warning_text
+    data, texts = book_data()
+    data['warnings'] = list(_WARNING_TEXT) + ['Unknown {source} warning.']
+    data['chapters'][1]['title'] = 'Author {literal} title'
+    data['chapters'][1]['warnings'] = ['images_omitted_from_text']
+    contents, chapter, _ = callbacks(data, texts)
+    session = EbookSession(contents, chapter).open()
+    session.visit(2)
+    t = ebook_translator(SimpleNamespace(ui_language='uk'))
+    assert 'Розділів у порядку читання EPUB: 2' in session.report(t)
+    assert 'Автори: Package creator' in session.report(t)
+    assert 'Unknown {source} warning.' in session.report(t)
+    assert 'Author {literal} title' in session.chapter_status(t)
+    assert 'Зображення 1: An author-supplied description of a chart.' in session.chapter_status(t)
+    assert 'без пагінації' in session.chapter_status(t)
+    assert session.raw_text == texts[1]
+    assert session.entry(0).label_for(t) == 'Рівень 1. Part one; заголовок розділу; без переходу'
+    for code, original in _WARNING_TEXT.items():
+        assert _warning_text([code], t) != original, code
+        assert _warning_text([code]) == original, code
+
+
+def test_res13_ukrainian_dialog_names_search_and_literal_title(monkeypatch):
+    _, original = book_data()
+    def interaction(wx):
+        reader = wx.named('Витягнутий текст EPUB — не перевірений для цитування')
+        status = wx.named('Стан розділу й навігації')
+        assert reader.GetValue() == original[0]
+        assert status.focused and 'Розділ 1 з 2' in status.GetValue()
+        assert wx.named('Розділ (без пагінації)').items[0] == 'Розділ 1 (без пагінації): Title 1'
+        for label, name in (
+            ('Попередній розділ (&P)', 'Попередній розділ'),
+            ('Наступний розділ (&N)', 'Наступний розділ'),
+            ('Шукати від початку (&S)', 'Шукати від початку'),
+            ('Шукати далі (F3) (&X)', 'Шукати далі (F3)'),
+            ('Скасувати завантаження (&A)', 'Скасувати завантаження'),
+            ('Закрити (&L)', 'Закрити'),
+        ):
+            assert wx.button(label).name == name
+        contents = wx.named('Зміст книги (рівні та переходи до розділів)')
+        contents.SetSelection(0)
+        contents.handlers[wx.EVT_CHOICE](None)
+        assert 'Цей заголовок не має місця переходу' in status.GetValue()
+        query = wx.named('Пошук у цьому розділі (буквальний, без урахування регістру)')
+        query.ChangeValue('alpha')
+        wx.click('Шукати від початку (&S)')
+        assert reader.GetRange(*reader.selection) == 'Alpha' and reader.focused
+        wx.click('Шукати далі (F3) (&X)')
+        assert reader.GetRange(*reader.selection) == 'alpha'
+        wx.click('Шукати далі (F3) (&X)')
+        assert 'Пошук продовжено від початку' in status.GetValue()
+        query.ChangeValue('not present')
+        wx.click('Шукати від початку (&S)')
+        assert 'не знайдено' in status.GetValue()
+        wx.click('Наступний розділ (&N)')
+        assert reader.GetValue() == original[1]
+        assert 'An author-supplied description of a chart.' in status.GetValue()
+    run_dialog(monkeypatch, interaction, parent=SimpleNamespace(ui_language='uk'))
+
+
+class Res13Dispatcher:
+    def __init__(self):
+        from threading import Event
+        self.cancel = Event()
+        self.jobs = []
+
+    def dispatch(self, title, work, done, failed):
+        self.cancel.clear()
+        self.jobs.append((work, done, failed))
+        return object()
+
+    def finish(self, index=-1):
+        work, done, failed = self.jobs[index]
+        try:
+            result = work()
+        except Exception as exc:
+            failed(exc)
+        else:
+            done(result)
+
+
+def test_res13_background_navigation_is_single_settlement(monkeypatch):
+    queue = Res13Dispatcher()
+    _, original = book_data()
+    def interaction(wx):
+        reader = wx.named(NOTICE)
+        assert not reader.GetValue() and len(queue.jobs) == 1
+        assert wx.button('C&ancel loading').enabled
+        assert not wx.button('&Next chapter').enabled
+        wx.click('&Next chapter')  # simulated stale event even while disabled
+        assert len(queue.jobs) == 1
+        old_work, old_done, old_failed = queue.jobs[0]
+        old_result = old_work()
+        old_done(old_result)
+        assert reader.GetValue() == original[0]
+        wx.click('&Next chapter')
+        assert not reader.GetValue() and len(queue.jobs) == 2
+        with pytest.raises(InterruptedError, match='cancelled'):
+            old_work()
+        old_done(old_result)
+        old_failed(RuntimeError('stale failure'))
+        assert not reader.GetValue() and wx.button('C&ancel loading').enabled
+        queue.finish()
+        assert reader.GetValue() == original[1]
+        queue.jobs[1][2](RuntimeError('duplicate failure'))
+        assert reader.GetValue() == original[1]
+    run_dialog(monkeypatch, interaction, run_job=queue.dispatch, cancel_event=queue.cancel)
+
+
+@pytest.mark.parametrize('late_result', [False, True])
+def test_res13_background_cancellation_never_publishes_text(monkeypatch, late_result):
+    queue = Res13Dispatcher()
+    def interaction(wx):
+        reader = wx.named(NOTICE)
+        status = wx.named('Chapter and navigation status')
+        work, done, failed = queue.jobs[0]
+        result = work() if late_result else None
+        wx.click('C&ancel loading')
+        assert queue.cancel.is_set() and status.focused
+        assert 'Cancellation requested' in status.GetValue()
+        assert not wx.button('C&ancel loading').enabled
+        if late_result:
+            done(result)
+        else:
+            queue.finish()
+        assert reader.GetValue() == ''
+        assert 'Chapter loading was cancelled.' in status.GetValue()
+        assert status.focused
+        assert not wx.button('&Next chapter').enabled
+    loads, _ = run_dialog(monkeypatch, interaction, run_job=queue.dispatch, cancel_event=queue.cancel)
+    assert loads == ([1] if late_result else [])
+
+
+@pytest.mark.parametrize('refusal', ['none', 'raises', 'callback'])
+def test_res13_dispatch_refusal_settles_without_source_read(monkeypatch, refusal):
+    queue = Res13Dispatcher()
+    def dispatch(title, work, done, failed):
+        if refusal == 'raises':
+            raise RuntimeError('executor rejected')
+        if refusal == 'callback':
+            failed(RuntimeError('executor rejected'))
+        return None
+    def interaction(wx):
+        status = wx.named('Chapter and navigation status')
+        assert status.focused and 'unavailable' in status.GetValue()
+        assert not wx.named(NOTICE).GetValue()
+        assert not wx.button('C&ancel loading').enabled
+        assert not wx.button('&Next chapter').enabled
+    loads, _ = run_dialog(monkeypatch, interaction, run_job=dispatch, cancel_event=queue.cancel)
+    assert loads == []
+
+
+def test_res13_close_during_load_requests_cancel_and_waits_for_settlement(monkeypatch):
+    queue = Res13Dispatcher()
+    def interaction(wx):
+        event = SimpleNamespace(Skip=Mock(), CanVeto=lambda: True, Veto=Mock())
+        wx.controls[0].handlers[wx.EVT_CLOSE](event)
+        event.Veto.assert_called_once()
+        assert queue.cancel.is_set()
+        queue.finish()
+        wx.controls[0].handlers[wx.EVT_CLOSE](event)
+        event.Skip.assert_called_once()
+    run_dialog(monkeypatch, interaction, run_job=queue.dispatch, cancel_event=queue.cancel)
+
+
+def test_res13_late_callback_after_destroy_does_not_read_or_update(monkeypatch):
+    queue = Res13Dispatcher()
+    loads, wx = run_dialog(monkeypatch, lambda _: None, run_job=queue.dispatch, cancel_event=queue.cancel)
+    assert queue.cancel.is_set()
+    queue.finish()
+    assert loads == []
+    assert wx.controls[0].destroyed
+    assert not wx.named(NOTICE).GetValue()
+
+
+def test_res13_background_reauthorizes_before_publication(monkeypatch):
+    queue = Res13Dispatcher()
+    state = {'current': True}
+    def interaction(wx):
+        work, done, _ = queue.jobs[0]
+        result = work()
+        state['current'] = False
+        done(result)
+        assert not wx.named(NOTICE).GetValue()
+        assert 'changed' in wx.named('Chapter and navigation status').GetValue()
+    run_dialog(monkeypatch, interaction, current=lambda: state['current'],
+               run_job=queue.dispatch, cancel_event=queue.cancel)
+
+
+def test_res13_parent_ukrainian_error_and_native_dispatch_contract(monkeypatch, authorized_scope):
+    frame, panel = frame_double()
+    frame.ui_language = 'uk'
+    panel._selection.return_value = (None, None, None)
+    EbookActions(frame).open()
+    assert 'Спочатку виберіть імпортований EPUB' in frame.report.call_args.args[0]
+    panel._selection.return_value = (None, None, 'edition-a')
+    data, texts = book_data()
+    monkeypatch.setattr('carr_library.ui.ebook_actions.open_ebook', Mock(return_value=data))
+    read = Mock(return_value=dict(data['chapters'][0], revision=data['revision'], raw_text=texts[0]))
+    monkeypatch.setattr('carr_library.ui.ebook_actions.read_chapter', read)
+    def native_reader(parent, load_contents, load_chapter, *, still_current, run_job, cancel_event):
+        assert run_job is frame.run_job and cancel_event is frame.cancel_event
+        assert still_current() and load_contents() is data
+        # The background service must not access the panel's wx selection.
+        panel._selection.side_effect = AssertionError('worker accessed wx selection')
+        try:
+            assert load_chapter(1)['raw_text'] == texts[0]
+        finally:
+            panel._selection.side_effect = None
+    monkeypatch.setattr('carr_library.ui.ebook_actions.show_ebook', native_reader)
+    EbookActions(frame).open()
+    title, load, ready = frame.run_job.call_args.args
+    assert title == 'Завантаження змісту електронної книги'
+    ready(load())
+    read.assert_called_once()
+    panel.books.SetFocus.assert_called_once()

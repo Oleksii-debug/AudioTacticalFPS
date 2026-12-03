@@ -1,0 +1,120 @@
+{
+  "schema": "res11-windows-native-independent-review/1",
+  "verdict": "ACCEPT_REPORTED_NATIVE_COMPLETION_AND_CROSS_PLATFORM_SELECTED_COVERAGE",
+  "review_mode": "Read-only artifact parsing, arithmetic and local Git object comparison; no test execution, no source edits and no independent Actions API authentication.",
+  "external_run_metadata_as_supplied_by_parent": {
+    "run_id": 46780068606,
+    "job_id": 143115604285,
+    "diagnostic_commit_prefix": "6513d327",
+    "artifact_zip_sha256": "f12eb80f0bbb78ab92d9d5feb950011b7d5f795c95c26e906e2fd36eeeaecb86",
+    "zip_hash_independently_recomputed_in_this_review": false
+  },
+  "source_commit": "29086d8dfe843700c9d7585d6036e5cc68370179",
+  "source_tree": "439bb1104b7742c77eda634d51e85fd975ad3e6b",
+  "base_production_commit": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "git_comparison": {
+    "changed_paths": [
+      "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "carr-library/tests/ingest/test_retained_assets_recovery.py",
+      "carr-library/tests/research/test_saved_evidence_read_bounds.py",
+      "carr-library/tests/storage/test_crash_backup.py"
+    ],
+    "all_changes_test_only": true,
+    "canonical_runner_byte_identical": true,
+    "canonical_runner_sha256": "d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895"
+  },
+  "native_environment_reported": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+  },
+  "artifact_hashes": [
+    {
+      "file": "dependencies.json",
+      "bytes": 1112,
+      "sha256": "e7d5dc29d5255f10b1b3bf13c9cee1e2afea7e11ad4a058d022ad7c7f0002f20"
+    },
+    {
+      "file": "native-completion-tests.txt",
+      "bytes": 10010,
+      "sha256": "00e401b09f5131c1feaeae42cd00142ea9e9933e274407b3116a603f8fc5ffa4"
+    },
+    {
+      "file": "observed-result.json",
+      "bytes": 1086,
+      "sha256": "25339189c59400f5ea648fdb54abbef898c2e4091cf20bb0eb7c59a50eecbf8d"
+    },
+    {
+      "file": "source-runtime-proof.json",
+      "bytes": 1156,
+      "sha256": "d15fdabeddb5a9e4d64d3af78bf1f7440e018fbaf20b0a3f0892d123830b4d1a"
+    },
+    {
+      "file": "test-selection.txt",
+      "bytes": 180,
+      "sha256": "2c2535d774228c48c7b7e21c55e55925d3500df43ecde7a6d8e342f290e53c4e"
+    }
+  ],
+  "observed_suites": [
+    {
+      "elapsed_seconds": 4.14,
+      "failed": 0,
+      "passed": 7,
+      "pytest_exit": 0,
+      "skipped": 0,
+      "suite": "tests/e2e/test_export_destination.py",
+      "verdict": "PASS"
+    },
+    {
+      "elapsed_seconds": 0.53,
+      "failed": 0,
+      "passed": 8,
+      "pytest_exit": 0,
+      "skipped": 0,
+      "suite": "tests/research/test_saved_evidence_read_bounds.py",
+      "verdict": "PASS"
+    },
+    {
+      "elapsed_seconds": 1.09,
+      "failed": 0,
+      "passed": 5,
+      "pytest_exit": 0,
+      "skipped": 0,
+      "suite": "tests/storage/test_crash_backup.py",
+      "verdict": "PASS"
+    },
+    {
+      "elapsed_seconds": 4.55,
+      "failed": 0,
+      "passed": 14,
+      "pytest_exit": 0,
+      "skipped": 0,
+      "suite": "tests/ingest/test_publication_config_compatibility.py",
+      "verdict": "PASS"
+    }
+  ],
+  "consistency_checks": {
+    "selected_files_match": true,
+    "canonical_summary_matches_observed_json": true,
+    "observed_passed_node_lines": 34,
+    "failed_or_skipped_or_xfail_or_xpass_lines": 0
+  },
+  "coverage_composition": {
+    "original_selected_files": 165,
+    "strict_original_linux_pass_files": 163,
+    "strict_original_linux_pass_cases": 4215,
+    "ids_only_corrected_file_pass_cases": 8,
+    "native_wx_export_file_pass_cases": 7,
+    "distinct_selected_cases_after_completion": 4230,
+    "separate_supplemental_cases": 73,
+    "supplemental_paths_disjoint_from_original_selection": true,
+    "do_not_add_native_34_to_existing_totals": "The native 8 corrected-ID cases and 19 backup/config cases repeat already counted Linux evidence."
+  },
+  "limitations": [
+    "The original f19 Linux receipt remains FAIL with one missing wx dependency and one output-cap interruption; it has not been rewritten.",
+    "The 165-file completion is assembled from exact f19 Linux passes plus test-only follow-up and native wx evidence; it is not one all-Windows run or a pristine all-PASS f19 run.",
+    "The separate original 142-file Windows run 46774699729 is not declared green by this review.",
+    "The 54 retained-original recovery cases were not run on Windows in this artifact.",
+    "No full-product, installed-binary, release, NVDA, real Word/Zotero or general retrieval-quality acceptance is implied."
+  ],
+  "unexpected_mismatches": []
+}

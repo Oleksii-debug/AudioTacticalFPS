@@ -4,6 +4,15 @@ from functools import lru_cache
 import os
 
 
+def identity_timestamp_ns(info):
+    """Use one Windows creation-time value for both path and handle snapshots."""
+    if os.name == 'nt':
+        # Newer CPython may report actual change time through fstat() while
+        # lstat() still reports creation time in st_ctime_ns.
+        return getattr(info, 'st_birthtime_ns', info.st_ctime_ns)
+    return info.st_ctime_ns
+
+
 class _WindowsFileBasicInfo(ctypes.Structure):
     _fields_ = [('CreationTime', ctypes.c_int64), ('LastAccessTime', ctypes.c_int64),
                 ('LastWriteTime', ctypes.c_int64), ('ChangeTime', ctypes.c_int64),

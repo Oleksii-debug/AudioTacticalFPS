@@ -68,6 +68,20 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
 
+    def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
+        # The real builder uses synthetic wheel bytes; no pip or setup is run.
+        self.build()
+        root = self.output
+        raw = (root / "install.lock").read_bytes()
+        files = json.loads((root / "bundle-manifest.json").read_bytes())["files"]
+        self.assertNotIn(b"\r", raw)
+        self.assertTrue(raw.endswith(b"\n"))
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), files["install.lock"])
+        plan = installer._offline_install_plan(root, files, verify_wheels=True)
+        self.assertTrue(plan.endswith(raw))
+        self.assertEqual(plan.count(b"--find-links file:///"), 2)
+        installer.verify(root)
+
     def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
         # Build and verify the real bundle format with public synthetic wheels.
         # Only extension loading is substituted; the manifest is never filtered,
@@ -354,7 +368,7 @@ package-dir = {"" = "src"}
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
         for prefix, extras in (("windows", ("desktop", "sync")),
-                               ("windows-semantic", ("desktop", "sync", "semantic"))):
+                               ("windows-semantic", ("desktop", "sync", "semantic", "ocr-language-detection"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):
@@ -381,6 +395,27 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
         for prefix, _extras, pins in self.inventories():
             with self.subTest(installer=prefix):
                 self.assertEqual({name: pins[name] for name in sync}, sync)
+
+    def test_installer_sbom_covers_all_declared_direct_roots(self):
+        for prefix, _extras, pins in self.inventories():
+            with self.subTest(installer=prefix):
+                bom = json.loads((ROOT / "packaging" / (prefix + "-sbom.cdx.json")).read_text(encoding="utf-8"))
+                components = {builder.canonicalize_name(row["name"]): row for row in bom["components"]}
+                root = bom["metadata"]["component"]["bom-ref"]
+                graph = {row["ref"]: set(row.get("dependsOn", ())) for row in bom["dependencies"]}
+                rows = (ROOT / "packaging" / (prefix + "-roots.in")).read_text(encoding="utf-8").splitlines()
+                for row in rows:
+                    if not row.strip() or row.lstrip().startswith("#"):
+                        continue
+                    req = builder.Requirement(row.strip())
+                    name = builder.canonicalize_name(req.name)
+                    component = components[name]
+                    self.assertIn(component["bom-ref"], graph[root], f"{prefix}: missing direct root {name}")
+                    self.assertEqual(component["version"], pins[name][0])
+                com = components["comtypes"]
+                self.assertEqual({row["content"] for row in com["hashes"]
+                                  if row["alg"] == "SHA-256"}, pins["comtypes"][1])
+                self.assertTrue(com["licenses"])
 
     def test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph(self):
         sync = builder.read_lock(ROOT / "packaging/windows-sync-cp311.lock")

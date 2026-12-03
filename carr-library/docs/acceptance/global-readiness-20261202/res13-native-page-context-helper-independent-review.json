@@ -1,0 +1,52 @@
+{
+  "schema": "resonance-native-page-context-helper-independent-review/1",
+  "reviewed_at_utc": "2026-12-02T02:16:15.245561+00:00",
+  "verdict": "ACCEPT_FOR_WINDOWS_EXECUTION",
+  "fragment": "native_page_context_checks_fragment.py",
+  "fragment_sha256": "a8bd0d9f4b010dfda67977185fd9e4cb07fa7fe72770d46d2f70284180023216",
+  "production_candidate": "59f30f386a081886272a10312c6f855fa28d7ea6",
+  "source_review": "res13-page-context-independent-review.json",
+  "scenarios": [
+    "navigation",
+    "refused",
+    "dispatch_exception",
+    "none_result",
+    "changed_selection",
+    "closed_pending",
+    "initial_async"
+  ],
+  "locales": [
+    "en",
+    "uk"
+  ],
+  "review": {
+    "real_production_wx_dialog_and_controls": true,
+    "normal_native_button_events_via_existing_command_helper": true,
+    "typed_Context_and_source_anchors_used": true,
+    "literal_original_text_citations_and_page_labels_checked": true,
+    "localized_names_mnemonics_escape_and_focus_checked": true,
+    "one_localized_job_title_check_per_scenario_avoids_duplicates": true,
+    "scenario_and_locale_prefixes_unique": true,
+    "all_check_suffixes_distinct": true,
+    "callback_replacement_and_single_settlement_checks_meaningful": true,
+    "None_result_performs_no_loader_read": true,
+    "changed_selection_withdraws_original_text": true,
+    "destruction_checked_before_late_callbacks": true,
+    "five_second_watchdog_per_modal_and_exception_cleanup": true,
+    "caught_failed_check_records_remain_rejected_by_existing_final_gate": true,
+    "no_file_store_provider_audio_or_clipboard_mutation": true
+  },
+  "dispatch_scope": "Controlled local dispatcher and typed synthetic source evidence. No claim of background ThreadPool execution or real file I/O.",
+  "composition_requirements": [
+    "Bind page-context production source and relevant imported module bytes in the existing source manifest.",
+    "Retain existing duplicate/all-PASS result gate and invoke once for each locale.",
+    "Preserve current six native scenarios when adding page_context."
+  ],
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "boundaries": {
+    "physical_keyboard": "NOT_RUN",
+    "manual_NVDA": "NOT_RUN",
+    "installed_application": "NOT_RUN"
+  },
+  "concrete_defects": []
+}

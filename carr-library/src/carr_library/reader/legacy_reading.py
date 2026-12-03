@@ -319,8 +319,8 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
                     or type(value['volume']) is not int or not 0 <= value['volume'] <= 100
                     or type(value['cursor']) is not int or value['cursor'] < 0
                     or type(value['audio_seconds']) not in (int, float)
-                    or not math.isfinite(value['audio_seconds'])
-                    or not 0 <= value['audio_seconds'] <= 31_536_000):
+                    or not 0 <= value['audio_seconds'] <= 31_536_000
+                    or not math.isfinite(value['audio_seconds'])):
                 raise ValueError('Invalid canonical reader-session presentation state.')
             session = RecoveredSession(voice, value['rate'], value['volume'],
                                        value['cursor'], value['audio_seconds'])
@@ -412,26 +412,34 @@ def _directory(root, *, create=False):
 def snapshot_import_files(root, *, cancelled=lambda: False):
     """Typed byte inventory; the caller owns the application writer lock."""
     from .narration import _read_bytes
+    _cancel(cancelled)
     path = _directory(root)
+    _cancel(cancelled)
     result, total = {}, 0
-    if not optional_present(path):
+    present = optional_present(path)
+    _cancel(cancelled)
+    if not present:
         return result
     for count, item in enumerate(path.iterdir()):
         _cancel(cancelled)
         if count >= MAX_ARCHIVES * 2:
             raise ValueError('Too many retained reading-history namespace entries.')
         regular(item)
+        _cancel(cancelled)
         if re.fullmatch(r'\.reading-import-[a-z0-9_]{8}\.tmp', item.name):
             continue
         if len(result) >= MAX_ARCHIVES:
             raise ValueError('Too many retained reading histories.')
         raw = _read_bytes(item)
+        _cancel(cancelled)
         name = DIRECTORY + '/' + item.name
         validate_archive_payload(name, raw, cancelled=cancelled)
+        _cancel(cancelled)
         total += len(raw)
         if total > MAX_SNAPSHOT_BYTES:
             raise ValueError('Retained reading histories exceed their backup byte budget.')
         result[name] = raw
+    _cancel(cancelled)
     return result
 
 
@@ -451,9 +459,12 @@ def validate_session_payload(name, raw, *, cancelled=lambda: False):
 
 def session_paths(root, *, cancelled=lambda: False):
     """Bounded original recovery inventory; runtime profiles are never collected."""
+    _cancel(cancelled)
     root = local_path(root, exists=True)
     directory = local_path(root / SESSION_DIRECTORY, root=root)
-    if not optional_present(directory):
+    present = optional_present(directory)
+    _cancel(cancelled)
+    if not present:
         return ()
     regular(directory, directory=True)
     result = []
@@ -470,6 +481,7 @@ def session_paths(root, *, cancelled=lambda: False):
             if not _SESSION_FILE.fullmatch(path.name) or len(result) >= MAX_SESSIONS:
                 raise ValueError('Unexpected or excessive canonical reader-session files.')
             result.append(path)
+    _cancel(cancelled)
     return tuple(sorted(result))
 
 
@@ -579,18 +591,29 @@ class LegacyReadingStore:
 
     def load(self, archive_sha256, *, revision=None, cancelled=lambda: False):
         from .narration import _read_bytes
+        _cancel(cancelled)
         name = _digest(archive_sha256) + '.json'
-        raw = _read_bytes(_directory(self.root) / name)
+        path = _directory(self.root) / name
+        _cancel(cancelled)
+        raw = _read_bytes(path)
+        _cancel(cancelled)
         value = validate_archive_payload(DIRECTORY + '/' + name, raw, cancelled=cancelled)
-        return value if revision is None else value.at(revision, cancelled=cancelled)
+        _cancel(cancelled)
+        result = value if revision is None else value.at(revision, cancelled=cancelled)
+        _cancel(cancelled)
+        return result
 
     def retain(self, raw, *, cancelled=lambda: False):
         """Publish immutable original bytes once. A failed later save keeps history."""
         from ..audio.jobs import publish_noreplace, _sync_directory
         from .narration import _read_bytes
+        _cancel(cancelled)
         snapshot = decode_snapshot(raw, cancelled=cancelled)
+        _cancel(cancelled)
         with exclusive_writer(self.root):
+            _cancel(cancelled)
             inventory = snapshot_import_files(self.root, cancelled=cancelled)
+            _cancel(cancelled)
             relative = DIRECTORY + '/' + snapshot.archive_sha256 + '.json'
             if relative in inventory:
                 if inventory[relative] != raw:
@@ -603,6 +626,7 @@ class LegacyReadingStore:
             if len(inventory) >= MAX_ARCHIVES or sum(map(len, inventory.values())) + len(raw) > MAX_SNAPSHOT_BYTES:
                 raise ValueError('Retained reading histories exceed their storage budget.')
             path = _directory(self.root, create=True) / (snapshot.archive_sha256 + '.json')
+            _cancel(cancelled)
             temporary = None
             try:
                 with NamedTemporaryFile(mode='wb', dir=path.parent, prefix='.reading-import-',

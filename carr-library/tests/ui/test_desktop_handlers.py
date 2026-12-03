@@ -20,6 +20,7 @@ from carr_library.research.topic_search import TopicHit
 from carr_library.ui.search_model import Hit, SearchModel
 from carr_library.ui.scope_bindings import ScopeServices, scope_labels
 from carr_library.extract.document_formats import file_dialog_wildcard, supported_formats_text
+from tests.ui.probe_paged_search_panel import load_class
 
 
 class BaseFrame:
@@ -43,7 +44,8 @@ def classes():
     wx = SimpleNamespace(CallAfter=queued.append,YES=1,ID_OK=1,YES_NO=2,NO_DEFAULT=4,ICON_QUESTION=8,
                          SingleChoiceDialog=Mock(return_value=chooser),
                          MessageBox=Mock(return_value=0),TheClipboard=Mock(),TextDataObject=lambda value:value)
-    env = dict(wx=wx,WorkspaceFrame=BaseFrame,PagedSearchPanel=object,Hit=Hit,
+    search_base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
+    env = dict(wx=wx,WorkspaceFrame=BaseFrame,PagedSearchPanel=search_base,Hit=Hit,
                __name__='carr_library.ui._handler_probe',__package__='carr_library.ui',
                format_citation=format_citation,Path=Path,LibraryApp=Mock(),
                file_dialog_wildcard=file_dialog_wildcard,supported_formats_text=supported_formats_text,
@@ -81,6 +83,7 @@ def panel(classes):
     env,_ = classes
     value = object.__new__(env['DesktopSearchPanel'])
     value.frame = SimpleNamespace(working=False,report=Mock(),run_job=Mock(),library=Mock(),cancel_event=threading.Event())
+    value.frame._shell_text = lambda message, **values: message.format(**values)
     value.bound_library = value.frame.library
     value.model = SearchModel()
     value.model.set_workspace('a')
@@ -769,15 +772,22 @@ def test_no_pending_review_starts_no_approval(classes):
 
 def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
     f = frame(classes)
-    old = SimpleNamespace(semantic_ranker=None)
+    old = SimpleNamespace(root=tmp_path / 'old', semantic_ranker=None)
     f.library = old
     f._confirm = Mock(return_value=True)
     f._drop = Mock()
     f.remember_data_dir = Mock()
     (tmp_path / 'library.sqlite').write_bytes(b'fixture')
-    classes[0]['LibraryApp'].side_effect = ValueError('corrupt library')
-    with pytest.raises(ValueError,match='corrupt'):
-        f._open_data_root(tmp_path)
+    error = ValueError('corrupt library')
+    classes[0]['LibraryApp'].side_effect = error
+    future = Future()
+    f.executor.submit.return_value = future
+    assert f._open_data_root(tmp_path)
+    classes[0]['LibraryApp'].assert_not_called()
+    with pytest.raises(ValueError, match='corrupt'):
+        f.executor.submit.call_args.args[0]()
+    future.set_exception(error)
+    classes[1].pop(0)()
     assert f.library is old
     f._drop.assert_not_called()
     f.remember_data_dir.assert_not_called()
@@ -785,7 +795,7 @@ def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
 
 def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     f = frame(classes)
-    f.library = SimpleNamespace(semantic_ranker=None)
+    previous = f.library = SimpleNamespace(root=tmp_path / 'old', semantic_ranker=None)
     f._confirm = Mock(return_value=True)
     f._drop,f.refresh_scopes = Mock(),Mock()
     f.scopes = []
@@ -793,7 +803,13 @@ def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     (tmp_path / 'library.sqlite').write_bytes(b'fixture')
     candidate = SimpleNamespace(root=tmp_path,list_scopes=Mock(return_value=()))
     classes[0]['LibraryApp'].return_value = candidate
+    future = Future()
+    f.executor.submit.return_value = future
     assert f._open_data_root(tmp_path)
+    future.set_result(f.executor.submit.call_args.args[0]())
+    assert f.library is previous
+    f.remember_data_dir.assert_not_called()
+    classes[1].pop(0)()
     assert f.library is candidate
     f.remember_data_dir.assert_called_once_with(tmp_path)
     f._drop.assert_called_once()

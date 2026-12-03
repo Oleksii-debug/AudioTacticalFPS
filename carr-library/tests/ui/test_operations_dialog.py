@@ -266,7 +266,9 @@ def _native_selection_methods():
     from dataclasses import asdict
     from types import SimpleNamespace
     import json
-    namespace = {'asdict': asdict, 'json': json, 'wx': SimpleNamespace(NOT_FOUND=-1)}
+    from carr_library.ui.operations_labels import task_text, operation_row
+    namespace = {'asdict': asdict, 'json': json, 'wx': SimpleNamespace(NOT_FOUND=-1),
+                 'task_text': task_text, 'operation_row': operation_row}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[result], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['NativePolicy']
@@ -304,6 +306,7 @@ def test_refresh_preserves_exact_displayed_operation_or_clears_selection(change)
     native = _native_selection_methods()()
     policy = ResourceLimits(cpu_slots=1)
     native._displayed_jobs, native._shown_policy = old, policy.to_dict()
+    native._language = 'en'
     native.listing = NativeList(1 if old else -1)
     native.controller = SimpleNamespace(jobs=new, policy=policy, closed=False, close_pending=False,
                                        busy=False, snapshot=None, status='Updated', control=Mock())

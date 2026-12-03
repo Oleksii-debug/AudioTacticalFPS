@@ -69,29 +69,42 @@ def sync_directory(path):
 
 def publish_tree(source, target, *, cancelled=lambda: False):
     """Publish a caller-owned, already verified staging tree without replacing."""
-    source, target = Path(source), Path(target)
+    from .audio.jobs import publish_noreplace
+
+    def check():
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
+
+    check()
+    source, target = local_path(source, exists=True), local_path(target)
     regular(source, directory=True)
+    if target.is_relative_to(source):
+        raise ValueError('The backup target must not be inside its staging tree.')
     def unreadable(error):
         # os.walk otherwise drops inaccessible directories, which would let
         # the caller publish a completion marker for an incomplete snapshot.
         raise error
+    check()
     target.mkdir(mode=0o700)
     directories = [target]
     for directory, dirs, files in os.walk(source, followlinks=False, onerror=unreadable):
-        if cancelled():
-            raise InterruptedError('Library backup or restore cancelled.')
+        check()
         regular(directory, directory=True)
         relative = Path(directory).relative_to(source)
         for name in sorted(dirs):
+            check()
             regular(Path(directory) / name, directory=True)
             destination = target / relative / name
             destination.mkdir(mode=0o700)
             directories.append(destination)
         for name in sorted(files):
-            if cancelled():
-                raise InterruptedError('Library backup or restore cancelled.')
+            check()
             incoming = Path(directory) / name
             regular(incoming)
-            os.link(incoming, target / relative / name)
+            publish_noreplace(incoming, target / relative / name, cancelled=cancelled)
     for directory in reversed(directories):
+        check()
         sync_directory(directory)
+    # The enclosing manifest/restore marker is the commit boundary, not the
+    # component's last file move. Do not report a cancelled component as ready.
+    check()

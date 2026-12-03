@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 from html import unescape
 import ctypes
@@ -22,6 +22,7 @@ import math
 import os
 from pathlib import Path
 import re
+from select import select
 import socket
 import sqlite3
 import ssl
@@ -34,6 +35,12 @@ import uuid
 
 MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
+# Local chat proposals are text, not binary audio. Bound them before JSON decoding.
+MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
+# CPU-only local models may need minutes before sending a non-streaming reply.
+# Keep this budget separate from remote and translation transports.
+LOCAL_LLM_TOTAL_SECONDS = 300
+_LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
@@ -132,21 +139,25 @@ def _plain(path, *, directory=False):
 
 
 def _atomic_json(path, value):
-    path = _plain(path)
-    _plain(path.parent, directory=True)
-    raw = _json(value)
-    if len(raw) > MAX_REQUEST:
-        raise ProviderError('Connection settings exceed their resource budget.')
-    fd, name = tempfile.mkstemp(prefix='.connections-', dir=path.parent)
+    from .security._files import atomic_write, component, directory, sync_directory
+    path = Path(path)
     try:
-        with os.fdopen(fd, 'wb') as out:
-            out.write(raw)
-            out.flush()
-            os.fsync(out.fileno())
-        os.replace(name, path)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
+        path = directory(path.parent) / component(path.name)
+        raw = _json(value)
+        if len(raw) > MAX_REQUEST:
+            raise ProviderError('Connection settings exceed their resource budget.')
+        atomic_write(path, raw, prefix='.connections-', sync_parent=False)
+    except ProviderError:
+        raise
+    except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+        raise ProviderError('Connection settings could not be saved securely.') from None
+    # The new settings are already visible. Do not compensate by deleting the
+    # new key if synchronizing the directory fails after publication.
+    try:
+        sync_directory(path.parent)
+    except OSError:
+        return False
+    return True
 
 
 @dataclass(frozen=True)
@@ -164,11 +175,14 @@ class ProviderProfile:
         if not isinstance(self.id, str) or not _ID.fullmatch(self.id):
             raise ProviderError('Invalid profile identifier.')
         for text in (self.name, self.model):
-            if not isinstance(text, str) or not 1 <= len(text) <= 200 or any(ord(c) < 32 for c in text):
+            if (not isinstance(text, str) or not 1 <= len(text) <= 200
+                    or any(ord(c) < 32 or 0x7f <= ord(c) <= 0x9f
+                           or 0xd800 <= ord(c) <= 0xdfff or c in '\u2028\u2029' for c in text)):
                 raise ProviderError('Profile name and model must be plain text.')
         if self.provider not in ('elevenlabs', 'openai-compatible', *TRANSLATION_PROVIDERS):
             raise ProviderError('This provider adapter is not installed.')
         if (not isinstance(self.capabilities, tuple) or not self.capabilities
+                or any(not isinstance(value, str) for value in self.capabilities)
                 or set(self.capabilities) - (CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):
             raise ProviderError('Select supported, distinct capabilities.')
         if self.provider == 'openai-compatible' and self.capabilities != ('llm',):
@@ -189,16 +203,23 @@ class ProviderProfile:
             raise ProviderError('The local translator requires explicit loopback translation without credentials.')
         if type(self.local) is not bool:
             raise ProviderError('Invalid local-service setting.')
-        if not isinstance(self.endpoint, str) or len(self.endpoint) > 2048:
-            raise ProviderError('Invalid endpoint.')
-        parts = urlsplit(self.endpoint)
-        try:
-            port = parts.port
-        except ValueError as exc:
-            raise ProviderError('Invalid endpoint port.') from exc
-        if (not parts.hostname or parts.username is not None or parts.password is not None
-                or parts.query or parts.fragment or '\\' in self.endpoint
+        if (not isinstance(self.endpoint, str) or not 1 <= len(self.endpoint) <= 2048
                 or any(ord(c) < 33 or ord(c) > 126 for c in self.endpoint)
+                or any(c in self.endpoint for c in ('\\', '?', '#'))):
+            raise ProviderError('Use a plain API base URL without credentials, query or fragments.')
+        try:
+            parts = urlsplit(self.endpoint)
+            port = parts.port
+        except ValueError:
+            # Parser errors can contain the supplied authority or port text.
+            raise ProviderError('Invalid endpoint authority or port.') from None
+        # urlsplit is a parser, not a validator: it accepts empty ports and
+        # ignores text after a closing IPv6 bracket. Port zero also falls
+        # through to the transport default. Reject such ambiguous authority.
+        authority = (r'\[[0-9A-Fa-f:.]+\](?::[0-9]+)?' if parts.netloc.startswith('[')
+                     else r'[A-Za-z0-9.-]+(?::[0-9]+)?')
+        if (not parts.hostname or parts.username is not None or parts.password is not None
+                or port == 0 or not re.fullmatch(authority, parts.netloc)
                 or not re.fullmatch(r'(/[a-zA-Z0-9_-]+)*/?', parts.path)):
             raise ProviderError('Use a plain API base URL without credentials, query or fragments.')
         if self.local:
@@ -216,7 +237,8 @@ class ProviderProfile:
                 self.local or parts.hostname != 'api.elevenlabs.io' or port not in (None, 443)
                 or parts.path.rstrip('/') != '/v1'):
             raise ProviderError('ElevenLabs credentials are restricted to its official API host and /v1 base.')
-        if self.credential_ref is not None and not re.fullmatch(r'url-api-[0-9a-f]{32}', self.credential_ref):
+        if self.credential_ref is not None and (not isinstance(self.credential_ref, str)
+                or not re.fullmatch(r'url-api-[0-9a-f]{32}', self.credential_ref)):
             raise ProviderError('Invalid opaque credential reference.')
 
     @property
@@ -273,35 +295,53 @@ class WindowsCredentialVault:
 
     @staticmethod
     def _target(reference, binding):
-        if not re.fullmatch(r'url-api-[0-9a-f]{32}', reference) or not re.fullmatch(r'[0-9a-f]{64}', binding):
+        if (not isinstance(reference, str) or not isinstance(binding, str)
+                or not re.fullmatch(r'url-api-[0-9a-f]{32}', reference)
+                or not re.fullmatch(r'[0-9a-f]{64}', binding)):
             raise ProviderError('Invalid credential identity.')
         return 'UniversalResearchLibrary/' + reference + '/' + binding
 
+    @staticmethod
+    def _valid_secret_bytes(raw):
+        return 1 <= len(raw) <= 2400 and not any(byte < 33 for byte in raw)
+
     def put(self, reference, binding, secret):
-        if not isinstance(secret, str) or not 1 <= len(secret.encode('utf-8')) <= 2400 or any(ord(c) < 33 for c in secret):
+        target = self._target(reference, binding)
+        raw = b''
+        if isinstance(secret, str) and 1 <= len(secret) <= 2400:
+            try:
+                raw = secret.encode('utf-8')
+            except UnicodeError:
+                pass
+        if not self._valid_secret_bytes(raw):
             raise ProviderError('API key is empty, too large or contains whitespace.')
-        raw = secret.encode('utf-8')
         buffer = (ctypes.c_ubyte * len(raw)).from_buffer_copy(raw)
-        record = self.Credential(Type=1, TargetName=self._target(reference, binding),
-            CredentialBlobSize=len(raw), CredentialBlob=buffer, Persist=2,
-            UserName='Universal Research Library')
         try:
+            record = self.Credential(Type=1, TargetName=target,
+                CredentialBlobSize=len(raw), CredentialBlob=buffer, Persist=2,
+                UserName='Universal Research Library')
             if not self.api.CredWriteW(ctypes.byref(record), 0):
                 raise ProviderError('Windows could not securely save the API key.')
         finally:
             ctypes.memset(buffer, 0, len(raw))
 
     def get(self, reference, binding):
+        target = self._target(reference, binding)
         pointer = ctypes.POINTER(self.Credential)()
-        if not self.api.CredReadW(self._target(reference, binding), 1, 0, ctypes.byref(pointer)):
+        if not self.api.CredReadW(target, 1, 0, ctypes.byref(pointer)):
             raise ProviderError('Reconnect this profile: its API key is unavailable.')
+        if not pointer:
+            raise ProviderError('Reconnect this profile: its saved credential has an invalid format.')
         try:
             record = pointer.contents
-            if (record.Type != 1 or record.TargetName != self._target(reference, binding)
+            if (record.Type != 1 or record.TargetName != target
                     or not 1 <= record.CredentialBlobSize <= 2400 or not record.CredentialBlob):
                 raise ProviderError('Reconnect this profile: its saved credential has an invalid format.')
+            raw = ctypes.string_at(record.CredentialBlob, record.CredentialBlobSize)
+            if not self._valid_secret_bytes(raw):
+                raise ProviderError('Reconnect this profile: its saved credential has an invalid format.')
             try:
-                return ctypes.string_at(record.CredentialBlob, record.CredentialBlobSize).decode('utf-8')
+                return raw.decode('utf-8')
             except UnicodeError:
                 raise ProviderError('Reconnect this profile: its saved credential has an invalid format.') from None
         finally:
@@ -329,15 +369,27 @@ class ProfileStore:
                             'Review this application\'s entries in Windows Credential Manager.')
 
     def profiles(self):
-        _plain(self.path)
-        if not self.path.exists():
-            return ()
-        if self.path.stat().st_size > MAX_REQUEST:
-            raise ProviderError('Connection settings exceed their resource budget.')
-        data = json.loads(self.path.read_text(encoding='utf-8'))
-        if type(data) is not dict or set(data) != {'version', 'profiles'} or data['version'] != 1 or type(data['profiles']) is not list:
+        from .security._files import json_value, read_bytes
+        try:
+            _plain(self.path)
+            try:
+                self.path.lstat()
+            except FileNotFoundError:
+                return ()
+            data = json_value(read_bytes(self.path, MAX_REQUEST), maximum=MAX_REQUEST)
+            # Reject escaped lone surrogates and non-finite numeric values even
+            # when the parsed fields would not be used by a provider adapter.
+            _json(data)
+        except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+            raise ProviderError('Connection settings are invalid, changed or exceed their resource budget.') from None
+        if (type(data) is not dict or set(data) != {'version', 'profiles'}
+                or type(data['version']) is not int or data['version'] != 1
+                or type(data['profiles']) is not list):
             raise ProviderError('Unsupported connection settings.')
-        profiles = tuple(ProviderProfile.from_dict(p) for p in data['profiles'])
+        try:
+            profiles = tuple(ProviderProfile.from_dict(p) for p in data['profiles'])
+        except (ValueError, TypeError, RecursionError, OverflowError):
+            raise ProviderError('Invalid connection profile settings.') from None
         if len({p.id for p in profiles}) != len(profiles):
             raise ProviderError('Duplicate profile identifiers.')
         return profiles
@@ -398,12 +450,26 @@ class ProfileStore:
             raise ProviderError('Reconnect the key when changing the provider, destination, model or account.')
         profiles[profile.id] = profile
         try:
-            _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles.values()]})
+            synced = _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles.values()]})
         except BaseException:
             if secret is not None:
-                self._discard_key(profile)
+                # A replacement may have succeeded before an exception reached
+                # the caller. Delete a new key only if the visible settings can
+                # be read and prove that no profile references it.
+                try:
+                    referenced = any(p.credential_ref == profile.credential_ref for p in self.profiles())
+                except Exception:
+                    referenced = True
+                if referenced:
+                    self.warning = ('Profile settings may already have changed. A credential was retained for review. '
+                                    'Review connection settings and Windows Credential Manager.')
+                else:
+                    self._discard_key(profile)
             raise
-        if previous and previous.credential_ref and previous.credential_ref != profile.credential_ref:
+        if synced is False:
+            self.warning = ('Profile settings were published, but directory synchronization failed. '
+                            'Credentials were retained for review.')
+        elif previous and previous.credential_ref and previous.credential_ref != profile.credential_ref:
             self._discard_key(previous)
         return profile
 
@@ -418,8 +484,11 @@ class ProfileStore:
         found = next((p for p in profiles if p.id == identity), None)
         if found is None:
             raise ProviderError('Profile no longer exists.')
-        _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles if p.id != identity]})
-        if found.credential_ref:
+        synced = _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles if p.id != identity]})
+        if synced is False:
+            self.warning = ('Profile removal was published, but directory synchronization failed. '
+                            'Credentials were retained for review.')
+        elif found.credential_ref:
             self._discard_key(found)
 
     def export_profiles(self):
@@ -455,6 +524,21 @@ class ProviderRequest:
 
     def fingerprint(self, profile):
         return _digest({'profile': profile.fingerprint, 'request': asdict(self)})
+
+
+@dataclass(frozen=True)
+class LocalPlanRequest(ProviderRequest):
+    """JSON-object decoding for the explicitly approved loopback planner only.
+
+    A separate request type binds the wire format to the approval fingerprint
+    without changing fingerprints or payloads of any existing generic task.
+    """
+    response_format: str = 'json_object'
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.capability != 'llm' or self.response_format != 'json_object':
+            raise ProviderError('Local planning requires the JSON-object response format.')
 
 
 @dataclass(frozen=True)
@@ -834,9 +918,37 @@ class BudgetLedger:
         finally:
             db.close()
 
+    @contextmanager
+    def _operation_guard(self, identity):
+        """Keep the same reservation exclusive across processes until dispatch returns.
+
+        Lock markers are stable and must not be deleted while a client may use
+        the ledger. An OS process exit releases the lock, not the reservation.
+        """
+        if not isinstance(identity, str) or not _ID.fullmatch(identity):
+            raise ProviderError('Invalid operation identity.')
+        from .security._files import TrustError, file_info, locked
+        path = self.path.absolute()
+        with ExitStack() as stack:
+            try:
+                info = file_info(path)
+                key = (info.st_dev, info.st_ino)
+                marker = '.provider-active-' + _digest((*key, identity)) + '.lock'
+                stack.enter_context(locked(path.parent, marker))
+                current = file_info(path)
+                if (current.st_dev, current.st_ino) != key:
+                    raise TrustError('Provider ledger identity changed.')
+            except (TrustError, OSError):
+                raise ProviderError('Provider operation is active or its local lock is unavailable.') from None
+            yield
+
     def reserve(self, identity, approval, request_hash, estimate):
         if not isinstance(identity, str) or not _ID.fullmatch(identity):
             raise ProviderError('Invalid operation identity.')
+        if (type(approval) is not JobApproval or not isinstance(request_hash, str)
+                or not re.fullmatch('[0-9a-f]{64}', request_hash)
+                or request_hash not in approval.request_hashes):
+            raise ProviderError('Reservation must bind an exact approved request hash.')
         if type(estimate) is not int or estimate < 0:
             raise ProviderError('Approve an explicit estimate before calling this provider.')
         with self._db() as db:
@@ -868,15 +980,29 @@ class BudgetLedger:
                            (identity, approval.job_id, request_hash, estimate, 'reserved'))
 
     def cancel_before_send(self, identity):
+        with self._operation_guard(identity):
+            self._cancel_before_send_locked(identity)
+
+    def _cancel_before_send_locked(self, identity):
         with self._db() as db:
             cursor = db.execute("UPDATE operation SET state='cancelled_before_send' WHERE id=? AND state='reserved'", (identity,))
             if cursor.rowcount != 1:
                 raise ProviderError('Only an unsent reserved operation can be cancelled without charge.')
 
     def finish(self, identity, *, output_sha256=None):
+        with self._operation_guard(identity):
+            self._finish_locked(identity, output_sha256=output_sha256)
+
+    def _finish_locked(self, identity, *, output_sha256=None):
+        if output_sha256 is not None and (not isinstance(output_sha256, str)
+                or not re.fullmatch('[0-9a-f]{64}', output_sha256)):
+            raise ProviderError('Completion requires an exact output SHA-256 or an uncertain result.')
         with self._db() as db:
-            db.execute('UPDATE operation SET state=?, output_sha256=? WHERE id=?',
-                       ('complete' if output_sha256 else 'uncertain', output_sha256, identity))
+            cursor = db.execute(
+                "UPDATE operation SET state=?, output_sha256=? WHERE id=? AND state='reserved'",
+                ('complete' if output_sha256 is not None else 'uncertain', output_sha256, identity))
+            if cursor.rowcount != 1:
+                raise ProviderError('Only a reserved operation can be finalized.')
 
     def report(self, job_id):
         with self._db() as db:
@@ -886,10 +1012,31 @@ class BudgetLedger:
     def reconcile_no_charge(self, identity, *, confirmed=False):
         if confirmed is not True:
             raise ProviderError('Explicit reconciliation of provider billing is required.')
-        with self._db() as db:
+        with self._operation_guard(identity), self._db() as db:
             cursor = db.execute("UPDATE operation SET state='reconciled_no_charge' WHERE id=? AND state IN ('reserved','uncertain')", (identity,))
             if cursor.rowcount != 1:
                 raise ProviderError('Only an uncertain operation can be reconciled without charge.')
+
+
+def _response_budget(profile, route):
+    if profile.provider in GOOGLE_TRANSLATION_PROVIDERS or profile.provider == LOCAL_TRANSLATION_PROVIDER:
+        return MAX_TRANSLATION_RESPONSE
+    if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
+        return MAX_LOCAL_LLM_RESPONSE
+    return MAX_RESPONSE
+
+
+def _await_local_llm_headers(sock, active):
+    """Poll only for the first response bytes; never resend an accepted POST."""
+    while True:
+        remaining = active()
+        if isinstance(sock, ssl.SSLSocket) and sock.pending():
+            active()
+            return
+        readable, _, _ = select([sock], [], [], min(_LOCAL_LLM_HEADER_POLL, remaining))
+        if readable:
+            active()
+            return
 
 
 class DirectTransport:
@@ -925,9 +1072,11 @@ class DirectTransport:
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
         elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):
             raise ProviderError('Invalid adapter route.')
-        maximum = MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE
+        maximum = _response_budget(profile, route)
         host = parts.hostname
-        deadline = monotonic() + 120
+        local_llm = (profile.local and profile.provider == 'openai-compatible'
+                     and route == '/chat/completions')
+        deadline = monotonic() + (LOCAL_LLM_TOTAL_SECONDS if local_llm else 120)
         sent = False
 
         def active(connection=None):
@@ -970,14 +1119,41 @@ class DirectTransport:
                          'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
+            if local_llm and isinstance(connection.sock, socket.socket):
+                # Preserve the ordinary 30-second connect/header/body I/O cap.
+                # Only the quiet interval before the first response bytes is
+                # longer; check cancellation and the total budget while waiting.
+                _await_local_llm_headers(connection.sock, active)
+                active(connection)
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
+            # The stdlib email-based header parser may silently discard fields
+            # after an invalid field name. Do not treat that as a response with
+            # no declared framing. Obsolete folding and control bytes are also
+            # ambiguous in HTTP and are not needed by these adapters.
+            header_block = getattr(response, 'headers', None)
+            if isinstance(header_block, http.client.HTTPMessage) and (
+                    header_block.defects or any(
+                        any((ord(c) < 32 and c != '\t') or ord(c) == 127 for c in value)
+                        for _, value in header_block.raw_items())):
+                raise ProviderError('Provider returned malformed response headers.')
             if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
-            if declared and (not declared.isdecimal() or int(declared) > maximum):
-                raise ProviderError('Provider response exceeds its resource budget.')
+            transfer = response.getheader('Transfer-Encoding')
+            encoding = response.getheader('Content-Encoding')
+            # http.client decodes only a single chunked transfer coding, not
+            # content codings. Never accept competing framing authorities or
+            # opaque encoded bytes as a completed provider result.
+            if (transfer is not None and (transfer.lower() != 'chunked' or declared is not None)
+                    or encoding is not None and encoding.strip().lower() != 'identity'):
+                raise ProviderError('Provider response uses unsupported or ambiguous framing.')
+            length = None
+            if declared is not None:
+                if (not re.fullmatch(r'[0-9]{1,20}', declared) or int(declared) > maximum):
+                    raise ProviderError('Provider response exceeds its resource budget or has invalid framing.')
+                length = int(declared)
             data = bytearray()
             while True:
                 active(connection)
@@ -990,7 +1166,7 @@ class DirectTransport:
             active(connection)
             if not data:
                 raise ProviderError('Provider returned an empty result.')
-            if declared and len(data) != int(declared):
+            if length is not None and len(data) != length:
                 raise ProviderError('Provider response was truncated.')
             return bytes(data)
         except ProviderError:
@@ -998,11 +1174,68 @@ class DirectTransport:
         except Exception:
             raise ProviderError('Provider request failed; its charge status may be uncertain.') from None
         finally:
+            # A close-delimited HTTPResponse can own the socket after
+            # HTTPConnection.getresponse detaches it from the connection.
+            if 'response' in locals():
+                try:
+                    response.close()
+                except Exception:
+                    pass
             if 'connection' in locals():
                 try:
                     connection.close()
                 except Exception:
                     pass
+
+
+def _validate_llm_response(raw, *, secret=None):
+    """Admit one unambiguous text result, never executable calls or echoed credentials."""
+    def inspect(value):
+        if isinstance(value, str):
+            value.encode('utf-8', errors='strict')
+            if '\x00' in value:
+                raise ValueError
+            if secret:
+                probe = value
+                for _ in range(5):
+                    if secret in probe:
+                        raise ValueError
+                    decoded = unescape(probe)
+                    if decoded == probe:
+                        break
+                    probe = decoded
+                else:
+                    raise ValueError
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                inspect(key)
+                inspect(item)
+        elif isinstance(value, list):
+            for item in value:
+                inspect(item)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise ValueError
+
+    try:
+        decoded = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_json,
+                             parse_constant=lambda value: (_ for _ in ()).throw(ValueError()))
+        if type(decoded) is not dict or type(decoded.get('choices')) is not list or len(decoded['choices']) != 1:
+            raise ValueError
+        choice = decoded['choices'][0]
+        if type(choice) is not dict or type(choice.get('message')) is not dict:
+            raise ValueError
+        message = choice['message']
+        if (not isinstance(message.get('content'), str)
+                or message.get('role', 'assistant') != 'assistant'
+                or message.get('tool_calls') not in (None, [])
+                or message.get('function_call') is not None
+                or choice.get('finish_reason') in ('tool_calls', 'function_call')):
+            raise ValueError
+        # The gateway returns the original bytes, so inspect metadata and keys
+        # as well as message content before recording a completed receipt.
+        inspect(decoded)
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        raise ProviderError('Unsupported model response; no result was accepted.') from None
 
 
 class ProviderGateway:
@@ -1023,6 +1256,13 @@ class ProviderGateway:
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
+        if isinstance(request, LocalPlanRequest) and (
+                not profile.local or profile.provider != 'openai-compatible'
+                or profile.capabilities != ('llm',)
+                or approval.mode != 'LOCAL_ONLY' or not approval.allow_loopback
+                or approval.budget_micros != 0 or approval.max_calls != 1
+                or type(estimated_micros) is not int or estimated_micros != 0):
+            raise ProviderError('Authorize one JSON-object proposal from the selected local model only.')
         if profile.provider == LOCAL_TRANSLATION_PROVIDER and (
                 approval.mode != 'LOCAL_ONLY' or approval.budget_micros != 0
                 or type(estimated_micros) is not int or estimated_micros != 0):
@@ -1047,6 +1287,8 @@ class ProviderGateway:
         elif profile.provider == 'openai-compatible':
             route = '/chat/completions'
             body = {'model': profile.model, 'messages': [{'role': 'user', 'content': request.text}], 'stream': False}
+            if isinstance(request, LocalPlanRequest):
+                body['response_format'] = {'type': request.response_format}
         elif request.capability == 'tts':
             route = '/text-to-speech/' + quote(request.voice, safe='')
             body = {'text': request.text, 'model_id': profile.model}
@@ -1060,6 +1302,12 @@ class ProviderGateway:
         raw = _json(body)
         if len(raw) > MAX_REQUEST:
             raise ProviderError('Request exceeds its resource budget.')
+        with self.ledger._operation_guard(operation_id):
+            return self._perform_reserved(profile, request, approval, operation_id,
+                                          estimated_micros, route, raw, cancelled)
+
+    def _perform_reserved(self, profile, request, approval, operation_id,
+                          estimated_micros, route, raw, cancelled):
         headers = {}
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
         submitted, secret, expires_at = False, None, None
@@ -1093,25 +1341,19 @@ class ProviderGateway:
                 output = self.transport.get(profile, route, headers, **transport_options)
             else:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
-            if not isinstance(output, bytes) or not 0 < len(output) <= MAX_RESPONSE:
+            if not isinstance(output, bytes) or not 0 < len(output) <= _response_budget(profile, route):
                 raise ProviderError('Invalid or oversized provider result.')
             if isinstance(request, GoogleTranslationRequest):
                 decode_translation_response(request, output, secret=secret, profile=profile)
             elif request.capability == 'llm':
-                try:
-                    decoded = json.loads(output)
-                    message = decoded['choices'][0]['message']
-                    if message.get('tool_calls') or not isinstance(message['content'], str):
-                        raise ValueError
-                except (ValueError, TypeError, KeyError, IndexError):
-                    raise ProviderError('Unsupported model response; no returned commands were executed.') from None
-            self.ledger.finish(operation_id, output_sha256=sha256(output).hexdigest())
+                _validate_llm_response(output, secret=secret)
+            self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
             return output
         except BaseException as exc:
             if submitted:
-                self.ledger.finish(operation_id)
+                self.ledger._finish_locked(operation_id)
             else:
-                self.ledger.cancel_before_send(operation_id)
+                self.ledger._cancel_before_send_locked(operation_id)
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
                 raise
             # Transport implementations may include raw request/key material in

@@ -56,6 +56,35 @@ def capture(tmp_path, monkeypatch):
         options=RecordingOptions(max_seconds=4, sample_rate=24000))
 
 
+def test_windows_input_without_optional_controls_uses_native_segment_and_receipt(tmp_path, monkeypatch):
+    from carr_library.audio import windows_recording
+
+    app = LibraryApp(tmp_path / 'library')
+    service = RecordingService(app.root)
+    runtime = tmp_path / 'winmm.dll'
+    runtime.write_bytes(b'Fixture Windows runtime identity')
+    interface = 'fixture-Windows-microphone-interface'
+    identity = sha256(('winmm:' + interface).encode()).hexdigest()
+    service._devices = {identity: RecordingDevice(identity, 'Windows microphone', interface, 'winmm')}
+    service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+    monkeypatch.setattr(windows_recording, 'runtime_path', lambda: runtime)
+    monkeypatch.setattr(recording, 'run_process', lambda *a, **k: pytest.fail('Windows input ran FFmpeg.'))
+
+    def native_segment(selected, target, *, rate, channels, max_frames, timeout, stopped, cancelled, progress):
+        assert selected == interface and not stopped() and not cancelled()
+        with wave.open(str(target), 'wb') as writer:
+            writer.setparams((channels, 2, rate, 0, 'NONE', 'not compressed'))
+            writer.writeframes(b'\x01\x00' * channels * max_frames)
+        progress(max_frames / rate)
+
+    monkeypatch.setattr(windows_recording, 'capture_pcm', native_segment)
+    result = service.capture(identity, options=RecordingOptions(max_seconds=1, sample_rate=16000))
+    assert result['schema'] == 'carr-recording/3' and result['source']['backend'] == 'winmm'
+    assert result['runtime_sha256'] == service._engine_hash and result['completion'] == 'duration-limit'
+    assert result['audio']['frames'] == result['segments'][0]['frames'] == 16000
+    assert service.get(result['id']) == result
+
+
 class Session:
     def __init__(self, capture, *, monitor=None):
         self.capture = capture

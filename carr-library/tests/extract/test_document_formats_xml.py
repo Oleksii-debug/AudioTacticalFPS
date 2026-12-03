@@ -473,3 +473,56 @@ def test_record_limit_and_empty_visible_content_rejected(monkeypatch):
         extract_xml_document(fb2('<section><p>A</p><p>B</p><p>C</p></section>'), '.fb2')
     with pytest.raises(ValueError, match='no supported visible text'):
         extract_xml_document(fb2('<section><p> </p></section>'), '.fb2')
+
+
+def _res10_page_styles(fragment, *, wrapper='style:master-page', root='office:document-styles'):
+    return (f'<{root} xmlns:office="{O}" xmlns:style="{ODF}style:1.0" '
+            f'xmlns:text="{T}" xmlns:fo="{ODF}xsl-fo-compatible:1.0">'
+            f'<office:master-styles><{wrapper}>{fragment}</{wrapper}>'
+            f'</office:master-styles></{root}>')
+
+
+@pytest.mark.parametrize('variant', ['header', 'header-left', 'header-first',
+                                    'footer', 'footer-left', 'footer-first'])
+@pytest.mark.parametrize('suffix', ['.ods', '.odt', '.odp'])
+def test_res10_disabled_master_page_variants_never_become_reading_text(variant, suffix):
+    marker = 'Private header or footer never rendered'
+    styles = _res10_page_styles(
+        f'<style:{variant} style:display="false"><text:p>{marker}</text:p></style:{variant}>')
+    baseline = extract_xml_document(odf(suffix), suffix)
+    data = odf(suffix, styles=styles)
+    result = extract_xml_document(data, suffix)
+    assert texts(result) == texts(baseline)
+    assert [row['logical_locator'] for row in result['records']] == [
+        row['logical_locator'] for row in baseline['records']]
+    assert marker not in '\n'.join(texts(result))
+    assert 'headers_footers_styles_not_rendered' in result['warnings']
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize('fragment', [
+    '<style:text-properties style:display="false"/>',
+    '<style:header-left text:display="none" style:display="false"/>',
+    '<style:footer fo:visibility="hidden" style:display="false"/>',
+    '<style:header style:display="false"><text:span text:display="none">hidden</text:span></style:header>',
+    '<style:header style:display="false"><text:hidden-text>hidden</text:hidden-text></style:header>',
+    '<style:footer style:display="false"><text:script/></style:footer>',
+    '<style:footer style:display="false"><office:scripts><text:p>active</text:p></office:scripts></style:footer>',
+    '<style:footer style:display="false"><style:header style:display="false"/></style:footer>',
+])
+def test_res10_page_layout_exception_does_not_weaken_content_guards(fragment):
+    styles = _res10_page_styles(fragment)
+    with pytest.raises(ValueError, match='Hidden|Conditional'):
+        extract_xml_document(odf('.ods', styles=styles), '.ods')
+
+
+@pytest.mark.parametrize('root,wrapper', [
+    ('office:document-content', 'style:master-page'),
+    ('office:document-styles', 'style:style'),
+])
+def test_res10_display_flag_is_not_accepted_outside_master_page_scope(root, wrapper):
+    styles = _res10_page_styles('<style:header-left style:display="false"/>',
+                                root=root, wrapper=wrapper)
+    with pytest.raises(ValueError, match='Hidden'):
+        extract_xml_document(odf('.ods', styles=styles), '.ods')

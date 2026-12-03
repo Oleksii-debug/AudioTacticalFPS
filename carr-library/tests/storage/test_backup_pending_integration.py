@@ -126,8 +126,8 @@ def test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes(tmp_pa
                                    allow_full_backup=True, max_bytes=16 * 1024 * 1024)))
     event, writes = Event(), []
     original = pending_backup._write
-    def copy_then_pause(path, raw):
-        result = original(path, raw)
+    def copy_then_pause(path, raw, **kwargs):
+        result = original(path, raw, **kwargs)
         if Path(path).parent.name == 'originals':
             assert Path(path).read_bytes() == source.read_bytes()
             writes.append(Path(path))
@@ -155,7 +155,7 @@ def test_pending_import_writer_cannot_change_queue_during_snapshot(tmp_path, mon
     from carr_library import pending_backup
     app, workspace, _, batch = _planned(tmp_path)
     original, checks = pending_backup._write, []
-    def protected(path, raw):
+    def protected(path, raw, **kwargs):
         if Path(path).parent.name == 'import-batches':
             with ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(app.set_import_batch_row, workspace, batch['batch_id'],
@@ -163,7 +163,7 @@ def test_pending_import_writer_cannot_change_queue_during_snapshot(tmp_path, mon
                 with pytest.raises(ValueError, match='already running'):
                     future.result(timeout=5)
             checks.append(Path(path).name)
-        return original(path, raw)
+        return original(path, raw, **kwargs)
     monkeypatch.setattr(pending_backup, '_write', protected)
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
@@ -183,12 +183,8 @@ def test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing(tmp_p
     def interrupted(source, target, entry, cancelled):
         if not str(entry['filename']).startswith('originals/'):
             return original(source, target, entry, cancelled)
-        polls = 0
         def after_chunk():
-            nonlocal polls
-            polls += 1
-            if polls == 2:
-                assert Path(target).stat().st_size == 1024 * 1024
+            if not event.is_set() and Path(target).exists() and Path(target).stat().st_size == 1024 * 1024:
                 chunks.append(Path(target))
                 event.set()
             return event.is_set() or cancelled()
@@ -214,12 +210,13 @@ def test_interrupted_pending_publication_keeps_restore_incomplete(tmp_path, monk
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
     target = tmp_path / 'restored'
-    original = os.link
+    from carr_library.audio import jobs
+    original = jobs.publish_noreplace
     def interrupted(source, destination, *args, **kwargs):
         if Path(destination).is_relative_to(target / 'import-batches'):
             raise OSError('Synthetic pending publication interruption')
         return original(source, destination, *args, **kwargs)
-    monkeypatch.setattr(os, 'link', interrupted)
+    monkeypatch.setattr(jobs, 'publish_noreplace', interrupted)
     with pytest.raises(OSError, match='Synthetic'):
         restore_backup(backup, target, digest)
     assert (target / INCOMPLETE).exists()

@@ -34,11 +34,31 @@ DEFAULT_SETTINGS = MappingProxyType(dict(
     multilingual=False, condition_on_previous_text=True))
 _BOOL_SETTINGS = frozenset(('vad_filter', 'include_headers', 'output_txt', 'output_srt',
                            'output_vtt', 'output_json', 'multilingual', 'condition_on_previous_text'))
-# Public Whisper tokenizer language identifiers; no language/model download.
-_LANGUAGES = frozenset(('en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro '
-    'da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn et mk br eu is hy ne mn bs kk '
-    'sq sw gl mr pa si km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl '
-    'mg as tt haw ln ha ba jw su yue').split())
+# Token identifiers from the Whisper v20250625 tokenizer. Names provide native
+# choice labels; available languages can still differ by selected model.
+WHISPER_LANGUAGE_NAMES = MappingProxyType({
+    'af': 'Afrikaans', 'am': 'Amharic', 'ar': 'Arabic', 'as': 'Assamese', 'az': 'Azerbaijani',
+    'ba': 'Bashkir', 'be': 'Belarusian', 'bg': 'Bulgarian', 'bn': 'Bengali', 'bo': 'Tibetan',
+    'br': 'Breton', 'bs': 'Bosnian', 'ca': 'Catalan', 'cs': 'Czech', 'cy': 'Welsh',
+    'da': 'Danish', 'de': 'German', 'el': 'Greek', 'en': 'English', 'es': 'Spanish',
+    'et': 'Estonian', 'eu': 'Basque', 'fa': 'Persian', 'fi': 'Finnish', 'fo': 'Faroese',
+    'fr': 'French', 'gl': 'Galician', 'gu': 'Gujarati', 'ha': 'Hausa', 'haw': 'Hawaiian',
+    'he': 'Hebrew', 'hi': 'Hindi', 'hr': 'Croatian', 'ht': 'Haitian Creole', 'hu': 'Hungarian',
+    'hy': 'Armenian', 'id': 'Indonesian', 'is': 'Icelandic', 'it': 'Italian', 'ja': 'Japanese',
+    'jw': 'Javanese', 'ka': 'Georgian', 'kk': 'Kazakh', 'km': 'Khmer', 'kn': 'Kannada',
+    'ko': 'Korean', 'la': 'Latin', 'lb': 'Luxembourgish', 'ln': 'Lingala', 'lo': 'Lao',
+    'lt': 'Lithuanian', 'lv': 'Latvian', 'mg': 'Malagasy', 'mi': 'Māori', 'mk': 'Macedonian',
+    'ml': 'Malayalam', 'mn': 'Mongolian', 'mr': 'Marathi', 'ms': 'Malay', 'mt': 'Maltese',
+    'my': 'Burmese', 'ne': 'Nepali', 'nl': 'Dutch', 'nn': 'Norwegian Nynorsk', 'no': 'Norwegian',
+    'oc': 'Occitan', 'pa': 'Punjabi', 'pl': 'Polish', 'ps': 'Pashto', 'pt': 'Portuguese',
+    'ro': 'Romanian', 'ru': 'Russian', 'sa': 'Sanskrit', 'sd': 'Sindhi', 'si': 'Sinhala',
+    'sk': 'Slovak', 'sl': 'Slovenian', 'sn': 'Shona', 'so': 'Somali', 'sq': 'Albanian',
+    'sr': 'Serbian', 'su': 'Sundanese', 'sv': 'Swedish', 'sw': 'Swahili', 'ta': 'Tamil',
+    'te': 'Telugu', 'tg': 'Tajik', 'th': 'Thai', 'tk': 'Turkmen', 'tl': 'Tagalog',
+    'tr': 'Turkish', 'tt': 'Tatar', 'uk': 'Ukrainian', 'ur': 'Urdu', 'uz': 'Uzbek',
+    'vi': 'Vietnamese', 'yi': 'Yiddish', 'yo': 'Yoruba', 'yue': 'Cantonese', 'zh': 'Chinese',
+})
+_LANGUAGES = frozenset(WHISPER_LANGUAGE_NAMES)
 _INPUT_KEYS = frozenset(('path', 'root', 'relative', 'bytes', 'sha256'))
 _RECEIPT_INPUT_KEYS = _INPUT_KEYS | {'effective_settings', 'model_sha256', 'runtime_sha256'}
 _OUTPUT_KEYS = frozenset(('path', 'format', 'source_indexes', 'bytes', 'sha256'))
@@ -147,6 +167,7 @@ def _relative(value, label):
     value = _text(value, label)
     relative = PurePosixPath(value)
     if (relative.is_absolute() or relative.as_posix() != value or '\\' in value
+            or len(relative.parts) > 12
             or any(part in ('', '.', '..') for part in value.split('/'))):
         _reject(f'The {label} must be a canonical relative path.')
     try:
@@ -232,8 +253,41 @@ def _verify_file(path, size, checksum, label, watched, cancelled):
     return before.st_dev, before.st_ino
 
 
+def admit_output_namespace(path):
+    """Keep result names distinct from the worker's portable control namespace."""
+    if (not path.parts or path.parts[0].startswith('.')
+            or any(part.casefold() in ('.receipts', '.transactions') for part in path.parts)
+            or path.as_posix().casefold() == 'owner.json'
+            or path.suffix.casefold() not in ('.txt', '.srt', '.vtt', '.json')):
+        _reject('A declared output path is outside its text-output namespace.')
+    return path
+
+
+def admit_portable_path(path, aliases, directories):
+    """Admit one artifact without portable file/directory or spelling conflicts."""
+    alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
+    if alias in aliases:
+        _reject('The outputs contain duplicate or aliased paths.')
+    if alias in directories:
+        _reject('The output paths collide as files and directories.')
+    for depth in range(1, len(alias)):
+        prefix, spelling = alias[:depth], path.parts[:depth]
+        if prefix in aliases:
+            _reject('The output paths collide as files and directories.')
+        if directories.setdefault(prefix, spelling) != spelling:
+            _reject('The output directory paths have ambiguous spellings.')
+    aliases.add(alias)
+
+
 def _alias(path):
     return unicodedata.normalize('NFC', str(path)).casefold()
+
+
+def completion_counts_match(status, input_count):
+    """Reject contradictory counters; older receipts may omit telemetry."""
+    expected = {'done': input_count, 'total': input_count, 'failed': 0, 'active_count': 0}
+    return all(name not in status or (type(status[name]) is int and status[name] == count)
+               for name, count in expected.items())
 
 
 def verify_completion(job_dir, config, status, *, expected_config_sha256,
@@ -255,6 +309,8 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     def stopped():
         try:
             value = cancelled()
+        except InterruptedError:
+            raise
         except Exception:
             _reject('The completion cancellation state is unavailable.')
         if type(value) is not bool:
@@ -277,7 +333,9 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         _reject('Choose a local transcription job directory.')
     job = _directory(selected_job, 'job directory', directories)
     config_path, receipt_path = job / 'job_config.json', job / 'logs/completion-v1.json'
+    check_cancelled()
     disk_config, config_sha = _json_snapshot(config_path, 'job configuration', files)
+    check_cancelled()
     required = {'run_id', 'runtime_manifest', 'runtime_manifest_sha256', 'settings',
                 'folders', 'results_root', 'inputs'}
     if type(disk_config) is not dict or not required <= set(disk_config) or type(config) is not dict:
@@ -315,14 +373,18 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         _reject('The selected folder inventory is invalid.')
     folder_paths, folder_aliases = {}, set()
     for value in folders:
+        check_cancelled()
         path = _directory(value, 'selected input root', directories)
         if _alias(path) in folder_aliases:
             _reject('The selected input roots contain duplicate paths.')
         folder_aliases.add(_alias(path))
         folder_paths[value] = path
+    check_cancelled()
     inputs = config['inputs']
     if type(inputs) is not list or not 1 <= len(inputs) <= MAX_INPUTS:
         _reject('The selected input inventory is invalid.')
+    if not completion_counts_match(status, len(inputs)):
+        _reject('The completed status contradicts the selected input inventory.')
     source_paths, source_inodes, source_aliases = [], set(), set()
     for index, row in enumerate(inputs):
         check_cancelled()
@@ -341,7 +403,9 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         size = _byte_count(row['bytes'], label)
         checksum = _hex(row['sha256'], 64, label + ' digest')
         source_inodes.add(_verify_file(path, size, checksum, label, files, stopped))
+    check_cancelled()
     envelope, actual_receipt_sha = _json_snapshot(receipt_path, 'completion receipt', files)
+    check_cancelled()
     _fields(envelope, ('schema', 'payload', 'sha256'), 'completion envelope')
     if envelope['schema'] != PROTOCOL or actual_receipt_sha != completion_sha:
         _reject('The completion receipt does not match the final status.')
@@ -351,6 +415,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         matches = digest(payload) == payload_sha
     except (TypeError, ValueError, UnicodeError, RecursionError):
         _reject('The completion payload is invalid.')
+    check_cancelled()
     if not matches or payload['run_id'] != run_id or payload['job_config_sha256'] != config_sha:
         _reject('The completion payload does not match this captured run.')
     if _directory(payload['job_root'], 'receipt job directory', directories) != job:
@@ -365,6 +430,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     if type(received_inputs) is not list or len(received_inputs) != len(inputs):
         _reject('The completion input inventory differs from the selected inputs.')
     for index, (row, expected) in enumerate(zip(received_inputs, inputs)):
+        check_cancelled()
         _fields(row, _RECEIPT_INPUT_KEYS, f'receipt input {index + 1}')
         _fields(row['effective_settings'], DEFAULT_SETTINGS, 'effective input settings')
         if (canonical({name: row[name] for name in _INPUT_KEYS}) != canonical(expected)
@@ -376,13 +442,19 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     if type(outputs) is not list or not 1 <= len(outputs) <= MAX_OUTPUTS:
         _reject('The completion output inventory is invalid.')
     coverage, output_aliases, output_inodes, validated = Counter(), set(), set(), []
+    portable_aliases, portable_directories = set(), {}
+    managed_root = result_root.relative_to(job) if result_root.is_relative_to(job) else None
     reserved = {_alias(path) for path in (*source_paths, config_path, receipt_path,
                                          runtime_path, job / 'job_status.json')}
     for index, row in enumerate(outputs):
         check_cancelled()
         label = f'output {index + 1}'
         _fields(row, _OUTPUT_KEYS, label)
-        relative = _relative(row['path'], label + ' relative name')
+        relative = admit_output_namespace(_relative(row['path'], label + ' relative name'))
+        if managed_root is not None:
+            _relative(PurePosixPath(*managed_root.parts, *relative.parts).as_posix(),
+                      label + ' managed name')
+        admit_portable_path(relative, portable_aliases, portable_directories)
         format = row['format']
         if (type(format) is not str or format not in ('txt', 'srt', 'vtt', 'json')
                 or relative.suffix.casefold() != '.' + format):
@@ -407,6 +479,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         coverage[format, tuple(indices)] += 1
         validated.append(dict(path=row['path'], format=format, source_indexes=list(indices),
                               bytes=size, sha256=checksum))
+    check_cancelled()
     expected_coverage = Counter()
     for format in ('txt', 'srt', 'vtt', 'json'):
         if not settings['output_' + format]:
@@ -435,6 +508,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         check_cancelled()
         if _stamp(_regular(path, label)) != identity:
             _reject(f'The {label} changed during verification.')
+    check_cancelled()
     return dict(protocol=PROTOCOL, run_id=run_id, job_root=str(job), results_root=str(result_root),
                 completion_sha256=actual_receipt_sha, job_config_sha256=config_sha,
                 runtime_manifest_sha256=expected_runtime_sha256, model_sha256=expected_model_sha256,

@@ -255,7 +255,7 @@ def test_direct_language_transport_keeps_tls_and_exact_get_authority(monkeypatch
     selected = profile()
     response = Mock(status=200)
     raw = b'{"data":{"languages":[{"language":"en","name":"English"}]}}'
-    response.getheader.return_value = str(len(raw))
+    response.getheader.side_effect = lambda name, default=None: {'Content-Length': str(len(raw))}.get(name, default)
     response.read.side_effect = [raw, b'']
     connection = Mock()
     connection.sock = Mock()

@@ -47,19 +47,27 @@ def _directory(path):
 
 def state_paths(root, *, cancelled=lambda: False):
     """Return a bounded inventory; do not silently omit unknown committed files."""
+    def check():
+        if cancelled():
+            raise InterruptedError('Assistant checkpoint snapshot cancelled.')
+
+    check()
     root = Path(root)
     folder = root
     for part in DIRECTORY.split('/'):
+        check()
         folder = folder / part
-        if not optional_present(folder):
+        present = optional_present(folder)
+        check()
+        if not present:
             return ()
         _directory(folder)
+        check()
     paths, jobs, controls, total, entries = [], set(), set(), 0, 0
     with os.scandir(folder) as children:
         for child in children:
             path = Path(child.path)
-            if cancelled():
-                raise InterruptedError('Assistant checkpoint snapshot cancelled.')
+            check()
             entries += 1
             if entries > MAX_JOBS * 4 + 16:
                 raise ValueError('Assistant checkpoint directory exceeds its entry budget.')
@@ -83,6 +91,7 @@ def state_paths(root, *, cancelled=lambda: False):
             if len(jobs) > MAX_JOBS or len(controls) > MAX_JOBS or total > MAX_SNAPSHOT_BYTES:
                 raise ValueError('Assistant checkpoints exceed their snapshot budget.')
             paths.append(path)
+    check()
     if controls - jobs:
         raise ValueError('Assistant control checkpoint has no saved job.')
     return tuple(sorted(paths))
@@ -208,15 +217,29 @@ def validate_sources(db, record):
 
 def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Validate one document at a time; return no external file capabilities."""
+    def check():
+        if cancelled():
+            raise InterruptedError('Assistant checkpoint snapshot cancelled.')
+
+    check()
     root = Path(root)
     for path in state_paths(root, cancelled=cancelled):
+        check()
         relative = path.relative_to(root).as_posix()
         raw = read_bytes(path, maximum=state_limit(relative))
+        check()
         if is_template_path(relative):
-            validate_saved_template(relative, decode_state_json(raw))
+            value = decode_state_json(raw)
+            check()
+            validate_saved_template(relative, value)
+            check()
             continue
         value = validate_state_document(path.name, raw)
+        check()
         if not path.name.endswith('.control.json'):
             validate_sources(db, value)
+            check()
             from .transcription import validate_retained
             validate_retained(root, value, cancelled=cancelled)
+            check()
+    check()

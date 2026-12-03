@@ -163,3 +163,63 @@ def test_only_accepted_sources_are_offered_for_historical_reading(tmp_path, monk
     assert reader.call_args.kwargs['edited'] is False
     assert opened.call_args.args[2] is project
     assert view.service.calls == []
+
+
+
+def test_historical_uk_listing_and_empty_result(tmp_path, monkeypatch):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    chosen = choices(monkeypatch, 0)
+    monkeypatch.setattr(ui.recovery, 'jobs', Mock(return_value=()))
+    view.historical()
+    assert chosen[0][0] == 'Попередні проєкти транскрипції'
+    assert chosen[0][1][0] == 'Відкрити збережені історичні проєкти'
+    finish()
+    assert view.status.value.startswith('Збережених попередніх проєктів транскрипції не знайдено.')
+
+
+def test_historical_uk_review_preserves_raw_titles_and_status(tmp_path, monkeypatch):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    chosen = choices(monkeypatch, 0, 0, None)
+    record = row()
+    record['title'] = 'Project {title} & Ω'
+    monkeypatch.setattr(ui.recovery, 'jobs', Mock(return_value=(record,)))
+    view.historical()
+    finish()
+    assert chosen[1][0] == 'Вибір попередньої транскрипції'
+    assert chosen[1][1] == ('Project {title} & Ω — зафіксований стан complete — збережених джерел: 2',)
+    assert chosen[2][1][3] == 'Підготувати вибрані джерела як нове поточне завдання'
+    assert view.service.calls == []
+
+
+def test_historical_uk_prepare_warning_keeps_identity_and_review_gate(tmp_path, monkeypatch):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.manifest_path = str(tmp_path / 'reviewed.json')
+    chosen = choices(monkeypatch, 0, 0, 3, (0,))
+    record = row()
+    record['sources'][0]['name'] = 'Original {1} & Ω.wav'
+    monkeypatch.setattr(ui.recovery, 'jobs', Mock(return_value=(record,)))
+    warning = 'Raw warning {path} & Ω'
+    imported = Mock(return_value=dict(id='c' * 32, definition=None, historical_source=True, warning=warning))
+    monkeypatch.setattr(ui.recovery, 'import_as_new', imported)
+    view.historical()
+    finish()
+    assert chosen[-1][1][0] == 'Original {1} & Ω.wav — 40 байтів'
+    finish()
+    assert 'c' * 32 in view.status.value and warning in view.status.value
+    assert 'Оновіть збережені завдання' in view.status.value
+    assert not view.buttons['start'].enabled
+    assert imported.call_args.args[2] == ('1' * 32,)
+
+
+def test_historical_templates_and_canonical_progress_titles():
+    from string import Formatter
+    from carr_library.ui.progress_labels import caption
+    fields = lambda value: sorted(key for _, key, _, _ in Formatter().parse(value) if key is not None)
+    for english, ukrainian in ui._LABELS.items():
+        assert fields(english) == fields(ukrainian)
+    for title in ["Reading earlier transcription projects","Verifying the saved historical transcript","Preparing selected historical originals as a new job","Exporting the accepted historical output"]:
+        assert caption('en', title) == title
+        assert caption('uk', title) != title

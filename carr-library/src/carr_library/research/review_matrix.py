@@ -12,7 +12,7 @@ from ..catalog.read_views import _snapshot
 from ..citations.anchors import format_citation
 from .evidence_export import _encoded
 from .saved_evidence import SavedEvidenceStore
-from .topic_tree import TopicTree
+from .topic_tree import TopicTree, _id, _name
 
 
 MAX_TOPICS = 10000
@@ -20,6 +20,7 @@ MAX_TOPIC_DEPTH = 256
 MAX_EVIDENCE = 50000
 MAX_SOURCE_SLICES = 100000
 MAX_BYTES = 64 * 1024 * 1024
+MAX_TAGS_PER_EVIDENCE = 100
 
 HEADERS = (
     'text_encoding', 'workspace_id_json', 'collection_id_json',
@@ -67,6 +68,56 @@ def _topic_paths(topics, check):
     return result
 
 
+def _admit_topics(db, workspace, check):
+    """Bound the workspace tree before the recursive reader loads its fields."""
+    count = db.execute('SELECT count(*) FROM (SELECT 1 FROM research_topic '
+        'WHERE workspace=? LIMIT ?)', (workspace, MAX_TOPICS + 1)).fetchone()[0]
+    check()
+    if count > MAX_TOPICS:
+        raise ValueError('Too many topics for a single review matrix.')
+    # Match the existing TopicTree identity/name/order and archive contracts.
+    # The byte bounds run in SQLite before a value can cross into Python.
+    invalid = db.execute("""SELECT 1 FROM research_topic WHERE workspace=? AND (
+        typeof(id) != 'text' OR length(CAST(id AS BLOB)) > 1024
+        OR length(id) NOT BETWEEN 1 AND 256 OR instr(id,char(0)) != 0
+        OR (parent IS NOT NULL AND (typeof(parent) != 'text'
+            OR length(CAST(parent AS BLOB)) > 1024
+            OR length(parent) NOT BETWEEN 1 AND 256 OR instr(parent,char(0)) != 0))
+        OR typeof(name) != 'text' OR length(CAST(name AS BLOB)) > 2048
+        OR length(name) NOT BETWEEN 1 AND 512 OR instr(name,char(0)) != 0
+        OR typeof(position) != 'integer' OR position NOT BETWEEN 0 AND 2147483647
+        OR typeof(archived) != 'integer' OR archived NOT IN (0,1)) LIMIT 1""",
+        (workspace,)).fetchone()
+    check()
+    if invalid is not None:
+        raise ValueError('Invalid stored topic fields in review matrix.')
+
+
+def _matrix_tags(db, workspace, topic, evidence, check):
+    """Read at most the tag writer's 100 names; reject damaged values in SQL."""
+    check()
+    cursor = db.execute("""SELECT CASE WHEN typeof(t.name)='text'
+        AND length(CAST(t.name AS BLOB)) <= 2048
+        AND length(t.name) BETWEEN 1 AND 512 AND instr(t.name,char(0))=0
+        THEN t.name END
+        FROM research_evidence_tag e JOIN research_tag t
+        ON t.workspace=e.workspace AND t.id=e.tag
+        WHERE e.workspace=? AND e.topic=? AND e.evidence=? LIMIT ?""",
+        (workspace, topic, evidence, MAX_TAGS_PER_EVIDENCE + 1))
+    tags = []
+    try:
+        for (name,) in cursor:
+            check()
+            if name is None or len(tags) >= MAX_TAGS_PER_EVIDENCE:
+                raise ValueError('Invalid stored tags in review matrix.')
+            tags.append(_name(name))
+    finally:
+        cursor.close()
+    check()
+    # For valid Unicode, code-point order matches SQLite's UTF-8 BINARY order.
+    return tuple(sorted(tags))
+
+
 def export_review_matrix(db, workspace, load_page, attest_metadata, *,
                          collection=None, cancelled=lambda: False):
     """Return complete CSV, or fail before a caller publishes any output.
@@ -91,12 +142,14 @@ def export_review_matrix(db, workspace, load_page, attest_metadata, *,
     if collection is not None:
         catalog._active_collection(collection)
     tree = TopicTree(db, workspace)
-    # Bound loading, including archived rows, before list_topics materializes it.
-    topic_count = db.execute('SELECT count(*) FROM research_topic WHERE workspace=?',
-                             (workspace,)).fetchone()[0]
-    if topic_count > MAX_TOPICS:
-        raise ValueError('Too many topics for a single review matrix.')
+    _admit_topics(db, workspace, check)
     topics = tree.list_topics()
+    for topic in topics:
+        check()
+        _id(topic.id)
+        if topic.parent is not None:
+            _id(topic.parent)
+        _name(topic.name)
     paths = _topic_paths(topics, check)
     store = SavedEvidenceStore(db, workspace, load_page, attest_metadata)
     output = _BoundedOutput()
@@ -115,12 +168,7 @@ def export_review_matrix(db, workspace, load_page, attest_metadata, *,
                     'AND collection=? AND edition=?',
                     (workspace, collection, saved.anchor.identity.edition_id)).fetchone():
                 continue
-            tags = tuple(row[0] for row in db.execute(
-                'SELECT t.name FROM research_evidence_tag e JOIN research_tag t '
-                'ON t.workspace=e.workspace AND t.id=e.tag '
-                'WHERE e.workspace=? AND e.topic=? AND e.evidence=? '
-                'ORDER BY t.name COLLATE BINARY,t.id COLLATE BINARY',
-                (workspace, topic.id, saved.evidence_id)))
+            tags = _matrix_tags(db, workspace, topic.id, saved.evidence_id, check)
             for position, anchor in enumerate(saved.anchors, 1):
                 check()
                 slice_count += 1

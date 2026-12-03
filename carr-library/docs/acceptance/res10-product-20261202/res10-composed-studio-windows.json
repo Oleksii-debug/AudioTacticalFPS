@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 46780210772,
+  "job_id": 143116091836,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46780210772",
+  "conclusion": "success",
+  "source_commit": "c24b3e886917ab2c876966cb2fc7e48add9d2921",
+  "source_tree": "f5ca0d8c1ffbe55fea5b831ec63f8e61b3d64f25",
+  "source_identity_evidence": "Artifact tested-commit.txt and checkout log both name this exact candidate commit.",
+  "artifact": {
+    "id": 15555538682,
+    "name": "res04-studio-source-c24b3e886917ab2c876966cb2fc7e48add9d2921-1",
+    "file": "res10-composed-studio-windows.zip",
+    "bytes": 18480,
+    "sha256": "41689fd5c4978be0fd314c0c8db2a66052b467dbf30e506b0fbaace19be903f8",
+    "github_reported_sha256_verified": true,
+    "entries": [
+      "ffmpeg-version.txt",
+      "dependencies.json",
+      "ffmpeg-runtime.json",
+      "native-clips.txt",
+      "native-effects.txt",
+      "native-environment.json",
+      "strict-dsp.txt",
+      "selected-ffmpeg.txt",
+      "strict-studio.txt",
+      "tested-commit.txt"
+    ]
+  },
+  "required_pytest": {
+    "modules": 15,
+    "passed": 1034,
+    "failed": 0,
+    "skipped": 0,
+    "groups": {
+      "studio_and_origin": {
+        "modules": 7,
+        "passed": 145,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native_dsp_and_cache": {
+        "modules": 8,
+        "passed": 889,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "native_checks": {
+    "clips": {
+      "status": "PASS",
+      "checks": 29
+    },
+    "effects": {
+      "status": "PASS",
+      "checks": 152,
+      "implementation": "source",
+      "nvda": "NOT_RUN",
+      "preset_native_picker": "NOT_RUN",
+      "signal_rendering": "NOT_RUN"
+    }
+  },
+  "not_run_boundaries": [
+    "Manual NVDA acceptance",
+    "Native preset file-picker interaction",
+    "Physical recording/playback devices",
+    "Complete application/distribution acceptance; this run is Studio source qualification"
+  ],
+  "suites": [
+    {
+      "path": "tests/packaging/test_native_effects_probe_origin.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res03_clip_scope.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_studio_clip_output_settings.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_recording_native_input.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_clips.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_audio_clips.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res04_managed_controller_roundtrip.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_limiter_file_native.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_master_blend.py",
+      "passed": 224,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_denoise_alignment.py",
+      "passed": 219,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_master_delayed_blend.py",
+      "passed": 252,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_short_voice_resample.py",
+      "passed": 172,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_master_cache_loudness.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_dsp_cache_convergence.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res04_scene_native.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ]
+}

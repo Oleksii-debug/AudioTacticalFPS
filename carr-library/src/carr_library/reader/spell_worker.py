@@ -42,12 +42,21 @@ def _tokens(text, extras, maximum):
     return tokens
 
 
+def _read_bounded(path, limit, label):
+    size = path.stat().st_size
+    if not 0 < size <= limit:
+        raise ValueError(f'{label} is empty or exceeds its byte budget.')
+    with path.open('rb') as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) != size or len(raw) > limit:
+        raise ValueError(f'{label} changed or exceeds its byte budget.')
+    return raw
+
+
 def _pair(stage, request):
     for suffix, limit, max_lines in (('aff', 2 * 1024**2, 50000), ('dic', 16 * 1024**2, 200001)):
         path = stage / ('dictionary.' + suffix)
-        if not 0 < path.stat().st_size <= limit:
-            raise ValueError('The dictionary exceeds its byte budget.')
-        raw = path.read_bytes()
+        raw = _read_bounded(path, limit, 'The dictionary')
         if sha256(raw).hexdigest() != request[suffix + '_sha256'] or b'\0' in raw:
             raise ValueError('The dictionary snapshot is invalid or changed.')
         lines = raw.splitlines()

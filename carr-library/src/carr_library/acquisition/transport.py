@@ -24,6 +24,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from urllib.parse import urlencode, urljoin, urlsplit
 
+from ..audio.jobs import file_identity, verified_reader
+
 
 PROVIDER_HOSTS = {
     'crossref': 'api.crossref.org',
@@ -367,29 +369,43 @@ class SafeTransport:
                         or not isinstance(info.get('sha256'), str)
                         or not re.fullmatch('[0-9a-f]{64}', info['sha256'])):
                     raise AcquisitionNetworkError('The downloaded payload could not be verified.')
-                digest, size = sha256(), 0
-                with payload_file.open('rb') as stream:
-                    while True:
+                try:
+                    # Keep one verified descriptor through both passes. On
+                    # Windows its shared payload lease refuses writers/renames;
+                    # elsewhere identity checks and the second digest detect
+                    # changes without treating a reopened path as the same file.
+                    with verified_reader(payload_file,
+                            expected_identity=file_identity(file_info)) as stream:
+                        digest, size = sha256(), 0
+                        while size < info['size']:
+                            self._check(cancelled)
+                            chunk = stream.read(min(65536, info['size'] - size))
+                            if not chunk:
+                                raise AcquisitionNetworkError('The downloaded payload was truncated.')
+                            size += len(chunk)
+                            digest.update(chunk)
+                        if stream.read(1) or digest.hexdigest() != info['sha256']:
+                            raise AcquisitionNetworkError('The downloaded payload changed before publication.')
+                        # The sink is still private caller staging. Bound the
+                        # copy to the verified extent, and verify those exact
+                        # copied bytes before returning a successful receipt.
+                        stream.seek(0)
+                        copied, copied_digest = 0, sha256()
+                        while copied < size:
+                            self._check(cancelled)
+                            chunk = stream.read(min(65536, size - copied))
+                            if not chunk:
+                                raise AcquisitionNetworkError('The downloaded payload was truncated.')
+                            copied += len(chunk)
+                            copied_digest.update(chunk)
+                            output.write(chunk)
                         self._check(cancelled)
-                        chunk = stream.read(65536)
-                        if not chunk:
-                            break
-                        size += len(chunk)
-                        if size > self.consent.max_bytes:
-                            raise AcquisitionNetworkError('The downloaded payload exceeds its budget.')
-                        digest.update(chunk)
-                if size != info['size'] or digest.hexdigest() != info['sha256']:
-                    raise AcquisitionNetworkError('The downloaded payload changed before publication.')
-                # Verify the entire staged payload before exposing any byte to
-                # the caller. Then copy in bounded chunks from the same private
-                # completed worker output, checking cancellation throughout.
-                with payload_file.open('rb') as stream:
-                    while True:
-                        self._check(cancelled)
-                        chunk = stream.read(65536)
-                        if not chunk:
-                            break
-                        output.write(chunk)
+                        if stream.read(1) or copied_digest.hexdigest() != info['sha256']:
+                            raise AcquisitionNetworkError('The downloaded payload changed before publication.')
+                except (InterruptedError, TimeoutError, AcquisitionNetworkError):
+                    raise
+                except (OSError, ValueError, RuntimeError):
+                    raise AcquisitionNetworkError('The downloaded payload could not be verified.') from None
                 self._check(cancelled)
                 return DownloadInfo(info['url'], info['sha256'], size, info.get('content_type', ''))
             finally:

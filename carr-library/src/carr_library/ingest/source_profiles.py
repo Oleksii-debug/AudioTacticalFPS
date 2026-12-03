@@ -56,9 +56,9 @@ class PdfProfile:
         return dict(schema=SCHEMA, format='pdf', maximum_bytes=self.maximum_bytes)
 
     def configuration(self, config, runtime_identity, *, pypdf, pdfium):
-        from dataclasses import asdict
+        from ..extract.page_ocr import config_dict
         return dict(adapter=PDF_ADAPTER, kind='physical_page', source_profile=self.to_dict(),
-                    config=asdict(config), runtime_identity=runtime_identity,
+                    config=config_dict(config), runtime_identity=runtime_identity,
                     pypdf=pypdf, pdfium=pdfium)
 
 
@@ -89,7 +89,8 @@ def profile_from_config(value):
         return None
     if value.get('adapter') == TEXT_ADAPTER:
         profile = LargeTextProfile(value.get('maximum_bytes'))
-        if value != profile.configuration():
+        if (value != profile.configuration()
+                or any(type(value[key]) is not int for key in ('fragment_chars', 'maximum_fragments'))):
             raise ValueError('Invalid large streamed-text extraction identity.')
         return profile
     if value.get('adapter') == PDF_ADAPTER:

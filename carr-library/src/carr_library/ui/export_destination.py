@@ -5,16 +5,29 @@ the same immutable destination snapshot after any queued rendering. A new path
 always keeps no-clobber semantics, even if another file appears while waiting.
 """
 from ..research.export_file import capture_export_destination
+from .studio_dialog_language import dialog_translator
+
+
+_UK = {
+    'Replace the existing export file?\n{destination}': 'Замінити наявний файл експорту?\n{destination}',
+    'Replace export file': 'Заміна файла експорту',
+    'Replace': 'Замінити',
+    'Keep existing file': 'Залишити наявний файл',
+}
 
 
 def _confirm_replace(parent, destination):
     import wx
 
+    tr = dialog_translator(parent, _UK)
+    title = tr('Replace export file')
     question = wx.MessageDialog(
-        parent, f'Replace the existing export file?\n{destination}',
-        'Replace export file',
+        parent, tr('Replace the existing export file?\n{destination}', destination=destination),
+        title,
         style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
     try:
+        if title != 'Replace export file':
+            question.SetYesNoLabels(tr('Replace'), tr('Keep existing file'))
         return question.ShowModal() == wx.ID_YES
     finally:
         question.Destroy()

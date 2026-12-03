@@ -18,6 +18,8 @@ def test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_
     target = repository.publish(package_bytes)
     client = LocalRepositoryClient(tmp_path / 'cache', repository.policy())
     review = client.check(repository.root, repository.target_path)
+    assert not os.path.lexists(client.metadata / 'root.json')
+    assert (client.metadata / 'root_history/1.root.json').read_bytes() == repository.bootstrap
     assert review.sha256 == target.hashes['sha256']
     assert review.build == 2 and review.source_commit == '2' * 40
     assert review.data_schema == max(SCHEMAS)
@@ -141,3 +143,32 @@ def test_fetcher_resource_cap_is_independent_of_signed_length(repository):
     fetcher = _local_fetcher(repository.root, lambda: False, max_target_bytes=2)
     with pytest.raises((TrustError, DownloadError), match='resource budget'):
         list(fetcher.fetch('file:///targets/large.zip'))
+
+
+@pytest.mark.parametrize('cached', [False, True])
+@pytest.mark.parametrize('custom', [
+    {'notes': 'Changed signed notes; same target bytes.'},
+    {'version': '2.1.0'},
+    {'source_commit': 'f' * 40},
+    {'build': 3},
+])
+def test_real_tuf_full_release_review_refuses_resigned_same_bytes(repository, tmp_path, cached, custom):
+    raw = bundle()
+    repository.publish(raw)
+    client = LocalRepositoryClient(tmp_path / 'cache', repository.policy())
+    reviewed = client.check(repository.root, repository.target_path)
+    if cached:
+        client.download(repository.root, repository.target_path,
+                        reviewed_sha256=reviewed.sha256, reviewed_release=reviewed)
+    repository.advance()
+    repository.publish(raw, custom=custom)
+    with pytest.raises(TrustError, match='changed after review'):
+        client.download(repository.root, repository.target_path,
+                        reviewed_sha256=reviewed.sha256, reviewed_release=reviewed)
+    destination = client.downloads / (reviewed.sha256 + '.zip')
+    assert destination.exists() is cached
+    fresh = client.check(repository.root, repository.target_path)
+    assert fresh.sha256 == reviewed.sha256 and fresh != reviewed
+    result = client.download(repository.root, repository.target_path,
+                             reviewed_sha256=fresh.sha256, reviewed_release=fresh)
+    assert result.release == fresh and result.path.read_bytes() == raw

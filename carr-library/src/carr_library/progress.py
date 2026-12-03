@@ -21,6 +21,7 @@ import time
 from uuid import uuid4
 
 from .ingest.writer_guard import exclusive_writer
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
 
 FILENAME = 'progress-preferences.json'
 MAX_BYTES = 16 * 1024
@@ -155,7 +156,7 @@ def _checked_path(path):
 
 def _identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 def load_preferences(root):
@@ -171,8 +172,11 @@ def load_preferences(root):
         if (_identity(before) != _identity(opened) or not stat.S_ISREG(opened.st_mode)
                 or opened.st_nlink != 1 or opened.st_size > MAX_BYTES):
             raise ValueError('Progress settings changed or exceed the size limit.')
+        native_before = stream_change_time(stream)
         raw = stream.read(MAX_BYTES + 1)
         after = os.fstat(stream.fileno())
+        if stream_change_time(stream) != native_before:
+            raise ValueError('Progress settings changed while reading.')
     _checked_path(path)
     if (_identity(before) != _identity(after) or _identity(before) != _identity(path.lstat())
             or len(raw) != before.st_size):

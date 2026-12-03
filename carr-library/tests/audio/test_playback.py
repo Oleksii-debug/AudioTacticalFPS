@@ -1,5 +1,7 @@
 """Synthetic native boundary tests are not device or listening acceptance."""
 import ctypes
+import errno
+import os
 from dataclasses import dataclass
 import hashlib
 from pathlib import Path
@@ -167,16 +169,37 @@ def test_natural_completion_releases_buffers_and_reports_exact_position(tmp_path
 
 def test_mutated_source_stops_and_cleans_up_without_rewriting_it(tmp_path):
     path = source(tmp_path / "changed.wav")
+    original = path.read_bytes()
+    # The real playback lease, not fixture permissions, must block a Windows writer.
+    with path.open("r+b") as stream:
+        assert stream.read() == original
     player, devices = player_fixture()
     try:
         player.play(path)
         wait(player, lambda status: status.state == "playing")
-        with path.open("r+b") as stream:
-            stream.truncate(64)
-        result = wait(player, lambda status: status.state == "error")
-        assert "changed" in result.error
-        assert devices[0].closed
-        assert path.stat().st_size == 64
+        if os.name == "nt":
+            with pytest.raises(PermissionError) as error:
+                with path.open("r+b") as stream:
+                    stream.truncate(64)
+            assert error.value.errno == errno.EACCES
+            assert getattr(error.value, "winerror", None) in (None, 32)
+            assert Path(error.value.filename) == path
+            assert path.read_bytes() == original
+            assert player.status().state == "playing"
+            player.stop()
+            assert player.status().state == "stopped"
+            assert devices[0].closed and not devices[0].active
+            # Stop must release the exact read lease after refusing the writer.
+            with path.open("r+b") as stream:
+                assert stream.read() == original
+        else:
+            with path.open("r+b") as stream:
+                stream.truncate(64)
+            result = wait(player, lambda status: status.state == "error")
+            assert "changed" in result.error
+            assert devices[0].closed
+            assert path.stat().st_size == 64
+        assert devices[0].closed and not devices[0].active
     finally:
         player.close()
 
@@ -448,4 +471,76 @@ def test_direct_seek_respects_active_endpoint(tmp_path):
         wait(player, lambda status: status.position_frames == 4000)
         assert devices[0].resets == 1
     finally:
+        player.close()
+
+
+@pytest.mark.parametrize("value", [10**400, -(10**400)], ids=["huge-positive", "huge-negative"])
+def test_playback_time_outside_float_domain_is_a_readable_validation_error(value):
+    with pytest.raises(ValueError):
+        PCMPlayer._frame(value, 8000, 8000)
+
+
+def test_reversed_subframe_interval_does_not_interrupt_native_worker(tmp_path):
+    path = source(tmp_path / "subframe.wav")
+    player, devices = player_fixture()
+    try:
+        player.play(path)
+        wait(player, lambda status: status.state == "playing")
+        with pytest.raises(ValueError, match="end must not precede"):
+            player.play(path, start_seconds=.50002, end_seconds=.50001)
+        assert len(devices) == 1 and not devices[0].closed
+        assert player.status().state == "playing"
+    finally:
+        player.close()
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_wrapper_rejects_reversed_subframe_before_backend(tmp_path, monkeypatch, native):
+    from types import SimpleNamespace
+    from carr_library.audio.player import WavePlayer
+    player = WavePlayer()
+    def forbidden(*args, **kwargs):
+        pytest.fail("Invalid interval reached a playback backend")
+    player.native = SimpleNamespace(play=forbidden) if native else None
+    monkeypatch.setattr(player, "_halt", forbidden)
+    monkeypatch.setattr("carr_library.audio.player.shutil.which", lambda _: "synthetic-ffplay")
+    with pytest.raises(ValueError, match="end must not precede"):
+        player._start(source(tmp_path / "wrapper.wav"), start_seconds=.50002, end_seconds=.50001)
+
+
+@pytest.mark.parametrize("fail_cleanup", [False, True])
+@pytest.mark.parametrize("start,end", [(0, 0), (.2, .35)])
+def test_completion_is_published_once_after_device_release(tmp_path, monkeypatch, fail_cleanup, start, end):
+    entered, release = threading.Event(), threading.Event()
+    observed = []
+    original_close = SyntheticDevice.close
+    def close(device):
+        entered.set()
+        assert release.wait(3), "test did not release synthetic cleanup"
+        original_close(device)
+        if fail_cleanup:
+            raise PlaybackError("synthetic retained driver")
+    monkeypatch.setattr(SyntheticDevice, "close", close)
+    player, devices = player_fixture(buffer_ms=100, on_status=observed.append)
+    player.play(source(tmp_path / "completion.wav"), start_seconds=start, end_seconds=end)
+    try:
+        if start != end:
+            wait(player, lambda status: status.state == "playing")
+            devices[0].advance()
+        assert entered.wait(2)
+        assert player.status().state != "completed"
+        assert not any(status.state == "completed" for status in observed)
+    finally:
+        release.set()
+        player._thread.join(3)
+    assert not player._thread.is_alive()
+    completions = [status for status in observed if status.state == "completed"]
+    if fail_cleanup:
+        assert not completions
+        assert player.status().state == "error"
+        with pytest.raises(PlaybackError, match="synthetic retained driver"):
+            player.close()
+    else:
+        assert len(completions) == 1
+        assert completions[0].position_frames == round(end * 8000)
         player.close()

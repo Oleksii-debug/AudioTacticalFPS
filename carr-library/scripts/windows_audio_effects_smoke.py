@@ -1,6 +1,8 @@
-"""Installed Windows audio-effect dialogs with real named wx controls.
+"""Windows audio-effect dialogs with real named wx controls.
 
 Run with the installed application's Python: -I this_file.py --native.
+For checkout qualification, set PYTHONPATH to its src directory and pass
+--native --source. Every imported application module must match that mode.
 Only synthetic role names and numeric values are used. Signal rendering and
 screen-reader speech have their separate acceptance checks.
 """
@@ -8,9 +10,53 @@ from argparse import ArgumentParser
 import json
 import os
 from pathlib import Path
+import sys
+import sysconfig
 from threading import Event, Thread
 from time import monotonic
 import traceback
+
+
+def verify_implementation_origin(*, source=False):
+    """Reject mixed or unexpected application imports without changing sys.path."""
+    if source:
+        roots = (Path(__file__).resolve().parents[1] / 'src' / 'carr_library',)
+    else:
+        roots = tuple(Path(sysconfig.get_path(kind)).resolve() / 'carr_library'
+                      for kind in ('purelib', 'platlib'))
+    modules = [(name, module) for name, module in tuple(sys.modules.items())
+               if (name == 'carr_library' or name.startswith('carr_library.'))
+               and module is not None]
+    if not modules:
+        raise AssertionError('No application modules were imported for the native effects probe.')
+    expected = 'source checkout' if source else 'installed package'
+    for name, module in modules:
+        if getattr(module, '__file__', None) is None:
+            try:
+                spec = module.__spec__
+                if spec.origin is not None:
+                    raise ValueError('A fileless ordinary module is not a namespace package.')
+                locations = (spec.submodule_search_locations, module.__path__)
+                if any(isinstance(paths, (str, bytes)) for paths in locations):
+                    raise ValueError('Namespace locations must be path collections.')
+                locations = tuple(tuple(paths) for paths in locations)
+                if not all(locations):
+                    raise ValueError('Namespace locations must not be empty.')
+                directories = tuple(Path(path).resolve(strict=True)
+                                    for paths in locations for path in paths)
+            except (AttributeError, TypeError, OSError, RuntimeError, ValueError) as error:
+                raise AssertionError(f'{name} has no verifiable implementation file or namespace directories.') from error
+            for directory in directories:
+                if not directory.is_dir() or not any(directory.is_relative_to(root) for root in roots):
+                    raise AssertionError(f'{name} namespace directory {directory} is outside the expected {expected}.')
+            continue
+        try:
+            origin = Path(module.__file__).resolve(strict=True)
+        except (AttributeError, TypeError, OSError, RuntimeError, ValueError) as error:
+            raise AssertionError(f'{name} has no verifiable implementation file.') from error
+        if not origin.is_file() or not any(origin.is_relative_to(root) for root in roots):
+            raise AssertionError(f'{name} loaded from {origin}, outside the expected {expected}.')
+    return True
 
 
 def drive_chain(wx, show_editor, frame, editor, *, private_root, check, cancel=False):
@@ -201,7 +247,7 @@ def drive_chain(wx, show_editor, frame, editor, *, private_root, check, cancel=F
             timer.Stop()
 
 
-def run_native():
+def run_native(*, source_checkout=False):
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -233,9 +279,8 @@ def run_native():
     native_loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(native_loop)
     check('actual Windows wx controls', wx.Platform == '__WXMSW__')
-    check('effect implementation loaded from installed package', all(
-        'site-packages' in [part.casefold() for part in Path(module.__file__).parts]
-        for module in (audio_effects, models)))
+    check('effect implementation loaded from ' + ('source checkout' if source_checkout else 'installed package'),
+          verify_implementation_origin(source=source_checkout))
     frame = wx.Frame(None, title='Synthetic local audio-effect controls')
     gui.SetTopWindow(frame)
     frame.Show()
@@ -399,7 +444,10 @@ def run_native():
                 else:
                     check('native cancel leaves the source draft without edits', draft.text == source and not draft.edits)
         check('no native callback failed', not errors)
+        check('all effect dialog imports retain the selected implementation origin',
+              verify_implementation_origin(source=source_checkout))
         print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),
+                              implementation='source' if source_checkout else 'installed',
                               native_controls='PASS', typed_parameters='PASS', cancellation='PASS',
                               role_chain='PASS', master_chain='PASS', master_mix='PASS',
                               preset_file_roundtrip='PASS', preset_native_picker='NOT_RUN',
@@ -415,6 +463,8 @@ def run_native():
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
+    parser.add_argument('--source', action='store_true',
+                        help='Require this checkout\'s src modules; the default requires the installed package.')
     args = parser.parse_args()
     if not args.native or os.name != 'nt':
         print(json.dumps(dict(status='NOT_RUN', reason='An explicit native Windows run is required.',
@@ -430,7 +480,7 @@ def main():
 
     Thread(target=watchdog, name='native-effects-watchdog', daemon=True).start()
     try:
-        return run_native()
+        return run_native(source_checkout=args.source)
     except BaseException as error:
         print(json.dumps(dict(status='FAIL', error=type(error).__name__ + ': ' + str(error)[:600],
                               nvda='NOT_RUN')), flush=True)

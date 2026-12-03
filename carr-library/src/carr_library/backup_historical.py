@@ -12,9 +12,10 @@ from pathlib import Path
 import re
 
 from .backup_files import local_path, regular, sync_directory, optional_present
+from .native_file_metadata import stream_change_time
 from .backup_legacy_state import (
     MAX_STATE_FILES, MAX_STATE_BYTES, MAX_TYPED_ARCHIVE_BYTES,
-    validate_state, verify_state, _inventory, _stamp,
+    validate_state, verify_state, _inventory, _stamp, _open_state_file,
 )
 from .ingest.bundle import _unique_object
 from .audio.legacy_playlist_state import (
@@ -158,11 +159,11 @@ def _manifest(path, digest):
     before = regular(path)
     if not 0 < before.st_size <= MAX_MANIFEST:
         raise ValueError('Historical state manifest exceeds its size budget.')
-    with path.open('rb') as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
-            raise ValueError('Historical state manifest changed during read.')
-        raw = stream.read(MAX_MANIFEST + 1)
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+    with _open_state_file(path, _stamp(before)) as stream:
+        native_before = stream_change_time(stream)
+        raw = stream.read(before.st_size + 1)
+        if (stream_change_time(stream) != native_before
+                or _stamp(os.fstat(stream.fileno())) != _stamp(before)):
             raise ValueError('Historical state manifest changed during read.')
     if (len(raw) != before.st_size or _stamp(regular(path)) != _stamp(before)
             or sha256(raw).hexdigest() != digest):
@@ -178,21 +179,28 @@ def _manifest(path, digest):
     return raw, value
 
 
+def _check_cancelled(cancelled):
+    if cancelled():
+        raise InterruptedError('Historical backup verification cancelled.')
+
+
 def state_paths(root, *, cancelled=lambda: False):
+    _check_cancelled(cancelled)
     base = Path(root) / DIRECTORY
     if not optional_present(base):
+        _check_cancelled(cancelled)
         return ()
     local_path(base, exists=True)
     regular(base, directory=True)
     archives, result, selected = 0, [], []
     with os.scandir(base) as children:
         for entry in children:
+            _check_cancelled(cancelled)
             if len(selected) >= MAX_ARCHIVES:
                 raise ValueError('Too many historical recovery archives.')
             selected.append(Path(entry.path))
     for archive in sorted(selected):
-        if cancelled():
-            raise InterruptedError('Historical backup verification cancelled.')
+        _check_cancelled(cancelled)
         archives += 1
         if archives > MAX_ARCHIVES or not _HASH.fullmatch(archive.name):
             raise ValueError('Invalid historical backup namespace or archive count.')
@@ -200,35 +208,46 @@ def state_paths(root, *, cancelled=lambda: False):
         names = set()
         with os.scandir(archive) as children:
             for entry in children:
+                _check_cancelled(cancelled)
                 names.add(entry.name)
                 if len(names) > 2:
                     raise ValueError('Historical backup has unexpected files.')
         if names != {'manifest.json', 'files'}:
             raise ValueError('Historical backup has unexpected files.')
         regular(archive / 'files', directory=True)
+        _check_cancelled(cancelled)
         _, manifest = _manifest(archive / 'manifest.json', archive.name)
+        _check_cancelled(cancelled)
         entries = _payload_entries(manifest)
         _inventory(archive / 'files', entries, cancelled)
         result.append(archive / 'manifest.json')
-        result.extend(archive / 'files' / entry['filename'] for entry in entries)
+        for entry in entries:
+            _check_cancelled(cancelled)
+            result.append(archive / 'files' / entry['filename'])
+    _check_cancelled(cancelled)
     return tuple(sorted(result))
 
 
 def validate_state_tree(root, *, cancelled=lambda: False):
     paths = state_paths(root, cancelled=cancelled)
     for path in paths:
+        _check_cancelled(cancelled)
         if path.name == 'manifest.json':
             _, manifest = _manifest(path, path.parent.name)
+            _check_cancelled(cancelled)
             verify_state(path.parent / 'files', None, _payload_entries(manifest), cancelled=cancelled,
                          max_bytes=MAX_TYPED_ARCHIVE_BYTES)
             _validate_transcription(path.parent / 'files', manifest, stored=True, cancelled=cancelled)
             _validate_queue(path.parent / 'files', manifest, stored=True, cancelled=cancelled)
+    _check_cancelled(cancelled)
 
 
 def retain_state(source, stage, manifest, expected_manifest_sha256, *, cancelled=lambda: False):
     """Retain original bytes as registered recovery data in a private stage."""
+    _check_cancelled(cancelled)
     source = local_path(source, exists=True)
     raw, stored = _manifest(source / 'manifest.json', expected_manifest_sha256)
+    _check_cancelled(cancelled)
     if stored != manifest:
         raise ValueError('Historical state manifest changed during restoration.')
     archive = Path(stage) / DIRECTORY / expected_manifest_sha256
@@ -244,6 +263,7 @@ def retain_state(source, stage, manifest, expected_manifest_sha256, *, cancelled
     _validate_transcription(archive / 'files', manifest, stored=True, cancelled=cancelled)
     _validate_queue(archive / 'files', manifest, stored=True, cancelled=cancelled)
     sync_directory(archive)
+    _check_cancelled(cancelled)
     prefix = (Path(DIRECTORY) / expected_manifest_sha256).as_posix()
     return [dict(path=prefix + '/manifest.json', size_bytes=len(raw), sha256=expected_manifest_sha256),
             *[dict(path=prefix + '/files/' + entry['filename'],
@@ -264,12 +284,14 @@ def _validate_transcription(source, manifest, *, stored, cancelled):
 
 def verify_source(source, manifest, *, cancelled=lambda: False):
     """Read-only exact historical content and typed ASR cross-reference checks."""
+    _check_cancelled(cancelled)
     subdirectory, entries, ignored = source_inventory(manifest)
     source = Path(source) / subdirectory
     verify_state(source, None, entries, cancelled=cancelled, ignored=ignored,
                  max_bytes=MAX_TYPED_ARCHIVE_BYTES)
     _validate_transcription(source, manifest, stored=False, cancelled=cancelled)
     _validate_queue(source, manifest, stored=False, cancelled=cancelled)
+    _check_cancelled(cancelled)
 
 
 def _validate_queue(source, manifest, *, stored, cancelled):

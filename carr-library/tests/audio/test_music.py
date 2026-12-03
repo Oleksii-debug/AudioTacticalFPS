@@ -11,7 +11,7 @@ import pytest
 from carr_library.audio.engines import EngineUnavailable
 from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.audio.music import (_wave_frames, generate_music, music_capabilities,
-                                      render_music)
+                                      render_music, render_sound_cue)
 
 
 @pytest.fixture
@@ -24,6 +24,22 @@ def ffmpeg():
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+def test_actual_procedural_cues_publish_exact_frames_and_local_receipts(tmp_path, ffmpeg, cue):
+    target = tmp_path / 'Звук.wav'
+    result = render_sound_cue(target, cue=cue, duration=.25, seed=19, ffmpeg=ffmpeg)
+    receipt = result['provenance']
+    assert receipt['cue'] == cue and receipt['engine'] == 'procedural-sfx'
+    assert receipt['sha256'] == digest(target)
+    assert json.loads(result['manifest'].read_text(encoding='utf-8')) == receipt
+    with wave.open(str(target)) as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels()) == (6000, 24000, 1)
+        assert any(audio.readframes(6000))
+    with pytest.raises(FileExistsError):
+        render_sound_cue(target, cue=cue, duration=.25, seed=19, ffmpeg=ffmpeg)
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
 
 
 def test_actual_procedural_score_is_exact_reproducible_audio_with_midi(tmp_path, ffmpeg):
@@ -179,3 +195,45 @@ def test_actual_graph_file_handles_unicode_and_spaces_without_leaving_temporary_
     with wave.open(str(output), 'rb') as audio:
         assert audio.getnframes() == 60000 and audio.getframerate() == 48000
     assert not list(folder.rglob('*.filters'))
+
+@pytest.mark.parametrize('tempo,rate', [(91, 8000), (137, 16000), (173, 22050)])
+def test_rounded_final_music_boundary_never_creates_empty_chunk(tmp_path, ffmpeg, tempo, rate):
+    # Select the first rounded bar-window boundary. Some fractional boundaries
+    # previously produced a second zero-frame render because ceil used seconds.
+    frames = round(rate * 16 * 60 / tempo)
+    result = render_music(tmp_path / 'boundary.wav', duration=frames / rate,
+                          sample_rate=rate, tempo=tempo, ffmpeg=ffmpeg)
+    assert result['frames'] == frames
+    assert result['provenance']['chunks'] == 1
+    assert _wave_frames(result['path'])['frames'] == frames
+
+
+def test_cancel_during_checkpoint_digest_preserves_accepted_audio(tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio import music
+    target = tmp_path / 'cancelled.wav'
+    def stop(message):
+        raise InterruptedError('Stop after first accepted chunk.')
+    options = dict(duration=10, sample_rate=8000, tempo=120, seed=19, ffmpeg=ffmpeg)
+    with pytest.raises(InterruptedError):
+        render_music(target, **options, on_status=stop)
+    work = tmp_path / 'cancelled.music-work'
+    chunk = work / 'part-00000000.wav'
+    original = chunk.read_bytes()
+    state = (work / 'state.json').read_bytes()
+    original_digest = music.digest_file
+    def cancelled_digest(path, *args, **kwargs):
+        if Path(path) == chunk:
+            raise InterruptedError('Cancel while hashing accepted chunk.')
+        return original_digest(path, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(music, 'digest_file', cancelled_digest)
+        patch.setattr(music, '_render_procedural_chunk',
+                      lambda *args, **kwargs: pytest.fail('Cancelled cache must not be rerendered.'))
+        with pytest.raises(InterruptedError, match='while hashing'):
+            render_music(target, **options)
+    assert chunk.read_bytes() == original
+    assert (work / 'state.json').read_bytes() == state
+    assert not target.exists()
+    resumed = render_music(target, **options)
+    assert resumed['provenance']['reused_chunks'] == 1
+    assert resumed['frames'] == 80000

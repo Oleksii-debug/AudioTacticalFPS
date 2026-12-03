@@ -12,8 +12,8 @@ worker. Cancelling the dialog leaves the previous import choice unchanged.
 3. Activate **Add selected**. Repeat for a mixed-language document.
 4. Use **Selected models in recognition order**, **Move up**, **Move down** and
    **Remove selected** to set the order. Tesseract language order can affect results.
-5. Select the model profile and, if wanted, orientation checking. **Use settings**
-   returns the complete OCR configuration to the import workflow.
+5. Select the model profile and any orientation or automatic language review
+   options. **Use settings** returns the OCR configuration to the import workflow.
 
 All installed safe language codes and `script/Name` selectors are shown, including
 models beyond English, Ukrainian and Slovak. Recognizable names are displayed
@@ -41,15 +41,21 @@ should be loaded for every page.
 The **Offline packs** tab prepares selected already downloaded official fast or
 best models, installs a reviewed pack into a new directory, and explicitly binds
 that verified pack to the import configuration. See [OCR_MODELS.md](OCR_MODELS.md)
-for the preparation/checksum/install/use workflow. The chooser never downloads
-models. It does not claim an arbitrary system model is an official upstream model,
-identify a document's language, automatically choose languages, or guarantee
-accuracy for every listed pack.
-OSD checks orientation and script; it does not identify the language.
-Automatic/per-region language selection remains separate V3 work. Existing OCR
-size, runtime and pixel
-budgets remain in force. Raw OCR still requires independent review before it can
-be used as approved source evidence.
+for the preparation/checksum/install/use workflow. Select models already
+present on the computer. OSD supplies orientation and script observations.
+
+**Automatic language review within selected models** uses the pinned
+py3langid 0.4.0 classifier after the initial OCR pass. Its output can propose a
+second page pass or independent paragraph alternatives with their original
+coordinates. If a language is uncertain, outside the selected models, or the
+detector is unavailable, the initial candidate remains available. The detected
+language and OCR text need independent source review before approval.
+
+An externally prepared local detector directory can be selected through
+`CARR_OCR_LANGUAGE_DETECTOR_DIR`. Point it to the absolute folder containing
+the `py3langid` directory from the reviewed release. The program checks each
+required code file and the model against the published pins before using them.
+The regular OCR time, size and pixel budgets apply to automatic review.
 
 If no OCR engine is installed, the dialog offers **Continue with available text**.
 Textual content can still use the existing native extraction path; scanned pages

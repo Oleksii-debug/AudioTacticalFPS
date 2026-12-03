@@ -189,11 +189,14 @@ def _source_admission(app, workspace, ref, revision, cancelled, *, copying, auth
 @contextmanager
 def _held_verified_file(path, digest, size, cancelled):
     """Keep the exact native reader open across the final UI handoff."""
+    _check_cancelled(cancelled)
     info = _regular(path)
     identity = file_identity(info)
     if info.st_size != size:
         raise ValueError('The source file changed before native launch.')
+    _check_cancelled(cancelled)
     with verified_reader(path, expected_identity=identity) as stream:
+        _check_cancelled(cancelled)
         native = stream_change_time(stream)
         hashed, remaining = sha256(), size
         while remaining:
@@ -203,6 +206,7 @@ def _held_verified_file(path, digest, size, cancelled):
                 raise ValueError('The source file was truncated before native launch.')
             hashed.update(block)
             remaining -= len(block)
+        _check_cancelled(cancelled)
         if stream.read(1) or hashed.hexdigest() != digest:
             raise ValueError('The source file changed before native launch.')
 
@@ -212,6 +216,7 @@ def _held_verified_file(path, digest, size, cancelled):
                     or file_identity(os.fstat(stream.fileno())) != identity
                     or stream_change_time(stream) != native):
                 raise ValueError('The verified source file changed before native launch.')
+            _check_cancelled(cancelled)
 
         check()
         yield check
@@ -228,11 +233,13 @@ def prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None,
 
 def _prepare_streamed_view(directory, path, original, cancelled):
     """Copy bounded chunks into an owned stage; publish only complete bytes."""
+    _check_cancelled(cancelled)
     stage = directory / ('.view-stage-' + uuid4().hex + '.txt')
     created = False
     try:
         with stage.open('xb') as output:
             created = True
+            _check_cancelled(cancelled)
             with verified_reader(original.path, expected_identity=original.identity) as incoming:
                 remaining = original.size
                 hashed = sha256()
@@ -241,16 +248,21 @@ def _prepare_streamed_view(directory, path, original, cancelled):
                     block = incoming.read(min(1024 * 1024, remaining))
                     if not block:
                         raise ValueError('The original source was truncated during viewing preparation.')
+                    _check_cancelled(cancelled)
                     hashed.update(block)
                     output.write(block)
                     remaining -= len(block)
                 _check_cancelled(cancelled)
                 if incoming.read(1) or hashed.hexdigest() != original.digest:
                     raise ValueError('The original source changed during viewing preparation.')
+            _check_cancelled(cancelled)
             output.flush()
+            _check_cancelled(cancelled)
             os.fsync(output.fileno())
+        _check_cancelled(cancelled)
         if not _view_matches(directory, stage, original, cancelled=cancelled):
             raise ValueError('The source viewing copy could not be verified.')
+        _check_cancelled(cancelled)
         # Existing native no-replace ownership. A post-move directory-sync
         # exception leaves a complete copy that a later retry rehashes/resyncs.
         publish_noreplace(stage, path, cancelled=cancelled)

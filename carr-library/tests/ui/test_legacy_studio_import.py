@@ -145,3 +145,53 @@ def test_native_file_choice_cancellation_does_not_start_a_worker(tmp_path):
     assert not dialog.phases and len(dialog.wx.destroyed) == 1
     assert not (app.root / 'audio-projects').exists()
 
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('accept', [False, True])
+def test_canonical_import_locale_keeps_review_and_raw_inputs(tmp_path, locale, accept):
+    app, path, raw = selected(tmp_path)
+    dialog = Dialog(app, (path,), accept=accept)
+    dialog.parent = SimpleNamespace(ui_language=locale)
+    action.import_canonical_project(dialog)
+    assert not dialog.errors and path.read_bytes() == raw
+    tr = action.dialog_translator(dialog.parent, action._LABELS)
+    assert dialog.wx.destroyed[0] == tr('Choose a canonical Studio project or retained project JSON')
+    assert dialog.previews[0][0] == tr('Review imported production script')
+    assert dialog.wx.questions[0][0] == tr('Import canonical Studio project')
+    assert 'sapi5:default' in dialog.wx.questions[0][1] and 'uk' in dialog.wx.questions[0][1]
+    assert dialog.phases[:2] == [tr('Inspecting the selected canonical Studio document'),
+                                 tr('Reviewing the selected canonical project and sound inputs')]
+    if locale == 'uk':
+        assert dialog.wx.questions[0][1].startswith('Створити новий аудіопроєкт')
+    if accept:
+        assert dialog.messages == [tr('Canonical project imported as a new library audio project. '
+                                       'Its original JSON and script are retained. Review the production '
+                                       'settings before rendering.')]
+        assert dialog.script.focused and dialog.controller.source_reference['document_utf8'].encode('utf-8') == raw
+    else:
+        assert not dialog.messages and not (app.root / 'audio-projects').exists()
+
+
+def test_canonical_import_uk_cue_preserves_scene_and_identifier(tmp_path):
+    sound = tmp_path / 'current.wav'
+    pcm(sound)
+    value = with_cue(Path('/disconnected/old.wav'))
+    value['scenes'][0]['title'] = 'Сцена {x} & Ω'
+    app, path, raw = selected(tmp_path, value)
+    dialog = Dialog(app, (path, sound), accept=False)
+    dialog.parent = SimpleNamespace(ui_language='uk')
+    action.import_canonical_project(dialog)
+    assert not dialog.errors
+    assert dialog.wx.destroyed[1] == 'Виберіть поточний звук PCM для Сцена {x} & Ω / original-cue'
+    assert path.read_bytes() == raw and not (app.root / 'audio-projects').exists()
+
+
+def test_canonical_import_locale_templates_and_wildcards():
+    from string import Formatter
+    def fields(text):
+        return sorted(field for _, field, _, _ in Formatter().parse(text) if field is not None)
+    for key, value in action._LABELS.items():
+        assert fields(key) == fields(value)
+        if '|' in key:
+            assert key.split('|')[1::2] == value.split('|')[1::2]

@@ -59,7 +59,7 @@ def main():
             dialog.filter()
             gui.Yield()
             assert len(dialog.rows) == 1 and dialog.rows[0].language.label_uk == 'Українська'
-            assert 'Capability evidence: 22 categories' in dialog.details.GetValue()
+            assert 'Capability evidence: 24 categories' in dialog.details.GetValue()
             assert wx.Window.FindFocus() is dialog.search
             dialog.status_filter.SetSelection(dialog.status_ids.index('verified') + 1)
             dialog.filter()
@@ -75,7 +75,7 @@ def main():
             assert controller.matrix.summary()['qualified_entries'] == 0
             assert controller.matrix.summary()['entries_with_declared_voice_matches'] == 0
             assert 'No automatic language bindings' in dialog.inventory.GetValue()
-            print(json.dumps({'status': 'PASS', 'catalog_entries': 135, 'capabilities_per_entry': 22,
+            print(json.dumps({'status': 'PASS', 'catalog_entries': 135, 'capabilities_per_entry': 24,
                 'installed_voices_enumerated': len(controller.inventory.voices),
                 'qualified_languages': 0, 'registry': 'existing Audio Studio adapters',
                 'native_controls': 'PASS', 'explicit_background_refresh': 'PASS',

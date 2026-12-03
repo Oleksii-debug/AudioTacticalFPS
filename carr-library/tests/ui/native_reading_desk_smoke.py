@@ -19,7 +19,7 @@ def not_run(reason):
     return 77
 
 
-def run_native(source=None):
+def run_native(source=None, ui_language='en'):
     if sys.platform not in ('win32', 'darwin') and not (
             os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
         return not_run('A native display is unavailable.')
@@ -74,6 +74,7 @@ def run_native(source=None):
                                 authors=('Synthetic author',))
         state = ReadingState(library.root)
         parent = wx.Frame(None, title='Native reading smoke')
+        parent.ui_language = ui_language
         note = wx.TextCtrl(parent, value='Unsaved note — preserve this.')
         parent.Show()
         reader = ReadingDialog(parent, ReadingDesk(library, workspace, book['edition']),
@@ -81,7 +82,18 @@ def run_native(source=None):
         reader.dialog.Show()
         reader.dialog.Raise()
 
+        captions = {
+            'Next source location': 'Наступне місце в джерелі',
+            'Where am I?': 'Де я?',
+            'Add named page bookmark...': 'Додати іменовану закладку сторінки...',
+            'Start at first source location': 'Почати з першого місця в джерелі',
+            'Manage page bookmarks...': 'Керувати закладками сторінок...',
+            'Back in reading session': 'Назад у сеансі читання',
+            'Forward in reading session': 'Уперед у сеансі читання',
+        }
+
         def click(label):
+            label = captions[label] if ui_language == 'uk' else label
             control = next(button for button in reader.buttons if button.GetName() == label)
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, control.GetId())
             event.SetEventObject(control)
@@ -98,7 +110,14 @@ def run_native(source=None):
                   and bool(reader.text.GetWindowStyleFlag() & wx.TE_MULTILINE))
             check('first source text remains exact', reader.text.GetValue() == raw.split('\f')[0])
             check('native source control has a spoken name',
-                  reader.text.GetName() == 'Full source page or text segment')
+                  reader.text.GetName() == ('Повна сторінка або фрагмент тексту джерела'
+                                            if ui_language == 'uk' else 'Full source page or text segment'))
+            check('native reading status follows the owner interface language',
+                  ('Місце в джерелі завантажено.' if ui_language == 'uk' else 'Source location loaded.')
+                  in reader.status.GetValue())
+            check('source title is preserved inside the localized native dialog title',
+                  reader.dialog.GetTitle() == (('Читання книги — ' if ui_language == 'uk' else 'Read book — ')
+                                               + 'Synthetic reader source'))
             check('native text receives focus after load',
                   pump(lambda: wx.Window.FindFocus() == reader.text, timeout=3))
             click('Next source location')
@@ -110,7 +129,8 @@ def run_native(source=None):
             check('location identifies segment without inventing printed pagination',
                   'segment 2' in reader.location.GetValue().lower()
                   and 'unpaginated' in reader.location.GetValue().lower()
-                  and 'not the screen reader cursor' in reader.location.GetValue())
+                  and ('а не курсор програми екранного доступу' if ui_language == 'uk'
+                       else 'not the screen reader cursor') in reader.location.GetValue())
             check('where am I focuses the actual native location control',
                   pump(lambda: wx.Window.FindFocus() == reader.location, timeout=3))
 
@@ -143,7 +163,7 @@ def run_native(source=None):
             print(json.dumps({'status': 'PASS', 'checks': len(checks), 'wx': wx.version(),
                               'platform': platform.system(), 'origins': origins,
                               'source_override': str(source) if source is not None else None,
-                              'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)
+                              'ui_language': ui_language, 'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)
         finally:
             reader.close()
             reader.dialog.Destroy()
@@ -155,10 +175,11 @@ def run_native(source=None):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
+    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en')
     parser.add_argument('--source', type=Path, default=None,
                         help='Explicit checkout override for local debugging; default tests installed package.')
     args = parser.parse_args()
-    return run_native(args.source.resolve() if args.source is not None else None)
+    return run_native(args.source.resolve() if args.source is not None else None, args.ui_language)
 
 
 if __name__ == '__main__':

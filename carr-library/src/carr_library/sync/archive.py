@@ -14,6 +14,7 @@ import stat
 import struct
 import unicodedata
 from zipfile import ZIP_STORED, BadZipFile, ZipFile, ZipInfo
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 
 CHUNK = 1024 * 1024
@@ -68,13 +69,15 @@ def _name(value):
 
 
 def _identity(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, identity_timestamp_ns(info)
 
 
 def _open_regular(path):
     path = local_path(path, exists=True)
     before = path.lstat()
     flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
+    # A FIFO substituted after path admission must not block opening.
+    flags |= getattr(os, 'O_NONBLOCK', 0)
     fd = os.open(path, flags)
     try:
         actual = os.fstat(fd)
@@ -99,11 +102,15 @@ def _unique(pairs):
 def read_json(path, *, max_bytes=1024 * 1024):
     stream, before = _open_regular(path)
     with stream:
-        raw = stream.read(max_bytes + 1)
-        if _identity(os.fstat(stream.fileno())) != _identity(before):
+        if before.st_size > max_bytes:
+            raise ValueError('Snapshot metadata exceeds the configured budget.')
+        changed = stream_change_time(stream)
+        raw = stream.read(min(max_bytes, before.st_size) + 1)
+        if (len(raw) != before.st_size
+                or _identity(os.fstat(stream.fileno())) != _identity(before)
+                or stream_change_time(stream) != changed
+                or _identity(local_path(path, exists=True).lstat()) != _identity(before)):
             raise ValueError('Snapshot metadata changed while reading.')
-    if len(raw) > max_bytes:
-        raise ValueError('Snapshot metadata exceeds the configured budget.')
     try:
         return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
@@ -121,17 +128,133 @@ def write_json(path, value):
     return sha256(raw).hexdigest()
 
 
+def _verified_blocks(path, stream, before, cancelled):
+    """Read at most the admitted size plus one byte; never publish changed input."""
+    changed = stream_change_time(stream)
+    remaining = before.st_size
+    while True:
+        cancelled_check(cancelled)
+        block = stream.read(min(CHUNK, remaining + 1))
+        if not block:
+            break
+        if len(block) > remaining:
+            raise ValueError('Snapshot file grew while reading.')
+        remaining -= len(block)
+        yield block
+    if (remaining or _identity(os.fstat(stream.fileno())) != _identity(before)
+            or stream_change_time(stream) != changed
+            or _identity(local_path(path, exists=True).lstat()) != _identity(before)):
+        raise ValueError('Snapshot file changed while reading.')
+    cancelled_check(cancelled)
+
+
 def hash_file(path, *, cancelled=lambda: False):
     cancelled_check(cancelled)
     digest = sha256()
     stream, before = _open_regular(path)
     with stream:
-        while chunk := stream.read(CHUNK):
-            cancelled_check(cancelled)
+        for chunk in _verified_blocks(path, stream, before, cancelled):
             digest.update(chunk)
-        if _identity(os.fstat(stream.fileno())) != _identity(before):
-            raise ValueError('Snapshot file changed while hashing.')
+    cancelled_check(cancelled)
     return digest.hexdigest()
+
+
+def _owned_output(path, admitted):
+    try:
+        current = path.lstat()
+    except FileNotFoundError:
+        return False
+    return (stat.S_ISREG(current.st_mode)
+            and not getattr(current, 'st_file_attributes', 0) & 0x400
+            and os.path.samestat(current, admitted))
+
+
+def _scan_tree(source, cancelled, *, require_inventory=True):
+    root_identity = _identity(local_path(source, exists=True, directory=True).lstat())
+    entries, aliases, file_aliases, total = [], set(), set(), 0
+    directory_bytes = 0
+
+    def walk_error(error):
+        raise error
+
+    for directory, subdirs, names in os.walk(source, followlinks=False, onerror=walk_error):
+        cancelled_check(cancelled)
+        local_path(directory, exists=True, directory=True)
+        for name, is_directory in [(name, True) for name in subdirs] + [(name, False) for name in names]:
+            cancelled_check(cancelled)
+            path = local_path(Path(directory) / name, exists=True, directory=is_directory)
+            relative = _name(path.relative_to(source).as_posix())
+            alias = unicodedata.normalize('NFC', relative).casefold()
+            if alias in aliases:
+                raise ValueError('Snapshot contains duplicate portable path identities.')
+            aliases.add(alias)
+            admitted = path.lstat()
+            if is_directory:
+                if not stat.S_ISDIR(admitted.st_mode) or getattr(admitted, 'st_file_attributes', 0) & 0x400:
+                    raise ValueError('Snapshot directory changed during inventory.')
+            else:
+                if not stat.S_ISREG(admitted.st_mode) or admitted.st_nlink != 1:
+                    raise ValueError('Snapshot file changed during inventory.')
+                total += admitted.st_size
+                file_aliases.add(alias)
+            # Every central-directory record includes a fixed 46-byte header
+            # and the encoded name (including the directory slash). ZIP64
+            # extra fields are accounted for by the final exact preflight.
+            directory_bytes += 46 + len(relative.encode('utf-8')) + int(is_directory)
+            entries.append((relative, path, is_directory, admitted))
+            if directory_bytes > MAX_DIRECTORY:
+                raise ValueError('Snapshot archive directory exceeds the resource budget.')
+            if len(entries) > MAX_FILES or total > MAX_TOTAL:
+                raise ValueError('Snapshot exceeds the portable archive resource budget.')
+    if require_inventory and not any(relative == INVENTORY and not is_directory
+                                     for relative, _, is_directory, _ in entries):
+        raise ValueError('Portable snapshot metadata is missing.')
+    _check_parent_aliases(file_aliases, (entry[0] for entry in entries), cancelled)
+    cancelled_check(cancelled)
+    if _identity(local_path(source, exists=True, directory=True).lstat()) != root_identity:
+        raise ValueError('Snapshot source directory changed during inventory.')
+    return root_identity, entries, file_aliases, total
+
+
+def _tree_identities(entries):
+    return {relative: (is_directory, _identity(admitted))
+            for relative, _, is_directory, admitted in entries}
+
+
+def _verify_packed_tree(source, root_identity, entries, native_pins, cancelled, *, require_inventory=True):
+    """Reject late source changes without reopening an unbounded inventory."""
+    current_root, current, _, _ = _scan_tree(source, cancelled, require_inventory=require_inventory)
+    if current_root != root_identity or _tree_identities(current) != _tree_identities(entries):
+        raise ValueError('Snapshot source tree changed after inventory.')
+    # Reuse the bounded reader to authenticate the exact bytes that entered
+    # the ZIP. Even native timestamps can collide on rapid same-size writes.
+    for path, (identity, native, expected) in native_pins.items():
+        cancelled_check(cancelled)
+        stream, before = _open_regular(path)
+        with stream:
+            if _identity(before) != identity or stream_change_time(stream) != native:
+                raise ValueError('Snapshot source file changed after packing.')
+            digest = sha256()
+            for block in _verified_blocks(path, stream, before, cancelled):
+                digest.update(block)
+            if digest.hexdigest() != expected:
+                raise ValueError('Snapshot source bytes changed after packing.')
+    # Cancellation probes are caller code. Recheck the root and all known names
+    # after them without calling out; still not a hostile-filesystem transaction.
+    cancelled_check(cancelled)
+    if _identity(local_path(source, exists=True, directory=True).lstat()) != root_identity:
+        raise ValueError('Snapshot source directory changed after packing.')
+    for _, path, is_directory, admitted in entries:
+        if _identity(local_path(path, exists=True, directory=is_directory).lstat()) != _identity(admitted):
+            raise ValueError('Snapshot source entry changed after packing.')
+        if not is_directory and native_pins[path][1] is not None:
+            stream, before = _open_regular(path)
+            with stream:
+                if (_identity(before) != _identity(admitted)
+                        or stream_change_time(stream) != native_pins[path][1]):
+                    raise ValueError('Snapshot source file changed after packing.')
+    if _identity(local_path(source, exists=True, directory=True).lstat()) != root_identity:
+        raise ValueError('Snapshot source directory changed after packing.')
 
 
 def pack_directory(source, destination, *, cancelled=lambda: False, on_status=None):
@@ -141,64 +264,85 @@ def pack_directory(source, destination, *, cancelled=lambda: False, on_status=No
         raise ValueError('Archive destination must be outside its source directory.')
     if os.path.lexists(destination):
         raise FileExistsError('Snapshot archive destination already exists.')
-    entries, aliases, file_aliases, total = [], set(), set(), 0
-    for directory, subdirs, names in os.walk(source, followlinks=False):
-        cancelled_check(cancelled)
-        local_path(directory, exists=True, directory=True)
-        for name, is_directory in [(name, True) for name in subdirs] + [(name, False) for name in names]:
-            path = local_path(Path(directory) / name, exists=True, directory=is_directory)
-            relative = _name(path.relative_to(source).as_posix())
-            alias = unicodedata.normalize('NFC', relative).casefold()
-            if alias in aliases:
-                raise ValueError('Snapshot contains duplicate portable path identities.')
-            aliases.add(alias)
-            if not is_directory:
-                total += path.stat().st_size
-                file_aliases.add(alias)
-            entries.append((relative, path, is_directory))
-            if len(entries) > MAX_FILES or total > MAX_TOTAL:
-                raise ValueError('Snapshot exceeds the portable archive resource budget.')
-    if INVENTORY not in file_aliases:
-        raise ValueError('Portable snapshot metadata is missing.')
-    _check_parent_aliases(file_aliases, aliases)
-    output_owned = False
+    root_identity, entries, file_aliases, total = _scan_tree(source, cancelled)
+    native_pins = {}
+    output_owned = None
     try:
-        with destination.open('xb') as outer:
-            output_owned = True
+        with destination.open('x+b') as outer:
+            output_owned = os.fstat(outer.fileno())
             os.chmod(destination, 0o600)
             with ZipFile(outer, 'w', compression=ZIP_STORED, allowZip64=True) as archive:
-                for index, (relative, path, is_directory) in enumerate(sorted(entries), 1):
+                for index, (relative, path, is_directory, admitted) in enumerate(sorted(entries), 1):
                     cancelled_check(cancelled)
                     info = ZipInfo(relative + ('/' if is_directory else ''), date_time=(1980, 1, 1, 0, 0, 0))
                     info.create_system = 3
                     info.external_attr = ((stat.S_IFDIR | 0o700) if is_directory else (stat.S_IFREG | 0o600)) << 16
                     if is_directory:
-                        local_path(path, exists=True, directory=True)
+                        if _identity(local_path(path, exists=True, directory=True).lstat()) != _identity(admitted):
+                            raise ValueError('Snapshot directory changed after inventory.')
                         archive.writestr(info, b'')
                         continue
                     incoming, before = _open_regular(path)
-                    with incoming, archive.open(info, 'w', force_zip64=True) as outgoing:
-                        while block := incoming.read(CHUNK):
-                            cancelled_check(cancelled)
-                            outgoing.write(block)
-                        if _identity(os.fstat(incoming.fileno())) != _identity(before):
-                            raise ValueError('Snapshot file changed while archiving.')
+                    with incoming:
+                        if _identity(before) != _identity(admitted):
+                            raise ValueError('Snapshot file changed after inventory.')
+                        native = stream_change_time(incoming)
+                        digest = sha256()
+                        with archive.open(info, 'w', force_zip64=True) as outgoing:
+                            for block in _verified_blocks(path, incoming, before, cancelled):
+                                digest.update(block)
+                                outgoing.write(block)
+                        native_pins[path] = (_identity(before), native, digest.hexdigest())
                     if on_status:
                         on_status(f'Preparing portable snapshot: {index} of {len(entries)} entries.')
+            cancelled_check(cancelled)
             outer.flush()
+            # Do not publish a container that our own bounded reader rejects.
+            # This includes the actual ZIP64 extra fields and directory size.
+            _preflight(outer, outer.tell(), cancelled)
             os.fsync(outer.fileno())
-        return {'files': len(file_aliases), 'bytes': total, 'sha256': hash_file(destination, cancelled=cancelled)}
+        cancelled_check(cancelled)
+        published = local_path(destination, exists=True).lstat()
+        if not os.path.samestat(published, output_owned):
+            raise ValueError('Snapshot output ownership changed before hashing.')
+        stream, before = _open_regular(destination)
+        with stream:
+            if _identity(before) != _identity(published):
+                raise ValueError('Snapshot output changed before hashing.')
+            output_native = stream_change_time(stream)
+        digest = hash_file(destination, cancelled=cancelled)
+        cancelled_check(cancelled)
+        _verify_packed_tree(source, root_identity, entries, native_pins, cancelled)
+        if _identity(local_path(destination, exists=True).lstat()) != _identity(published):
+            raise ValueError('Snapshot output changed while hashing.')
+        if output_native is not None:
+            stream, before = _open_regular(destination)
+            with stream:
+                if _identity(before) != _identity(published) or stream_change_time(stream) != output_native:
+                    raise ValueError('Snapshot output changed while hashing.')
+        return {'files': len(file_aliases), 'bytes': total, 'sha256': digest}
     except BaseException:
-        if output_owned:
+        if output_owned is not None and _owned_output(destination, output_owned):
             destination.unlink(missing_ok=True)
         raise
 
 
-def _check_parent_aliases(file_aliases, all_aliases):
-    for alias in all_aliases:
-        parts = alias.split('/')
+def _check_parent_aliases(file_aliases, names, cancelled):
+    # Compare adjacent portable identities: every shared normalized parent
+    # must have the same actual spelling, even if its directory is implicit.
+    previous_alias, previous_name = (), ()
+    for parts, name in sorted((tuple(unicodedata.normalize('NFC', name).casefold().split('/')), name)
+                              for name in names):
+        cancelled_check(cancelled)
+        original = name.split('/')
         if any('/'.join(parts[:index]) in file_aliases for index in range(1, len(parts))):
             raise ValueError('Snapshot archive contains a portable file/directory collision.')
+        for left, right, old, new in zip(previous_alias, parts, previous_name, original):
+            if left != right:
+                break
+            if old != new:
+                raise ValueError('Snapshot archive contains conflicting portable parent spellings.')
+        previous_alias, previous_name = parts, original
 
 
 def _preflight(stream, size, cancelled):
@@ -221,7 +365,10 @@ def _preflight(stream, size, cancelled):
     if end_offset >= 20:
         stream.seek(end_offset - 20)
         locator = stream.read(20)
-    if locator.startswith(b'PK\x06\x07') or count == 0xffff or directory_size == 0xffffffff or offset == 0xffffffff:
+    # CPython emits ordinary ZIP at exactly 65,535 records; only a count
+    # greater than that requires ZIP64. A missing locator at the boundary
+    # is valid only if the legacy geometry and every record match below.
+    if locator.startswith(b'PK\x06\x07') or directory_size == 0xffffffff or offset == 0xffffffff:
         if end_offset < 76:
             raise ValueError('Truncated ZIP64 snapshot end record.')
         signature, disk, end64_offset, disks = struct.unpack('<4sLQL', locator)
@@ -271,8 +418,14 @@ def unpack_archive(source, new_destination, *, cancelled=lambda: False, on_statu
     incoming_archive, before = _open_regular(source)
     try:
         with incoming_archive:
+            changed = stream_change_time(incoming_archive)
             expected_count = _preflight(incoming_archive, before.st_size, cancelled)
-            return _unpack_open(incoming_archive, before, expected_count, target, cancelled, on_status)
+            result = _unpack_open(incoming_archive, before, expected_count, target, cancelled, on_status)
+            if (stream_change_time(incoming_archive) != changed
+                    or _identity(local_path(source, exists=True).lstat()) != _identity(before)):
+                raise ValueError('Snapshot archive changed while reading.')
+            cancelled_check(cancelled)
+            return result
     except (BadZipFile, RuntimeError, struct.error) as exc:
         raise ValueError('Invalid or damaged portable snapshot archive.') from exc
 
@@ -283,7 +436,9 @@ def _unpack_open(incoming_archive, before, expected_count, target, cancelled, on
         if len(entries) != expected_count:
             raise ValueError('Invalid snapshot archive inventory.')
         names, aliases, file_aliases, total = set(), set(), set(), 0
+        inventory_present = False
         for item in entries:
+            cancelled_check(cancelled)
             # ZipInfo can normalize backslashes or truncate a name at NUL.
             # Validate the original central-directory spelling first.
             raw_name = item.orig_filename
@@ -301,12 +456,14 @@ def _unpack_open(incoming_archive, before, expected_count, target, cancelled, on
             names.add(name); aliases.add(alias)
             if not item.is_dir():
                 file_aliases.add(alias)
+                inventory_present |= name == INVENTORY
             total += item.file_size
             if item.file_size < 0 or total > MAX_TOTAL:
                 raise ValueError('Snapshot archive exceeds the resource budget.')
-        if INVENTORY not in file_aliases:
+        if not inventory_present:
             raise ValueError('Portable snapshot metadata is absent.')
-        _check_parent_aliases(file_aliases, aliases)
+        _check_parent_aliases(file_aliases, names, cancelled)
+        cancelled_check(cancelled)
         target.mkdir(mode=0o700)
         for index, item in enumerate(entries, 1):
             cancelled_check(cancelled)
@@ -333,4 +490,5 @@ def _unpack_open(incoming_archive, before, expected_count, target, cancelled, on
                 on_status(f'Checking portable snapshot: {index} of {len(entries)} files.')
     if _identity(os.fstat(incoming_archive.fileno())) != _identity(before):
         raise ValueError('Snapshot archive changed while reading.')
+    cancelled_check(cancelled)
     return target

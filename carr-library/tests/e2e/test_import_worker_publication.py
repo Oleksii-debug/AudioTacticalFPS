@@ -56,7 +56,20 @@ def _pause():
         os._exit(7)
     time.sleep(20)
 '''
-    if boundary == 'before':
+    if boundary == 'without-candidate':
+        code += '''
+_publish = _CatalogPublisher.publish_revision
+def _uncached(self, *args, **kwargs):
+    self.db.execute('PRAGMA cache_size=1')
+    return _publish(self, *args, **kwargs)
+_CatalogPublisher.publish_revision = _uncached
+_candidate = _worker.record_publication_candidate
+def _without_candidate(*args, **kwargs):
+    _pause()
+    return _candidate(*args, **kwargs)
+_worker.record_publication_candidate = _without_candidate
+'''
+    elif boundary == 'before':
         code += '''
 _candidate = _worker.record_publication_candidate
 def _before(*args, **kwargs):
@@ -128,9 +141,12 @@ def test_stopped_child_reports_verified_fresh_commit(tmp_path, monkeypatch, kind
     original = source.read_bytes()
     marker = tmp_path / 'after-commit'
     _barrier(monkeypatch, marker, boundary='after', exit_after=termination == 'crash')
+    # The bundled Windows PDF worker needs more than three seconds to reach
+    # publication. The 20-second barrier still forces an actual supervisor
+    # timeout within this bounded allowance, after the boundary is observed.
     result = worker.run_request(app.root, workspace, source, _metadata((collection,)), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=3.0 if termination == 'timeout' else 15.0)
+        timeout=15.0)
     assert marker.exists(), result
     assert result['state'] == 'complete', result
     assert result['publication_recovered'] is True
@@ -165,7 +181,7 @@ def test_stopped_child_before_commit_never_reports_completion(tmp_path, monkeypa
     _barrier(monkeypatch, marker, boundary='before', exit_after=termination == 'crash')
     result = worker.run_request(app.root, workspace, source, _metadata(), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=3.0 if termination == 'timeout' else 15.0)
+        timeout=15.0)
     assert marker.exists(), result
     assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
     assert app.browse(workspace) == ()
@@ -401,3 +417,66 @@ def test_recovered_commit_with_pending_extraction_journal_survives_backup(tmp_pa
         assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
         assert tuple(db.execute('SELECT * FROM import_publication').fetchone()) == receipt
     assert restored.search(workspace, 'Railway')[0].quote == 'Railway'
+
+
+@pytest.mark.parametrize('termination', ('cancel', 'crash', 'timeout'))
+def test_stopped_child_without_candidate_recovers_hot_journal_before_reading(
+        tmp_path, monkeypatch, termination):
+    from carr_library.ingest.streamed_text import TextProfile, FRAGMENT_CHARS
+
+    app = LibraryApp(tmp_path / 'private')
+    workspace = app.create_workspace('Rollback before publication hint')
+    source = tmp_path / 'book.txt'
+    original = (b'resume railway ' + b'x' * (FRAGMENT_CHARS - 16) + b'\n') * 16
+    source.write_bytes(original)
+    planned = worker.prepare_request(app.root, workspace, source, _metadata(), Config(),
+                                     source_profile=TextProfile())
+    marker = tmp_path / 'before-candidate'
+    real_launch = capture_process.start_owned_process
+    real_stop = worker._stop
+    observed = []
+
+    def observe_stopped_journal(process):
+        real_stop(process)
+        if not marker.exists() or observed:
+            return
+        assert process.poll() is not None
+        record = worker.load_request(app.root, planned['request_id'])
+        assert record['publication_candidate'] is None
+        journal = Path(str(app.database) + '-journal')
+        assert journal.stat().st_size > 512
+        with journal.open('rb') as saved:
+            assert saved.read(8) == bytes.fromhex('d9d505f920a163d7')
+        # Prove this is a real interrupted database transaction, before the
+        # supervisor recovers it. No writable test connection settles it.
+        with closing(sqlite3.connect(app.database.as_uri() + '?mode=ro',
+                                     uri=True, timeout=0)) as db:
+            with pytest.raises(sqlite3.OperationalError) as failure:
+                db.execute('PRAGMA user_version')
+        assert failure.value.sqlite_errorcode & 255 == sqlite3.SQLITE_READONLY
+        observed.append(record)
+
+    monkeypatch.setattr(worker, '_stop', observe_stopped_journal)
+    _barrier(monkeypatch, marker, boundary='without-candidate',
+             exit_after=termination == 'crash')
+    result = worker.run_request(app.root, workspace, source, _metadata(), Config(),
+        request_id=planned['request_id'],
+        cancelled=lambda: termination == 'cancel' and marker.exists(), timeout=15.0)
+    assert marker.exists() and observed, result
+    assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed',
+                               'timeout': 'timed_out'}[termination]
+    assert app.browse(workspace) == ()
+    with app.read(workspace) as db:
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+        assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
+    record = worker.load_request(app.root, result['request_id'])
+    assert record['publication_candidate'] is None
+    assert record['job'] and record['asset_sha256']
+    assert app.assets.resolve(record['asset_sha256']).read_bytes() == original
+    source.unlink()
+    # Resume uses the retained original through the real clean worker path.
+    monkeypatch.setattr(capture_process, 'start_owned_process', real_launch)
+    resumed = app.resume_import(workspace, result['request_id'])
+    assert resumed['state'] == 'complete' and resumed['id'] == record['job']
+    assert resumed['completed'] == resumed['total'] and resumed['total'] > 1
+    assert len(app.browse(workspace)) == 1

@@ -66,6 +66,7 @@ def test_broken_explicit_runtime_does_not_fall_back_or_claim_models(monkeypatch)
 def test_missing_engine_is_explicit_and_does_not_run_a_process(monkeypatch):
     monkeypatch.setattr(ocr_runtime, 'discover_ocr_runtime', lambda **kwargs: None)
     monkeypatch.setattr(subprocess, 'run', Mock(side_effect=AssertionError('No process allowed')))
+    monkeypatch.setattr(subprocess, 'Popen', Mock(side_effect=AssertionError('No process allowed')))
     catalog = models.discover_languages()
     assert catalog.codes == () and catalog.integrity == 'unavailable'
 
@@ -464,3 +465,65 @@ def test_runtime_diagnostic_rejects_invalid_entries_instead_of_silently_filterin
         ocr_runtime.check_runtime()
     assert execute.call_count == 2
     native.assert_unchanged.assert_not_called()
+
+
+def test_automatic_preset_version_four_preserves_manual_bytes_when_removed(tmp_path):
+    manual = Config(languages='ukr+eng', model_profile='fast')
+    models.store_preset(tmp_path, 'Manual', manual)
+    path = tmp_path / models.FILENAME
+    original = path.read_bytes()
+    assert json.loads(original)['version'] == 3
+    models.store_preset(tmp_path, 'Automatic', Config(languages='eng+ukr',
+                        model_profile='fast', automatic_languages=True))
+    saved = models.validate_presets_bytes(path.read_bytes())
+    assert saved['version'] == 4
+    assert saved['presets'][0] == json.loads(original)['presets'][0]
+    assert saved['presets'][1]['automatic_languages'] is True
+    models.delete_preset(tmp_path, 'Automatic')
+    assert path.read_bytes() == original
+    models.store_preset(tmp_path, 'Manual', manual, replace=True)
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize('value', [False, 0, 1, None, 'true', [], {}],
+                         ids=['false', 'zero', 'one', 'null', 'string', 'list', 'object'])
+def test_preset_automatic_field_requires_explicit_true_and_never_rewrites_prior_file(tmp_path, value):
+    models.store_preset(tmp_path, 'Automatic', Config(automatic_languages=True))
+    path = tmp_path / models.FILENAME
+    original = path.read_bytes()
+    payload = json.loads(original)
+    payload['presets'][0]['automatic_languages'] = value
+    with pytest.raises(ValueError, match='fields'):
+        models.validate_presets_bytes(json.dumps(payload).encode('utf-8'))
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize('version', [1, 2, 3])
+def test_automatic_preset_cannot_claim_an_old_schema(tmp_path, version):
+    models.store_preset(tmp_path, 'Automatic', Config(automatic_languages=True))
+    path = tmp_path / models.FILENAME
+    original = path.read_bytes()
+    payload = json.loads(original)
+    payload['version'] = version
+    with pytest.raises(ValueError, match='fields'):
+        models.validate_presets_bytes(json.dumps(payload).encode('utf-8'))
+    assert path.read_bytes() == original
+
+
+def test_automatic_preset_survives_real_backup_without_enabling_execution(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.library_backup import restore_backup
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Automatic OCR review settings')
+    source = app.add_text(workspace, 'Retained original', 'The source remains unchanged.')
+    original = app.assets.resolve(source['asset']).read_bytes()
+    models.store_preset(app.root, 'Reviewed multilingual pool',
+        Config(languages='eng+ukr+slk', automatic_languages=True))
+    raw = (app.root / models.FILENAME).read_bytes()
+    receipt = app.backup(tmp_path / 'archive')
+    target = tmp_path / 'restored'
+    restore_backup(tmp_path / 'archive', target, expected_manifest_sha256=receipt)
+    assert (target / models.FILENAME).read_bytes() == raw
+    assert models.load_presets(target)[0]['automatic_languages'] is True
+    assert models.load_presets(target)[0]['languages'] == 'eng+ukr+slk'
+    assert app.assets.resolve(source['asset']).read_bytes() == original

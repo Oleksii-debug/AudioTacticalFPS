@@ -177,6 +177,88 @@ def verify_runtime(directory: str | os.PathLike) -> dict:
     return manifest
 
 
+def _setup_json(stream, maximum):
+    """Read one bounded, uniquely keyed owner receipt or installation snapshot."""
+    info = os.fstat(stream.fileno())
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not 0 < info.st_size <= maximum:
+        raise ValueError("Local audio setup metadata must be a bounded unlinked file.")
+    raw = stream.read(maximum + 1)
+    if len(raw) != info.st_size or len(raw) > maximum:
+        raise ValueError("Local audio setup metadata changed while being read.")
+
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("Local audio setup metadata contains a duplicate field.")
+            value[key] = item
+        return value
+
+    try:
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
+        raise ValueError("Local audio setup metadata must be bounded UTF-8 JSON.") from error
+    if type(value) is not dict:
+        raise ValueError("Local audio setup metadata must be an object.")
+    return raw, value
+
+
+def local_setup_ffmpeg() -> Path | None:
+    """Resolve only a completed owner-local setup beside this installed venv.
+
+    The receipt lives outside the sealed bundle and is never imported from a
+    project, backup or working directory. Every lookup retains its metadata
+    readers while checking the entire pinned runtime; no registration is cached.
+    """
+    environment = Path(sys.prefix)
+    if not environment.is_absolute() or environment.name.casefold() != ".venv":
+        return None
+    bundle = environment.parent
+    manifest_path = bundle / "bundle-manifest.json"
+    receipt_path = bundle.parent / "local-install-receipt.json"
+    if not os.path.lexists(manifest_path) or not os.path.lexists(receipt_path):
+        return None
+    from .jobs import verified_reader
+
+    bundle = trusted_directory(bundle)
+    regular_file(receipt_path)
+    with verified_reader(receipt_path) as receipt_stream:
+        _, receipt = _setup_json(receipt_stream, 64 * 1024)
+        # Another installation can share the same parent directory. Its record
+        # never authorizes or changes the runtime of this installation.
+        if receipt.get("bundle") != str(bundle):
+            return None
+        audio_fields = {"audio_runtime", "ffmpeg", "audio_archive_sha256", "audio_source_commit"}
+        if receipt.get("audio") == "NOT_REQUESTED":
+            if audio_fields.intersection(receipt):
+                raise ValueError("Local audio setup receipt contradicts its absent audio selection.")
+            return None
+        if (type(receipt.get("schema")) is not int or receipt["schema"] != 1
+                or receipt.get("status") != "PASS" or receipt.get("installation") != "PASS"
+                or receipt.get("audio") != "PASS"):
+            raise ValueError("The selected local audio setup did not complete successfully.")
+        source_commit = receipt.get("source_commit")
+        if (type(source_commit) is not str or len(source_commit) != 40
+                or any(char not in "0123456789abcdef" for char in source_commit)):
+            raise ValueError("Local audio setup receipt has an invalid source identity.")
+        target = bundle.parent / "audio" / "runtime"
+        binary = target / "ffmpeg.exe"
+        if (receipt.get("installed_python") != str(environment / "Scripts" / "python.exe")
+                or receipt.get("audio_runtime") != str(target) or receipt.get("ffmpeg") != str(binary)
+                or receipt.get("audio_archive_sha256") != FFMPEG_ARCHIVE_SHA256
+                or receipt.get("audio_source_commit") != FFMPEG_SOURCE_COMMIT):
+            raise ValueError("Local audio setup receipt does not select the exact reviewed runtime.")
+        regular_file(environment / ".installation-complete")
+        regular_file(manifest_path)
+        with verified_reader(manifest_path) as manifest_stream:
+            raw, manifest = _setup_json(manifest_stream, 8 * 1024 * 1024)
+            if (receipt.get("installed_manifest_sha256") != hashlib.sha256(raw).hexdigest()
+                    or manifest.get("source_commit") != source_commit):
+                raise ValueError("Local audio setup receipt belongs to a different installed bundle.")
+            verify_runtime(target)
+            return binary
+
+
 def bundled_ffmpeg() -> Path | None:
     """Use the known install root, never the current working directory."""
     root = Path(sys.prefix).parent / "audio-runtime"
@@ -192,7 +274,8 @@ def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
 
     An explicit selection or CARR_FFMPEG is authoritative. An invalid choice
     fails rather than silently selecting a different executable. A discovered
-    private Windows bundle is verified before its path is returned.
+    private Windows bundle or completed owner-local setup is verified before
+    its path is returned. Explicit selections retain precedence over both.
     """
     selected = explicit if explicit is not None else os.environ.get("CARR_FFMPEG")
     if selected is not None:
@@ -205,6 +288,9 @@ def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
             raise ValueError("The selected FFmpeg executable is not a regular file.")
         return candidate
     if sys.platform == "win32":
+        local = local_setup_ffmpeg()
+        if local is not None:
+            return local
         bundled = bundled_ffmpeg()
         if bundled is not None:
             return bundled

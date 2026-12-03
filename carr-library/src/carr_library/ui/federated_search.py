@@ -6,12 +6,13 @@ Native wx controls are imported only when the desktop command is opened.
 """
 from dataclasses import dataclass
 
-from ..search.federated import FederatedSearch
+from ..search.federated import FEDERATED_MODES, FederatedSearch
 from .research_actions import NativeDialogs
 from .scope_bindings import scope_labels
+from .search_labels import search_caption, search_accessible_name
 
 
-MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic')
+MODES = FEDERATED_MODES
 PRESENTATIONS = ('short', 'thematic')
 LIMITS = (10, 25, 50, 100)
 
@@ -48,25 +49,68 @@ def default_libraries(libraries, active):
     return tuple(row.id for row in libraries if row.id == current)
 
 
-def result_label(hit, library_label=None):
+def result_label(hit, library_label=None, language='en'):
+    from .search_result_notices import edition_display
     row = hit.result
-    status = 'Verified source' if row.verified is True else 'Unverified extraction'
+    status = search_caption('Verified source' if row.verified is True else 'Unverified extraction', language)
     # Native list rows stay one line; the details preserve the complete values.
     return ' | '.join(' '.join(str(value).split()) for value in
                       (hit.library_name if library_label is None else library_label,
-                       row.title, row.author, row.edition or 'Unknown edition', row.page, status))
+                       row.title, row.author, edition_display(row.edition, language), row.page, status))
 
 
-def result_details(hit):
+def result_details(hit, language='en'):
+    from .search_result_notices import edition_display, factual_support_notice, source_verification_notice
+
+    def caption(text):
+        return search_caption(text, language)
+
     row = hit.result
-    status = ('Verified source text. Quote and citation actions recheck the original.'
-              if row.verified is True else
-              'UNVERIFIED EXTRACTION — independent review required. '
-              'Verified quotation copying and saving are unavailable.')
-    return '\n\n'.join((f'Library: {hit.library_name}\nLibrary identifier: {row.workspace}',
-        status, f'Title: {row.title}\nAuthor: {row.author}\nEdition: {row.edition or "Unknown"}'
-        f'\nSource location: {row.page}', 'Source excerpt:\n' + row.quote,
-        'Citation:\n' + row.citation, 'Retrieval information:\n' + (row.reason or 'Source match')))
+    status = source_verification_notice(row.verified is True, language)
+    return '\n\n'.join((f'{caption("Library")}: {hit.library_name}\n{caption("Library identifier")}: {row.workspace}',
+        status, factual_support_notice(language),
+        f'{caption("Title")}: {row.title}\n{caption("Author")}: {row.author}\n{caption("Edition")}: {edition_display(row.edition, language)}'
+        f'\n{caption("Source location")}: {row.page}', caption('Source excerpt') + ':\n' + row.quote,
+        caption('Citation') + ':\n' + row.citation,
+        caption('Retrieval information') + ':\n' + (row.reason or caption('Source match'))))
+
+
+def result_summary(session, names, limit, page, notices, language='en'):
+    """Localize only presentation templates, never source names or service notices."""
+    def label(text):
+        return search_caption(text, language)
+    counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}' for group in session.groups)
+    text = label('{total} results. {counts}. Up to {limit} results per library. '
+                 'Results are grouped by selected library, not ranked across libraries.').format(
+                     total=len(session.hits), counts=counts, limit=limit)
+    if page is not None:
+        text += label(' This request inspected {segments} segments in {scanned} of {selected} selected libraries. '
+                      'Relevance is local to each bounded source window. ').format(
+                          segments=page.scanned_segments, scanned=page.scanned_libraries,
+                          selected=page.selected_libraries)
+        text += label('Choose Next source page to continue; an empty page is not exhaustion.'
+                      if page.next_cursor else 'All selected source windows have been searched.')
+    if any(hit.result.verified is not True for hit in session.hits):
+        text += label(' Unverified extraction is labelled and cannot be saved as a quotation.')
+    if notices:
+        text += '\n' + '\n'.join(dict.fromkeys(notices))
+    return text
+
+
+def context_presentation(hit, value, verified, language='en'):
+    """Keep every original page and unverified preview intact, with localized labels."""
+    from .search_result_notices import source_verification_notice
+    def label(text):
+        return search_caption(text, language)
+    header = f"{label('Library')}: {hit.library_name}\n{label('Library identifier')}: {hit.result.workspace}\n\n"
+    if verified:
+        # Each original page stays a distinct labelled section;
+        # source text is never stitched into a synthetic quotation.
+        sections = [label('Original context page {number}').format(number=number) +
+                    f'\n{page.citation}\n\n{page.raw_text}' for number, page in enumerate(value.pages, 1)]
+        return label('Verified original source context'), header + '\n\n'.join(sections)
+    return (label('Unverified extracted source text'),
+            header + source_verification_notice(False, language) + '\n\n' + value)
 
 
 def _topic_labels(topics, workspace):
@@ -162,7 +206,8 @@ class SearchCenter:
             return
         try:
             hit = self.selected()
-            self.view.show_details(result_details(hit), verified=hit.result.verified is True)
+            self.view.show_details(result_details(hit, getattr(self.frame, 'ui_language', 'en')),
+                                   verified=hit.result.verified is True)
         except Exception:
             self.view.show_details('', verified=False, selected=False)
 
@@ -231,6 +276,33 @@ class SearchCenter:
         except Exception as exc:
             failed(exc)
 
+    def build_query(self, builder=None):
+        """Apply a reviewed expression only to the still-current search form."""
+        try:
+            self._ready()
+            if builder is None:
+                from .advanced_search import show_query_builder
+                builder = show_query_builder
+            epoch, current = self.epoch, self.view.query_value()
+            query = builder(self.view.parent, current_query=current)
+            if query is None:
+                if self._scope_current():
+                    self.view.focus_query()
+                return
+            self._ready()
+            if self.epoch != epoch or self.view.query_value() != current:
+                raise ValueError('Search options changed while the query builder was open. Open it again.')
+            from ..search.advanced import compile_query
+            compile_query(query)
+            # ChangeValue and SetSelection do not emit editing events. Withdraw
+            # old source handles and continuation before the query becomes visible.
+            self.options_changed()
+            self.view.set_advanced_query(query)
+            self.view.report('Advanced query ready. Press Enter in the query field to search the checked libraries.')
+            self.view.focus_query()
+        except Exception as exc:
+            self._report_error(exc)
+
     def search_page(self, options, *, cursor=None):
         return self.search(options, cursor=cursor, paged=True)
 
@@ -243,6 +315,10 @@ class SearchCenter:
     def search(self, options, *, cursor=None, paged=False):
         try:
             self._ready()
+            if cursor is None:
+                self.next_cursor = self.search_options = None
+                if hasattr(self.view, 'set_continuation'):
+                    self.view.set_continuation(False)
             self._clear_rows()
             options.validate(paged=paged)
             epoch = self.epoch
@@ -262,24 +338,11 @@ class SearchCenter:
                 labels = scope_labels((group.workspace, None, group.library_name)
                                       for group in session.groups)
                 names = dict(zip(session.workspaces, labels))
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
                 self.view.show_results(tuple(
-                    f'{number}. {result_label(hit, names[hit.workspace])}'
+                    f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
-                counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}'
-                                   for group in session.groups)
-                text = (f'{len(self.rows)} results. {counts}. '
-                        f'Up to {options.limit_per_library} results per library. '
-                        'Results are grouped by selected library, not ranked across libraries.')
-                if page is not None:
-                    text += (f' This request inspected {page.scanned_segments} segments in '
-                             f'{page.scanned_libraries} of {page.selected_libraries} selected libraries. '
-                             'Relevance is local to each bounded source window. ')
-                    text += ('Choose Next source page to continue; an empty page is not exhaustion.'
-                             if page.next_cursor else 'All selected source windows have been searched.')
-                if any(hit.result.verified is not True for hit in self.rows):
-                    text += ' Unverified extraction is labelled and cannot be saved as a quotation.'
-                if notices:
-                    text += '\n' + '\n'.join(dict.fromkeys(notices))
+                text = result_summary(session, names, options.limit_per_library, page, notices, language)
                 self.view.report(text, focus=not self.rows)
                 if self.rows:
                     self.view.select(0)
@@ -308,18 +371,8 @@ class SearchCenter:
                 return method(hit, cancelled=self._cancelled)
 
             def done(value):
-                header = f'Library: {hit.library_name}\nLibrary identifier: {hit.result.workspace}\n\n'
-                if verified:
-                    # Each original page stays a distinct labelled section;
-                    # source text is never stitched into a synthetic quotation.
-                    sections = [f'Original context page {number}\n{page.citation}\n\n{page.raw_text}'
-                                for number, page in enumerate(value.pages, 1)]
-                    text = header + '\n\n'.join(sections)
-                    title = 'Verified original source context'
-                else:
-                    title = 'Unverified extracted source text'
-                    text = (header + 'UNVERIFIED EXTRACTION — independent review required. '
-                            'Verified quotation copying and saving are unavailable.\n\n' + value)
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
+                title, text = context_presentation(hit, value, verified, language)
                 self.dialogs.show(self.view.parent, title, text)
                 if self._same_result(hit, epoch):
                     self.view.focus_results()
@@ -330,6 +383,9 @@ class SearchCenter:
         except Exception as exc:
             self._report_error(exc)
 
+    def _action_caption(self, text, **values):
+        return search_caption(text, getattr(self.frame, 'ui_language', 'en')).format(**values)
+
     def copy(self, field):
         try:
             if field not in ('quote', 'citation'):
@@ -339,8 +395,9 @@ class SearchCenter:
 
             def done(text):
                 persisted = self.view.copy_text(text)
-                suffix = '' if persisted else ' Keep the application open while pasting.'
-                self.view.report(f'{field.capitalize()} copied from {hit.library_name}.' + suffix)
+                suffix = '' if persisted else self._action_caption(' Keep the application open while pasting.')
+                template = 'Quote copied from {library}.' if field == 'quote' else 'Citation copied from {library}.'
+                self.view.report(self._action_caption(template, library=hit.library_name) + suffix)
                 self.view.focus_results()
 
             self._job('Verifying selected ' + field, lambda: self.service.copy(
@@ -355,13 +412,14 @@ class SearchCenter:
 
             def choose(topics):
                 if not topics:
-                    self.view.report(f'No active topics in {hit.library_name}. '
-                                     'Create a topic in that library before saving.', focus=True)
+                    self.view.report(self._action_caption('No active topics in {library}. '
+                                     'Create a topic in that library before saving.', library=hit.library_name), focus=True)
                     return
-                index = self.dialogs.choose(self.view.parent, 'Save quotation to a topic',
-                    f'Choose a topic in the source library: {hit.library_name}', _topic_labels(topics, hit.workspace))
+                index = self.dialogs.choose(self.view.parent, self._action_caption('Save quotation to a topic'),
+                    self._action_caption('Choose a topic in the source library: {library}', library=hit.library_name),
+                    _topic_labels(topics, hit.workspace))
                 if index is None:
-                    self.view.report('Saving the quotation was cancelled.')
+                    self.view.report(self._action_caption('Saving the quotation was cancelled.'))
                     self.view.focus_results()
                     return
                 if not self._same_result(hit, epoch):
@@ -369,10 +427,11 @@ class SearchCenter:
                 if type(index) is not int or not 0 <= index < len(topics):
                     raise ValueError('Choose a topic from the source library')
                 topic = topics[index]
-                note = self.dialogs.text(self.view.parent, 'Quotation note',
-                    f'Optional research note for {hit.library_name} / {topic.name}', multiline=True)
+                note = self.dialogs.text(self.view.parent, self._action_caption('Quotation note'),
+                    self._action_caption('Optional research note for {library} / {topic}',
+                                         library=hit.library_name, topic=topic.name), multiline=True)
                 if note is None:
-                    self.view.report('Saving the quotation was cancelled.')
+                    self.view.report(self._action_caption('Saving the quotation was cancelled.'))
                     self.view.focus_results()
                     return
                 if not self._same_result(hit, epoch):
@@ -386,10 +445,11 @@ class SearchCenter:
                                                  cancelled=self._cancelled)
 
                 def saved(_):
-                    text = f'Quotation saved to {hit.library_name} / {topic.name}.'
+                    text = self._action_caption('Quotation saved to {library} / {topic}.',
+                                                library=hit.library_name, topic=topic.name)
                     if self.frame.cancel_event.is_set():
-                        text += ' Cancellation arrived after saving finished.'
-                    self.view.report(text + ' Open or refresh that topic to view it.')
+                        text += self._action_caption(' Cancellation arrived after saving finished.')
+                    self.view.report(text + self._action_caption(' Open or refresh that topic to view it.'))
                     self.view.focus_results()
 
                 self._job('Saving verified quotation', write, saved, epoch=epoch, hit=hit, saved=True)
@@ -423,86 +483,164 @@ class SearchCenter:
             self.service.clear()
 
 
+def _listbox_caret_reader(control):
+    """Read the owned Windows list box caret independently of row selection."""
+    import ctypes
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.SendMessageW.argtypes = (ctypes.c_void_p, ctypes.c_uint,
+                                   ctypes.c_size_t, ctypes.c_ssize_t)
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+
+    def read():
+        # LB_GETCARETINDEX; its two unused parameters must both be zero.
+        index = user32.SendMessageW(control.GetHandle(), 0x019F, 0, 0)
+        return index if 0 <= index < control.GetCount() else None
+
+    return read
+
+
+def _library_accessibility(wx, control):
+    """Expose real checklist state to Windows MSAA without replacing native input."""
+    if getattr(wx, 'Platform', None) != '__WXMSW__':
+        return None
+
+    caret_index = _listbox_caret_reader(control)
+
+    class LibraryAccessible(wx.Accessible):
+        # wxWidgets 3.2.8 draws checkmarks but exposes ordinary list-item
+        # accessibility. Other methods retain the standard Windows fallback.
+        def GetRole(self, child_id):
+            if type(child_id) is not int or not 0 <= child_id <= control.GetCount():
+                return wx.ACC_INVALID_ARG, wx.ROLE_NONE
+            return wx.ACC_OK, (wx.ROLE_SYSTEM_LIST if child_id == 0
+                               else wx.ROLE_SYSTEM_CHECKBUTTON)
+
+        def GetState(self, child_id):
+            if type(child_id) is not int or not 0 <= child_id <= control.GetCount():
+                return wx.ACC_INVALID_ARG, 0
+            if child_id == 0:
+                return wx.ACC_NOT_IMPLEMENTED, 0
+            index = child_id - 1
+            state = wx.ACC_STATE_SYSTEM_SELECTABLE
+            if not control.IsEnabled():
+                state |= wx.ACC_STATE_SYSTEM_UNAVAILABLE
+            if not control.IsShownOnScreen():
+                state |= wx.ACC_STATE_SYSTEM_INVISIBLE
+            if control.IsFocusable():
+                state |= wx.ACC_STATE_SYSTEM_FOCUSABLE
+            if control.IsSelected(index):
+                state |= wx.ACC_STATE_SYSTEM_SELECTED
+            if control.HasFocus() and caret_index() == index:
+                state |= wx.ACC_STATE_SYSTEM_FOCUSED
+            if control.IsChecked(index):
+                state |= wx.ACC_STATE_SYSTEM_CHECKED
+            return wx.ACC_OK, state
+
+    provider = LibraryAccessible(control)
+    control.SetAccessible(provider)
+    return provider
+
+
 class NativeSearchCenter:
     """Standard native controls; no custom rendering or assumed NVDA result."""
 
     def __init__(self, frame, libraries):
         import wx
         self.wx = wx
-        self.window = self.parent = wx.Dialog(frame, title='Research Search Center', size=(980, 850))
+        self._language = getattr(frame, 'ui_language', 'en')
+
+        def caption(text):
+            return search_caption(text, self._language)
+
+        self.window = self.parent = wx.Dialog(frame, title=caption('Research Search Center'), size=(980, 850))
+        self.window.SetName(caption('Research Search Center'))
         self._window_alive = True
         self._deferred_destroy = False
         self.window.SetMinSize((800, 700))
         self.libraries = tuple(libraries)
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self.window, label=
+        explanation = wx.StaticText(self.window, label=caption(
             'Check the libraries to search. Space checks or unchecks a focused library. '
-            'Results retain their source library; quotations can be saved only to its topics.')
+            'Results retain their source library; quotations can be saved only to its topics.'))
         explanation.Wrap(920)
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=5)
         form.AddGrowableCol(1)
 
-        def field(label, control):
-            control.SetName(label)
+        def field(label, create_control):
+            label = caption(label)
+            # MSAA takes the native name from the preceding static label.
             form.Add(wx.StaticText(self.window, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            control = create_control()
+            control.SetName(label)
             form.Add(control, 0, wx.EXPAND)
             return control
 
         choices = scope_labels((row.id, None, row.name) for row in self.libraries)
         self.libraries_control = field('Libraries to search (Space selects)',
-            wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
+            lambda: wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
         selected = default_libraries(self.libraries, frame.active)
         for index, row in enumerate(self.libraries):
             self.libraries_control.Check(index, row.id in selected)
+        self._libraries_accessible = _library_accessibility(wx, self.libraries_control)
         self.query = field('Search query (Enter starts search)',
-                           wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
-        self.retrieval = field('Retrieval method', wx.Choice(self.window, choices=[
-            'Exact phrase', 'Whole word', 'All words on one page',
-            'Thematic (local keywords)', 'Semantic (local model)']))
-        self.presentation = field('Result presentation', wx.Choice(self.window,
-            choices=['Short quotations', 'Thematic excerpts']))
-        self.limit = field('Maximum results per library', wx.Choice(self.window,
+                           lambda: wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
+        self.retrieval = field('Retrieval method', lambda: wx.Choice(self.window, choices=[
+            caption('Exact phrase'), caption('Whole word'), caption('All words on one page'),
+            caption('Thematic (local keywords)'), caption('Semantic (local model)'),
+            caption('Advanced (Boolean and proximity)')]))
+        self.presentation = field('Result presentation', lambda: wx.Choice(self.window,
+            choices=[caption('Short quotations'), caption('Thematic excerpts')]))
+        self.limit = field('Maximum results per library', lambda: wx.Choice(self.window,
             choices=[str(value) for value in LIMITS]))
         self.retrieval.SetSelection(0)
         self.presentation.SetSelection(0)
         self.limit.SetSelection(2)
-        self.filters = {key: field(label, wx.TextCtrl(self.window)) for key, label in (
+        self.filters = {key: field(label, lambda: wx.TextCtrl(self.window)) for key, label in (
             ('author', 'Author contains'), ('title', 'Title contains'),
             ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))}
         layout.Add(form, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        def make_button(text):
+            label = caption(text)
+            button = wx.Button(self.window, label=label)
+            button.SetName(search_accessible_name(label))
+            return button
+
         commands = wx.BoxSizer(wx.HORIZONTAL)
-        self.search_button = wx.Button(self.window, label='&Search')
-        self.next_button = wx.Button(self.window, label='Next source &page')
-        self.next_button.SetName('Next source search page')
+        self.search_button = make_button('&Search')
+        self.next_button = make_button('Next source &page')
+        self.next_button.SetName(caption('Next source search page'))
         self.next_button.Disable()
-        self.cancel_button = wx.Button(self.window, label='Cancel &operation')
+        self.builder_button = make_button('Build &advanced query')
+        self.builder_button.SetName(caption('Build advanced query'))
+        self.cancel_button = make_button('Cancel &operation')
         commands.Add(self.search_button, 0, wx.ALL, 5)
+        commands.Add(self.builder_button, 0, wx.ALL, 5)
         commands.Add(self.next_button, 0, wx.ALL, 5)
         commands.Add(self.cancel_button, 0, wx.ALL, 5)
         layout.Add(commands, 0, wx.EXPAND)
-        layout.Add(wx.StaticText(self.window, label='Results — grouped by source library'),
+        layout.Add(wx.StaticText(self.window, label=caption('Results — grouped by source library')),
                    0, wx.LEFT | wx.RIGHT, 8)
         self.results = wx.ListBox(self.window, style=wx.LB_SINGLE, size=(-1, 130))
-        self.results.SetName('Search results with library and verification status')
+        self.results.SetName(caption('Search results with library and verification status'))
         layout.Add(self.results, 1, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self.window, label='Selected source details'), 0, wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self.window, label=caption('Selected source details, excerpt and verification status')), 0, wx.LEFT | wx.RIGHT, 8)
         self.details = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE,
                                    size=(-1, 115))
-        self.details.SetName('Selected source details, excerpt and verification status')
+        self.details.SetName(caption('Selected source details, excerpt and verification status'))
         layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 8)
         actions = wx.BoxSizer(wx.HORIZONTAL)
-        self.context_button = wx.Button(self.window, label='View source conte&xt')
-        self.quote_button = wx.Button(self.window, label='Copy &quotation')
-        self.citation_button = wx.Button(self.window, label='Copy ci&tation')
-        self.save_button = wx.Button(self.window, label='Save quotation to a to&pic')
+        self.context_button = make_button('View source conte&xt')
+        self.quote_button = make_button('Copy &quotation')
+        self.citation_button = make_button('Copy ci&tation')
+        self.save_button = make_button('Sa&ve quotation to a topic')
         for button in (self.context_button, self.quote_button, self.citation_button, self.save_button):
             actions.Add(button, 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.EXPAND)
         self.status = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
-        self.status.SetName('Search Center status')
+        self.status.SetName(caption('Search Center status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-        self.close_button = wx.Button(self.window, label='&Close')
+        self.close_button = make_button('&Close')
         layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.window.SetSizer(layout)
         self.window.SetEscapeId(self.close_button.GetId())
@@ -517,6 +655,7 @@ class NativeSearchCenter:
     def _bind(self):
         wx, controller = self.wx, self.controller
         self.search_button.Bind(wx.EVT_BUTTON, self._search)
+        self.builder_button.Bind(wx.EVT_BUTTON, lambda event: controller.build_query())
         self.next_button.Bind(wx.EVT_BUTTON, lambda event: controller.next_page())
         self.query.Bind(wx.EVT_TEXT_ENTER, self._search)
         self.cancel_button.Bind(wx.EVT_BUTTON, lambda event: controller.cancel())
@@ -526,7 +665,7 @@ class NativeSearchCenter:
         self.save_button.Bind(wx.EVT_BUTTON, lambda event: controller.save())
         self.results.Bind(wx.EVT_LISTBOX, lambda event: controller.selection_changed())
         self.results.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: controller.context())
-        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())
+        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, self._libraries_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, lambda event: controller.options_changed())
         for control in (self.retrieval, self.presentation, self.limit):
@@ -535,6 +674,15 @@ class NativeSearchCenter:
         self.window.Bind(wx.EVT_CLOSE, self._close)
         self.window.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+
+    def _libraries_changed(self, event):
+        self.controller.options_changed()
+        if self._libraries_accessible is not None:
+            index = event.GetInt()
+            if type(index) is int and 0 <= index < self.libraries_control.GetCount():
+                self.wx.Accessible.NotifyEvent(self.wx.ACC_EVENT_OBJECT_STATECHANGE,
+                                              self.libraries_control,
+                                              self.wx.OBJID_CLIENT, index + 1)
 
     def _destroyed(self, event):
         if event.GetEventObject() is self.window:
@@ -578,7 +726,7 @@ class NativeSearchCenter:
     def set_busy(self, busy):
         for control in (self.libraries_control, self.query, self.retrieval, self.presentation,
                         self.limit, *self.filters.values(), self.search_button, self.results,
-                        self.close_button):
+                        self.builder_button, self.close_button):
             control.Enable(not busy)
         self.cancel_button.Enable(busy)
         self.next_button.Enable(not busy and self.controller.next_cursor is not None)
@@ -588,11 +736,21 @@ class NativeSearchCenter:
         else:
             self.controller.selection_changed()
 
+    def query_value(self):
+        return self.query.GetValue()
+
+    def set_advanced_query(self, query):
+        self.query.ChangeValue(query)
+        self.retrieval.SetSelection(MODES.index('advanced'))
+
+    def focus_query(self):
+        self.query.SetFocus()
+
     def set_continuation(self, available):
         self.next_button.Enable(bool(available) and not self.controller.running)
 
     def report(self, text, *, focus=False):
-        self.status.ChangeValue(text)
+        self.status.ChangeValue(search_caption(text, getattr(self, '_language', 'en')))
         self.status.SetInsertionPoint(0)
         if focus:
             self.status.SetFocus()

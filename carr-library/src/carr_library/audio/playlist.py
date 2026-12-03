@@ -14,7 +14,7 @@ from time import monotonic
 
 from .ffmpeg import wav_info
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
-                   publish_noreplace, regular_file, verified_reader, replace_json_file, _sync_directory)
+                   publish_noreplace, regular_file, verified_reader, replace_json_file, _sync_directory, read_json_bytes)
 from .managed import ManagedProjects
 from .playback_processing import PlaybackControls
 from ..reader.narration_text import decode_json
@@ -171,7 +171,7 @@ def parse_queue(value, project_id):
     rows = value['items']
     if type(rows) is not list or len(rows) > MAX_ITEMS:
         raise ValueError('A saved queue supports at most 256 recordings.')
-    items, total = [], 0
+    items, total, identities = [], 0, {}
     for row in rows:
         if (type(row) is not dict or set(row) != set(QueueItem.__dataclass_fields__)
                 or type(row['sha256']) is not str or not HEX.fullmatch(row['sha256'])
@@ -180,10 +180,13 @@ def parse_queue(value, project_id):
                 or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in row['label'])
                 or type(row['bytes']) is not int or not 44 <= row['bytes'] <= MAX_FILE_BYTES
                 or type(row['frames']) is not int or not 1 <= row['frames'] <= MAX_FILE_BYTES // 2
-                or type(row['sample_rate']) is not int or not 1 <= row['sample_rate'] <= 384000
+                or type(row['sample_rate']) is not int or not 8000 <= row['sample_rate'] <= 192000
                 or type(row['channels']) is not int or row['channels'] not in (1, 2)
-                or row['frames'] * row['channels'] * 2 > row['bytes']):
+                or row['frames'] * row['channels'] * 2 > row['bytes'] - 44):
             raise ValueError('Invalid retained PCM playback item.')
+        identity = (row['bytes'], row['frames'], row['sample_rate'], row['channels'])
+        if identities.setdefault(row['asset'], identity) != identity:
+            raise ValueError('Repeated retained PCM identities disagree.')
         total += row['bytes']
         items.append(QueueItem(**row))
     if total > MAX_TOTAL_BYTES:
@@ -208,6 +211,7 @@ def parse_queue(value, project_id):
 
 def verify_items(audio, state, *, cancelled=lambda: False):
     """Used by the existing project/full backup validators and explicit review."""
+    check_cancelled(cancelled)
     audio = checked_directory(audio)
     pins = []
     for item in state.items:
@@ -228,11 +232,14 @@ def verify_items(audio, state, *, cancelled=lambda: False):
                    (item.frames, item.sample_rate, item.channels)):
             raise ValueError('A retained playlist recording failed its PCM receipt.')
         pins.append((item.asset, stamp))
+    check_cancelled(cancelled)
     return tuple(pins)
 
 
 def inspect_queue(audio, project_id, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     value, digest = _read(Path(audio) / NAME)
+    check_cancelled(cancelled)
     if value is None:
         return None
     state = parse_queue(value, project_id)
@@ -313,10 +320,24 @@ class PlaylistStore:
                               for item in state.items)
                         if expected_pins is None else expected_pins)
                 candidate = QueueReview(self, state, checksum, pins)
-                def before_commit():
+                def before_commit(*, replacing=False):
                     check_cancelled(cancelled)
                     self._validate_review(review)
-                    _check_stage(stage, parent_identity, staged_identity)
+                    if replacing:
+                        # The native JSON publisher can hold a DELETE handle on
+                        # this stage. Its shared JSON reader is compatible with
+                        # that handle; the immutable payload reader is not.
+                        def check_identity():
+                            info = regular_file(stage)
+                            if (info.st_nlink != 1 or file_identity(info) != staged_identity[:5]
+                                    or _directory_identity(self.audio) != parent_identity):
+                                raise ValueError('The owned playback staging file changed.')
+                        check_identity()
+                        if read_json_bytes(stage, limit=MAX_STATE_BYTES) != data:
+                            raise ValueError('The owned playback staging bytes changed.')
+                        check_identity()
+                    else:
+                        _check_stage(stage, parent_identity, staged_identity)
                     if tuple((item.asset, _stamp(self.audio / 'assets' / item.asset))
                              for item in candidate.state.items) != candidate.pins:
                         raise ValueError('A retained playlist recording changed before queue publication.')
@@ -325,7 +346,7 @@ class PlaylistStore:
                     publish_noreplace(stage, self.path, cancelled=before_commit)
                 else:
                     before_commit()
-                    replace_json_file(stage, self.path)
+                    replace_json_file(stage, self.path, guard=lambda: before_commit(replacing=True))
                     published = candidate
                     _sync_directory(self.audio)
                 published = candidate

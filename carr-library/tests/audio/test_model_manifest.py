@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,15 @@ def test_exact_manifest_hashes_and_mutated_asset(tmp_path):
     (tmp_path / 'voice.onnx').write_bytes(b'modified')
     with pytest.raises(ModelManifestError, match='Checksum'):
         model.verify()
+
+
+def test_reopen_manifest_and_model_with_preserved_modification_time(tmp_path):
+    path = manifest(tmp_path)
+    timestamp = 1_660_000_000_000_000_000
+    for selected in (path, tmp_path / 'voice.onnx'):
+        os.utime(selected, ns=(timestamp, timestamp))
+    model = LocalModelManifest.load(path)
+    assert model.verify()['files'] == 1
 
 
 def test_moving_revision_and_wrong_engine_fail_closed(tmp_path):

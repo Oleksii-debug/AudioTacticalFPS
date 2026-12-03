@@ -10,6 +10,7 @@ from uuid import uuid4
 from filelock import FileLock, Timeout
 
 from .ingest.writer_guard import exclusive_writer
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
 from .ui.command_registry import MAX_COMMANDS, ShortcutError, _identifier, normalize_shortcut
 
 
@@ -56,7 +57,7 @@ def _check_path(path, *, regular=False):
 
 def _file_state(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 def _read(path):
@@ -74,8 +75,11 @@ def _read(path):
             raise KeymapError('The keyboard settings file is invalid or exceeds 64 KiB.')
         if _file_state(before) != _file_state(metadata):
             raise KeymapChangedError('Keyboard settings changed while opening them. Try again.')
+        native_before = stream_change_time(stream)
         raw = stream.read(MAX_BYTES + 1)
         after = os.fstat(stream.fileno())
+        if stream_change_time(stream) != native_before:
+            raise KeymapChangedError('Keyboard settings changed while reading them. Try again.')
     _check_path(path, regular=True)
     if len(raw) > MAX_BYTES:
         raise KeymapError('The keyboard settings file exceeds 64 KiB.')

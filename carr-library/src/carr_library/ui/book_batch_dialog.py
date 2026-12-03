@@ -3,8 +3,8 @@ from dataclasses import asdict
 from pathlib import Path
 import threading
 
-from ..audio.book_audio import BookAudioService
-from ..audio.book_batch import BookBatchService, select_books, validate_plans
+from ..audio.book_audio import BookAudioService, BookReview
+from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
 from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
 from ..audio.models import Role
 
@@ -67,7 +67,7 @@ class BookWorkspace:
         return matches[0]
 
     def move(self, identity, offset):
-        if offset not in (-1, 1):
+        if type(offset) is not int or offset not in (-1, 1):
             raise ValueError('Move one reviewed book up or down.')
         index = self.index(identity)
         target = index + offset
@@ -81,11 +81,12 @@ class BookWorkspace:
         self.invalidate(selection_changed=True)
 
     def output(self, path, identity=None):
+        output = Path(path)
         if identity is None:
             for row in self.rows:
-                row['output'] = Path(path)
+                row['output'] = output
         else:
-            self.rows[self.index(identity)]['output'] = Path(path)
+            self.rows[self.index(identity)]['output'] = output
         self.invalidate()
 
     def snapshot(self):
@@ -101,13 +102,41 @@ class BookWorkspace:
         generation, batch, plans, outputs = snapshot
         if generation != self.generation or self.snapshot()[1:] != snapshot[1:]:
             raise ValueError('The selection changed while reviewing. Preview the current order again.')
-        if reviewed.batch_sha256 != batch.fingerprint:
+        if (not isinstance(reviewed, BookBatchReview) or reviewed.batch_sha256 != batch.fingerprint
+                or type(reviewed.books) is not tuple or len(reviewed.books) != len(plans)):
             raise ValueError('The returned review belongs to another ordered selection.')
+        destinations = set()
+        for plan, output, review in zip(plans, outputs, reviewed.books):
+            if (not isinstance(review, BookReview) or review.plan_sha256 != plan.fingerprint
+                    or type(review.output_parent) is not str or Path(review.output_parent) != output
+                    or type(review.prepared) is not bool or type(review.destinations) is not tuple
+                    or len(review.destinations) != len(plan.parts)):
+                raise ValueError('The returned book review differs from the exact selected plan or output.')
+            for name in review.destinations:
+                if (type(name) is not str or not name or Path(name).parent != output
+                        or name.casefold() in destinations):
+                    raise ValueError('The returned book review has inconsistent output destinations.')
+                destinations.add(name.casefold())
         self.reviewed = reviewed
 
-    def load(self, identity):
+    def load_selection(self, identity, *, cancelled=lambda: False):
+        def check():
+            if cancelled():
+                raise InterruptedError('Opening retained book plans was stopped.')
+        check()
         batch = self.service.load(identity)
-        plans = self.service.plans(batch)
+        check()
+        plans = self.service.plans(batch, cancelled=cancelled)
+        check()
+        plans = validate_plans(batch, plans)
+        check()
+        return batch, plans
+
+    def load(self, identity, *, cancelled=lambda: False):
+        self.open_selection(*self.load_selection(identity, cancelled=cancelled))
+
+    def open_selection(self, batch, plans):
+        plans = validate_plans(batch, plans)
         self.rows = [{'plan': plan, 'output': None} for plan in plans]
         self.title, self.batch = batch.title, batch
         self.invalidate()
@@ -229,6 +258,7 @@ class BookBatchDialog:
         outer.Add(self.body, 1, wx.EXPAND)
         self.dialog.SetSizer(outer)
         self.title.Bind(wx.EVT_TEXT, self.changed_title)
+        self.selected.Bind(wx.EVT_LISTBOX, self.duration_changed)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
         self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self.destroyed)
         self.controls()
@@ -254,8 +284,12 @@ class BookBatchDialog:
             button.Enable(not self.busy or key in ('pause', 'cancel', 'close'))
         self.buttons['prepare'].Enable(not self.busy and self.state.reviewed is not None)
         self.buttons['run'].Enable(not self.busy and self.state.reviewed is not None and self.state.reviewed.prepared)
-        valid_measured = (self.measured is not None
-            and self.measured[0][:2] == (self.state.generation, self.duration_generation))
+        valid_measured = False
+        if not self.busy and self.measured is not None:
+            try:
+                valid_measured = self.measured[0] == self._duration_snapshot()
+            except (ValueError, TypeError, OverflowError):
+                pass
         self.buttons['duration_publish'].Enable(not self.busy and valid_measured)
         for key in ('pause', 'cancel'):
             self.buttons[key].Enable(self.busy)
@@ -291,16 +325,24 @@ class BookBatchDialog:
 
     def begin(self, label, operation, done, *, accept_after_stop=False):
         self.guard()
-        if self.busy or self.frame.working or getattr(self.frame, 'busy', False):
+        if self.closing or self.busy or self.frame.working or getattr(self.frame, 'busy', False):
             raise ValueError('Wait for or stop the current operation first.')
         self.busy, self.action = True, 'pause'
         self.operation_token += 1
         token = self.operation_token
         self.operation_finished = False
+        acknowledged = False
         self.cancel.clear()
-        self.controls()
+        try:
+            self.controls()
+        except BaseException:
+            self.busy = False
+            self.operation_finished = True
+            raise
         def work():
             try:
+                if acknowledged or token != self.operation_token:
+                    raise InterruptedError('The book operation was not accepted or is no longer current.')
                 self.guard()
                 if self.stopped():
                     raise InterruptedError('Book operation stopped before starting.')
@@ -314,13 +356,16 @@ class BookBatchDialog:
                 except RuntimeError:
                     pass
         def settled(value=None, error=None):
-            if token != self.operation_token:
+            nonlocal acknowledged
+            if acknowledged or token != self.operation_token:
                 return
+            acknowledged = True
             self.operation_finished = True
             self.busy = False
             if not self.alive:
                 return
-            if self.closing:
+            if (self.closing or getattr(self.frame, '_closing', False)
+                    or self.frame.library is not self.library or self.frame.active != self.scope):
                 self.dispose()
                 return
             try:
@@ -332,20 +377,31 @@ class BookBatchDialog:
                 else:
                     self.report('The operation stopped. Existing managed parts and accepted exports are retained.')
             except Exception as exc:
-                self.report(exc)
-            self.controls()
-            if self.alive:
-                self.report_box.SetFocus()
+                if self.alive and token == self.operation_token:
+                    self.report(exc)
+            # A result handler may open another operation or close the view.
+            # The older acknowledgement must never move its focus or controls.
+            if self.alive and token == self.operation_token:
+                self.controls()
+                if self.alive and token == self.operation_token and not self.busy:
+                    self.report_box.SetFocus()
         try:
             accepted = self.frame.run_job(label, work, done=lambda value: settled(value),
                                           failed=lambda error: settled(error=error))
         except BaseException:
-            self.busy = False
-            self.controls()
+            acknowledged = True
+            if token == self.operation_token:
+                self.busy = False
+                self.operation_finished = True
+                self.controls()
             raise
-        if accepted is False:
-            self.busy = False
-            self.controls()
+        if (accepted is None or accepted is False) and not acknowledged:
+            acknowledged = True
+            if token == self.operation_token:
+                self.busy = False
+                self.operation_finished = True
+                self.report('Book operation could not start. Wait for the current desktop operation.')
+                self.controls()
 
     def _worker_settled(self, token):
         if not self.alive or token != self.operation_token:
@@ -358,7 +414,7 @@ class BookBatchDialog:
 
     def _progress(self, token, message):
         if (self.alive and self.busy and token == self.operation_token
-                and self.frame.library is self.library and self.frame.active == self.scope):
+                and not self.stopped() and not getattr(self, 'operation_finished', False)):
             self.report(message)
 
     def _choices(self, title, labels):
@@ -456,6 +512,10 @@ class BookBatchDialog:
         approved = self.state.reviewed
         if (prepare or run) and approved is None:
             raise ValueError('Preview the exact current batch first.')
+        if run and not approved.prepared:
+            raise ValueError('Prepare the exact reviewed managed parts before Run.')
+        if not prepare and not run:
+            self.state.reviewed = None
         def completed(value):
             if run:
                 reused = sum(bool(item.get('retained_completion')) for row in value['books']
@@ -572,6 +632,8 @@ class BookBatchDialog:
                 self.close()
                 return
             if key in ('pause', 'cancel'):
+                if not self.alive or not self.busy or self.closing:
+                    return
                 self.action = key
                 self.cancel.set()
                 self.report('Stop requested; waiting for the owned worker and current publication to settle.')
@@ -645,11 +707,13 @@ class BookBatchDialog:
                     if index is not None:
                         identity = values[index].id
                         self.begin('Opening retained book plans',
-                            lambda: (self.groups.load(identity), self.groups.plans(self.groups.load(identity))),
+                            lambda: self.state.load_selection(identity, cancelled=self.stopped),
                             self._opened)
                 self.begin('Listing retained book batch reviews',
                            lambda: self.groups.saved(cancelled=self.stopped), chosen)
             elif key == 'new':
+                self.measured = None
+                self.duration_generation += 1
                 self.state = BookWorkspace(self.groups)
                 self.title.ChangeValue(self.state.title)
                 self.render()
@@ -669,9 +733,9 @@ class BookBatchDialog:
 
     def _opened(self, values):
         batch, plans = values
-        self.state.rows = [{'plan': plan, 'output': None} for plan in plans]
-        self.state.title, self.state.batch = batch.title, batch
-        self.state.invalidate()
+        self.state.open_selection(batch, plans)
+        self.measured = None
+        self.duration_generation += 1
         self.title.ChangeValue(batch.title)
         self.render()
         self.report('Saved reviews opened. Explicitly choose new output parents and Preview before Run.')
@@ -701,7 +765,7 @@ class BookBatchDialog:
             self.dialog.Destroy()
 
     def destroyed(self, event):
-        if event.GetId() == self.dialog_id:
+        if event.GetId() == self.dialog_id and self.alive:
             self.alive = False
             self.cancel.set()
             self.books.close()

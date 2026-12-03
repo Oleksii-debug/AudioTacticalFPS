@@ -17,6 +17,7 @@ from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from .ingest.writer_guard import _private_root, _regular_if_present, exclusive_writer
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
 from .research.anchored_export import SavedEvidence
 
 
@@ -155,9 +156,39 @@ def validate_evidence_drafts(raw):
         raise ValueError('Recovery drafts are invalid; the existing file was kept.') from exc
 
 
+def _ordinary(info):
+    return (stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            and not getattr(info, 'st_file_attributes', 0) & 0x400)
+
+
 def _file_identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            info.st_size, info.st_mtime_ns, identity_timestamp_ns(info),
+            getattr(info, 'st_file_attributes', 0))
+
+
+def _read_pinned(path, before):
+    identity = _file_identity(before)
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0))
+    descriptor = os.open(path, flags)
+    try:
+        opened = os.fstat(descriptor)
+        if not _ordinary(opened) or _file_identity(opened) != identity:
+            raise ValueError('Recovery-draft file changed while opening.')
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    with stream:
+        native_before = stream_change_time(stream)
+        raw = stream.read(before.st_size + 1)
+        if (stream_change_time(stream) != native_before
+                or _file_identity(os.fstat(stream.fileno())) != identity):
+            raise ValueError('Recovery-draft file changed while reading.')
+    if len(raw) != before.st_size or _file_identity(path.lstat()) != identity:
+        raise ValueError('Recovery-draft file changed while reading.')
+    return raw
 
 
 class EvidenceDrafts:
@@ -173,17 +204,11 @@ class EvidenceDrafts:
             before = self.path.lstat()
         except FileNotFoundError:
             return {}, None
+        if not _ordinary(before):
+            raise ValueError('Recovery-draft file is not an ordinary local file.')
         if not 0 < before.st_size <= MAX_BYTES:
             raise ValueError('Recovery-draft file is empty or exceeds its size limit.')
-        flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-        with os.fdopen(os.open(self.path, flags), 'rb') as stream:
-            opened = os.fstat(stream.fileno())
-            if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
-                    or _file_identity(opened) != _file_identity(before)):
-                raise ValueError('Recovery-draft file changed while opening.')
-            raw = stream.read(MAX_BYTES + 1)
-        if len(raw) != before.st_size or _file_identity(self.path.lstat()) != _file_identity(before):
-            raise ValueError('Recovery-draft file changed while reading.')
+        raw = _read_pinned(self.path, before)
         rows = validate_evidence_drafts(raw)
         return {row.key: row for row in rows}, _file_identity(before)
 
@@ -196,14 +221,30 @@ class EvidenceDrafts:
                           ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
         if len(raw) > MAX_BYTES:
             raise ValueError('Recovery storage is full. Recover or discard older drafts before closing.')
-        temporary = None
+        temporary, staged = None, None
         try:
             with NamedTemporaryFile(mode='wb', prefix='.evidence-drafts-', suffix='.tmp',
                                     dir=self.root, delete=False) as output:
                 temporary = Path(output.name)
-                output.write(raw)
-                output.flush()
-                os.fsync(output.fileno())
+                try:
+                    output.write(raw)
+                    output.flush()
+                    os.fsync(output.fileno())
+                finally:
+                    # Even a failed write may have created an owned partial file.
+                    # Without a known descriptor identity, leave it for review.
+                    try:
+                        staged = _file_identity(os.fstat(output.fileno()))
+                    except OSError:
+                        staged = None
+            info = temporary.lstat()
+            # Some Windows filesystems finalize write timestamps on close. Bind
+            # the closed name to the original object and verify its exact bytes
+            # rather than treating a post-close timestamp update as corruption.
+            if (not _ordinary(info) or staged is None or _file_identity(info)[:2] != staged[:2]
+                    or info.st_size != len(raw) or _read_pinned(temporary, info) != raw):
+                raise DraftConflict('Recovery staging changed before saving; the existing files were kept.')
+            staged = _file_identity(info)
             _regular_if_present(self.path)
             try:
                 current = _file_identity(self.path.lstat())
@@ -211,6 +252,8 @@ class EvidenceDrafts:
                 current = None
             if current != previous:
                 raise DraftConflict('Recovery storage changed before saving; retry without closing the editor.')
+            if _file_identity(temporary.lstat()) != staged:
+                raise DraftConflict('Recovery staging changed before saving; the existing files were kept.')
             os.replace(temporary, self.path)
             temporary = None
             # Persist the directory entry where the platform supports it.
@@ -229,8 +272,14 @@ class EvidenceDrafts:
                     self.last_warning = ('Recovery file was published, but directory durability could not be confirmed. '
                                          'Save or copy your note before closing.')
         finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
+            if temporary is not None and staged is not None:
+                try:
+                    info = temporary.lstat()
+                except FileNotFoundError:
+                    pass
+                else:
+                    if _ordinary(info) and _file_identity(info) == staged:
+                        temporary.unlink(missing_ok=True)
 
     def get(self, workspace, topic, evidence):
         key = tuple(_identity(value) for value in (workspace, topic, evidence))

@@ -31,20 +31,8 @@ def transcription_request(definition, job, limits):
     return ResourceRequest(cpu_slots=limits.cpu_slots, memory_bytes=limits.memory_bytes,
         gpu_device=gpu, gpu_memory_bytes=capacity, disk_bytes=disk, disk_path=job)
 
-def production_request(plan, root, limits, *, music_devices=(), sound_seconds=None):
-    """Reserve declared audio working copies without claiming measured duration.
-
-    The existing ChunkCache still enforces the project's hard disk budget.
-    Speech uses the donor's conservative half-second per source character;
-    explicit pauses and measured local WAV durations remain exact inputs.
-    """
-    import math
-    from ..audio.models import ProductionPlan, Line, Pause, Sound
-    if not isinstance(plan, ProductionPlan):
-        raise ValueError('A typed production plan is required for resource admission.')
-    if limits.memory_bytes == 0:
-        raise ResourceUnavailable('Configure a positive declared memory allowance before production.')
-    devices = set(music_devices)
+def _music_device_allowance(limits, devices):
+    devices = set(devices)
     if devices - {'cpu', 'cuda'}:
         raise ResourceUnavailable('Choose an explicit supported CPU or CUDA music device.')
     gpu = 'cuda:0' if 'cuda' in devices else None
@@ -53,24 +41,72 @@ def production_request(plan, root, limits, *, music_devices=(), sound_seconds=No
         raise ResourceUnavailable('The selected music CUDA device needs an explicit shared resource allowance.')
     if gpu and any(os.environ.get(name) for name in GPU_REMAPPING):
         raise ResourceUnavailable('Clear inherited GPU device remapping before reserving the selected music device.')
+    return gpu, capacity
+
+
+def generation_request(seconds, root, limits, *, music_device=None):
+    import math
+
+    if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds <= 0 or seconds > 1e12:
+        raise ValueError('Choose a positive finite generated audio duration.')
+    if limits.memory_bytes <= 0:
+        raise ResourceUnavailable('Configure a positive declared memory allowance before generating audio.')
+    gpu, capacity = _music_device_allowance(limits, () if music_device is None else (music_device,))
+    disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB
+    return ResourceRequest(cpu_slots=1, memory_bytes=limits.memory_bytes, gpu_device=gpu,
+                           gpu_memory_bytes=capacity, disk_bytes=disk, disk_path=root)
+
+
+def production_request(plan, root, limits, *, music_devices=(), sound_seconds=None,
+                       cancelled=lambda: False):
+    """Reserve declared audio working copies without claiming measured duration.
+
+    The existing ChunkCache still enforces the project's hard disk budget.
+    Speech uses the donor's conservative half-second per source character;
+    explicit pauses and measured local WAV durations remain exact inputs.
+    """
+    import math
+    from ..audio.models import ProductionPlan, Line, Pause
+    from ..audio.jobs import check_cancelled
+    check_cancelled(cancelled)
+    if not isinstance(plan, ProductionPlan):
+        raise ValueError('A typed production plan is required for resource admission.')
+    if limits.memory_bytes == 0:
+        raise ResourceUnavailable('Configure a positive declared memory allowance before production.')
+    gpu, capacity = _music_device_allowance(limits, music_devices)
+    check_cancelled(cancelled)
     seconds, clip_seconds, used_roles, clip_tracks = 0.0, 0.0, set(), set()
+    music = 0
     sounds = sound_seconds or {}
     for scene in plan.scenes:
+        check_cancelled(cancelled)
+        music = music or int(scene.music is not None)
         scene_seconds = 0.0
         for event in scene.events:
+            check_cancelled(cancelled)
             if isinstance(event, Line):
-                scene_seconds += len(event.text) * .5
                 used_roles.add(event.role)
-            elif isinstance(event, Pause):
+            if isinstance(event, Pause):
                 scene_seconds += event.seconds
-            elif isinstance(event, Sound):
-                duration = sounds.get(event.asset)
+                continue
+            if isinstance(event, Line) and event.selected_take is None:
+                duration = len(event.text) * .5
+            else:
+                name = event.selected_take if isinstance(event, Line) else event.asset
+                duration = sounds.get(name)
+                check_cancelled(cancelled)
                 if type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0:
-                    raise ResourceUnavailable('Measure each selected local sound before reserving production resources.')
-                scene_seconds += duration
+                    raise ResourceUnavailable('Measure each selected local sound or take before reserving production resources.')
+            if isinstance(event, Line) and event.delivery is not None:
+                tempo, _, _, pause = event.delivery.settings()
+                check_cancelled(cancelled)
+                duration = duration / tempo + pause
+            scene_seconds += duration
         clip_end = 0.0
         for clip in scene.clips:
+            check_cancelled(cancelled)
             available = sounds.get(clip.asset)
+            check_cancelled(cancelled)
             if type(available) not in (int, float) or not math.isfinite(available) or available <= 0:
                 raise ResourceUnavailable('Measure each retained clip before reserving production resources.')
             duration = available - clip.trim_start if clip.duration is None else clip.duration
@@ -80,14 +116,15 @@ def production_request(plan, root, limits, *, music_devices=(), sound_seconds=No
             clip_end = max(clip_end, clip.start + duration)
             clip_tracks.add(clip.track)
         seconds += max(scene_seconds, scene.minimum_duration, clip_end)
+    check_cancelled(cancelled)
     pcm = math.ceil(max(1.0, seconds) * plan.sample_rate * 4)
     stems = len(used_roles) + 1 + len(clip_tracks) if plan.export_stems else 0
-    music = int(any(scene.music is not None for scene in plan.scenes))
     # Cache, staged mix, independent publication, stems, generated music,
     # optional encoding and metadata may coexist on the selected output disk.
-    mastering = 4 if plan.schema_version >= 3 else 0
+    mastering = 4 if plan.render_schema_version >= 3 else 0
     disk = (pcm * (8 + mastering + 3 * stems + 3 * music + int(plan.output_format != 'wav'))
             + math.ceil(clip_seconds * plan.sample_rate * 4) * 3 + 32 * MIB)
+    check_cancelled(cancelled)
     return ResourceRequest(cpu_slots=limits.cpu_slots, memory_bytes=limits.memory_bytes,
         gpu_device=gpu, gpu_memory_bytes=capacity, disk_bytes=disk, disk_path=root)
 

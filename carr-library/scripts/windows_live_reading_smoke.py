@@ -13,10 +13,34 @@ from time import monotonic
 import traceback
 
 
+def _english_sapi_selection(rows):
+    """Select an English locale from the exact available SAPI 5 voice."""
+    for index, voice in enumerate(rows):
+        if not voice.available or voice.engine != 'sapi5':
+            continue
+        for code in voice.languages:
+            if isinstance(code, str) and code.lower().split('-')[0] == 'en':
+                return index, code
+    return None
+
+
+def _qualified_voice_identity(voice, language, settings, excerpt):
+    """Attest the selected voice and language after actual PCM preparation."""
+    if (not voice.available or voice.engine != 'sapi5'
+            or not voice.id.startswith('sapi5:') or language not in voice.languages
+            or language.lower().split('-')[0] != 'en'
+            or settings.voice != voice.id or settings.language != language
+            or excerpt.language != language):
+        raise AssertionError('Prepared SAPI PCM does not match the selected English voice and locale.')
+    return {'engine': voice.engine, 'voice_id': voice.id, 'voice_name': voice.name,
+            'language': language, 'advertised_languages': list(voice.languages)}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
-    parser.parse_args()
+    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en')
+    args = parser.parse_args()
     if os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows required.', 'nvda': 'NOT_RUN'}))
         return 77
@@ -36,6 +60,7 @@ def main():
     deadline = monotonic() + 90
     gui = wx.App(False)
     frame = wx.Frame(None, title='Live source reading acceptance')
+    frame.ui_language = args.ui_language
     frame.Show()
     gui.SetTopWindow(frame)
 
@@ -90,10 +115,21 @@ def main():
                     return
                 if phase == 'ready':
                     check('named read-only native source control', isinstance(window.text, wx.TextCtrl)
-                          and not window.text.IsEditable() and window.dialog.GetName() == 'Live source reading')
-                    check('all ten live reading actions are native and named', len(window.controls) == 10
-                          and all(isinstance(control, wx.Button) and control.GetName()
-                                  for control in window.controls.values()))
+                          and not window.text.IsEditable() and window.dialog.GetName() ==
+                          ('Читання джерела вголос' if args.ui_language == 'uk' else 'Live source reading'))
+                    required_actions = {'voices', 'language_voices', 'read', 'prepare', 'play', 'pause',
+                                        'stop', 'seek', 'resume', 'where', 'close'}
+                    controls = (*window.controls.values(), window.appearance_button, window.pacing_button)
+                    check('required live reading actions are present and all buttons have native names',
+                          required_actions <= window.controls.keys()
+                          and all(isinstance(control, wx.Button) and control.GetName() for control in controls))
+                    check('live reading names and choices follow the owner interface language',
+                          window.controls['read'].GetName() == ('Читати вголос' if args.ui_language == 'uk' else 'Read aloud')
+                          and window.mode.GetString(0) == ('Виділений текст' if args.ui_language == 'uk' else 'Selected text')
+                          and window.language.GetName() == ('Код мови вибраного голосу' if args.ui_language == 'uk'
+                                                           else 'Language code for the selected voice'))
+                    check('interface language does not silently select a speech voice or speech language',
+                          window.voice.GetSelection() == wx.NOT_FOUND and window.language.GetValue() == 'en')
                     check('native emoji and newline selection identifies exact source',
                           selected_source_offsets(window.text, source) == (first, last))
                     for offset in (0, source.index('😀'), source.index('😀') + 1, first, last, len(source)):
@@ -109,14 +145,14 @@ def main():
                     if window.future is not None:
                         schedule()
                         return
-                    eligible = [index for index, voice in enumerate(window.voice_rows)
-                                if voice.available and any(code.lower().split('-')[0] == 'en'
-                                                           for code in voice.languages)]
-                    check('actual installed English SAPI voice enumerated', bool(eligible))
+                    selection = _english_sapi_selection(window.voice_rows)
+                    check('actual installed English SAPI voice enumerated', selection is not None)
                     check('voice enumeration requires explicit selection', window.voice.GetSelection() == wx.NOT_FOUND)
-                    index = eligible[0]
+                    index, language = selection
+                    state['selected_voice'] = window.voice_rows[index]
+                    state['selected_language'] = language
                     window.voice.SetSelection(index)
-                    window.language.ChangeValue(window.voice_rows[index].languages[0])
+                    window.language.ChangeValue(language)
                     event = wx.CommandEvent(wx.EVT_CHOICE.typeId, window.voice.GetId())
                     event.SetEventObject(window.voice)
                     window.voice.GetEventHandler().ProcessEvent(event)
@@ -144,6 +180,12 @@ def main():
                     check('actual SAPI utterance became prepared PCM', window.session is not None
                           and window.session.current is not None)
                     excerpt = window.session.current
+                    metrics['voice'] = _qualified_voice_identity(
+                        state['selected_voice'], state['selected_language'], window.session.settings, excerpt)
+                    check('actual prepared SAPI voice and requested English locale agree', True)
+                    check('prepared status follows interface language while speech locale remains explicit',
+                          ('Підготовлено символи ' if args.ui_language == 'uk' else 'Prepared characters ')
+                          in window.status.GetValue())
                     info = wav_info(excerpt.path)
                     metrics.update(frames=info.frames, sample_rate=info.rate,
                                    pcm_sha256=sha256_file(excerpt.path), source_sha256=before)
@@ -194,7 +236,8 @@ def main():
                           and window.modes[window.mode.GetSelection()] == 'cursor')
                     press(window.controls['where'])
                     check('where-am-I is exposed through named native status',
-                          'Source location 1 of 1.' in window.status.GetValue())
+                          ('Місце в джерелі 1 з 1.' if args.ui_language == 'uk' else 'Source location 1 of 1.')
+                          in window.status.GetValue())
                     state['done'] = True
                     state['phase'] = 'closing'
                     press(window.controls['close'])
@@ -225,8 +268,8 @@ def main():
     if failures:
         print('\n'.join(failures), flush=True)
     result = {'status': 'PASS' if state['done'] and not failures else 'FAIL',
-              'checks': checks, 'actual_sapi_pcm': metrics, 'native_controls': 'EXECUTED',
-              'physical_playback': 'NOT_RUN', 'nvda': 'NOT_RUN',
+              'checks': checks, 'ui_language': args.ui_language, 'actual_sapi_pcm': metrics, 'native_controls': 'EXECUTED',
+              'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
               'word_alignment': 'NOT_CLAIMED', 'language_quality': 'NOT_CLAIMED'}
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result['status'] == 'PASS' else 1

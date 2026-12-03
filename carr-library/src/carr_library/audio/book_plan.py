@@ -74,6 +74,7 @@ class SplitOptions:
             raise ValueError('The character split must be between 1 and 100000 Unicode characters.')
         if type(self.pattern) is not str or len(self.pattern) > 1000 or '\x00' in self.pattern:
             raise ValueError('The regular expression exceeds its limit.')
+        self.pattern.encode('utf-8', 'strict')
         if self.mode == 'regex' and not self.pattern:
             raise ValueError('Enter the reviewed regular expression.')
         if type(self.ignore_case) is not bool:
@@ -133,6 +134,7 @@ class BookPlan:
         _identity(self.id)
         if (not isinstance(self.options, SplitOptions) or not isinstance(self.role, Role)
                 or not self.role.voice or self.role.name != 'Narrator' or self.format not in FORMATS
+                or type(self.sample_rate) is not int
                 or self.sample_rate not in (8000, 16000, 22050, 24000, 44100, 48000, 96000)):
             raise ValueError('Choose a typed local voice, supported format and sample rate.')
         if type(self.source_json) is not str or len(self.source_json) > 12_000_000:
@@ -274,6 +276,8 @@ class BookPlan:
                 'source_reference': reference, 'draft': draft.to_dict()}
 
     def provenance(self, index):
+        if type(index) is not int or not 1 <= index <= len(self.parts):
+            raise ValueError('Choose a part in this reviewed plan.')
         part = self.parts[index - 1]
         source = self.source
         value = {'schema': 'carr-book-audio-source/1', 'plan': self.id,
@@ -348,6 +352,8 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         ranges[-1] = (start, len(value))
     parts = []
     for index, (start, end) in enumerate(ranges, 1):
+        if cancelled():
+            raise InterruptedError('The book split was cancelled.')
         if options.mode in ('chapters', 'pages'):
             covered = [row for row in positions if row['start'] < end and row['end'] > start]
             if options.mode == 'chapters':
@@ -364,6 +370,8 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         else:
             label = 'Part %d' % index
         parts.append(BookPart(start, end, label))
+    if cancelled():
+        raise InterruptedError('The book split was cancelled.')
     return tuple(parts)
 
 
@@ -379,9 +387,29 @@ def capture_plan(library, workspace, edition, *, options, role, format='wav', sa
     labels = None
     if options.mode == 'chapters':
         contents = open_ebook(library, workspace, edition, authorized_topic=topic, cancelled=cancelled)
-        if contents['revision'] != source['source_anchor']['revision']:
+        _check(cancelled, guard)
+        anchor = source['source_anchor']
+        if (contents['workspace'], contents['edition_id'], contents['revision'], contents['asset_sha256']) != (
+                anchor['workspace'], anchor['edition'], anchor['revision'], anchor['asset_sha256']):
             raise ValueError('The EPUB chapter inventory changed during review.')
-        labels = {row['ordinal']: row['title'] for row in contents['chapters']}
+        chapters = {}
+        for row in contents['chapters']:
+            if cancelled():
+                raise InterruptedError('The book split was cancelled.')
+            if row['ordinal'] in chapters:
+                raise ValueError('The EPUB chapter inventory contains a duplicate position.')
+            chapters[row['ordinal']] = row
+        labels = {}
+        for position in anchor['positions']:
+            if cancelled():
+                raise InterruptedError('The book split was cancelled.')
+            chapter_row = chapters.get(position['ordinal'])
+            if (chapter_row is None or position['kind'] != 'logical_segment'
+                    or chapter_row['characters'] != position['end'] - position['start']
+                    or chapter_row['text_sha256'] != position['text_sha256']):
+                raise ValueError('The EPUB chapter inventory differs from the captured source positions.')
+            labels[position['ordinal']] = chapter_row['title']
+        _check(cancelled, guard)
     landmarks = None
     if options.mode in ('headings', 'bookmarks'):
         from .book_landmarks import capture
@@ -395,7 +423,9 @@ def capture_plan(library, workspace, edition, *, options, role, format='wav', sa
                     encode(landmarks).decode('utf-8') if landmarks is not None else '')
     # Bound and validate every literal Project before presenting an executable plan.
     for index in range(1, len(parts) + 1):
+        _check(cancelled, guard)
         plan.project(index)
+    _check(cancelled, guard)
     return plan
 
 

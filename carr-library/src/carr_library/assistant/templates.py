@@ -367,9 +367,14 @@ def is_template_path(relative):
 
 def template_paths(library_root, *, cancelled=lambda: False):
     """Complete bounded inventory; only the donor lock and private stages are ignored."""
+    _check_cancelled(cancelled)
     root = local_path(library_root, exists=True)
+    _check_cancelled(cancelled)
     folder = local_path(root / PREFIX.rstrip('/'), root=root)
-    if not optional_present(folder):
+    _check_cancelled(cancelled)
+    present = optional_present(folder)
+    _check_cancelled(cancelled)
+    if not present:
         return ()
     regular(folder, directory=True)
     paths, total = [], 0
@@ -403,11 +408,16 @@ def template_paths(library_root, *, cancelled=lambda: False):
 
 
 @contextmanager
-def template_snapshot_guard(library_root, *, writing=False):
+def template_snapshot_guard(library_root, *, writing=False, cancelled=lambda: False):
     """Call under the current assistant state guard; legacy same-name writers conflict."""
+    _check_cancelled(cancelled)
     root = local_path(library_root, exists=True)
+    _check_cancelled(cancelled)
     folder = local_path(root / PREFIX.rstrip('/'), root=root)
-    if not optional_present(folder):
+    _check_cancelled(cancelled)
+    present = optional_present(folder)
+    _check_cancelled(cancelled)
+    if not present:
         if writing:
             raise ValueError('The selected workflow directory is unavailable.')
         yield
@@ -416,5 +426,7 @@ def template_snapshot_guard(library_root, *, writing=False):
     lock = folder / '.workflow-templates.lock'
     if optional_present(lock) and regular(lock).st_size > 1:
         raise ValueError('Invalid workflow template lock file.')
+    _check_cancelled(cancelled)
     with _native_guard(lock, snapshot=not writing):
+        _check_cancelled(cancelled)
         yield

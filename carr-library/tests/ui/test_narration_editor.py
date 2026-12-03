@@ -342,7 +342,8 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
 
     constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
                  'LEFT', 'RIGHT', 'TOP', 'BOTTOM', 'ALL', 'EXPAND', 'TE_MULTILINE',
-                 'TE_READONLY', 'TE_PROCESS_TAB', 'ACCEL_CTRL', 'ACCEL_SHIFT', 'ACCEL_ALT')
+                 'TE_READONLY', 'TE_PROCESS_TAB', 'ACCEL_CTRL', 'ACCEL_SHIFT', 'ACCEL_ALT',
+                 'ACCEL_NORMAL', 'WXK_F3')
     wx = SimpleNamespace(**{name: 1 << index for index, name in enumerate(constants)},
         Dialog=Window, TextCtrl=Window, StaticText=Window, Button=Window,
         BoxSizer=Sizer, WrapSizer=Sizer, Timer=Timer, ID_OK=1,

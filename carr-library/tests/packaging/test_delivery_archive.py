@@ -63,6 +63,15 @@ def create(bundle, tmp_path, **kwargs):
     return delivery.create_delivery(bundle, COMMIT, tmp_path / "delivery", **kwargs)
 
 
+def test_stable_file_can_retain_its_source_modification_time(tmp_path):
+    path = tmp_path / "retained.txt"
+    path.write_bytes(b"Exact delivery input")
+    timestamp = 1_660_000_000_000_000_000
+    os.utime(path, ns=(timestamp, timestamp))
+    with delivery._file(path) as stream:
+        assert stream.read() == b"Exact delivery input"
+
+
 def paths(report):
     output = Path(report["output"])
     return tuple(output / report["archives"][kind]["path"] for kind in ("application", "sources"))
@@ -112,6 +121,176 @@ def test_real_two_archive_roundtrip_preserves_exact_manifest_and_trusted_install
     instructions = (Path(report["output"]) / "START_HERE_UK.txt").read_text(encoding="utf-8")
     assert "ОБИДВА" in instructions and "ОДНУ Й ТУ САМУ НОВУ" in instructions
     assert app.name in instructions and source.name in instructions
+    no_staging(tmp_path)
+
+
+def test_real_complete_archive_extracts_to_one_installable_tree(bundle, tmp_path):
+    original = (bundle / delivery.MANIFEST).read_bytes()
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
+    report = create(bundle, tmp_path, single_archive=True)
+    output = Path(report["output"])
+    assert set(report["archives"]) == {"complete"}
+    archive = output / report["archives"]["complete"]["path"]
+    assert set(p.name for p in output.iterdir()) == {
+        archive.name, "delivery-verification.json", "START_HERE_UK.txt"}
+    checked = delivery.verify_complete_archive(archive, original, COMMIT)
+    assert checked["sha256"] == report["archives"]["complete"]["sha256"]
+    extracted = tmp_path / "one extraction Україна"
+    with zipfile.ZipFile(archive) as source:
+        assert source.read(delivery.PREFIX + delivery.MANIFEST) == original
+        assert source.read(delivery.PREFIX + delivery.SOURCES) == (bundle / delivery.SOURCES).read_bytes()
+        source.extractall(extracted)
+    restored = extracted / "Universal-Research-Library"
+    delivery._trusted_verify(restored)
+    assert {p.relative_to(restored): p.read_bytes() for p in restored.rglob("*") if p.is_file()} == before
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before
+    assert report["kind"] == "private-local-complete-delivery"
+    assert report["boundaries"]["both_archives_required"] is False
+    assert report["boundaries"]["native_execution"] == "NOT_RUN"
+    saved = json.loads((output / "delivery-verification.json").read_bytes())
+    assert saved == {key: value for key, value in report.items() if key != "output"}
+    instructions = (output / "START_HERE_UK.txt").read_text(encoding="utf-8")
+    assert "один повний архів" in instructions and archive.name in instructions
+    assert "запустіть Install.cmd" in instructions and "ocr-corresponding-source.tar" in instructions
+    no_staging(tmp_path)
+
+
+def test_complete_archive_command_keeps_exact_sources_and_manifest(bundle, tmp_path, capsys):
+    destination = tmp_path / "complete command delivery"
+    delivery.main(["--bundle", str(bundle), "--source-commit", COMMIT,
+                   "--output", str(destination), "--single-archive"])
+    report = json.loads(capsys.readouterr().out)
+    archive = destination / report["archives"]["complete"]["path"]
+    checked = delivery.verify_complete_archive(archive, (bundle / delivery.MANIFEST).read_bytes(), COMMIT)
+    assert checked["entries"] == report["manifest_payload_files"] + 1
+    assert report["manifest_sha256"] == sha((bundle / delivery.MANIFEST).read_bytes())
+
+
+@pytest.mark.parametrize("value", [None, 0, 1, "yes"])
+def test_complete_archive_selection_is_explicit_and_typed(bundle, tmp_path, value):
+    with pytest.raises(ValueError, match="boolean"):
+        create(bundle, tmp_path, single_archive=value)
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+def test_complete_archive_cannot_omit_sources_by_reusing_an_external_companion(bundle, tmp_path):
+    existing = companion(bundle, tmp_path / "existing-sources.zip")
+    before = existing.read_bytes()
+    with pytest.raises(ValueError, match="separate companion"):
+        create(bundle, tmp_path, single_archive=True, source_companion=existing)
+    assert existing.read_bytes() == before
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+@pytest.mark.parametrize("field,payload", [
+    ("bundled_native_runtime", None), ("bundled_audio_runtime", None),
+    (None, "native-runtime/vcruntime140.dll"), (None, "AuDiO/bin/ffmpeg.exe"),
+])
+def test_complete_archive_retains_runtime_transfer_refusals(bundle, tmp_path, field, payload):
+    manifest_path = bundle / delivery.MANIFEST
+    manifest = json.loads(manifest_path.read_bytes())
+    if field:
+        manifest[field] = True
+    if payload:
+        path = bundle / payload
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"unreviewed inert runtime")
+        manifest["files"][payload] = sha(path.read_bytes())
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
+    with pytest.raises(ValueError, match="distribution clearance"):
+        create(bundle, tmp_path, single_archive=True)
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+@pytest.mark.parametrize("missing", [delivery.SOURCES, "README.txt"])
+def test_complete_archive_rejects_missing_required_payload_before_publication(bundle, tmp_path, missing):
+    (bundle / missing).unlink()
+    with pytest.raises((FileNotFoundError, ValueError)):
+        create(bundle, tmp_path, single_archive=True)
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+def test_complete_archive_verification_rejects_changed_zip_bytes(bundle, tmp_path, monkeypatch):
+    writer = delivery._write_archive
+    def corrupted(path, *args):
+        writer(path, *args)
+        with path.open("r+b") as stream:
+            stream.seek(40)
+            byte = stream.read(1)
+            stream.seek(40)
+            stream.write(bytes([byte[0] ^ 1]))
+    monkeypatch.setattr(delivery, "_write_archive", corrupted)
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        create(bundle, tmp_path, single_archive=True)
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+
+@pytest.mark.parametrize("profile", ["complete", "missing-lock", "without-python"])
+@pytest.mark.parametrize("single_archive", [False, True])
+def test_delivery_selects_only_the_complete_sealed_local_setup(bundle, tmp_path, profile, single_archive):
+    manifest_path = bundle / delivery.MANIFEST
+    manifest = json.loads(manifest_path.read_bytes())
+    names = ["SetupOnThisPC.cmd", "tools/install-setup/setup_local_install.py",
+             "tools/install-setup/local-install-helper.lock.json"]
+    if profile == "missing-lock":
+        names.pop()
+    if profile != "without-python":
+        names.append("runtime/python.exe")
+        manifest["bundled_python"] = True
+    for name in names:
+        path = bundle / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = b"Synthetic inert first-party setup source.\n"
+        path.write_bytes(payload)
+        manifest["files"][name] = sha(payload)
+    original = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    manifest_path.write_bytes(original)
+    report = create(bundle, tmp_path, single_archive=single_archive)
+    instructions = (Path(report["output"]) / "START_HERE_UK.txt").read_text(encoding="utf-8")
+    if profile == "complete":
+        assert "Запустіть SetupOnThisPC.cmd" in instructions
+        assert "ПАПКИ, ЯКУ" in instructions
+        assert "Python уже є в комплекті" in instructions
+        assert "Only then run SetupOnThisPC.cmd" in report["instructions"]
+        assert "Only then run Install.cmd" not in report["instructions"]
+        assert "SetupLocalAudio.cmd" not in instructions
+        assert "ResearchLibrary.exe" not in instructions
+    else:
+        assert "запустіть Install.cmd" in instructions
+        assert "Only then run Install.cmd" in report["instructions"]
+        assert "Python уже є в комплекті" not in instructions
+    assert manifest_path.read_bytes() == original
+    if single_archive:
+        archive = Path(report["output"]) / report["archives"]["complete"]["path"]
+        checked = delivery.verify_complete_archive(archive, original, COMMIT)
+        assert checked["sha256"] == report["archives"]["complete"]["sha256"]
+    else:
+        app, source = paths(report)
+        checked = delivery.verify_archives(app, source, original, COMMIT)
+        assert checked["application"]["sha256"] == report["archives"]["application"]["sha256"]
+    no_staging(tmp_path)
+
+
+def test_complete_archive_changed_after_verification_is_not_published(bundle, tmp_path, monkeypatch):
+    writer = delivery._write_verified_bytes
+    def changed(path, *args):
+        result = writer(path, *args)
+        if path.name == "delivery-verification.json":
+            archive, = path.parent.glob("*.zip")
+            archive.write_bytes(b"changed after archive verification")
+        return result
+    monkeypatch.setattr(delivery, "_write_verified_bytes", changed)
+    with pytest.raises(ValueError, match="changed before publication"):
+        create(bundle, tmp_path, single_archive=True)
+    assert not (tmp_path / "delivery").exists()
     no_staging(tmp_path)
 
 

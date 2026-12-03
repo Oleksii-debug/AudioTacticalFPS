@@ -107,7 +107,9 @@ def test_replay_rejects_rehashed_checkpoint_text_before_registration(imported):
         changed = canonical(record)
         journal.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
                         (changed, sha256(changed.encode()).hexdigest(), initial['id']))
-    with pytest.raises(ValueError, match='published page mismatch'):
+    expected = ('TXT checkpoint differs from exact original bytes' if source.suffix == '.txt'
+                else 'published page mismatch')
+    with pytest.raises(ValueError, match=expected):
         app._import_file(workspace, source, collections=(requested,), **metadata)
     assert app.browse(workspace, collection=requested) == ()
     assert app.search(workspace, 'railway', collection=first)[0].revision == initial['id']

@@ -40,6 +40,11 @@ class NativeRuntimeTests(unittest.TestCase):
             path = self.runtime / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(self.binary if name.startswith('bin/') else b'Synthetic fixture\n')
+        for name in native.FILES:
+            if name.startswith('licenses/'):
+                path = self.runtime / name
+                source['selected_original_files']['info/' + name] = {
+                    'destination': name, 'size': path.stat().st_size, 'sha256': digest(path)}
         (self.runtime / 'provenance/source-lock.json').write_text(json.dumps(source))
         patch.object(native, 'SOURCE_LOCK_SHA256', digest(self.runtime / 'provenance/source-lock.json')).start()
         (self.root / 'README.txt').write_text('Synthetic installation fixture\n')

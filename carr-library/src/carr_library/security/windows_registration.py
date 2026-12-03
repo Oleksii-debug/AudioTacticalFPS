@@ -170,6 +170,13 @@ class WindowsRegistration:
         directory(self.menu_root.parent)
         if os.path.lexists(self.menu_root):
             directory(self.menu_root)
+        # Reject all currently unsafe shortcut destinations before the first
+        # registry mutation, including shortcuts which recovery would remove.
+        # The existing per-file checks still run again at publication time.
+        for name in LINKS:
+            path = self.menu_root / name
+            if os.path.lexists(path):
+                file_info(path)
         current = self._registration(allow_missing=True)
         missing = current is None
         current = current or {}

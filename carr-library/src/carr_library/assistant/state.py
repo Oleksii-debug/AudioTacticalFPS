@@ -14,7 +14,8 @@ from filelock import FileLock, Timeout
 from .models import canonical, local_path
 from .validation import decode_state_json, validate_job, validate_control
 from ..ingest.writer_guard import WriterBusy, exclusive_writer
-from ..audio.jobs import _open_json_file, read_json_bytes, replace_json_file
+from ..audio.jobs import _open_json_file, _sync_directory, read_json_bytes, replace_json_file
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 MAX_JOBS = 1000
 MAX_JOB_BYTES = 64 * 1024 * 1024
@@ -132,7 +133,7 @@ def atomic_json(path, value):
 
 
 def _identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns,
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, identity_timestamp_ns(info),
             info.st_mode, info.st_nlink, getattr(info, 'st_file_attributes', 0))
 
 
@@ -148,8 +149,11 @@ def read_bytes(path, *, maximum=MAX_JOB_BYTES):
     with _open_json_file(path) as stream:
         if _identity(os.fstat(stream.fileno())) != _identity(info):
             raise ValueError('Assistant checkpoint changed while opening.')
+        native_before = stream_change_time(stream)
         raw = stream.read(maximum + 1)
         opened = os.fstat(stream.fileno())
+        if stream_change_time(stream) != native_before:
+            raise ValueError('Assistant checkpoint changed while reading.')
     if (len(raw) != info.st_size or _identity(opened) != _identity(info)
             or _identity(regular(path)) != _identity(info)):
         raise ValueError('Assistant checkpoint changed while reading.')
@@ -215,8 +219,20 @@ class JobStore:
                 atomic_json(path, {'command': command})
         if not path.exists():
             return 'run'
-        value = read_json(path, maximum=MAX_CONTROL_BYTES)
+        try:
+            value = read_json(path, maximum=MAX_CONTROL_BYTES)
+        except FileNotFoundError:
+            return 'run'  # A resume may clear the stop marker while we observe it.
         return validate_control(value)['command']
+
+    def clear_control(self, identity):
+        """Resume using the implicit running state, without a file on every poll."""
+        path = self.path(identity).with_suffix('.control.json')
+        with _publication_guard(self.directory, self.writer_root):
+            self.load(identity)
+            if regular(path, missing=True) is not None:
+                path.unlink()
+                _sync_directory(self.directory)
 
     def identities(self):
         identities = []

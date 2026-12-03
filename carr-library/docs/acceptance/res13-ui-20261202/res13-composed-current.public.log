@@ -1,0 +1,698 @@
+RUN: required suite: tests/ui/test_engine_settings.py
+RUN: required suite: tests/ui/test_res13_engine_projection.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_engine_settings.py::test_selecting_another_profile_clears_previous_registration_authority PASSED [ 14%]
+tests/ui/test_engine_settings.py::test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker PASSED [ 28%]
+tests/ui/test_engine_settings.py::test_changed_manifest_error_preserves_registration_review_and_never_reports_success PASSED [ 42%]
+tests/ui/test_engine_settings.py::test_close_waits_for_cancelled_verification_before_releasing_modal PASSED [ 57%]
+tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install PASSED [ 71%]
+tests/ui/test_engine_settings.py::test_voice_references_use_the_active_library_and_parent_dialog PASSED [ 85%]
+tests/ui/test_engine_settings.py::test_studio_default_pipeline_resolves_music_only_through_local_profiles PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/ui/test_engine_settings.py::test_voice_references_use_the_active_library_and_parent_dialog
+0.04s call     tests/ui/test_engine_settings.py::test_studio_default_pipeline_resolves_music_only_through_local_profiles
+0.01s call     tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install
+0.00s setup    tests/ui/test_engine_settings.py::test_selecting_another_profile_clears_previous_registration_authority
+0.00s call     tests/ui/test_engine_settings.py::test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker
+============================== 7 passed in 0.31s ===============================
+PASS: tests/ui/test_engine_settings.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.08
+RUN: required suite: tests/ui/test_res13_engine_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 72 items
+
+tests/ui/test_res13_engine_projection.py::test_failed_refresh_never_admits_old_or_partially_replaced_rows[snapshot] PASSED [  1%]
+tests/ui/test_res13_engine_projection.py::test_failed_refresh_never_admits_old_or_partially_replaced_rows[list.SetItems] PASSED [  2%]
+tests/ui/test_res13_engine_projection.py::test_failed_refresh_never_admits_old_or_partially_replaced_rows[list.SetSelection] PASSED [  4%]
+tests/ui/test_res13_engine_projection.py::test_failed_refresh_never_admits_old_or_partially_replaced_rows[name.ChangeValue] PASSED [  5%]
+tests/ui/test_res13_engine_projection.py::test_failed_refresh_never_admits_old_or_partially_replaced_rows[details.ChangeValue] PASSED [  6%]
+tests/ui/test_res13_engine_projection.py::test_context_change_during_refresh_never_publishes_rows[snapshot] PASSED [  8%]
+tests/ui/test_res13_engine_projection.py::test_context_change_during_refresh_never_publishes_rows[list.SetItems] PASSED [  9%]
+tests/ui/test_res13_engine_projection.py::test_context_change_during_refresh_never_publishes_rows[list.SetSelection] PASSED [ 11%]
+tests/ui/test_res13_engine_projection.py::test_context_change_during_refresh_never_publishes_rows[name.ChangeValue] PASSED [ 12%]
+tests/ui/test_res13_engine_projection.py::test_context_change_during_refresh_never_publishes_rows[details.ChangeValue] PASSED [ 13%]
+tests/ui/test_res13_engine_projection.py::test_synchronous_native_events_during_refresh_cannot_admit_mutations[list-SetItems] PASSED [ 15%]
+tests/ui/test_res13_engine_projection.py::test_synchronous_native_events_during_refresh_cannot_admit_mutations[list-SetSelection] PASSED [ 16%]
+tests/ui/test_res13_engine_projection.py::test_synchronous_native_events_during_refresh_cannot_admit_mutations[name-ChangeValue] PASSED [ 18%]
+tests/ui/test_res13_engine_projection.py::test_synchronous_native_events_during_refresh_cannot_admit_mutations[details-ChangeValue] PASSED [ 19%]
+tests/ui/test_res13_engine_projection.py::test_invalid_selection_clears_previous_details_and_registration[-1] PASSED [ 20%]
+tests/ui/test_res13_engine_projection.py::test_invalid_selection_clears_previous_details_and_registration[1] PASSED [ 22%]
+tests/ui/test_res13_engine_projection.py::test_invalid_selection_clears_previous_details_and_registration[100] PASSED [ 23%]
+tests/ui/test_res13_engine_projection.py::test_partial_selected_details_fail_closed[name] PASSED [ 25%]
+tests/ui/test_res13_engine_projection.py::test_partial_selected_details_fail_closed[details] PASSED [ 26%]
+tests/ui/test_res13_engine_projection.py::test_failed_review_projection_cannot_authorize_registration[list.SetSelection] PASSED [ 27%]
+tests/ui/test_res13_engine_projection.py::test_failed_review_projection_cannot_authorize_registration[name.ChangeValue] PASSED [ 29%]
+tests/ui/test_res13_engine_projection.py::test_failed_review_projection_cannot_authorize_registration[details.ChangeValue] PASSED [ 30%]
+tests/ui/test_res13_engine_projection.py::test_failed_review_projection_cannot_authorize_registration[description] PASSED [ 31%]
+tests/ui/test_res13_engine_projection.py::test_successful_review_is_displayed_before_authorization PASSED [ 33%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[refresh-busy] PASSED [ 34%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[refresh-closed] PASSED [ 36%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[refresh-closing] PASSED [ 37%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[refresh-stale] PASSED [ 38%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[selected-busy] PASSED [ 40%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[selected-closed] PASSED [ 41%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[selected-closing] PASSED [ 43%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[selected-stale] PASSED [ 44%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[choose-busy] PASSED [ 45%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[choose-closed] PASSED [ 47%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[choose-closing] PASSED [ 48%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[choose-stale] PASSED [ 50%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[register-busy] PASSED [ 51%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[register-closed] PASSED [ 52%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[register-closing] PASSED [ 54%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[register-stale] PASSED [ 55%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[review-busy] PASSED [ 56%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[review-closed] PASSED [ 58%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[review-closing] PASSED [ 59%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[review-stale] PASSED [ 61%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[toggle-busy] PASSED [ 62%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[toggle-closed] PASSED [ 63%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[toggle-closing] PASSED [ 65%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[toggle-stale] PASSED [ 66%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[remove-busy] PASSED [ 68%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[remove-closed] PASSED [ 69%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[remove-closing] PASSED [ 70%]
+tests/ui/test_res13_engine_projection.py::test_unavailable_dialog_rejects_programmatic_commands[remove-stale] PASSED [ 72%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[busy-ShowModal] PASSED [ 73%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[busy-GetPath] PASSED [ 75%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[closing-ShowModal] PASSED [ 76%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[closing-GetPath] PASSED [ 77%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[stale-ShowModal] PASSED [ 79%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[stale-GetPath] PASSED [ 80%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[generation-ShowModal] PASSED [ 81%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[generation-GetPath] PASSED [ 83%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[profiles-ShowModal] PASSED [ 84%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[profiles-GetPath] PASSED [ 86%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[review-ShowModal] PASSED [ 87%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[review-GetPath] PASSED [ 88%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[selection-ShowModal] PASSED [ 90%]
+tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[selection-GetPath] PASSED [ 91%]
+tests/ui/test_res13_engine_projection.py::test_cancelled_picker_preserves_existing_review PASSED [ 93%]
+tests/ui/test_res13_engine_projection.py::test_valid_picker_submits_exact_path_and_withdraws_old_authority PASSED [ 94%]
+tests/ui/test_res13_engine_projection.py::test_register_revalidates_review_after_reading_name[closing] PASSED [ 95%]
+tests/ui/test_res13_engine_projection.py::test_register_revalidates_review_after_reading_name[stale] PASSED [ 97%]
+tests/ui/test_res13_engine_projection.py::test_register_revalidates_review_after_reading_name[review] PASSED [ 98%]
+tests/ui/test_res13_engine_projection.py::test_valid_selected_details_preserve_manifest_identity PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_res13_engine_projection.py::test_invalid_selection_clears_previous_details_and_registration[1]
+0.00s setup    tests/ui/test_res13_engine_projection.py::test_failed_refresh_never_admits_old_or_partially_replaced_rows[snapshot]
+0.00s setup    tests/ui/test_res13_engine_projection.py::test_synchronous_native_events_during_refresh_cannot_admit_mutations[name-ChangeValue]
+0.00s setup    tests/ui/test_res13_engine_projection.py::test_partial_selected_details_fail_closed[details]
+0.00s setup    tests/ui/test_res13_engine_projection.py::test_modal_manifest_consent_is_bound_to_original_context[generation-GetPath]
+============================== 72 passed in 0.39s ==============================
+PASS: tests/ui/test_res13_engine_projection.py: junit_passed=72, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.12
+RUN: required suite: tests/ui/test_search_model.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_search_model.py::test_grid_model PASSED                    [  8%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[en] PASSED [ 16%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[uk] PASSED [ 25%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[unknown] PASSED [ 33%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[None] PASSED [ 41%]
+tests/ui/test_search_model.py::test_switch_clears_and_rejects_late_result PASSED [ 50%]
+tests/ui/test_search_model.py::test_cross_scope_mixed_batch_fails_closed PASSED [ 58%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[ref] PASSED [ 66%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[revision] PASSED [ 75%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[citation] PASSED [ 83%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[page] PASSED [ 91%]
+tests/ui/test_search_model.py::test_empty_and_negative_selection PASSED  [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_search_model.py::test_grid_model
+0.00s call     tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[uk]
+0.00s call     tests/ui/test_search_model.py::test_incomplete_anchor_rejected[revision]
+0.00s setup    tests/ui/test_search_model.py::test_incomplete_anchor_rejected[revision]
+0.00s setup    tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[en]
+============================== 12 passed in 0.06s ==============================
+PASS: tests/ui/test_search_model.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+RUN: required suite: tests/ui/test_search_panel_accessibility.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 68 items
+
+tests/ui/test_res13_engine_locale.py::test_native_projection_caption_name_mnemonic_and_escape[en-Local engine profiles-Local profile name-Saved local engine profiles and enabled state] PASSED [  1%]
+tests/ui/test_res13_engine_locale.py::test_native_projection_caption_name_mnemonic_and_escape[uk-\u041f\u0440\u043e\u0444\u0456\u043b\u0456 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0445 \u0440\u0443\u0448\u0456\u0457\u0432-\u041d\u0430\u0437\u0432\u0430 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0456\u043b\u044e-\u0417\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0456 \u043f\u0440\u043e\u0444\u0456\u043b\u0456 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0445 \u0440\u0443\u0448\u0456\u0457\u0432 \u0456 \u0441\u0442\u0430\u043d \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0441\u0442\u0456] PASSED [  2%]
+tests/ui/test_res13_engine_locale.py::test_native_projection_caption_name_mnemonic_and_escape[invalid-Local engine profiles-Local profile name-Saved local engine profiles and enabled state] PASSED [  4%]
+tests/ui/test_res13_engine_locale.py::test_dialog_uses_new_locale_on_reopen_not_mid_projection[uk] PASSED [  5%]
+tests/ui/test_res13_engine_locale.py::test_dialog_uses_new_locale_on_reopen_not_mid_projection[en] PASSED [  7%]
+tests/ui/test_res13_engine_locale.py::test_native_name_failure_destroys_created_dialog[en] PASSED [  8%]
+tests/ui/test_res13_engine_locale.py::test_native_name_failure_destroys_created_dialog[uk] PASSED [ 10%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-piper-True-en] PASSED [ 11%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-piper-True-uk] PASSED [ 13%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-piper-False-en] PASSED [ 14%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-piper-False-uk] PASSED [ 16%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-fluidsynth-True-en] PASSED [ 17%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-fluidsynth-True-uk] PASSED [ 19%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-fluidsynth-False-en] PASSED [ 20%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-fluidsynth-False-uk] PASSED [ 22%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-piper-True-en] PASSED [ 23%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-piper-True-uk] PASSED [ 25%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-piper-False-en] PASSED [ 26%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-piper-False-uk] PASSED [ 27%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-fluidsynth-True-en] PASSED [ 29%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-fluidsynth-True-uk] PASSED [ 30%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-fluidsynth-False-en] PASSED [ 32%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[enabled-fluidsynth-False-uk] PASSED [ 33%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-piper-True-en] PASSED [ 35%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-piper-True-uk] PASSED [ 36%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-piper-False-en] PASSED [ 38%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-piper-False-uk] PASSED [ 39%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-fluidsynth-True-en] PASSED [ 41%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-fluidsynth-True-uk] PASSED [ 42%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-fluidsynth-False-en] PASSED [ 44%]
+tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-fluidsynth-False-uk] PASSED [ 45%]
+tests/ui/test_res13_engine_locale.py::test_refresh_status_distinguishes_legacy_and_verified_files[en-True] PASSED [ 47%]
+tests/ui/test_res13_engine_locale.py::test_refresh_status_distinguishes_legacy_and_verified_files[en-False] PASSED [ 48%]
+tests/ui/test_res13_engine_locale.py::test_refresh_status_distinguishes_legacy_and_verified_files[uk-True] PASSED [ 50%]
+tests/ui/test_res13_engine_locale.py::test_refresh_status_distinguishes_legacy_and_verified_files[uk-False] PASSED [ 51%]
+tests/ui/test_res13_engine_locale.py::test_review_and_registration_preserve_manifest_pin_and_declared_limit[enabled-uk] PASSED [ 52%]
+tests/ui/test_res13_engine_locale.py::test_review_and_registration_preserve_manifest_pin_and_declared_limit[enabled-en] PASSED [ 54%]
+tests/ui/test_res13_engine_locale.py::test_review_and_registration_preserve_manifest_pin_and_declared_limit[\u041c\u043e\u0434\u0435\u043b\u044c {x}-uk] PASSED [ 55%]
+tests/ui/test_res13_engine_locale.py::test_review_and_registration_preserve_manifest_pin_and_declared_limit[\u041c\u043e\u0434\u0435\u043b\u044c {x}-en] PASSED [ 57%]
+tests/ui/test_res13_engine_locale.py::test_review_and_registration_preserve_manifest_pin_and_declared_limit[R&D-uk] PASSED [ 58%]
+tests/ui/test_res13_engine_locale.py::test_review_and_registration_preserve_manifest_pin_and_declared_limit[R&D-en] PASSED [ 60%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[en-choose-Verifying installed local engine files-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u0444\u0430\u0439\u043b\u0456\u0432 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e\u0433\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-review] PASSED [ 61%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[en-register-Saving reviewed local engine registration-\u0417\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043d\u044f \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u043e\u0457 \u0440\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u0457 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-save] PASSED [ 63%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[en-review-Rechecking selected engine assets-\u041f\u043e\u0432\u0442\u043e\u0440\u043d\u0430 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u0444\u0430\u0439\u043b\u0456\u0432 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-review] PASSED [ 64%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[en-toggle-Changing local engine availability-\u0417\u043c\u0456\u043d\u0430 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0441\u0442\u0456 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-configure] PASSED [ 66%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[en-remove-Removing local engine registration-\u0412\u0438\u0434\u0430\u043b\u0435\u043d\u043d\u044f \u0440\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u0457 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-configure] PASSED [ 67%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[uk-choose-Verifying installed local engine files-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u0444\u0430\u0439\u043b\u0456\u0432 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e\u0433\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-review] PASSED [ 69%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[uk-register-Saving reviewed local engine registration-\u0417\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043d\u044f \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u043e\u0457 \u0440\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u0457 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-save] PASSED [ 70%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[uk-review-Rechecking selected engine assets-\u041f\u043e\u0432\u0442\u043e\u0440\u043d\u0430 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u0444\u0430\u0439\u043b\u0456\u0432 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-review] PASSED [ 72%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[uk-toggle-Changing local engine availability-\u0417\u043c\u0456\u043d\u0430 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0441\u0442\u0456 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-configure] PASSED [ 73%]
+tests/ui/test_res13_engine_locale.py::test_job_title_localized_but_kind_stable[uk-remove-Removing local engine registration-\u0412\u0438\u0434\u0430\u043b\u0435\u043d\u043d\u044f \u0440\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u0457 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f-configure] PASSED [ 75%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[en-Choose a saved local engine profile.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0438\u0439 \u043f\u0440\u043e\u0444\u0456\u043b\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f.] PASSED [ 76%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[en-The local operation did not start.-\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0456\u044f \u043d\u0435 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u043b\u0430\u0441\u044f.] PASSED [ 77%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[en-The local engine registration no longer exists.-\u0420\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f \u0431\u0456\u043b\u044c\u0448\u0435 \u043d\u0435 \u0456\u0441\u043d\u0443\u0454.] PASSED [ 79%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[en-A local file could not be accessed: D:/enabled/{file}-\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u0434\u043e\u0441\u0442\u0443\u043f \u0434\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0444\u0430\u0439\u043b\u0443: D:/enabled/{file}] PASSED [ 80%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[en-The operation returned; its result needs review. Choose a distinct local profile name.-\u041e\u043f\u0435\u0440\u0430\u0446\u0456\u044f \u043f\u043e\u0432\u0435\u0440\u043d\u0443\u043b\u0430 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442, \u044f\u043a\u0438\u0439 \u043f\u043e\u0442\u0440\u0435\u0431\u0443\u0454 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0438. \u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0443\u043d\u0456\u043a\u0430\u043b\u044c\u043d\u0443 \u043d\u0430\u0437\u0432\u0443 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0456\u043b\u044e.] PASSED [ 82%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[en-External License: enabled {opaque}-External License: enabled {opaque}] PASSED [ 83%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[uk-Choose a saved local engine profile.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0438\u0439 \u043f\u0440\u043e\u0444\u0456\u043b\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f.] PASSED [ 85%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[uk-The local operation did not start.-\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0456\u044f \u043d\u0435 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u043b\u0430\u0441\u044f.] PASSED [ 86%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[uk-The local engine registration no longer exists.-\u0420\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0440\u0443\u0448\u0456\u044f \u0431\u0456\u043b\u044c\u0448\u0435 \u043d\u0435 \u0456\u0441\u043d\u0443\u0454.] PASSED [ 88%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[uk-A local file could not be accessed: D:/enabled/{file}-\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u0434\u043e\u0441\u0442\u0443\u043f \u0434\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0444\u0430\u0439\u043b\u0443: D:/enabled/{file}] PASSED [ 89%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[uk-The operation returned; its result needs review. Choose a distinct local profile name.-\u041e\u043f\u0435\u0440\u0430\u0446\u0456\u044f \u043f\u043e\u0432\u0435\u0440\u043d\u0443\u043b\u0430 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442, \u044f\u043a\u0438\u0439 \u043f\u043e\u0442\u0440\u0435\u0431\u0443\u0454 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0438. \u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0443\u043d\u0456\u043a\u0430\u043b\u044c\u043d\u0443 \u043d\u0430\u0437\u0432\u0443 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0456\u043b\u044e.] PASSED [ 91%]
+tests/ui/test_res13_engine_locale.py::test_owned_diagnostic_localization_and_unknown_passthrough[uk-External License: enabled {opaque}-External License: enabled {opaque}] PASSED [ 92%]
+tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[busy] PASSED [ 94%]
+tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[closing] PASSED [ 95%]
+tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[stale] PASSED [ 97%]
+tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[projecting] PASSED [ 98%]
+tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[idle] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[busy]
+0.01s call     tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[\u041c\u043e\u0434\u0435\u043b\u044c {one}-piper-True-uk]
+0.00s call     tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-fluidsynth-False-en]
+0.00s setup    tests/ui/test_res13_engine_locale.py::test_nested_voice_reference_command_obeys_modal_admission[projecting]
+0.00s setup    tests/ui/test_res13_engine_locale.py::test_rows_and_selected_details_preserve_opaque_values[a & b-piper-True-uk]
+============================== 68 passed in 0.28s ==============================
+PASS: tests/ui/test_res13_engine_locale.py: junit_passed=68, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+RUN: required suite: tests/ui/test_res13_search_labels.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/ui/test_res13_search_labels.py::test_unique_mnemonics[en] PASSED   [  4%]
+tests/ui/test_res13_search_labels.py::test_unique_mnemonics[uk] PASSED   [  8%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Exact phrase] PASSED [ 13%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Whole word] PASSED  [ 17%]
+tests/ui/test_res13_search_labels.py::test_bilingual[All words on one page] PASSED [ 21%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Thematic (local keywords)] PASSED [ 26%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Semantic (local model)] PASSED [ 30%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Advanced (Boolean and proximity)] PASSED [ 34%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Short quotations] PASSED [ 39%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Thematic excerpts] PASSED [ 43%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Research Search Center] PASSED [ 47%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Search Center status] PASSED [ 52%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Cancellation requested. Wait for the operation to finish.] PASSED [ 56%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Operation cancelled. Search again to load results.] PASSED [ 60%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Enter a search query.] PASSED [ 65%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[\u0490\u0430\u043d\u043e\u043a & \u041e\u043b\u0435\u043d\u0430] PASSED [ 69%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[A && B] PASSED [ 73%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[Library: /tmp/\u0457] PASSED [ 78%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[E123: raw diagnostic] PASSED [ 82%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[50] PASSED [ 86%]
+tests/ui/test_res13_search_labels.py::test_accessible_name[A && &B-A & B] PASSED [ 91%]
+tests/ui/test_res13_search_labels.py::test_accessible_name[\u0428\u0443\u043a\u0430\u0442\u0438 (&S)-\u0428\u0443\u043a\u0430\u0442\u0438] PASSED [ 95%]
+tests/ui/test_res13_search_labels.py::test_accessible_name[&Close-Close] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res13_search_labels.py::test_unique_mnemonics[en]
+0.00s setup    tests/ui/test_res13_search_labels.py::test_unique_mnemonics[uk]
+0.00s setup    tests/ui/test_res13_search_labels.py::test_bilingual[Short quotations]
+0.00s teardown tests/ui/test_res13_search_labels.py::test_bilingual[Operation cancelled. Search again to load results.]
+0.00s setup    tests/ui/test_res13_search_labels.py::test_accessible_name[\u0428\u0443\u043a\u0430\u0442\u0438 (&S)-\u0428\u0443\u043a\u0430\u0442\u0438]
+============================== 23 passed in 0.05s ==============================
+PASS: tests/ui/test_res13_search_labels.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+RUN: required suite: tests/ui/test_search_paging.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+tests/ui/test_search_panel_accessibility.py::test_readable_details_preserve_source_metadata_and_quote PASSED [  3%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[en] PASSED [  6%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[uk] PASSED [ 10%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[unknown] PASSED [ 13%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[None] PASSED [ 17%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en] PASSED [ 20%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk] PASSED [ 24%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown] PASSED [ 27%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None] PASSED [ 31%]
+tests/ui/test_search_panel_accessibility.py::test_selection_loss_clears_details PASSED [ 34%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[True-quote] PASSED [ 37%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[True-citation] PASSED [ 41%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[False-quote] PASSED [ 44%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[False-citation] PASSED [ 48%]
+tests/ui/test_search_panel_accessibility.py::test_flush_exception_closes_clipboard PASSED [ 51%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_without_selection_event_and_repeated_search PASSED [ 55%]
+tests/ui/test_search_panel_accessibility.py::test_more_return_refreshes_details_without_selection_event PASSED [ 58%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[True-en] PASSED [ 62%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[True-uk] PASSED [ 65%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[False-en] PASSED [ 68%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[False-uk] PASSED [ 72%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[None-en] PASSED [ 75%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[None-uk] PASSED [ 79%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[-en-Unknown edition] PASSED [ 82%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [ 86%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[  -en-Unknown edition] PASSED [ 89%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[  -uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [ 93%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-en-Unknown edition] PASSED [ 96%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]
+0.03s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]
+0.03s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]
+0.02s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]
+0.01s setup    tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f]
+============================== 29 passed in 0.36s ==============================
+PASS: tests/ui/test_search_panel_accessibility.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90
+RUN: required suite: tests/ui/test_federated_search.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ui/test_search_paging.py::test_navigation_retains_bounded_back_history_without_claiming_full_history PASSED [ 16%]
+tests/ui/test_search_paging.py::test_failed_or_stale_completion_does_not_advance_navigation PASSED [ 33%]
+tests/ui/test_search_paging.py::test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page PASSED [ 50%]
+tests/ui/test_search_paging.py::test_failed_next_page_keeps_retry_cursor_and_cannot_display_tampered_original PASSED [ 66%]
+tests/ui/test_search_paging.py::test_options_change_withdraws_cursor_and_ignores_already_queued_completion PASSED [ 83%]
+tests/ui/test_search_paging.py::test_late_success_and_failure_after_library_change_cannot_update_panel PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.37s setup    tests/ui/test_search_paging.py::test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page
+0.32s setup    tests/ui/test_search_paging.py::test_options_change_withdraws_cursor_and_ignores_already_queued_completion
+0.32s call     tests/ui/test_search_paging.py::test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page
+0.32s setup    tests/ui/test_search_paging.py::test_late_success_and_failure_after_library_change_cannot_update_panel
+0.30s setup    tests/ui/test_search_paging.py::test_failed_next_page_keeps_retry_cursor_and_cannot_display_tampered_original
+============================== 6 passed in 2.29s ===============================
+PASS: tests/ui/test_search_paging.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.66
+RUN: required suite: tests/ui/test_federated_labels.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names0] PASSED [  2%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names1] PASSED [  5%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names2] PASSED [  7%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names3] PASSED [ 10%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names4] PASSED [ 12%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names5] PASSED [ 15%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[False-names6] PASSED [ 17%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names0] PASSED [ 20%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names1] PASSED [ 22%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names2] PASSED [ 25%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names3] PASSED [ 27%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names4] PASSED [ 30%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names5] PASSED [ 32%]
+tests/ui/test_federated_labels.py::test_topic_choices_keep_identity_order_and_distinct_spoken_names[True-names6] PASSED [ 35%]
+tests/ui/test_federated_labels.py::test_topic_paths_preserved_and_cycle_rejected PASSED [ 37%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names0] PASSED [ 40%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names1] PASSED [ 42%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names2] PASSED [ 45%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names3] PASSED [ 47%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names4] PASSED [ 50%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names5] PASSED [ 52%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[False-names6] PASSED [ 55%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names0] PASSED [ 57%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names1] PASSED [ 60%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names2] PASSED [ 62%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names3] PASSED [ 65%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names4] PASSED [ 67%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names5] PASSED [ 70%]
+tests/ui/test_federated_labels.py::test_native_checklist_distinct_labels_preserve_checked_library_ids[True-names6] PASSED [ 72%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names0] PASSED [ 75%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names1] PASSED [ 77%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names2] PASSED [ 80%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names3] PASSED [ 82%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names0] PASSED [ 85%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names1] PASSED [ 87%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names2] PASSED [ 90%]
+tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names3] PASSED [ 92%]
+tests/ui/test_federated_labels.py::test_repeated_page_results_and_missing_edition_have_distinct_rows PASSED [ 95%]
+tests/ui/test_federated_labels.py::test_real_save_uses_original_topic_id_after_label_disambiguation PASSED [ 97%]
+tests/ui/test_federated_labels.py::test_unverified_result_never_gets_verified_label PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names0]
+0.05s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names1]
+0.05s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[False-names2]
+0.05s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names3]
+0.05s call     tests/ui/test_federated_labels.py::test_real_search_labels_counts_and_citations_identify_source_with_empty_group[True-names1]
+============================== 40 passed in 0.89s ==============================
+PASS: tests/ui/test_federated_labels.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36
+RUN: required suite: tests/ui/test_translation_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  6%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 12%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 18%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 25%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 31%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 37%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 43%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 50%]
+tests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 56%]
+tests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 62%]
+tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 68%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 75%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 81%]
+tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 87%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 93%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True]
+0.01s call     tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False]
+0.00s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]
+============================== 16 passed in 0.33s ==============================
+PASS: tests/ui/test_translation_dialog.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.78
+RUN: required suite: tests/ui/test_translation_advanced.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ui/test_translation_advanced.py::test_controller_binds_glossary_to_preview_approval_and_submission PASSED [ 10%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile] PASSED [ 20%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account] PASSED [ 30%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same] PASSED [ 40%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-expiry] PASSED [ 50%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal] PASSED [ 60%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text] PASSED [ 70%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary] PASSED [ 80%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account] PASSED [ 90%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile]
+============================== 10 passed in 0.22s ==============================
+PASS: tests/ui/test_translation_advanced.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/ui/test_translation_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 113 items
+
+tests/ui/test_federated_search.py::test_only_explicit_libraries_default_current_and_no_implicit_all PASSED [  0%]
+tests/ui/test_federated_search.py::test_filters_group_labels_limit_and_source_details PASSED [  1%]
+tests/ui/test_federated_search.py::test_copy_context_and_save_route_to_result_library_without_touching_notebook PASSED [  2%]
+tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions PASSED [  3%]
+tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[copy] PASSED [  4%]
+tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[context] PASSED [  5%]
+tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[save] PASSED [  6%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[selection-choose] PASSED [  7%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[selection-note] PASSED [  7%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-choose] PASSED [  8%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-note] PASSED [  9%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[topic-choose] PASSED [ 10%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[topic-note] PASSED [ 11%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[scope-choose] PASSED [ 12%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[scope-note] PASSED [ 13%]
+tests/ui/test_federated_search.py::test_failed_composite_hides_old_results_and_does_not_publish_partial PASSED [ 14%]
+tests/ui/test_federated_search.py::test_cancel_between_libraries_never_shows_first_library_rows PASSED [ 15%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[options] PASSED [ 15%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[active] PASSED [ 16%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[folder] PASSED [ 17%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[cancel] PASSED [ 18%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[dispose] PASSED [ 19%]
+tests/ui/test_federated_search.py::test_cancellation_after_worker_finished_still_hides_search_results PASSED [ 20%]
+tests/ui/test_federated_search.py::test_late_copy_completion_cannot_copy_new_selection PASSED [ 21%]
+tests/ui/test_federated_search.py::test_queued_save_rechecks_scope_before_any_write PASSED [ 22%]
+tests/ui/test_federated_search.py::test_data_folder_change_withdraws_idle_results_before_copy PASSED [ 23%]
+tests/ui/test_federated_search.py::test_close_requests_cancel_and_keeps_modal_alive_until_worker_finishes PASSED [ 23%]
+tests/ui/test_federated_search.py::test_native_close_veto_and_deferred_destruction PASSED [ 24%]
+tests/ui/test_federated_search.py::test_forced_window_destruction_never_hides_or_destroys_deleted_controls PASSED [ 25%]
+tests/ui/test_federated_search.py::test_menu_installer_keeps_notebook_shortcut_and_dispatches_independent_search PASSED [ 26%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names0] PASSED [ 27%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names1] PASSED [ 28%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names2] PASSED [ 29%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names3] PASSED [ 30%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names4] PASSED [ 30%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names5] PASSED [ 31%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names0] PASSED [ 32%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names1] PASSED [ 33%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names2] PASSED [ 34%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names3] PASSED [ 35%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names4] PASSED [ 36%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names5] PASSED [ 37%]
+tests/ui/test_federated_search.py::test_topic_choice_paths_preserve_hierarchy_and_reject_cycles PASSED [ 38%]
+tests/ui/test_federated_search.py::test_equivalent_topic_labels_save_to_each_original_destination PASSED [ 38%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names0] PASSED [ 39%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names1] PASSED [ 40%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names2] PASSED [ 41%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names3] PASSED [ 42%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names0] PASSED [ 43%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names1] PASSED [ 44%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names2] PASSED [ 45%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names3] PASSED [ 46%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names0] PASSED [ 46%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names1] PASSED [ 47%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names2] PASSED [ 48%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names0] PASSED [ 49%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names1] PASSED [ 50%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names2] PASSED [ 51%]
+tests/ui/test_federated_search.py::test_result_labels_include_unknown_edition_and_number_repeated_same_page_hits PASSED [ 52%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names0] PASSED [ 53%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names1] PASSED [ 53%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names2] PASSED [ 54%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names3] PASSED [ 55%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names4] PASSED [ 56%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names5] PASSED [ 57%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names6] PASSED [ 58%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names0] PASSED [ 59%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names1] PASSED [ 60%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names2] PASSED [ 61%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names3] PASSED [ 61%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names4] PASSED [ 62%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names5] PASSED [ 63%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names6] PASSED [ 64%]
+tests/ui/test_federated_search.py::test_federated_topic_labels_preserve_paths_and_reject_cycles PASSED [ 65%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names0] PASSED [ 66%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names1] PASSED [ 67%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names2] PASSED [ 68%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names3] PASSED [ 69%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names4] PASSED [ 69%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names5] PASSED [ 70%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names6] PASSED [ 71%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names0] PASSED [ 72%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names1] PASSED [ 73%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names2] PASSED [ 74%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names3] PASSED [ 75%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names4] PASSED [ 76%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names5] PASSED [ 76%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names6] PASSED [ 77%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names0] PASSED [ 78%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names1] PASSED [ 79%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names2] PASSED [ 80%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names0] PASSED [ 81%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names1] PASSED [ 82%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names2] PASSED [ 83%]
+tests/ui/test_federated_search.py::test_result_ordinals_distinguish_repeated_page_and_unknown_edition PASSED [ 84%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[True-en] PASSED [ 84%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[True-uk] PASSED [ 85%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[False-en] PASSED [ 86%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[False-uk] PASSED [ 87%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-en] PASSED [ 88%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-uk] PASSED [ 89%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-unknown] PASSED [ 90%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-None] PASSED [ 91%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-en] PASSED [ 92%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-uk] PASSED [ 92%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-unknown] PASSED [ 93%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-None] PASSED [ 94%]
+tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[en] PASSED [ 95%]
+tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[uk] PASSED [ 96%]
+tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[unknown] PASSED [ 97%]
+tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[] PASSED [ 98%]
+tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[  ] PASSED [ 99%]
+tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[None] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.80s call     tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions
+0.10s setup    tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names0]
+0.08s setup    tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names2]
+0.08s call     tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names1]
+0.08s call     tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names0]
+============================= 113 passed in 5.03s ==============================
+PASS: tests/ui/test_federated_search.py: junit_passed=113, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.44
+RUN: required suite: tests/ui/test_translation_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [ 16%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 33%]
+tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 50%]
+tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 66%]
+tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 83%]
+tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview
+0.00s call     tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438]
+============================== 6 passed in 0.25s ===============================
+PASS: tests/ui/test_translation_locale.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.82
+RUN: required suite: tests/ui/test_citation_styles_jobs.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/ui/test_citation_styles_jobs.py::test_options_change_invalidates_running_preview_before_new_completion PASSED [  2%]
+tests/ui/test_citation_styles_jobs.py::test_export_is_queued_and_does_not_render_in_native_event_handler PASSED [  5%]
+tests/ui/test_citation_styles_jobs.py::test_new_job_does_not_clear_old_export_cancellation_or_publish_its_file PASSED [  8%]
+tests/ui/test_citation_styles_jobs.py::test_closed_or_destroyed_dialog_ignores_late_preview_delivery[False] PASSED [ 11%]
+tests/ui/test_citation_styles_jobs.py::test_closed_or_destroyed_dialog_ignores_late_preview_delivery[True] PASSED [ 14%]
+tests/ui/test_citation_styles_jobs.py::test_completed_preview_is_reauthorized_before_controls_enable_copy PASSED [ 17%]
+tests/ui/test_citation_styles_jobs.py::test_copy_authorization_failure_never_opens_clipboard PASSED [ 20%]
+tests/ui/test_citation_styles_jobs.py::test_native_new_destination_preserves_file_created_while_export_is_queued PASSED [ 23%]
+tests/ui/test_citation_styles_jobs.py::test_native_existing_destination_requires_confirmation_and_can_be_replaced PASSED [ 26%]
+tests/ui/test_citation_styles_jobs.py::test_native_declined_overwrite_does_not_submit_or_change_file PASSED [ 29%]
+tests/ui/test_citation_styles_jobs.py::test_native_existing_approval_is_bound_before_confirmation_and_async_work[confirmation] PASSED [ 32%]
+tests/ui/test_citation_styles_jobs.py::test_native_existing_approval_is_bound_before_confirmation_and_async_work[queued] PASSED [ 35%]
+tests/ui/test_citation_styles_jobs.py::test_custom_load_replaces_one_slot_and_invalidates_the_previous_preview PASSED [ 38%]
+tests/ui/test_citation_styles_jobs.py::test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview[cancel] PASSED [ 41%]
+tests/ui/test_citation_styles_jobs.py::test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview[invalid] PASSED [ 44%]
+tests/ui/test_citation_styles_jobs.py::test_pending_job_disables_custom_load_and_ignores_queued_load_events[preview] PASSED [ 47%]
+tests/ui/test_citation_styles_jobs.py::test_pending_job_disables_custom_load_and_ignores_queued_load_events[export] PASSED [ 50%]
+tests/ui/test_citation_styles_jobs.py::test_custom_jobs_capture_their_own_style_and_replaced_completion_stays_hidden PASSED [ 52%]
+tests/ui/test_citation_styles_jobs.py::test_installed_selection_after_custom_load_submits_the_installed_style_id PASSED [ 55%]
+tests/ui/test_citation_styles_jobs.py::test_unavailable_custom_selection_does_not_submit_a_formatting_job[False] PASSED [ 58%]
+tests/ui/test_citation_styles_jobs.py::test_unavailable_custom_selection_does_not_submit_a_formatting_job[True] PASSED [ 61%]
+tests/ui/test_citation_styles_jobs.py::test_regeneration_is_an_explicit_background_job_with_new_output PASSED [ 64%]
+tests/ui/test_citation_styles_jobs.py::test_regeneration_decline_does_not_open_a_file_or_queue_work PASSED [ 67%]
+tests/ui/test_citation_styles_jobs.py::test_regeneration_refuses_existing_file_and_keeps_its_bytes PASSED [ 70%]
+tests/ui/test_citation_styles_jobs.py::test_closed_regeneration_keeps_worker_cancellation_and_ignores_delivery PASSED [ 73%]
+tests/ui/test_citation_styles_jobs.py::test_saved_export_with_cleanup_warning_remains_successful_and_accessible PASSED [ 76%]
+tests/ui/test_citation_styles_jobs.py::test_interface_language_preserves_csl_language_and_identity[en-Citation styles and bibliography-Selected reference only-Preview formatting] PASSED [ 79%]
+tests/ui/test_citation_styles_jobs.py::test_interface_language_preserves_csl_language_and_identity[uk-\u0421\u0442\u0438\u043b\u0456 \u0446\u0438\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u0442\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0433\u0440\u0430\u0444\u0456\u044f-\u041b\u0438\u0448\u0435 \u0432\u0438\u0431\u0440\u0430\u043d\u0435 \u0434\u0436\u0435\u0440\u0435\u043b\u043e-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438 \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u043d\u044f] PASSED [ 82%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_preview_and_copy_preserve_literal_formatted_text[uk] PASSED [ 85%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_export_keeps_format_extension_and_exact_destination[uk] PASSED [ 88%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_overwrite_question_keeps_no_default_and_decline[uk] PASSED [ 91%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_error_chrome_preserves_unknown_diagnostic[uk] PASSED [ 94%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_invalid_selection_is_localized_without_submission[uk] PASSED [ 97%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_regeneration_still_requires_explicit_new_document_consent[uk] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/ui/test_citation_styles_jobs.py::test_options_change_invalidates_running_preview_before_new_completion
+0.00s call     tests/ui/test_citation_styles_jobs.py::test_regeneration_refuses_existing_file_and_keeps_its_bytes
+0.00s setup    tests/ui/test_citation_styles_jobs.py::test_installed_selection_after_custom_load_submits_the_installed_style_id
+0.00s setup    tests/ui/test_citation_styles_jobs.py::test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview[cancel]
+0.00s setup    tests/ui/test_citation_styles_jobs.py::test_regeneration_decline_does_not_open_a_file_or_queue_work
+============================== 34 passed in 0.31s ==============================
+PASS: tests/ui/test_citation_styles_jobs.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/ui-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]
+tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]
+tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]
+tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]
+tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]
+tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.93s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+0.07s call     tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices
+0.07s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]
+0.06s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]
+0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]
+============================== 9 passed in 1.64s ===============================
+PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.06
+Required suites complete: 14; passed=14; failed=0

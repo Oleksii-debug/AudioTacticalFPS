@@ -44,6 +44,10 @@ Local core operations work without external inference. Optional official Google 
 
 ## Verification and durable completion
 
+Read [the shared status register](../docs/WORK_STATUS_UK.md) and follow its `DONE` evidence rule.
+Record completed scopes on GitHub in the register, PR, or relevant issue. Include the revision, checks and result.
+For read-only sessions return the status entry with the proposed patch for a worker with write access.
+
 For each result retain requirement→module→exact SHA/tree→dependency/pack hash→command/run→actual outcome→review. Separate source tests, installed Windows tests, manual NVDA, real model/acoustic quality, corpus acceptance and distribution rights. Do not sum overlapping tests or carry PASS between different source trees. No screenshot/AST check substitutes for actual keyboard/NVDA use; synthetic long audio is not hours of neural generation.
 
 Deduplicate findings and attach concrete reproduction/evidence to existing issues. Prioritize observed failures and already prepared corrections over new features. Independent auditors retain independent verdicts; if they fix code, another reviewer must validate that fix. Archive superseded work only after provenance confirms inclusion; no deletion or closing of useful unresolved work merely to reduce counts.

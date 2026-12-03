@@ -4,6 +4,8 @@ from hashlib import sha256
 from io import BytesIO
 from zipfile import ZipFile
 
+from .metadata_preview import _hint
+
 OCF = '{urn:oasis:names:tc:opendocument:xmlns:container}'
 OPF = '{http://www.idpf.org/2007/opf}'
 DC = '{http://purl.org/dc/elements/1.1/}'
@@ -37,9 +39,8 @@ def _values(metadata, tag):
     result = []
     for node in metadata.findall(DC + tag):
         # Do not flatten markup or infer identity from creator role refinements.
-        value = node.text or ''
-        if (not len(node) and value.strip() and len(value) <= 4096
-                and all(ord(c) >= 32 and ord(c) != 127 for c in value)):
+        value = _hint(node.text)
+        if not len(node) and value is not None:
             result.append(value)
     return tuple(result)
 
@@ -50,7 +51,7 @@ def preview_epub(snapshot):
     data = snapshot.data
     if (snapshot.mime != 'application/epub+zip' or not isinstance(data, bytes)
             or not 0 < len(data) <= 64 * 1024 * 1024
-            or snapshot.size != len(data) or sha256(data).hexdigest() != snapshot.digest):
+            or type(snapshot.size) is not int or snapshot.size != len(data) or sha256(data).hexdigest() != snapshot.digest):
         raise ValueError('invalid EPUB snapshot')
     try:
         validate_office(data, '.epub')
@@ -69,6 +70,8 @@ def preview_epub(snapshot):
                 raise ValueError('missing or ambiguous metadata')
             return EpubHints(snapshot.digest, *(_values(metadata[0], tag) for tag in
                 ('title', 'creator', 'language', 'identifier', 'publisher')))
+    except (InterruptedError, TimeoutError):
+        raise
     except ImportError:
         raise ValueError('EPUB metadata support unavailable') from None
     except Exception:

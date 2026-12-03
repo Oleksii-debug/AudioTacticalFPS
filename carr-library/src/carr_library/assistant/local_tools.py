@@ -19,6 +19,8 @@ LOCAL_TOOLS = frozenset({
 INDEPENDENT_TOOLS = LOCAL_TOOLS - {'reader.page', 'evidence.search'}
 MAX_RESULT_BYTES = 8 * 1024 * 1024
 MAX_SCRIPT_CHARACTERS = 200_000
+# Match the existing shared/named voice-profile output language boundary.
+MAX_VOICE_LANGUAGES = 1024
 
 _KEYS = {
     'reader.page': ({'edition', 'revision', 'page'}, {'topic'}),
@@ -60,8 +62,8 @@ def validate_arguments(tool, arguments):
                     raise ValueError('Effects need their exact existing kind/parameters/enabled schema.')
                 Effect.from_dict(item)
         elif key == 'master_mix':
-            if (type(value) not in (int, float) or not math.isfinite(value)
-                    or not 0 <= value <= 1 or arguments.get('target') is not None):
+            if (type(value) not in (int, float) or not 0 <= value <= 1
+                    or not math.isfinite(value) or arguments.get('target') is not None):
                 raise ValueError('Dry/wet mix belongs only to the selected master, from zero to one.')
         else:
             text(value, key, maximum=MAX_SCRIPT_CHARACTERS if key == 'script' else
@@ -126,7 +128,21 @@ def _conversion(scope):
     return ConversionService(local_path(scope.output_root), input_roots=scope.input_roots, budget=budget)
 
 
-def validate_admission(service, step, scope):
+def plan_production(service, arguments, scope, *, cancelled, studio=False):
+    """Use the same bounded planner for preview and execution, including older adapters."""
+    from functools import partial
+    from ..audio.engines import _invoke
+    planner = getattr(service.production, 'editable_plan', None) if studio else None
+    if studio and not callable(planner):
+        planner = getattr(service.production, 'plan_for_studio', None)
+    if callable(planner):
+        return _invoke(partial(planner, max_bytes=scope.max_bytes), arguments, cancelled=cancelled)
+    plan = _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
+                   arguments, cancelled=cancelled)
+    return (plan, None) if studio else plan
+
+
+def validate_admission(service, step, scope, *, cancelled=lambda: False):
     tool, args = step.tool, step.arguments
     if tool in ('document.convert', 'player.inspect'):
         from ..audio.jobs import regular_file
@@ -141,7 +157,10 @@ def validate_admission(service, step, scope):
     if tool in ('voice.list', 'audio.plan') and service.production is None:
         raise RuntimeError('Configure the existing local voice/production service first.')
     if tool == 'audio.plan':
-        service.production.plan(args, max_bytes=scope.max_bytes)
+        # Real local production shares the Studio's exact reconstruction gate.
+        # Older adapters retain their original validation contract.
+        editable = callable(getattr(service.production, 'editable_plan', None))
+        plan_production(service, args, scope, cancelled=cancelled, studio=editable)
 
 
 def execute(service, step, scope, *, workspace, cancelled):
@@ -189,8 +208,10 @@ def execute(service, step, scope, *, workspace, cancelled):
             if identity in seen:
                 raise ValueError('The configured local registry repeated a voice identity.')
             seen.add(identity)
-            languages = tuple(voice.languages)
-            if len(languages) > 256:
+            languages = voice.languages
+            if not isinstance(languages, (tuple, list)):
+                raise ValueError('The configured voice must provide a bounded language sequence.')
+            if len(languages) > MAX_VOICE_LANGUAGES:
                 raise ValueError('The configured voice exceeds its language metadata budget.')
             for language in languages:
                 text(language, 'voice language', maximum=128)
@@ -199,24 +220,52 @@ def execute(service, step, scope, *, workspace, cancelled):
         result = dict(voices=rows, truncated=truncated,
                       notice='Availability is descriptive; each render revalidates its selected local runtime.')
     elif tool == 'audio.plan':
-        plan = service.production.plan(args, max_bytes=scope.max_bytes, cancelled=cancelled)
+        authority = getattr(service.production, 'require_plan_authority', None)
+        if callable(authority):
+            authority(args, cancelled=cancelled)
+        plan, defaults = plan_production(service, args, scope, cancelled=cancelled, studio=True)
+        _check(cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
+        if defaults is not None:
+            result['studio_defaults'] = defaults
     elif tool == 'audio.effects':
-        result = dict(script=_edit_effects(args), original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
+        from ..audio.production import parse_script
+        script = _edit_effects(args)
+        _check(cancelled)
+        # The Studio opens a detached, reconstructable ProductionPlan. Keep the
+        # old script result and its source checksum, and carry the exact selected
+        # defaults into the same parser used by the manual effect editor.
+        defaults = dict(voice=args.get('voice', 'sapi5:default'),
+                        language=args.get('language', 'en'))
+        plan = parse_script(script, **defaults)
+        _check(cancelled)
+        result = dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
+                      original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
                       target=args['target'], draft_modified=False, rendered=False)
     elif tool == 'player.inspect':
         from ..audio.ffmpeg import wav_info
         from ..audio.jobs import regular_file, file_identity, verified_reader
         path = scope.input(args['path'])
+        _check(cancelled)
         info = regular_file(path)
+        _check(cancelled)
         if info.st_nlink != 1 or not 0 < info.st_size <= scope.max_bytes:
             raise ValueError('The selected PCM source exceeds its approved input budget.')
+        identity = file_identity(info)
         digest = sha256()
-        with verified_reader(path, expected_identity=file_identity(info)) as stream:
-            audio = wav_info(path)
-            while block := stream.read(1024 * 1024):
+        with verified_reader(path, expected_identity=identity) as stream:
+            _check(cancelled)
+            audio = wav_info(path, expected_identity=identity)
+            _check(cancelled)
+            remaining = info.st_size
+            while remaining:
                 _check(cancelled)
+                block = stream.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise RuntimeError('The selected PCM source was truncated during inspection.')
                 digest.update(block)
+                remaining -= len(block)
+            _check(cancelled)
         result = dict(path=str(path), sha256=digest.hexdigest(), size=info.st_size,
                       audio=_plain(audio), seconds=audio.seconds, playback_started=False)
     else:

@@ -49,9 +49,11 @@ def _ordinary(path, directory=False):
 
 def state_paths(root, *, cancelled=lambda: False):
     """Bounded exact durable namespace. Runtime controls and approvals are absent."""
+    _check(cancelled)
     root = Path(root)
     base = root / DIRECTORY
     if not optional_present(base):
+        _check(cancelled)
         return ()
     _ordinary(base, True)
     result, total, entries = [], 0, 0
@@ -92,20 +94,24 @@ def state_paths(root, *, cancelled=lambda: False):
                         or len(result) >= MAX_FILES):
                     raise ValueError('Book review snapshot exceeds its bounded metadata budget.')
                 result.append(path)
+    _check(cancelled)
     return tuple(sorted(result))
 
 
 @contextmanager
 def snapshot_guard(root, *, cancelled=lambda: False):
     """Caller holds the application writer. Verification never calls this."""
+    _check(cancelled)
     base = Path(root) / DIRECTORY
     if not optional_present(base):
+        _check(cancelled)
         yield
         return
     before = state_paths(root, cancelled=cancelled)
     with project_lock(base, lock_name='.books.lock'):
         if state_paths(root, cancelled=cancelled) != before:
             raise ValueError('Book review files changed before snapshot.')
+        _check(cancelled)
         yield
 
 
@@ -130,6 +136,7 @@ class BookStore:
         return result
 
     def save(self, value, *, cancelled=lambda: False, guard=lambda: None):
+        _check(cancelled)
         kind = 'plans' if isinstance(value, BookPlan) else 'batches' if isinstance(value, BookBatch) else None
         if kind is None:
             raise ValueError('Use a typed immutable book plan or selection.')
@@ -137,7 +144,9 @@ class BookStore:
         payload = encode({'value': value.to_dict(), 'sha256': value.fingerprint})
         if len(payload) > state_limit(path.relative_to(self.library_root).as_posix()):
             raise ValueError('The reviewed book metadata exceeds its byte budget.')
+        _check(cancelled)
         with exclusive_writer(self.library_root):
+            _check(cancelled)
             checked_directory(self.root, create=True)
             for directory in (self.root.parent, self.root.parent.parent, self.library_root):
                 _sync_directory(directory)
@@ -180,19 +189,26 @@ class BookStore:
             if path.parent.name != kind:
                 continue
             value = self.load(path.stem, kind)
+            _check(cancelled)
             scope = value.workspace if batches else value.source['source_anchor']['workspace']
             if workspace is None or workspace == scope:
                 result.append(value)
+        _check(cancelled)
         return tuple(result)
 
 
 def part_plan(root, payload, *, library=None, current=False, exact=True, cancelled=lambda: False):
     """Resolve the exact current plan; the document cannot retarget its source."""
+    _check(cancelled)
     draft = NarrationDraft.from_dict(payload['draft'])
+    _check(cancelled)
     reference = validate_reference(payload['source_reference'], draft)
+    _check(cancelled)
     plan = BookStore(root).load(reference['plan'])
+    _check(cancelled)
     index = reference['index']
     expected = plan.document(index)
+    _check(cancelled)
     # Managed output is rebound by the existing Studio opener after restore.
     # It is never part of the executable source or export authority.
     candidate = dict(payload, output_dir=None)
@@ -205,17 +221,21 @@ def part_plan(root, payload, *, library=None, current=False, exact=True, cancell
         from ..application import open_existing_library
         from ..reader.book_source import validate_source
         library = library or open_existing_library(root, cancelled=cancelled)
+        _check(cancelled)
         source = plan.source
         validate_source(library, source['text'], source['source_anchor'],
                         source['source_metadata'], source['source_topic'], cancelled=cancelled)
+        _check(cancelled)
         if plan.landmarks_json:
             from .book_landmarks import validate_current
             validate_current(library, source, plan.landmarks, cancelled=cancelled)
+    _check(cancelled)
     return plan, index
 
 
 def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Passive historical source validation; never restore runtime approval."""
+    _check(cancelled)
     root = Path(root)
     store = BookStore(root)
     paths = state_paths(root, cancelled=cancelled)
@@ -223,10 +243,12 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
     for path in paths:
         _check(cancelled)
         value = store.load(path.stem, path.parent.name)
+        _check(cancelled)
         if isinstance(value, BookPlan):
             source = value.source
             anchor = validate_anchor(source['source_anchor'], source['text'])
             validate_anchor_database(db, anchor, cancelled=cancelled)
+            _check(cancelled)
             row = db.execute('SELECT author,title,volume,edition_label FROM source_metadata '
                 'WHERE workspace=? AND edition=? AND revision=?',
                 (anchor.workspace, anchor.edition, anchor.revision)).fetchone()
@@ -239,6 +261,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
                                   (anchor.revision, position.ordinal)).fetchone()
                 if size is None or size[1] != 'text' or size[0] != len(expected):
                     raise ValueError('The saved book page bytes differ from their sealed source.')
+                _check(cancelled)
                 actual = db.execute('SELECT raw FROM page WHERE revision=? AND ordinal=?',
                                     (anchor.revision, position.ordinal)).fetchone()
                 if actual is None or actual[0] != expected:
@@ -247,12 +270,15 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         else:
             batches.append(value)
     for batch in batches:
+        _check(cancelled)
         try:
             validate_plans(batch, tuple(plans[item.plan_id] for item in batch.items))
         except KeyError as exc:
             raise ValueError('The saved batch refers to a missing book plan.') from exc
+    _check(cancelled)
     projects = root / 'audio-projects'
     if not optional_present(projects):
+        _check(cancelled)
         return
     _ordinary(projects, True)
     count = 0
@@ -265,12 +291,15 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
             directory = projects / entry.name
             _ordinary(directory, True)
             for name in ('project.json', 'project.json.recovery.json'):
+                _check(cancelled)
                 path = directory / 'studio' / name
                 if not optional_present(path):
                     continue
                 value = read_json(path, limit=64 * 1024**2)
+                _check(cancelled)
                 reference = value.get('source_reference') if type(value) is dict else None
                 if type(reference) is dict and reference.get('kind') == REFERENCE_KIND:
                     if reference.get('plan') not in plans:
                         raise ValueError('A managed book part has no retained source plan.')
-                    part_plan(root, value, exact=False)
+                    part_plan(root, value, exact=False, cancelled=cancelled)
+    _check(cancelled)

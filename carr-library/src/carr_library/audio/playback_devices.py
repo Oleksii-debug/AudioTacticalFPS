@@ -64,13 +64,18 @@ class PlaybackDevice:
 
 
 def _text(raw, label):
+    # WinMM exposes a NUL-terminated UTF-16 string in a bounded buffer.
+    # Only complete, aligned code units preceding its terminator are text.
+    if len(raw) % 2:
+        raise RuntimeError(f'Windows returned an invalid {label}. Reload devices.')
+    end = next((i for i in range(0, len(raw), 2)
+                if raw[i:i + 2] == b'\0\0'), None)
+    if end is None:
+        raise RuntimeError(f'Windows returned an unterminated {label}. Reload devices.')
     try:
-        value = raw.decode('utf-16-le', 'strict')
+        return raw[:end].decode('utf-16-le', 'strict')
     except UnicodeError as exc:
         raise RuntimeError(f'Windows returned an invalid {label}. Reload devices.') from exc
-    if '\0' not in value:
-        raise RuntimeError(f'Windows returned an unterminated {label}. Reload devices.')
-    return value.split('\0', 1)[0]
 
 
 def _winmm():

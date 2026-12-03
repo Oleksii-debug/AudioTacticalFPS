@@ -6,6 +6,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -633,6 +634,140 @@ def test_unowned_lock_replacement_still_rejects_a_hardlink_alias(tmp_path, monke
         lock.acquire()
     assert not lock.held
     assert outside.read_bytes() == b'Preserve this unrelated state.'
+
+
+def _partial_windows_lock_identity(monkeypatch, path, *, before_open=lambda: None):
+    """Model CPython's directory-entry fallback while retaining real file handles."""
+    from carr_library.audio import jobs
+    from carr_library.operations import _state
+    original_lstat = Path.lstat
+    native_open = jobs._windows_descriptor
+    descriptors = []
+
+    def partial(selected, *args, **kwargs):
+        info = original_lstat(selected, *args, **kwargs)
+        if Path(selected) == path:
+            values = {name: getattr(info, name) for name in dir(info) if name.startswith('st_')}
+            values.update(st_dev=0, st_ino=0, st_nlink=0)
+            return SimpleNamespace(**values)
+        return info
+
+    def metadata(selected, access, *, directory=False, share=0x7):
+        assert Path(selected) == path
+        assert access == 0x80 and share == 0x7 and not directory
+        before_open()
+        if sys.platform == 'win32':
+            descriptor = native_open(selected, access, directory=directory, share=share)
+        else:
+            # Exercise the same retained-descriptor validation on POSIX. The
+            # Windows job executes the real shared, non-following native open.
+            descriptor = os.open(selected, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        descriptors.append(descriptor)
+        return descriptor
+
+    monkeypatch.setattr(Path, 'lstat', partial)
+    monkeypatch.setattr(_state, 'sys', SimpleNamespace(platform='win32'), raising=False)
+    monkeypatch.setattr(jobs, '_windows_descriptor', metadata)
+    return descriptors
+
+
+@pytest.mark.parametrize('boundary', ('construction', 'acquisition'))
+def test_partial_windows_lock_identity_uses_shared_metadata(tmp_path, monkeypatch, boundary):
+    from carr_library.operations import _locks, _state
+    path = tmp_path / '.metadata.lock'
+    path.touch()
+    lock = _locks.NativeLock(path) if boundary == 'acquisition' else None
+    with monkeypatch.context() as fault:
+        descriptors = _partial_windows_lock_identity(fault, path)
+        try:
+            lock = lock or _locks.NativeLock(path)
+            assert lock.acquire() and lock.held
+            info, held = _state.regular(path), os.fstat(lock.lock._context.lock_file_fd)
+            assert info.st_nlink == held.st_nlink == 1
+            assert (info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+            assert descriptors and info.st_size == held.st_size == 0
+        finally:
+            if lock is not None and lock.held:
+                lock.release()
+    for descriptor in descriptors:
+        with pytest.raises(OSError):
+            os.fstat(descriptor)
+
+
+def test_partial_windows_lock_identity_revalidates_a_hardlink_replacement(tmp_path, monkeypatch):
+    from carr_library.operations import _locks
+    path, outside = tmp_path / '.metadata.lock', tmp_path / 'foreign'
+    path.touch()
+    outside.write_bytes(b'Keep these unrelated bytes.')
+    lock = _locks.NativeLock(path)
+    replaced = []
+
+    def replace():
+        path.unlink()
+        os.link(outside, path)
+        replaced.append(True)
+
+    with monkeypatch.context() as fault:
+        descriptors = _partial_windows_lock_identity(fault, path, before_open=replace)
+        fault.setattr(lock.lock, 'acquire', lambda **kwargs: pytest.fail('An alias reached native locking.'))
+        with pytest.raises(ValueError, match='hard-link'):
+            lock.acquire()
+    assert replaced == [True] and descriptors and not lock.held
+    assert outside.read_bytes() == path.read_bytes() == b'Keep these unrelated bytes.'
+    for descriptor in descriptors:
+        with pytest.raises(OSError):
+            os.fstat(descriptor)
+
+
+@pytest.mark.parametrize('invalid', ('directory', 'reparse', 'unidentified'))
+def test_partial_windows_lock_identity_rejects_invalid_handle_metadata(tmp_path, monkeypatch, invalid):
+    from carr_library.operations import _locks
+    path = tmp_path / '.metadata.lock'
+    path.touch()
+    lock = _locks.NativeLock(path)
+    original_fstat = os.fstat
+    with monkeypatch.context() as fault:
+        descriptors = _partial_windows_lock_identity(fault, path)
+
+        def attributes(descriptor):
+            info = original_fstat(descriptor)
+            if descriptor not in descriptors:
+                return info
+            values = {name: getattr(info, name) for name in dir(info) if name.startswith('st_')}
+            if invalid == 'directory':
+                values['st_mode'] = stat.S_IFDIR | 0o700
+            elif invalid == 'reparse':
+                values['st_file_attributes'] = getattr(info, 'st_file_attributes', 0) | 0x400
+            else:
+                values.update(st_dev=0, st_ino=0, st_nlink=0)
+            return SimpleNamespace(**values)
+
+        fault.setattr(os, 'fstat', attributes)
+        fault.setattr(lock.lock, 'acquire', lambda **kwargs: pytest.fail('Invalid metadata reached native locking.'))
+        with pytest.raises(ValueError):
+            lock.acquire()
+    assert descriptors and not lock.held and path.read_bytes() == b''
+    for descriptor in descriptors:
+        with pytest.raises(OSError):
+            os.fstat(descriptor)
+
+
+def test_partial_windows_lock_identity_preserves_denied_native_query(tmp_path, monkeypatch):
+    from carr_library.operations import _locks
+    path = tmp_path / '.metadata.lock'
+    path.touch()
+    lock = _locks.NativeLock(path)
+    denied = PermissionError('fixture denied native metadata')
+
+    def refuse():
+        raise denied
+
+    with monkeypatch.context() as fault:
+        descriptors = _partial_windows_lock_identity(fault, path, before_open=refuse)
+        with pytest.raises(PermissionError) as caught:
+            lock.acquire()
+    assert caught.value is denied and descriptors == []
+    assert not lock.held and path.read_bytes() == b''
 
 
 def test_runtime_leases_outside_backup_state_and_truthful_capabilities(tmp_path):

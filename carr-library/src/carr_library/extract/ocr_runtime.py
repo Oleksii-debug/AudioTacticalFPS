@@ -7,6 +7,7 @@ downloads, PATH mutation or fallback from a broken explicitly selected bundle.
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import platform
@@ -15,6 +16,8 @@ import shutil
 import stat
 import sys
 
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
 from .ocr_languages import valid_model_code, model_ids, parse_language_report
 
 MANIFEST = 'ocr-manifest.json'
@@ -55,18 +58,16 @@ def _stat(path, *, directory=False):
     return info
 
 
-def _stamp(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
-
-
 def _read(path, limit, remaining, *, retain=False):
     before = _stat(path)
+    identity = file_identity(before)
     if before.st_size > limit:
         raise OcrRuntimeError('Portable OCR file exceeds its size limit.')
     digest, content, count = sha256(), [], 0
     with path.open('rb') as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if file_identity(os.fstat(stream.fileno())) != identity:
             raise OcrRuntimeError('Portable OCR file changed during validation.')
+        native_before = stream_change_time(stream)
         while chunk := stream.read(1024 * 1024):
             remaining()
             count += len(chunk)
@@ -75,11 +76,19 @@ def _read(path, limit, remaining, *, retain=False):
             digest.update(chunk)
             if retain:
                 content.append(chunk)
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != identity):
             raise OcrRuntimeError('Portable OCR file changed during validation.')
-    if count != before.st_size or _stamp(_stat(path)) != _stamp(before):
+    if count != before.st_size or file_identity(_stat(path)) != identity:
         raise OcrRuntimeError('Portable OCR file changed during validation.')
     return count, digest.hexdigest(), b''.join(content)
+
+
+def _finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise OcrRuntimeError('Non-finite portable OCR manifest number.')
+    return number
 
 
 def _unique_object(pairs):
@@ -234,6 +243,9 @@ def _inventory(root, remaining):
             for entry in entries:
                 remaining()
                 path = directory / entry.name
+                if (directory == root and entry.name != MANIFEST
+                        and entry.name.casefold() == MANIFEST.casefold()):
+                    raise OcrRuntimeError('Ambiguous portable OCR manifest path.')
                 if entry.is_dir(follow_symlinks=False):
                     directories += 1
                     if directories > MAX_FILES:
@@ -262,7 +274,15 @@ def verify_ocr_bundle(root, *, remaining=lambda: None):
             _stat(ancestor, directory=True)
         remaining()
         _, manifest_hash, raw = _read(root / MANIFEST, MAX_MANIFEST, remaining, retain=True)
-        data = json.loads(raw, object_pairs_hook=_unique_object)
+        # Match the offline model-pack parser: non-standard JSON constants
+        # are not valid manifest metadata, and decoder nesting failures must
+        # remain an ordinary domain rejection rather than escape to the UI.
+        try:
+            data = json.loads(raw, object_pairs_hook=_unique_object,
+                              parse_float=_finite_float,
+                              parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON.')))
+        except RecursionError:
+            raise OcrRuntimeError('Invalid portable OCR manifest JSON.') from None
         required = {'schema', 'executable', 'tessdata', 'files', 'target'}
         if (not isinstance(data, dict) or not required <= set(data)
                 or set(data) - required - {'version', 'provenance'}
@@ -313,6 +333,8 @@ def verify_ocr_bundle(root, *, remaining=lambda: None):
         ))
         return OcrRuntime(str(root / executable), root / tessdata, data['target'],
                           manifest_hash, tuple(hashes), languages, root)
+    except (InterruptedError, TimeoutError):
+        raise
     except (OSError, UnicodeError, ValueError, TypeError) as exc:
         if isinstance(exc, OcrRuntimeError):
             raise

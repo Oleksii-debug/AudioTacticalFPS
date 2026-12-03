@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+import pytest
+
 from carr_library.application import LibraryApp
 from carr_library.library_backup import verify_backup
 
@@ -23,6 +25,7 @@ def success(*arguments):
     return json.loads(result.stdout.decode('utf-8'))
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions(tmp_path):
     app = LibraryApp(tmp_path / 'Бібліотека')
     workspace = app.create_workspace('Джерела')
@@ -54,6 +57,7 @@ def test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revis
         assert len(LibraryApp(destination).search(workspace, 'Railway')) == number
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_actual_cli_requires_existing_library_and_never_initializes_implicitly(tmp_path):
     repository = tmp_path / 'repository'
     absent_library = tmp_path / 'absent-library'
@@ -66,6 +70,7 @@ def test_actual_cli_requires_existing_library_and_never_initializes_implicitly(t
     assert success('list', '--repository', repository)['snapshots'] == []
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_actual_cli_no_clobber_and_wrong_independent_digest_refuse_publication(tmp_path):
     app = LibraryApp(tmp_path / 'library')
     app.create_workspace('One library')
@@ -88,6 +93,7 @@ def test_actual_cli_no_clobber_and_wrong_independent_digest_refuse_publication(t
     assert missing.returncode == 2 and not destination.exists()
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_existing_cli_dispatch_remains_available(tmp_path):
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
     for route in ('sync', 'operations', 'assistant', 'import-text'):

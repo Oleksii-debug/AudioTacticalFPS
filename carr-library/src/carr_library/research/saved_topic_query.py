@@ -1,6 +1,7 @@
 """Persistent topic query definitions; execution delegates to existing topic search."""
 from dataclasses import dataclass
 import unicodedata
+from time import monotonic
 
 from .topic_tree import TopicTree, _id, _name
 from .topic_search import search_topic
@@ -24,6 +25,17 @@ def _definition(name, query, field, limit):
     if field not in ('quote', 'note') or type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError('invalid saved query options')
     return name, query, field, limit
+
+
+# Keep malformed retained values from crossing the SQLite/Python boundary.
+# Four bytes per allowed Unicode code point covers UTF-8 and UTF-16 databases;
+# _row still enforces the original character and value contracts.
+_SAVED_QUERY_COLUMNS = ','.join(
+    f"CASE WHEN typeof({column})='text' AND length(CAST({column} AS BLOB))<={maximum * 4} "
+    f"THEN {column} END"
+    for column, maximum in (('id', 256), ('name', 512), ('query', 500), ('field', 5))
+) + ",CASE WHEN typeof(result_limit)='integer' THEN result_limit END" \
+    + ",CASE WHEN typeof(archived)='integer' THEN archived END"
 
 
 class SavedTopicQueries:
@@ -65,7 +77,7 @@ class SavedTopicQueries:
         self._topic(topic)
         if type(include_archived) is not bool:
             raise ValueError('explicit archive flag required')
-        rows = self.db.execute('SELECT id,name,query,field,result_limit,archived '
+        rows = self.db.execute('SELECT ' + _SAVED_QUERY_COLUMNS + ' '
                                'FROM research_saved_query WHERE workspace=? AND topic=? '
                                'AND (archived=0 OR ?=1) ORDER BY name,id',
                                (self.workspace, topic, int(include_archived)))
@@ -79,12 +91,37 @@ class SavedTopicQueries:
         return SavedQuery(_id(identity), *_definition(name, query, field, limit), bool(archived))
 
     def run(self, topic, identity, *, timeout=5.0, cancelled=lambda: False):
+        if (type(timeout) not in (int, float) or not 0 < timeout <= 60
+                or not callable(cancelled)):
+            raise ValueError('invalid search budget')
+        deadline = monotonic() + timeout
+        latched = False
+
+        def stopped():
+            nonlocal latched
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+            return latched
+
+        def check():
+            if stopped():
+                raise TimeoutError('topic search cancelled or timed out')
+
+        check()
         self._topic(topic)
-        row = self.db.execute('SELECT id,name,query,field,result_limit,archived '
+        check()
+        row = self.db.execute('SELECT ' + _SAVED_QUERY_COLUMNS + ' '
                               'FROM research_saved_query WHERE workspace=? AND topic=? AND id=? AND archived=0',
                               (self.workspace, topic, _id(identity))).fetchone()
+        check()
         if row is None:
             raise ValueError('unknown or archived query')
         q = self._row(row)
-        return search_topic(self.store, self.workspace, topic, q.query, field=q.field, limit=q.limit,
-                            timeout=timeout, cancelled=cancelled)
+        check()
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError('topic search cancelled or timed out')
+        # Never expand the admitted allowance on a coarse clock.
+        result = search_topic(self.store, self.workspace, topic, q.query, field=q.field, limit=q.limit,
+                              timeout=min(remaining, timeout), cancelled=stopped)
+        check()
+        return result

@@ -133,6 +133,16 @@ def classify_extended(data, suffix):
     return format.mime
 
 
+def _finite_deadline(value):
+    """Reject nonnumeric and unrepresentable monotonic deadlines consistently."""
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _valid_locator(value):
     """Locations are bounded data, never file paths to open or code to run."""
     remaining = 256
@@ -153,8 +163,14 @@ def _valid_locator(value):
                        and visit(child, depth + 1) for key, child in item.items())
         return False
 
-    return (isinstance(value, (dict, list, tuple)) and visit(value)
-            and len(json.dumps(value, ensure_ascii=False)) <= 4096)
+    if not isinstance(value, (dict, list, tuple)) or not visit(value):
+        return False
+    serialized = json.dumps(value, ensure_ascii=False)
+    try:
+        serialized.encode('utf-8', errors='strict')
+    except UnicodeError:
+        return False
+    return len(serialized) <= 4096
 
 
 def extract_document(data, suffix, *, max_bytes=64 * 1024 * 1024,
@@ -165,7 +181,7 @@ def extract_document(data, suffix, *, max_bytes=64 * 1024 * 1024,
             or type(max_bytes) is not int or not 0 < len(data) <= max_bytes
             or type(max_chars) is not int or max_chars < 1
             or (cancelled is not None and not callable(cancelled))
-            or (deadline is not None and (type(deadline) not in (int, float) or not math.isfinite(deadline)))):
+            or (deadline is not None and not _finite_deadline(deadline))):
         raise ValueError('Invalid document extraction request.')
 
     def check():

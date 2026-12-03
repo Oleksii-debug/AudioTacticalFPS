@@ -38,18 +38,42 @@ def test_initial_view_and_filters_never_discover_voices(monkeypatch):
     assert "Not enumerated" in summary
 
 
-def test_all_22_capabilities_full_source_labels_and_geography_are_readable():
+def test_all_24_capabilities_full_source_labels_and_geography_are_readable():
     controller = LanguageMatrixController()
     selected, = controller.filter("Китайська — стандартна мандаринська")
     detail = controller.details(selected)
     assert selected.language.label_uk in detail
-    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 22
+    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 24
     assert all(label in detail for label in CAPABILITY_LABELS.values())
     assert "Canonical locale: not supplied" in detail
     assert "Canonical voice ID: not supplied" in detail
     assert controller.catalog.source.url in detail
     assert all(association.source_text in detail for association in selected.language.associations)
     assert all(country in detail for country in selected.language.countries)
+
+
+def test_execution_records_keep_asr_and_cloning_separate_without_qualifying_the_language():
+    from carr_library.language_qualification import parse_run_evidence
+
+    controller = LanguageMatrixController()
+    row, = controller.filter("Українська")
+    record = dict(language_id=row.language.id, capability='asr', locale='uk', engine='Fixture local engine',
+                  runtime_identity='Pinned fixture', source_commit='a' * 40, proof_sha256='b' * 64,
+                  result='failed', detail='The test voice was recognized in a different language.')
+    bundle = {'schema': 'carr.language-run-evidence/1', 'catalog_sha256': controller.catalog.source.sha256,
+              'observations': [record, {**record, 'result': 'passed', 'proof_sha256': 'c' * 64,
+                                       'detail': 'A separate run recognized the selected words.'}]}
+    controller.set_evidence(parse_run_evidence(bundle, controller.catalog))
+    controller.set_inventory(synthetic_inventory())
+    found, = controller.filter(capability='asr', status='executed')
+    assert found.language.id == row.language.id
+    assert [value.result for value in found.capability('asr').observations] == ['failed', 'passed']
+    assert found.capability('voice_cloning').status == 'untested'
+    assert 'Evidence SHA-256 ' + 'c' * 64 in controller.details(found)
+    assert controller.matrix.summary()['qualified_entries'] == 0
+    assert controller.matrix.summary()['execution_observations'] == 2
+    with pytest.raises(ValueError, match='canonical language catalog'):
+        parse_run_evidence({**bundle, 'catalog_sha256': '0' * 64}, controller.catalog)
 
 
 def test_filter_preserves_canonical_order_and_preferred_selection_when_hidden():
@@ -176,3 +200,95 @@ def test_existing_registry_notice_records_are_readable_without_language_inferenc
     controller.set_inventory(inventory)
     assert "uk-UA, en-US" in controller.inventory_text()
     assert controller.matrix.summary()["qualified_entries"] == 0
+
+
+# RES-13: interface language must never become a voice or evidence qualification.
+def _matrix_translator(language):
+    from carr_library.ui.language_matrix_labels import MATRIX_UK
+    from carr_library.ui.studio_dialog_language import dialog_translator
+    return dialog_translator(SimpleNamespace(ui_language=language), MATRIX_UK)
+
+
+@pytest.mark.parametrize('language,summary,detail,inventory', [
+    ('en', 'Canonical selected entries: 135', 'Capability evidence: 24 categories',
+     'Installed voices have not been enumerated'),
+    ('uk', 'Канонічні вибрані записи: 135', 'Докази можливостей: категорій — 24',
+     'Установлені голоси ще не перелічено'),
+])
+def test_res13_language_matrix_localized_presentation_keeps_catalog_source(language, summary, detail, inventory, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Rendering must not enumerate voices.')
+    monkeypatch.setattr(matrix_module, '_voice_registry', forbidden)
+    controller = LanguageMatrixController()
+    tr = _matrix_translator(language)
+    row, = controller.filter('Українська')
+    assert summary in controller.summary(tr)
+    assert detail in controller.details(row, tr)
+    assert inventory in controller.inventory_text(tr)
+    assert row.language.label_uk in controller.details(row, tr)
+    assert controller.catalog.source.url in controller.details(row, tr)
+    assert all(association.source_text in controller.details(row, tr)
+               for association in row.language.associations)
+    assert controller.inventory is None
+    assert controller.matrix.summary()['qualified_entries'] == 0
+
+
+def test_res13_language_matrix_uk_inventory_retains_raw_adapter_identity_and_unmatched_voices():
+    controller = LanguageMatrixController()
+    inventory = synthetic_inventory()
+    controller.set_inventory(inventory)
+    tr = _matrix_translator('uk')
+    text = controller.inventory_text(tr)
+    assert 'Перелічено голосів: 2' in text
+    assert 'Автоматичних мовних прив’язок не створено.' in text
+    assert 'Кваліфіковані мовні записи: 0' in controller.summary(tr)
+    for voice in inventory.voices:
+        assert voice.name in text and voice.engine in text and voice.license in text
+        assert all(tag in text for tag in voice.languages)
+    assert inventory.notices[0] in text
+    assert controller.matrix.summary()['unmatched_voices'] == 2
+
+
+def test_res13_language_matrix_uk_execution_details_preserve_proof_and_raw_diagnostics():
+    from carr_library.language_qualification import parse_run_evidence
+    controller = LanguageMatrixController()
+    row, = controller.filter('Українська')
+    record = dict(language_id=row.language.id, capability='asr', locale='uk-UA', engine='fixture',
+                  runtime_identity='Pinned {runtime}', source_commit='a' * 40, proof_sha256='b' * 64,
+                  result='failed', detail='Synthetic diagnostic {do not format}.')
+    report = parse_run_evidence(dict(schema='carr.language-run-evidence/1',
+        catalog_sha256=controller.catalog.source.sha256, observations=[record]), controller.catalog)
+    controller.set_evidence(report)
+    tr = _matrix_translator('uk')
+    row, = controller.filter(capability='asr', status='executed')
+    text = controller.details(row, tr)
+    assert 'Транскрипція мовлення: Виконання задокументовано' in text
+    for value in (record['runtime_identity'], record['source_commit'], record['proof_sha256'],
+                  record['detail'], record['locale'], record['engine']):
+        assert value in text
+    assert controller.matrix.summary()['qualified_entries'] == 0
+    assert 'Імпортовані спостереження виконання: 1' in controller.summary(tr)
+
+
+def test_res13_language_matrix_dictionary_and_mnemonics_are_complete():
+    from string import Formatter
+    from carr_library.ui.language_matrix_labels import MATRIX_UK
+    from carr_library.ui.studio_dialog_language import accessible_caption
+    from carr_library.ui.progress_labels import caption
+    for source, translation in MATRIX_UK.items():
+        fields = lambda value: sorted(field for _, field, _, _ in Formatter().parse(value)
+                                      if field is not None)
+        assert translation and source != translation
+        assert fields(source) == fields(translation)
+    assert set(matrix_module.CAPABILITY_LABELS.values()) <= set(MATRIX_UK)
+    assert set(matrix_module.STATUS_LABELS.values()) <= set(MATRIX_UK)
+    labels = ('&Search selected languages or countries', '&Region filter', '&Capability filter',
+              'Evidence s&tatus filter', 'Re&fresh installed voices', 'Open local &execution evidence...',
+              'Cancel local &operation', 'C&lose')
+    for language in ('en', 'uk'):
+        tr = _matrix_translator(language)
+        keys = [tr(label).split('&')[1][0].casefold() for label in labels]
+        assert len(keys) == len(set(keys)) == 8
+        assert all('&' not in accessible_caption(tr(label)) for label in labels)
+    assert caption('uk', 'Enumerating configured local voices') == 'Перелік налаштованих локальних голосів'
+    assert caption('uk', 'Reading local language execution evidence') == 'Читання локальних доказів виконання для мов'

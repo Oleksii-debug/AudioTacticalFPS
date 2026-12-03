@@ -35,6 +35,8 @@ def _model_observations(exe, languages, remaining, run):
                         raise ValueError('traineddata observation limit')
                     digest.update(chunk)
             observed[lang] = digest.hexdigest()
+    except InterruptedError:
+        raise
     except (OSError, ValueError, subprocess.SubprocessError):
         pass
     return observed
@@ -60,6 +62,8 @@ def orientation_candidate(image, config, exe, remaining, run, recognize, *, nati
                     try:
                         report = run([exe, '--list-langs']).stdout.decode('utf-8')
                         args, model = stage_pinned_models(report, 'osd', Path(tmp) / 'verified osd', remaining, osd=True)
+                    except InterruptedError:
+                        raise
                     except (OSError, ValueError, subprocess.SubprocessError):
                         result['status'] = 'pinned_osd_unavailable_or_invalid'
                         return result
@@ -92,6 +96,8 @@ def orientation_candidate(image, config, exe, remaining, run, recognize, *, nati
         # Optional observational provenance must not discard successful OCR.
         if not pinned:
             result['traineddata_sha256_observed'] = _model_observations(exe, config.languages, remaining, run)
+    except InterruptedError:
+        raise
     except ImportError:
         result['status'] = 'wrapper_missing'
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, UnicodeError) as exc:

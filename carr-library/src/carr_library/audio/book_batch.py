@@ -81,7 +81,14 @@ def validate_plans(batch, plans):
 
 
 def select_books(plans, *, title='Book audio batch'):
-    plans = tuple(plans)
+    from itertools import islice
+    try:
+        iterator = iter(plans)
+    except TypeError as exc:
+        raise ValueError('Choose existing typed book plans.') from exc
+    plans = tuple(islice(iterator, MAX_BOOKS + 1))
+    if len(plans) > MAX_BOOKS:
+        raise ValueError('Choose between 1 and 32 distinct reviewed book plans.')
     if not plans or not all(isinstance(plan, BookPlan) for plan in plans):
         raise ValueError('Choose existing typed book plans.')
     source = plans[0].source
@@ -127,85 +134,145 @@ class BookBatchService:
         with self.books.library.read(batch.workspace):
             pass
 
-    def plans(self, batch):
+    def plans(self, batch, *, cancelled=lambda: False):
+        def check():
+            if cancelled():
+                raise InterruptedError('Book plan loading cancelled.')
+        check()
         self._scope(batch)
-        return validate_plans(batch, tuple(self.books.load(item.plan_id) for item in batch.items))
+        plans = []
+        for item in batch.items:
+            check()
+            plans.append(self.books.load(item.plan_id))
+            check()
+        result = validate_plans(batch, tuple(plans))
+        check()
+        return result
 
     def saved(self, *, cancelled=lambda: False):
         with self.books.library.read(self.books.workspace):
             pass
         return self.books.store.saved(workspace=self.books.workspace, batches=True, cancelled=cancelled)
 
+    def _check(self, cancelled, guard):
+        if self.books._stopping(cancelled):
+            raise InterruptedError('Book batch operation cancelled.')
+        guard()
+        if self.books._stopping(cancelled):
+            raise InterruptedError('Book batch operation cancelled.')
+
     def review(self, batch, outputs, *, plans=None, cancelled=lambda: False, guard=lambda: None):
+        stopping = lambda: self.books._stopping(cancelled)
+        self._check(cancelled, guard)
         self._scope(batch)
-        plans = self.plans(batch) if plans is None else validate_plans(batch, plans)
+        self._check(cancelled, guard)
+        plans = self.plans(batch, cancelled=stopping) if plans is None else validate_plans(batch, plans)
+        self._check(cancelled, guard)
         if type(outputs) not in (tuple, list) or len(outputs) != len(plans):
             raise ValueError('Explicitly select one output parent for every book, in order.')
-        reviews = tuple(self.books.review(plan, output, cancelled=cancelled, guard=guard)
-                        for plan, output in zip(plans, outputs))
+        reviews = []
+        for plan, output in zip(plans, outputs):
+            self._check(cancelled, guard)
+            reviews.append(self.books.review(plan, output, cancelled=stopping, guard=guard))
+            self._check(cancelled, guard)
         names = [name.casefold() for review in reviews for name in review.destinations]
         if len(set(names)) != len(names):
             raise ValueError('The reviewed batch destinations collide.')
         # A later source capture or output inspection must not hide revocation
         # of an earlier selected source before the user sees the review.
         for plan in plans:
-            self.books._validate(plan, cancelled, guard)
-        return BookBatchReview(batch.fingerprint, reviews)
+            self._check(cancelled, guard)
+            self.books._validate(plan, stopping, guard)
+            self._check(cancelled, guard)
+        result = BookBatchReview(batch.fingerprint, tuple(reviews))
+        self._check(cancelled, guard)
+        return result
 
     def prepare(self, batch, outputs, *, approval, plans=None, cancelled=lambda: False, guard=lambda: None):
-        plans = self.plans(batch) if plans is None else validate_plans(batch, plans)
-        review = self.review(batch, outputs, plans=plans, cancelled=cancelled, guard=guard)
+        stopping = lambda: self.books._stopping(cancelled)
+        self._check(cancelled, guard)
+        plans = self.plans(batch, cancelled=stopping) if plans is None else validate_plans(batch, plans)
+        self._check(cancelled, guard)
+        review = self.review(batch, outputs, plans=plans, cancelled=stopping, guard=guard)
         if approval != review.fingerprint:
             raise ValueError('Review the exact ordered books and destinations before Prepare.')
         for plan in plans:
-            self.books.save(plan, cancelled=cancelled, guard=guard)
+            self._check(cancelled, guard)
+            self.books.save(plan, cancelled=stopping, guard=guard)
         # All referenced reviews exist before the immutable batch is committed.
-        self.books.store.save(batch, cancelled=cancelled, guard=guard)
+        self._check(cancelled, guard)
+        self.books.store.save(batch, cancelled=stopping, guard=guard)
         for plan, item in zip(plans, review.books):
+            self._check(cancelled, guard)
             self.books.prepare(plan, item.output_parent, approval=item.fingerprint,
-                               cancelled=cancelled, guard=guard)
-        return self.review(batch, outputs, cancelled=cancelled, guard=guard)
+                               cancelled=stopping, guard=guard)
+        self._check(cancelled, guard)
+        return self.review(batch, outputs, cancelled=stopping, guard=guard)
 
     def status(self, identity, *, cancelled=lambda: False):
         from ..backup_files import optional_present
         from .jobs import read_json
+
+        def check():
+            if cancelled():
+                raise InterruptedError('Book status read cancelled.')
+
+        check()
         batch = self.load(identity)
+        check()
         rows = []
-        for plan in self.plans(batch):
+        for plan in self.plans(batch, cancelled=cancelled):
+            check()
             parts = []
             for index in range(1, len(plan.parts) + 1):
-                if cancelled():
-                    raise InterruptedError('Book status read cancelled.')
+                check()
                 present = self.books._document(plan, index) is not None
+                check()
                 _, document, audio = self.books.managed.paths(plan.job_id(index))
                 journal = audio / 'render-journal.json'
-                stored = read_json(journal, limit=1024**2) if optional_present(journal) else None
-                state = stored.get('state', 'unknown') if type(stored) is dict else 'prepared' if present else 'not-prepared'
-                if state not in ('prepared', 'not-prepared', 'complete', 'running', 'cancelled', 'failed', 'unknown'):
+                check()
+                has_journal = optional_present(journal)
+                check()
+                if has_journal:
+                    stored = read_json(journal, limit=1024**2)
+                    check()
+                    state = stored.get('state', 'unknown') if type(stored) is dict and present else 'unknown'
+                else:
+                    state = 'prepared' if present else 'not-prepared'
+                if type(state) is not str or state not in ('prepared', 'not-prepared', 'complete', 'running', 'cancelled', 'failed', 'unknown'):
                     state = 'unknown'
                 parts.append({'index': index, 'project': plan.job_id(index), 'recorded_state': state})
             rows.append({'plan': plan.id, 'title': plan.source['title'], 'parts': parts})
+            check()
+        check()
         return {'batch': batch.id, 'books': rows, 'verified_outputs': False,
                 'notice': 'Recorded managed render state only. Run rechecks all accepted audio and requires a fresh output review.'}
 
     def run(self, identity, outputs, *, approval, cancelled=lambda: False,
             cancel_action=lambda: 'pause', guard=lambda: None, progress=None):
+        from ..operations import ResourceCancelled
         from .jobs import checked_directory, project_lock
+        stopping = lambda: self.books._stopping(cancelled)
+        self._check(cancelled, guard)
         batch = self.load(identity)
-        plans = self.plans(batch)
-        review = self.review(batch, outputs, cancelled=cancelled, guard=guard)
+        self._check(cancelled, guard)
+        plans = self.plans(batch, cancelled=stopping)
+        self._check(cancelled, guard)
+        review = self.review(batch, outputs, plans=plans, cancelled=stopping, guard=guard)
         if not review.prepared or approval != review.fingerprint:
             raise ValueError('Prepare and explicitly review this exact batch before Run.')
+        self._check(cancelled, guard)
         runtime = checked_directory(self.books.library.root / 'runtime' / 'book-batches' / batch.id, create=True)
         rows = []
         with project_lock(runtime):
             for number, (plan, book_review) in enumerate(zip(plans, review.books), 1):
-                if cancelled() or self.books._closed.is_set():
+                if stopping():
                     break
                 def current():
-                    guard()
+                    self._check(cancelled, guard)
                     if self.load(identity).fingerprint != batch.fingerprint:
                         raise ValueError('The saved ordered selection changed during production.')
+                    self._check(cancelled, guard)
                 def notify(message):
                     if progress is not None:
                         try:
@@ -214,9 +281,9 @@ class BookBatchService:
                             pass
                 try:
                     items = self.books.run(plan.id, book_review.output_parent,
-                        approval=book_review.fingerprint, cancelled=cancelled, guard=current, progress=notify)
-                except InterruptedError:
-                    if not (cancelled() or self.books._closed.is_set()):
+                        approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify)
+                except (InterruptedError, ResourceCancelled):
+                    if not stopping():
                         raise
                     break
                 rows.append({'plan': plan.id, 'items': list(items)})
@@ -228,5 +295,24 @@ class BookBatchService:
         action = cancel_action()
         if action not in ('pause', 'cancel'):
             raise ValueError('Choose the current invocation pause or cancel action.')
+        # Status is a separate passive read, not a publication receipt. Do not
+        # start or finish a full queue scan after a user stop. Keep the actual
+        # accepted rows, even if cancellation arrives after the last export.
+        stored = {'batch': batch.id, 'books': [], 'verified_outputs': False,
+                  'scan_completed': False, 'notice': 'Status scan stopped; use Status separately to read recorded states.'}
+        if not stopping():
+            try:
+                current_status = self.status(batch.id, cancelled=stopping)
+                if not stopping():
+                    stored = dict(current_status, scan_completed=True)
+            except (InterruptedError, ResourceCancelled):
+                if not stopping():
+                    raise
+            except (OSError, ValueError) as error:
+                # A failed passive read must not retract the acknowledged
+                # publications. Preserve an explicit failed scan, never
+                # infer verified output or conceal an unsafe/damaged state.
+                stored.update(scan_error=type(error).__name__,
+                              notice='Status scan failed: ' + str(error))
         return {'batch': batch.id, 'status': 'complete' if complete else 'cancelled' if action == 'cancel' else 'paused',
-                'books': rows, 'stored': self.status(batch.id)}
+                'books': rows, 'stored': stored}

@@ -64,7 +64,8 @@ the existing serial numbers and original dependency-generation timestamps are
 retained. Dependency components, hashes, licenses and graph edges are unchanged
 apart from the root-reference spelling. This is not a claim of a new uv export.
 
-The 17- and 53-dependency locks and FULL FFmpeg 9.1 source lock remain byte-exact.
+The original version reconciliation retained its then-current 17- and
+53-dependency locks and FULL FFmpeg 9.1 source lock byte-for-byte.
 Regression tests compare those complete input files and reconstruct the previous
 SBOM bytes after removing only the reviewed root/revision edits. Setup derives
 the displayed version from its actual sealed wheel. Existing dev1/dev2 artifacts
@@ -74,8 +75,12 @@ that share a development version.
 
 ## Dependency and citation runtime
 
-The current base Windows profile contains 17 pinned dependencies; the semantic
-profile contains 53. Their matching CycloneDX files retain the admitted
+The current base Windows profile contains 18 pinned dependencies; the semantic
+profile contains 55, including the admitted `comtypes==1.5.0` SAPI dependency
+and `py3langid==0.4.0` OCR language detector. Both root requirement lists include
+the SAPI dependency; the detector belongs to the semantic/OCR profile. The managed
+A-to-B gate retains the frozen A inventory of 17 and requires 18 for current B;
+it does not regenerate or relax either hash lock. Their matching CycloneDX files retain the admitted
 dependency names, versions, hashes, licenses and dependency graph. Optional
 spelling and trusted-client components have separate reviewed inputs. Adding an
 optional component does not silently rewrite the base dependency locks.

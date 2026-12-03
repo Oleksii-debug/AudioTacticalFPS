@@ -1,0 +1,126 @@
+"""Synthetic direct-pytest receipt admission, including pytest 9 subtests."""
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+
+import pytest
+
+SCRIPT = Path(__file__).with_name('res15_check_junit.py')
+if not SCRIPT.is_file():
+    SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/res15_check_junit.py'
+require_pass = runpy.run_path(str(SCRIPT))['require_pass']
+
+
+def report(tmp_path, text):
+    path = tmp_path / 'receipt.xml'
+    path.write_text(text, encoding='utf-8')
+    return path
+
+
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_all_pass_and_subtest_counter(tmp_path, wrapped):
+    xml = '<testsuite tests="3" errors="0" failures="0" skipped="0"><testcase name="one"/></testsuite>'
+    if wrapped:
+        xml = '<testsuites>' + xml + '</testsuites>'
+    assert require_pass(report(tmp_path, xml)) == 1
+
+
+@pytest.mark.parametrize('xml', [
+    '<invalid/>', '<testsuites/>', '<testsuites><other/></testsuites>',
+    '<testsuite tests="0" errors="0" failures="0" skipped="0"/>',
+    '<testsuite tests="0" errors="0" failures="0" skipped="0"><testcase/></testsuite>',
+    '<testsuite tests="1" errors="0" failures="0"><testcase/></testsuite>',
+    '<testsuite tests="1" errors="x" failures="0" skipped="0"><testcase/></testsuite>',
+    '<testsuite tests="1" errors="1" failures="0" skipped="0"><testcase/></testsuite>',
+    '<testsuite tests="1" errors="0" failures="1" skipped="0"><testcase/></testsuite>',
+    '<testsuite tests="1" errors="0" failures="0" skipped="1"><testcase/></testsuite>',
+    '<testsuite tests="1" errors="0" failures="0" skipped="0"><testcase><skipped/></testcase></testsuite>',
+    '<testsuite tests="1" errors="0" failures="0" skipped="0"><testcase><failure/></testcase></testsuite>',
+    '<testsuite tests="1" errors="0" failures="0" skipped="0"><testcase><error/></testcase></testsuite>',
+])
+def test_invalid_or_nonpass_receipt(tmp_path, xml):
+    with pytest.raises((ValueError, KeyError)):
+        require_pass(report(tmp_path, xml))
+
+
+@pytest.mark.parametrize('text,pytest_code,gate_code', [
+    ('def test_case(): pass', 0, 0),
+    ('import pytest\n@pytest.mark.skip(reason="fixture")\ndef test_case(): pass', 0, 1),
+    ('import pytest\n@pytest.mark.xfail(reason="fixture")\ndef test_case(): assert False', 0, 1),
+    ('import pytest\n@pytest.mark.xfail(reason="fixture")\ndef test_case(): pass', 1, 1),
+    ('def test_case(): assert False', 1, 1),
+    ('def test_case(subtests):\n    with subtests.test(i=1): assert True', 0, 0),
+])
+def test_real_pytest_receipt(tmp_path, text, pytest_code, gate_code):
+    source = tmp_path / 'test_synthetic.py'
+    source.write_text(text, encoding='utf-8')
+    receipt = tmp_path / 'test.xml'
+    run = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--noconftest',
+                          '-o', 'xfail_strict=true', '--junitxml', str(receipt), str(source)],
+                         cwd=tmp_path, capture_output=True, timeout=30)
+    assert run.returncode == pytest_code, run.stdout.decode(errors='replace')
+    gate = subprocess.run([sys.executable, str(SCRIPT), str(receipt)],
+                          capture_output=True, timeout=30)
+    assert gate.returncode == gate_code, gate.stdout.decode(errors='replace')
+
+
+def test_missing_or_malformed_report_is_fatal(tmp_path):
+    malformed = report(tmp_path, '<testsuite')
+    gate = subprocess.run([sys.executable, str(SCRIPT), str(malformed),
+                           str(tmp_path / 'missing.xml')], capture_output=True, timeout=30)
+    assert gate.returncode == 1
+    assert gate.stdout.count(b'FAIL:') == 2
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('def test_case(): pass', 0),
+    ('import pytest\n@pytest.mark.xfail(strict=False, reason="fixture")\ndef test_case(): pass', 1),
+    ('import pytest\n@pytest.mark.xfail(strict=False, reason="fixture")\ndef test_case(): assert False', 1),
+    ('import pytest\n@pytest.mark.xfail(reason="fixture")\ndef test_case(): pass', 1),
+    ('import pytest\n@pytest.mark.skip(reason="fixture")\ndef test_case(): pass', 1),
+    ('def test_case(): assert False', 1),
+    ('def test_case(subtests):\n    with subtests.test(i=1): assert True', 0),
+    ('def test_case(subtests):\n    with subtests.test(i=1): assert False', 1),
+    ('def not_a_test(): pass', 5),
+])
+def test_required_direct_pytest_report_policy(tmp_path, text, expected):
+    source = tmp_path / 'test_synthetic.py'
+    source.write_text(text, encoding='utf-8')
+    receipt = tmp_path / 'report.xml'
+    run = subprocess.run([sys.executable, str(SCRIPT), '--pytest', '-q', '--noconftest',
+                          '--junitxml', str(receipt), str(source)],
+                         cwd=tmp_path, capture_output=True, timeout=30)
+    assert run.returncode == expected, run.stdout.decode(errors='replace')
+    if expected == 0:
+        assert require_pass(receipt) == 1
+    if 'strict=False' in text or 'mark.skip' in text:
+        assert b'FAIL: required pytest reported' in run.stdout
+
+
+@pytest.mark.parametrize('kind', ['collection-skip', 'deselection'])
+def test_required_direct_mixed_incomplete_run(tmp_path, kind):
+    source = tmp_path / 'test_synthetic.py'
+    source.write_text('def test_good(): pass\ndef test_other(): pass\n', encoding='utf-8')
+    args = [str(source)]
+    if kind == 'collection-skip':
+        other = tmp_path / 'test_skipped.py'
+        other.write_text('import pytest\npytest.skip("fixture", allow_module_level=True)\n', encoding='utf-8')
+        args.append(str(other))
+    else:
+        args += ['-k', 'test_good']
+    run = subprocess.run([sys.executable, str(SCRIPT), '--pytest', '-q', '--noconftest', *args],
+                         cwd=tmp_path, capture_output=True, timeout=30)
+    assert run.returncode == 1, run.stdout.decode(errors='replace')
+    assert b'FAIL: required pytest reported' in run.stdout
+
+
+def test_direct_selector_and_environment_are_isolated(tmp_path, monkeypatch):
+    source = tmp_path / 'test_synthetic.py'
+    source.write_text('class TestSelected:\n    def test_good(self): pass\ndef test_other(): assert False\n', encoding='utf-8')
+    monkeypatch.setenv('PYTEST_ADDOPTS', '--definitely-invalid-flag')
+    monkeypatch.setenv('PYTEST_PLUGINS', 'definitely_missing_pytest_plugin')
+    run = subprocess.run([sys.executable, str(SCRIPT), '--pytest', '-q', '--noconftest',
+                          str(source) + '::TestSelected'],
+                         cwd=tmp_path, capture_output=True, timeout=30)
+    assert run.returncode == 0, (run.stdout + run.stderr).decode(errors='replace')

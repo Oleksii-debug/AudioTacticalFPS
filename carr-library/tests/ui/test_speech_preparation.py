@@ -99,6 +99,34 @@ def test_default_verbatim_preview_does_not_change_text_or_create_recovery(view):
     assert not (view.root / 'narration-projects').exists()
 
 
+def test_local_ukrainian_stress_previews_and_changes_only_the_selected_reading_copy(view, monkeypatch):
+    from carr_library.reader import ukrainian_stress
+
+    source = '😀 Назва\r\nПривіт, як справи?'
+    document = view.state.document
+    document.project = new_project(source, title='Stress preview fixture')
+    document.pending_text = source
+    start = source.index('Привіт')
+    view.state.selection = (start, len(source))
+    view.dialog.scope.SetSelection(1)
+    monkeypatch.setattr(ui, 'choose_kx47_installation', lambda *args: view.root)
+
+    def suggest(root, text, *, cancelled):
+        assert root == view.root and text == 'Привіт, як справи?' and not cancelled()
+        return 'Приві́т, як спра́ви?'
+
+    monkeypatch.setattr(ukrainian_stress, 'suggest_ukrainian_stress', suggest)
+    view.dialog.on_stress()
+    view.worker.drain()
+    assert view.dialog.after.value == 'Приві́т, як спра́ви?'
+    assert document.pending_text == source
+    view.dialog.on_apply()
+    assert document.pending_text == source[:start] + 'Приві́т, як спра́ви?'
+    assert document.project.original_text == source
+    view.dialog.on_undo()
+    assert document.pending_text == source
+
+
 def test_explicit_profile_and_selected_scope_apply_and_undo_current_history(view):
     source = view.state.document.pending_text
     start = source.index('12')

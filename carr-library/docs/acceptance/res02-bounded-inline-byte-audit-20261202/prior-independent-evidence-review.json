@@ -1,0 +1,88 @@
+{
+  "schema": "resonance-bounded-reader-independent-evidence-review/1",
+  "verdict": "ACCEPT",
+  "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a",
+  "source_tree": "849cd234f0f6a5d87c6ff835a4230892bdcebce1",
+  "evidence_commit": "8ecfd60610c40b8c955abe60d39a73534b3f31b6",
+  "diagnostic_commit": "dbfb528467c24b6e73ffc95efb5c388cb5de1b58",
+  "run_id": 46802841572,
+  "job_id": 143193381470,
+  "job_status": "completed",
+  "job_conclusion": "success",
+  "observed": {
+    "distinct_raw_passed_nodeids": 146,
+    "canonical_passed": 146,
+    "canonical_failed": 0,
+    "canonical_skipped": 0,
+    "suites": [
+      {
+        "result": "PASS",
+        "suite": "tests/reader/test_res02_inline_code_spans.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed": 0.8
+      },
+      {
+        "result": "PASS",
+        "suite": "tests/reader/test_speech_normalization.py",
+        "passed": 85,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed": 0.89
+      },
+      {
+        "result": "PASS",
+        "suite": "tests/assistant/test_res09_inline_literals.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed": 0.66
+      }
+    ],
+    "expected_baseline_failures": 6,
+    "baseline_failures_counted_as_pass": false,
+    "actual_probe": {
+      "actual_cpu_seconds": 0.046875,
+      "actual_wall_seconds": 0.04995129999997516,
+      "cooperative_checks": 2519,
+      "default_timeout_seconds": 2,
+      "distinct_unmatched_backtick_widths": 628,
+      "edits": 1,
+      "input_characters": 199398,
+      "input_sha256": "45321f4cd437ca87538bfc9c7e1d1e9383f5e9ccb85000375152daca8386c0c3",
+      "schema": "resonance-bounded-reader-actual-probe/1",
+      "source_commit": "35119fa665f3552558e27afe004fe0be4fde746a",
+      "source_retained": true,
+      "validated_preview": true,
+      "verdict": "PASS"
+    }
+  },
+  "identity_checks": {
+    "independently_fetched_source_paths": 26,
+    "sha256_matches": 26,
+    "evidence_index_entries": 11,
+    "exact_index_hash_and_size_matches": 11,
+    "complete_decoded_job_log_exact": true,
+    "complete_decoded_job_log_sha256": "fba723f46390276ccc2bfea76344173b31cfb3a9a57b56893fad8679e66c3391",
+    "exact_log_line_derivations": 5,
+    "tracked_clean_before_after": true,
+    "application_installed": false
+  },
+  "artifact_api": {
+    "id": 15567276787,
+    "size_in_bytes": 16183,
+    "reported_sha256": "0fe82253c5fb23abad3e8aed04da79fc648d72cbd866f1d2951e68c7038679d4",
+    "independent_zip_byte_verification": "NOT_RUN: executor unavailable; API metadata and complete decoded job log independently read."
+  },
+  "documentation_review": "README and summary preserve six expected baseline failures, historical slow-regex probe, exact-source scope, artifact derivation identities and no full-release/native/NVDA claim.",
+  "reviewer_execution": "No source tests, native probes or builds repeated.",
+  "limits": [
+    "This accepts only the exact351 source qualification and its evidence packet.",
+    "Combined-source qualification remains separate.",
+    "API artifact digest is not an independently downloaded ZIP hash."
+  ]
+}

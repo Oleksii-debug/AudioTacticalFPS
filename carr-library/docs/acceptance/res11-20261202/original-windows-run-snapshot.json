@@ -1,0 +1,181 @@
+{
+  "schema": "res11-original-windows-run-snapshot-v1",
+  "snapshot_created_utc": "2026-12-02T00:46:31Z",
+  "observation_utc": "2026-12-02T00:45:20Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 46774699729,
+  "job_id": 143097024795,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46774699729",
+  "workflow_commit": "d4b34fed97dafcd89fda6106bac58634fbe12c91",
+  "workflow_path": ".github/workflows/res11-source-qualification.yml",
+  "tested_source_commit": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "job_started_at": "2026-12-01T23:58:23Z",
+  "api_status": "in_progress",
+  "api_conclusion": null,
+  "active_step": 6,
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Install locked dependencies and prove source origin",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Acquire and seal the exact approved MiniLM bundle",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Run strict source regressions and actual CPU inference",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "number": 7,
+      "name": "Measure fixed cross-language holdout through the actual application",
+      "status": "pending",
+      "conclusion": null
+    },
+    {
+      "number": 8,
+      "name": "Preserve exact textual evidence",
+      "status": "pending",
+      "conclusion": null
+    },
+    {
+      "number": 15,
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "pending",
+      "conclusion": null
+    },
+    {
+      "number": 16,
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "pending",
+      "conclusion": null
+    }
+  ],
+  "declared_job_timeout_minutes": 45,
+  "declared_test_step_timeout_minutes": 25,
+  "timeout_cause": "NOT_CONFIRMED",
+  "completion": "UNCONFIRMED",
+  "logs": {
+    "availability": "OBSERVED_INCOMPLETE_LOG",
+    "decoded_characters": 2177562,
+    "line_count": 752,
+    "last_timestamp": "2026-12-02T00:44:33.6752850Z",
+    "terminal_summary_present": false,
+    "earlier_observation": {
+      "utc": "2026-12-02T00:43:59Z",
+      "http_status": 404,
+      "server_error": "BlobNotFound"
+    },
+    "raw_log_sha256": "1707f4c5b953527b9fe0f637e102cd9acee6752e7b460f133f29e21dcf5a2b7e",
+    "raw_log_included": false,
+    "raw_log_name": "original-windows-job-observed.log",
+    "raw_log_representation": "Decoded GitHub job log normalized to UTF-8 with LF line endings.",
+    "saved_log_bytes": 2176814
+  },
+  "clean_suite_results": [
+    {
+      "path": "tests/catalog/test_archive_portability.py",
+      "passed_cases": 54,
+      "failed_cases": 0,
+      "skipped_cases": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.72,
+      "log_line": 612
+    },
+    {
+      "path": "tests/catalog/test_bibliography.py",
+      "passed_cases": 39,
+      "failed_cases": 0,
+      "skipped_cases": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.28,
+      "log_line": 669
+    },
+    {
+      "path": "tests/catalog/test_catalog_panel_acceptance.py",
+      "passed_cases": 14,
+      "failed_cases": 0,
+      "skipped_cases": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 8.14,
+      "log_line": 701
+    },
+    {
+      "path": "tests/catalog/test_application_metadata_integrity.py",
+      "passed_cases": 13,
+      "failed_cases": 0,
+      "skipped_cases": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 22.3,
+      "log_line": 732
+    }
+  ],
+  "observed_pytest_error_markers": [
+    {
+      "path": "tests/catalog/test_epub_metadata.py",
+      "function": "test_bad_xml",
+      "parameter_description": "Oversized repeated-text XML parameter; automatic ID omitted from compact record.",
+      "markers": [
+        {
+          "log_line": 750,
+          "timestamp": "2026-12-02T00:15:09.5751848Z",
+          "progress_percent": 76
+        },
+        {
+          "log_line": 751,
+          "timestamp": "2026-12-02T00:44:33.6752850Z",
+          "progress_percent": 76
+        }
+      ],
+      "distinct_error_count": "NOT_ESTABLISHED",
+      "traceback_available": false
+    }
+  ],
+  "assertion_failure_assessment": "UNRESOLVED: no AssertionError detail or final pytest result is present; ERROR markers prevent treating this partial run as clean.",
+  "strict_suite_verdict": "NOT_COMPLETED",
+  "qualification_use": "This original run is retained as an incomplete independent attempt. It is not a passing gate and does not replace separately completed composed source evidence.",
+  "actions": {
+    "tests_rerun": false,
+    "product_changed": false,
+    "remote_job_cancelled": false
+  },
+  "observed_clean_suite_count": 4,
+  "observed_clean_case_count": 120,
+  "started_suite_paths": [
+    "tests/catalog/test_application_metadata_integrity.py",
+    "tests/catalog/test_archive_portability.py",
+    "tests/catalog/test_bibliography.py",
+    "tests/catalog/test_catalog_panel_acceptance.py",
+    "tests/catalog/test_catalog_reports.py",
+    "tests/catalog/test_epub_metadata.py"
+  ],
+  "started_without_clean_receipt": [
+    "tests/catalog/test_catalog_reports.py",
+    "tests/catalog/test_epub_metadata.py"
+  ],
+  "declared_expected_suite_count": 142
+}

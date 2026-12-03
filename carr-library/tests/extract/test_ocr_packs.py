@@ -105,14 +105,14 @@ def test_installer_keeps_existing_destination_and_winning_race(prepared, tmp_pat
         packs.install_offline_pack(source, destination, expected_manifest_sha256=digest)
     assert (destination / 'user.txt').read_text() == 'User content'
 
-    original = os.link
+    original = packs.publish_noreplace
     raced = []
-    def race(source, target):
+    def race(source, target, **kwargs):
         if not raced:
             Path(target).write_bytes(b'Concurrent user file')
             raced.append(Path(target))
-        original(source, target)
-    monkeypatch.setattr(packs.os, 'link', race)
+        original(source, target, **kwargs)
+    monkeypatch.setattr(packs, 'publish_noreplace', race)
     with pytest.raises(FileExistsError):
         packs.install_offline_pack(source, tmp_path / 'raced', expected_manifest_sha256=digest)
     assert raced[0].read_bytes() == b'Concurrent user file'

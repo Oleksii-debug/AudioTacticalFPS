@@ -79,7 +79,7 @@ class _BoundedReader:
     def __init__(self, stream, cancelled):
         self._stream, self._cancelled = stream, cancelled
 
-    def _count(self, size):
+    def _count(self, size, *, allow_line_default=False):
         check_cancelled(self._cancelled)
         if isinstance(size, bool):
             raise ValueError('The PDF parser requested an oversized individual read.')
@@ -89,6 +89,8 @@ class _BoundedReader:
             count = integer_index(size)
         except TypeError as error:
             raise ValueError('The PDF parser requested a non-integral read.') from error
+        if allow_line_default and count == -1:
+            return count
         if not 0 <= count <= MAX_READ_BYTES:
             raise ValueError('The PDF parser requested an oversized individual read.')
         return count
@@ -97,13 +99,16 @@ class _BoundedReader:
         return self._stream.read(self._count(size))
 
     def readinto(self, buffer):
-        self._count(len(buffer))
-        return self._stream.readinto(buffer)
+        check_cancelled(self._cancelled)
+        # len(view) counts elements (or the first dimension), not bytes.
+        with memoryview(buffer) as view:
+            self._count(view.nbytes)
+            return self._stream.readinto(view)
 
     def readline(self, size=-1):
-        check_cancelled(self._cancelled)
-        if size != -1:
-            return self._stream.readline(self._count(size))
+        count = self._count(size, allow_line_default=True)
+        if count != -1:
+            return self._stream.readline(count)
         value = self._stream.readline(MAX_READ_BYTES + 1)
         if len(value) > MAX_READ_BYTES:
             raise ValueError('The PDF parser requested an oversized line.')

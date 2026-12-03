@@ -31,7 +31,7 @@ class PagedSearchPanel(SearchPanel):
             if not hit.workspace or hit.workspace != self.model.workspace:
                 raise ValueError('Invalid selection scope')
         except Exception:
-            self.status.ChangeValue('Select one result in the active library')
+            self.status.ChangeValue(self._caption('Select one result in the active library'))
             self.status.SetFocus()
             return
         identity = (hit.workspace, hit.ref, hit.revision)
@@ -50,7 +50,7 @@ class PagedSearchPanel(SearchPanel):
             show_page_context(self, identity, current_selection, self._load_context)
         except Exception:
             if current_selection() == identity:
-                self.status.ChangeValue('Context unavailable. Search again or reopen the source.')
+                self.status.ChangeValue(self._caption('Context unavailable. Search again or reopen the source.'))
                 self.status.SetFocus()
             return
         # ShowModal runs a nested event loop. Never restore an old row into a new search.

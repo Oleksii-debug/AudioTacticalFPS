@@ -9,8 +9,13 @@ from dataclasses import asdict, dataclass
 from bisect import bisect_right
 import hashlib
 import json
+import math
 from pathlib import Path
 import stat
+import os
+import sys
+
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 from ..research.export_file import write_export
 
@@ -34,10 +39,18 @@ def unique_json(pairs):
 
 
 def decode_json(text):
+    def reject_constant(value):
+        raise ValueError('Non-finite JSON values are not supported.')
+
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            reject_constant(value)
+        return number
+
     try:
         return json.loads(text, object_pairs_hook=unique_json,
-                          parse_constant=lambda value: (_ for _ in ()).throw(
-                              ValueError('Non-finite JSON values are not supported.')))
+                          parse_constant=reject_constant, parse_float=finite_float)
     except (ValueError, TypeError, RecursionError) as exc:
         raise ValueError('The saved document is not valid JSON.') from exc
 
@@ -47,18 +60,41 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
     if type(byte_budget) is not int or byte_budget <= 0:
         raise ValueError('A positive document loading budget is required.')
     selected = Path(path)
+
+    def identity(info):
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
+                getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)):
+            raise ValueError('Choose a regular local file without links.')
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                identity_timestamp_ns(info))
+
     info = selected.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
-            getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)):
-        raise ValueError('Choose a regular local file without links.')
-    if info.st_size > byte_budget:
+    expected = identity(info)
+    if info.st_size > byte_budget or info.st_size >= sys.maxsize:
         raise ValueError('This document exceeds the configured loading memory budget.')
-    # Opening a regular file in this local desktop workflow is not a sandbox
-    # against a hostile process that can replace the directory simultaneously.
-    with selected.open('rb') as stream:
-        payload = stream.read(byte_budget + 1)
-    if len(payload) > byte_budget:
-        raise ValueError('This document exceeds the configured loading memory budget.')
+    # Compare both the opened descriptor and the selected name. This is a
+    # local snapshot check, not a sandbox against hostile directory changes.
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+             | getattr(os, 'O_CLOEXEC', 0))
+    try:
+        descriptor = os.open(selected, flags)
+    except OSError as exc:
+        raise ValueError('The selected document could not be opened safely.') from exc
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    with stream:
+        if identity(os.fstat(stream.fileno())) != expected:
+            raise ValueError('The selected document changed while opening.')
+        native_before = stream_change_time(stream)
+        payload = stream.read(info.st_size + 1)
+        if (len(payload) != info.st_size or stream_change_time(stream) != native_before
+                or identity(os.fstat(stream.fileno())) != expected
+                or identity(selected.lstat()) != expected):
+            raise ValueError('The selected document changed while reading.')
     return payload
 
 
@@ -100,6 +136,7 @@ class NarrationDraft:
     def __init__(self, source_text, *, source_id='independent-script'):
         if not isinstance(source_id, str) or not source_id.strip() or len(source_id) > 8192:
             raise ValueError('A nonempty source identity is required.')
+        text_digest(source_id)  # Metadata must also survive UTF-8 persistence.
         self._source = source_text
         self._source_hash = text_digest(source_text)
         self._source_id = source_id
@@ -123,6 +160,10 @@ class NarrationDraft:
     @property
     def text(self):
         return ''.join(piece.text for piece in self._pieces)
+
+    def previous_texts(self):
+        for state in reversed(self._states[:-1]):
+            yield ''.join(piece.text for piece in state)
 
     @property
     def edits(self):
@@ -159,7 +200,9 @@ class NarrationDraft:
                         pos = item.source_start + start - item.reading_start
                         return pos, pos, True
                     return item.source_start, item.source_end, False
-            return len(self._source), len(self._source), True
+            # No retained piece can identify an exact source caret after a
+            # complete deletion. Keep the original bounds as approximate.
+            return 0, len(self._source), not self._source
         pieces = [item for item in self.spans() if item.reading_end > start and item.reading_start < end]
         mapped = []
         for item in pieces:
@@ -189,6 +232,7 @@ class NarrationDraft:
         text_digest(replacement)
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 256:
             raise ValueError('Describe the reading edit in at most 256 characters.')
+        text_digest(reason)
         current = self.text
         before = current[start:end]
         if before == replacement:
@@ -252,6 +296,7 @@ class NarrationDraft:
         self.assert_source()
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 256:
             raise ValueError('Describe the reading edit in at most 256 characters.')
+        text_digest(reason)
         current = self.text
         offsets, total = [], 0
         for piece in self._pieces:
@@ -347,6 +392,8 @@ class NarrationDraft:
                 or type(value['version']) is not int or value['version'] != 1
                 or type(value['edits']) is not list):
             raise ValueError('Unsupported narration draft.')
+        if type(value['source_sha256']) is not str:
+            raise ValueError('The saved draft requires its original source digest.')
         draft = cls(value['source_text'], source_id=value['source_id'])
         draft.assert_source(source_text, source_sha256=value['source_sha256'])
         if source_id is not None and source_id != draft.source_id:
@@ -374,12 +421,18 @@ class NarrationDraft:
         return draft
 
     def save(self, path, *, private_root, source_text=None, overwrite=False, cancelled=lambda: False):
+        if type(overwrite) is not bool:
+            raise ValueError('The draft replacement policy must be boolean.')
+        if not callable(cancelled):
+            raise ValueError('An export cancellation callback is required.')
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
         self.assert_source(source_text)
         selected = Path(path)
         if selected.exists() and not overwrite:
             raise FileExistsError('Choose a new draft filename or explicitly allow replacement.')
         write_export(selected, json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + '\n',
-                     private_root=private_root, cancelled=cancelled)
+                     private_root=private_root, cancelled=cancelled, require_absent=not overwrite)
 
     @classmethod
     def load(cls, path, *, source_text, source_id=None, byte_budget=64 * 1024 * 1024):

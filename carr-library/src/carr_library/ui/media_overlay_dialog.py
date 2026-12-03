@@ -9,6 +9,7 @@ from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..reader.media_overlay import OverlaySession, ReadingBudget, prepare_overlay
 from ..reader.publication_state import PublicationPositions
+from .publication_labels import publication_text, publication_accessible_name, publication_state
 
 
 def choice_window(rows, index, size=200):
@@ -24,7 +25,8 @@ class MediaOverlayDialog:
     def __init__(self, frame, *, on_ready=None):
         if (getattr(frame, '_closing', False) or getattr(frame, 'working', False)
                 or getattr(frame, 'busy', False)):
-            raise ValueError('Finish or cancel the current operation before opening recorded reading.')
+            raise ValueError(publication_text(getattr(frame, 'ui_language', 'en'),
+                'Finish or cancel the current operation before opening recorded reading.'))
         if on_ready is not None and not callable(on_ready):
             raise ValueError('A callable reader observer is required.')
         self.frame, self.library = frame, frame.library
@@ -43,10 +45,10 @@ class MediaOverlayDialog:
         self.warning = ''
         self.device_ids = [None]
         self.chapter_start = self.interval_start = 0
-        self.dialog = wx.Dialog(frame, title='Read synchronized EPUB or DAISY',
+        self.dialog = wx.Dialog(frame, title=self._tr('Read synchronized EPUB or DAISY'),
                                 size=(940, 800), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         try:
-            self.dialog.SetName('Synchronized publication reading')
+            self.dialog.SetName(self._tr('Synchronized publication reading'))
             self._build()
             # Create native/worker owners only after every control was built.
             self.player = WavePlayer()
@@ -72,22 +74,29 @@ class MediaOverlayDialog:
 
     def guard(self):
         if self.frame.library is not self.library or getattr(self.frame, '_closing', False):
-            raise ValueError('The library changed or is closing. Open recorded reading again.')
+            raise ValueError(self._tr('The library changed or is closing. Open recorded reading again.'))
+
+    def _tr(self, message, **values):
+        return publication_text(getattr(self.frame, 'ui_language', 'en'), message, **values)
+
+    def _state(self, value):
+        return publication_state(getattr(self.frame, 'ui_language', 'en'), value)
 
     def _build(self):
         wx = self.wx
         layout = wx.BoxSizer(wx.VERTICAL)
         panel = wx.ScrolledWindow(self.dialog, style=wx.TAB_TRAVERSAL | wx.VSCROLL)
-        panel.SetName('Publication selection and measured navigation')
+        panel.SetName(self._tr('Publication selection and measured navigation'))
         panel.SetScrollRate(0, 12)
         panel.SetMinSize((-1, 220))
         grid = wx.FlexGridSizer(cols=2, vgap=3, hgap=6)
         grid.AddGrowableCol(1, 1)
 
         def field(label, factory=wx.TextCtrl, **options):
+            label = self._tr(label)
             grid.Add(wx.StaticText(panel, label=label), 0, wx.ALL, 3)
             control = factory(panel, **options)
-            control.SetName(label.replace('&', ''))
+            control.SetName(publication_accessible_name(label))
             grid.Add(control, 1, wx.EXPAND | wx.ALL, 3)
             return control
 
@@ -101,32 +110,35 @@ class MediaOverlayDialog:
         self.playback_pitch = field('Playback pitch, -12 to 12 semitones', value='0')
         self.playback_volume = field('Playback volume, 0 to 1', value='1')
         self.playback_pan = field('Playback balance, -1 left to 1 right', value='0')
-        self.device = field('Audio output device', wx.Choice, choices=['System default output'])
+        self.device = field('Audio output device', wx.Choice, choices=[self._tr('System default output')])
         self.device.SetSelection(0)
         panel.SetSizer(grid)
         layout.Add(panel, 1, wx.EXPAND | wx.ALL, 5)
-        layout.Add(wx.StaticText(self.dialog, label='Text of the measured audio interval'), 0, wx.ALL, 4)
+        layout.Add(wx.StaticText(self.dialog, label=self._tr('Read-only measured publication text')), 0, wx.ALL, 4)
         self.text = wx.TextCtrl(self.dialog, value='', style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.text.SetName('Read-only measured publication text')
+        self.text.SetName(self._tr('Read-only measured publication text'))
         self.text.SetMinSize((-1, 140))
         layout.Add(self.text, 2, wx.EXPAND | wx.ALL, 4)
+        # Keep native static labels immediately before their corresponding edit controls.
+        layout.Add(wx.StaticText(self.dialog, label=self._tr('Recorded source mapping; quotation approval is separate')), 0, wx.ALL, 4)
         self.mapping = wx.TextCtrl(self.dialog, value='', style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.mapping.SetName('Recorded source mapping; quotation approval is separate')
+        self.mapping.SetName(self._tr('Recorded source mapping; quotation approval is separate'))
         self.mapping.SetMinSize((-1, 70))
         layout.Add(self.mapping, 0, wx.EXPAND | wx.ALL, 4)
-        self.status = wx.TextCtrl(self.dialog, value=
+        layout.Add(wx.StaticText(self.dialog, label=self._tr('Publication reading status')), 0, wx.ALL, 4)
+        self.status = wx.TextCtrl(self.dialog, value=self._tr(
             'Choose an EPUB or DAISY ZIP made by Resonance with measured audio intervals. '
             'Preparing and navigating do not start playback. '
-            'Highlight follows measured intervals; word timing is unavailable.',
+            'Highlight follows measured intervals; word timing is unavailable.'),
             style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.status.SetName('Publication reading status')
+        self.status.SetName(self._tr('Publication reading status'))
         self.status.SetMinSize((-1, 70))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 4)
         self.controls = {}
         row = wx.WrapSizer(wx.HORIZONTAL)
         for key, label, action in (
                 ('choose', '&Choose publication...', self.choose),
-                ('load', '&Prepare publication', self.load),
+                ('load', 'P&repare publication', self.load),
                 ('previous_chapter', 'Previous chapter', lambda event: self.move_chapter(-1)),
                 ('next_chapter', 'Next chapter', lambda event: self.move_chapter(1)),
                 ('previous_interval', 'Previous measured interval', lambda event: self.move_interval(-1)),
@@ -137,9 +149,10 @@ class MediaOverlayDialog:
                 ('seek', '&Go to audio time', self.seek),
                 ('where', '&Where am I?', self.where),
                 ('cancel', 'Cancel preparation', self.stop),
-                ('close', '&Close reader', self.close)):
+                ('close', 'C&lose reader', self.close)):
+            label = self._tr(label)
             control = wx.Button(self.dialog, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
-            control.SetName(label.replace('&', ''))
+            control.SetName(publication_accessible_name(label))
             control.Bind(wx.EVT_BUTTON, action)
             self.controls[key] = control
             row.Add(control, 0, wx.ALL, 3)
@@ -152,7 +165,7 @@ class MediaOverlayDialog:
 
     def _say(self, message):
         if not self.closed:
-            self.status.ChangeValue(str(message))
+            self.status.ChangeValue(self._tr(str(message)))
 
     def _error(self, error):
         self._say(str(error))
@@ -238,8 +251,8 @@ class MediaOverlayDialog:
         if self.future is not None or self.close_pending:
             return
         wx = self.wx
-        dialog = wx.FileDialog(self.dialog, 'Choose a synchronized publication',
-            wildcard='Synchronized publications (*.epub;*.zip)|*.epub;*.zip',
+        dialog = wx.FileDialog(self.dialog, self._tr('Choose a synchronized publication'),
+            wildcard=self._tr('Synchronized publications (*.epub;*.zip)|*.epub;*.zip'),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if dialog.ShowModal() == wx.ID_OK:
@@ -290,12 +303,12 @@ class MediaOverlayDialog:
                 self.session = new_session
                 self.warning = ''
                 self.device_ids = [None] + [device.id for device in devices]
-                self.device.SetItems(['System default output'] + [device.name for device in devices])
+                self.device.SetItems([self._tr('System default output')] + [device.name for device in devices])
                 self.device.SetSelection(0)
                 self._display()
-                self._say(document.title + '. Prepared ' + str(len(document.intervals)) +
-                    ' measured intervals. ' + ('Saved position restored. ' if position is not None else '') +
-                    'Choose Play to start recorded audio.')
+                self._say(self._tr('{title}. Prepared {count} measured intervals. {restored}Choose Play to start recorded audio.',
+                    title=document.title, count=len(document.intervals),
+                    restored=self._tr('Saved position restored. ') if position is not None else ''))
             self._work(prepare, loaded, dispose=self._dispose_loaded)
         except Exception as exc:
             self._error(exc)
@@ -313,7 +326,7 @@ class MediaOverlayDialog:
         self.text.SetSelection(0, self.text.GetLastPosition())
         fields = ('kind', 'source_ref', 'source_start', 'source_end', 'start', 'end', 'sample_rate')
         self.mapping.ChangeValue('\n'.join(key + ': ' + str(row[key])[:2000] for key in fields if key in row)
-            + '\nThis packaged source mapping does not approve a research quotation.')
+            + '\n' + self._tr('This packaged source mapping does not approve a research quotation.'))
         self.seek_seconds.ChangeValue(format(self.session.cursor, '.6f'))
         self.interval_start, rows, selected = choice_window(document.intervals, index)
         self.interval.SetItems([str(self.interval_start + i + 1) + '. ' +
@@ -350,16 +363,25 @@ class MediaOverlayDialog:
             self._navigate(self.session.document.chapters[selected]['first_interval'])
 
     def move_interval(self, direction):
+        if self.closed or self.future is not None or self.close_pending or self.stop_pending:
+            return
         if self.session is not None:
             index = self.session.index + direction
             if 0 <= index < len(self.session.document.intervals):
                 self._navigate(index)
+            else:
+                self._say('Already at the first measured interval.' if index < 0 else
+                          'Already at the last measured interval.')
 
     def move_chapter(self, direction):
+        if self.closed or self.future is not None or self.close_pending or self.stop_pending:
+            return
         if self.session is not None:
             index = self._chapter_index() + direction
             if 0 <= index < len(self.session.document.chapters):
                 self._navigate(self.session.document.chapters[index]['first_interval'])
+            else:
+                self._say('Already at the first chapter.' if index < 0 else 'Already at the last chapter.')
 
     def seek(self, event=None):
         if self.future is not None or self.session is None or self.close_pending or self.stop_pending:
@@ -382,12 +404,18 @@ class MediaOverlayDialog:
                 timeout=float(self.minutes.GetValue()) * 60))
 
     def play(self, event=None):
-        if self.future is not None or self.session is None or self.close_pending or self.stop_pending:
+        if (self.closed or self.future is not None or self.session is None
+                or self.close_pending or self.stop_pending):
             return
-        session = self.session
+        session, player = self.session, self.player
+        document, native = session.document, player.native
         try:
             self.guard()
             controls, budget = self._playback_settings()
+            index = self.device.GetSelection()
+            if not 0 <= index < len(self.device_ids):
+                raise ValueError('Choose an available output device.')
+            device_id = self.device_ids[index]
         except Exception as exc:
             self._error(exc)
             return
@@ -396,24 +424,29 @@ class MediaOverlayDialog:
         serial = self.serial
         def alive():
             return (not self.closed and not self.close_pending and not self.stop_pending
-                    and self.session is session and self.serial == serial and not self.cancelled.is_set())
+                    and self.future is None and self.session is session and self.serial == serial
+                    and not self.cancelled.is_set() and self.player is player
+                    and session.player is player and session.document is document
+                    and player.native is native and self.device.GetSelection() == index
+                    and 0 <= index < len(self.device_ids) and self.device_ids[index] == device_id)
         def begin():
             if not alive():
                 return
+            self.serial += 1  # Consume this admission before calling any output code.
             try:
                 self.guard()
-                index = self.device.GetSelection()
-                if not 0 <= index < len(self.device_ids):
-                    raise ValueError('Choose an available output device.')
-                session.play(device_id=self.device_ids[index])
-                self._say('Recorded audio started. Source-time mapping: ' + session.source_time_accuracy + '. '
-                    + ('Text follows observed audio intervals.'
+                session.play(device_id=device_id)
+                self._say(self._tr('Recorded audio started. Source-time mapping: {accuracy}. {detail}',
+                    accuracy=self._state(session.source_time_accuracy),
+                    detail=self._tr('Text follows observed audio intervals.'
                     if self.player.native is not None else
-                    'This external player does not report a playhead; text remains at your selected interval.'))
+                    'This external player does not report a playhead; text remains at your selected interval.')))
                 self._enable()
             except Exception as exc:
                 self._error(exc)
         def pinned(_):
+            if not alive():
+                return
             if self.progress is None:
                 begin()
             else:
@@ -423,8 +456,10 @@ class MediaOverlayDialog:
             cancelled=self._stopped, progress=self._report), pinned)
 
     def pause(self, event=None):
-        if self.session is not None and self.future is None:
+        if (not self.closed and not self.close_pending and not self.stop_pending
+                and self.session is not None and self.future is None):
             try:
+                self._cancel_media()
                 self.session.pause()
                 self.where()
                 self._enable()
@@ -441,13 +476,14 @@ class MediaOverlayDialog:
             if previous != self.session.index:
                 self._display()
             status = self.player.status()
-            self._say(self.session.document.title + '. Chapter ' + str(self._chapter_index() + 1) +
-                ', measured interval ' + str(self.session.index + 1) + ' of ' +
-                str(len(self.session.document.intervals)) + '. Selected/observed time ' +
-                format(position, '.3f') + ' of ' + format(self.session.document.duration, '.3f') +
-                ' seconds. Playback ' + status.state + '; position: ' + status.position_accuracy +
-                '; source-time mapping: ' + self.session.source_time_accuracy +
-                '. Word timing is unavailable.')
+            self._say(self._tr('{title}. Chapter {chapter}, measured interval {interval} of {count}. '
+                'Selected/observed time {position} of {duration} seconds. Playback {state}; position: {accuracy}; '
+                'source-time mapping: {mapping}. Word timing is unavailable.',
+                title=self.session.document.title, chapter=self._chapter_index() + 1,
+                interval=self.session.index + 1, count=len(self.session.document.intervals),
+                position=format(position, '.3f'), duration=format(self.session.document.duration, '.3f'),
+                state=self._state(status.state), accuracy=self._state(status.position_accuracy),
+                mapping=self._state(self.session.source_time_accuracy)))
         except Exception as exc:
             self._error(exc)
 
@@ -505,7 +541,7 @@ class MediaOverlayDialog:
                 try:
                     session.remember(PublicationPositions(self.root), guard=self.guard)
                 except Exception as exc:
-                    warning = 'The reading position could not be saved: ' + str(exc)
+                    warning = self._tr('The reading position could not be saved: {error}', error=str(exc))
                 if closing:
                     session.close()
             elif closing:
@@ -519,7 +555,9 @@ class MediaOverlayDialog:
                 self._finish_close()
             else:
                 self._display()
-                self._say(warning or 'Stopped. The position is saved for these exact publication bytes.')
+                self._say(warning or ('Stopped. The position is saved for these exact publication bytes.'
+                    if session is not None else
+                    'Stopped. No synchronized publication is loaded; no reading position was saved.'))
         def refused(error):
             self.settling = self.close_pending = self.stop_pending = False
             self._error(error)
@@ -584,7 +622,9 @@ def install_media_overlay_actions(frame):
         try:
             return show_media_overlay(frame)
         except Exception as exc:
-            frame.report('Synchronized reading could not open: ' + str(exc))
+            language = getattr(frame, 'ui_language', 'en')
+            frame.report(publication_text(language, 'Synchronized reading could not open: {error}',
+                error=publication_text(language, str(exc))))
     item = frame.menu_bar.GetMenu(index).Append(wx.ID_ANY, 'Read synchronized EPUB or DAISY...')
     frame.Bind(wx.EVT_MENU, open_reader, item)
     register_menu_command(frame, CommandSpec('reading.publication',

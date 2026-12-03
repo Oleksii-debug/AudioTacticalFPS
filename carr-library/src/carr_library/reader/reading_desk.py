@@ -17,11 +17,18 @@ from .reading_state import ReadingLocation
 
 MAX_PAGES = 10000
 MAX_PAGE_CHARACTERS = 2_000_000
+# Match the existing EPUB revision-index admission budget.
+MAX_CONFIG_BYTES = 4 * 1024 * 1024
 
 
 def _id(value, label):
-    if not isinstance(value, str) or not value.strip() or len(value) > 1024:
+    if (not isinstance(value, str) or not value.strip() or len(value) > 1024
+            or '\x00' in value):
         raise ValueError(f'Invalid {label}.')
+    try:
+        value.encode('utf-8', 'strict')
+    except UnicodeError as exc:
+        raise ValueError(f'Invalid {label}.') from exc
     return value
 
 
@@ -121,20 +128,28 @@ class ReadingDesk:
             if revision is not None and identity.revision != revision:
                 raise ValueError('The saved reading revision is no longer active. Open the book again.')
             from ..ingest.source_profiles import LargeTextProfile, profile_from_config
-            extraction = db.execute('SELECT config FROM revision WHERE id=?',
-                                    (identity.revision,)).fetchone()
-            profile = profile_from_config(extraction[0]) if extraction is not None else None
+            budget.check()
+            extraction = db.execute(
+                "SELECT CASE WHEN typeof(config)='text' AND instr(config,char(0))=0 "
+                "AND length(CAST(config AS BLOB))<=? THEN config END "
+                'FROM revision WHERE id=?', (MAX_CONFIG_BYTES, identity.revision)).fetchone()
+            budget.check()
+            if extraction is None or extraction[0] is None:
+                raise ValueError('The source extraction configuration is unavailable or too large.')
+            profile = profile_from_config(extraction[0])
+            budget.check()
             maximum_pages = profile.maximum_records if isinstance(profile, LargeTextProfile) else MAX_PAGES
             rows = db.execute(
-                'SELECT ordinal,physical,printed,verified,digest FROM page '
+                "SELECT ordinal,physical,printed,verified,CASE WHEN typeof(digest)='text' "
+                "AND length(CAST(digest AS BLOB))=64 THEN digest END AS digest FROM page "
                 'WHERE revision=? ORDER BY ordinal LIMIT ?',
-                (identity.revision, maximum_pages + 1)).fetchall()
-            if not rows or len(rows) > maximum_pages:
-                raise ValueError('The source has no readable pages or exceeds the reader page limit.')
+                (identity.revision, maximum_pages + 1))
             descriptors = []
             previous = None
             for expected, row in enumerate(rows, 1):
                 budget.check()
+                if expected > maximum_pages:
+                    raise ValueError('The source has no readable pages or exceeds the reader page limit.')
                 locator = _locator(row)
                 if row['ordinal'] != expected or (previous is not None and (
                         locator.kind != previous.kind or locator.index <= previous.index)):
@@ -143,6 +158,9 @@ class ReadingDesk:
                     raise ValueError('The stored source digest is invalid.')
                 descriptors.append(PageDescriptor(expected, locator, row['digest']))
                 previous = locator
+            if not descriptors:
+                raise ValueError('The source has no readable pages or exceeds the reader page limit.')
+            budget.check()
             library._retained_source(db, workspace, identity, cancelled=budget.stopped)
             budget.check()
         self.identity = identity
@@ -192,27 +210,37 @@ class ReadingDesk:
             identity, metadata = self._header(db)
             if identity != self.identity or metadata != self.metadata:
                 raise ValueError('The book revision changed. Reopen the reader; saved positions were not moved.')
+            budget.check()
             # Bound allocation before materializing raw text into Python or a
             # native text control. Oversized source segments remain available
             # through the existing external-original workflow.
             row = db.execute(
-                'SELECT ordinal,physical,printed,verified,digest,length(raw) AS size,typeof(raw) AS kind '
+                "SELECT ordinal,physical,printed,verified,CASE WHEN typeof(digest)='text' "
+                "AND length(CAST(digest AS BLOB))=64 THEN digest END AS digest,"
+                'length(raw) AS size,typeof(raw) AS kind,'
+                'instr(raw,char(0)) AS has_nul '
                 'FROM page WHERE revision=? AND ordinal=?', (self.revision, ordinal)).fetchone()
             if row is None or row['kind'] != 'text':
                 raise ValueError('The selected source page is unavailable.')
             locator = _locator(row)
             if locator != expected.locator or row['digest'] != expected.text_sha256:
                 raise ValueError('The source page identity changed. Reopen the reader.')
+            if row['has_nul']:
+                raise ValueError('The stored source text has been damaged.')
             if type(row['size']) is not int or not 0 <= row['size'] <= MAX_PAGE_CHARACTERS:
                 raise ValueError('This page is too large for the reading window. Open the original source file.')
+            budget.check()
             raw = db.execute('SELECT raw FROM page WHERE revision=? AND ordinal=?',
                              (self.revision, ordinal)).fetchone()[0]
+            budget.check()
             if '\x00' in raw or digest(raw) != expected.text_sha256:
                 raise ValueError('The stored source text has been damaged.')
             budget.check()
             _, mime, _ = self.library._retained_source(
                 db, self.workspace, identity, cancelled=budget.stopped)
+            budget.check()
             _, _, attestor = self.library._loaders(db, self.workspace, cancelled=budget.stopped)
+            budget.check()
             verified = attestor(identity, locator, expected.text_sha256) is True
             budget.check()
             if mime == 'text/plain' and not verified:

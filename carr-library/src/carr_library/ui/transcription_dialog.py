@@ -7,7 +7,7 @@ byte-bound receipt validation; no engine or private model ships in this module.
 from pathlib import Path
 import threading
 
-from ..transcription_receipt import DEFAULT_SETTINGS, _LANGUAGES, validate_settings
+from ..transcription_receipt import DEFAULT_SETTINGS, WHISPER_LANGUAGE_NAMES, validate_settings
 from ..transcription_service import TranscriptionService
 
 _CHOICES = {
@@ -19,7 +19,9 @@ _CHOICES = {
     'translation_target': (('en', 'English'),),
     'language': (('auto', 'Detect language'), ('uk', 'Українська (uk)'),
                  ('en', 'English (en)'), ('sk', 'Slovenčina (sk)')) +
-                tuple((code, code) for code in sorted(_LANGUAGES - {'uk', 'en', 'sk'})),
+                tuple((code, f'{name} ({code})')
+                      for code, name in sorted(WHISPER_LANGUAGE_NAMES.items(), key=lambda item: item[1].casefold())
+                      if code not in {'uk', 'en', 'sk'}),
     'device': (('cpu', 'CPU'), ('cuda', 'CUDA'), ('auto', 'Automatic local device')),
     'compute_type': (('int8', 'INT8'), ('auto', 'Automatic local compute'),
                      ('float16', 'Float16'), ('float32', 'Float32')),
@@ -103,7 +105,7 @@ class TranscriptionSession:
             self.close_dialog()
 
     def _settled(self, generation):
-        if self.closed or generation != self.generation:
+        if self.closed or not self.busy or generation != self.generation:
             return
         self.operation_finished = True
         if self.close_requested or not self.current():
@@ -124,7 +126,7 @@ class TranscriptionSession:
         self.changed()
 
         def arrived(result=None, error=None):
-            if self.closed or generation != self.generation:
+            if self.closed or not self.busy or generation != self.generation:
                 return
             self.busy, self.operation_finished, self.kind = False, True, None
             if self.close_requested or not self.current():
@@ -142,6 +144,8 @@ class TranscriptionSession:
         def perform():
             try:
                 self.guard()
+                if generation != self.generation or not self.busy or self.stopped():
+                    raise InterruptedError('The transcription operation is no longer active.')
                 return operation()
             finally:
                 # This callback also settles a close if the main frame suppresses
@@ -168,17 +172,18 @@ class TranscriptionSession:
         return True
 
     def stop(self):
-        if not self.busy or self.closed:
+        if not self.busy or self.closed or self.operation_finished or self.cancel.is_set():
             return
         self.cancel.set()
+        notice = 'Stopping; waiting for the current worker and file checks to finish.'
         try:
             self.request_stop()
         except Exception as exc:
-            self.report(_error_text(exc))
+            notice += ' Stop command needs review. ' + _error_text(exc)
         progress = getattr(self.frame, 'operation_progress', None)
         if progress is not None:
             progress.request_cancel()
-        self.report('Stopping; waiting for the current worker and file checks to finish.')
+        self.report(notice)
 
     def request_close(self):
         if self.closed:
@@ -219,6 +224,7 @@ class TranscriptionDialog:
             raise
 
     def _build(self):
+        from .transcription_setup import setup_label
         wx, dialog = self.wx, self.dialog
         layout = wx.BoxSizer(wx.VERTICAL)
         body = wx.ScrolledWindow(dialog, style=wx.VSCROLL)
@@ -239,7 +245,8 @@ class TranscriptionDialog:
         row = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (('files', 'Add audio/video &files...'), ('folder', 'Add fol&der...'),
                             ('remove', '&Remove selected input'), ('manifest', 'Choose runtime &manifest...'),
-                            ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...')):
+                            ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...'),
+                            ('runtime_setup', setup_label(self.frame))):
             button = wx.Button(body, label=label)
             button.SetName(label.replace('&', '').replace('...', ''))
             self.buttons[name] = button
@@ -286,16 +293,20 @@ class TranscriptionDialog:
         self.outputs.SetName('Outputs accepted after receipt and byte verification')
         layout.Add(wx.StaticText(dialog, label='Verified outputs'), 0, wx.ALL, 3)
         layout.Add(self.outputs, 0, wx.EXPAND | wx.ALL, 3)
+        status_label = 'Transcription operation status and measured progress'
+        layout.Add(wx.StaticText(dialog, label=status_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 4)
         self.status = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 65))
-        self.status.SetName('Transcription operation status and measured progress')
-        layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 4)
+        self.status.SetName(status_label)
+        layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (
                 ('new', '&New job'), ('refresh', 'Refresh saved &jobs'), ('load', 'Re&view selected job'),
                 ('historical', 'Earlier transcription &history...'),
                 ('prepare', '&Prepare retained inputs'), ('start', '&Start prepared job'),
                 ('pause', 'Pa&use'), ('resume', 'R&esume'), ('stop', 'S&top'),
-                ('verify', 'Verify &outputs'), ('reading', 'Edit reading &copy'), ('close', 'C&lose')):
+                ('verify', 'Verify &outputs'), ('reading', 'Edit reading &copy'),
+                ('export', 'E&xport verified outputs...'),
+                ('compare', 'Compare expected &words...'), ('close', 'C&lose')):
             button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
             button.SetName(label.replace('&', ''))
             self.buttons[name] = button
@@ -308,9 +319,11 @@ class TranscriptionDialog:
     def _bind(self):
         handlers = dict(files=self.add_files, folder=self.add_folder, remove=self.remove_source,
             manifest=self.choose_manifest, profiles=self.choose_profile, engine_settings=self.engine_settings,
+            runtime_setup=self.setup_runtime,
             new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
-            stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading, close=self.close)
+            stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
+            export=self.export, compare=self.compare_words, close=self.close)
         for name, handler in handlers.items():
             self.buttons[name].Bind(self.wx.EVT_BUTTON, handler)
         self.jobs_list.Bind(self.wx.EVT_LISTBOX, lambda event: self.controls())
@@ -342,6 +355,8 @@ class TranscriptionDialog:
         self.buttons['remove'].Enable(editable and self.source_list.GetSelection() >= 0)
         for name in ('manifest', 'profiles', 'engine_settings'):
             self.buttons[name].Enable(idle)
+        if 'runtime_setup' in self.buttons:
+            self.buttons['runtime_setup'].Enable(editable)
         for name in ('new', 'refresh', 'historical'):
             self.buttons[name].Enable(idle)
         self.jobs_list.Enable(idle)
@@ -350,6 +365,8 @@ class TranscriptionDialog:
         self.buttons['start'].Enable(idle and self.current_job is not None and bool(self.manifest_path))
         self.buttons['verify'].Enable(idle and self.current_job is not None)
         self.buttons['reading'].Enable(idle and self.summary is not None and self.outputs.GetSelection() >= 0)
+        self.buttons['export'].Enable(idle and self.summary is not None and bool(self.summary['outputs']))
+        self.buttons['compare'].Enable(idle and self._selected_text_for_comparison() is not None)
         running = self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set()
         self.buttons['pause'].Enable(running and not self.pause_requested)
         self.buttons['resume'].Enable(running and self.pause_requested)
@@ -480,6 +497,13 @@ class TranscriptionDialog:
             self.session.guard()
             show_engine_settings(self.frame, parent=self.dialog)
             self.controls()
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def setup_runtime(self, event=None):
+        from .transcription_setup import show_setup
+        try:
+            show_setup(self)
         except Exception as exc:
             self.report(_error_text(exc))
 
@@ -647,6 +671,108 @@ class TranscriptionDialog:
         self.session.submit('Opening a verified transcript as a reading copy',
             lambda: self.service.reading_copy(identity, relative, cancelled=self.session.stopped),
             open_copy, kind='reading')
+
+    def export(self, event=None):
+        if self.session.busy or self.current_job is None or self.summary is None:
+            return
+        from ..audio.paths import filename_component
+        from ..transcription_exports import FORMATS, PublishedExportError, export_results
+        from .research_actions import NativeDialogs
+
+        identity = self.current_job
+        available = {row['format'] for row in self.summary['outputs']}
+        formats = tuple(name for name in FORMATS if name in available)
+        if not formats:
+            return
+        wx = self.wx
+        chooser = wx.MultiChoiceDialog(self.dialog, 'Select the verified formats to copy',
+            'Export verified transcription', choices=[name.upper() for name in formats])
+        try:
+            chooser.SetSelections(tuple(range(len(formats))))
+            if chooser.ShowModal() != wx.ID_OK:
+                return
+            chosen = tuple(formats[index] for index in chooser.GetSelections())
+        finally:
+            chooser.Destroy()
+        if not chosen:
+            self.report('Select at least one verified format to export.')
+            return
+        folder = wx.DirDialog(self.dialog, 'Choose the parent folder for the transcription export',
+            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+        try:
+            if folder.ShowModal() != wx.ID_OK:
+                return
+            parent = Path(folder.GetPath())
+        finally:
+            folder.Destroy()
+        name = NativeDialogs().text(self.dialog, 'Export verified transcription',
+            'Name of the new export folder', value='transcription-' + identity[:12])
+        if name is None:
+            return
+        try:
+            filename_component(name)
+        except ValueError as exc:
+            self.report(_error_text(exc))
+            return
+
+        def copy_outputs():
+            try:
+                return export_results(self.service, identity, parent / name, formats=chosen,
+                                      cancelled=self.session.stopped)
+            except PublishedExportError as exc:
+                return {'path': str(exc.destination), 'directory_sync_pending': True}
+
+        def published(result):
+            if result.get('directory_sync_pending'):
+                self.report(f"Export moved to {result['path']}. Directory synchronization could not be confirmed. "
+                            "Keep this folder for verification.")
+                return
+            message = f"Exported {result['files']} verified files to {result['path']}."
+            self.report(' '.join(filter(None, (message, result.get('cleanup_warning')))))
+
+        self.session.submit('Exporting verified transcription outputs', copy_outputs, published, kind='export')
+
+    def _selected_text_for_comparison(self):
+        index = self.outputs.GetSelection()
+        if (self.current_job is None or self.summary is None or not 0 <= index < len(self.summary['outputs'])
+                or self.summary.get('output_settings', {}).get('include_headers')):
+            return None
+        row = self.summary['outputs'][index]
+        return row['path'] if row.get('format') == 'txt' else None
+
+    def compare_words(self, event=None):
+        relative = self._selected_text_for_comparison()
+        if relative is None or self.session.busy:
+            return
+        from .research_actions import NativeDialogs
+        from ..transcription_quality import review_recognized_words
+
+        identity, dialogs = self.current_job, NativeDialogs()
+        expected = dialogs.text(self.dialog, 'Verify the spoken words', 'Expected verbatim words', multiline=True)
+        if expected is None:
+            return
+
+        def compare():
+            transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
+            return review_recognized_words(expected, transcript.original_text, cancelled=self.session.stopped)
+
+        def present(report):
+            lines = [f"Expected words {report['reference_words']}. Recognized words {report['recognized_words']}."]
+            lines.append(f"Word error rate {report['word_error_rate']:.2%}. "
+                         f"Substitutions {report['substitutions']}, deletions {report['deletions']}, "
+                         f"insertions {report['insertions']}.")
+            lines.append('The error rate uses minimum word edits; the differences below are reading aids.')
+            if report['matches']:
+                lines.append('The normalized words match in order.')
+            for index, row in enumerate(report['differences'], 1):
+                lines.extend(('', f"Difference {index}, near expected word {row['expected_position']}.",
+                    'Expected. ' + (row['expected'] or 'No words in this interval.'),
+                    'Recognized. ' + (row['recognized'] or 'No words in this interval.')))
+            lines.extend(('', 'Listen to the audio to confirm pronunciation, stress and any apparent missing words.'))
+            dialogs.show(self.dialog, 'Word comparison with the verified transcript', '\n'.join(lines))
+
+        self.session.submit('Comparing expected words with the verified local transcript', compare, present,
+                            kind='compare')
 
     def close(self, event=None):
         finished = self.session.request_close()

@@ -46,6 +46,16 @@ maintenance = builder.maintenance
 target_builder = _load('managed_upgrade_target_builder', ROOT / 'packaging/windows_installer/create_update_target.py')
 
 
+def test_verify_payload_with_retained_modification_time(tmp_path):
+    path = tmp_path / 'fixture.txt'
+    payload = b'Synthetic payload bytes'
+    path.write_bytes(payload)
+    timestamp = 1_660_000_000_000_000_000
+    os.utime(path, ns=(timestamp, timestamp))
+    assert maintenance.read(path) == payload
+    assert maintenance.sha(path) == sha256(payload).hexdigest()
+
+
 def _payload(root, version, commit):
     root.mkdir()
     for name in ('install.lock', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
@@ -65,7 +75,7 @@ def _payload(root, version, commit):
             archive.writestr('carr_library/' + name, (ROOT / 'src/carr_library' / name).read_bytes())
     files = {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
              for path in root.rglob('*') if path.is_file()}
-    raw = json_bytes(dict(schema=1, target='win_amd64', bundled_python=True,
+    raw = json_bytes(dict(schema=1, target='Windows x64 / CPython 3.11', bundled_python=True,
                          bundled_launcher=True, source_commit=commit, files=files))
     (root / 'bundle-manifest.json').write_bytes(raw)
     return sha256(raw).hexdigest()
@@ -293,6 +303,44 @@ def test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten(manag
         d.tx.apply(d.package)
     assert foreign.read_bytes() == b'Unowned user note'
     assert d.adapter.started == 0 and d.anchor.load().sequence == 1
+
+
+@pytest.mark.parametrize('name', UNINSTALL_FILES)
+def test_managed_rollback_rejects_late_uninstall_snapshot_change(managed, monkeypatch, name):
+    """Late same-size replacement must not become an authenticated restored wrapper."""
+    d = managed
+    d.adapter.failure = 'wrapper'
+    capture = d.adapter._wrapper
+    observed = {}
+
+    def corrupt_after_capture(root, destination, *, allow_partial=False):
+        result = capture(root, destination, allow_partial=allow_partial)
+        if allow_partial:
+            record = json.loads(d.tx.journal.read_bytes())
+            _, previous, _ = d.tx._paths(record)
+            target = previous / 'wrapper' / name
+            raw = target.read_bytes()
+            assert raw == d.before_uninstall[name]
+            observed['target'] = target
+            observed['original'] = raw
+            observed['registration'] = d.registration.snapshot(root)
+            observed['files'] = {entry: (root / entry).read_bytes() for entry in UNINSTALL_FILES}
+            target.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+        return result
+
+    monkeypatch.setattr(d.adapter, '_wrapper', corrupt_after_capture)
+    with pytest.raises(TrustError, match='retained uninstall file changed'):
+        d.tx.apply(d.package)
+    assert observed
+    assert {entry: (d.root / entry).read_bytes() for entry in UNINSTALL_FILES} == observed['files']
+    assert d.registration.snapshot(d.root) == observed['registration']
+    assert d.anchor.load().sequence == 1
+    assert json.loads(d.tx.journal.read_bytes())['phase'] == 'activating'
+    assert maintenance.marker(d.root)['state'] == 'updating'
+    # Explicit reviewed repair of the retained synthetic bytes, not automatic trust.
+    observed['target'].write_bytes(observed['original'])
+    assert d.tx.recover() == 'rolled-back'
+    _assert_original(d)
 
 
 def test_recovery_reopens_missing_app_gap_and_restores_original_wrapper(managed, monkeypatch):

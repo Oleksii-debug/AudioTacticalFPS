@@ -1,0 +1,519 @@
+{
+  "schema": 1,
+  "kind": "independent-complete-source-and-qualification-input-comparison",
+  "status": "VERIFIED_SOURCE_IDENTITIES_ONLY",
+  "candidate_commit": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+  "candidate_tree": "c5c3aac3d781fa4b74c56ff8666499a84766e028",
+  "method": "Compared every file path in the union of complete, non-truncated recursive Git trees; identities include path,mode,blobSHA. Counts are not based on partial GitHub compare output.",
+  "base_comparison": {
+    "base": {
+      "source": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
+      "tree": "1e6072f699d91a4d6f1d8536b9d0863c85fb934b",
+      "truncated": false,
+      "entries": 3176
+    },
+    "candidate": {
+      "source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+      "tree": "c5c3aac3d781fa4b74c56ff8666499a84766e028",
+      "truncated": false,
+      "entries": 3375
+    },
+    "runtime": {
+      "total_files": 507,
+      "unchanged_files": 503,
+      "changes": [
+        {
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "before": {
+            "mode": "100644",
+            "blob": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+            "size": 45645
+          },
+          "after": {
+            "mode": "100644",
+            "blob": "9bda7272486d550604322ab7e888fcb3627bd2e5",
+            "size": 46918
+          }
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/worker.py",
+          "before": {
+            "mode": "100644",
+            "blob": "c9b539d07b44668b3cd1acf0c5679ec0d80b0e31",
+            "size": 54663
+          },
+          "after": {
+            "mode": "100644",
+            "blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+            "size": 54916
+          }
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/federated_search.py",
+          "before": {
+            "mode": "100644",
+            "blob": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+            "size": 37224
+          },
+          "after": {
+            "mode": "100644",
+            "blob": "dc8592325b1a741262835489b65738771532b80d",
+            "size": 40432
+          }
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/job_control_state.py",
+          "before": {
+            "mode": "100644",
+            "blob": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+            "size": 2157
+          },
+          "after": {
+            "mode": "100644",
+            "blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+            "size": 2308
+          }
+        }
+      ],
+      "tree_before": "127391cc79dae2cdcde26439f6d84afc423b6146",
+      "tree_after": "6a84733e51d5984f5dc58323fb078b6e82ef9df2"
+    },
+    "packaging": {
+      "total_files": 94,
+      "changes": [
+        {
+          "path": "carr-library/packaging/assemble_owner_delivery.py",
+          "before": {
+            "mode": "100644",
+            "blob": "a6b854e41984ce35964966f3df9e2fd415959026",
+            "size": 8093
+          },
+          "after": {
+            "mode": "100644",
+            "blob": "002a832fdc47682172e58e57946c90c92c003342",
+            "size": 8124
+          }
+        }
+      ],
+      "tree_before": "c15f1331ed3311c2b4bdb26fdf605bd65113d310",
+      "tree_after": "cc377824e543bae618ea534e84a73997c51a43a6"
+    },
+    "bootstrap": {
+      "total_files": 22,
+      "changes": [],
+      "tree_before": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "tree_after": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    }
+  },
+  "packaging_boundary": {
+    "candidate_tree": "cc377824e543bae618ea534e84a73997c51a43a6",
+    "files": 94,
+    "unchanged_vs_8eb": 93,
+    "only_8eb_difference": "The previously reviewed raw ZIP filename-alias rejection in assemble_owner_delivery.py (a6b854… to002a832…). No builder,installer,transfer policy,model/dependency pin,nativeC or sealed helper changed.",
+    "all94_identical_to_previous90aa": true,
+    "lock_identities": [
+      {
+        "path": "carr-library/packaging/audio-runtime/source-lock.json",
+        "mode": "100644",
+        "blob": "53ab236497ca4644713a86714317198853ac9e17",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/audio-test-cp311.lock",
+        "mode": "100644",
+        "blob": "cf5eb835249079221e1d583456f13a3d70bf6aac",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/local-install-helper.lock.json",
+        "mode": "100644",
+        "blob": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/toolchain.lock.json",
+        "mode": "100644",
+        "blob": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/native-runtime/source-lock.json",
+        "mode": "100644",
+        "blob": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/requirements-layout.lock",
+        "mode": "100644",
+        "blob": "c9ba480fbc078edfc4a8d896e101b91433b44901",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/requirements-pdf-smoke.lock",
+        "mode": "100644",
+        "blob": "53685172b2ea62d619a6c669fb65fb30615c6568",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/spellcheck.lock",
+        "mode": "100644",
+        "blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/trusted-client.lock",
+        "mode": "100644",
+        "blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/windows-cp311.lock",
+        "mode": "100644",
+        "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/windows-ocr.lock.json",
+        "mode": "100644",
+        "blob": "7311c6bed03dea727f63cd369d95be44a8bb93e3",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/windows-semantic-cp311.lock",
+        "mode": "100644",
+        "blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/windows-sync-cp311.lock",
+        "mode": "100644",
+        "blob": "cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+        "mode": "100644",
+        "blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+        "unchanged_vs_8eb": true
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/toolchain.lock.json",
+        "mode": "100644",
+        "blob": "5092ad9c032b5b497f00b841295263a997534f9c",
+        "unchanged_vs_8eb": true
+      }
+    ],
+    "exact_component_identities": [
+      {
+        "path": "carr-library/packaging/create_delivery.py",
+        "candidate": {
+          "mode": "100644",
+          "blob": "5d03303253b02aa0bdc5809ea290814b44a03bb7"
+        },
+        "base8eb": "5d03303253b02aa0bdc5809ea290814b44a03bb7",
+        "previous90aa": "5d03303253b02aa0bdc5809ea290814b44a03bb7"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "candidate": {
+          "mode": "100644",
+          "blob": "97e80f0b2b708543ef25925e661a52812be3c11f"
+        },
+        "base8eb": "97e80f0b2b708543ef25925e661a52812be3c11f",
+        "previous90aa": "97e80f0b2b708543ef25925e661a52812be3c11f"
+      },
+      {
+        "path": "carr-library/scripts/prepare_supplied_asr.py",
+        "candidate": {
+          "mode": "100644",
+          "blob": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4"
+        },
+        "base8eb": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4",
+        "previous90aa": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4"
+      },
+      {
+        "path": "carr-library/scripts/supplied_asr_v43_bridge.py",
+        "candidate": {
+          "mode": "100644",
+          "blob": "c874820df429274e8433d67e549ff46bd82aac4d"
+        },
+        "base8eb": "c874820df429274e8433d67e549ff46bd82aac4d",
+        "previous90aa": "c874820df429274e8433d67e549ff46bd82aac4d"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "candidate": {
+          "mode": "100644",
+          "blob": "daa51b55d55f78be19520367c2a619a8af3a14fd"
+        },
+        "base8eb": "f8ca151f9ec68e75ac7c08b24218caf5a0b75c28",
+        "previous90aa": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "candidate": {
+          "mode": "100644",
+          "blob": "219b6c928df5f98660fbe48e1bf9ff6f7384fb08"
+        },
+        "base8eb": "7eeb13fd4c3354479f8915e84b5b9d5765103d82",
+        "previous90aa": "aff9d4e822fa656c834f2678a6f30bf7c7b699fc"
+      }
+    ]
+  },
+  "sealed_primary_guides": [
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "mode": "100644",
+      "blob": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+      "unchanged_vs_90aa": true
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "mode": "100644",
+      "blob": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+      "unchanged_vs_90aa": true
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "mode": "100644",
+      "blob": "241dac88715ee332db916de78292f224caa064f6",
+      "unchanged_vs_90aa": true
+    },
+    {
+      "path": "carr-library/docs/LOCAL_INSTALL_SETUP_UK.md",
+      "mode": "100644",
+      "blob": "761331358f3aea9d6354966f8d26eae8d4273187",
+      "unchanged_vs_90aa": true
+    }
+  ],
+  "f66": {
+    "original_success": {
+      "source": "f66eb79b80e33f2c680008792863e0738e19832c",
+      "tree": "690e8fcd07af0fb8c20ace384f6264390b982393",
+      "run_id": 47068105250,
+      "job_id": 144120221950,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "original_scope": "Only its unchanged Literature dialog two six-observation real NVDA scenarios; not later Search Center or current consumer wheel execution.",
+    "complete_original_tree": {
+      "tree": "690e8fcd07af0fb8c20ace384f6264390b982393",
+      "entries": 3243,
+      "truncated": false
+    },
+    "dependency_closure_proof": "3216844e6e6575156fcbd7e563769c3c51106628",
+    "consumed_inputs": [
+      {
+        "path": "carr-library/src/carr_library/__init__.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/offline_policy.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/__init__.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/literature_matrix.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "c2d328e998c3a49e9186a03a00a0ce0af1787d72"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "c2d328e998c3a49e9186a03a00a0ce0af1787d72"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066"
+        },
+        "identical": true
+      },
+      {
+        "path": ".github/workflows/res13-nvda-qualification.yml",
+        "f66": {
+          "mode": "100644",
+          "blob": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/nvda/ResonanceNvda.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/nvda/fixture_host.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "d584c60df854297b1512548eea3cff5238e054ae"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "d584c60df854297b1512548eea3cff5238e054ae"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/nvda/receipt.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "32787460765ebaef53e70bd7097bf544c135b9e7"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "32787460765ebaef53e70bd7097bf544c135b9e7"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/nvda/qualification.robot",
+        "f66": {
+          "mode": "100644",
+          "blob": "81fc9f262b76e76b493e426ce99737bcd262bb0d"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "81fc9f262b76e76b493e426ce99737bcd262bb0d"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/nvda/pins.json",
+        "f66": {
+          "mode": "100644",
+          "blob": "4c5dbace7ddd37e3fd61caa123ce9f07c8ff43a8"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "4c5dbace7ddd37e3fd61caa123ce9f07c8ff43a8"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/nvda/requirements.lock",
+        "f66": {
+          "mode": "100644",
+          "blob": "27ea2da6db32160c9062feae96b79ef023f7723f"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "27ea2da6db32160c9062feae96b79ef023f7723f"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/probe_literature_matrix_providers.py",
+        "f66": {
+          "mode": "100644",
+          "blob": "4d5b343342df48771ee579839a2bcd99385e0c6a"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "4d5b343342df48771ee579839a2bcd99385e0c6a"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "f66": {
+          "mode": "100644",
+          "blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+        },
+        "identical": true
+      },
+      {
+        "path": "carr-library/packaging/windows-cp311.lock",
+        "f66": {
+          "mode": "100644",
+          "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+        },
+        "candidate": {
+          "mode": "100644",
+          "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+        },
+        "identical": true
+      }
+    ],
+    "all16_exact": true,
+    "limitation": "The original successful f66 qualification is retained for its exact unchanged Literature Matrix fixture/input closure. It is not renamed as a current-owner Search Center or physical-listening/Braille qualification."
+  },
+  "current_workflow_and_rights": {
+    "independent_full_additive_inverse_review": "ae41a5e5539e87df6d2b468a35d3e7af3f0d2e7c",
+    "main_workflow": "daa51b55d55f78be19520367c2a619a8af3a14fd",
+    "owner_workflow": "219b6c928df5f98660fbe48e1bf9ff6f7384fb08",
+    "owner_before": "d754d6518381f6e478c29bd9d9137c337c299357",
+    "owner_difference": "Exactly two full test_res13_job_control_state module arguments, in existing strict source and installed invocations. All previous producer/native/rights/archive/action digest gates are byte-identical.",
+    "source_cases_expected": 271,
+    "current_research_probe": "97c9954fb1906fa6a11349742de60c69d902a3b7",
+    "current_research_observer": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "transfer_guard_source": "carr-library/packaging/create_delivery.py",
+    "transfer_guard_blob": "5d03303253b02aa0bdc5809ea290814b44a03bb7",
+    "transfer_guard_identity": "Exact same blob andmode as8eb and90aa; local native supplement/FFmpeg transfer refusal remains.",
+    "direct_archive_gate": "Same pinned cf430e030ddbb5b0abf93d22962f4752f3646cd9 upload action, archive:false, one completeZIP, mandatory action artifact-digest == producer archives.complete.sha256, source/manifest binding and direct receipt."
+  },
+  "runtime_correction_review": "13a9c2487506427f52713116a4cfb07ff82292e0",
+  "generated_identity_boundary": "The new source commit/tree are embedded in generated provenance and compilation/source companions. This comparison does not claim whole wheel,EXE,manifest orZIP byte identity. Current main/owner execution and finalZIP source+digest are separate pending gates.",
+  "no_reviewer_runs_or_refs": true
+}

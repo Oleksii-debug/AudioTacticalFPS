@@ -43,6 +43,11 @@ def bundle(tmp_path):
 
 
 def test_complete_inventory_and_path_free_fingerprint(bundle):
+    # Portable tools and models may retain the publisher's modification time.
+    timestamp = 1_660_000_000_000_000_000
+    for path in bundle.rglob('*'):
+        if path.is_file():
+            os.utime(path, ns=(timestamp, timestamp))
     checked = runtime.verify_ocr_bundle(bundle)
     assert checked.executable == str(bundle / 'tesseract.exe')
     assert checked.tessdata == bundle / 'tessdata'
@@ -141,16 +146,21 @@ def test_duplicate_keys_and_case_collisions_are_rejected(bundle):
         runtime.verify_ocr_bundle(bundle)
 
 
-def test_resource_budget_is_checked_before_payload_read(bundle):
+def test_resource_budget_is_checked_before_payload_read(bundle, monkeypatch):
     data = json.loads((bundle / runtime.MANIFEST).read_text())
     data['files']['tesseract.exe']['size'] = runtime.MAX_FILE + 1
     (bundle / runtime.MANIFEST).write_text(json.dumps(data))
     with pytest.raises(runtime.OcrRuntimeError, match='identity'):
         runtime.verify_ocr_bundle(bundle)
+    signal = TimeoutError('remaining work budget exhausted')
     def expired():
-        raise TimeoutError('remaining work budget exhausted')
-    with pytest.raises(runtime.OcrRuntimeError):
+        raise signal
+    def unexpected_read(*args, **kwargs):
+        pytest.fail('An expired work budget must be checked before reading any payload.')
+    monkeypatch.setattr(runtime, '_read', unexpected_read)
+    with pytest.raises(TimeoutError, match='remaining work budget exhausted') as caught:
         runtime.verify_ocr_bundle(bundle, remaining=expired)
+    assert caught.value is signal
 
 
 def test_explicit_selection_and_missing_language_do_not_fall_back(bundle, monkeypatch):

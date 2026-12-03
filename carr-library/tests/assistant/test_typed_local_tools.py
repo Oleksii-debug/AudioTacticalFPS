@@ -151,7 +151,12 @@ def test_actual_conversion_uses_owned_worker_broker_and_retained_provenance(loca
         lambda *a, **k: pytest.fail('Completed conversion was repeated.'))
     assert service.resume(identity).status == 'complete'
     (output / 'reading.txt').write_bytes(b'Changed derivative.')
-    assert service.resume(identity).status == 'failed'
+    # A damaged completed artifact requires user attention, never a new dispatch.
+    damaged = service.resume(identity)
+    assert damaged.status == 'attention' and damaged.completed == 1
+    assert damaged.results == report.results
+    assert (output / 'reading.txt').read_bytes() == b'Changed derivative.'
+    assert source.read_bytes() == raw
 
 
 def test_conversion_never_adopts_an_existing_unrelated_output(local):

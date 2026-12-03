@@ -12,6 +12,38 @@ from .catalog_panel import CatalogPanel
 from .topic_panel import TopicPanel
 from .evidence_panel import EvidencePanel
 from .scope_bindings import ScopeServices, bind_scope_services, scope_labels
+from .studio_dialog_language import dialog_translator
+
+
+_SHELL_UK = {
+    'Citation processor attribution. ': 'Відомості про процесор цитування. ',
+    'Library and research topic': 'Бібліотека й тема дослідження',
+    'Open selected scope': 'Відкрити вибрану бібліотеку або тему',
+    'Refresh libraries and topics': 'Оновити бібліотеки й теми',
+    'Library operation status': 'Стан операцій бібліотеки',
+    'Discard the unsaved research note?': 'Відкинути незбережену дослідницьку нотатку?',
+    'Unsaved note': 'Незбережена нотатка',
+    'Note retained. Open Evidence and Notes to resume editing.': 'Нотатка залишилася в редакторі. Відкрийте «Джерельні свідчення й нотатки», щоб продовжити редагування.',
+    'Access changed. Previous view closed; unsaved edits not saved.': 'Доступ змінився. Попереднє подання закрито; незбережені зміни не записано.',
+    'Select a library or topic and choose Open.': 'Виберіть бібліотеку або тему й натисніть кнопку відкриття.',
+    'No libraries available.': 'Немає доступних бібліотек.',
+    'Authorization unavailable. View closed; unsaved edits not saved.': 'Не вдалося перевірити доступ. Подання закрито; незбережені зміни не записано.',
+    'Choose a library or topic first.': 'Спочатку виберіть бібліотеку або тему.',
+    'Research library sections': 'Розділи дослідницької бібліотеки',
+    'library only': 'лише бібліотека',
+    'topic {topic}': 'тема {topic}',
+    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
+    '{original} (choice {number})': '{original} (варіант {number})',
+    'Choose the research topic for this quotation.': 'Виберіть тему дослідження для цієї цитати.',
+    'Save quotation': 'Зберегти цитату',
+    'Create a research topic in Topics and Sections first.': 'Спочатку створіть тему дослідження у вкладці «Теми й розділи».',
+    'Search': 'Пошук',
+    'Books and Collections': 'Книжки й колекції',
+    'Topics and Sections': 'Теми й розділи',
+    'Evidence and Notes': 'Джерельні свідчення й нотатки',
+    'Research library opened.': 'Дослідницьку бібліотеку відкрито.',
+    'Scope unavailable. View closed; unsaved edits not saved.': 'Бібліотека або тема недоступна. Подання закрито; незбережені зміни не записано.',
+}
 
 
 class WorkspaceFrame(wx.Frame):
@@ -21,6 +53,9 @@ class WorkspaceFrame(wx.Frame):
         self.active = self.book = self.evidence = None
         self.scopes = []
         self.busy = False
+        self._shell_pages = []
+        self._shell_rows = ()
+        self._shell_status = None
         self.host = wx.Panel(self)
         self.layout = wx.BoxSizer(wx.VERTICAL)
         self.host.SetSizer(self.layout)
@@ -29,18 +64,73 @@ class WorkspaceFrame(wx.Frame):
         self.layout.Add(self.citation_credit, 0, wx.EXPAND)
         self.choice = wx.Choice(self.host)
         self.choice.SetName('Library and research topic')
-        self.layout.Add(wx.StaticText(self.host, label='Library and research topic'))
+        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')
+        self.layout.Add(self.scope_caption)
         self.layout.Add(self.choice, 0, wx.EXPAND)
+        self._shell_buttons = []
         for label, handler in [('Open selected scope', self.open_selected),
                                ('Refresh libraries and topics', self.refresh_scopes)]:
             button = wx.Button(self.host, label=label)
             button.Bind(wx.EVT_BUTTON, handler)
+            button.SetName(label)
+            self._shell_buttons.append((button, label))
             self.layout.Add(button)
         self.status = wx.TextCtrl(self.host, style=wx.TE_READONLY)
         self.status.SetName('Library operation status')
         self.layout.Add(self.status, 0, wx.EXPAND)
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.refresh_scopes()
+
+    def _shell_text(self, message, **values):
+        return dialog_translator(self, _SHELL_UK)(message, **values)
+
+    def _set_shell_status(self, message):
+        rendered = self._shell_text(message)
+        self.status.SetValue(rendered)
+        self._shell_status = (message, rendered)
+
+    def apply_workspace_language(self):
+        """Relabel existing controls without reopening an authorized scope or moving focus."""
+        tr = self._shell_text
+        scope_caption = tr('Library and research topic')
+        self.scope_caption.SetLabel(scope_caption)
+        self.choice.SetName(scope_caption)
+        # Re-render only the already displayed, authorized rows; never refresh
+        # scopes or replace their identities just to change presentation language.
+        if self.choice.GetCount() == len(self._shell_rows):
+            selected = self.choice.GetSelection()
+            labels = scope_labels(self._shell_rows, translate=tr)
+            for index, label in enumerate(labels):
+                if self.choice.GetString(index) != label:
+                    self.choice.SetString(index, label)
+            if self.choice.GetSelection() != selected:
+                self.choice.SetSelection(selected)
+        self.status.SetName(tr('Library operation status'))
+        self.citation_credit.SetName(tr('Citation processor attribution. ') + ATTRIBUTION.replace('\n', ' '))
+        for button, label in self._shell_buttons:
+            caption = tr(label)
+            button.SetLabel(caption)
+            button.SetName(caption)
+        if self.book is not None:
+            self.book.SetName(tr('Research library sections'))
+            for index in range(self.book.GetPageCount()):
+                current = self.book.GetPage(index)
+                for page, canonical in self._shell_pages:
+                    if current is page:
+                        self.book.SetPageText(index, tr(canonical))
+                        apply_language = getattr(current, 'apply_catalog_language', None)
+                        if callable(apply_language):
+                            apply_language()
+                        break
+        # A service or the desktop controller may have replaced our status.
+        # Do not translate or overwrite an unrelated message or source text.
+        if self._shell_status is not None:
+            message, rendered = self._shell_status
+            if self.status.GetValue() == rendered:
+                self._set_shell_status(message)
+            else:
+                self._shell_status = None
+        self.host.Layout()
 
     def _dirty(self):
         p = self.evidence
@@ -50,7 +140,7 @@ class WorkspaceFrame(wx.Frame):
         if not self._dirty():
             return True
         confirmed = wx.MessageBox(
-            'Discard the unsaved research note?', 'Unsaved note',
+            self._shell_text('Discard the unsaved research note?'), self._shell_text('Unsaved note'),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) == wx.YES
         if not confirmed:
             return False
@@ -72,7 +162,7 @@ class WorkspaceFrame(wx.Frame):
             pass
         # Focus failure must not reach scope teardown and discard the draft.
         try:
-            self.status.SetValue('Note retained. Open Evidence and Notes to resume editing.')
+            self._set_shell_status('Note retained. Open Evidence and Notes to resume editing.')
             self.status.SetFocus()
         except Exception:
             pass
@@ -80,6 +170,7 @@ class WorkspaceFrame(wx.Frame):
     def _drop(self):
         old = self.book
         self.active = self.book = self.evidence = None
+        self._shell_pages = []
         if old is not None:
             old.Hide()
             self.layout.Detach(old)
@@ -107,20 +198,22 @@ class WorkspaceFrame(wx.Frame):
             rows, ids = self._load_scopes()
             self.choice.Clear()
             self.scopes = ids
-            for label in scope_labels(rows):
+            self._shell_rows = rows
+            for label in scope_labels(rows, translate=self._shell_text):
                 self.choice.Append(label)
             if self.active is not None and self.active not in ids:
                 self._drop()
-                self.status.SetValue('Access changed. Previous view closed; unsaved edits not saved.')
+                self._set_shell_status('Access changed. Previous view closed; unsaved edits not saved.')
             else:
-                self.status.SetValue('Select a library or topic and choose Open.' if ids else 'No libraries available.')
+                self._set_shell_status('Select a library or topic and choose Open.' if ids else 'No libraries available.')
             if ids:
                 self.choice.SetSelection(ids.index(self.active) if self.active in ids else 0)
         except Exception:
             self.scopes = []
+            self._shell_rows = ()
             self.choice.Clear()
             self._drop()
-            self.status.SetValue('Authorization unavailable. View closed; unsaved edits not saved.')
+            self._set_shell_status('Authorization unavailable. View closed; unsaved edits not saved.')
         finally:
             self.busy = False
 
@@ -132,13 +225,13 @@ class WorkspaceFrame(wx.Frame):
         try:
             i = self.choice.GetSelection()
             if not 0 <= i < len(self.scopes):
-                self.status.SetValue('Choose a library or topic first.')
+                self._set_shell_status('Choose a library or topic first.')
                 return
             scope = self.scopes[i]
             _, live = self._load_scopes()
             if self.active is not None and self.active not in live:
                 self._drop()
-                self.status.SetValue('Access changed. Previous view closed; unsaved edits not saved.')
+                self._set_shell_status('Access changed. Previous view closed; unsaved edits not saved.')
                 return
             if scope not in live:
                 raise ValueError('scope no longer authorized')
@@ -151,7 +244,7 @@ class WorkspaceFrame(wx.Frame):
                 raise ValueError('bound scope mismatch')
             self._drop()
             book = wx.Notebook(self.host)
-            book.SetName('Research library sections')
+            book.SetName(self._shell_text('Research library sections'))
             search = self.make_search_panel(book, services)
             search.set_workspace(scope[0])
             pages = [(search, 'Search'),
@@ -162,13 +255,14 @@ class WorkspaceFrame(wx.Frame):
                 evidence = self.make_evidence_panel(book, services)
                 pages.append((evidence, 'Evidence and Notes'))
             for page, label in pages:
-                if not book.AddPage(page, label):
+                if not book.AddPage(page, self._shell_text(label)):
                     raise RuntimeError('could not add page')
             self.layout.Add(book, 1, wx.EXPAND)
             self.book, self.evidence, self.active = book, evidence, scope
+            self._shell_pages = pages
             book = None
             self.host.Layout()
-            self.status.SetValue('Research library opened.')
+            self._set_shell_status('Research library opened.')
             search.query.SetFocus()
         except Exception:
             if book is not None:
@@ -176,7 +270,7 @@ class WorkspaceFrame(wx.Frame):
                 self.layout.Detach(book)
                 book.Destroy()
             self._drop()
-            self.status.SetValue('Scope unavailable. View closed; unsaved edits not saved.')
+            self._set_shell_status('Scope unavailable. View closed; unsaved edits not saved.')
             self.choice.SetFocus()
         finally:
             self.busy = False

@@ -11,11 +11,14 @@ import xml.etree.ElementTree as ET
 
 def _command(root, target, report, runner):
     """Use the same explicit network and installed-origin protocol as CI."""
-    return [sys.executable, '-I', '-B', '-c', runner,
+    selection = runpy.run_path(str(Path(__file__).with_name('sync_platform_policy.py')))
+    return [sys.executable, '-I', '-B', '-c', selection['child_runner'](runner),
             'offline', 'installed', str(root),
+            '-p', selection['PLUGIN_NAME'],
+            '--sync-platform-report', str(report.with_suffix('.platform.json')),
             '-c', str(target / 'pytest.ini'), '-o', 'addopts=',
             '-o', 'xfail_strict=true', '--junitxml', str(report),
-            '--', str(target / 'tests')]
+            '--', str(target / 'tests' / 'sync')]
 
 
 def main():
@@ -28,8 +31,15 @@ def main():
     runner = checked['PYTEST_CHILD']
     with TemporaryDirectory(prefix='carr-installed-sync-') as temporary:
         target = Path(temporary)
-        shutil.copytree(root / 'tests' / 'sync', target / 'tests',
+        shutil.copytree(root / 'tests' / 'sync', target / 'tests' / 'sync',
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        # Preserve common fixtures and the composed graph's exact sibling paths
+        # without staging application source or collecting helper suites.
+        for relative in ('conftest.py', 'audio/test_res12_media_graph.py',
+                         'storage/test_voice_backup_native_graph.py'):
+            helper = target / 'tests' / relative
+            helper.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / 'tests' / relative, helper)
         (target / 'pytest.ini').write_text('[pytest]\n', encoding='utf-8')
         report = target / 'results.xml'
         environment = {key: value for key, value in os.environ.items()
@@ -41,12 +51,14 @@ def main():
             raise RuntimeError('Installed transfer verification did not produce its required JUnit report '
                                f'(exit {returncode}). See the preceding child diagnostics.')
         cases = list(ET.parse(report).iter('testcase'))
+        selection = json.loads(report.with_suffix('.platform.json').read_text(encoding='utf-8'))
         failed = sum(any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped')) for case in cases)
         passed = len(cases) - failed
-        if returncode or not cases or failed:
+        if returncode or not cases or failed or selection['selected'] != len(cases):
             raise RuntimeError('The installed transfer tests did not all pass without skips.')
         print(json.dumps({'status': 'PASS', 'installed_module': str(origin),
-            'tests': passed, 'failed_or_skipped': failed, 'nvda': 'NOT_RUN'}))
+            'tests': passed, 'failed_or_skipped': failed, 'platform_selection': selection,
+            'nvda': 'NOT_RUN'}))
     return 0
 
 

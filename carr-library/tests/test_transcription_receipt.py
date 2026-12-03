@@ -456,3 +456,24 @@ def test_current_runtime_check_cannot_be_disabled_by_nonboolean_option(job):
     with pytest.raises(receipt.TranscriptionReceiptError, match='boolean'):
         job.verify(verify_runtime_current=0)
     assert job.verify()['runtime_current_verified'] is True
+
+
+@pytest.mark.parametrize('field,value', [
+    (field, invalid)
+    for field, expected in [('done', 3), ('total', 3), ('failed', 0), ('active_count', 0)]
+    for invalid in (expected + 1, -1, str(expected), float(expected), False, None)
+])
+def test_live_completion_rejects_contradictory_worker_telemetry(job, field, value):
+    job.status[field] = value
+    with pytest.raises(receipt.TranscriptionReceiptError, match='completed status contradicts'):
+        job.verify()
+
+
+@pytest.mark.parametrize('include_counters', [True, False])
+def test_live_completion_preserves_optional_telemetry_compatibility(job, include_counters):
+    if include_counters:
+        job.status['active_count'] = 0
+    else:
+        for key in ('done', 'total', 'failed', 'active_count'):
+            job.status.pop(key, None)
+    assert job.verify()['output_count'] == 12

@@ -229,8 +229,9 @@ def test_database_and_reader_snapshot_share_real_writer_lock(reading_library, tm
     original = Storage.backup
     attempted = []
 
-    def backup_and_try_reader_write(storage, path):
-        original(storage, path)
+    def backup_and_try_reader_write(storage, path, *, cancelled, maximum_bytes):
+        assert callable(cancelled) and maximum_bytes > 0
+        original(storage, path, cancelled=cancelled, maximum_bytes=maximum_bytes)
         with ThreadPoolExecutor(max_workers=1) as worker:
             future = worker.submit(ReadingState(app.root).remember, pages[0].location)
             with pytest.raises(WriterBusy):
@@ -251,7 +252,8 @@ def test_interrupted_sidecar_publication_never_looks_complete(
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup) if mode == 'restore' else None
     destination = tmp_path / 'interrupted'
-    original_link = os.link
+    from carr_library.audio import jobs
+    publish = jobs.publish_noreplace
     # The historical fixture is transformed only after the current producer
     # finishes. Inject at the real current publication path for backup; a
     # historical restore still publishes the reading state at the data root.
@@ -261,9 +263,9 @@ def test_interrupted_sidecar_publication_never_looks_complete(
     def fail_sidecar(source, target, *args, **kwargs):
         if str(target) == str(publication):
             raise OSError('Simulated sidecar publication interruption')
-        return original_link(source, target, *args, **kwargs)
+        return publish(source, target, *args, **kwargs)
 
-    monkeypatch.setattr(os, 'link', fail_sidecar)
+    monkeypatch.setattr(jobs, 'publish_noreplace', fail_sidecar)
     with pytest.raises(OSError, match='publication interruption'):
         if mode == 'backup':
             create_backup(app, destination)

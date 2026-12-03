@@ -48,6 +48,7 @@ def run_native(source=None, timeout=120):
     from carr_library.ui.keyboard_settings import KeyboardSettingsDialog, show_command_launcher
 
     checks, failures = [], []
+    foreground_error = ''
     deadline = monotonic() + timeout
     frame = None
 
@@ -106,6 +107,16 @@ def run_native(source=None, timeout=120):
             wx.MilliSleep(10)
 
     def press(keycode, modifiers=wx.MOD_NONE):
+        nonlocal foreground_error
+        if sys.platform == 'win32':
+            import ctypes
+            foreground = ctypes.windll.user32.GetForegroundWindow
+            foreground.restype = ctypes.c_void_p
+            focused = wx.Window.FindFocus()
+            owner = wx.GetTopLevelParent(focused) if focused is not None else None
+            if owner is None or foreground() != owner.GetHandle():
+                foreground_error = 'The native keyboard test window does not own Windows foreground focus.'
+                raise RuntimeError(foreground_error)
         if not simulator.Char(keycode, modifiers):
             raise RuntimeError('Native input backend could not inject a key press.')
         settle()
@@ -366,6 +377,8 @@ def run_native(source=None, timeout=120):
                               'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)
             return 0
         except Exception as exc:
+            if foreground_error:
+                return not_run(foreground_error)
             print(json.dumps({'status': 'FAIL', 'checks_passed': len(checks), 'error': str(exc),
                               'nvda': 'NOT_RUN'}), flush=True)
             traceback.print_exc()

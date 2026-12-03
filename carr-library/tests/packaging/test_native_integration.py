@@ -78,12 +78,15 @@ def test_installer_preserves_canonical_native_inventory_before_loading_anything(
         installer().verify(root)
 
 
-@pytest.mark.parametrize('flag', [False, 'true'])
-def test_installer_rejects_unannounced_or_invalid_native_flag(bundle, flag):
+@pytest.mark.parametrize('flag,message', [
+    (False, 'native runtime'),
+    ('true', 'invalid bundle manifest or optional component flags'),
+])
+def test_installer_rejects_unannounced_or_invalid_native_flag(bundle, flag, message):
     root, manifest = bundle
     manifest['bundled_native_runtime'] = flag
     (root / 'bundle-manifest.json').write_text(json.dumps(manifest))
-    with pytest.raises(ValueError, match='native runtime'):
+    with pytest.raises(ValueError, match=message):
         installer().verify(root)
 
 

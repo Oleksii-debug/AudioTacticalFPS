@@ -11,6 +11,8 @@ from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
 from ..providers import LOCAL_TRANSLATION_PROVIDER
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
+from .studio_dialog_language import accessible_caption, dialog_translator
+from .translation_labels import UK
 
 
 class TranslationController:
@@ -57,6 +59,7 @@ class TranslationController:
 
 def show_translation(frame, *, initial_text='', title='Translation', service=None):
     import wx
+    t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
@@ -67,15 +70,16 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     alive, busy, current_job = True, False, None
     structured_source = None
     cancel = threading.Event()
-    dialog = wx.Dialog(frame, title='Translation — selected text derivatives', size=(900, 900),
+    dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    dialog.SetName('Translation workspace')
+    dialog.SetName(t('Translation workspace'))
     layout = wx.BoxSizer(wx.VERTICAL)
 
     def field(label, factory=wx.TextCtrl, proportion=0, **kwargs):
-        layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 4)
+        caption = t(label)
+        layout.Add(wx.StaticText(dialog, label=caption), 0, wx.ALL, 4)
         control = factory(dialog, **kwargs)
-        control.SetName(label.replace('&', ''))
+        control.SetName(accessible_caption(caption))
         layout.Add(control, proportion, wx.EXPAND | wx.ALL, 4)
         return control
 
@@ -93,8 +97,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     for key, label in (('documents', 'Choose documents or chapters...'),
                        ('structure', 'Preserve paragraph or Markdown structure...'),
                        ('editable', 'Use editable selected text')):
-        button = wx.Button(dialog, label=label)
-        button.SetName(label.replace('&', ''))
+        caption = t(label)
+        button = wx.Button(dialog, label=caption)
+        button.SetName(accessible_caption(caption))
         source_row.Add(button, 0, wx.ALL, 3)
         source_buttons[key] = button
     layout.Add(source_row, 0, wx.EXPAND)
@@ -112,8 +117,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
              ('export', '&Export derivative'), ('close', 'Cl&ose')]):
         row = wx.BoxSizer(wx.HORIZONTAL)
         for name, label in entries:
-            button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
-            button.SetName(label.replace('&', ''))
+            caption = t(label)
+            button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=caption)
+            button.SetName(accessible_caption(caption))
             buttons[name] = button
             row.Add(button, 0, wx.ALL, 3)
         layout.Add(row, 0, wx.EXPAND)
@@ -122,7 +128,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
 
     def report(value):
         if alive:
-            status.ChangeValue(str(value))
+            status.ChangeValue(t(str(value)))
 
     def profile():
         if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
@@ -175,7 +181,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                        and (local_targets is None or row['language'] in local_targets)]
         source_codes = ['auto'] + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
-        source.SetItems(['auto — detect source language'] +
+        source.SetItems([t('auto — detect source language')] +
                         [row['language'] + ' — ' + row['name'] for row in source_rows])
         source.SetSelection(0)
         target.SetItems([row['language'] + ' — ' + row['name'] for row in target_rows])
@@ -193,7 +199,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def load_profiles():
         nonlocal profiles
         profiles = list(service.available_profiles())
-        provider.SetItems([p.name + ' — ' + p.provider + (' — credential not connected' if not p.local and not p.credential_ref else '') for p in profiles])
+        provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
         if profiles:
             provider.SetSelection(0)
         load_languages()
@@ -206,14 +212,20 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report('Another operation is active. Finish or cancel it before starting translation.')
             return False
         busy = True
+        settled = False
         cancel.clear()
         controls()
-        def finish(result):
-            nonlocal busy
-            if not alive:
-                return
+        def settle():
+            nonlocal busy, settled
+            if settled or not alive:
+                return False
+            settled = True
             busy = False
             controls()
+            return True
+        def finish(result):
+            if not settle():
+                return
             try:
                 complete(result)
             except Exception as error:
@@ -222,19 +234,23 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 else:
                     report(str(error))
         def failed(error):
-            nonlocal busy
-            if not alive:
+            if not settle():
                 return
-            busy = False
-            controls()
             if on_error is not None:
                 on_error(error)
             else:
                 report(str(error))
-        started = frame.run_job(label, operation, done=finish, failed=failed)
-        if started is False or (not getattr(frame, 'working', False) and busy):
-            busy = False
-            controls()
+        def guarded_operation():
+            if settled or not alive or cancel.is_set():
+                raise InterruptedError('Translation operation cancelled before execution.')
+            return operation()
+        try:
+            started = frame.run_job(t(label), guarded_operation, done=finish, failed=failed)
+        except Exception as error:
+            failed(error)
+            return False
+        if started is False or (not getattr(frame, 'working', False) and not settled):
+            settle()
             return False
         return True
 
@@ -255,19 +271,20 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         try:
             chosen = profile()
             if wx.MessageBox(
-                    (f'Contact this selected local translator at {chosen.endpoint} for its declared language pairs? '
-                     'No selected text or credential is sent. This request does not attest its runtime or translation quality.'
+                    (t('Contact this selected local translator at {endpoint} for its declared language pairs? '
+                     'No selected text or credential is sent. This request does not attest its runtime or translation quality.',
+                     endpoint=chosen.endpoint)
                      if chosen.local else
-                     'Contact Google Translation to fetch its NMT supported-language list for this account? '
-                     'No selected text is sent. The account credential stays in its HTTPS header.'),
-                    'Approve supported-language discovery', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                     t('Contact Google Translation to fetch its NMT supported-language list for this account? '
+                     'No selected text is sent. The account credential stays in its HTTPS header.')),
+                    t('Approve supported-language discovery'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                     dialog) != wx.YES:
                 return
             approval = language_approval(chosen)
             def complete(rows):
                 load_languages()
-                report(f'{len(rows)} provider-declared language codes cached for this exact profile. '
-                       'This list is not a claim of independently verified translation quality.')
+                report(t('{count} provider-declared language codes cached for this exact profile. '
+                       'This list is not a claim of independently verified translation quality.', count=len(rows)))
             begin('Fetching supported translation languages',
                   lambda: service.refresh_languages(chosen, approval=approval, cancelled=stopped), complete)
         except Exception as exc:
@@ -279,8 +296,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         controller.reviewed = None
         selected.ChangeValue(source_text(document))
         selected.SetEditable(False)
-        report(f"Prepared {len(document['documents'])} ordered document selection(s). "
-               'Original sections and source identity are retained. Preview before approving transfer.')
+        report(t('Prepared {count} ordered document selection(s). '
+               'Original sections and source identity are retained. Preview before approving transfer.',
+               count=len(document['documents'])))
         controls()
 
     def choose_documents(event=None):
@@ -298,8 +316,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         if busy or current_job is not None:
             return
         choice = wx.SingleChoiceDialog(dialog,
-            'Choose a tested text structure profile. Other layout is not reconstructed.',
-            'Translation structure', ['Paragraph boundaries', 'Markdown ATX headings, paragraphs and literal fenced code'])
+            t('Choose a tested text structure profile. Other layout is not reconstructed.'),
+            t('Translation structure'), [t('Paragraph boundaries'), t('Markdown ATX headings, paragraphs and literal fenced code')])
         try:
             if choice.ShowModal() != wx.ID_OK:
                 return
@@ -330,8 +348,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                                         glossary=glossary.GetValue().strip(), structure=structured_source)
             result_view.ChangeValue('')
             report(json.dumps(result, ensure_ascii=False, indent=2) +
-                   '\n\nNo text sent. Translate asks permission for these exact data. '
-                   'This budget limits local reservations; provider billing is not guaranteed by this application.')
+                   t('\n\nNo text sent. Translate asks permission for these exact data. '
+                   'This budget limits local reservations; provider billing is not guaranteed by this application.'))
         except Exception as exc:
             controller.reviewed = None
             report(str(exc))
@@ -341,7 +359,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             job = service.jobs.load(result['id'])
             result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
         report(json.dumps(result, ensure_ascii=False, indent=2) +
-               '\nExport creates new original, translation, bilingual, narration-draft and provenance files.')
+               t('\nExport creates new original, translation, bilingual, narration-draft and provenance files.'))
 
     def run(event):
         nonlocal current_job
@@ -354,16 +372,18 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 if exact != controller.reviewed:
                     raise ValueError('Preview the current exact account, text, language pair and budget first.')
                 if wx.MessageBox(
-                        f'Account: {chosen[0].name}\nEndpoint: {chosen[0].endpoint}\nModel: {chosen[0].model}\n'
-                        f'Glossary: {exact[7] or "none"}\n'
-                        f'Characters: {len(chosen[1])}\nLanguage pair: {chosen[2]} → {chosen[3]}\n'
-                        f'Approved total reservation: USD {Decimal(exact[4]) / 1000000}\n'
-                        + ('Send this selected text to the displayed local endpoint? Zero remote reservation. '
-                           'The local API does not attest runtime identity, offline egress or language quality. '
+                        t('Account: {account}\nEndpoint: {endpoint}\nModel: {model}\n'
+                          'Glossary: {glossary}\nCharacters: {characters}\nLanguage pair: {source} → {target}\n'
+                          'Approved total reservation: USD {amount}\n',
+                          account=chosen[0].name, endpoint=chosen[0].endpoint, model=chosen[0].model,
+                          glossary=exact[7] or t('none'), characters=len(chosen[1]),
+                          source=chosen[2], target=chosen[3], amount=Decimal(exact[4]) / 1000000)
+                        + (t('Send this selected text to the displayed local endpoint? Zero remote reservation. '
+                           'The local API does not attest runtime identity, offline egress or language quality. ')
                            if chosen[0].local else
-                           'Send only this selected text? The provider may charge your account. ')
-                        + 'No automatic retry or fallback will be made.',
-                        'Approve exact text transfer', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                           t('Send only this selected text? The provider may charge your account. '))
+                        + t('No automatic retry or fallback will be made.'),
+                        t('Approve exact text transfer'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                         dialog) != wx.YES:
                     return
                 if controller.selection(*values(), job_title.GetValue(), rate.GetValue().strip(),
@@ -387,13 +407,14 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 progress = getattr(frame, 'operation_progress', None)
                 token = progress.event.token if progress is not None else None
                 def advanced(done, total, phase):
+                    phase = t(phase)
                     if progress is not None:
                         progress.update(done, total, phase, token=token)
                     wx.CallAfter(report, f'{done}/{total}: {phase}')
                 return service.resume(selected_identity, cancelled=stopped, progress=advanced)
             def run_failed(error):
-                prefix = '' if current_job is None else f'Saved translation {current_job}: '
-                report(prefix + str(error))
+                prefix = '' if current_job is None else t('Saved translation {identity}: ', identity=current_job)
+                report(prefix + t(str(error)))
             begin('Translating explicitly approved text', translate, completed, on_error=run_failed)
         except Exception as exc:
             controls()
@@ -412,19 +433,28 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
 
     def jobs(event):
         nonlocal current_job, source_codes, target_codes, structured_source
+        if busy or not alive:
+            return
         try:
+            if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
             rows = service.list()
             if not rows:
                 report('No saved translation jobs.')
                 return
-            chooser = wx.SingleChoiceDialog(dialog, 'Choose a saved translation with its original binding and budget.',
-                'Translation jobs', [f"{j['title']}; {j['status']}; {j['completed']}/{j['total']}; {j['target']}" for j in rows])
+            chooser = wx.SingleChoiceDialog(dialog, t('Choose a saved translation with its original binding and budget.'),
+                t('Translation jobs'), [f"{j['title']}; {t(j['status'])}; {j['completed']}/{j['total']}; {j['target']}" for j in rows])
             try:
-                if chooser.ShowModal() != wx.ID_OK or not 0 <= chooser.GetSelection() < len(rows):
+                decision = chooser.ShowModal()
+                if busy or not alive or decision != wx.ID_OK:
                     return
-                result = rows[chooser.GetSelection()]
-                current_job = result['id']
-                job = service.jobs.load(current_job)
+                selection = chooser.GetSelection()
+                if not 0 <= selection < len(rows):
+                    return
+                result = rows[selection]
+                if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                    raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
+                job = service.jobs.load(result['id'])
                 structured_source = job.get('structure')
                 source_codes, target_codes = [job['source_language']], [job['target_language']]
                 source.SetItems(source_codes)
@@ -438,9 +468,14 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 selected.ChangeValue(job['source_text'])
                 result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
                 budget.ChangeValue(str(Decimal(job['approval']['budget_micros']) / 1000000))
+                rate.ChangeValue('')
+                current_job = result['id']
+                controller.reviewed = None
                 report(json.dumps(result, ensure_ascii=False, indent=2) +
-                       f'\nApproved account: {job["profile"]["name"]}; {job["profile"]["endpoint"]}.\nSaved inputs are read-only. Resume uses the original account, pair and reservation. '
-                       'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.')
+                       t('\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
+                         'Resume uses the original account, pair and reservation. '
+                         'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
+                         account=job['profile']['name'], endpoint=job['profile']['endpoint']))
                 controls()
             finally:
                 chooser.Destroy()
@@ -450,15 +485,15 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def charges(event):
         try:
             report(json.dumps(service.charge_report(current_job), ensure_ascii=False, indent=2) +
-                   '\nAn unresolved or missing paid output is never resubmitted. Review the provider account '
-                   'before considering a separately approved new translation.')
+                   t('\nAn unresolved or missing paid output is never resubmitted. Review the provider account '
+                   'before considering a separately approved new translation.'))
         except Exception as exc:
             report(str(exc))
 
     def export(event):
         if current_job is None:
             return
-        chooser = wx.DirDialog(dialog, 'Choose a parent folder outside the library for a NEW translation export')
+        chooser = wx.DirDialog(dialog, t('Choose a parent folder outside the library for a NEW translation export'))
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
@@ -468,7 +503,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         identity = current_job
         begin('Exporting translation derivative',
               lambda: service.export(identity, destination, cancelled=stopped),
-              lambda result: report('New derivative and immutable original saved in: ' + result['path']))
+              lambda result: report(t('New derivative and immutable original saved in: {path}', path=result['path'])))
 
     def close(event=None):
         nonlocal alive

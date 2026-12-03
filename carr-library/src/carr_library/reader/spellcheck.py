@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sys
 import re
+import unicodedata
 from tempfile import gettempdir, TemporaryDirectory
 from time import monotonic
 from uuid import uuid4
@@ -257,7 +258,7 @@ def review_spelling(text, selected_dictionary, *, library_root, cancelled=lambda
                     raise ValueError('Spelling review could not finish within its worker limits. '
                                      'Check the dictionary or review a smaller passage. ' + str(exc)) from exc
                 _check(stopping)
-                value = json.loads(result.stdout.decode('utf-8'))
+                value = _reply_json(result.stdout)
                 review = _decode(value, text, identity, budget, backend, worker_hash)
                 verify_dictionary(identity, cancelled=stopping)
             except AudioCleanupPending as exc:
@@ -273,6 +274,28 @@ def review_spelling(text, selected_dictionary, *, library_root, cancelled=lambda
                           review.total_tokens, review.complete, notice=notice)
 
 
+def _reply_json(raw):
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_REPLY:
+        raise ValueError('The spelling worker returned an empty or oversized reply.')
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate spelling reply field.')
+            result[key] = value
+        return result
+
+    def reject_constant(_):
+        raise ValueError('Invalid spelling reply number.')
+
+    try:
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,
+                          parse_constant=reject_constant)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError('The spelling worker returned invalid JSON.') from exc
+
+
 def _decode(value, text, identity, budget, backend, worker_hash):
     keys = {'schema', 'text_sha256', 'aff_sha256', 'dic_sha256', 'worker_sha256',
             'backend_version', 'backend_wheel_sha256', 'issues', 'checked_tokens', 'total_tokens', 'complete'}
@@ -281,17 +304,21 @@ def _decode(value, text, identity, budget, backend, worker_hash):
             or value['aff_sha256'] != identity.aff_sha256 or value['dic_sha256'] != identity.dic_sha256
             or value['worker_sha256'] != worker_hash or value['backend_version'] != BACKEND_VERSION
             or value['backend_wheel_sha256'] != backend['wheel_sha256']
-            or type(value['total_tokens']) is not int or not 0 <= value['total_tokens'] <= budget.max_tokens
+            or type(value['total_tokens']) is not int or not 0 <= value['total_tokens'] <= min(budget.max_tokens, len(text))
             or type(value['checked_tokens']) is not int
             or not 0 <= value['checked_tokens'] <= value['total_tokens']
             or type(value['complete']) is not bool
             or value['complete'] != (value['checked_tokens'] == value['total_tokens'])
-            or type(value['issues']) is not list or len(value['issues']) > budget.max_issues):
+            or type(value['issues']) is not list
+            or len(value['issues']) > min(budget.max_issues, value['checked_tokens'])
+            or (not value['complete'] and len(value['issues']) != budget.max_issues)):
         raise ValueError('The spelling worker returned an invalid or unbound review.')
     previous, issues = 0, []
     for row in value['issues']:
         if (type(row) is not list or len(row) != 4 or type(row[0]) is not int or type(row[1]) is not int
                 or not previous <= row[0] < row[1] <= len(text) or text[row[0]:row[1]] != row[2]
+                or not 1 <= row[1] - row[0] <= 96
+                or not any(unicodedata.category(char)[0] in 'LM' for char in row[2])
                 or type(row[3]) is not list or len(row[3]) > budget.max_suggestions):
             raise ValueError('The spelling worker returned invalid reading positions.')
         suggestions = []

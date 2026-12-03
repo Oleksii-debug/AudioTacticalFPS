@@ -45,6 +45,7 @@ def _markup(paragraph, value):
         run = paragraph.add_run(text)
         run.bold = bool(styles & {'b', 'strong'})
         run.italic = bool(styles & {'i', 'em'})
+        run.underline = 'u' in styles
         run.font.superscript = 'sup' in styles
         run.font.subscript = 'sub' in styles
         run.font.small_caps = 'small-caps' in styles

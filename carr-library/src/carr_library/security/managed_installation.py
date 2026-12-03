@@ -17,6 +17,8 @@ import time
 import uuid
 
 from .. import managed_installation as protocol
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
 from ._files import (TrustError, atomic_write, component, directory, file_info, json_bytes,
                      json_value, locked, read_bytes, sync_directory)
 from .anchors import Anchor
@@ -84,15 +86,17 @@ def validate_setup_receipt(setup, raw, *, source_commit, version):
     before = file_info(setup)
     if before.st_size != value['setup_bytes']:
         raise TrustError('The authenticated setup length changed after extraction.')
+    expected_identity = file_identity(before)
     with setup.open('rb') as stream:
         opened = os.fstat(stream.fileno())
-        if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+        if file_identity(opened) != expected_identity:
             raise TrustError('The authenticated setup changed while opening.')
+        native_before = stream_change_time(stream)
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        after = os.fstat(stream.fileno())
-    current = file_info(setup)
-    identity = lambda item: (item.st_dev, item.st_ino, item.st_size, item.st_mtime_ns, item.st_ctime_ns)
-    if digest != value['setup_sha256'] or any(identity(item) != identity(before) for item in (after, current)):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != expected_identity):
+            raise TrustError('The authenticated setup bytes changed during verification.')
+    if digest != value['setup_sha256'] or file_identity(file_info(setup)) != expected_identity:
         raise TrustError('The authenticated setup bytes changed after extraction.')
     return value
 
@@ -144,7 +148,7 @@ class WindowsManagedSetupAdapter:
         sync_directory(destination)
         return _sha(raw)
 
-    def _read_wrapper(self, root, source, expected):
+    def _read_wrapper(self, root, source, expected, *, retained=None):
         raw = read_bytes(source / 'wrapper.json', MAX_WRAPPER)
         if _sha(raw) != protocol.digest(expected):
             raise TrustError('The retained installer wrapper snapshot changed.')
@@ -159,6 +163,8 @@ class WindowsManagedSetupAdapter:
             if item is None:
                 if os.path.lexists(source / name):
                     raise TrustError('An undeclared uninstall snapshot was added.')
+                if retained is not None:
+                    retained[name] = None
                 continue
             if (type(item) is not dict or set(item) != {'bytes', 'sha256'}
                     or type(item['bytes']) is not int or not 0 <= item['bytes'] <= MAX_UNINSTALL_FILE):
@@ -166,6 +172,8 @@ class WindowsManagedSetupAdapter:
             raw = read_bytes(source / name, MAX_UNINSTALL_FILE)
             if len(raw) != item['bytes'] or _sha(raw) != protocol.digest(item['sha256']):
                 raise TrustError('A retained uninstall file changed.')
+            if retained is not None:
+                retained[name] = raw
         return value
 
     def capture(self, root, stage, previous, release, token):
@@ -233,7 +241,7 @@ class WindowsManagedSetupAdapter:
     def restore(self, root, proof_file, proof_sha256, wrapper_sha256, owner):
         proof = protocol.decode_proof(read_bytes(proof_file, protocol.MAX_PROOF), proof_sha256)
         previous, failed = protocol.previous_path(proof), protocol.failed_path(proof)
-        old = self._read_wrapper(root, previous / 'wrapper', wrapper_sha256)
+        self._read_wrapper(root, previous / 'wrapper', wrapper_sha256)
 
         def restore_wrapper():
             # Preserve B's partial or complete wrapper too before replacing its
@@ -248,10 +256,14 @@ class WindowsManagedSetupAdapter:
                 current_hash = self._wrapper(root, target, allow_partial=True)
                 atomic_write(capture, current_hash.encode('ascii'))
                 changed = self._read_wrapper(root, target, current_hash)
+            # Revalidate A after capturing B, before any wrapper mutation.
+            # Publish only the bounded bytes checked against A's retained hashes.
+            retained = {}
+            old = self._read_wrapper(root, previous / 'wrapper', wrapper_sha256, retained=retained)
             for name in UNINSTALL_FILES:
                 path = root / name
-                old_file, changed_file = old['files'][name], changed['files'][name]
-                desired = None if old_file is None else read_bytes(previous / 'wrapper' / name, MAX_UNINSTALL_FILE)
+                changed_file = changed['files'][name]
+                desired = retained[name]
                 if desired is not None and _same_file(path, desired):
                     continue
                 if os.path.lexists(path):
@@ -328,6 +340,22 @@ class ManagedUpdateTransaction(UpdateTransaction):
             raise TrustError('The managed update proof belongs to another installation or release.')
         return value, before, release
 
+    def _verify_terminal_program(self, record, release):
+        _, previous, _ = self._paths(record)
+        proof = protocol.decode_proof(read_bytes(previous / protocol.PROOF_FILE, protocol.MAX_PROOF),
+                                      record['proof_sha256'])
+        if (proof['root'] != str(self.root) or proof['transaction'] != record['transaction']
+                or proof['new']['source_commit'] != release.source_commit
+                or proof['new']['version'] != release.version):
+            raise TrustError('The managed update proof belongs to another installation or release.')
+        current = self.adapter.verify_current(self.root)
+        if record['phase'] == 'rolled-back':
+            expected = proof['old']
+        else:
+            expected = {key: proof['new'][key] for key in ('bundle_sha256', 'setup_sha256')}
+        if any(current.get(key) != value for key, value in expected.items()):
+            raise TrustError('The managed installation disagrees with its terminal update identity.')
+
     def _rollback(self, record, owner):
         _, previous, _ = self._paths(record)
         self.adapter.restore(self.root, previous / protocol.PROOF_FILE, record['proof_sha256'],
@@ -340,11 +368,13 @@ class ManagedUpdateTransaction(UpdateTransaction):
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
             record, before, release = self._record()
-            if record['phase'] in ('complete', 'rolled-back'):
-                return record['phase']
             current = self.anchor.load()
+            terminal = self._terminal_phase(record, before, release, current)
+            if terminal is not None:
+                self._verify_terminal_program(record, release)
+                return terminal
             stage, previous, _ = self._paths(record)
-            if current.sequence == release.build and current.digest == release.sha256:
+            if self._anchor_committed(before, release, current):
                 if not self.adapter.health(self.root, stage, release):
                     raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')
                 self.adapter.maintenance.finish_upgrade(self.root,
@@ -359,6 +389,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
     def apply(self, package, *, cancelled=lambda: False):
         from ..library_backup import create_backup
         from ..ingest.writer_guard import exclusive_writer
+        _cancel(cancelled)
         require_verified_package(package)
         release = package.release
         if (release.product, release.channel, release.data_schema) != (
@@ -366,16 +397,22 @@ class ManagedUpdateTransaction(UpdateTransaction):
             raise TrustError('Update product, channel or schema does not match.')
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
-            if os.path.lexists(self.journal):
-                existing, _, _ = self._record()
-                if existing['phase'] not in ('complete', 'rolled-back'):
-                    raise TrustError('Recover the pending managed update before preparing another.')
+            _cancel(cancelled)
+            existing = self._record() if os.path.lexists(self.journal) else None
             before, now = self.anchor.load(), int(self.clock())
+            _cancel(cancelled)
+            if existing is not None:
+                if self._terminal_phase(*existing, before) is None:
+                    raise TrustError('Recover the pending managed update before preparing another.')
             if now + 300 < before.max_utc:
                 raise TrustError('The system clock moved backwards; update approval requires review.')
             if release.build <= max(before.sequence, self.policy.current_build):
                 raise TrustError('Protected update state refuses a rollback or replay.')
+            if existing is not None:
+                self._verify_terminal_program(existing[0], existing[2])
+                _cancel(cancelled)
             self.adapter.verify_current(self.root)
+            _cancel(cancelled)
             token = uuid.uuid4().hex
             record = dict(version=1, kind='standard-setup', phase='prepared', program=str(self.root),
                           data=str(self.app.root), transaction=token, backup='backup-' + token,
@@ -385,6 +422,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
             if os.path.lexists(previous) or os.path.lexists(failed):
                 raise TrustError('Managed update recovery destinations already exist.')
             unpack(package, stage, self.policy, cancelled=cancelled)
+            _cancel(cancelled)
             record['proof_sha256'], record['wrapper_sha256'] = self.adapter.capture(
                 self.root, stage, previous, release, token)
             _cancel(cancelled)
@@ -393,13 +431,17 @@ class ManagedUpdateTransaction(UpdateTransaction):
             self._write(record, 'prepared')
             with exclusive_writer(self.app.root):
                 try:
+                    _cancel(cancelled)
                     self._write(record, 'activating')
+                    _cancel(cancelled)
                     self.adapter.activate(self.root, stage, release, previous / protocol.PROOF_FILE,
                                           record['proof_sha256'], owner, cancelled)
                     _cancel(cancelled)
                     if not self.adapter.health(self.root, stage, release):
                         raise TrustError('The new standard installation failed its complete health check.')
+                    _cancel(cancelled)
                     self._write(record, 'health-checked')
+                    _cancel(cancelled)
                     replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
                     self.anchor.compare_and_set(before, replacement, guard=lambda: _cancel(cancelled))
                     self.adapter.maintenance.finish_upgrade(self.root,

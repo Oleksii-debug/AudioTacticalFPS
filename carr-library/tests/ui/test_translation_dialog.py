@@ -9,6 +9,7 @@ import pytest
 
 from carr_library.providers import ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT
 from carr_library.ui.translation_dialog import TranslationController
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 class Service:
@@ -110,7 +111,7 @@ def callbacks(frame, dialog, status, controls, cancel, wx):
     return begin, close, report
 ''').body[0]
     factory.body[1:1] = [helpers['report'], helpers['begin'], helpers['close']]
-    namespace = {}
+    namespace = {'t': dialog_translator(None, {})}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['callbacks']

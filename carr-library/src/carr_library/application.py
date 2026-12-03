@@ -155,13 +155,19 @@ class _CatalogPublisher:
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
     def __init__(self, data_dir, *, semantic_ranker=None):
+        from .backup_files import optional_present
+
         self.root = guard_data_directory(data_dir)
-        if (self.root / '.restore-incomplete').exists():
+        if optional_present(self.root / '.restore-incomplete'):
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.root.is_symlink():
             raise ValueError('Choose a local data directory, not a symbolic link.')
         self.root = self.root.resolve()
+        # A restore may have atomically claimed the root between the first
+        # inspection and mkdir(exist_ok=True). Refuse before any data writes.
+        if optional_present(self.root / '.restore-incomplete'):
+            raise ValueError('This restore is incomplete. Restore again to a new directory.')
         self.database = self.root / 'library.sqlite'
         self.assets_dir = self.root / 'originals'
         self.assets_dir.mkdir(mode=0o700, exist_ok=True)
@@ -880,7 +886,7 @@ class LibraryApp:
             return checked_assets[key], mime, size
         # Existing retention resolution checks regular-file/link rules, the
         # 64 MiB size bound, and the complete original-byte SHA256.
-        path = (self.assets.resolve(identity.asset_sha256) if profile is None else
+        path = (self.assets.resolve(identity.asset_sha256, cancelled=cancelled) if profile is None else
                 self.assets.resolve(identity.asset_sha256, profile=profile, cancelled=cancelled))
         if path.suffix != SUFFIXES[mime] or path.stat().st_size != size:
             raise ValueError('The original source differs from its catalog manifest.')
@@ -1324,11 +1330,19 @@ class LibraryApp:
         with self.read(workspace) as db:
             load, metadata, _ = self._loaders(db, workspace, cancelled=cancelled)
             rows = SavedEvidenceStore(db, workspace, load, metadata).list_saved(topic, cancelled=cancelled)
+            if cancelled():
+                raise InterruptedError('Topic export cancelled.')
             if format in ('docx', 'html'):
                 name, = db.execute('SELECT name FROM research_topic WHERE workspace=? AND id=?',
                                    (workspace, topic)).fetchone()
-                return export_saved(workspace, topic, rows, load, format=format, title=name)
-            return export_saved(workspace, topic, rows, load, format=format)
+                content = export_saved(workspace, topic, rows, load, format=format, title=name)
+            else:
+                content = export_saved(workspace, topic, rows, load, format=format)
+            # Rendering may outlive source validation. Empty topics do not
+            # invoke a source loader at all, so check before reporting success.
+            if cancelled():
+                raise InterruptedError('Topic export cancelled.')
+            return content
 
     def export_outline(self, workspace, topic, *, cancelled=lambda: False):
         """Export this topic and its visible descendants with freshly verified evidence."""

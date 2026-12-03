@@ -4,9 +4,9 @@ Lookup previews are bound to this application instance and one active workspace.
 Only reviewed metadata is saved; provider statements never verify source text,
 physical pages, a version match, or the right to redistribute a document.
 """
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
-import errno
 from hashlib import sha256
 import json
 import os
@@ -20,6 +20,9 @@ from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
 from ..catalog.membership import Catalog
+from ..audio.jobs import (RenderCancelled, checked_directory, file_identity,
+                         publish_noreplace, regular_file, sha256_file, verified_reader)
+from ..audio.paths import filename_component
 from ..data_paths import guard_data_directory
 from ..research.academic_library import AcademicLibrary, normalize_doi, normalize_isbn
 from . import providers as provider_api
@@ -66,11 +69,32 @@ def _preview_bytes(preview):
 
 
 def _write_json(path, value):
-    with path.open('x', encoding='utf-8', newline='\n') as stream:
-        json.dump(value, stream, ensure_ascii=False, sort_keys=True, indent=2)
-        stream.write('\n')
+    raw = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
+    with path.open('xb') as stream:
+        stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
+    return sha256(raw).hexdigest(), len(raw)
+
+
+def _verified_payload(path, checksum, size, cancelled):
+    """Bind the exact downloaded bytes and receipt to the shared publisher."""
+    _cancel(cancelled)
+    info = regular_file(path)
+    identity = (*file_identity(info), info.st_mode, info.st_nlink)
+    if (type(size) is not int or not 0 < size <= MAX_DOWNLOAD_BYTES
+            or info.st_size != size or info.st_nlink != 1):
+        raise ValueError('The acquired file size or identity could not be verified.')
+    try:
+        actual = sha256_file(path, cancelled=cancelled, expected_identity=identity[:5])
+    except RenderCancelled as exc:
+        raise InterruptedError('Acquisition cancelled.') from exc
+    if actual != checksum:
+        raise ValueError('The acquired file checksum changed before publication.')
+    current = regular_file(path)
+    if (*file_identity(current), current.st_mode, current.st_nlink) != identity:
+        raise ValueError('The acquired file changed during verification.')
+    return identity
 
 
 def _sync_directory(path):
@@ -82,50 +106,32 @@ def _sync_directory(path):
             os.close(descriptor)
 
 
-def _publish_file(source, target, cancelled):
-    """Exclusive publication, also on local filesystems without hard links."""
+def _publish_file(source, target, cancelled, *, expected_stage_identity=None,
+                  expected_parent_identity=None):
+    """Move a verified staging file without replacing an existing file."""
     try:
-        os.link(source, target)
-        return
-    except OSError as exc:
-        if isinstance(exc, FileExistsError) or not (
-            exc.errno in {errno.EPERM, errno.EXDEV, errno.ENOSYS,
-                          getattr(errno, 'EOPNOTSUPP', errno.ENOSYS)}
-            or getattr(exc, 'winerror', None) in (1, 50, 1314)
-        ):
-            raise
-    # FAT/exFAT does not provide hard links. The new destination folder remains
-    # marked incomplete until every exclusive file is fully flushed. No rename
-    # or replace can overwrite a pre-existing name in this fallback.
-    created = False
-    try:
-        with target.open('xb') as output:
-            created = True
-            with source.open('rb') as stream:
-                while True:
-                    _cancel(cancelled)
-                    chunk = stream.read(65536)
-                    if not chunk:
-                        break
-                    output.write(chunk)
-            _cancel(cancelled)
-            output.flush()
-            os.fsync(output.fileno())
-    except BaseException:
-        if created:
-            target.unlink(missing_ok=True)
-        raise
+        publish_noreplace(source, target, cancelled=cancelled,
+            expected_stage_identity=expected_stage_identity,
+            expected_parent_identity=expected_parent_identity)
+    except RenderCancelled as exc:
+        raise InterruptedError('Acquisition cancelled.') from exc
 
 
 def _destination(value, library_root):
-    path = guard_data_directory(value, purpose='acquired document').absolute()
+    path = Path(value).absolute()
+    try:
+        # Use the same portable rules as the final publisher before any
+        # transfer or filesystem lookup. Device aliases also include suffixes,
+        # superscript digits and names in an existing ancestor directory.
+        for component in path.parts[1:]:
+            filename_component(component)
+    except ValueError as exc:
+        raise ValueError('Choose a portable local folder name, without reserved characters.') from exc
+    if not path.name or len(path.name) > 120:
+        raise ValueError('Choose a portable new folder name of at most 120 characters.')
+    path = guard_data_directory(path, purpose='acquired document').absolute()
     if path == library_root or path.is_relative_to(library_root):
         raise ValueError('Choose a download folder outside the private library data directory.')
-    if (not path.name or len(path.name) > 120 or path.name[-1:] in ('.', ' ')
-            or any(ord(c) < 32 or c in '<>:"/\\|?*' for c in path.name)
-            or path.stem.upper() in {'CON', 'PRN', 'AUX', 'NUL',
-                *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}):
-        raise ValueError('Choose a portable new folder name, without reserved characters.')
     parent = path.parent
     if str(path).startswith(('\\\\', '//')):
         raise ValueError('Choose a local download directory.')
@@ -331,41 +337,100 @@ class AcquisitionService:
                 os.fsync(stream.fileno())
             receipt.update(final_url=info.url, sha256=info.sha256, bytes=info.size,
                            content_type=info.content_type)
-            _write_json(staging / 'provenance.json', receipt)
+            receipt_checksum, receipt_size = _write_json(staging / 'provenance.json', receipt)
+            payloads = {'document.pdf': (info.sha256, info.size),
+                        'provenance.json': (receipt_checksum, receipt_size)}
+            identities = {name: _verified_payload(staging / name, checksum, size, cancelled)
+                          for name, (checksum, size) in payloads.items()}
             self._scope(workspace, cancelled, collection)
             _destination(target, self.app.root)
             target.mkdir(mode=0o700)  # Exclusive reservation; never replace a directory.
+            directory_info = checked_directory(target).lstat()
+            directory_identity = directory_info.st_dev, directory_info.st_ino
+            committed = False
+            marker = target / '.acquisition-incomplete'
+            marker_identity = None
             try:
-                marker = target / '.acquisition-incomplete'
-                marker.write_text('Incomplete acquisition; do not import.\n', encoding='utf-8')
-                owned.append(marker)
+                with marker.open('xb') as stream:
+                    marker_info = os.fstat(stream.fileno())
+                    marker_identity = marker_info.st_dev, marker_info.st_ino
+                    stream.write(b'Incomplete acquisition; do not import.\n')
+                    stream.flush()
+                    os.fsync(stream.fileno())
                 for name in ('document.pdf', 'provenance.json'):
                     _cancel(cancelled)
-                    output = target / name
-                    # Hard-link publication fails if anyone created this name.
-                    _publish_file(staging / name, output, cancelled)
-                    owned.append(output)
+                    output, staged = target / name, staging / name
+                    try:
+                        _publish_file(staged, output, cancelled,
+                            expected_stage_identity=identities[name],
+                            expected_parent_identity=directory_identity)
+                    finally:
+                        # A directory flush can fail after the exclusive move.
+                        if not staged.exists():
+                            owned.append((output, identities[name][:2]))
                 self._scope(workspace, cancelled, collection)
                 _sync_directory(target)
-                # Completion must not be published while staging aliases can
-                # still modify the visible files after a crash/restart.
-                for name in ('document.pdf', 'provenance.json'):
-                    (staging / name).unlink()
-                _sync_directory(staging)
-                marker.unlink()
-                owned.remove(marker)
+                # Windows must retain immutable readers for the entire pair,
+                # including callbacks after hashing its first member.
+                with ExitStack() as readers:
+                    final_identities = {}
+                    for name, (checksum, size) in payloads.items():
+                        current = regular_file(target / name)
+                        readers.enter_context(verified_reader(target / name,
+                            expected_identity=file_identity(current)))
+                        identity = _verified_payload(target / name, checksum, size, cancelled)
+                        previous = identities[name]
+                        # The no-replace move changes ctime on some filesystems;
+                        # inode, bytes, mtime, type and link count must be retained.
+                        if identity[:4] + identity[5:] != previous[:4] + previous[5:]:
+                            raise ValueError('The acquired file identity changed during publication.')
+                        final_identities[name] = identity
+                    _cancel(cancelled)
+                    current_directory = checked_directory(target).lstat()
+                    if (current_directory.st_dev, current_directory.st_ino) != directory_identity:
+                        raise ValueError('The acquisition directory changed before completion.')
+                    # Later checks/callbacks must not invalidate an earlier member
+                    # of the PDF/receipt pair before its completion marker clears.
+                    for name, expected in final_identities.items():
+                        current = regular_file(target / name)
+                        if (*file_identity(current), current.st_mode, current.st_nlink) != expected:
+                            raise ValueError('The acquired file changed before completion.')
+                    current_marker = regular_file(marker)
+                    if ((current_marker.st_dev, current_marker.st_ino) != marker_identity
+                            or current_marker.st_nlink != 1):
+                        raise ValueError('The acquisition marker changed before completion.')
+                    marker.unlink()
+                    committed = True
                 _sync_directory(target)
                 _sync_directory(target.parent)
             except BaseException:
-                for output in reversed(owned):
+                # Never remove replacement files or destroy a pair after its
+                # completion marker was committed (a later fsync can fail).
+                if not committed:
+                    for output, owner in reversed(owned):
+                        try:
+                            parent = checked_directory(target).lstat()
+                            current = regular_file(output)
+                            if ((parent.st_dev, parent.st_ino) == directory_identity
+                                    and (current.st_dev, current.st_ino) == owner
+                                    and current.st_nlink == 1):
+                                output.unlink()
+                        except (OSError, ValueError):
+                            pass
                     try:
-                        output.unlink()
-                    except OSError:
+                        parent = checked_directory(target).lstat()
+                        entries = tuple(target.iterdir())
+                        if (parent.st_dev, parent.st_ino) == directory_identity:
+                            if entries == (marker,):
+                                current = regular_file(marker)
+                                if ((current.st_dev, current.st_ino) == marker_identity
+                                        and current.st_nlink == 1):
+                                    marker.unlink()
+                                    target.rmdir()
+                            elif not entries:
+                                target.rmdir()
+                    except (OSError, ValueError):
                         pass
-                try:
-                    target.rmdir()
-                except OSError:
-                    pass
                 raise
         path, receipt_path = target / 'document.pdf', target / 'provenance.json'
         # Download publication and source import are deliberately separate. A

@@ -105,6 +105,17 @@ def test_unselected_native_choice_never_borrows_a_previous_setting():
         ui.settings_from_controls(controls)
 
 
+def test_whisper_language_labels_keep_exact_frozen_codes():
+    choices = dict(ui._CHOICES['language'])
+    assert len(choices) == 101
+    assert choices['yue'] == 'Cantonese (yue)' and choices['jw'] == 'Javanese (jw)'
+    assert all(label != code for code, label in choices.items())
+    control = fields()
+    setting = dict(DEFAULT_SETTINGS, language='yue')
+    ui.apply_settings(control, setting)
+    assert ui.settings_from_controls(control) == setting
+
+
 def test_modal_close_requests_stop_and_waits_for_its_operation(tmp_path):
     session, frame, pump, reports, closed = session_fixture(tmp_path)
     delivered = Mock()
@@ -208,7 +219,8 @@ def view_fixture(tmp_path):
     for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
     view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
-        'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading', 'close')}
+        'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
+        'export', 'compare', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)
     def finish():
@@ -238,6 +250,8 @@ def test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_a
     finish()
     assert [call[0] for call in view.service.calls] == ['prepare', 'run']
     assert view.summary['output_count'] == 1 and view.buttons['reading'].enabled
+    assert view.buttons['export'].enabled
+    assert view.buttons['compare'].enabled
 
 
 def test_new_job_reenables_settings_without_modifying_prepared_job(tmp_path):

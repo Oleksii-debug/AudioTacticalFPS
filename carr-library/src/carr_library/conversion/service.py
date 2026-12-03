@@ -16,7 +16,7 @@ from ..audio.jobs import (
 )
 from ..audio.paths import filename_component
 from ..data_paths import guard_data_directory
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, config_dict
 from ..ingest.worker import _invoke
 from .capabilities import CALIBRE_SUFFIXES, CONVERSION_SUFFIXES, IMAGES, capabilities
 from .models import ConversionBudget, ConversionError, ConversionResult, ConversionUnavailable, MAX_REPORT_BYTES
@@ -127,23 +127,29 @@ class ConversionService:
         existing explicit output-root API. A lease outlives native cleanup and
         both publications, including failure paths.
         """
+        from .office import OFFICE_SUFFIXES, PROFILE_BYTES
+        from .office_profile import short_profile_root
+        profile_root = (short_profile_root() if self.office is not None
+                        and Path(source).suffix.casefold() in OFFICE_SUFFIXES else None)
+        profile_options = {'profile_root': profile_root} if profile_root is not None else {}
         if broker is None:
-            return self._extract(source, output, cancelled=cancelled)
+            return self._extract(source, output, cancelled=cancelled, **profile_options)
         from ..operations import ResourceBroker, ResourceRequest, ResourceCancelled
         if not isinstance(broker, ResourceBroker):
             raise TypeError('Use the shared typed local resource coordinator.')
         request = ResourceRequest(cpu_slots=broker.limits.cpu_slots,
             memory_bytes=3 * 1024**3, disk_path=self.root,
             disk_bytes=2 * self.budget.max_source_bytes + self.budget.max_text_bytes
-                       + MAX_REPORT_BYTES + 64 * 1024**2)
+                       + MAX_REPORT_BYTES + 64 * 1024**2,
+            additional_disks=((profile_root, PROFILE_BYTES),) if profile_root is not None else ())
         try:
             with broker.reserve(request, operation_id='conversion:' + uuid4().hex,
                                 cancelled=cancelled, timeout=60) as lease:
-                return self._extract(source, output, cancelled=lease.cancelled)
+                return self._extract(source, output, cancelled=lease.cancelled, **profile_options)
         except ResourceCancelled as error:
             raise InterruptedError('Document conversion cancelled before resource admission.') from error
 
-    def _extract(self, source, output, *, cancelled):
+    def _extract(self, source, output, *, cancelled, profile_root=None):
         if not callable(cancelled):
             raise ValueError('A conversion cancellation callback is required.')
         _check(cancelled)
@@ -194,7 +200,7 @@ class ConversionService:
             source_hash = digest.hexdigest()
             message = dict(action='convert', source=str(snapshot), output=str(converted),
                 report=str(details_path), sha256=source_hash, source_size=count,
-                budget=asdict(self.budget), ocr_config=asdict(self.ocr_config), timeout=self.budget.timeout)
+                budget=asdict(self.budget), ocr_config=config_dict(self.ocr_config), timeout=self.budget.timeout)
             if suffix == '.rtf':
                 executable_info = regular_file(self.pandoc)
                 parent_info = checked_directory(self.pandoc.parent).stat()
@@ -213,6 +219,11 @@ class ConversionService:
             elif suffix in CALIBRE_SUFFIXES:
                 message['adapter'] = dict(kind='calibre-book', runtime=self.calibre.snapshot(cancelled=cancelled))
             with ExitStack() as readers:
+                if suffix in OFFICE_SUFFIXES and profile_root is not None:
+                    from .office_profile import separate_profile
+                    receipt = readers.enter_context(separate_profile(profile_root, stage))
+                    if receipt is not None:
+                        message['adapter']['profile'] = receipt
                 if suffix in CALIBRE_SUFFIXES:
                     # The current outer process owner settles the entire family
                     # before these immutable source/core leases can be released.

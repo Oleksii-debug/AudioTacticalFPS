@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import argparse
 import configparser
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import hashlib
 import importlib
 import importlib.util
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import shutil
 import stat
@@ -31,6 +31,9 @@ OWNER = 'owned-files.json'
 MARKER = 'managed-install.ini'
 MAX_MANIFEST = 32 * 1024 * 1024
 MAX_FILES = 100000
+# The installed environment adds files beyond the sealed payload. Keep the
+# bootstrap's two-paths-per-file budget ratio for this larger owned inventory.
+MAX_PATHS = 2 * MAX_FILES
 MAINTENANCE = ('ResonanceSetup.exe', 'maintenance.py', 'installation_lease.py',
                'bundle_verifier.py', 'windows_job.py', 'cleanup.py', 'capture_types.py',
                'managed_installation.py')
@@ -146,47 +149,67 @@ def digest(value):
 
 
 def relative(value):
-    if (type(value) is not str or not value or len(value) > 1024 or '\\' in value
-            or any(c in value for c in ':<>"|?*') or any(ord(c) < 32 for c in value)):
-        raise ValueError('Invalid owned installation path.')
-    path = PurePosixPath(value)
-    if path.is_absolute() or path.as_posix() != value or any(p in ('.', '..') or p.endswith((' ', '.')) for p in path.parts):
-        raise ValueError('Invalid owned installation path.')
-    for part in path.parts:
-        base = part.split('.')[0].upper()
-        if base in {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}:
-            raise ValueError('A Windows device name cannot be an owned file.')
-    return path
+    # This captured verifier is also the bootstrap and delivery authority.
+    # Preserve the spelling used by receipts while sharing its UTF-16 limits,
+    # directory depth, control-character and Windows device-name admission.
+    return verifier._relative_path(value)
+
+
+def _snapshot_identity(info):
+    birth = getattr(info, 'st_birthtime_ns', info.st_ctime_ns) if os.name == 'nt' else info.st_ctime_ns
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, birth,
+            info.st_nlink, getattr(info, 'st_file_attributes', 0))
+
+
+@contextmanager
+def _snapshot_reader(path, before):
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
+    if os.name == 'nt':
+        import ctypes
+        import msvcrt
+
+        api, _ = lease_module._windows()
+        # Share reads only. Hold the authenticated bytes against writes and
+        # replacements while Windows reports creation time consistently.
+        handle = api.CreateFileW(str(path), 0x80000000, 0x1, None, 3, 0x00200000, None)
+        if handle == ctypes.c_void_p(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            descriptor = msvcrt.open_osfhandle(handle, flags)
+        except BaseException:
+            api.CloseHandle(handle)
+            raise
+    else:
+        descriptor = os.open(path, flags)
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    expected = _snapshot_identity(before)
+    with stream:
+        if _snapshot_identity(os.fstat(stream.fileno())) != expected:
+            raise ValueError('Installation file changed before verification.')
+        yield stream
+        if (_snapshot_identity(os.fstat(stream.fileno())) != expected
+                or _snapshot_identity(plain(path)) != expected):
+            raise ValueError('Installation file changed during verification.')
 
 
 def read(path, limit=MAX_MANIFEST):
     before = plain(path)
     if before.st_size > limit:
         raise ValueError('Installation metadata exceeds its budget.')
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if (opened.st_dev, opened.st_ino, opened.st_size, opened.st_mtime_ns) != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns):
-            raise ValueError('Installation file changed before reading.')
+    with _snapshot_reader(path, before) as stream:
         raw = stream.read(limit + 1)
-        after = os.fstat(stream.fileno())
-    current = plain(path)
-    if len(raw) != before.st_size or any((i.st_dev, i.st_ino, i.st_size, i.st_mtime_ns, i.st_ctime_ns) != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) for i in (after, current)):
+    if len(raw) != before.st_size:
         raise ValueError('Installation file changed during reading.')
     return raw
 
 
 def sha(path):
-    before = plain(path)
-    with path.open('rb') as stream:
-        if (os.fstat(stream.fileno()).st_dev, os.fstat(stream.fileno()).st_ino) != (before.st_dev, before.st_ino):
-            raise ValueError('Installation payload changed before hashing.')
-        result = hashlib.file_digest(stream, 'sha256').hexdigest()
-        after = os.fstat(stream.fileno())
-    current = plain(path)
-    if any((i.st_dev, i.st_ino, i.st_size, i.st_mtime_ns, i.st_ctime_ns) != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) for i in (after, current)):
-        raise ValueError('Installation payload changed during hashing.')
-    return result
+    with _snapshot_reader(path, plain(path)) as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def write(path, raw):
@@ -218,17 +241,23 @@ def inventory(root, *, exclude_top=()):
             plain(child, directory=True)
             text = child.relative_to(root).as_posix()
             relative(text)
-            if text.casefold() in folded:
-                raise ValueError('Case-colliding installation paths.')
-            folded.add(text.casefold())
+            key = verifier._path_key(text)
+            if key in folded:
+                raise ValueError('Ambiguous installation paths.')
+            if len(folded) >= MAX_PATHS:
+                raise ValueError('Installation inventory exceeds its path budget.')
+            folded.add(key)
             directories.append(text)
         for name in sorted(names):
             child = Path(directory) / name
             text = child.relative_to(root).as_posix()
             relative(text)
-            if text.casefold() in folded:
-                raise ValueError('Case-colliding installation paths.')
-            folded.add(text.casefold())
+            key = verifier._path_key(text)
+            if key in folded:
+                raise ValueError('Ambiguous installation paths.')
+            if len(folded) >= MAX_PATHS:
+                raise ValueError('Installation inventory exceeds its path budget.')
+            folded.add(key)
             if len(files) >= MAX_FILES:
                 raise ValueError('Installation inventory exceeds its entry budget.')
             files[text] = sha(child)
@@ -239,7 +268,7 @@ def bundle(root, expected, *, allow_installed=False):
     raw = read(root / 'bundle-manifest.json')
     if hashlib.sha256(raw).hexdigest() != digest(expected):
         raise ValueError('The bundle differs from this installer identity.')
-    document = json.loads(raw, object_pairs_hook=unique)
+    document = verifier._manifest(root, raw)
     if document.get('bundled_python') is not True or document.get('bundled_launcher') is not True:
         raise ValueError('Standard installation requires the existing complete Python/native launcher bundle.')
     if not re.fullmatch('[0-9a-f]{40}', str(document.get('source_commit', ''))):
@@ -273,6 +302,52 @@ def set_marker(root, state, bundle_hash, setup_hash, owner_hash='0' * 64):
     write(root / MARKER, text.encode('utf-8'))
 
 
+def _owned_document(raw, expected):
+    value = verifier._decode_metadata(raw)
+    if (type(value) is not dict
+            or set(value) != {'schema', 'product', 'bundle_sha256', 'files', 'directories', 'maintenance'}
+            or type(value['schema']) is not int or value['schema'] != 1
+            or value['product'] != PRODUCT or value['bundle_sha256'] != expected):
+        raise ValueError('Invalid owned-file manifest.')
+    if type(value['files']) is not dict or not value['files'] or len(value['files']) > MAX_FILES or type(value['directories']) is not list or type(value['maintenance']) is not dict:
+        raise ValueError('Invalid owned-file inventory.')
+    if len(value['files']) + len(value['directories']) > MAX_PATHS:
+        raise ValueError('Owned-file inventory exceeds its path budget.')
+    seen, prefixes = set(), {}
+    for name in (*value['files'], *value['directories']):
+        path = relative(name)
+        key = verifier._path_key(name)
+        if key in seen:
+            raise ValueError('Ambiguous owned-file inventory.')
+        seen.add(key)
+        # A missing explicit directory cannot hide an alias in a file's parent,
+        # or allow that same parent to be selected as an owned regular file.
+        for index in range(1, len(path.parts) + 1):
+            spelling = '/'.join(path.parts[:index])
+            entry = (spelling, name in value['files'] and index == len(path.parts))
+            folded = verifier._path_key(spelling)
+            if folded not in prefixes and len(prefixes) >= MAX_PATHS:
+                raise ValueError('Owned-file inventory exceeds its path budget.')
+            if prefixes.setdefault(folded, entry) != entry:
+                raise ValueError('Ambiguous owned-file parent or file/directory collision.')
+    # inventory() has always emitted the complete sorted directory list. Keep
+    # that existing receipt contract, including empty directories and the owned
+    # bundle-manifest.json file, before repair/uninstall/recovery can move bytes.
+    required_directories = {spelling for spelling, is_file in prefixes.values() if not is_file}
+    if (set(value['directories']) != required_directories
+            or value['directories'] != sorted(value['directories'])):
+        raise ValueError('Owned-file directory inventory is incomplete or unordered.')
+    for checksum in value['files'].values():
+        digest(checksum)
+    # The wrapper has a fixed set of files; supplied JSON cannot own arbitrary
+    # files elsewhere in the program folder or in a research-data directory.
+    if set(value['maintenance']) not in (set(MAINTENANCE), set(LEGACY_MAINTENANCE)):
+        raise ValueError('Invalid installer maintenance inventory.')
+    for checksum in value['maintenance'].values():
+        digest(checksum)
+    return value
+
+
 def owned(root, expected, setup_hash, *, allow_updating=False):
     info = marker(root)
     if info['bundle_sha256'] != digest(expected) or info['setup_sha256'] != digest(setup_hash):
@@ -282,23 +357,7 @@ def owned(root, expected, setup_hash, *, allow_updating=False):
     raw = read(root / OWNER)
     if hashlib.sha256(raw).hexdigest() != info['owner_sha256']:
         raise ValueError('The owned-file manifest changed. No files were removed.')
-    value = json.loads(raw, object_pairs_hook=unique)
-    if set(value) != {'schema', 'product', 'bundle_sha256', 'files', 'directories', 'maintenance'} or value['schema'] != 1 or value['product'] != PRODUCT or value['bundle_sha256'] != expected:
-        raise ValueError('Invalid owned-file manifest.')
-    if type(value['files']) is not dict or not value['files'] or len(value['files']) > MAX_FILES or type(value['directories']) is not list or type(value['maintenance']) is not dict:
-        raise ValueError('Invalid owned-file inventory.')
-    seen = set()
-    for path in (*value['files'], *value['directories']):
-        relative(path)
-        if path.casefold() in seen:
-            raise ValueError('Ambiguous owned-file inventory.')
-        seen.add(path.casefold())
-    for checksum in value['files'].values():
-        digest(checksum)
-    # The wrapper has a fixed set of files; supplied JSON cannot own arbitrary
-    # files elsewhere in the program folder or in a research-data directory.
-    if set(value['maintenance']) not in (set(MAINTENANCE), set(LEGACY_MAINTENANCE)):
-        raise ValueError('Invalid installer maintenance inventory.')
+    value = _owned_document(raw, expected)
     for name, checksum in value['maintenance'].items():
         if sha(root / 'maintenance' / name) != digest(checksum):
             raise ValueError('The maintenance tools changed. Use the original verified setup.')
@@ -644,6 +703,12 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
         proof['new']['setup_sha256'], proof_file, proof_sha256)
     failed = upgrade_protocol.failed_path(proof)
     with installation_lease(root, exclusive=True, owner=owner):
+        # Reject malformed retained ownership before moving either application.
+        # Recovery and ordinary maintenance share the same receipt contract.
+        old_owner = read(previous / OWNER)
+        if hashlib.sha256(old_owner).hexdigest() != proof['old']['owner_sha256']:
+            raise ValueError('The retained original ownership receipt changed.')
+        old = _owned_document(old_owner, proof['old']['bundle_sha256'])
         # Keep all replaced or partial B files; never recursively delete them.
         for name in ('app', 'maintenance'):
             retained = previous / name
@@ -657,8 +722,6 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
                         raise ValueError('Managed update recovery destination already exists.')
                     (root / name).rename(failed / name)
                 retained.rename(root / name)
-        old_owner = read(previous / OWNER)
-        old = json.loads(old_owner, object_pairs_hook=unique)
         if inventory(root / 'app') != (old['files'], old['directories']):
             raise ValueError('The retained original application changed; automatic recovery stopped.')
         for name, checksum in old['maintenance'].items():

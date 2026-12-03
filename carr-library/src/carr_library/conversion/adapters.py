@@ -4,9 +4,9 @@ This module is not a new process broker or document reader framework. The
 outer ingest._invoke owner retains every native descendant until it is stopped,
 including cancellation while Pandoc or the existing Unicode OCR bridge runs.
 """
-from dataclasses import asdict
 from hashlib import sha256
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import re
@@ -18,6 +18,11 @@ import warnings
 from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from .capabilities import IMAGES
 from .models import ConversionError, ConversionUnavailable
+
+# Optional OCR observations share the existing 16 MiB conversion report.
+# Reserve a small status entry for every frame before admitting full evidence.
+_MAX_AUTOMATIC_REPORT_BYTES = 4 * 1024 * 1024
+_AUTOMATIC_FRAME_STATUS_BYTES = 1024
 
 
 def _remaining(deadline):
@@ -110,7 +115,7 @@ def _image_records(source, data, suffix, config, budget, deadline):
     from PIL import Image
     from ..extract.ocr_runtime import bind_model_pack, discover_ocr_runtime
     from ..extract.ocr_process import run_ocr
-    from ..extract.page_ocr import _read_ocr_output
+    from ..extract.page_ocr import _read_ocr_output, _MAX_OCR_OUTPUT_BYTES, config_dict
     from ..extract.pinned_tessdata import POLICY, stage_pinned_models
 
     expected = {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.bmp': 'BMP',
@@ -153,8 +158,8 @@ def _image_records(source, data, suffix, config, budget, deadline):
                 raise ConversionUnavailable('No reviewed local OCR runtime is available for the selected languages.')
             with TemporaryDirectory(prefix='raster-ocr-', dir=source.parent) as temporary:
                 stage = Path(temporary)
-                def run(args):
-                    return run_ocr(runtime, args, remaining=remaining)
+                def run(args, *, budget=None):
+                    return run_ocr(runtime, args, remaining=remaining if budget is None else budget)
                 model_args = []
                 if config.model_policy == POLICY:
                     inventory = run([runtime.executable, '--list-langs']).stdout.decode('utf-8')
@@ -163,7 +168,8 @@ def _image_records(source, data, suffix, config, budget, deadline):
                 version = run([runtime.executable, '--version']).stdout.decode('utf-8', 'strict').splitlines()[0]
                 if not 1 <= len(version) <= 256:
                     raise ConversionError('The OCR runtime returned invalid version metadata.')
-                settings = {key: value for key, value in asdict(config).items() if key != 'model_pack_path'}
+                settings = {key: value for key, value in config_dict(config).items() if key != 'model_pack_path'}
+                automatic_bytes = 0
                 for index, size in enumerate(frames):
                     active_deadline[0] = min(deadline, time.monotonic() + config.timeout)
                     remaining()
@@ -174,7 +180,14 @@ def _image_records(source, data, suffix, config, budget, deadline):
                     # gives transparent document margins explicit white pixels.
                     with image.convert('RGBA') as rgba, Image.new('RGB', size, 'white') as raster:
                         raster.paste(rgba, mask=rgba.getchannel('A'))
-                        def recognize(selected, name):
+                        def recognize(selected, name, *, languages=None, psm=3,
+                                      maximum=_MAX_OCR_OUTPUT_BYTES, budget=None):
+                            from ..extract.ocr_languages import model_ids
+                            languages = config.languages if languages is None else languages
+                            if not set(model_ids(languages)) <= set(model_ids(config.languages)) or psm not in (3, 6):
+                                raise ConversionError('A regional OCR pass must use the reviewed model pool.')
+                            check = remaining if budget is None else budget
+                            check()
                             inp, out = stage / (name + '.png'), stage / name
                             for product in (inp, out.with_suffix('.txt'), out.with_suffix('.tsv')):
                                 if os.path.lexists(product):
@@ -182,11 +195,47 @@ def _image_records(source, data, suffix, config, budget, deadline):
                                         raise ConversionError('A private OCR product acquired an unexpected alias.')
                                     product.unlink()
                             selected.save(inp, dpi=(config.dpi, config.dpi))
-                            run([runtime.executable, str(inp), str(out), '-l', config.languages,
-                                 '--dpi', str(config.dpi), '--psm', '3', *model_args,
-                                 '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'])
-                            return _read_ocr_output(out.with_suffix('.txt')), _read_ocr_output(out.with_suffix('.tsv'))
-                        raw, _ = recognize(raster, 'frame')
+                            run([runtime.executable, str(inp), str(out), '-l', languages,
+                                 '--dpi', str(config.dpi), '--psm', str(psm), *model_args,
+                                 '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'], budget=check)
+                            values = (_read_ocr_output(out.with_suffix('.txt'), maximum),
+                                      _read_ocr_output(out.with_suffix('.tsv'), maximum))
+                            check()
+                            return values
+                        raw, tsv = recognize(raster, 'frame')
+                        automatic = None
+                        automatic_warnings = []
+                        if config.automatic_languages:
+                            from ..extract.ocr_regions import language_candidates, MAX_EVIDENCE_BYTES
+                            from ..extract.page_ocr import _matching_ocr_blocks
+                            maximum = (_MAX_AUTOMATIC_REPORT_BYTES - automatic_bytes
+                                - (len(frames) - index) * _AUTOMATIC_FRAME_STATUS_BYTES)
+                            if maximum < 2 * MAX_EVIDENCE_BYTES:
+                                automatic = {'status': 'conversion_evidence_budget',
+                                             'baseline_retained': True}
+                            else:
+                                observations, candidate = language_candidates(
+                                    raster, raw, tsv, config, remaining, recognize)
+                                automatic = {'language_detection': observations,
+                                             'baseline_retained': candidate is None}
+                                if candidate is not None:
+                                    candidate_raw, candidate_tsv = candidate
+                                    automatic.update(candidate_raw_tsv=candidate_tsv,
+                                        candidate_blocks=_matching_ocr_blocks(candidate_tsv, raster.size, candidate_raw),
+                                        coordinate_frame='source_render_pixels_top_left')
+                                size_bytes = len(json.dumps(automatic, ensure_ascii=False,
+                                    allow_nan=False, separators=(',', ':')).encode('utf-8'))
+                                if size_bytes > min(maximum, 2 * MAX_EVIDENCE_BYTES):
+                                    automatic = {'status': 'conversion_evidence_budget',
+                                                 'baseline_retained': True}
+                                elif candidate is not None:
+                                    raw, tsv = candidate
+                            automatic_bytes += len(json.dumps(automatic, ensure_ascii=False,
+                                allow_nan=False, separators=(',', ':')).encode('utf-8'))
+                            automatic_warnings.append('automatic_language_candidates_require_review')
+                            if automatic['baseline_retained']:
+                                reason = automatic.get('status') or automatic['language_detection']['status']
+                                automatic_warnings.append('automatic_language_baseline_retained:' + reason)
                         orientation = None
                         if config.orientation:
                             from ..extract.ocr_orientation_bridge import orientation_candidate
@@ -195,12 +244,15 @@ def _image_records(source, data, suffix, config, budget, deadline):
                             orientation = orientation_candidate(raster, config, runtime.executable, remaining, run, recognize,
                                 native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))
                     runtime.assert_unchanged(remaining)
+                    locator = {'image_frame': index + 1, 'image_format': expected,
+                        'image_size': list(size), 'ocr_engine': version, 'ocr_config': settings,
+                        'runtime_manifest_sha256': runtime.manifest_sha256,
+                        'orientation_review': orientation}
+                    if automatic is not None:
+                        locator['automatic_language_review'] = automatic
                     yield dict(raw_text=raw, physical_index=None, status='review_required',
-                        logical_locator={'image_frame': index + 1, 'image_format': expected,
-                            'image_size': list(size), 'ocr_engine': version, 'ocr_config': settings,
-                            'runtime_manifest_sha256': runtime.manifest_sha256,
-                            'orientation_review': orientation},
-                        warnings=['ocr_not_verified', 'image_frame_is_not_a_printed_page'])
+                        logical_locator=locator,
+                        warnings=['ocr_not_verified', 'image_frame_is_not_a_printed_page', *automatic_warnings])
 
 
 def selected_records(source, data, suffix, config, budget, deadline, selection):
@@ -212,10 +264,13 @@ def selected_records(source, data, suffix, config, budget, deadline, selection):
             raise ConversionUnavailable('This book requires the explicitly selected Calibre core identity.')
         return calibre_records(source, data, suffix, budget, deadline, selection['runtime'])
     if suffix in OFFICE_SUFFIXES:
-        if (type(selection) is not dict or set(selection) != {'kind', 'runtime'}
-                or selection['kind'] != 'libreoffice'):
+        if (type(selection) is not dict or set(selection) not in (
+                {'kind', 'runtime'}, {'kind', 'runtime', 'profile'})
+                or selection['kind'] != 'libreoffice'
+                or 'profile' in selection and type(selection['profile']) is not dict):
             raise ConversionUnavailable('Legacy conversion requires the explicitly selected LibreOffice identity.')
-        return office_records(source, data, suffix, budget, deadline, selection['runtime'])
+        options = {'profile_receipt': selection['profile']} if 'profile' in selection else {}
+        return office_records(source, data, suffix, budget, deadline, selection['runtime'], **options)
     if suffix == '.rtf':
         if (not isinstance(selection, dict) or set(selection) != {'kind', 'executable'}
                 or selection['kind'] != 'pandoc-rtf'):

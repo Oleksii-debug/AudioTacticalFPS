@@ -12,6 +12,9 @@ Start with the [current technical specification and architecture](docs/UNIVERSAL
 launch filenames are retained for compatibility. Carr is an optional collection.
 The canonical product branch is carr-library; preserve main and unrelated projects.
 
+The [Ukrainian cloud handoff](docs/CLOUD_HANDOFF_UK.md) contains the worker prompt,
+architecture pointers, current status of all 18 areas and the local acceptance boundary.
+
 The library workflows below describe the canonical implementation at the time
 of this review. Audio/agent and other additions in open integrated candidates
 require their own exact-head installed-build acceptance before being called released.
@@ -19,11 +22,18 @@ The owner-supplied transcription implementation is [under reviewed integration](
 
 ## Run the desktop
 
-The standalone Windows x64 candidate includes Python, dependencies and the
-verified local multilingual MiniLM model. Extract its complete folder, run
-`Install.cmd`, then `ResearchLibrary.cmd`. No Python installation or internet
-connection is needed for that bundle. `CheckInstallation.cmd` exercises a
-temporary synthetic library without touching personal research.
+The complete `Resonance-Windows-<revision>.zip` delivery includes Python,
+dependencies, local OCR and the verified multilingual MiniLM model. Extract the
+whole ZIP, open `SetupOnThisPC.cmd`, and enter `YES` once after reviewing its
+new installation folder and supporting downloads. Initial setup needs internet
+and prepares the native and audio components locally. After it succeeds, open
+`ResearchLibrary.exe` from the new installed folder shown by setup. The included
+local features then work offline. `CheckInstallation.cmd` checks an isolated
+synthetic library without touching personal research. See the
+[Ukrainian installation guide](docs/LOCAL_INSTALL_SETUP_UK.md).
+
+An already locally prepared complete offline bundle has its separate
+`Install.cmd` route, described in the running guide below.
 
 From a Python 3.11+ development environment:
 
@@ -35,6 +45,10 @@ python -m carr_library
 Use `python -m carr_library --help` for explicit data-folder, backup, restore and
 model options. See [the running guide](docs/RUNNING.md) for installer and keyboard
 instructions.
+
+The main-window menu language can be changed in **Options → Interface
+language** for the current session. Use `--ui-language uk` for Ukrainian
+menus at startup. Menu language and voice synthesis language are independent.
 
 ## Implementation and acceptance
 

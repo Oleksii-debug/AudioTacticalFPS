@@ -1,0 +1,92 @@
+name: RES-03 source-only RIFF RF64 boundary
+
+on:
+  pull_request:
+    branches:
+      - 'resonance/cloud-handoff'
+    paths:
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_rf64_boundary.py'
+      - '.github/workflows/res03-rf64-boundary.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-audio:
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-rf64-boundary-') || startsWith(github.head_ref, 'resonance/res03-professional-pcm-'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src:.'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ env.EXPECTED_SOURCE_SHA }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record identity and install test dependencies only
+        id: deps
+        run: |
+          set -euo pipefail
+          mkdir -p res03-source-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD | tee res03-source-results/tested-commit.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = list(dict.fromkeys(config['dependencies'] + config['optional-dependencies']['test']))
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          try:
+              m.distribution(config['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('RES-03 source gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res03-source-results/dependencies.json
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg_path="$(readlink -f "$(command -v ffmpeg)")"
+          ffprobe_path="$(readlink -f "$(command -v ffprobe)")"
+          test -x "$ffmpeg_path" && test -x "$ffprobe_path"
+          printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
+          "$ffmpeg_path" -version | tee res03-source-results/ffmpeg.txt
+          sha256sum "$ffmpeg_path" "$ffprobe_path" | tee res03-source-results/native-sha256.txt
+      - name: Actual PCM assembly across the RIFF RF64 boundary
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res03-rf64-boundary"
+          python docs/reference/kx47/studio-fixture/verify_rf64_boundary.py "$root" "$(readlink -f "$(command -v ffprobe)")" "$EXPECTED_SOURCE_SHA" "$CARR_FFMPEG" 2>&1 | tee res03-source-results/scale.txt
+          cp "$root/rf64-receipt.json" res03-source-results/
+      - name: Upload source-only evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-rf64-boundary-${{ env.EXPECTED_SOURCE_SHA }}-${{ github.run_attempt }}
+          path: carr-library/res03-source-results/
+          if-no-files-found: error
+          retention-days: 7

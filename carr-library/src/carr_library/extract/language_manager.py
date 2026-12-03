@@ -5,7 +5,6 @@ in ocr_languages. A separately reviewed manifest digest binds model bytes and th
 full license; it is an integrity identity, not an OCR accuracy certification.
 """
 from dataclasses import dataclass
-import errno
 from hashlib import sha256
 import json
 import os
@@ -14,9 +13,11 @@ import re
 import shutil
 from tempfile import TemporaryDirectory
 
+from ..audio.jobs import file_identity, publish_noreplace
+from ..native_file_metadata import stream_change_time
 from .ocr_languages import valid_model_code
 from .ocr_model_catalog import DEFAULT_MAX_BYTES, _json, _local_path, _sync, _write
-from .ocr_runtime import OcrRuntimeError, _read, _stamp, _stat, _unique_object
+from .ocr_runtime import OcrRuntimeError, _read, _stat, _unique_object
 
 MANIFEST = 'models.json'
 READY = 'PACK-INSTALLED.json'
@@ -161,13 +162,15 @@ def check_pack_destination(value):
 
 def _copy_model(source, target, item, remaining):
     before = _stat(source)
+    identity = file_identity(before)
     if before.st_size != item['size']:
         raise OcrRuntimeError('OCR model size mismatch.')
     descriptor = os.open(source, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0))
     digest, size = sha256(), 0
     with os.fdopen(descriptor, 'rb') as incoming, target.open('xb') as output:
-        if _stamp(os.fstat(incoming.fileno())) != _stamp(before):
+        if file_identity(os.fstat(incoming.fileno())) != identity:
             raise OcrRuntimeError('The OCR model changed before installation.')
+        native_before = stream_change_time(incoming)
         while True:
             remaining()
             block = incoming.read(min(1024 * 1024, item['size'] - size + 1))
@@ -178,38 +181,18 @@ def _copy_model(source, target, item, remaining):
                 raise OcrRuntimeError('The OCR model grew during installation.')
             digest.update(block)
             output.write(block)
-        if _stamp(os.fstat(incoming.fileno())) != _stamp(before):
+        if (stream_change_time(incoming) != native_before
+                or file_identity(os.fstat(incoming.fileno())) != identity):
             raise OcrRuntimeError('The OCR model changed during installation.')
         output.flush()
         os.fsync(output.fileno())
-    if size != item['size'] or digest.hexdigest() != item['sha256'] or _stamp(_stat(source)) != _stamp(before):
+    if (size != item['size'] or digest.hexdigest() != item['sha256']
+            or file_identity(_stat(source)) != identity):
         raise OcrRuntimeError('OCR model checksum mismatch.')
 
 
 def _publish(source, target, remaining):
-    try:
-        os.link(source, target)
-    except OSError as exc:
-        if isinstance(exc, FileExistsError) or not (exc.errno in
-                {errno.EPERM, errno.EXDEV, errno.ENOSYS, getattr(errno, 'EOPNOTSUPP', errno.ENOSYS)}
-                or getattr(exc, 'winerror', None) in (1, 50, 1314)):
-            raise
-        created = False
-        try:
-            with target.open('xb') as output, source.open('rb') as incoming:
-                created = True
-                while block := incoming.read(1024 * 1024):
-                    remaining()
-                    output.write(block)
-                remaining()
-                output.flush()
-                os.fsync(output.fileno())
-        except BaseException:
-            if created:
-                target.unlink(missing_ok=True)
-            raise
-    # Completed public models must not retain mutable staging aliases.
-    source.unlink()
+    publish_noreplace(source, target, cancelled=remaining)
 
 
 def install_offline_pack(source, destination, *, expected_manifest_sha256,
@@ -263,8 +246,12 @@ def install_offline_pack(source, destination, *, expected_manifest_sha256,
                 if target.parent != destination and not target.parent.exists():
                     target.parent.mkdir(mode=0o700)
                     directories.append(target.parent)
-                _publish(path, target, remaining)
-                owned.append(target)
+                try:
+                    _publish(path, target, remaining)
+                finally:
+                    if not path.exists():
+                        owned.append(target)
+            remaining()
             for directory in [*directories, destination]:
                 _sync(directory)
             marker.unlink()

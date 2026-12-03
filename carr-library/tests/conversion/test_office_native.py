@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 from xml.sax.saxutils import escape
 
 import pytest
@@ -104,20 +105,34 @@ def test_real_selected_legacy_filter_retains_original_and_exact_provenance(tmp_p
     assert len(list(destination.iterdir())) == 2
 
 
-def test_selected_office_cancellation_settles_family_before_private_profile_cleanup(tmp_path):
+def test_selected_office_cancellation_settles_family_before_private_profile_cleanup(tmp_path, monkeypatch):
     source = legacy_office(tmp_path, 'doc', 'The original must survive cancellation.')
     before = source.read_bytes()
     output = tmp_path / 'output'
     output.mkdir()
-    observed = []
+    observed, private = [], []
+    from carr_library.conversion import service
+    real_invoke = service._invoke
+
+    def observe(message, **kwargs):
+        receipt = message.get('adapter', {}).get('profile')
+        if receipt is not None:
+            private.append(Path(receipt['path']))
+        return real_invoke(message, **kwargs)
+
+    monkeypatch.setattr(service, '_invoke', observe)
+
     def cancelled():
         profiles = list(output.glob('.carr-conversion-*/libreoffice-profile/user/registrymodifications.xcu'))
+        profiles.extend(root / 'user/registrymodifications.xcu' for root in private
+                        if (root / 'user/registrymodifications.xcu').is_file())
         if profiles:
             observed.append(profiles[0])
         return bool(observed)
     with pytest.raises(InterruptedError):
         ConversionService(output, input_roots=(source,), office=office()).extract(source, 'reading.txt', cancelled=cancelled)
     assert observed and not observed[0].exists()
+    assert all(not root.exists() for root in private)
     assert list(output.iterdir()) == [] and source.read_bytes() == before
 
 
@@ -129,3 +144,47 @@ def test_selected_office_text_budget_keeps_destination_empty(tmp_path):
         ConversionService(output, input_roots=(source,), office=office(),
             budget=ConversionBudget(max_text_bytes=4)).extract(source, 'reading.txt')
     assert list(output.iterdir()) == []
+
+
+@pytest.mark.parametrize('alphabet', ['a', 'Ч'], ids=['ascii', 'unicode'])
+@pytest.mark.parametrize('parent_lang', (None, 'C', 'C.UTF-8') if sys.platform.startswith('linux') else ('inherit',),
+                         ids=lambda lang: lang or 'unset')
+def test_selected_office_deep_output_keeps_profile_private(tmp_path, monkeypatch, alphabet, parent_lang):
+    from carr_library.conversion import service, office_profile
+
+    text = 'Synthetic long output path.'
+    source = legacy_office(tmp_path, 'xls', text)
+    before = source.read_bytes()
+    if parent_lang is None:
+        monkeypatch.delenv('LANG', raising=False)
+        monkeypatch.delenv('LC_ALL', raising=False)
+        monkeypatch.delenv('LC_CTYPE', raising=False)
+    elif parent_lang != 'inherit':
+        monkeypatch.setenv('LANG', parent_lang)
+        monkeypatch.setenv('LC_ALL', parent_lang)
+    output = tmp_path / (alphabet * max(1, 180 - len(str(tmp_path)) - 1))
+    output.mkdir()
+    private = []
+    real_invoke = service._invoke
+
+    def observe(message, **kwargs):
+        receipt = message.get('adapter', {}).get('profile')
+        if receipt is not None:
+            profile = Path(receipt['path'])
+            assert profile.is_dir() and not list(profile.iterdir())
+            assert not profile.is_relative_to(output)
+            assert len(profile.as_uri()) < len((Path(message['source']).parent / 'libreoffice-profile').as_uri())
+            private.append(profile)
+        return real_invoke(message, **kwargs)
+
+    monkeypatch.setattr(service, '_invoke', observe)
+    result = ConversionService(output, input_roots=(source,), office=office()).extract(source, 'reading.txt')
+    assert text in result.path.read_text(encoding='utf-8')
+    assert result.report['source_sha256'] == sha256(before).hexdigest()
+    assert result.report['verified_for_quotation'] is False
+    assert source.read_bytes() == before
+    assert len(list(output.iterdir())) == 2
+    if os.name == 'nt' and sys.version_info >= (3, 13):
+        assert office_profile.short_profile_root() is not None
+        assert private, 'This deep Windows gate must exercise the separate profile.'
+    assert all(not profile.exists() for profile in private)

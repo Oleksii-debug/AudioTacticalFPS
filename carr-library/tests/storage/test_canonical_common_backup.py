@@ -260,31 +260,57 @@ def test_restore_budget_counts_both_live_readers_and_exact_original_archive(tmp_
     assert not (tmp_path / 'rejected').exists()
 
 
-def test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps(tmp_path, monkeypatch):
-    from carr_library import backup_legacy_state
-    *_, folder, _, digest, _ = source_fixture(tmp_path)
+@pytest.mark.parametrize('family', ['common', 'legacy-v5'])
+def test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps(tmp_path, monkeypatch, family):
+    from carr_library import library_backup
+    *_, folder, _, digest, _ = source_fixture(tmp_path, family=family)
     source = folder / 'state/audio/engines.json'
     before, raw = source.stat(), source.read_bytes()
     replacement = raw.replace(b'never-run', b'other-run')
     assert replacement != raw and len(replacement) == len(raw)
-    stamp = backup_legacy_state._stamp
-    monkeypatch.setattr(backup_legacy_state, '_stamp', lambda info: stamp(info)[:-1])
-    original = backup_legacy_state._inventory
-    calls = 0
+    original = library_backup._retain_historical
+    mutated = []
 
-    def interleaved(root, entries, cancelled, **kwargs):
-        nonlocal calls
-        if Path(root) == folder:
-            calls += 1
-            if calls == 2:
-                source.write_bytes(replacement)
-                os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
-        return original(root, entries, cancelled, **kwargs)
+    def interleaved(root, stage, manifest, expected_manifest_sha256, **kwargs):
+        result = original(root, stage, manifest, expected_manifest_sha256, **kwargs)
+        assert Path(root) == folder and not mutated
+        archived = Path(stage) / DIRECTORY / digest / 'files' / sha256(
+            b'state/audio/engines.json').hexdigest()
+        assert archived.read_bytes() == raw
+        source.write_bytes(replacement)
+        os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert source.stat().st_size == before.st_size
+        assert source.stat().st_mtime_ns == before.st_mtime_ns
+        mutated.append(True)
+        return result
 
-    monkeypatch.setattr(backup_legacy_state, '_inventory', interleaved)
-    with pytest.raises(ValueError, match='checksum changed'):
+    # Inject after actual verified archive retention, not by counting inventory
+    # calls or changing one of two imported identity helper aliases.
+    monkeypatch.setattr(library_backup, '_retain_historical', interleaved)
+    with pytest.raises(ValueError, match='checksum mismatch|checksum changed|Legacy application state changed'):
         restore_backup(folder, tmp_path / 'rejected', digest)
-    assert calls == 2 and source.read_bytes() == replacement
+    assert mutated == [True] and source.read_bytes() == replacement
+    assert not (tmp_path / 'rejected').exists()
+
+
+
+@pytest.mark.parametrize('family', ['common', 'legacy-v5'])
+def test_stop_at_historical_source_readmission_never_publishes(tmp_path, monkeypatch, family):
+    from carr_library import library_backup
+    *_, folder, _, digest, _ = source_fixture(tmp_path, family=family)
+    before = contents(folder)
+    observed = []
+    original = library_backup._verify_historical_source
+
+    def stop_after_retention(source, manifest, *, cancelled):
+        assert Path(source) == folder
+        observed.append(True)
+        return original(source, manifest, cancelled=lambda: True)
+
+    monkeypatch.setattr(library_backup, '_verify_historical_source', stop_after_retention)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        restore_backup(folder, tmp_path / 'rejected', digest)
+    assert observed == [True] and contents(folder) == before
     assert not (tmp_path / 'rejected').exists()
 
 

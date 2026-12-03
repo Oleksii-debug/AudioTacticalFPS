@@ -5,8 +5,10 @@ without its alternate Studio/production/runtime stores. Only measured speech
 line boundaries are synchronized; audio gaps remain explicitly untranscribed.
 """
 from contextlib import ExitStack
+from dataclasses import asdict
 from datetime import datetime, timezone
 from hashlib import sha256
+from io import BytesIO
 import json
 import math
 import os
@@ -17,6 +19,7 @@ import stat
 from tempfile import TemporaryDirectory
 from time import monotonic
 from uuid import UUID, uuid4
+import wave
 import xml.etree.ElementTree as ET
 from defusedxml import ElementTree as SafeET
 from defusedxml.common import DefusedXmlException
@@ -26,9 +29,9 @@ from . import ffmpeg as audio
 from .jobs import (atomic_json, checked_directory, file_identity, project_lock,
                    publish_noreplace, read_json, regular_file, sha256_file,
                    verified_reader, _sync_directory)
-from .models import ProductionPlan, Line, canonical, digest, number
+from .models import ProductionPlan, Line, Marker, canonical, digest, number
 from .paths import filename_component
-from ..research.export_file import ExportDestination, capture_export_destination
+from ..research.export_file import ExportDestination, capture_export_destination, write_binary_export
 
 MAX_JSON_BYTES = 64 * 1024**2
 
@@ -218,13 +221,25 @@ def _segments(project, timeline, check=lambda: None):
     This adapter replaces the donor's alternate Studio project schema. It uses
     our renderer's integer sample positions without re-parsing spoken text.
     """
+    timeline_fields = {'schema_version', 'sample_rate', 'source_sha256', 'chapters', 'lines', 'scenes'}
+    if isinstance(project, ProductionPlan) and project.schema_version == 4:
+        timeline_fields.update(('audio_schema_version', 'markers'))
     if (not isinstance(project, ProductionPlan) or type(timeline) is not dict
-            or set(timeline) != {'schema_version', 'sample_rate', 'source_sha256',
-                                 'chapters', 'lines', 'scenes'}
+            or set(timeline) != timeline_fields
             or type(timeline['schema_version']) is not int or timeline['schema_version'] != project.schema_version
             or type(timeline['sample_rate']) is not int or timeline['sample_rate'] != project.sample_rate
             or timeline['source_sha256'] != project.source_sha256):
         raise ValueError('The measured timeline does not belong to this typed plan and source script.')
+    if project.schema_version == 4:
+        if (type(timeline['audio_schema_version']) is not int
+                or timeline['audio_schema_version'] != project.render_schema_version
+                or type(timeline['markers']) is not list
+                or len(timeline['markers']) != len(project.markers)):
+            raise ValueError('The measured marker metadata differs from the current typed plan.')
+        for expected, recorded in zip(project.markers, timeline['markers']):
+            check()
+            if Marker.from_dict(recorded) != expected:
+                raise ValueError('The measured marker metadata differs from the current typed plan.')
     chapters, lines, scenes = timeline['chapters'], timeline['lines'], timeline['scenes']
     if (type(chapters) is not list or len(chapters) != len(project.scenes)
             or type(scenes) is not list or len(scenes) != len(project.scenes)
@@ -244,7 +259,7 @@ def _segments(project, timeline, check=lambda: None):
                 or _integer(chapter['start_frame'], 'Chapter start') != cursor
                 or _integer(chapter['end_frame'], 'Chapter end', 1, rate * 365 * 86400) <= cursor):
             raise ValueError('Measured chapters must cover the master in order with exact source titles.')
-        scene_fields = {'scene_id', 'events'} | ({'clips', 'minimum_duration'} if project.schema_version >= 2 else set())
+        scene_fields = {'scene_id', 'events'} | ({'clips', 'minimum_duration'} if project.render_schema_version >= 2 else set())
         if (type(measured) is not dict or set(measured) != scene_fields
                 or measured['scene_id'] != scene.id or type(measured['events']) is not list
                 or len(measured['events']) != len(scene.events)):
@@ -258,17 +273,38 @@ def _segments(project, timeline, check=lambda: None):
             if event.id in seen_events:
                 raise ValueError('Publication requires unambiguous event identities.')
             seen_events.add(event.id)
+            event_fields = {'event_id', 'kind', 'start_frame', 'frames', 'sha256'}
+            pause_frames = 0
+            if isinstance(event, Line) and event.selected_take is not None:
+                event_fields.add('selected_take')
+            if isinstance(event, Line) and event.delivery is not None:
+                event_fields.update(('delivery', 'pause_after_frames'))
+                pause_frames = round(event.delivery.settings()[3] * rate)
+            if isinstance(event, Line) and event.language is not None:
+                event_fields.add('language')
             if (type(receipt) is not dict
-                    or set(receipt) != {'event_id', 'kind', 'start_frame', 'frames', 'sha256'}
+                    or set(receipt) != event_fields
                     or receipt['event_id'] != event.id
                     or receipt['kind'] != type(event).__name__.lower()
                     or _integer(receipt['start_frame'], 'Event start') != local
                     or not isinstance(receipt['sha256'], str) or not _HASH.fullmatch(receipt['sha256'])):
                 raise ValueError('A measured event differs from the source plan.')
             frames = _integer(receipt['frames'], 'Event frames', 1, rate * 365 * 86400)
-            if cursor + local + frames > chapter['end_frame']:
+            if cursor + local + frames + pause_frames > chapter['end_frame']:
                 raise ValueError('An event exceeds its measured chapter.')
             if isinstance(event, Line):
+                if event.language is not None and receipt['language'] != event.language:
+                    raise ValueError('The measured line language differs from the typed plan.')
+                if event.selected_take is not None:
+                    take = receipt['selected_take']
+                    if (type(take) is not dict or set(take) != {'asset', 'source_sha256'}
+                            or take['asset'] != event.selected_take or not isinstance(take['source_sha256'], str)
+                            or not _HASH.fullmatch(take['source_sha256'])):
+                        raise ValueError('A measured dialogue take differs from its selected asset.')
+                if event.delivery is not None and (
+                        canonical(receipt['delivery']) != canonical(asdict(event.delivery))
+                        or _integer(receipt['pause_after_frames'], 'Dialogue pause') != pause_frames):
+                    raise ValueError('The measured line delivery or pause differs from the typed plan.')
                 row = lines[line_index]
                 line_index += 1
                 if (type(row) is not dict
@@ -282,9 +318,9 @@ def _segments(project, timeline, check=lambda: None):
                     raise ValueError('A measured speech line differs from its exact source text and sample bounds.')
                 _text(event.text, 'Spoken line', maximum=100000)
                 spoken.append((event, cursor + local, cursor + local + frames))
-            local += frames
+            local += frames + pause_frames
         extent = local
-        if project.schema_version >= 2:
+        if project.render_schema_version >= 2:
             from .clip_audio import clip_window
             if (type(measured['clips']) is not list or len(measured['clips']) != len(scene.clips)
                     or type(measured['minimum_duration']) not in (int, float)
@@ -821,6 +857,68 @@ class PublicationService:
             maximum_ms=maximum_ms, name_template=name_template, source_guard=source_guard,
             cancelled=cancelled, progress=progress, approval=approval)
 
+    def _reviewed_dialogue_range(self, run_key, line_id, check):
+        if self.expected_plan_sha256 is None:
+            raise ValueError('Verify the current Studio project before using a rendered dialogue line.')
+        if not isinstance(line_id, str) or not line_id:
+            raise ValueError('Select a dialogue line.')
+        from ..progress import report_progress
+        _, timeline, paths, _, info = self._source(
+            run_key, check, lambda phase: report_progress(phase=phase))
+        matches = [row for row in timeline['lines'] if row.get('event_id') == line_id]
+        if len(matches) != 1:
+            raise ValueError('The completed timeline does not identify this exact spoken line.')
+        row = matches[0]
+        path, receipt = paths['master.wav']
+        return path, receipt, info, row['start_frame'], row['end_frame']
+
+    def review_line_playback(self, run_key, line_id, *, cancelled=lambda: False):
+        """Find one measured dialogue interval in the exact completed audio."""
+        def check():
+            if cancelled():
+                raise InterruptedError('Dialogue playback preparation stopped.')
+
+        with project_lock(self.root):
+            path, _, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
+            return path, start / info.rate, end / info.rate
+
+    def export_dialogue_line(self, run_key, line_id, destination, *, approval=None,
+                             cancelled=lambda: False):
+        """Copy the exact measured mix frames of one line into a standalone WAV."""
+        destination = Path(destination).absolute()
+        if destination.suffix.casefold() != '.wav' or destination.resolve().is_relative_to(self.root):
+            raise ValueError('Choose a WAV destination outside the rendered audio project.')
+        new_only = approval is None
+        if new_only:
+            approval = capture_export_destination(destination, private_root=self.private_root, cancelled=cancelled)
+
+        def check():
+            if cancelled():
+                raise InterruptedError('Dialogue WAV export stopped.')
+
+        with project_lock(self.root), BytesIO() as payload:
+            path, receipt, info, start, end = self._reviewed_dialogue_range(run_key, line_id, check)
+            width, frames = info.channels * 2, end - start
+            if frames * width > 32 * 1024**2:
+                raise ValueError('Choose a dialogue line with at most 32 MiB of PCM.')
+            with verified_reader(path) as stream, wave.open(payload, 'wb') as writer:
+                # Hold the exact native reader across the checksum and frame copy.
+                if sha256_file(path, cancelled=cancelled) != receipt['sha256']:
+                    raise ValueError('The rendered master changed before the line could be exported.')
+                stream.seek(info.data_offset + start * width)
+                writer.setparams((info.channels, 2, info.rate, frames, 'NONE', 'not compressed'))
+                for remaining in range(frames, 0, -32768):
+                    check()
+                    count = min(remaining, 32768) * width
+                    block = stream.read(count)
+                    if len(block) != count:
+                        raise ValueError('The rendered master ended before the line boundary.')
+                    writer.writeframesraw(block)
+            write_binary_export(destination, payload.getvalue(), private_root=self.private_root,
+                                require_absent=new_only, approval=approval, cancelled=cancelled)
+            return {'path': str(destination), 'frames': frames, 'sample_rate': info.rate,
+                    'source_sha256': receipt['sha256']}
+
     def export_pcm_parts(self, run_key, output, *, book_plan, part_index, maximum_ms,
                          review_sha256, name_template='{index:04d} - {book} - {part}',
                          source_guard, cancelled=lambda: False, progress=None, approval=None):
@@ -988,6 +1086,10 @@ class PublicationService:
                     audio.run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(pcm),
                         '-map', '0:a:0', '-af', f'aresample={rate},apad=pad_len=1', '-ac', '2',
                         '-c:a', 'libmp3lame', '-b:a', '192k', '-f', 'mp3', '-n', str(encoded)], cancelled=stopping)
+                    audio.correct_ffmpeg_mp3_delay(encoded, expected_rate=rate,
+                        expected_channels=2,
+                        expected_frames=info.frames + 1 if rate == info.rate else None,
+                        check=check)
                     check()
                     pcm.unlink()
                     progress('Decoding the packaged MP3 to verify actual duration and format')

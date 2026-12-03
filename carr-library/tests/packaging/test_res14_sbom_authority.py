@@ -1,0 +1,71 @@
+"""Bind retained SBOM evidence to the exact selected wheel and sealed bytes."""
+import json
+from pathlib import Path
+
+import pytest
+from test_res14_staged_wheel_runtime import build, digest, layout, no_publication, wheel
+
+
+def sbom_input(layout, hashes=None):
+    mod, dep, app, lock, output = layout
+    selected = digest(dep.read_bytes())
+    alternate = digest(wheel('fixture', requires=('different==1.0',)))
+    lock.write_text(f'fixture==1.0 --hash=sha256:{selected} --hash=sha256:{alternate}\n', encoding='utf-8')
+    component = {'name': 'fixture', 'version': '1.0'}
+    if hashes is not None:
+        component['hashes'] = [{'alg': 'SHA-256', 'content': {'selected': selected, 'alternate': alternate}[h]}
+                               for h in hashes]
+    path = output.parent / 'source-sbom.json'
+    path.write_bytes(json.dumps({'bomFormat': 'CycloneDX', 'specVersion': '1.5',
+                                 'components': [component]}).encode())
+    return path
+
+
+@pytest.mark.parametrize('hashes', [None, [], ['selected'], ['alternate', 'selected']])
+def test_exact_selected_wheel_and_original_sbom_are_both_retained(layout, hashes):
+    mod, dep, app, lock, output = layout
+    source = sbom_input(layout, hashes)
+    expected = source.read_bytes()
+    build(layout, sbom=source)
+    assert (output / 'runtime-sbom.cdx.json').read_bytes() == expected
+    manifest = json.loads((output / 'bundle-manifest.json').read_bytes())
+    assert manifest['files']['runtime-sbom.cdx.json'] == digest(expected)
+    assert manifest['files'][f'wheelhouse/{dep.name}'] == digest(dep.read_bytes())
+
+
+def test_hash_of_another_locked_wheel_does_not_authorize_selected_sbom(layout):
+    source = sbom_input(layout, ['alternate'])
+    with pytest.raises(ValueError, match='SBOM.*selected wheel'):
+        build(layout, sbom=source)
+    no_publication(layout[-1])
+
+
+@pytest.mark.parametrize('mutation', ['rewrite', 'delete', 'inject'])
+def test_final_inventory_cannot_adopt_unreviewed_sbom(layout, monkeypatch, mutation):
+    mod, dep, app, lock, output = layout
+    source = sbom_input(layout, ['selected']) if mutation != 'inject' else None
+    real = Path.write_bytes
+    def write(path, raw):
+        n = real(path, raw)
+        if path.name == 'runtime-sbom.cdx.json':
+            if mutation == 'rewrite':
+                real(path, b'{"synthetic":"substituted"}')
+            elif mutation == 'delete':
+                path.unlink()
+        if mutation == 'inject' and path.name == 'install.lock':
+            real(path.parent / 'runtime-sbom.cdx.json', b'{"synthetic":"unreviewed"}')
+        return n
+    monkeypatch.setattr(Path, 'write_bytes', write)
+    with pytest.raises(ValueError, match='SBOM'):
+        build(layout, sbom=source)
+    no_publication(output)
+
+
+@pytest.mark.parametrize('size', [4 * 1024**2 + 1, 5 * 1024**2])
+def test_runtime_sbom_has_bounded_input(layout, size):
+    source = sbom_input(layout)
+    raw = source.read_bytes()
+    source.write_bytes(raw + b' ' * (size - len(raw)))
+    with pytest.raises(ValueError, match='SBOM exceeds'):
+        build(layout, sbom=source)
+    no_publication(layout[-1])

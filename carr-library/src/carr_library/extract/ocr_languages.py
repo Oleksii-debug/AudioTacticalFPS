@@ -8,10 +8,10 @@ by the existing ingestion pipeline before any page can be published.
 """
 from dataclasses import dataclass
 import json
-import math
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import tempfile
 import time
@@ -137,7 +137,13 @@ class LanguageCatalog:
 
 def parse_language_report(report, *, expected_directory=None):
     """Read the documented --list-langs response, retaining recognition order."""
-    if not isinstance(report, str) or len(report.encode('utf-8')) > MAX_REPORT_BYTES:
+    if not isinstance(report, str) or len(report) > MAX_REPORT_BYTES:
+        raise OcrLanguageError('The OCR engine returned an oversized model inventory.')
+    try:
+        size = len(report.encode('utf-8'))
+    except UnicodeError as exc:
+        raise OcrLanguageError('The OCR engine returned an invalid Unicode inventory.') from exc
+    if size > MAX_REPORT_BYTES:
         raise OcrLanguageError('The OCR engine returned an oversized model inventory.')
     lines = tuple(line for line in report.lstrip('\ufeff').splitlines() if line)
     if any(line != line.strip() for line in lines):
@@ -145,7 +151,7 @@ def parse_language_report(report, *, expected_directory=None):
     if not lines:
         raise OcrLanguageError('The OCR engine returned no model inventory.')
     header = re.fullmatch(r'List of available languages in "([^"\r\n]+)" \(([0-9]{1,5})\):', lines[0])
-    if header is None:
+    if header is None or '\x00' in header[1]:
         raise OcrLanguageError('The OCR engine returned an unsupported model inventory.')
     if expected_directory is not None and (
             os.path.normcase(os.path.abspath(header[1])) != os.path.normcase(os.path.abspath(expected_directory))):
@@ -211,7 +217,7 @@ def discover_languages(*, timeout=10, cancelled=lambda: False,
         raise OcrLanguageError('Choose installed, Fast or Best OCR models.')
     if model_pack_path is not None and model_profile != 'installed':
         raise OcrLanguageError('Choose one verified external pack or managed profile.')
-    if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 30:
+    if type(timeout) not in (int, float) or not 0 < timeout <= 30:
         raise OcrLanguageError('Model discovery timeout must be between 0 and 30 seconds.')
     deadline = time.monotonic() + timeout
 
@@ -288,17 +294,20 @@ def validate_presets_bytes(raw):
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise OcrLanguageError('The saved OCR presets are invalid.') from exc
     if (type(data) is not dict or set(data) != {'version', 'presets'}
-            or type(data['version']) is not int or data['version'] not in (1, 2, 3)
+            or type(data['version']) is not int or data['version'] not in (1, 2, 3, 4)
             or type(data['presets']) is not list or len(data['presets']) > MAX_PRESETS):
         raise OcrLanguageError('The saved OCR preset format is unsupported.')
     names = set()
     for item in data['presets']:
         fields = {'name', 'languages', 'model_policy', 'orientation'}
         pack_fields = {'model_pack_path', 'model_pack_sha256'}
-        allowed = (fields, fields | pack_fields, fields | {'model_profile'})
+        old_shapes = (fields, fields | pack_fields, fields | {'model_profile'})
+        allowed = (*old_shapes, *(shape | {'automatic_languages'} for shape in old_shapes))
         if (type(item) is not dict or set(item) not in allowed
                 or data['version'] == 1 and set(item) != fields
-                or data['version'] < 3 and 'model_profile' in item):
+                or data['version'] < 3 and 'model_profile' in item
+                or 'automatic_languages' in item and (
+                    data['version'] < 4 or item['automatic_languages'] is not True)):
             raise OcrLanguageError('The saved OCR preset fields are invalid.')
         name = _name(item['name']).casefold()
         if name in names:
@@ -349,6 +358,10 @@ def store_preset(root, name, config, *, replace=False):
         item.update(model_pack_path=config.model_pack_path, model_pack_sha256=config.model_pack_sha256)
     if getattr(config, 'model_profile', 'installed') != 'installed':
         item['model_profile'] = config.model_profile
+    if getattr(config, 'automatic_languages', False):
+        if config.automatic_languages is not True:
+            raise OcrLanguageError('Automatic OCR language review must be an explicit boolean choice.')
+        item['automatic_languages'] = True
     with exclusive_writer(root) as base:
         presets = list(load_presets(base))
         existing = next((i for i, old in enumerate(presets)
@@ -374,18 +387,26 @@ def delete_preset(root, name):
 
 
 def _write_presets(root, presets):
-    version = 3 if any('model_profile' in row for row in presets) else 2 if any('model_pack_path' in row for row in presets) else 1
+    version = (4 if any('automatic_languages' in row for row in presets) else
+               3 if any('model_profile' in row for row in presets) else
+               2 if any('model_pack_path' in row for row in presets) else 1)
     raw = (json.dumps({'version': version, 'presets': presets}, ensure_ascii=False,
                       sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
     validate_presets_bytes(raw)
     path = _preset_path(root)
     temporary = root / ('.ocr-language-presets-' + uuid4().hex + '.tmp')
+    owned = None
     try:
         with temporary.open('xb') as output:
+            owned = os.fstat(output.fileno())
             output.write(raw)
             output.flush()
             os.fsync(output.fileno())
         _preset_path(root)
+        current = temporary.lstat()
+        if (not os.path.samestat(owned, current) or not stat.S_ISREG(current.st_mode)
+                or current.st_nlink != 1 or getattr(current, 'st_file_attributes', 0) & 0x400):
+            raise OcrLanguageError('The OCR preset staging file changed before publication.')
         os.replace(temporary, path)
         if os.name != 'nt':
             directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
@@ -394,4 +415,9 @@ def _write_presets(root, presets):
             finally:
                 os.close(directory)
     finally:
-        temporary.unlink(missing_ok=True)
+        if owned is not None:
+            try:
+                if os.path.samestat(owned, temporary.lstat()):
+                    temporary.unlink(missing_ok=True)
+            except OSError:
+                pass

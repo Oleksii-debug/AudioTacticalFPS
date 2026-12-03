@@ -3,7 +3,9 @@ import contextlib
 import ctypes
 import importlib.util
 import io
+import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -16,8 +18,28 @@ from unittest import mock
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'
 
 
+def _sync_selection_fixture(target):
+    """Supply the reviewed function inventory to small, actual pytest children."""
+    policy = runpy.run_path(str(SCRIPT.with_name('sync_platform_policy.py')))
+    nodeids = []
+    for prefix, count in policy['POSIX_ONLY'].items():
+        relative, function = prefix.split('::')
+        path = target / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        source = path.read_text(encoding='utf-8') if path.exists() else 'import pytest\n'
+        if count == 1:
+            source += f'\ndef {function}(): pass\n'
+            nodeids.append(prefix)
+        else:
+            source += (f'\n@pytest.mark.parametrize("variant", range({count}))\n'
+                       f'def {function}(variant): pass\n')
+            nodeids.extend(f'{prefix}[{index}]' for index in range(count))
+        path.write_text(source, encoding='utf-8')
+    return policy, nodeids
+
+
 class CIEntrypointTests(unittest.TestCase):
-    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py'):
+    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py', conftest=None):
         with tempfile.TemporaryDirectory(prefix='Research Ž ') as temp:
             root = Path(temp) / 'Дослідження'
             (root / 'scripts').mkdir(parents=True)
@@ -32,10 +54,69 @@ class CIEntrypointTests(unittest.TestCase):
             fixture = root / fixture_path
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text(source, encoding='utf-8')
+            if conftest is not None:
+                (root / 'conftest.py').write_text(conftest, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
                                   cwd=root, env=env, capture_output=True, text=True, timeout=60)
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+                        self.assertTrue(runner.run_suite(suite, installed=installed))
+                    self.assertEqual(len(observed), 1)
+                    command = observed[0]
+                    self.assertEqual([arg for arg in command if arg.startswith('faulthandler_timeout=')],
+                                     [f'faulthandler_timeout={seconds}'])
+                    self.assertEqual(command[command.index('--') + 1:], [str(path)])
+                    self.assertIn('REQUIRE_ALL_COLLECTED = True\n', command[command.index('-c') + 1])
+                    self.assertIn('xfail_strict=true', command)
+                    self.assertIn('addopts=', command)
+                    self.assertNotIn('-p', command)
+                    self.assertEqual(runner.SUITE_TIMEOUT_SECONDS, 600)
+                    self.assertEqual(runner.PROCESS_LOG_LIMIT_BYTES, 16 * 1024 * 1024)
 
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
@@ -107,6 +188,25 @@ def test_offline():
         result = self.run_fixture(
             "import pytest\n@pytest.mark.xfail(False, reason='inactive')\ndef test_ok(): assert True\n",
             'test_sample.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_unexpected_deselection_not_green(self):
+        hook = """def pytest_collection_modifyitems(config, items):
+    hidden = [item for item in items if item.name == 'test_hidden']
+    items[:] = [item for item in items if item not in hidden]
+    config.hook.pytest_deselected(items=hidden)
+"""
+        result = self.run_fixture(
+            'def test_ok(): pass\ndef test_hidden(): assert False\n',
+            'test_sample.py', conftest=hook)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('unexpected deselection', result.stdout)
+
+    def test_empty_deselection_notification_allows_pass(self):
+        result = self.run_fixture(
+            'def test_ok(): pass\n', 'test_sample.py',
+            conftest='def pytest_collection_modifyitems(config, items):\n'
+                     '    config.hook.pytest_deselected(items=[])\n')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_parallel_workers_are_real_independent_processes(self):
@@ -367,10 +467,39 @@ def test_parallel_barrier():
         self._assert_real_owned_suite_family(timed_out=False)
 
     def test_numeric_loopback_requires_the_explicit_fixture_path(self):
-        result = self.run_fixture('def test_ok(): assert True\n',
-                                  '--allow-loopback', 'test_sample.py')
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)
+        for path in ('test_sample.py', 'tests/assistant/test_local_assistant.py',
+                     'tests/assistant/test_res06_unknown_loopback.py',
+                     'tests/assistant/test_res06_project_cache_budget.py'):
+            with self.subTest(path=path):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--allow-loopback', path, fixture_path=path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('numeric loopback is limited to explicit synthetic local HTTP fixtures', result.stdout)
+
+    def test_source_subprocess_imports_both_reviewed_package_roots(self):
+        source = """import subprocess, sys
+from pathlib import Path
+
+def test_child(tmp_path):
+    root = Path(__file__).resolve().parent
+    for relative, marker in (('bootstrap', 'root'), ('src/carr_source_fixture', 'src')):
+        package = root / relative
+        package.mkdir(parents=True, exist_ok=True)
+        (package / '__init__.py').write_text('MARKER = ' + repr(marker), encoding='utf-8')
+    code = ('import bootstrap, carr_source_fixture; '
+            'from pathlib import Path; '
+            'assert bootstrap.MARKER == "root"; '
+            'assert carr_source_fixture.MARKER == "src"; '
+            'assert Path(bootstrap.__file__).resolve().parent == Path('
+            + repr(str(root / 'bootstrap')) + ').resolve(); '
+            'assert Path(carr_source_fixture.__file__).resolve().parent == Path('
+            + repr(str(root / 'src/carr_source_fixture')) + ').resolve()')
+    child = subprocess.run([sys.executable, '-c', code], cwd=tmp_path,
+                           capture_output=True, text=True, timeout=10)
+    assert child.returncode == 0, child.stderr
+"""
+        result = self.run_fixture(source, 'test_sample.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
         source = """import socket,pytest
@@ -400,7 +529,18 @@ def test_local_only():
         with pytest.raises(OSError, match='disabled during offline verification'):
             denied()
 """
-        for path in ('tests/loopback/test_local_planning.py',
+        for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                     'tests/assistant/test_res06_local_budget_review_handoff.py',
+                     'tests/assistant/test_res06_local_wire_budget.py',
+                     'tests/assistant/test_res06_music_profile_admission.py',
+                     'tests/assistant/test_res06_proposal_authority.py',
+                     'tests/assistant/test_res06_real_loopback_review.py',
+                     'tests/assistant/test_res06_real_studio_production.py',
+                     'tests/assistant/test_res06_review_voice_loopback.py',
+                     'tests/assistant/test_res06_script_disk_budget.py',
+                     'tests/assistant/test_res09_gateway_loopback.py',
+                     'tests/assistant/test_res09_runtime_probe_wire.py',
+                     'tests/loopback/test_local_planning.py',
                      'tests/loopback/test_translation_local_adapter.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
@@ -618,6 +758,95 @@ finally:
         self._actual_pipe_parent('close-success')
 
 
+class SyncPlatformPolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix='Sync policy Україна ')
+        self.addCleanup(self.temporary.cleanup)
+        self.target = Path(self.temporary.name)
+        (self.target / 'pytest.ini').write_text('[pytest]\n', encoding='utf-8')
+        self.policy, self.posix = _sync_selection_fixture(self.target)
+        (self.target / 'tests/sync/test_common.py').write_text(
+            'def test_common(): pass\n', encoding='utf-8')
+
+    def child(self, *arguments):
+        runner = runpy.run_path(str(SCRIPT))['PYTEST_CHILD']
+        report = self.target / 'selection.json'
+        environment = {key: value for key, value in os.environ.items()
+                       if key.upper() not in ('PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'CARR_CI_ALLOW_LOOPBACK')}
+        environment['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+        result = subprocess.run([
+            sys.executable, '-I', '-B', '-c', self.policy['child_runner'](runner),
+            'offline', 'source', str(self.target), '-p', self.policy['PLUGIN_NAME'],
+            '-c', str(self.target / 'pytest.ini'), '-o', 'addopts=',
+            '--sync-platform-report', str(report), *arguments,
+            '--', str(self.target / 'tests/sync'),
+        ], cwd=self.target, env=environment, capture_output=True, text=True,
+            encoding='utf-8', errors='backslashreplace', timeout=60)
+        selection = json.loads(report.read_text(encoding='utf-8')) if report.exists() else None
+        return result, selection
+
+    def test_windows_partition_retains_every_common_and_similarly_named_case(self):
+        common = 'tests/sync/test_common.py::test_common'
+        adjacent = self.posix[0] + '_additional_common_case'
+        nodes = [*self.posix, common, adjacent]
+        windows = self.policy['partition'](nodes, 'win32')
+        self.assertEqual(len(self.posix), 15)
+        self.assertEqual(windows['selected'], 2)
+        self.assertEqual(windows['deselected'], sorted(self.posix))
+        linux = self.policy['partition'](nodes, 'linux')
+        self.assertEqual(linux['selected'], 17)
+        self.assertEqual(linux['deselected'], [])
+
+    def test_missing_or_added_parameter_variant_requires_inventory_review(self):
+        import pytest
+        for nodes in (self.posix[1:], [*self.posix, self.posix[0] + '[new]']):
+            with self.subTest(nodes=nodes), self.assertRaisesRegex(pytest.UsageError, 'inventory changed'):
+                self.policy['partition'](nodes, 'win32')
+
+    def test_duplicate_test_identity_is_rejected(self):
+        import pytest
+        with self.assertRaisesRegex(pytest.UsageError, 'duplicate test identities'):
+            self.policy['partition']([*self.posix, self.posix[0]], 'win32')
+
+    def test_actual_child_records_exact_partition(self):
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(selection['status'], 'PASS')
+        self.assertEqual(selection['collected'], 16)
+        self.assertEqual(selection['selected'], 1 if sys.platform == 'win32' else 16)
+        self.assertEqual(selection['deselected'], sorted(self.posix) if sys.platform == 'win32' else [])
+        self.assertEqual(selection['unexpected_skips'], [])
+
+    def test_unlisted_runtime_skip_is_fatal(self):
+        (self.target / 'tests/sync/test_skip.py').write_text(
+            'import pytest\n@pytest.mark.skip(reason="unqualified")\ndef test_skip(): pass\n', encoding='utf-8')
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(selection['status'], 'FAIL')
+        self.assertEqual(selection['unexpected_skips'], ['tests/sync/test_skip.py::test_skip'])
+
+    def test_missing_dependency_collection_skip_is_fatal(self):
+        (self.target / 'tests/sync/test_dependency.py').write_text(
+            'import pytest\npytest.importorskip("carr_sync_missing_dependency_fixture")\n', encoding='utf-8')
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(selection['status'], 'FAIL')
+        self.assertEqual(selection['unexpected_skips'], ['tests/sync/test_dependency.py'])
+
+    def test_additional_filter_cannot_hide_common_cases(self):
+        result, selection = self.child('-k', 'not common')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('does not permit additional test filters', result.stdout + result.stderr)
+        self.assertIsNone(selection)
+
+    def test_actual_missing_reviewed_module_fails_collection(self):
+        (self.target / 'tests/sync/test_crypto.py').unlink()
+        result, selection = self.child()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Sync POSIX inventory changed', result.stdout + result.stderr)
+        self.assertIsNone(selection)
+
+
 class InstalledIdentityTests(unittest.TestCase):
     def setUp(self):
         import runpy
@@ -689,9 +918,10 @@ class InstalledIdentityTests(unittest.TestCase):
         namespace = runpy.run_path(str(SCRIPT.with_name('installed_sync_probe.py')))
         runner = runpy.run_path(str(SCRIPT))['PYTEST_CHILD']
         target = self.checkout.parent / 'isolated-sync-Україна'
-        (target / 'tests').mkdir(parents=True)
+        (target / 'tests' / 'sync').mkdir(parents=True)
+        _sync_selection_fixture(target)
         (target / 'pytest.ini').write_text('[pytest]\n', encoding='utf-8')
-        (target / 'tests/test_origin.py').write_text(
+        (target / 'tests/sync/test_origin.py').write_text(
             "import socket, pytest\n"
             "def test_actual_installed_offline_contract():\n"
             "    with pytest.raises(OSError, match='disabled during offline verification'):\n"
@@ -718,7 +948,7 @@ class InstalledIdentityTests(unittest.TestCase):
         result, cases = self._sync_probe_child()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('isolated installed package bytes match this exact source checkout', result.stdout)
-        self.assertEqual(len(cases), 1)
+        self.assertEqual(len(cases), 1 if sys.platform == 'win32' else 16)
         self.assertFalse(any(case.find(tag) is not None
                              for case in cases for tag in ('failure', 'error', 'skipped')))
 

@@ -19,7 +19,8 @@ import unicodedata
 from .audio.jobs import checked_directory, project_lock, read_json, regular_file
 from .audio.model_manifest import _read_json_snapshot, digest_file, local_path
 from .transcription_receipt import (PROTOCOL, OUTPUT_SETTINGS_KEYS, DEFAULT_SETTINGS,
-    canonical_digest, validate_record, validate_settings)
+    canonical_digest, completion_counts_match, validate_record, validate_settings,
+    admit_output_namespace, TranscriptionReceiptError)
 from .transcription_state import (DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES,
     MAX_JOB_BYTES, MAX_JSON_BYTES, MAX_LOG_BYTES, EXTENSIONS, JOB_ID,
     check_cancelled, content_hash, relative_path, regular, read_definition,
@@ -59,7 +60,11 @@ def _count(value, maximum, label, *, empty=True):
 
 
 def _finite(value, label):
-    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+    try:
+        valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+    except OverflowError:
+        valid = False
+    if not valid:
         _error(label + ' is not a finite nonnegative time.')
     return value
 
@@ -121,14 +126,36 @@ def _result_parts(tail):
     return '/'.join(parts[:3]), PurePosixPath(*parts[3:])
 
 
+def _run_output(tail):
+    parts = tail.parts
+    if len(parts) >= 3 and parts[0] == 'results' and JOB_ID.fullmatch(parts[1]):
+        return _output_path('/'.join(parts[2:]))
+    return None
+
+
+def _completion_location(value, definition):
+    _fields(value, ('schema', 'payload', 'sha256'), 'completion envelope')
+    payload = _fields(value['payload'], ('run_id', 'job_root', 'job_config_sha256', 'results_root',
+        'output_settings', 'inputs', 'outputs'), 'completion payload')
+    if value['schema'] != PROTOCOL or canonical_digest(payload) != content_hash(value['sha256']):
+        _error('The historical completion envelope is invalid.')
+    run_id = payload['run_id']
+    if type(run_id) is not str or not JOB_ID.fullmatch(run_id):
+        _error('The historical completion run identity is invalid.')
+    owner = _owner(dict(job_dir=payload['job_root'], protocol=PROTOCOL), definition)
+    root = _relative_to(payload['results_root'], payload['job_root'])
+    if root not in (PurePosixPath('results', run_id),
+                    PurePosixPath('results/verified-v43', canonical_digest(owner)[:24])):
+        _error('The historical completion result directory is not its owned namespace.')
+    return payload, root
+
+
 def _output_path(value):
     path = relative_path(value)
-    if (not path.parts or path.parts[0].startswith('.')
-            or any(part in ('.receipts', '.transactions') for part in path.parts)
-            or path.as_posix() == 'owner.json'
-            or path.suffix.lower() not in ('.txt', '.srt', '.vtt', '.json')):
+    try:
+        return admit_output_namespace(path)
+    except TranscriptionReceiptError:
         _error('A declared output path is outside its text-output namespace.')
-    return path
 
 
 def is_state_path(value):
@@ -153,6 +180,11 @@ def is_state_path(value):
                         and parts[3] == tail.stem[:2])
             return False
         return all(not part.startswith('.') for part in parts[1:]) and tail.suffix.lower() in ('.json', '.log', '.txt')
+    try:
+        if _run_output(tail) is not None:
+            return True
+    except ValueError:
+        return False
     result = _result_parts(tail)
     if result is None:
         return False
@@ -179,6 +211,8 @@ def state_limit(value):
     if tail.parts[:2] == ('logs', 'integrity-v1'):
         return MAX_RECORD_BYTES
     result = _result_parts(tail)
+    if _run_output(tail) is not None:
+        return MAX_OUTPUT_BYTES
     if result is not None:
         _, relative = result
         return MAX_RECORD_BYTES if relative.as_posix() == 'owner.json' or relative.parts[0] == '.receipts' or (
@@ -191,6 +225,8 @@ def allows_empty(value):
     if split is None:
         return False
     _, tail = split
+    if _run_output(tail) is not None:
+        return True
     result = _result_parts(tail)
     if result is not None:
         _, relative = result
@@ -220,8 +256,10 @@ def _definition(job):
 
 
 def _jobs(root, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     folder = Path(root) / DIRECTORY
     if not optional_present(folder):
+        check_cancelled(cancelled)
         return ()
     _plain(folder, directory=True)
     jobs = []
@@ -241,12 +279,14 @@ def _jobs(root, *, cancelled=lambda: False):
             jobs.append(path)
             if len(jobs) > MAX_JOBS:
                 _error('Too many managed jobs.')
+    check_cancelled(cancelled)
     return tuple(sorted(jobs))
 
 
 def _walk(job, *, cancelled):
     files, aliases, pending, entries, total = {}, {}, [job], 0, 0
     while pending:
+        check_cancelled(cancelled)
         folder = pending.pop()
         _plain(folder, directory=True)
         with os.scandir(folder) as children:
@@ -273,6 +313,7 @@ def _walk(job, *, cancelled):
                     if info.st_size > MAX_JOB_BYTES or total > MAX_SNAPSHOT_BYTES:
                         _error('The retained job exceeds its byte budget.')
                     files[relative] = path, info
+    check_cancelled(cancelled)
     return files
 
 
@@ -364,11 +405,34 @@ def _transaction(value, *, name, prefix, definition, staged):
 
 
 def _inventory(job, *, cancelled):
+    check_cancelled(cancelled)
     definition = _definition(job)
+    check_cancelled(cancelled)
     files = _walk(job, cancelled=cancelled)
     intents, stages, declared_outputs = {}, set(), set()
+    unfinished_runs, sealed_runs = set(), set()
     for relative, (path, _) in files.items():
-        result = _result_parts(PurePosixPath(relative))
+        check_cancelled(cancelled)
+        tail = PurePosixPath(relative)
+        archived = len(tail.parts) == 3 and tail.parts[0] == 'history' and JOB_ID.fullmatch(tail.parts[1])
+        if relative == 'execution.json' or archived and tail.name == 'execution.json':
+            execution = _read(path, maximum=65536)
+            _execution(execution)
+            if execution['state'] != 'complete':
+                unfinished_runs.add(execution['run_id'])
+        if relative == 'logs/completion-v1.json' or archived and tail.name == 'completion-v1.json':
+            payload, root = _completion_location(_read(path, maximum=MAX_JSON_BYTES), definition)
+            if len(root.parts) == 2:
+                sealed_runs.add(root.name)
+                rows = payload['outputs']
+                if type(rows) is not list or not 1 <= len(rows) <= 4000:
+                    _error('The historical completion output count is invalid.')
+                for row in rows:
+                    check_cancelled(cancelled)
+                    if type(row) is not dict:
+                        _error('A historical completion output is invalid.')
+                    declared_outputs.add((root / _output_path(row.get('path'))).as_posix())
+        result = _result_parts(tail)
         if result is None:
             continue
         prefix, tail = result
@@ -377,15 +441,19 @@ def _inventory(job, *, cancelled):
                                    definition=definition, staged=True)
             intents[relative] = payload
             for entry in payload['entries']:
+                check_cancelled(cancelled)
                 stages.add(prefix + '/' + entry['stage'])
                 declared_outputs.add(prefix + '/' + entry['path'])
         elif len(tail.parts) == 2 and tail.parts[0] == '.receipts' and tail.suffix == '.json':
             payload = _transaction(_read(path), name=tail.stem, prefix=prefix,
                                    definition=definition, staged=False)
-            declared_outputs.update(prefix + '/' + entry['path'] for entry in payload['outputs'])
+            for entry in payload['outputs']:
+                check_cancelled(cancelled)
+                declared_outputs.add(prefix + '/' + entry['path'])
     inputs = {row['path'] for row in definition['inputs']}
     if not inputs <= files.keys():
         _error('A retained input is missing.')
+    unfinished_runs.difference_update(sealed_runs)
     selected = {}
     for relative, (path, info) in files.items():
         check_cancelled(cancelled)
@@ -393,11 +461,13 @@ def _inventory(job, *, cancelled):
         full = DIRECTORY + '/' + job.name + '/' + relative
         result = _result_parts(tail)
         stage = result is not None and bool(_STAGE.fullmatch(result[1].as_posix()))
+        run_output = _run_output(tail)
         transient = (
             relative in _ROOT_TRANSIENT
             or relative == 'logs/.worker-v5.lock'
             or result is not None and result[1].as_posix() == '.publication.lock'
             or tail.parts[0] != 'inputs' and relative not in declared_outputs and bool(_TEMPORARY.fullmatch(tail.name))
+            or run_output is not None and tail.parts[1] in unfinished_runs
             or len(tail.parts) == 4 and tail.parts[:3] == ('logs', 'integrity-v1', 'inputs')
                 and re.fullmatch(r'input-[A-Za-z0-9_-]+', tail.stem) is not None and tail.suffix.lower() in EXTENSIONS
             or stage and relative not in stages)
@@ -409,9 +479,12 @@ def _inventory(job, *, cancelled):
             _error('An unregistered source remains in the owned-input directory.')
         if not is_state_path(full):
             _error('An unknown durable file remains in a managed job.')
+        if run_output is not None and relative not in declared_outputs:
+            _error('A run output has no retained completion declaration.')
         if not (0 if allows_empty(full) else 1) <= info.st_size <= state_limit(full):
             _error('A snapshot member exceeds its type-specific byte limit.')
         selected[relative] = path, info
+    check_cancelled(cancelled)
     return definition, selected, intents
 
 
@@ -425,24 +498,30 @@ def state_paths(root, *, cancelled=lambda: False):
             total += info.st_size
             if len(paths) > MAX_FILES or total > MAX_SNAPSHOT_BYTES:
                 _error('Managed transcription state exceeds its snapshot budget.')
+    check_cancelled(cancelled)
     return tuple(sorted(paths))
 
 
 @contextmanager
-def snapshot_guard(root):
+def snapshot_guard(root, *, cancelled=lambda: False):
     """Caller holds the app writer. The standalone worker lock is mandatory."""
+    check_cancelled(cancelled)
     folder = Path(root) / DIRECTORY
     if not optional_present(folder):
+        check_cancelled(cancelled)
         yield
         return
+    check_cancelled(cancelled)
     with project_lock(folder), ExitStack() as stack:
-        jobs = _jobs(root)
+        jobs = _jobs(root, cancelled=cancelled)
         for job in jobs:
+            check_cancelled(cancelled)
             # The supplied worker uses exactly byte zero / flock on this file,
             # including when launched independently of the desktop supervisor.
             stack.enter_context(project_lock(job / 'logs', lock_name='.worker-v5.lock'))
-        if _jobs(root) != jobs:
+        if _jobs(root, cancelled=cancelled) != jobs:
             _error('The job inventory changed while snapshot locks were acquired.')
+        check_cancelled(cancelled)
         yield
 
 
@@ -452,8 +531,10 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
     for job in _jobs(root, cancelled=cancelled):
         _, files, intents = _inventory(job, cancelled=cancelled)
         for relative, payload in intents.items():
+            check_cancelled(cancelled)
             prefix, _ = _result_parts(PurePosixPath(relative))
             for entry in payload['entries']:
+                check_cancelled(cancelled)
                 names = (prefix + '/' + entry['stage'], prefix + '/' + entry['path'])
                 if not all(name in files for name in names):
                     continue
@@ -464,16 +545,19 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
                     if (_stamp(left) != _stamp(right) or left.st_nlink != 2 or actual != expected):
                         _error('The publication hard-link pair does not match its captured intent.')
                     pairs.add(frozenset(DIRECTORY + '/' + job.name + '/' + name for name in names))
+    check_cancelled(cancelled)
     return pairs
 
 
 def _verify_file(path, entry, cancelled):
+    check_cancelled(cancelled)
     before = _plain(path, linked=True)
     if before.st_size != entry['bytes']:
         _error('A retained artifact changed its byte count.')
     if (digest_file(path, max_bytes=max(1, entry['bytes']), cancelled=cancelled) != entry['sha256']
             or _stamp(_plain(path, linked=True)) != _stamp(before)):
         _error('A retained artifact failed its content check.')
+    check_cancelled(cancelled)
 
 
 def _execution(value):
@@ -544,6 +628,7 @@ def _execution_details(value):
 
 
 def _inference(value, definition, name, engines, cancelled):
+    check_cancelled(cancelled)
     payload = validate_record(value, 'inference')
     _fields(payload, ('context', 'text', 'detected_language', 'duration', 'segments', 'created'), 'inference record')
     context = _fields(payload['context'], ('source', 'settings', 'model_sha256', 'runtime_sha256',
@@ -595,30 +680,21 @@ def _inference(value, definition, name, engines, cancelled):
         if type(words) is not list or len(words) > MAX_SEGMENTS:
             _error('The transcript word inventory exceeds its budget.')
         for word in words:
+            check_cancelled(cancelled)
             _fields(word, ('start', 'end', 'word'), 'transcript word')
             start, end = _finite(word['start'], 'word start'), _finite(word['end'], 'word end')
             if end < start or type(word['word']) is not str:
                 _error('Transcript word times or text are invalid.')
     if type(payload['text']) is not str or payload['text'] != '\n'.join(lines):
         _error('The transcript text differs from its captured segments.')
+    check_cancelled(cancelled)
     return payload
 
 
 def _completion(value, definition, files, cancelled):
     # Completion is a different public envelope than internal integrity records.
-    _fields(value, ('schema', 'payload', 'sha256'), 'completion envelope')
-    if value['schema'] != PROTOCOL or canonical_digest(value['payload']) != content_hash(value['sha256']):
-        _error('The historical completion envelope is invalid.')
-    payload = _fields(value['payload'], ('run_id', 'job_root', 'job_config_sha256', 'results_root',
-        'output_settings', 'inputs', 'outputs'), 'completion payload')
-    if type(payload['run_id']) is not str or not JOB_ID.fullmatch(payload['run_id']):
-        _error('The historical completion run identity is invalid.')
+    payload, expected_root = _completion_location(value, definition)
     content_hash(payload['job_config_sha256'])
-    owner = dict(job_dir=payload['job_root'], protocol=PROTOCOL)
-    _owner(owner, definition)
-    expected_root = PurePosixPath('results/verified-v43') / canonical_digest(owner)[:24]
-    if _relative_to(payload['results_root'], payload['job_root']) != expected_root:
-        _error('The historical completion result directory is not its owned namespace.')
     exports = _exports(payload['output_settings'], definition)
     if exports != {key: definition['settings'][key] for key in OUTPUT_SETTINGS_KEYS}:
         _error('The historical completion output settings differ from its immutable job.')
@@ -683,8 +759,9 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
     Only the current job's immutable input copies and declared result files are
     opened. Returned history is explicitly not a fresh inference attestation.
     """
+    check_cancelled(cancelled)
     job = checked_directory(job)
-    definition = validate_definition(definition, identity=job.name)
+    definition = validate_definition(definition, identity=job.name, cancelled=cancelled)
     watched = {}
     def captured(relative, maximum):
         check_cancelled(cancelled)
@@ -719,8 +796,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
             or status.get('run_id') != execution['run_id']
             or status.get('state') not in ('completed', 'завершено')
             or status.get('completion_sha256') != completion_sha
-            or any(name in status and (type(status[name]) is not int or status[name] != len(definition['inputs']))
-                   for name in ('done', 'total'))):
+            or not completion_counts_match(status, len(definition['inputs']))):
         _error('The saved status does not confirm the exact retained completion receipt.')
     _fields(completion, ('schema', 'payload', 'sha256'), 'completion envelope')
     payload = completion['payload']
@@ -749,6 +825,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
     results = job.joinpath(*relative_results.parts)
     _plain(results, directory=True)
     for row in payload['outputs']:
+        check_cancelled(cancelled)
         # A moved history may be read, never used to adopt an old publication
         # lease. Finished output reads still require independent regular files.
         regular(results.joinpath(*relative_path(row['path']).parts))
@@ -758,6 +835,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
             _error('A saved execution record changed during validation.')
     if read_definition(job, cancelled=cancelled) != definition:
         _error('The retained inputs changed while validating saved output.')
+    check_cancelled(cancelled)
     return dict(protocol=PROTOCOL, run_id=execution['run_id'], job_root=str(job),
         results_root=str(results), completion_sha256=completion_sha, job_config_sha256=config_sha,
         runtime_manifest_sha256=definition['runtime_manifest_sha256'],
@@ -806,6 +884,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
                 output_records[relative] = _transaction(_read(path), name=name.stem,
                     prefix=prefix, definition=definition, staged=False)
         for relative, payload in {**intents, **output_records}.items():
+            check_cancelled(cancelled)
             prefix, name = _result_parts(PurePosixPath(relative))
             if prefix not in owners or owners[prefix] != payload['request']['owner']:
                 _error('A publication record has no matching retained owner.')
@@ -815,6 +894,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
                 _error('A publication record has no retained inference.')
             staged = name.parts[0] == '.transactions'
             for row in payload['entries' if staged else 'outputs']:
+                check_cancelled(cancelled)
                 target = prefix + '/' + row['path']
                 stage = prefix + '/' + row['stage'] if staged else None
                 present = [key for key in (stage, target) if key is not None and key in files]
@@ -828,11 +908,14 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         # two-name crash window. Restore writes independent files instead.
         groups = {}
         for relative, (_, info) in files.items():
+            check_cancelled(cancelled)
             if info.st_nlink > 1:
                 groups.setdefault((info.st_dev, info.st_ino), []).append(relative)
         if groups and allowed_pairs is None:
             allowed_pairs = internal_link_pairs(root, cancelled=cancelled)
         for names in groups.values():
+            check_cancelled(cancelled)
             full = frozenset(DIRECTORY + '/' + job.name + '/' + name for name in names)
             if len(names) != 2 or full not in allowed_pairs:
                 _error('A hard-link alias extends outside its declared publication pair.')
+    check_cancelled(cancelled)

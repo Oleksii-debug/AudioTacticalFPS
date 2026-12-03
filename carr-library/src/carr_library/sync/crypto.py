@@ -34,6 +34,7 @@ import stat
 import struct
 
 from ..research.export_file import _filename, _linked
+from ..native_file_metadata import identity_timestamp_ns
 
 
 FORMAT_VERSION = 1
@@ -149,7 +150,7 @@ def _identity(info):
 
 def _state(info):
     return (_identity(info), info.st_mode, info.st_nlink, info.st_size,
-            info.st_mtime_ns, info.st_ctime_ns, getattr(info, 'st_file_attributes', 0))
+            info.st_mtime_ns, identity_timestamp_ns(info), getattr(info, 'st_file_attributes', 0))
 
 
 def _parents(path):
@@ -199,11 +200,16 @@ def _input(value, maximum):
     # A raced replacement by a FIFO must not turn file validation into a wait.
     flags |= getattr(os, 'O_NONBLOCK', 0)
     fd = os.open(path, flags)
-    with os.fdopen(fd, 'rb') as stream:
-        opened = os.fstat(stream.fileno())
+    try:
+        opened = os.fstat(fd)
         _regular(opened, maximum)
         if _state(before) != _state(opened):
             raise CryptoError('The snapshot source changed before opening.')
+        stream = os.fdopen(fd, 'rb')
+    except BaseException:
+        os.close(fd)
+        raise
+    with stream:
         source = _Input(path, stream, opened, parents)
         source.check()
         yield source
@@ -217,6 +223,7 @@ class _Output:
         self.parents = _parents(self.path)
         self.dir_fd = None
         self.name = None
+        self.stage_identity = None
         self.stream = None
         self.digest = sha256()
         self.size = 0
@@ -245,8 +252,9 @@ class _Output:
             fd = os.open(self._relative(name), os.O_WRONLY | os.O_CREAT | os.O_EXCL
                          | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0),
                          0o600, **self._kwargs())
-            self.name = name  # Only our successfully created entry may be removed.
+            self.name = name
             try:
+                self.stage_identity = _identity(os.fstat(fd))
                 self.stream = os.fdopen(fd, 'wb')
             except BaseException:
                 os.close(fd)
@@ -292,13 +300,22 @@ class _Output:
 
     def __exit__(self, *_):
         try:
-            if self.stream is not None and not self.stream.closed:
-                self.stream.close()
-            if self.name is not None:
-                try:
-                    os.unlink(self._relative(self.name), **self._kwargs())
-                except FileNotFoundError:
-                    pass
+            try:
+                if self.stream is not None and not self.stream.closed:
+                    self.stream.close()
+            finally:
+                if self.name is not None and self.stage_identity is not None:
+                    try:
+                        current = os.stat(self._relative(self.name), follow_symlinks=False,
+                                          **self._kwargs())
+                        # Never remove an observed foreign replacement of our staging
+                        # name. Publication can change the link count, so compare
+                        # object identity rather than the mutable metadata.
+                        if (not _linked(current) and stat.S_ISREG(current.st_mode)
+                                and _identity(current) == self.stage_identity):
+                            os.unlink(self._relative(self.name), **self._kwargs())
+                    except FileNotFoundError:
+                        pass
         finally:
             if self.dir_fd is not None:
                 os.close(self.dir_fd)

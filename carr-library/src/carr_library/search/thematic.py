@@ -11,6 +11,21 @@ import sqlite3
 from time import monotonic
 from unicodedata import category, normalize
 
+from ..citations.anchors import Locator
+
+
+_MAX_SCOPE_CHARS = 10_000_000
+
+
+def _source_id(value):
+    if not isinstance(value, str) or not value.strip() or '\x00' in value:
+        return False
+    try:
+        value.encode('utf-8', errors='strict')
+    except UnicodeError:
+        return False
+    return True
+
 
 @dataclass(frozen=True)
 class Passage:
@@ -80,14 +95,31 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
     Cancellation is cooperative; a blocking caller iterator or native operation
     may exceed the deadline, but a stopped search never returns partial results.
     """
-    if (not isinstance(workspace, str) or not workspace or type(limit) is not int
+    if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
             or not 0 < timeout <= 60 or not callable(cancelled)):
         raise ValueError("explicit workspace and bounded search budget required")
     deadline = monotonic() + timeout
+    latched = False
+    callback_error = None
 
     def stopped():
-        return cancelled() or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
+        return latched
+
+    def progress():
+        # SQLite translates callback exceptions into SQLITE_INTERRUPT.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
@@ -104,30 +136,33 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
     seen = set()
     size = 0
     db = sqlite3.connect(":memory:")
+    primary = None
     try:
-        db.set_progress_handler(lambda: int(bool(stopped())), 1000)
+        db.set_progress_handler(progress, 1000)
         db.execute("""CREATE VIRTUAL TABLE scoped USING fts5(text,
             tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'")""")
         for p in passages:
             check()
             if p.workspace != workspace:
                 raise ValueError("foreign workspace passage")
-            if (not all((p.work_id, p.edition_id, p.revision_id, p.passage_id))
+            if (not all(_source_id(value) for value in
+                        (p.work_id, p.edition_id, p.revision_id, p.passage_id))
                     or not ((type(p.physical_index) is int and p.physical_index >= 1 and p.segment_index is None)
                             or (p.physical_index is None and type(p.segment_index) is int and p.segment_index >= 1))
                     or type(p.start) is not int or type(p.end) is not int
                     or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
-                    or not 0 <= p.start < p.end <= len(p.raw_page)
-                    or sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256):
+                    or not 0 <= p.start < p.end <= len(p.raw_page)):
+                raise ValueError("unverified passage anchor")
+            size += len(p.raw_page)
+            if len(refs) >= 20000 or size > _MAX_SCOPE_CHARS:
+                raise ValueError("scope exceeds temporary ranking budget")
+            if sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256:
                 raise ValueError("unverified passage anchor")
             identity = (p.edition_id, p.revision_id, p.passage_id)
             if identity in seen:
                 raise ValueError("duplicate passage identity")
             seen.add(identity)
             quote = p.raw_page[p.start:p.end]
-            size += len(p.raw_page)
-            if len(refs) >= 20000 or size > 10_000_000:
-                raise ValueError("scope exceeds temporary ranking budget")
             refs.append(p)
             db.execute("INSERT INTO scoped(rowid,text) VALUES (?,?)", (len(refs), normalize("NFC", quote)))
         check()
@@ -161,12 +196,29 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 result[-1].update(locator_kind="logical_segment", segment_index=p.segment_index)
         check()
         return result
-    except sqlite3.OperationalError as exc:
-        if getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
-            raise TimeoutError("thematic search cancelled or timed out") from exc
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.OperationalError):
+            if callback_error is not None and callback_error is not exc:
+                primary = callback_error
+                raise callback_error from exc
+            if (callback_error is None and latched
+                    and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT):
+                primary = TimeoutError("thematic search cancelled or timed out")
+                raise primary from exc
         raise
     finally:
-        db.close()
+        _close_owned(db, primary, 'temporary index')
+
+
+def _close_owned(resource, primary, label):
+    # A secondary cleanup failure must not mask the first failure.
+    try:
+        resource.close()
+    except BaseException:
+        if primary is None:
+            raise
+        primary.add_note('Additional thematic search cleanup failure: ' + label)
 
 
 def search_active(db, workspace, edition_to_work, query, *, limit=20,
@@ -179,9 +231,9 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     This additive candidate does not change the legacy physical search response.
     Full contiguous pages/segments are ranked; no inferred printed page labels.
     """
-    if (not isinstance(workspace, str) or not workspace or
+    if (not _source_id(workspace) or
             not isinstance(edition_to_work, dict) or len(edition_to_work) > 500 or
-            any(not isinstance(v, str) or not v for pair in edition_to_work.items() for v in pair) or
+            any(not _source_id(v) for pair in edition_to_work.items() for v in pair) or
             type(limit) is not int or not 1 <= limit <= 100 or
             type(timeout) not in (int, float) or not 0 < timeout <= 60 or
             not callable(cancelled)):
@@ -196,15 +248,22 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
         return latched
 
     metadata = {}
+    seen_page_ids = set()
 
     def passages():
         if not allowed:
             return
         placeholders = ','.join('?' for _ in allowed)
+        # A corrupt oversized SQLite value must not be copied into Python just
+        # to reject it. Four UTF-8 bytes per code point is the maximum; retain
+        # the stricter character and aggregate budgets below and in search().
         sql = ('SELECT id,workspace,edition,revision,asset,ordinal,physical,printed,'
-               'verified,raw,digest FROM active_page WHERE workspace=? AND edition IN ('
+               "verified,CASE WHEN typeof(raw)='text' AND length(CAST(raw AS BLOB)) <= ? "
+               'THEN raw END,digest FROM active_page WHERE workspace=? AND edition IN ('
                + placeholders + ') ORDER BY edition,ordinal,id')
-        cursor = db.execute(sql, (workspace, *allowed))
+        cursor = db.execute(sql, (_MAX_SCOPE_CHARS * 4, workspace, *allowed))
+        primary = None
+        closing = False
         try:
             for count, row in enumerate(cursor, 1):
                 if count > 20000:
@@ -212,7 +271,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                 if stopped():
                     raise TimeoutError('active thematic search cancelled or timed out')
                 page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, digest = row
-                if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
+                if (ws != workspace or edition not in allowed or not _source_id(revision)
+                        or type(page_id) is not int or page_id < 1
                         or type(ordinal) is not int or ordinal < 1
                         or (physical is not None and (type(physical) is not int or physical < 1))
                         or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
@@ -220,28 +280,49 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                         or (physical is None and (printed is not None or verified))
                         or (verified and (not isinstance(printed, str) or not printed.strip()))
                         or not isinstance(raw, str) or '\x00' in raw
+                        or len(raw) > _MAX_SCOPE_CHARS
                         or sha256(raw.encode('utf-8')).hexdigest() != digest):
                     raise ValueError('invalid active source locator or digest')
+                # The same authoritative page-label boundary as citation export.
+                Locator('logical_segment' if physical is None else 'physical_page',
+                        ordinal if physical is None else physical, printed, bool(verified))
+                if page_id in seen_page_ids:
+                    raise ValueError('duplicate active page')
+                seen_page_ids.add(page_id)
                 if not raw:
                     continue
                 key = str(page_id)
-                if key in metadata:
-                    raise ValueError('duplicate active page')
                 metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
-                yield Passage(ws, allowed[edition], edition, revision, key, physical,
-                              0, len(raw), raw, digest, ordinal if physical is None else None)
+                passage = Passage(ws, allowed[edition], edition, revision, key, physical,
+                                  0, len(raw), raw, digest, ordinal if physical is None else None)
+                try:
+                    yield passage
+                except GeneratorExit:
+                    # The outer consumer owns its original failure; surface a
+                    # cursor-close failure to its _close_owned boundary.
+                    closing = True
+                    raise
+        except BaseException as exc:
+            if not closing:
+                primary = exc
+            raise
         finally:
-            cursor.close()
+            _close_owned(cursor, primary, 'active source cursor')
 
     source = passages()
+    primary = None
     try:
         hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped)
-    except sqlite3.OperationalError as exc:
-        if stopped():
-            raise TimeoutError('active thematic search cancelled or timed out') from exc
+    except BaseException as exc:
+        primary = exc
+        # Do not call the cancellation callback again after a source failure.
+        if (isinstance(exc, sqlite3.OperationalError) and latched
+                and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT):
+            primary = TimeoutError('active thematic search cancelled or timed out')
+            raise primary from exc
         raise
     finally:
-        source.close()
+        _close_owned(source, primary, 'active page iterator')
     for hit in hits:
         page_id, asset, printed, verified = metadata[hit['passage_id']]
         hit.update(workspace_id=workspace, page_id=page_id, asset_sha256=asset,
@@ -298,13 +379,17 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
         sql = ('SELECT a.edition,r.asset FROM active a JOIN revision r ON r.id=a.revision '
                'WHERE a.workspace=? AND a.edition IN (' + placeholders + ')')
         cursor = db.execute(sql, (workspace, *allowed))
+        primary = None
         try:
             for edition, asset in cursor:
                 check()
                 if assets[edition] != asset:
                     raise ValueError('active revision asset differs from catalog edition')
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            cursor.close()
+            _close_owned(cursor, primary, 'catalog source cursor')
     check()
     # Keep the entire operation within the original deadline and snapshot.
     remaining = min(timeout, deadline - monotonic())
@@ -386,8 +471,7 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
-    if (not isinstance(workspace, str) or not workspace or len(workspace) > 256
-            or '\x00' in workspace or type(limit) is not int or not 1 <= limit <= 100):
+    if (not _source_id(workspace) or len(workspace) > 256 or type(limit) is not int or not 1 <= limit <= 100):
         raise ValueError('explicit workspace and bounded fusion limit required')
 
     def validated(keys):
@@ -396,8 +480,7 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
         seen = set()
         for key in keys:
             if (not isinstance(key, tuple) or len(key) != 4
-                    or any(not isinstance(v, str) or not v or len(v) > 256
-                           or '\x00' in v for v in key) or key[0] != workspace):
+                    or any(not _source_id(v) or len(v) > 256 for v in key) or key[0] != workspace):
                 raise ValueError('invalid or foreign locator key')
             if key in seen:
                 raise ValueError('duplicate locator key')
@@ -408,6 +491,9 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     for ranking in (lexical, semantic):
         if not validated(ranking) <= allowed:
             raise ValueError('ranking contains unauthorized locator key')
+    if work_ids is not None and (not isinstance(work_ids, dict) or set(work_ids) != allowed
+            or any(not _source_id(work) or len(work) > 256 for work in work_ids.values())):
+        raise ValueError('invalid trusted work identities')
     # Use opaque IDs for upstream RRF; stable tie-break is the full locator.
     keys = sorted(allowed)
     tokens = {key: str(i) for i, key in enumerate(keys)}
@@ -417,10 +503,6 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
     if work_ids is None:
         return ranked[:limit]
-    if (not isinstance(work_ids, dict) or set(work_ids) != allowed
-            or any(not isinstance(work, str) or not work or len(work) > 256
-                   or '\x00' in work for work in work_ids.values())):
-        raise ValueError('invalid trusted work identities')
     first, deferred, second, rest = [], [], [], []
     works, editions = set(), set()
     for pair in ranked:
@@ -456,8 +538,8 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     if semantic_ranker is None:
         return search(workspace, passages, query, limit=limit, timeout=timeout,
                       cancelled=cancelled)
-    if (not callable(semantic_ranker) or not isinstance(workspace, str)
-            or not workspace or type(limit) is not int or not 1 <= limit <= 100
+    if (not callable(semantic_ranker) or not _source_id(workspace)
+            or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
             or not callable(cancelled)):
         raise ValueError('invalid hybrid search scope or budget')
@@ -474,7 +556,9 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
             raise TimeoutError('hybrid search cancelled or timed out')
 
     check()
-    if not _groups(query):
+    groups = _groups(query)
+    check()
+    if not groups:
         return []
     refs = []
     size = 0
@@ -507,6 +591,7 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     check()
     fused = fuse_scoped_rankings(workspace, keys, lex_keys, semantic, limit=limit,
                                   work_ids={key: p.work_id for key, p in by_key.items()})
+    check()
     if not semantic:
         return lexical[:limit]
     by_hit = dict(zip(lex_keys, lexical))

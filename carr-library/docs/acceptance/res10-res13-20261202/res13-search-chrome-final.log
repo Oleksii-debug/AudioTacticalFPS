@@ -1,0 +1,172 @@
+RUN: required suite: tests/ui/test_search_panel_accessibility.py
+RUN: required suite: tests/ui/test_search_model.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <existing-python>
+cachedir: .pytest_cache
+rootdir: <workspace>/search-chrome-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_search_model.py::test_grid_model PASSED                    [  8%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[en] PASSED [ 16%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[uk] PASSED [ 25%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[unknown] PASSED [ 33%]
+tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[None] PASSED [ 41%]
+tests/ui/test_search_model.py::test_switch_clears_and_rejects_late_result PASSED [ 50%]
+tests/ui/test_search_model.py::test_cross_scope_mixed_batch_fails_closed PASSED [ 58%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[ref] PASSED [ 66%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[revision] PASSED [ 75%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[citation] PASSED [ 83%]
+tests/ui/test_search_model.py::test_incomplete_anchor_rejected[page] PASSED [ 91%]
+tests/ui/test_search_model.py::test_empty_and_negative_selection PASSED  [100%]
+
+- generated xml file: <workspace>/verification/voice-test-temp/carr-ci-vzobml7e/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_search_model.py::test_grid_model
+0.00s setup    tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[en]
+0.00s setup    tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[uk]
+0.00s call     tests/ui/test_search_model.py::test_grid_model
+0.00s setup    tests/ui/test_search_model.py::test_column_captions_follow_locale_without_translating_source_cells[None]
+============================== 12 passed in 0.07s ==============================
+PASS: tests/ui/test_search_model.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+RUN: required suite: tests/ui/test_search_paging.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <existing-python>
+cachedir: .pytest_cache
+rootdir: <workspace>/search-chrome-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 58 items
+
+tests/ui/test_search_panel_accessibility.py::test_readable_details_preserve_source_metadata_and_quote PASSED [  1%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[en] PASSED [  3%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[uk] PASSED [  5%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[unknown] PASSED [  6%]
+tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[None] PASSED [  8%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en] PASSED [ 10%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk] PASSED [ 12%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown] PASSED [ 13%]
+tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None] PASSED [ 15%]
+tests/ui/test_search_panel_accessibility.py::test_selection_loss_clears_details PASSED [ 17%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-True-quote] PASSED [ 18%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-True-citation] PASSED [ 20%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-False-quote] PASSED [ 22%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-False-citation] PASSED [ 24%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-True-quote] PASSED [ 25%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-True-citation] PASSED [ 27%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-False-quote] PASSED [ 29%]
+tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-False-citation] PASSED [ 31%]
+tests/ui/test_search_panel_accessibility.py::test_flush_exception_closes_clipboard PASSED [ 32%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_without_selection_event_and_repeated_search PASSED [ 34%]
+tests/ui/test_search_panel_accessibility.py::test_more_return_refreshes_details_without_selection_event[en] PASSED [ 36%]
+tests/ui/test_search_panel_accessibility.py::test_more_return_refreshes_details_without_selection_event[uk] PASSED [ 37%]
+tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[en] PASSED [ 39%]
+tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[uk] PASSED [ 41%]
+tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[unsupported] PASSED [ 43%]
+tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[None] PASSED [ 44%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-0-en] PASSED [ 46%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-0-uk] PASSED [ 48%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-1-en] PASSED [ 50%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-1-uk] PASSED [ 51%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-0-en] PASSED [ 53%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-0-uk] PASSED [ 55%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-1-en] PASSED [ 56%]
+tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-1-uk] PASSED [ 58%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[query-en] PASSED [ 60%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[query-uk] PASSED [ 62%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[failed-en] PASSED [ 63%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[failed-uk] PASSED [ 65%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[empty-en] PASSED [ 67%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[empty-uk] PASSED [ 68%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[context-en] PASSED [ 70%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[context-uk] PASSED [ 72%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[source-en] PASSED [ 74%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[source-uk] PASSED [ 75%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[clipboard-en] PASSED [ 77%]
+tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[clipboard-uk] PASSED [ 79%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[True-en] PASSED [ 81%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[True-uk] PASSED [ 82%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[False-en] PASSED [ 84%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[False-uk] PASSED [ 86%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[None-en] PASSED [ 87%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[None-uk] PASSED [ 89%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[-en-Unknown edition] PASSED [ 91%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [ 93%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[  -en-Unknown edition] PASSED [ 94%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[  -uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [ 96%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-en-Unknown edition] PASSED [ 98%]
+tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [100%]
+
+- generated xml file: <workspace>/verification/voice-test-temp/carr-ci-0vw96pq_/junit.xml -
+============================= slowest 5 durations ==============================
+0.05s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]
+0.04s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]
+0.03s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]
+0.02s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]
+0.01s setup    tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[unknown]
+============================== 58 passed in 0.58s ==============================
+PASS: tests/ui/test_search_panel_accessibility.py: junit_passed=58, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33
+RUN: required suite: tests/ui/test_res13_search_labels.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <existing-python>
+cachedir: .pytest_cache
+rootdir: <workspace>/search-chrome-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/ui/test_res13_search_labels.py::test_unique_mnemonics[en] PASSED   [  4%]
+tests/ui/test_res13_search_labels.py::test_unique_mnemonics[uk] PASSED   [  8%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Exact phrase] PASSED [ 13%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Whole word] PASSED  [ 17%]
+tests/ui/test_res13_search_labels.py::test_bilingual[All words on one page] PASSED [ 21%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Thematic (local keywords)] PASSED [ 26%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Semantic (local model)] PASSED [ 30%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Advanced (Boolean and proximity)] PASSED [ 34%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Short quotations] PASSED [ 39%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Thematic excerpts] PASSED [ 43%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Research Search Center] PASSED [ 47%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Search Center status] PASSED [ 52%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Cancellation requested. Wait for the operation to finish.] PASSED [ 56%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Operation cancelled. Search again to load results.] PASSED [ 60%]
+tests/ui/test_res13_search_labels.py::test_bilingual[Enter a search query.] PASSED [ 65%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[\u0490\u0430\u043d\u043e\u043a & \u041e\u043b\u0435\u043d\u0430] PASSED [ 69%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[A && B] PASSED [ 73%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[Library: /tmp/\u0457] PASSED [ 78%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[E123: raw diagnostic] PASSED [ 82%]
+tests/ui/test_res13_search_labels.py::test_preserve_non_catalogue_text[50] PASSED [ 86%]
+tests/ui/test_res13_search_labels.py::test_accessible_name[A && &B-A & B] PASSED [ 91%]
+tests/ui/test_res13_search_labels.py::test_accessible_name[\u0428\u0443\u043a\u0430\u0442\u0438 (&S)-\u0428\u0443\u043a\u0430\u0442\u0438] PASSED [ 95%]
+tests/ui/test_res13_search_labels.py::test_accessible_name[&Close-Close] PASSED [100%]
+
+- generated xml file: <workspace>/verification/voice-test-temp/carr-ci-y26ooavq/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res13_search_labels.py::test_bilingual[Thematic excerpts]
+0.00s setup    tests/ui/test_res13_search_labels.py::test_unique_mnemonics[en]
+0.00s teardown tests/ui/test_res13_search_labels.py::test_bilingual[Operation cancelled. Search again to load results.]
+0.00s teardown tests/ui/test_res13_search_labels.py::test_bilingual[Advanced (Boolean and proximity)]
+0.00s setup    tests/ui/test_res13_search_labels.py::test_bilingual[Semantic (local model)]
+============================== 23 passed in 0.09s ==============================
+PASS: tests/ui/test_res13_search_labels.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.54
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <existing-python>
+cachedir: .pytest_cache
+rootdir: <workspace>/search-chrome-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ui/test_search_paging.py::test_navigation_retains_bounded_back_history_without_claiming_full_history PASSED [ 16%]
+tests/ui/test_search_paging.py::test_failed_or_stale_completion_does_not_advance_navigation PASSED [ 33%]
+tests/ui/test_search_paging.py::test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page PASSED [ 50%]
+tests/ui/test_search_paging.py::test_failed_next_page_keeps_retry_cursor_and_cannot_display_tampered_original PASSED [ 66%]
+tests/ui/test_search_paging.py::test_options_change_withdraws_cursor_and_ignores_already_queued_completion PASSED [ 83%]
+tests/ui/test_search_paging.py::test_late_success_and_failure_after_library_change_cannot_update_panel PASSED [100%]
+
+- generated xml file: <workspace>/verification/voice-test-temp/carr-ci-37rbqg5g/junit.xml -
+============================= slowest 5 durations ==============================
+1.14s setup    tests/ui/test_search_paging.py::test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page
+1.01s setup    tests/ui/test_search_paging.py::test_failed_next_page_keeps_retry_cursor_and_cannot_display_tampered_original
+0.99s setup    tests/ui/test_search_paging.py::test_options_change_withdraws_cursor_and_ignores_already_queued_completion
+0.97s setup    tests/ui/test_search_paging.py::test_late_success_and_failure_after_library_change_cannot_update_panel
+0.34s call     tests/ui/test_search_paging.py::test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page
+============================== 6 passed in 5.23s ===============================
+PASS: tests/ui/test_search_paging.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.76
+Required suites complete: 4; passed=4; failed=0

@@ -15,8 +15,9 @@ import re
 import stat
 from typing import Any
 
+from ..native_file_metadata import stream_change_time
+from .jobs import _open_json_file, file_identity
 from .paths import filename_component
-from .jobs import _open_json_file
 
 
 # A normal reviewed CPU Torch wheel already contains more than 10,000 files.
@@ -47,39 +48,42 @@ def local_path(path: Path | str, *, must_exist: bool = True) -> Path:
     except ValueError as exc:
         raise ModelManifestError(str(exc)) from exc
     for part in (path, *path.parents):
-        if part.is_symlink():
-            raise ModelManifestError('Linked paths are not accepted for local engine assets.')
         try:
-            attributes = getattr(part.lstat(), 'st_file_attributes', 0)
+            info = part.lstat()
         except FileNotFoundError:
             continue
-        if attributes & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400):
+        if stat.S_ISLNK(info.st_mode):
+            raise ModelManifestError('Linked paths are not accepted for local engine assets.')
+        if getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400):
             raise ModelManifestError('Reparse points are not accepted for local engine assets.')
     if must_exist and not path.exists():
         raise FileNotFoundError(path)
     return path.resolve(strict=must_exist)
 
 
-def _identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
-
-
-def _digest_snapshot(path, *, cancelled=lambda: False, max_bytes=None):
+def _digest_snapshot(path, *, cancelled=lambda: False, max_bytes=None, expected_root=None, require_unlinked=False):
     if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
         raise ModelManifestError('Invalid local asset verification budget.')
     if cancelled():
         raise InterruptedError('Local asset verification cancelled.')
     path = local_path(path)
+    if expected_root is not None and not path.is_relative_to(expected_root):
+        raise ModelManifestError('A model asset escapes its installation directory.')
     before = path.stat()
+    identity = file_identity(before)
     if not stat.S_ISREG(before.st_mode):
         raise ModelManifestError('Expected a regular file.')
+    if require_unlinked and before.st_nlink != 1:
+        raise ModelManifestError('The reviewed runtime requires independent files without hard links.')
     if max_bytes is not None and before.st_size > max_bytes:
         raise ModelManifestError('Local assets exceed the selected verification budget.')
     result = hashlib.sha256()
     count = 0
     with path.open('rb') as stream:
-        if _identity(os.fstat(stream.fileno())) != _identity(before):
+        opened = os.fstat(stream.fileno())
+        if file_identity(opened) != identity or (require_unlinked and opened.st_nlink != 1):
             raise ModelManifestError('A local asset changed before verification.')
+        native_before = stream_change_time(stream)
         for block in iter(lambda: stream.read(1024 * 1024), b''):
             if cancelled():
                 raise InterruptedError('Local asset verification cancelled.')
@@ -87,10 +91,12 @@ def _digest_snapshot(path, *, cancelled=lambda: False, max_bytes=None):
             if max_bytes is not None and count > max_bytes:
                 raise ModelManifestError('Local assets exceed the selected verification budget.')
             result.update(block)
-        if _identity(os.fstat(stream.fileno())) != _identity(before):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != identity):
             raise ModelManifestError('A local asset changed during verification.')
     after = path.stat()
-    if count != before.st_size or _identity(before) != _identity(after):
+    if (count != before.st_size or file_identity(after) != identity
+            or (require_unlinked and (after.st_nlink != 1 or local_path(path) != path))):
         raise ModelManifestError('A local asset changed during verification.')
     if cancelled():
         raise InterruptedError('Local asset verification cancelled.')
@@ -115,17 +121,20 @@ def _read_json_snapshot(path, *, max_bytes=1024 * 1024):
         raise ModelManifestError('Invalid local manifest byte budget.')
     path = local_path(path)
     before = path.stat()
+    identity = file_identity(before)
     if not stat.S_ISREG(before.st_mode) or before.st_size > max_bytes:
         raise ModelManifestError('The local manifest is not a bounded regular file.')
     with _open_json_file(path) as stream:
-        if _identity(os.fstat(stream.fileno())) != _identity(before):
+        if file_identity(os.fstat(stream.fileno())) != identity:
             raise ModelManifestError('The local manifest changed before reading.')
+        native_before = stream_change_time(stream)
         data = stream.read(max_bytes + 1)
-        if _identity(os.fstat(stream.fileno())) != _identity(before):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != identity):
             raise ModelManifestError('The local manifest changed while reading its snapshot.')
     if len(data) > max_bytes:
         raise ModelManifestError('The local manifest exceeds the byte budget.')
-    if len(data) != before.st_size or _identity(path.stat()) != _identity(before):
+    if len(data) != before.st_size or file_identity(path.stat()) != identity:
         raise ModelManifestError('The local manifest changed while reading its snapshot.')
     def reject_constant(value):
         raise ModelManifestError('Nonfinite numbers are not permitted in a manifest.')
@@ -184,8 +193,14 @@ def _complete_inventory(root, manifest_path, *, cancelled):
                     count += 1
                     if count > MAX_MODEL_DIRECTORY_ENTRIES:
                         raise ModelManifestError('The model installation exceeds the directory entry budget.')
-                    path = local_path(directory / entry.name)
-                    info = path.stat()
+                    try:
+                        filename_component(entry.name)
+                    except ValueError as exc:
+                        raise ModelManifestError(str(exc)) from exc
+                    path = directory / entry.name
+                    info = entry.stat(follow_symlinks=False)
+                    if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+                        raise ModelManifestError('Linked and reparse-point paths are not accepted for local engine assets.')
                     if stat.S_ISDIR(info.st_mode):
                         pending.append(path)
                     elif stat.S_ISREG(info.st_mode):
@@ -226,7 +241,8 @@ class LocalModelManifest:
         if set(raw) - known:
             raise ModelManifestError('Unsupported model manifest fields.')
         actual_engine = _text(raw.get('engine'), 'engine')
-        if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth', 'supplied-whisper'}:
+        if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth',
+                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'}:
             raise ModelManifestError('Unsupported local model engine.')
         if engine is not None and actual_engine != engine:
             raise ModelManifestError('The model manifest belongs to another engine.')
@@ -280,7 +296,7 @@ class LocalModelManifest:
         return path
 
     def verify(self, *, cancelled=lambda: False, max_asset_bytes=64 * 1024**3,
-               require_complete=False):
+               require_complete=False, require_unlinked=False):
         if not self.license_accepted:
             raise ModelManifestError('Review and accept this local model license before use.')
         if self.engine == 'ace-step' and not self.trusted_weights:
@@ -297,7 +313,11 @@ class LocalModelManifest:
                     raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
         if type(max_asset_bytes) is not int or max_asset_bytes < 1:
             raise ModelManifestError('Invalid local asset verification budget.')
-        if digest_file(self.path, cancelled=cancelled, max_bytes=MAX_MODEL_MANIFEST_BYTES) != self.manifest_sha256:
+        if type(require_unlinked) is not bool:
+            raise ModelManifestError('The local asset link policy must be a boolean.')
+        manifest_sha256, _ = _digest_snapshot(self.path, cancelled=cancelled,
+            max_bytes=MAX_MODEL_MANIFEST_BYTES, require_unlinked=require_unlinked)
+        if manifest_sha256 != self.manifest_sha256:
             raise ModelManifestError('The model manifest changed after it was loaded.')
         listed = dict(self.files)
         if require_complete:
@@ -307,10 +327,13 @@ class LocalModelManifest:
             if actual != set(listed):
                 raise ModelManifestError('The reviewed runtime file inventory differs from its complete installation.')
         total = 0
-        for name, expected in self.files:
-            path = self._asset(name, listed)
+        from ..progress import report_progress
+        for index, (name, expected) in enumerate(self.files, 1):
+            if index == 1 or index % 128 == 0:
+                report_progress(phase=f'Checking local runtime file {index} of {len(self.files)}')
+            path = self.root.joinpath(*_relative(name).parts)
             actual, size = _digest_snapshot(path, cancelled=cancelled,
-                                           max_bytes=max_asset_bytes - total)
+                max_bytes=max_asset_bytes - total, expected_root=self.root, require_unlinked=require_unlinked)
             total += size
             if actual != expected:
                 raise ModelManifestError(f'Checksum mismatch for local asset: {name}')

@@ -140,7 +140,9 @@ def test_replay_rejects_checkpoint_text_that_differs_from_sealed_source(imported
         db.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
             (payload, sha256(payload.encode('utf-8')).hexdigest(), item.initial['id']))
         db.commit()
-    with pytest.raises(IngestError, match='published page mismatch'):
+    expected = ('TXT checkpoint differs from exact original bytes' if item.kind == 'txt'
+                else 'published page mismatch')
+    with pytest.raises(IngestError, match=expected):
         replay(item)
     assert source_state(item) == before
     assert item.app.browse(item.workspace, collection=item.requested) == ()

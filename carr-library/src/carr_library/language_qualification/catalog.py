@@ -7,7 +7,7 @@ language, national accent, script or acoustic quality from similar names.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha1, sha256
 from pathlib import Path
 import re
@@ -29,7 +29,7 @@ _REGION_KEYS = (
 )
 _CAPABILITIES = (
     'ui_translation', 'menu_translation', 'help_translation', 'unicode_text',
-    'rtl_layout', 'vertical_layout', 'ocr', 'tts', 'phonemization', 'stress',
+    'rtl_layout', 'vertical_layout', 'ocr', 'tts', 'voice_cloning', 'asr', 'phonemization', 'stress',
     'tone', 'punctuation', 'segmentation', 'lexical_retrieval',
     'semantic_retrieval', 'translation', 'accessible_reading', 'keyboard_input',
     'number_rules', 'date_rules', 'model_availability', 'voice_availability',
@@ -353,11 +353,51 @@ class VoiceMatch:
 
 
 @dataclass(frozen=True)
+class RunEvidence:
+    """An explicitly selected report of an execution, without qualification authority."""
+    language_id: str
+    capability: str
+    locale: str
+    engine: str
+    runtime_identity: str
+    source_commit: str
+    proof_sha256: str
+    result: str
+    detail: str
+
+    def __post_init__(self):
+        if (self.capability not in _CAPABILITIES or self.result not in ('passed', 'failed')
+                or type(self.source_commit) is not str or not re.fullmatch('[a-f0-9]{40}', self.source_commit)
+                or type(self.proof_sha256) is not str or not re.fullmatch('[a-f0-9]{64}', self.proof_sha256)
+                or any(type(value) is not str or not value.strip() or len(value) > maximum
+                       or any(ord(character) < 32 for character in value)
+                       for value, maximum in ((self.language_id, 160), (self.engine, 160),
+                                              (self.runtime_identity, 512), (self.detail, 2000)))):
+            raise CatalogError('Each language observation needs an exact source, proof hash and execution result.')
+        object.__setattr__(self, 'locale', canonical_language_tag(self.locale))
+
+
+def parse_run_evidence(value, catalog):
+    if (type(value) is not dict or set(value) != {'schema', 'catalog_sha256', 'observations'}
+            or value['schema'] != 'carr.language-run-evidence/1'
+            or value['catalog_sha256'] != catalog.source.sha256
+            or type(value['observations']) is not list or len(value['observations']) > 4000):
+        raise CatalogError('Choose an execution report for this exact canonical language catalog.')
+    try:
+        return tuple(RunEvidence(**row) for row in value['observations'])
+    except TypeError as exc:
+        raise CatalogError('The language report has missing or unsupported evidence fields.') from exc
+
+
+@dataclass(frozen=True)
 class Capability:
     name: str
     status: str
     detail: str
     voice_ids: tuple[str, ...] = ()
+    observations: tuple[RunEvidence, ...] = ()
+    declaration_status: str | None = None
+    declaration_detail: str | None = None
 
 
 @dataclass(frozen=True)
@@ -386,7 +426,7 @@ class CapabilityMatrix:
         query = _query(query)
         if capability is not None and capability not in _CAPABILITIES:
             raise CatalogError('Unknown language capability filter.')
-        if status is not None and status not in ('untested', 'unsupported', 'candidate', 'partial', 'verified'):
+        if status is not None and status not in ('untested', 'unsupported', 'candidate', 'partial', 'executed', 'verified'):
             raise CatalogError('Unknown capability status filter.')
         allowed = {x.id for x in self.catalog.search('', region=region)}
         result = []
@@ -408,6 +448,7 @@ class CapabilityMatrix:
                 'entries_with_declared_voice_matches': sum(bool(x.voices) for x in self.entries),
                 'distinct_matched_voices': len({v.voice_id for x in self.entries for v in x.voices}),
                 'qualified_entries': 0, 'unmatched_voices': len(self.unmatched_voice_ids),
+                'execution_observations': sum(len(row.observations) for x in self.entries for row in x.capabilities),
                 'upstream_reported_resources': self.catalog.audit.resources_reported,
                 'upstream_reported_acoustic_tests': self.catalog.audit.windows_nvda_acoustic_tests_reported}
 
@@ -420,7 +461,8 @@ class CapabilityMatrix:
 
 def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
                             voices: Iterable = (),
-                            bindings: Iterable[DeclaredLanguageBinding] = ()) -> CapabilityMatrix:
+                            bindings: Iterable[DeclaredLanguageBinding] = (),
+                            evidence: Iterable[RunEvidence] = ()) -> CapabilityMatrix:
     """Match exact declared tags on already enumerated voices, without synthesis.
 
     Pass ``registry.voices()`` from the existing voice registry. This function
@@ -428,6 +470,13 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
     acoustic tests or turn the separate upstream inventory into local support.
     """
     catalog = catalog or load_catalog()
+    observed, seen = {}, set()
+    for index, observation in enumerate(evidence):
+        if index >= 4000 or not isinstance(observation, RunEvidence) or observation in seen:
+            raise CatalogError('Supply distinct bounded language execution observations.')
+        catalog.get(observation.language_id)
+        seen.add(observation)
+        observed.setdefault((observation.language_id, observation.capability), []).append(observation)
     bound = {}
     for index, binding in enumerate(bindings):
         if index >= 2000 or not isinstance(binding, DeclaredLanguageBinding):
@@ -447,7 +496,9 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
                 or voice.id in seen_voices):
             raise CatalogError('Use distinct bounded voice records from the installed voice registry.')
         seen_voices.add(voice.id)
-        if (not isinstance(voice.languages, tuple) or len(voice.languages) > 256
+        # KX47 named voice profiles admit up to 1024 explicit carrier languages.
+        # Catalog admission must not reject valid registry metadata at a lower bound.
+        if (not isinstance(voice.languages, tuple) or len(voice.languages) > 1024
                 or not isinstance(voice.controls, tuple) or len(voice.controls) > 64
                 or any(not isinstance(value, str) or len(value) > 4000
                        for value in (voice.name, voice.engine, voice.license, *voice.controls))
@@ -494,6 +545,12 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
                 if supported:
                     value = Capability(name, 'candidate',
                         'The matched adapter declares this control; language-specific output is untested.', supported)
+            value = replace(value, declaration_status=value.status, declaration_detail=value.detail)
+            observations = tuple(observed.get((entry.id, name), ()))
+            if observations:
+                value = replace(value, status='executed',
+                    detail='Local execution records are available for the identified test and configuration.',
+                    observations=observations)
             capabilities.append(value)
         records.append(LanguageQualification(entry, tuple(capabilities), matches))
     warnings.append('The upstream 125-resource inventory is separate from this installation and proves zero Windows/NVDA acoustic tests.')

@@ -238,7 +238,8 @@ def test_declined_or_failed_discard_keeps_scope_open(recovery):
     method = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == '_confirm')
     env = dict(wx=wx)
     exec(compile(ast.Module(body=[method], type_ignores=[]), str(source), 'exec'), env)
-    frame = SimpleNamespace(evidence=panel, _dirty=lambda: True)
+    frame = SimpleNamespace(evidence=panel, _dirty=lambda: True,
+                            _shell_text=lambda message: message)
     draft = checkpoint(panel, 'Keep unless explicitly discarded')
     wx.MessageBox.return_value = 0
     assert not env['_confirm'](frame)

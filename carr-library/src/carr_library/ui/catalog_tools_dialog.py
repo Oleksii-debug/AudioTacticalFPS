@@ -10,6 +10,63 @@ import wx
 
 from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+
+CATALOG_TOOLS_UK = {
+    "Library tools": "Інструменти бібліотеки",
+    "Review metadata and indexing readiness for this library or one collection.\nBibliography and inventory exports describe sources. The review matrix contains\nverified saved evidence and separate research notes. Duplicate warnings do not merge books.": "Перевірте метадані й готовність індексації бібліотеки або колекції.\nБібліографія та інвентаризація описують джерела. Матриця огляду містить\nперевірені збережені свідчення й окремі нотатки. Попередження про дублікати не об’єднують книжки.",
+    "Report and export scope": "Область звіту й експорту",
+    "Entire current library": "Уся поточна бібліотека",
+    "Collection: {name}": "Колекція: {name}",
+    "Library overview and quality report": "Огляд бібліотеки та звіт про якість",
+    "Bibliography export format": "Формат експорту бібліографії",
+    "&Refresh report": "Оновити звіт (&R)",
+    "Export &bibliography…": "Експортувати бібліографію… (&B)",
+    "Export source &inventory…": "Експортувати опис джерел… (&I)",
+    "Export review &matrix…": "Експортувати матрицю огляду… (&M)",
+    "Choose a scope, then refresh the report or export.": "Виберіть область, а потім оновіть звіт або виконайте експорт.",
+    "Library tools status": "Стан інструментів бібліотеки",
+    "Cancel &operation": "Скасувати операцію (&O)",
+    "&Close": "Закрити (&C)",
+    "Open a library first.": "Спочатку відкрийте бібліотеку.",
+    "Collection choices changed. Refresh the library and try again.": "Список колекцій змінився. Оновіть бібліотеку та повторіть спробу.",
+    "The selected collection is no longer active. Open Library tools again.": "Вибрана колекція більше не активна. Відкрийте інструменти бібліотеки знову.",
+    "Choose the library or one active collection.": "Виберіть бібліотеку або одну активну колекцію.",
+    "An operation is already running. Wait or choose Cancel operation.": "Операція вже виконується. Дочекайтеся завершення або виберіть «Скасувати операцію».",
+    "The selected library changed. Close Library tools and open it again.": "Вибрана бібліотека змінилася. Закрийте й знову відкрийте інструменти бібліотеки.",
+    "Scope changed. Refresh the report to read this scope.": "Область змінилася. Оновіть звіт для цієї області.",
+    "Operation cancelled before completion.": "Операцію скасовано до завершення.",
+    "The selected library or scope changed. Refresh before another operation.": "Вибрана бібліотека або область змінилася. Оновіть перед наступною операцією.",
+    "Export completed before the selected library or scope changed. Check the chosen destination.": "Експорт завершено до зміни бібліотеки або області. Перевірте вибране місце збереження.",
+    "{title} was not completed: {error}": "Не завершено операцію «{title}»: {error}",
+    "Report cancelled. No report was displayed.": "Звіт скасовано. Звіт не показано.",
+    "Export completed, but its result could not be displayed: {error}": "Експорт завершено, але результат не вдалося показати: {error}",
+    "The operation could not be started. Try again.": "Не вдалося запустити операцію. Повторіть спробу.",
+    "Report cancelled.": "Звіт скасовано.",
+    "The report service did not return readable text.": "Служба звітів не повернула придатного для читання тексту.",
+    "The complete report exceeds 500,000 characters. Choose a smaller collection.": "Повний звіт перевищує 500 000 символів. Виберіть меншу колекцію.",
+    "The complete report could not be displayed. Choose a smaller collection.": "Не вдалося показати повний звіт. Виберіть меншу колекцію.",
+    "Complete report loaded for the selected scope.": "Повний звіт для вибраної області завантажено.",
+    "Refreshing library report": "Оновлення звіту бібліотеки",
+    "Export {name}": "Експорт: {name}",
+    "Export cancelled. No file was written.": "Експорт скасовано. Файл не записано.",
+    "Export was not started: {error}": "Експорт не розпочато: {error}",
+    "The selected library or scope changed. Choose the export destination again.": "Вибрана бібліотека або область змінилася. Виберіть місце експорту знову.",
+    "Export cancelled; the destination was not changed.": "Експорт скасовано; файл призначення не змінено.",
+    "Verified quotations and research notes are in separate columns.": "Перевірені цитати та дослідницькі нотатки містяться в окремих стовпцях.",
+    "This file contains source metadata; it does not include saved quotations or notes.": "Файл містить метадані джерел, без збережених цитат і нотаток.",
+    "{name} exported to {path}.\n{detail}": "Експорт «{name}» завершено: {path}.\n{detail}",
+    "Exporting {name}": "Експорт: {name}",
+    "Choose RIS, BibTeX or CSL JSON for the bibliography.": "Виберіть RIS, BibTeX або CSL JSON для бібліографії.",
+    "{label} bibliography": "Бібліографія {label}",
+    "Source inventory": "Опис джерел",
+    "Literature-review matrix": "Матриця огляду літератури",
+    "Cancellation requested. Waiting for the running operation to finish.": "Запитано скасування. Очікується завершення поточної операції.",
+    "Wait for the current operation before opening Library tools.": "Дочекайтеся завершення поточної операції, перш ніж відкрити інструменти бібліотеки.",
+    "The selected library changed. Open Library tools again.": "Вибрана бібліотека змінилася. Відкрийте інструменти бібліотеки знову.",
+    "Library tools could not be opened: {error}": "Не вдалося відкрити інструменти бібліотеки: {error}",
+}
 
 
 REPORT_MAX_CHARACTERS = 500_000
@@ -42,7 +99,8 @@ def _collection_choices(rows):
 
 class LibraryToolsDialog(wx.Dialog):
     def __init__(self, frame, workspace, collections, *, collection=None):
-        super().__init__(frame, title='Library tools', size=(800, 760))
+        tr = self._tr = dialog_translator(frame, CATALOG_TOOLS_UK)
+        super().__init__(frame, title=tr('Library tools'), size=(800, 760))
         self.frame, self.library, self.workspace = frame, frame.library, workspace
         self.private_root = Path(self.library.root)
         self.pending = False
@@ -56,32 +114,37 @@ class LibraryToolsDialog(wx.Dialog):
         self._collection = collection
 
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self, label=(
+        explanation = wx.StaticText(self, label=tr(
             'Review metadata and indexing readiness for this library or one collection.\n'
             'Bibliography and inventory exports describe sources. The review matrix contains\n'
             'verified saved evidence and separate research notes. Duplicate warnings do not merge books.'))
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label='Report and export scope'), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.scope = wx.Choice(self, choices=['Entire current library', *(f'Collection: {name}' for _, name in rows)])
-        self.scope.SetName('Report and export scope')
+        layout.Add(wx.StaticText(self, label=tr('Report and export scope')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        self.scope = wx.Choice(self, choices=[tr('Entire current library'), *(tr('Collection: {name}', name=name) for _, name in rows)])
+        self.scope.SetName(tr('Report and export scope'))
         self.scope.SetSelection(self.scope_ids.index(collection))
         self.scope.Bind(wx.EVT_CHOICE, self.on_scope_changed)
         layout.Add(self.scope, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
+        layout.Add(wx.StaticText(self, label=tr('Library overview and quality report')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.report = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.report.SetName('Library overview and quality report')
+        self.report.SetName(tr('Library overview and quality report'))
         self.report.SetMaxLength(REPORT_MAX_CHARACTERS)
         layout.Add(self.report, 1, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label='Bibliography export format'), 0, wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self, label=tr('Bibliography export format')), 0, wx.LEFT | wx.RIGHT, 8)
         self.format = wx.Choice(self, choices=[f'{name} ({extension})' for _, name, extension in BIBLIOGRAPHY_FORMATS])
-        self.format.SetName('Bibliography export format')
+        self.format.SetName(tr('Bibliography export format'))
         self.format.SetSelection(2)
         layout.Add(self.format, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
-        self.refresh_button = wx.Button(self, label='&Refresh report')
-        self.bibliography_button = wx.Button(self, label='Export &bibliography…')
-        self.inventory_button = wx.Button(self, label='Export source &inventory…')
-        self.matrix_button = wx.Button(self, label='Export review &matrix…')
+        self.refresh_button = wx.Button(self, label=tr('&Refresh report'))
+        self.refresh_button.SetName(accessible_caption(tr('&Refresh report')))
+        self.bibliography_button = wx.Button(self, label=tr('Export &bibliography…'))
+        self.bibliography_button.SetName(accessible_caption(tr('Export &bibliography…')))
+        self.inventory_button = wx.Button(self, label=tr('Export source &inventory…'))
+        self.inventory_button.SetName(accessible_caption(tr('Export source &inventory…')))
+        self.matrix_button = wx.Button(self, label=tr('Export review &matrix…'))
+        self.matrix_button.SetName(accessible_caption(tr('Export review &matrix…')))
         actions = ((self.refresh_button, self.refresh_report),
                    (self.bibliography_button, self.export_bibliography),
                    (self.inventory_button, self.export_inventory),
@@ -89,14 +152,17 @@ class LibraryToolsDialog(wx.Dialog):
         for button, handler in actions:
             button.Bind(wx.EVT_BUTTON, handler)
             layout.Add(button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.status = wx.TextCtrl(self, value='Choose a scope, then refresh the report or export.',
+        layout.Add(wx.StaticText(self, label=tr('Library tools status')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        self.status = wx.TextCtrl(self, value=tr('Choose a scope, then refresh the report or export.'),
                                   style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('Library tools status')
+        self.status.SetName(tr('Library tools status'))
         self.status.SetMinSize((-1, 64))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        self.cancel_button = wx.Button(self, label='Cancel &operation')
-        self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
+        self.cancel_button = wx.Button(self, label=tr('Cancel &operation'))
+        self.cancel_button.SetName(accessible_caption(tr('Cancel &operation')))
+        self.close_button = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
+        self.close_button.SetName(accessible_caption(tr('&Close')))
         self.cancel_button.Bind(wx.EVT_BUTTON, self.cancel_operation)
         self.close_button.Bind(wx.EVT_BUTTON, self.close)
         buttons.Add(self.cancel_button, 0, wx.ALL, 8)
@@ -129,7 +195,7 @@ class LibraryToolsDialog(wx.Dialog):
         self.cancel_button.Enable(not enabled)
 
     def _message(self, text):
-        self.status.SetValue(text)
+        self.status.SetValue(self._tr(text))
         self.status.SetFocus()
 
     def _available(self):
@@ -157,7 +223,7 @@ class LibraryToolsDialog(wx.Dialog):
                 self.frame.cancel_event.set()
             self._message('Scope changed. Refresh the report to read this scope.')
 
-    def _start(self, title, collection, operation, complete):
+    def _start(self, title, collection, operation, complete, *, committed=False):
         if not self._available():
             return False
         self._request += 1
@@ -168,8 +234,9 @@ class LibraryToolsDialog(wx.Dialog):
         self._message(title + '…')
 
         def cancelled():
-            return (self._closed or self.frame.cancel_event.is_set() or not self._same_host()
-                    or request != self._request or self._collection != collection)
+            return (self._closed or not self.pending or self.frame.cancel_event.is_set()
+                    or not self._same_host() or request != self._request
+                    or self._collection != collection)
 
         def work():
             if cancelled():
@@ -177,20 +244,33 @@ class LibraryToolsDialog(wx.Dialog):
             return operation(cancelled)
 
         def finish(result=None, error=None):
-            if self._closed or request != self._request:
+            if self._closed or not self.pending or request != self._request:
                 return
+            cancel_requested = self.frame.cancel_event.is_set()
             self.pending = False
             self._enabled(True)
             if not self._same_host() or self._collection != collection:
                 self.report.SetValue('')
-                self._message('The selected library or scope changed. Refresh before another operation.')
+                if committed and error is None:
+                    self._message('Export completed before the selected library or scope changed. Check the chosen destination.')
+                else:
+                    self._message('The selected library or scope changed. Refresh before another operation.')
             elif error is not None:
-                self._message(f'{title} was not completed: {error}')
+                self._message(self._tr('{title} was not completed: {error}',
+                                       title=title, error=self._tr(str(error))))
+            elif cancel_requested and not committed:
+                self.report.SetValue('')
+                self._message('Report cancelled. No report was displayed.')
             else:
                 try:
                     complete(result)
                 except Exception as exc:
-                    self._message(f'{title} was not completed: {exc}')
+                    if committed:
+                        self._message(self._tr('Export completed, but its result could not be displayed: {error}',
+                                               error=self._tr(str(exc))))
+                    else:
+                        self._message(self._tr('{title} was not completed: {error}',
+                                               title=title, error=self._tr(str(exc))))
             if self._close_when_idle:
                 self._closed = True
                 self.EndModal(wx.ID_CANCEL)
@@ -200,6 +280,7 @@ class LibraryToolsDialog(wx.Dialog):
                                lambda error: finish(error=error))
             if self.pending and not self.frame.working:
                 finish(error=RuntimeError('The operation could not be started. Try again.'))
+                return False
         except Exception as exc:
             finish(error=exc)
             return False
@@ -229,12 +310,12 @@ class LibraryToolsDialog(wx.Dialog):
             if self.report.GetValue().replace('\r\n', '\n') != value.replace('\r\n', '\n'):
                 self.report.SetValue('')
                 raise ValueError('The complete report could not be displayed. Choose a smaller collection.')
-            self.status.SetValue('Complete report loaded for the selected scope.')
+            self.status.SetValue(self._tr('Complete report loaded for the selected scope.'))
             self.report.SetInsertionPoint(0)
             self.report.SetFocus()
 
         self.report.SetValue('')
-        return self._start('Refreshing library report', collection, generate, show)
+        return self._start(self._tr('Refreshing library report'), collection, generate, show)
 
     def _export(self, kind, format, name, extension, button):
         if not self._available():
@@ -243,21 +324,21 @@ class LibraryToolsDialog(wx.Dialog):
         try:
             collection = self._selected_collection()
             self._collection = collection
-            dialog = wx.FileDialog(self, f'Export {name}', defaultFile=f'{kind}{extension}',
+            dialog = wx.FileDialog(self, self._tr('Export {name}', name=name), defaultFile=f'{kind}{extension}',
                 wildcard=f'{name} (*{extension})|*{extension}',
                 style=wx.FD_SAVE)
             if dialog.ShowModal() != wx.ID_OK:
-                self.status.SetValue('Export cancelled. No file was written.')
+                self.status.SetValue(self._tr('Export cancelled. No file was written.'))
                 button.SetFocus()
                 return False
             path = Path(dialog.GetPath())
             approval = approve_export_destination(self, path, private_root=self.private_root)
             if approval is None:
-                self.status.SetValue('Export cancelled. No file was written.')
+                self.status.SetValue(self._tr('Export cancelled. No file was written.'))
                 button.SetFocus()
                 return False
         except Exception as exc:
-            self._message(f'Export was not started: {exc}')
+            self._message(self._tr('Export was not started: {error}', error=self._tr(str(exc))))
             return False
         finally:
             if dialog is not None:
@@ -284,9 +365,11 @@ class LibraryToolsDialog(wx.Dialog):
         def exported(receipt):
             detail = ('Verified quotations and research notes are in separate columns.' if kind == 'review-matrix'
                       else 'This file contains source metadata; it does not include saved quotations or notes.')
-            self._message(export_completion(f'{name} exported to {receipt.path}.\n{detail}', receipt))
+            self._message(export_completion(self._tr('{name} exported to {path}.\n{detail}',
+                                                     name=name, path=receipt.path,
+                                                     detail=self._tr(detail)), receipt))
 
-        return self._start(f'Exporting {name}', collection, publish, exported)
+        return self._start(self._tr('Exporting {name}', name=name), collection, publish, exported, committed=True)
 
     def export_bibliography(self, event=None):
         index = self.format.GetSelection()
@@ -294,14 +377,14 @@ class LibraryToolsDialog(wx.Dialog):
             self._message('Choose RIS, BibTeX or CSL JSON for the bibliography.')
             return False
         format, label, extension = BIBLIOGRAPHY_FORMATS[index]
-        return self._export('source-bibliography', format, f'{label} bibliography', extension,
+        return self._export('source-bibliography', format, self._tr('{label} bibliography', label=label), extension,
                             self.bibliography_button)
 
     def export_inventory(self, event=None):
-        return self._export('source-inventory', 'csv', 'Source inventory', '.csv', self.inventory_button)
+        return self._export('source-inventory', 'csv', self._tr('Source inventory'), '.csv', self.inventory_button)
 
     def export_matrix(self, event=None):
-        return self._export('review-matrix', 'csv', 'Literature-review matrix', '.csv', self.matrix_button)
+        return self._export('review-matrix', 'csv', self._tr('Literature-review matrix'), '.csv', self.matrix_button)
 
     def cancel_operation(self, event=None):
         if self.pending:
@@ -332,6 +415,7 @@ class LibraryToolsDialog(wx.Dialog):
 
 def show_catalog_tools(frame):
     """Open one workspace's tools with fresh active collection choices."""
+    tr = dialog_translator(frame, CATALOG_TOOLS_UK)
     dialog = None
     library = workspace = None
     try:
@@ -352,7 +436,7 @@ def show_catalog_tools(frame):
         wx.CallAfter(dialog.refresh_report)
         dialog.ShowModal()
     except Exception as exc:
-        frame.report(f'Library tools could not be opened: {exc}')
+        frame.report(tr('Library tools could not be opened: {error}', error=tr(str(exc))))
     finally:
         if dialog is not None:
             dialog.dispose()

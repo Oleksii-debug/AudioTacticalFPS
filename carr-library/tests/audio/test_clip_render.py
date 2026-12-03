@@ -180,3 +180,52 @@ def test_preview_and_full_render_share_verified_clip_cache(ffmpeg, tmp_path, mon
     monkeypatch.setattr(clip_audio, 'process_clip', lambda *a, **k: pytest.fail('The checked preview is the same DSP step.'))
     result = render_project(editor.plan, root, engine=SyntheticVoice(), ffmpeg=ffmpeg)
     assert result['frames'] == 3200
+
+
+@pytest.mark.parametrize('source_rate,target_rate,count', [
+    (8000, 16000, 1), (8000, 44100, 2), (8000, 48000, 16),
+    (16000, 8000, 4), (22050, 24000, 8), (24000, 22050, 16),
+    (44100, 8000, 8), (48000, 16000, 24), (96000, 8000, 1),
+    (96000, 48000, 32), (8000, 8000, 1), (48000, 48000, 16),
+])
+def test_short_nonzero_trim_survives_resampling(ffmpeg, tmp_path, source_rate, target_rate, count):
+    source, output = tmp_path / 'short.wav', tmp_path / 'output.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, source_rate, count + 12, 'NONE', 'PCM'))
+        # Guard samples deliberately have a different polarity. Only the positive
+        # interval is selected; padding must not extend into adjacent audio.
+        stream.writeframes(struct.pack('<h', -10000) * 6 +
+                           struct.pack('<h', 10000) * count +
+                           struct.pack('<h', -10000) * 6)
+    original = sha256(source.read_bytes()).digest()
+    clip = Clip('short', source.name, trim_start=6 / source_rate, duration=count / source_rate)
+    process_clip(source, output, clip, ffmpeg=ffmpeg, sample_rate=target_rate)
+    info, data = samples(output)
+    assert (info.frames, info.rate, info.channels) == (max(1, round(count * target_rate / source_rate)),
+                                                       target_rate, 2)
+    assert all(max(channel) > 100 for channel in data)
+    assert all(min(channel) >= -100 for channel in data)
+    assert sha256(source.read_bytes()).digest() == original
+
+
+def test_clip_dsp_revision_invalidates_completed_master_not_clip_free_render(ffmpeg, tmp_path, monkeypatch):
+    from carr_library.audio import clip_audio
+    root = tmp_path / 'project'
+    (root / 'assets').mkdir(parents=True)
+    tone(root / 'assets' / 'source.wav', seconds=.1)
+    plan = parse_script('[output sample_rate=8000 stems=false]\n[clip source.wav id=c1 duration=.05]')
+    speech = parse_script('[output sample_rate=8000 stems=false]\nNarrator: Test.')
+    voice = SyntheticVoice()
+    revision = clip_audio.CLIP_MIX_REVISION
+    monkeypatch.setattr(clip_audio, 'CLIP_MIX_REVISION', revision - 1)
+    old = render_project(plan, root, engine=voice, ffmpeg=ffmpeg)
+    speech_old = render_project(speech, root, engine=voice, ffmpeg=ffmpeg)
+    old_bytes = Path(old['output']).read_bytes()
+    monkeypatch.setattr(clip_audio, 'CLIP_MIX_REVISION', revision)
+    new = render_project(plan, root, engine=voice, ffmpeg=ffmpeg)
+    speech_new = render_project(speech, root, engine=voice, ffmpeg=ffmpeg)
+    assert old['run_key'] != new['run_key']
+    assert Path(old['output']).read_bytes() == old_bytes
+    assert speech_old['run_key'] == speech_new['run_key']
+    assert len(voice.calls) == 1
+    assert render_project(plan, root, engine=voice, ffmpeg=ffmpeg)['run_key'] == new['run_key']

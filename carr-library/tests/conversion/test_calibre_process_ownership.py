@@ -91,7 +91,9 @@ def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, mode
         "assert (stage/'descendant.pid').is_file()\n"
         "print('adapter settled')\n"
     )
-    args = [str(Path(sys.executable).resolve()), '-I', '-B', '-c', outer,
+    # Resolving a POSIX venv symlink escapes the selected interpreter's installed
+    # dependencies. Preserve that interpreter, as the production worker does.
+    args = [str(Path(sys.executable).absolute()), '-I', '-B', '-c', outer,
             package_root, str(tmp_path), mode, child]
     try:
         result = run_process(args, owned_tree=True, cwd=tmp_path, watch=(tmp_path,),

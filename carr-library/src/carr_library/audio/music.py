@@ -6,7 +6,8 @@ Long scores are disk-backed, hash-checked chunks, never a full in-memory wave.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
 import hashlib
 import json
 import math
@@ -21,14 +22,51 @@ import tempfile
 import wave
 
 from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
+from .jobs import atomic_json, publish_noreplace, regular_file
+from .models import MUSIC_KEYS, MusicDirection
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
 
 
-COMPOSER_VERSION = 'procedural-score-1'
+COMPOSER_VERSION = 'procedural-score-2'
 MOODS = ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark')
+SOUND_CUES = ('door', 'click', 'chime', 'noise')
 MUSICGEN_SOURCE = '896ec7c47f5e5d1e5aa1e4b260c4405328bf009d'
 ACESTEP_SOURCE = 'ca1e85fe9430179831e6bc6be790c332190a3866'
 FLUIDSYNTH_API_SOURCE = '5500b60788287ceb7297f628f75c488d2720f61a'
+
+
+DIRECTION_REVISION = 1
+# General MIDI program numbers, zero-based. Procedural audio remains explicitly
+# labelled a tone preview; the selected instruments are carried in its SMF.
+INSTRUMENT_PROGRAMS = {'piano': (0, 0), 'strings': (48, 48), 'organ': (19, 16),
+                       'brass': (61, 60), 'woodwind': (73, 71), 'mallet': (11, 8),
+                       'synth': (80, 89)}
+
+
+def _direction_options(direction):
+    if direction is None:
+        return {}
+    if type(direction) is not MusicDirection:
+        raise ValueError('Choose a validated music direction.')
+    return {'direction': direction}
+
+
+def _bar_beats(direction):
+    return 4 if direction is None else direction.quarter_beats
+
+
+def _bar_frame_span(sample_rate, tempo, direction):
+    """Use one unrounded sample grid for notes, MIDI and four-bar windows."""
+    return sample_rate * _bar_beats(direction) * 60 / tempo
+
+
+def _prompt(mood, tempo, direction):
+    legacy = f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'
+    if direction is None:
+        return legacy
+    return (legacy + f' {direction.genre} composition; {direction.instrumentation}; '
+            f'{direction.key} {direction.mode}; {direction.meter} meter; '
+            f'{direction.intensity * 100:g} percent musical intensity.')
 
 
 @dataclass(frozen=True)
@@ -41,7 +79,8 @@ class Note:
 
 
 def _settings(duration, mood, tempo, seed, gain, sample_rate):
-    duration = _number(duration, 1 / 48000, 1e12, 'Music duration in seconds')
+    # The rounded PCM frame count, not a fixed 48 kHz duration, is the lower bound.
+    duration = _number(duration, 0, 1e12, 'Music duration in seconds')
     if mood not in MOODS:
         raise ValueError('Choose a supported music mood: ' + ', '.join(MOODS) + '.')
     tempo = _number(tempo, 30, 240, 'Music tempo in beats per minute')
@@ -56,33 +95,44 @@ def _settings(duration, mood, tempo, seed, gain, sample_rate):
     return frames, tempo
 
 
-def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, total_frames):
+def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, total_frames, direction=None):
     """Compose a bounded group of bars with stable per-bar random decisions."""
-    minor = mood in ('suspense', 'sad', 'dark')
+    _direction_options(direction)
+    minor = mood in ('suspense', 'sad', 'dark') if direction is None else direction.mode == 'minor'
     scale = (0, 2, 3, 5, 7, 8, 10) if minor else (0, 2, 4, 5, 7, 9, 11)
-    root = 57 if minor else 60
+    root = (57 if minor else 60) if direction is None else 60 + MUSIC_KEYS.index(direction.key)
     progression = (0, 5, 3, 4) if minor else (0, 3, 5, 4)
-    beat = sample_rate * 60 / tempo
+    if direction is not None:
+        progression = {'ambient': (0, 3, 0, 4), 'cinematic': progression,
+                       'classical': (0, 3, 4, 0), 'electronic': (0, 5, 3, 4)}[direction.genre]
+    bar_frames = _bar_frame_span(sample_rate, tempo, direction)
     notes = []
     for bar in range(first_bar, first_bar + bar_count):
-        start = round(bar * 4 * beat)
+        start = round(bar * bar_frames)
         if start >= total_frames:
             break
-        end = min(total_frames, round((bar + 1) * 4 * beat))
+        end = min(total_frames, round((bar + 1) * bar_frames))
         random_source = random.Random(hashlib.sha256(f'{seed}/{bar}/{mood}'.encode('ascii')).digest())
         degree = progression[bar % len(progression)]
         for step in (0, 2, 4):
             pitch = root - 12 + scale[(degree + step) % 7] + 12 * ((degree + step) // 7)
-            notes.append(Note(start, end, pitch, 44 if mood == 'calm' else 50, 1))
-        melody_steps = 4 if mood in ('calm', 'sad') else 8
+            velocity = 44 if mood == 'calm' else 50
+            if direction is not None:
+                velocity = round(velocity * direction.intensity)
+            notes.append(Note(start, end, pitch, velocity, 1))
+        melody_steps = (4 if mood in ('calm', 'sad') else 8) if direction is None else {
+            'ambient': 2, 'cinematic': 4, 'classical': 6, 'electronic': 8}[direction.genre]
         for position in range(melody_steps):
-            begin = round((bar * 4 + position * 4 / melody_steps) * beat)
-            stop = min(total_frames, round((bar * 4 + (position + .85) * 4 / melody_steps) * beat))
+            begin = round((bar + position / melody_steps) * bar_frames)
+            stop = min(total_frames, round((bar + (position + .85) / melody_steps) * bar_frames))
             if begin >= total_frames or stop <= begin:
                 break
             selection = (degree + random_source.choice((0, 2, 4, 6))) % 7
             pitch = root + scale[selection] + (12 if mood in ('bright', 'energetic') and position % 3 == 0 else 0)
-            notes.append(Note(begin, stop, pitch, random_source.randrange(54, 79), 0))
+            velocity = random_source.randrange(54, 79)
+            if direction is not None:
+                velocity = round(velocity * direction.intensity)
+            notes.append(Note(begin, stop, pitch, velocity, 0))
     return tuple(notes)
 
 
@@ -96,34 +146,72 @@ def _vlq(value):
     return bytes(result)
 
 
+def _midi_wire_timing_revision(tempo):
+    """Keep the old clock only when the SMF tempo is exactly representable."""
+    from fractions import Fraction
+    return 1 if Fraction(str(tempo)) * round(60_000_000 / tempo) != 60_000_000 else None
+
+
 def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
-                first_bar=0, start_frame=0):
+                first_bar=0, start_frame=0, direction=None):
     """Write SMF type 0 incrementally; no full-project event list in RAM."""
     ticks = 480
     micros = round(60_000_000 / tempo)
     end_frame = start_frame + frames
-    bar_count = math.ceil(end_frame / (sample_rate * 240 / tempo))
+    # SMF playback uses the integer tempo field. Map absolute PCM endpoints
+    # onto that clock, then subtract the rounded origin for each MIDI window.
+    # This avoids accumulated drift and independently rounded chunk offsets.
+    if _midi_wire_timing_revision(tempo) is not None:
+        from fractions import Fraction
+        tick_rate = Fraction(ticks * 1_000_000, micros * sample_rate)
+        origin_tick = round(start_frame * tick_rate)
+        def tick_at(frame):
+            return round(frame * tick_rate) - origin_tick
+    else:
+        def tick_at(frame):
+            return round((frame - start_frame) / sample_rate * tempo / 60 * ticks)
+    direction_options = _direction_options(direction)
+    bar_count = math.ceil(end_frame / _bar_frame_span(sample_rate, tempo, direction))
     last_tick = 0
+    if cancelled():
+        raise InterruptedError('Music generation cancelled.')
     with Path(path).open('xb') as stream:
         stream.write(b'MThd' + struct.pack('>IHHH', 6, 0, 1, ticks))
         stream.write(b'MTrk\x00\x00\x00\x00')
         stream.write(b'\x00\xff\x51\x03' + micros.to_bytes(3, 'big'))
-        stream.write(b'\x00\xc0\x04\x00\xc1\x58')
+        if direction is None:
+            stream.write(b'\x00\xc0\x04\x00\xc1\x58')
+        else:
+            numerator, denominator = (int(part) for part in direction.meter.split('/'))
+            stream.write(b'\x00\xff\x58\x04' + bytes((numerator, denominator.bit_length() - 1, 24, 8)))
+            signatures = ((0, 7, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5) if direction.mode == 'major'
+                          else (-3, 4, -1, -6, 1, -4, 3, -2, -7, 0, -5, 2))
+            stream.write(b'\x00\xff\x59\x02' + bytes((signatures[MUSIC_KEYS.index(direction.key)] & 255,
+                                                       int(direction.mode == 'minor'))))
+            first_program, second_program = INSTRUMENT_PROGRAMS[direction.instrumentation]
+            stream.write(bytes((0, 0xc0, first_program, 0, 0xc1, second_program)))
         for first in range(first_bar, bar_count, 4):
             if cancelled():
                 raise InterruptedError('Music generation cancelled.')
             notes = _notes_for_bars(first, min(4, bar_count-first), sample_rate=sample_rate,
-                                    tempo=tempo, mood=mood, seed=seed, total_frames=end_frame)
+                                    tempo=tempo, mood=mood, seed=seed, total_frames=end_frame, **direction_options)
+            if cancelled():
+                raise InterruptedError('Music generation cancelled.')
             events = []
             for note in notes:
-                begin = max(0, round((note.start - start_frame) / sample_rate * tempo / 60 * ticks))
-                end = max(begin + 1, round((note.end - start_frame) / sample_rate * tempo / 60 * ticks))
+                # MIDI treats velocity-zero Note On as Note Off; omit the silent pair.
+                if note.velocity == 0:
+                    continue
+                begin = max(0, tick_at(note.start))
+                end = max(begin + 1, tick_at(note.end))
                 events.extend(((begin, 1, bytes((0x90 + note.channel, note.pitch, note.velocity))),
                                (end, 0, bytes((0x80 + note.channel, note.pitch, 0)))))
             for tick, _, message in sorted(events):
                 stream.write(_vlq(tick - last_tick) + message)
                 last_tick = tick
-        end_tick = max(last_tick, round(frames / sample_rate * tempo / 60 * ticks))
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
+        end_tick = max(last_tick, tick_at(end_frame))
         stream.write(_vlq(end_tick - last_tick) + b'\xff\x2f\x00')
         size = stream.tell() - 22
         if size > 0xffffffff:
@@ -132,6 +220,8 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
         stream.write(struct.pack('>I', size))
         stream.flush()
         os.fsync(stream.fileno())
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
 
 
 def _wave_frames(path):
@@ -145,24 +235,36 @@ def _wave_frames(path):
 
 
 def _atomic_json(path, data):
-    path = local_path(path, must_exist=False)
-    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.music-state-',
-                                     suffix='.json', encoding='utf-8', delete=False) as stream:
-        temporary = Path(stream.name)
-        json.dump(data, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
-        stream.write('\n')
-        stream.flush()
-        os.fsync(stream.fileno())
+    atomic_json(local_path(path, must_exist=False), data)
+
+
+@contextmanager
+def _temporary_music_text(directory, *, suffix, text):
+    """Own a unique, closed ASCII input for FFmpeg; never reuse a sibling name."""
+    descriptor, name = tempfile.mkstemp(prefix='.music-', suffix=suffix, dir=directory)
+    path = Path(name)
     try:
-        os.replace(temporary, path)
+        with os.fdopen(descriptor, 'w', encoding='ascii', newline='\n') as stream:
+            stream.write(text)
+        yield path
     finally:
-        temporary.unlink(missing_ok=True)
+        path.unlink(missing_ok=True)
+
+
+def _legacy_filter_script(build):
+    """Select the file-valued filter option for the observed FFmpeg 6 family.
+
+    Modern FFmpeg (including the packaged Windows runtime) retains the new
+    option. No retry after an engine failure and no unbounded inline graph.
+    """
+    return re.match(rb'ffmpeg version n?6\.', build) is not None
 
 
 def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total_frames, sample_rate,
-                             tempo, mood, seed, gain, ffmpeg, cancelled):
+                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None,
+                             legacy_filter_script=False):
     notes = _notes_for_bars(first_bar, 4, sample_rate=sample_rate, tempo=tempo,
-                            mood=mood, seed=seed, total_frames=total_frames)
+                            mood=mood, seed=seed, total_frames=total_frames, **_direction_options(direction))
     graph, labels = [], []
     for number, note in enumerate(notes):
         start = max(start_frame, note.start) - start_frame
@@ -182,20 +284,17 @@ def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total
     graph.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,'
                  f'volume={gain:.8f},apad=whole_len={frame_count},atrim=end_sample={frame_count}[music]')
     # Keep the numeric filter graph outside the Windows command-line limit.
-    # FFmpeg 9 removed filter_complex_script; the file-valued option is supported.
+    # FFmpeg 6 needs the legacy file option; FFmpeg 9 removed it.
+    filter_option = '-filter_complex_script' if legacy_filter_script else '-/filter_complex'
     filters = ';\n'.join(graph)
     if len(filters) > 24000:
         raise ValueError('The bounded music filter graph exceeds its size budget.')
-    script = Path(path).with_suffix('.filters')
-    try:
-        script.write_text(filters, encoding='ascii')
+    with _temporary_music_text(Path(path).parent, suffix='.filters', text=filters) as script:
         _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
-              '-/filter_complex', script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
+              filter_option, script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
               '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              timeout=max(120, frame_count / sample_rate * 10), cancelled=cancelled,
              env=offline_environment())
-    finally:
-        script.unlink(missing_ok=True)
 
 
 _MUSICGEN_WORKER = r'''
@@ -243,8 +342,46 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 '''
 
 
+@contextmanager
+def _musicgen_context(previous, directory, cancelled):
+    """Give older isolated Python workers a bounded canonical PCM16 context."""
+    if previous is None:
+        yield None
+        return
+    from .ffmpeg import wav_info, _write_header
+    from .jobs import file_identity, regular_file, verified_reader
+
+    def check():
+        if cancelled():
+            raise InterruptedError('Music generation cancelled before context preparation.')
+
+    check()
+    with tempfile.TemporaryDirectory(prefix='.musicgen-context-', dir=directory) as temporary:
+        context = Path(temporary) / 'previous.wav'
+        identity = file_identity(regular_file(previous))
+        # Bind the header and copy to the same admitted file, not just its name.
+        info = wav_info(previous, expected_identity=identity)
+        if info.channels != 1:
+            raise ValueError('Expected mono PCM16 MusicGen continuation context.')
+        frames = min(info.frames, info.rate * 5)
+        remaining = frames * 2
+        with verified_reader(previous, expected_identity=identity) as source:
+            source.seek(info.data_offset + (info.frames - frames) * 2)
+            with context.open('xb') as target:
+                _write_header(target, frames, info.rate, 1)
+                while remaining:
+                    check()
+                    block = source.read(min(remaining, 65536))
+                    if not block:
+                        raise ValueError('MusicGen continuation context was truncated.')
+                    target.write(block)
+                    remaining -= len(block)
+        check()
+        yield context
+
+
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
-                          manifest, previous, cancelled):
+                          manifest, previous, cancelled, description='', direction=None):
     options = manifest.settings
     if options.get('source_revision') != MUSICGEN_SOURCE:
         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
@@ -255,7 +392,6 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not isinstance(python_path, str):
         raise ModelManifestError('Select the manifest-listed Python executable for local MusicGen.')
     executable = _binary(manifest.asset(python_path))
-    raw = Path(path).with_suffix('.neural.wav')
     cache = manifest.root / 'hf-cache'
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
@@ -266,26 +402,49 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     environment = offline_environment()
     environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
                        AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
-    prompt = f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'
-    request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
-               'duration': frame_count / sample_rate, 'previous': str(previous) if previous else None,
-               'prompt': prompt, 'output': str(raw)}
-    try:
-        _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
-             data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-             timeout=options.get('timeout_seconds', 3600), cancelled=cancelled,
-             env=environment, cwd=manifest.root)
-        with wave.open(str(raw), 'rb') as source:
-            actual = source.getnframes() / source.getframerate()
-            if actual + .04 < frame_count / sample_rate:
-                raise ValueError('MusicGen returned a truncated chunk.')
-        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+    prompt = _prompt(mood, tempo, direction)
+    if description:
+        prompt += ' ' + description
+    # Never reuse or remove a pre-existing sibling file as neural scratch data.
+    with tempfile.TemporaryDirectory(prefix='.musicgen-', dir=Path(path).parent) as temporary:
+        stage = Path(temporary)
+        raw = stage / 'raw.wav'
+        request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
+                   'duration': frame_count / sample_rate, 'previous': None,
+                   'prompt': prompt, 'output': str(raw)}
+        check = lambda: _stage_budget(stage, cancelled)
+        with _musicgen_context(previous, stage, cancelled) as context:
+            request['previous'] = str(context) if context is not None else None
+            if check():
+                raise InterruptedError('Music generation cancelled before worker launch.')
+            result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+                          data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
+                          timeout=options.get('timeout_seconds', 3600), cancelled=check,
+                          env=environment, cwd=manifest.root, output=raw)
+            if check():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
+        from .model_manifest import _unique_object
+        error = 'MusicGen worker receipt does not match its actual PCM output.'
+        if not isinstance(result, bytes) or len(result) > 1024:
+            raise ValueError(error)
+        try:
+            receipt = json.loads(result, object_pairs_hook=_unique_object)
+        except (ValueError, RecursionError) as exc:
+            raise ValueError(error) from exc
+        from .ffmpeg import wav_info
+        info = wav_info(raw)
+        expected = {'engine': 'musicgen', 'frames': info.frames,
+                    'sample_rate': info.rate, 'channels': info.channels}
+        if (not isinstance(receipt, dict) or receipt != expected or
+                any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
+            raise ValueError(error)
+        if info.seconds + .04 < frame_count / sample_rate:
+            raise ValueError('MusicGen returned a truncated chunk.')
+        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
               f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
               '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              cancelled=cancelled, timeout=120, env=offline_environment())
-    finally:
-        raw.unlink(missing_ok=True)
 
 
 # Reused public interfaces from PR103, adapted to this renderer's manifest,
@@ -301,6 +460,15 @@ def _reviewed_text(value, label, maximum=4000):
     if not isinstance(value, str) or not value.strip() or len(value) > maximum or '\x00' in value:
         raise ModelManifestError(f'Record the reviewed {label} in the local music profile.')
     return value
+
+
+def _validate_fluidsynth_cli_config_version(version):
+    # Since 2.5, FluidSynth loads system/user configs even with explicit -f.
+    # Do not silently admit that unqualified CLI configuration stack.
+    if not isinstance(version, str) or not re.fullmatch(r'2\.\d+\.\d+', version):
+        raise ModelManifestError('Pin the installed FluidSynth 2.x runtime version.')
+    if int(version.split('.')[1]) >= 5:
+        raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
 
 
 def _music_profile(manifest, engine):
@@ -319,6 +487,7 @@ def _music_profile(manifest, engine):
         _reviewed_text(options.get('output_rights_notice'), 'SoundFont output rights and attribution')
         backend = options.get('backend', 'cli')
         if backend == 'cli':
+            _validate_fluidsynth_cli_config_version(version)
             _binary(manifest.asset(options.get('executable')))
         elif backend == 'library':
             manifest.asset(options.get('library'))
@@ -440,46 +609,149 @@ def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg,
 
 
 def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
-    """A worker's generated files and diagnostics share an explicit disk bound."""
+    """Bound the worker inventory; fail closed on unreadable or special entries."""
+    import stat
+
     if cancelled():
         return True
-    total = 0
-    for count, path in enumerate(Path(stage).rglob('*'), 1):
-        if count > 4096:
-            raise ValueError('The music worker exceeded its generated file budget.')
-        path = local_path(path)
-        if path.is_file():
-            total += path.stat().st_size
-        if total > maximum:
-            raise ValueError('The music worker exceeded its generated byte budget.')
-    return False
+    total = count = 0
+    directories = [local_path(stage)]
+    while directories:
+        if cancelled():
+            return True
+        # scandir streams entries and propagates traversal errors. In contrast,
+        # Path.rglob may suppress OSError (including PermissionError).
+        with os.scandir(local_path(directories.pop())) as entries:
+            for entry in entries:
+                if cancelled():
+                    return True
+                count += 1
+                if count > 4096:
+                    raise ValueError('The music worker exceeded its generated file budget.')
+                path = local_path(entry.path)
+                info = path.lstat()
+                if stat.S_ISDIR(info.st_mode):
+                    directories.append(path)
+                elif stat.S_ISREG(info.st_mode):
+                    current = regular_file(path)
+                    # A generated file must be owned by this private staging
+                    # directory, not an alias of a model or another user file.
+                    if (info.st_nlink != 1 or current.st_nlink != 1
+                            or not os.path.samestat(info, current)):
+                        raise ValueError('The music worker generated a linked or replaced file.')
+                    total += current.st_size
+                else:
+                    raise ValueError('The music worker generated a nonregular filesystem entry.')
+                if total > maximum:
+                    raise ValueError('The music worker exceeded its generated byte budget.')
+    return bool(cancelled())
+
+
+def _fluidsynth_clock_period(sample_rate, tempo, backend):
+    """Return a bounded whole-second alignment period, or None."""
+    from fractions import Fraction
+    if backend != 'library':
+        return None
+    tick_rate = Fraction(480_000_000, round(60_000_000 / tempo))
+    period = math.lcm(64 // math.gcd(sample_rate, 64), tick_rate.denominator)
+    return period if period <= 32 else None
+
+
+def _fluidsynth_clock_aligned(sample_rate, tempo, backend):
+    return _fluidsynth_clock_period(sample_rate, tempo, backend) is not None
+
+
+def _fluidsynth_preroll_start(score_start, sample_rate, tempo, backend):
+    from fractions import Fraction
+    period = _fluidsynth_clock_period(sample_rate, tempo, backend)
+    if period is not None:
+        return score_start - score_start % (sample_rate * period)
+    if backend != 'library':
+        return score_start
+    # Preserve both the 64-frame synth block and the integer millisecond
+    # player clock. Within the bounded prefix choose the origin closest to a
+    # MIDI tick encoded by the integer microseconds-per-quarter-note field, preferring less preroll on ties. This is a phase
+    # approximation, not a guarantee of identical synthesizer state.
+    step = math.lcm(64, sample_rate // math.gcd(sample_rate, 1000))
+    end = score_start // step
+    start = max(0, (score_start - 32 * sample_rate) // step + 1)
+    ratio = Fraction(480_000_000, round(60_000_000 / tempo)) * step / sample_rate
+    n,d=ratio.numerator,ratio.denominator
+    def phase(i):
+        t = i*n % d
+        return min(t,d-t), -i
+    return min(range(start, end+1), key=phase) * step
+
+
+def _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction, backend):
+    period = _fluidsynth_clock_period(sample_rate, tempo, backend)
+    if backend != 'library' or frames <= round(4 * _bar_frame_span(sample_rate, tempo, direction)):
+        return None
+    # An old nominal-BPM period could be aligned to the wrong SMF clock.
+    # Only invalidate multi-chunk library scores whose phase plan changed.
+    from fractions import Fraction
+    nominal = math.lcm(64 // math.gcd(sample_rate, 64),
+                       (Fraction(str(tempo)) * 8).denominator)
+    nominal = nominal if nominal <= 32 else None
+    if nominal != period:
+        return 5
+    # Preserve the earlier one-second checkpoint contract; extended periods
+    # change only previously unaligned multi-chunk library compositions.
+    # Revision 4 uses the encoded MIDI tempo for the bounded fallback.
+    return 4 if period is None else (1 if period == 1 else 2)
+
+
+def _validate_fluidsynth_cli_version(report, expected):
+    """The executable and its dynamically linked runtime have independent identities."""
+    lines = report.splitlines()
+    for component in ('runtime', 'executable'):
+        prefix = f'FluidSynth {component} version '
+        versions = [line[len(prefix):] for line in lines if line.startswith(prefix)]
+        if versions != [expected]:
+            raise ModelManifestError('The FluidSynth CLI version differs from its reviewed profile.')
+
+
+def _validate_fluidsynth_cli_output(raw, *, frames, sample_rate):
+    """The CLI must render its requested rate and full score; a release tail is allowed."""
+    from .ffmpeg import wav_info
+    info = wav_info(raw)
+    if info.rate != sample_rate or info.frames < frames:
+        raise ValueError('FluidSynth CLI output does not match the requested PCM geometry.')
 
 
 def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sample_rate,
-                             tempo, mood, seed, gain, ffmpeg, manifest, cancelled):
+                             tempo, mood, seed, gain, ffmpeg, manifest, cancelled, direction=None):
     options = manifest.settings
     # Recreate one preceding bar so release envelopes survive ordinary joins.
     score_first = max(0, first_bar - 1)
-    score_start = round(score_first * sample_rate * 240 / tempo)
+    score_start = round(score_first * _bar_frame_span(sample_rate, tempo, direction))
+    score_start = _fluidsynth_preroll_start(score_start, sample_rate, tempo,
+                                           options.get('backend', 'cli'))
     preroll = start_frame - score_start
     with tempfile.TemporaryDirectory(prefix='.fluidsynth-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
         midi, raw = stage / 'score.mid', stage / 'raw.wav'
         _write_midi(midi, frames=frame_count + preroll, sample_rate=sample_rate, mood=mood,
-                    tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled)
+                    tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled,
+                    **_direction_options(direction))
         check = lambda: _stage_budget(stage, cancelled)
         soundfont = manifest.asset(options['soundfont'])
         if options.get('backend', 'cli') == 'cli':
+            _validate_fluidsynth_cli_config_version(options['runtime_version'])
+            config = stage / 'fluidsynth.cfg'
+            config.touch(exist_ok=False)
             executable = _binary(manifest.asset(options['executable']))
             report = _run([executable, '--version'], timeout=15, cancelled=check,
                           env=offline_environment()).decode('utf-8', 'replace')
-            if not re.search(r'\b' + re.escape(options['runtime_version']) + r'\b', report):
-                raise ModelManifestError('The FluidSynth CLI version differs from its reviewed profile.')
-            _run([executable, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
+            _validate_fluidsynth_cli_version(report, options['runtime_version'])
+            _run([executable, '-f', config, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
                   '-o', 'synth.cpu-cores=1', '-r', str(sample_rate), '-F', raw,
                   '-T', 'wav', '-O', 's16', soundfont, midi],
                  timeout=options.get('timeout_seconds', 3600), cancelled=check,
                  env=offline_environment(), cwd=stage)
+            if check():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
+            _validate_fluidsynth_cli_output(raw, frames=frame_count + preroll, sample_rate=sample_rate)
         else:
             request = {'library': str(manifest.asset(options['library'])),
                        'runtime_version': options['runtime_version'], 'soundfont': str(soundfont),
@@ -490,11 +762,34 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
                 data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                 timeout=options.get('timeout_seconds', 3600), cancelled=check,
                 env=offline_environment(), cwd=stage)
-            if json.loads(result) != {'engine': 'fluidsynth', 'runtime_version': options['runtime_version']}:
-                raise ValueError('Invalid FluidSynth worker receipt.')
-        check()
+            if cancelled():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
+            _validate_fluidsynth_output(result, raw, runtime_version=options['runtime_version'],
+                                        frames=request['frames'], sample_rate=sample_rate)
+        if check():
+            raise InterruptedError('Music generation cancelled before chunk conversion.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, skip_frames=preroll)
+
+
+def _validate_fluidsynth_output(result, raw, *, runtime_version, frames, sample_rate):
+    """The library worker writes one stereo PCM block of 64 frames per iteration."""
+    from .model_manifest import _unique_object
+    from .ffmpeg import wav_info
+
+    error = 'Invalid FluidSynth worker receipt.'
+    if not isinstance(result, bytes) or len(result) > 1024:
+        raise ValueError(error)
+    try:
+        receipt = json.loads(result, object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(error) from exc
+    if receipt != {'engine': 'fluidsynth', 'runtime_version': runtime_version}:
+        raise ValueError(error)
+    info = wav_info(raw)
+    expected_frames = ((frames + 63) // 64) * 64
+    if (info.frames, info.rate, info.channels) != (expected_frames, sample_rate, 2):
+        raise ValueError('FluidSynth library output does not match the requested PCM block geometry.')
 
 
 _ACESTEP_WORKER = r'''
@@ -547,7 +842,7 @@ with contextlib.redirect_stdout(sys.stderr):
     if not ready:
         raise RuntimeError('ACE-Step initialization did not succeed')
     params = GenerationParams(caption=job['prompt'], lyrics='[Instrumental]', instrumental=True,
-        bpm=round(job['tempo']), keyscale=job['keyscale'], timesignature='4',
+        bpm=round(job['tempo']), keyscale=job['keyscale'], timesignature=job.get('timesignature', '4'),
         duration=job['duration'], seed=job['seed'], inference_steps=job['inference_steps'],
         thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False,
         enable_normalization=False)
@@ -577,7 +872,7 @@ print(json.dumps(receipt))
 
 
 def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain,
-                         ffmpeg, manifest, cancelled):
+                         ffmpeg, manifest, cancelled, description='', direction=None):
     options = manifest.settings
     with tempfile.TemporaryDirectory(prefix='.ace-step-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
@@ -589,7 +884,12 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
                    'threads': options.get('threads', 2), 'tempo': tempo,
                    'inference_steps': options.get('inference_steps', 8 if options['model_name'].endswith('turbo') else 32),
                    'keyscale': 'A minor' if mood in ('suspense', 'sad', 'dark') else 'C major',
-                   'prompt': f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'}
+                   'prompt': _prompt(mood, tempo, direction)}
+        if direction is not None:
+            request.update(keyscale=f'{direction.key} {direction.mode}',
+                           timesignature=direction.meter.split('/')[0])
+        if description:
+            request['prompt'] += ' ' + description
         environment = offline_environment()
         # Caller environment cannot select another model, backend or remote cache.
         environment = {k: v for k, v in environment.items() if not k.upper().startswith('ACESTEP_')}
@@ -600,13 +900,28 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                       timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
-        check()
-        receipt = json.loads(result)
+        if check():
+            raise InterruptedError('Music generation cancelled before chunk validation.')
+        # A worker receipt is a small, unambiguous JSON object, not a log.
+        from .model_manifest import _unique_object
+        error = 'ACE-Step worker receipt does not match its actual PCM output.'
+        if not isinstance(result, bytes) or len(result) > 1024:
+            raise ValueError(error)
+        try:
+            receipt = json.loads(result, object_pairs_hook=_unique_object)
+        except (ValueError, RecursionError) as exc:
+            raise ValueError(error) from exc
         from .ffmpeg import wav_info
         info = wav_info(raw)
-        if receipt != {'engine': 'ace-step', 'frames': info.frames,
-                       'sample_rate': info.rate, 'channels': info.channels}:
-            raise ValueError('ACE-Step worker receipt does not match its actual PCM output.')
+        expected = {'engine': 'ace-step', 'frames': info.frames,
+                    'sample_rate': info.rate, 'channels': info.channels}
+        if (not isinstance(receipt, dict) or receipt != expected or
+                any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
+            raise ValueError(error)
+        # Short scene tails still request the upstream ten-second minimum.
+        # Apply the same 50 ms tolerance as the shared conversion boundary.
+        if info.seconds + .05 < request['duration']:
+            raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled)
 
@@ -627,9 +942,19 @@ def music_capabilities():
     )
 
 
+def _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_rate, cancelled):
+    # Keep relative, fixed chunk names in the same directory as their playlist.
+    listing = ''.join(f"file 'part-{n:08d}.wav'\n" for n in range(chunk_count))
+    with _temporary_music_text(work, suffix='.concat', text=listing) as playlist:
+        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+              '-f', 'concat', '-safe', '1', '-i', playlist, '-map', '0:a:0', '-c:a', 'copy',
+              '-rf64', 'auto', '-f', 'wav', '-n', assembled],
+             timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+
+
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3):
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Compose/render/resume a local cue. Refuse overwrite, silent fallback and egress.
 
     Checkpoints use stable bar/chunk identities. A changed score needs a new
@@ -637,13 +962,49 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     limit. The final WAV automatically switches to RF64 when required.
     """
     frames, tempo = _settings(duration, mood, tempo, seed, gain, sample_rate)
-    if type(max_output_bytes) is not int or max_output_bytes < 1 or frames * 2 > max_output_bytes:
+    direction_options = _direction_options(direction)
+    fade_in_frames = max(1, round(direction.fade_in * sample_rate)) if direction and direction.fade_in else 0
+    fade_out_frames = max(1, round(direction.fade_out * sample_rate)) if direction and direction.fade_out else 0
+    if fade_in_frames + fade_out_frames > frames:
+        raise ValueError('Music transition fades exceed the measured cue duration.')
+    if type(max_output_bytes) is not int or max_output_bytes < 1 or frames * 2 + 44 > max_output_bytes:
         raise ValueError('Music exceeds the selected output disk budget; raise it explicitly or split the project.')
     if engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):
         raise EngineUnavailable('This local music engine is not implemented; select a supported engine explicitly.')
-    binary, target = _binary(ffmpeg), _output(output)
+    if not isinstance(description, str) or len(description) > 8000 or '\x00' in description:
+        raise ValueError('Provide a local music description of at most 8,000 text characters.')
+    description.encode('utf-8')
+    if description and engine not in ('musicgen', 'ace-step'):
+        raise ValueError('Choose a local neural music engine to use a text description.')
     if cancelled():
         raise InterruptedError('Music generation cancelled.')
+    binary, target = _binary(ffmpeg), _output(output)
+    from .music_binary import music_binary_guard
+    with music_binary_guard(binary, cancelled=cancelled) as (binary_digest, check_binary, finish_binary):
+        return _render_music_bound(target, binary=binary, binary_digest=binary_digest,
+            check_binary=check_binary, finish_binary=finish_binary, frames=frames, mood=mood,
+            tempo=tempo, seed=seed, engine=engine, gain=gain, sample_rate=sample_rate,
+            manifest=manifest, cancelled=cancelled, on_status=on_status, description=description,
+            direction=direction, direction_options=direction_options, fade_in_frames=fade_in_frames,
+            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes)
+
+
+def _reject_unclaimed_music_workspace(work, cancelled):
+    """Refuse reserved entries before a new score can claim its workspace."""
+    for entry in work.iterdir():
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
+        name = entry.name.casefold()
+        if (name in {'state.json', 'assembled.partial.wav', 'faded.partial.wav',
+                     'score.partial.mid', 'provenance.partial.json'}
+                or re.fullmatch(r'part-[0-9]{8,}(?:\.partial)?\.wav', name)):
+            raise FileExistsError(f'Unclaimed music workspace contains a reserved entry: {entry.name}. Choose a new output file.')
+
+
+def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
+                        mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
+                        description, direction, direction_options, fade_in_frames, fade_out_frames,
+                        max_output_bytes):
     model = None
     if engine != 'procedural':
         if manifest is None:
@@ -655,33 +1016,91 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         _music_profile(model, engine)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
-    settings = {'version': COMPOSER_VERSION, 'engine': engine, 'frames': frames, 'sample_rate': sample_rate,
+    check_binary()
+    build = _run([binary, '-version'], timeout=15, cancelled=cancelled, env=offline_environment())
+    check_binary()
+    settings = {'version': (COMPOSER_VERSION if engine in ('procedural', 'fluidsynth')
+                            else 'procedural-score-1'),
+                'engine': engine, 'frames': frames, 'sample_rate': sample_rate,
                 'mood': mood, 'tempo': tempo, 'seed': seed, 'gain': gain,
-                'ffmpeg_sha256': digest_file(binary),
-                'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
+                'ffmpeg_sha256': binary_digest,
+                'build_sha256': hashlib.sha256(build).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    if engine in ('procedural', 'fluidsynth') and _midi_wire_timing_revision(tempo) is not None:
+        settings['midi_wire_timing_revision'] = 1
+    # A legacy CLI checkpoint may contain audio affected by an ambient config.
+    # Keep it intact, but never mix it with explicitly isolated new chunks.
+    if engine == 'fluidsynth' and model.settings.get('backend', 'cli') == 'cli':
+        settings['fluidsynth_cli_config_revision'] = 1
+        # Do not reuse CLI chunks that could have been silently padded or resampled.
+        settings['fluidsynth_cli_pcm_revision'] = 1
+        # Never reuse chunks admitted by the former ambiguous version-token check.
+        settings['fluidsynth_cli_version_revision'] = 1
+    if engine == 'fluidsynth':
+        revision = _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction,
+                                               model.settings.get('backend', 'cli'))
+        if revision is not None:
+            settings['fluidsynth_preroll_revision'] = revision
+    # MusicGen checkpoints admitted before bounded, unambiguous receipts
+    # were not qualified under the current worker contract.
+    if engine == 'musicgen':
+        settings['musicgen_receipt_revision'] = 2
+    if description:
+        settings['description'] = description
+    if direction is not None:
+        settings.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION)
+        # Chord velocity is the minimum possible velocity in this composer.
+        # Only scores that could contain zero-velocity MIDI events need a new
+        # identity. Keep unaffected checkpoints (including neural ones) valid.
+        if engine in ('procedural', 'fluidsynth') and round((44 if mood == 'calm' else 50) * direction.intensity) == 0:
+            settings['midi_velocity_revision'] = 1
+    prompt_arguments = {'description': description} if description else {}
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
+    fades = fade_in_frames or fade_out_frames
+    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024
+    if shutil.disk_usage(target.parent).free < bytes_needed:
+        raise OSError('Insufficient free disk for music chunks and the final output.')
     work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
     work.mkdir(exist_ok=True)
     state_path = work / 'state.json'
     if state_path.exists():
         state = read_json(state_path, max_bytes=16 * 1024 * 1024)
-        if not isinstance(state, dict) or state.get('settings_sha256') != settings_hash or not isinstance(state.get('chunks'), dict):
+        if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
+                or state['schema_version'] != 1 or state.get('settings_sha256') != settings_hash
+                or not isinstance(state.get('settings'), dict)
+                or hashlib.sha256(json.dumps(state['settings'], sort_keys=True, separators=(',', ':'),
+                                              allow_nan=False).encode('utf-8')).hexdigest() != settings_hash
+                or not isinstance(state.get('chunks'), dict)):
             raise ValueError('Existing music checkpoints belong to another score; choose a new output file.')
     else:
+        _reject_unclaimed_music_workspace(work, cancelled)
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
-    bytes_needed = frames * 4 + 8 * 1024 * 1024  # chunks plus final PCM and small metadata
-    if shutil.disk_usage(target.parent).free < bytes_needed:
-        raise OSError('Insufficient free disk for music chunks and the final output.')
     if engine in ('procedural', 'fluidsynth'):
-        chunk_size = sample_rate * 16 * 60 / tempo  # four bars; globally rounded boundaries
+        chunk_size = 4 * _bar_frame_span(sample_rate, tempo, direction)
     elif engine == 'ace-step':
         chunk_size = sample_rate * model.settings.get('chunk_seconds', 30)
     else:
         chunk_size = sample_rate * 25  # five seconds of context fits a thirty-second model window
     chunk_count = math.ceil(frames / chunk_size)
+    # The actual boundaries are rounded PCM frame indices. A fractional
+    # last boundary can already cover the entire requested output.
+    if chunk_count > 1 and round((chunk_count - 1) * chunk_size) >= frames:
+        chunk_count -= 1
+    def verify_accepted_chunk(number):
+        # Status callbacks and other local activity can change a checkpoint
+        # after its initial validation. Never consume a different PCM input.
+        try:
+            chunk = local_path(work / f'part-{number:08d}.wav')
+            actual = digest_file(chunk, cancelled=cancelled)
+        except InterruptedError:
+            raise
+        except (OSError, ValueError) as exc:
+            raise ValueError(f'Accepted music chunk {number + 1} is no longer readable; retry to resume.') from exc
+        if actual != state['chunks'][str(number)]['sha256']:
+            raise ValueError(f'Accepted music chunk {number + 1} changed; retry to resume.')
+
     previous = None
     previous_digest = None
     reused = 0
@@ -702,11 +1121,18 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 info = _wave_frames(chunk)
                 valid = (info['frames'] == count and info['sample_rate'] == sample_rate and
                          digest_file(chunk, cancelled=cancelled) == record.get('sha256'))
+            except InterruptedError:
+                # Cancellation is not evidence of a corrupt checkpoint.
+                raise
             except (OSError, ValueError, wave.Error):
                 valid = False
         if valid:
             reused += 1
         else:
+            # A status callback or another process may have changed installed
+            # weights, runtime code or the SoundFont since the initial review.
+            if model is not None:
+                model.verify(cancelled=cancelled, require_complete=True)
             # Only the deterministic generated cache filename is replaced. Source
             # audio, other files and any linked paths are never removed.
             chunk.unlink(missing_ok=True)
@@ -714,27 +1140,49 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             local_path(partial, must_exist=False)
             partial.unlink(missing_ok=True)
             try:
+                check_binary()
                 if engine == 'procedural':
                     _render_procedural_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, total_frames=frames, sample_rate=sample_rate, tempo=tempo,
-                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled)
+                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled,
+                        legacy_filter_script=_legacy_filter_script(build), **direction_options)
                 elif engine == 'fluidsynth':
                     _render_fluidsynth_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, sample_rate=sample_rate, tempo=tempo, mood=mood, seed=seed,
-                        gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled)
+                        gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled, **direction_options)
                 elif engine == 'ace-step':
                     _render_acestep_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         tempo=tempo, mood=mood, seed=(seed + number) % (2**63), gain=gain,
-                        ffmpeg=binary, manifest=model, cancelled=cancelled)
+                        ffmpeg=binary, manifest=model, cancelled=cancelled, **prompt_arguments, **direction_options)
                 else:
+                    if previous is not None:
+                        verify_accepted_chunk(number - 1)
                     _render_musicgen_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         mood=mood, tempo=tempo, seed=(seed + number) % (2**63), gain=gain, ffmpeg=binary,
-                        manifest=model, previous=previous, cancelled=cancelled)
+                        manifest=model, previous=previous, cancelled=cancelled, **prompt_arguments, **direction_options)
+                from .jobs import RenderCancelled, file_identity, sha256_file
+                partial_identity = file_identity(regular_file(partial))
                 info = _wave_frames(partial)
                 if info['frames'] != count or info['sample_rate'] != sample_rate:
                     raise ValueError('Music chunk duration does not match its sample-accurate plan.')
-                digest = digest_file(partial, cancelled=cancelled)
-                _publish(partial, chunk)
+                try:
+                    digest = sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity)
+                    # Before and after the durable flush, bind the reviewed installation,
+                    # executable and PCM to this checkpoint. The first publication
+                    # check replaces the former pre-publication asset review.
+                    def publication_cancelled():
+                        if cancelled():
+                            return True
+                        if model is not None:
+                            model.verify(cancelled=cancelled, require_complete=True)
+                        check_binary()
+                        if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
+                            raise ValueError('Music chunk changed during checkpoint publication.')
+                        return cancelled()
+
+                    _publish(partial, chunk, cancelled=publication_cancelled)
+                except RenderCancelled as exc:
+                    raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
                 state['chunks'][str(number)] = {'frames': count, 'sha256': digest,
                                                 'parent_sha256': expected_parent}
                 _atomic_json(state_path, state)
@@ -743,21 +1191,48 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         previous = chunk
         previous_digest = state['chunks'][str(number)]['sha256']
         on_status(f'Music chunk {number + 1} of {chunk_count} verified; {stop/sample_rate:.2f} seconds ready.')
+    for number in range(chunk_count):
+        verify_accepted_chunk(number)
     # The concat file contains only fixed internal names, never text supplied by
     # a scene or document. safe=1 and file-only protocols block network inputs.
-    playlist = work / 'segments.txt'
-    playlist.write_text(''.join(f"file 'part-{n:08d}.wav'\n" for n in range(chunk_count)), encoding='ascii')
     assembled = work / 'assembled.partial.wav'
     local_path(assembled, must_exist=False)
     assembled.unlink(missing_ok=True)
     try:
-        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
-              '-f', 'concat', '-safe', '1', '-i', playlist, '-map', '0:a:0', '-c:a', 'copy',
-              '-rf64', 'auto', '-f', 'wav', '-n', assembled],
-             timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+        check_binary()
+        _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_rate, cancelled)
+        check_binary()
+        # Geometry alone cannot detect a same-length PCM substitution. Check
+        # the accepted inputs again before accepting the concatenated output.
+        for number in range(chunk_count):
+            verify_accepted_chunk(number)
         info = _wave_frames(assembled)
         if info['frames'] != frames or info['sample_rate'] != sample_rate:
             raise ValueError('Final music duration does not match the requested sample count.')
+        if fades:
+            faded = local_path(work / 'faded.partial.wav', must_exist=False)
+            faded.unlink(missing_ok=True)
+            filters = []
+            if fade_in_frames:
+                filters.append(f'afade=t=in:ss=0:ns={fade_in_frames}')
+            if fade_out_frames:
+                filters.append(f'afade=t=out:ss={frames - fade_out_frames}:ns={fade_out_frames}')
+            try:
+                check_binary()
+                _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+                      '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
+                      '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],
+                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+                check_binary()
+                if _wave_frames(faded) != info:
+                    raise ValueError('Music transition processing changed the measured PCM geometry.')
+                if cancelled():
+                    raise InterruptedError('Music transition processing cancelled.')
+                os.replace(faded, assembled)
+            finally:
+                faded.unlink(missing_ok=True)
+        if assembled.stat().st_size > max_output_bytes:
+            raise ValueError('Music exceeds the selected output disk budget including WAV headers.')
         midi = None
         reuse_midi = False
         if engine in ('procedural', 'fluidsynth'):
@@ -766,9 +1241,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             local_path(midi_tmp, must_exist=False)
             midi_tmp.unlink(missing_ok=True)
             _write_midi(midi_tmp, frames=frames, sample_rate=sample_rate, mood=mood, tempo=tempo,
-                        seed=seed, cancelled=cancelled)
+                        seed=seed, cancelled=cancelled, **direction_options)
+            midi_digest = digest_file(midi_tmp, cancelled=cancelled)
             if midi.exists():
-                if not midi.is_file() or digest_file(midi) != digest_file(midi_tmp):
+                if not midi.is_file() or digest_file(midi, cancelled=cancelled) != midi_digest:
                     raise FileExistsError(midi)
                 reuse_midi = True
         kinds = {'procedural': 'procedural original notes / FFmpeg sine synthesis',
@@ -787,63 +1263,342 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                       'listening_acceptance': 'NOT_RUN', 'rights': model.license if model else 'Original procedural score; no sampled recording or bundled SoundFont'}
         if engine in ('fluidsynth', 'ace-step'):
             provenance['output_rights_notice'] = model.settings['output_rights_notice']
+        if description:
+            provenance['description'] = description
+        if direction is not None:
+            provenance.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION,
+                instrument_scope=('General MIDI assignment; procedural waveform is a tone preview'
+                                  if engine == 'procedural' else 'selected MIDI program or explicit model prompt'),
+                fade_frames={'in': fade_in_frames, 'out': fade_out_frames})
         metadata = local_path(target.with_suffix('.music.json'), must_exist=False)
         reuse_metadata = False
-        if metadata.exists():
+        def check_metadata():
+            if cancelled():
+                raise InterruptedError('Music generation cancelled; verified chunks are saved.')
             try:
                 previous_metadata = read_json(metadata)
+                previous_reused = previous_metadata.get('reused_chunks')
+                if type(previous_reused) is not int or not 0 <= previous_reused <= chunk_count:
+                    raise ValueError('Invalid reused chunk count')
                 comparable = {key: value for key, value in provenance.items() if key != 'reused_chunks'}
                 previous_comparable = {key: value for key, value in previous_metadata.items() if key != 'reused_chunks'}
-                if previous_comparable != comparable:
+                # Python equality conflates bool, int and float. Preserve JSON types.
+                if json.dumps(previous_comparable, sort_keys=True, separators=(',', ':'), allow_nan=False) != json.dumps(
+                        comparable, sort_keys=True, separators=(',', ':'), allow_nan=False):
                     raise ValueError('Different provenance')
-            except (ValueError, OSError, AttributeError) as exc:
+            except InterruptedError:
+                raise
+            except (ValueError, OSError, AttributeError, TypeError) as exc:
                 raise FileExistsError(metadata) from exc
+            if cancelled():
+                raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+
+        if metadata.exists():
+            check_metadata()
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
-        # Publish companions first and WAV last: the WAV is the completion marker.
-        published = []
-        try:
-            if midi is not None and not reuse_midi:
-                os.link(midi_tmp, midi)
-                published.append(midi)
+        from .jobs import _json_bytes
+        companions = []
+        expected_companions = {}
+        if midi is not None and not reuse_midi:
+            companions.append((midi_tmp, midi))
+            expected_companions[midi_tmp] = midi_digest
+        if not reuse_metadata:
             metadata_tmp = work / 'provenance.partial.json'
+            expected_companions[metadata_tmp] = hashlib.sha256(_json_bytes(provenance)).hexdigest()
             _atomic_json(metadata_tmp, provenance)
-            if not reuse_metadata:
-                os.link(metadata_tmp, metadata)
-                published.append(metadata)
-            _publish(assembled, target)
-        except BaseException:
-            for companion in published:
-                companion.unlink(missing_ok=True)
-            raise
+            companions.append((metadata_tmp, metadata))
+        # Cached-only resumes and changes during assembly must also fail
+        # closed before any final output or provenance companion is published.
+        from .jobs import file_identity, sha256_file
+        binary_identity = file_identity(regular_file(binary))
+        finish_binary()
+        if digest_file(assembled, cancelled=cancelled) != provenance['sha256']:
+            raise ValueError('Assembled music changed before publication.')
+        # A retained companion may have changed during model verification or staging.
+        def verify_retained():
+            # Recheck the reviewed installation before companions and on both
+            # sides of the final WAV flush, including cached-only resumes.
+            if model is not None:
+                model.verify(cancelled=cancelled, require_complete=True)
+            if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
+                raise FileExistsError(midi)
+            if reuse_metadata:
+                check_metadata()
+            if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+                raise ValueError('Music FFmpeg executable changed before publication.')
+        verify_retained()
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+        _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled,
+                                   expected_sha256=provenance['sha256'],
+                                   expected_companions=expected_companions,
+                                   verify_retained=verify_retained)
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
     finally:
         assembled.unlink(missing_ok=True)
 
+@contextmanager
+def _audio_cue_lock(target):
+    """Lock a shared cue stem without truncating or adopting foreign files."""
+    import stat
+
+    lock_path = local_path(target.with_name(target.stem + '.wav.music.lock'), must_exist=False)
+    try:
+        info = regular_file(lock_path)
+    except FileNotFoundError:
+        pass
+    else:
+        if info.st_nlink != 1 or info.st_size != 0:
+            raise FileExistsError(lock_path)
+    # Use the same native lock primitives as project_lock, but keep the
+    # existing empty cue lock protocol and never open with O_TRUNC.
+    flags = (os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
+    descriptor = os.open(lock_path, flags, 0o600)
+    try:
+        def validate():
+            held = os.fstat(descriptor)
+            if (not stat.S_ISREG(held.st_mode) or held.st_nlink != 1 or held.st_size != 0
+                    or getattr(held, 'st_file_attributes', 0) & 0x400):
+                raise FileExistsError(lock_path)
+            current = regular_file(lock_path)
+            if not os.path.samestat(held, current) or current.st_size != 0 or current.st_nlink != 1:
+                raise FileExistsError(lock_path)
+
+        validate()
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError('This music cue is already rendering in another worker.') from exc
+        validate()
+        yield
+    finally:
+        # Closing releases the native lock. Never unlink a path that may
+        # have been replaced by another process or belong to someone else.
+        os.close(descriptor)
+
+def _reject_other_cue_family(target, *, sound):
+    """Do not strand or mislabel another generator's pending WAV companions."""
+    suffixes = ('.music.json', '.mid', '.music-work') if sound else ('.sfx.json',)
+    for suffix in suffixes:
+        marker = target.with_name(target.stem + suffix)
+        try:
+            marker.lstat()
+        except FileNotFoundError:
+            continue
+        raise FileExistsError(f'Another audio generator owns this stem: {marker}. Choose a new WAV name.')
+
 
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3):
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
-    from filelock import FileLock, Timeout
     target = _output(output)
-    lock_path = local_path(target.with_name(target.name + '.music.lock'), must_exist=False)
-    lock = FileLock(lock_path)
-    try:
-        lock.acquire(timeout=0)
-    except Timeout as exc:
-        raise RuntimeError('This music cue is already rendering in another worker.') from exc
-    try:
+    with _audio_cue_lock(target):
+        _reject_other_cue_family(target, sound=False)
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
-                             max_output_bytes=max_output_bytes)
-    finally:
-        lock.release()
+                             max_output_bytes=max_output_bytes, description=description,
+                             **_direction_options(direction))
 
 
 def generate_music(output, **kwargs):
     """Convenient Path-returning adapter for a production cue."""
     return render_music(output, **kwargs)['path']
+
+
+def _publish_wave_and_receipts(source, target, companions, *, cancelled,
+                               expected_sha256=None, expected_companions=None,
+                               verify_retained=lambda: None):
+    """Publish the WAV last, validating staged and already moved companions."""
+    from .jobs import RenderCancelled, file_identity, sha256_file
+
+    def checked_hash(path, identity):
+        try:
+            return sha256_file(path, cancelled=cancelled, expected_identity=file_identity(identity))
+        except RenderCancelled as exc:
+            raise InterruptedError('Audio publication cancelled.') from exc
+
+    def snapshot(stage, destination, expected=None):
+        identity = regular_file(stage)
+        digest = checked_hash(stage, identity)
+        if expected is not None and digest != expected:
+            raise ValueError('Staged audio changed before publication.')
+        return stage, destination, identity, digest
+
+    expected_companions = expected_companions or {}
+    identities = [snapshot(stage, destination, expected_companions.get(stage))
+                  for stage, destination in companions]
+    final = snapshot(source, target, expected_sha256)
+    attempted = []
+
+    def moved(stage, destination, expected):
+        # A pre-existing hardlink can share an inode without a successful move.
+        # A successful no-replace rename removes the original stage name.
+        try:
+            stage.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            return False
+        try:
+            current = destination.lstat()
+        except FileNotFoundError:
+            return False
+        return os.path.samestat(current, expected)
+
+    def guard(entry, published=(), *, retained=False):
+        # The existing publication primitive calls this again after fsync.
+        # A rename may change ctime, so check moved companions by inode and
+        # bytes using a fresh verified reader rather than their old ctime.
+        if cancelled():
+            raise InterruptedError('Audio publication cancelled.')
+        if retained:
+            verify_retained()
+        for stage, destination, identity, digest in published:
+            current = regular_file(destination)
+            if not os.path.samestat(current, identity) or checked_hash(destination, current) != digest:
+                raise ValueError('Published audio companion changed before WAV publication.')
+        stage, _, identity, digest = entry
+        if checked_hash(stage, identity) != digest:
+            raise ValueError('Staged audio changed before publication.')
+        if cancelled():
+            raise InterruptedError('Audio publication cancelled.')
+        return False
+
+    try:
+        for entry in identities:
+            stage, destination, identity, _ = entry
+            attempted.append((stage, destination, identity))
+            publish_noreplace(stage, destination, cancelled=lambda: guard(entry))
+        _publish(source, target, cancelled=lambda: guard(final, identities, retained=True))
+    except BaseException:
+        if not moved(source, target, final[2]):
+            for stage, path, identity in attempted:
+                if moved(stage, path, identity):
+                    path.unlink()
+        raise
+
+
+def _sound_cue_frames(cue, duration, seed):
+    if cue not in SOUND_CUES or type(seed) is not int or not 0 <= seed <= 2**31 - 1:
+        raise ValueError('Choose a supported sound cue and a seed from 0 to 2147483647.')
+    return round(_number(duration, .01, 600, 'Sound cue duration in seconds') * 24000)
+
+
+def _check_sound_cue_capacity(target, frames):
+    # This is only a necessary lower bound, not a reservation of disk space.
+    if shutil.disk_usage(target.parent).free < frames * 2 + 44:
+        raise OSError('Insufficient free disk for the sound cue WAV.')
+
+
+def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
+    """Serialize WAV-last sound cue publication with the music renderer."""
+    target = _output(output)
+    frames = _sound_cue_frames(cue, duration, seed)
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
+    # Refuse known invalid work before creating even a coordination file.
+    # The locked implementation repeats capacity/cancellation checks.
+    _check_sound_cue_capacity(target, frames)
+    with _audio_cue_lock(target):
+        _reject_other_cue_family(target, sound=True)
+        return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
+                                       ffmpeg=ffmpeg, cancelled=cancelled)
+
+
+def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
+    """Create one procedural PCM sound cue with its own source receipt."""
+    from .ffmpeg import wav_info
+    from .jobs import _json_bytes, file_identity, sha256_file
+
+    frames = _sound_cue_frames(cue, duration, seed)
+    target, binary = _output(output), _binary(ffmpeg)
+    seconds = frames / 24000
+    if cue == 'door':
+        graph = (f'anoisesrc=c=brown:r=24000:a=0.6:d={seconds:.12g}:s={seed},'
+                 f'lowpass=f=500,afade=t=out:st=0:d={min(.4, seconds):.12g}')
+    elif cue == 'noise':
+        graph = f'anoisesrc=c=pink:r=24000:a=0.2:d={seconds:.12g}:s={seed}'
+    else:
+        frequency, envelope = (1700, 50) if cue == 'click' else (880, 5)
+        expression = f'0.35*sin(2*PI*{frequency}*t)*exp(-{envelope}*t)'
+        if cue == 'chime':
+            expression += '+0.12*sin(2*PI*1320*t)*exp(-4*t)'
+        graph = f"aevalsrc=exprs='{expression}':s=24000:d={seconds:.12g}"
+    metadata = local_path(target.with_suffix('.sfx.json'), must_exist=False)
+    # The receipt is published before WAV. A process loss between those
+    # moves can leave a valid receipt; retry only with the exact regenerated
+    # bytes and keep the original receipt inode untouched.
+    retained_identity = None
+    if metadata.exists():
+        retained = regular_file(metadata)
+        if retained.st_nlink != 1 or retained.st_size > 65536:
+            raise FileExistsError(metadata)
+        retained_identity = file_identity(retained)
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
+    _check_sound_cue_capacity(target, frames)
+    binary_identity = file_identity(regular_file(binary))
+    binary_digest = sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity)
+    with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:
+        root = Path(temporary)
+        rendered, receipt = root / 'cue.wav', root / 'provenance.json'
+        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+              '-filter_threads', '1', '-f', 'lavfi', '-i', graph, '-af', f'apad=whole_len={frames},atrim=end_sample={frames}',
+              '-ac', '1', '-ar', '24000', '-threads', '1', '-c:a', 'pcm_s16le', '-f', 'wav', '-n', rendered],
+             timeout=max(30, seconds), cancelled=cancelled, env=offline_environment(), output=rendered)
+        rendered_identity = file_identity(regular_file(rendered))
+        info = wav_info(rendered)
+        if (info.frames, info.rate, info.channels) != (frames, 24000, 1):
+            raise ValueError('The generated cue does not match its expected mono PCM geometry.')
+        rendered_digest = sha256_file(rendered, cancelled=cancelled, expected_identity=rendered_identity)
+        provenance = {'schema_version': 1, 'engine': 'procedural-sfx', 'cue': cue,
+                      'frames': frames, 'sample_rate': 24000, 'seed': seed,
+                      'sha256': rendered_digest,
+                      'ffmpeg_sha256': binary_digest,
+                      'rights': 'Original procedural cue synthesized from numeric settings.'}
+        receipt_digest = hashlib.sha256(_json_bytes(provenance)).hexdigest()
+        def verify_retained():
+            if retained_identity is not None:
+                current = regular_file(metadata)
+                if (current.st_nlink != 1 or file_identity(current) != retained_identity
+                        or sha256_file(metadata, cancelled=cancelled,
+                                       expected_identity=retained_identity) != receipt_digest):
+                    raise FileExistsError(metadata)
+
+        verify_retained()
+        companions = [] if retained_identity is not None else [(receipt, metadata)]
+        if companions:
+            _atomic_json(receipt, provenance)
+        # Recheck both identities after preparing the receipt. These are
+        # persistent-change boundary checks, not immutable process-launch pins.
+        def verify_runtime():
+            if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+                raise RuntimeError('The local FFmpeg executable changed during sound cue generation.')
+
+        def verify_publication():
+            verify_retained()
+            # The WAV-last helper repeats this after flushing the staged WAV.
+            verify_runtime()
+
+        verify_runtime()
+        if sha256_file(rendered, cancelled=cancelled, expected_identity=rendered_identity) != rendered_digest:
+            raise RuntimeError('The sound cue changed before publication.')
+        if cancelled():
+            raise InterruptedError('Sound cue generation cancelled.')
+        _publish_wave_and_receipts(rendered, target, companions, cancelled=cancelled,
+                                   expected_sha256=rendered_digest,
+                                   expected_companions={receipt: receipt_digest},
+                                   verify_retained=verify_publication)
+    return {'path': target, 'manifest': metadata, 'provenance': provenance}

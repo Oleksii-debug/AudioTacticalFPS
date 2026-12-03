@@ -31,6 +31,31 @@ def text(value, label, *, maximum=8192, empty=False):
     return value
 
 
+def _check_argument_depth(value, depth=0):
+    # The existing structured production schema is far shallower. Bound the
+    # work before the JSON roundtrip, independent of Python's recursion limit.
+    if depth > 64:
+        raise ValueError('Tool arguments must be bounded JSON data.')
+    if isinstance(value, dict):
+        children = value.values()
+    elif isinstance(value, (list, tuple)):
+        children = value
+    else:
+        return
+    for item in children:
+        _check_argument_depth(item, depth + 1)
+
+
+def valid_time_budget(value):
+    """Keep live and saved assistant time allowances under one numeric contract."""
+    if type(value) not in (int, float) or value <= 0:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def local_path(value, *, must_exist=True):
     """Reject links and network paths at every action, not just plan creation."""
     p = Path(value).expanduser().absolute()
@@ -72,8 +97,13 @@ class Scope:
             raise ValueError('Invalid assistant file budget.')
         if type(self.max_bytes) is not int or self.max_bytes < 1:
             raise ValueError('Invalid assistant byte budget.')
-        if type(self.max_seconds) not in (int, float) or not math.isfinite(self.max_seconds) or self.max_seconds <= 0:
+        if not valid_time_budget(self.max_seconds):
             raise ValueError('Invalid assistant time budget.')
+        if (not isinstance(self.input_roots, (list, tuple))
+                or len(self.input_roots) > self.max_files
+                or any(not isinstance(p, (str, os.PathLike)) or not str(p).strip()
+                       for p in self.input_roots)):
+            raise ValueError('Invalid assistant input roots.')
         object.__setattr__(self, 'input_roots', tuple(local_path(p) for p in self.input_roots))
         if self.output_root is not None:
             output = local_path(self.output_root)
@@ -113,18 +143,25 @@ class Step:
     arguments: dict = field(default_factory=dict)
 
     def __post_init__(self):
-        if self.tool not in TOOLS:
+        if not isinstance(self.tool, str) or self.tool not in TOOLS:
             raise ValueError('The assistant tool is not allowed.')
         if type(self.arguments) is not dict:
             raise ValueError('Tool arguments must be an object.')
         # JSON roundtrip rejects executable/opaque objects and non-finite numbers.
-        encoded = canonical(self.arguments)
-        if len(encoded.encode('utf-8')) > 4 * 1024 * 1024:
-            raise ValueError('Assistant step exceeds the text budget.')
-        object.__setattr__(self, 'arguments', json.loads(encoded))
+        try:
+            _check_argument_depth(self.arguments)
+            encoded = canonical(self.arguments)
+            size = len(encoded.encode('utf-8'))
+            if size > 4 * 1024 * 1024:
+                raise ValueError('Assistant step exceeds the text budget.')
+            decoded = json.loads(encoded)
+        except (TypeError, RecursionError, UnicodeError) as exc:
+            raise ValueError('Tool arguments must be bounded JSON data.') from exc
+        object.__setattr__(self, 'arguments', decoded)
 
     def to_dict(self):
-        return {'tool': self.tool, 'arguments': self.arguments}
+        # Review/edit callers receive detached JSON, never aliases into a plan.
+        return {'tool': self.tool, 'arguments': json.loads(canonical(self.arguments))}
 
 
 @dataclass(frozen=True)
@@ -169,11 +206,15 @@ class Plan:
             if type(raw_scope) is not dict:
                 raise ValueError('Assistant scope is required.')
             scope = Scope(**raw_scope)
+        elif not isinstance(scope, Scope):
+            raise ValueError('Assistant scope is required.')
         elif raw_scope is not None and raw_scope != scope.to_dict():
             raise PermissionError('A proposed plan cannot expand the selected permissions.')
         raw_steps = value.get('steps')
         if type(raw_steps) is not list:
             raise ValueError('Assistant steps must be an array.')
+        if not 1 <= len(raw_steps) <= scope.max_steps:
+            raise ValueError('The plan is empty or exceeds the selected step budget.')
         steps = []
         for s in raw_steps:
             if type(s) is not dict or set(s) - {'tool', 'arguments'} or 'tool' not in s:

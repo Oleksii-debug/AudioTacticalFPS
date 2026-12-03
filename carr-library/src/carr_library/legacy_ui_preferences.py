@@ -10,10 +10,10 @@ import json
 import math
 import os
 from pathlib import Path
-from .backup_files import optional_present
 import re
 
-from .backup_files import local_path, regular
+from .backup_files import local_path, optional_present, regular
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
 
 PROGRESS = 'state/ui/progress.json'
 SHORTCUTS = 'state/ui/shortcuts.json'
@@ -116,7 +116,7 @@ VALIDATORS = {PROGRESS: (MAX_PROGRESS_BYTES, decode_progress),
 
 def _identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 @dataclass(frozen=True)
@@ -142,8 +142,10 @@ def read_snapshot(root, name):
     with os.fdopen(os.open(path, flags), 'rb') as stream:
         if _identity(os.fstat(stream.fileno())) != before:
             raise ValueError('Canonical preferences changed while opening.')
+        native_before = stream_change_time(stream)
         raw = stream.read(maximum + 1)
-        if _identity(os.fstat(stream.fileno())) != before:
+        if (stream_change_time(stream) != native_before
+                or _identity(os.fstat(stream.fileno())) != before):
             raise ValueError('Canonical preferences changed while reading.')
     if len(raw) != before[4] or _identity(regular(path)) != before:
         raise ValueError('Canonical preferences changed while reading.')

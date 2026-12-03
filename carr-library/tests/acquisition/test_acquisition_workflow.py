@@ -352,3 +352,119 @@ def test_copy_publication_fallback_never_overwrites_and_cancels_cleanly(tmp_path
     with pytest.raises(InterruptedError):
         service._publish_file(source, target, lambda: checks.pop(0))
     assert not target.exists() and source.read_bytes() == b'A' * 200000
+
+
+@pytest.mark.parametrize('name', (
+    'CON.research.pdf', 'PRN.paper.backup', 'NUL.metadata.json',
+    'COM1.research.pdf', 'LPT9.research.pdf', 'COM\u00b9', 'LPT\u00b2',
+    'CONIN$', 'CONOUT$.paper', 'invalid\ud800',
+))
+def test_nonportable_download_name_is_rejected_before_transfer(sample, tmp_path, name):
+    app, workspace, transfers = sample
+    preview = lookup(app, workspace, oa=True)
+    with pytest.raises(ValueError, match='portable'):
+        app.acquire_doi_source(workspace, preview, 0, tmp_path / name,
+            online_allowed=True, rights_confirmed=True)
+    assert transfers.downloads == []
+    assert not app.browse(workspace) and references(app, workspace) == ()
+    assert not tuple(tmp_path.glob('.carr-acquire-*'))
+
+
+@pytest.mark.parametrize('component', ('document.pdf', 'provenance.json'))
+@pytest.mark.parametrize('boundary', ('before_move', 'before_completion'))
+def test_changed_download_cannot_publish_a_successful_receipt(
+        sample, tmp_path, monkeypatch, component, boundary):
+    from carr_library.acquisition import service
+    app, workspace, transfers = sample
+    transfers.pdf = pdf_bytes()
+    preview = lookup(app, workspace, oa=True)
+    target = tmp_path / 'changed-source'
+    changed = []
+
+    def mutate(path):
+        original = path.read_bytes()
+        if component == 'document.pdf':
+            # A different valid PDF version, same byte extent: parser success
+            # must not substitute for the acquired source's exact checksum.
+            replacement = original.replace(b'%PDF-1.3', b'%PDF-1.7', 1)
+            assert replacement != original and len(replacement) == len(original)
+        else:
+            replacement = original.replace(b'Synthetic railway study',
+                                           b'Altered   railway study', 1)
+            assert replacement != original and len(replacement) == len(original)
+        path.write_bytes(replacement)
+        changed.append(path)
+
+    publish = service._publish_file
+    sync_directory = service._sync_directory
+
+    def publish_with_change(source, destination, cancelled, **kwargs):
+        if boundary == 'before_move' and source.name == component:
+            mutate(source)
+        return publish(source, destination, cancelled, **kwargs)
+
+    def sync_with_change(path):
+        sync_directory(path)
+        if (boundary == 'before_completion' and path == target
+                and (target / '.acquisition-incomplete').exists() and not changed):
+            mutate(target / component)
+
+    monkeypatch.setattr(service, '_publish_file', publish_with_change)
+    monkeypatch.setattr(service, '_sync_directory', sync_with_change)
+    with pytest.raises((ValueError, RuntimeError), match='changed|verified|checksum'):
+        app.acquire_doi_source(workspace, preview, 0, target,
+            online_allowed=True, rights_confirmed=True)
+    assert len(changed) == 1
+    assert not app.browse(workspace) and references(app, workspace) == ()
+    assert not target.exists()
+    assert not tuple(tmp_path.glob('.carr-acquire-*'))
+
+
+@pytest.mark.parametrize('component', ('document.pdf', 'provenance.json'))
+def test_failed_download_cleanup_preserves_a_replacement_file(sample, tmp_path, monkeypatch, component):
+    from carr_library.acquisition import service
+    app, workspace, transfers = sample
+    preview = lookup(app, workspace, oa=True)
+    target = tmp_path / 'replaced-source'
+    replacement = tmp_path / 'replacement.bin'
+    replacement.write_bytes(b'Independent file that must survive cleanup')
+    original_sync = service._sync_directory
+    injected = []
+
+    def replace_before_completion(path):
+        original_sync(path)
+        if path == target and not injected:
+            replacement.replace(target / component)
+            injected.append(True)
+
+    monkeypatch.setattr(service, '_sync_directory', replace_before_completion)
+    with pytest.raises((ValueError, RuntimeError), match='changed|verified|checksum'):
+        app.acquire_doi_source(workspace, preview, 0, target,
+            online_allowed=True, rights_confirmed=True)
+    assert injected and (target / component).read_bytes() == b'Independent file that must survive cleanup'
+    assert (target / '.acquisition-incomplete').is_file()
+    assert not app.browse(workspace) and references(app, workspace) == ()
+
+
+def test_post_completion_flush_failure_keeps_the_verified_download(sample, tmp_path, monkeypatch):
+    from carr_library.acquisition import service
+    app, workspace, transfers = sample
+    transfers.pdf = pdf_bytes()
+    preview = lookup(app, workspace, oa=True)
+    target = tmp_path / 'completed-source'
+    original_sync = service._sync_directory
+
+    def fail_after_completion(path):
+        if path == target and not (target / '.acquisition-incomplete').exists():
+            raise OSError('Synthetic final directory flush failure')
+        original_sync(path)
+
+    monkeypatch.setattr(service, '_sync_directory', fail_after_completion)
+    with pytest.raises(OSError, match='final directory flush'):
+        app.acquire_doi_source(workspace, preview, 0, target,
+            online_allowed=True, rights_confirmed=True)
+    assert (target / 'document.pdf').read_bytes() == transfers.pdf
+    receipt = json.loads((target / 'provenance.json').read_text(encoding='utf-8'))
+    assert receipt['sha256'] == sha256(transfers.pdf).hexdigest()
+    assert not (target / '.acquisition-incomplete').exists()
+    assert not app.browse(workspace) and references(app, workspace) == ()

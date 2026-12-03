@@ -74,12 +74,14 @@ class _Budget:
     def read(self, path, maximum):
         _check(self.cancelled)
         info = regular(path)
-        if info.st_size > maximum:
+        if not 0 < info.st_size <= maximum:
             raise ValueError('Operation checkpoint exceeds its metadata budget.')
         self.bytes += info.st_size
         if self.bytes > _MAX_METADATA_BYTES:
             raise ResourceStateError('Saved operation metadata exceeds the dashboard read budget.')
-        value = read_json(path, limit=maximum)
+        # A concurrent atomic replacement must not exceed the bytes just
+        # charged to this dashboard, even if it fits the per-record maximum.
+        value = read_json(path, limit=info.st_size)
         _check(self.cancelled)
         return value
 
@@ -275,7 +277,7 @@ class OperationFacade:
                     or type(data.get('run_key')) is not str or not _HASH.fullmatch(data['run_key'])
                     or type(data.get('source_sha256')) is not str or not _HASH.fullmatch(data['source_sha256'])
                     or type(data.get('state')) is not str
-                    or data['state'] not in ('running', 'complete', 'cancelled', 'failed')):
+                    or data['state'] not in ('running', 'paused', 'complete', 'cancelled', 'failed')):
                 raise ValueError('Invalid managed render checkpoint.')
             status = data['state']
             if 'completed_steps' in data:
@@ -327,12 +329,18 @@ class OperationFacade:
             self._controls(kind, status, bound=bound), path.relative_to(self.root).as_posix(), unit=unit)
 
     def _live(self, values, *, cancelled):
+        _check(cancelled)
         if self.broker is None:
-            return tuple(values)
+            result = tuple(values)
+            _check(cancelled)
+            return result
         active = {row['operation_id'] for row in resource_view(
             self.broker.snapshot(cancelled=cancelled))['leases']}
         # Non-heavy and older operations may not participate in this broker.
-        return tuple(replace(value, live=True) if value.key in active else value for value in values)
+        result = tuple(replace(value, live=True) if value.key in active else value for value in values)
+        self._validate_scope()
+        _check(cancelled)
+        return result
 
     def list(self, *, workspace=None, limit=1000, cancelled=lambda: False):
         self._validate_scope()
@@ -375,17 +383,24 @@ class OperationFacade:
         return self._live(sorted(values, key=lambda row: (row.kind, row.id))[:limit], cancelled=cancelled)
 
     def get(self, kind, identity, *, workspace=None, cancelled=lambda: False):
+        _check(cancelled)
+        self._validate_scope()
         self._authorize(workspace)
+        _check(cancelled)
         value = self._read_view(kind, identity, _Budget(cancelled))
         if workspace is not None and value.workspace not in (None, workspace):
             raise PermissionError('The saved operation belongs to another workspace.')
         return self._live((value,), cancelled=cancelled)[0]
 
     def resources(self, *, cancelled=lambda: False):
+        _check(cancelled)
         self._validate_scope()
         if self.broker is None:
             raise ResourceStateError('Open the resource coordinator to inspect live reservations.')
-        return resource_view(self.broker.snapshot(cancelled=cancelled))
+        result = resource_view(self.broker.snapshot(cancelled=cancelled))
+        self._validate_scope()
+        _check(cancelled)
+        return result
 
     def control(self, kind, identity, action, *, workspace=None, cancelled=lambda: False):
         if action not in ('pause', 'cancel'):
@@ -407,6 +422,9 @@ class OperationFacade:
                 service = AssistantService(self.app)
             self.services[kind] = service
         self._validate_scope()
+        # Service construction or scope validation can block. Stop before
+        # sending the control request; never reinterpret an already sent one.
+        _check(cancelled)
         if kind == 'asr':
             service.control(identity, 'stop' if action == 'cancel' else 'pause')
         elif kind == 'media':

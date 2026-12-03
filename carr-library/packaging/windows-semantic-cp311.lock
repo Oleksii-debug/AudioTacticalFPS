@@ -1,3 +1,7 @@
+# Reviewed native COM fallback for installed SAPI 5 voices.
+comtypes==1.5.0 \
+    --hash=sha256:c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5
+
 defusedxml==0.7.1 \
     --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
 annotated-doc==0.0.7 \
@@ -1182,3 +1186,7 @@ cffi==2.1.1 \
     --hash=sha256:42f6930c31dc7f50732c9ae793c2786c7b6b044195967bbdde40bb9be81c4cc0
 pycparser==3.12 \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+
+# Optional automatic OCR detector in the FULL profile; reuses NumPy 2.3.5 above.
+py3langid==0.4.0 \
+    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616

@@ -1,0 +1,54 @@
+{
+  "schema": "resonance-ordered-selection-independent-review/1",
+  "verdict": "ACCEPT_SOURCE_FIX",
+  "source_commit": "5af8643ab502f035fbd992c0901f9c5d61285eb7",
+  "source_tree": "a0eaaa0782d614974ccdae65003a4f7bd15ce862",
+  "base_commit": "bf08c90c4f617e7dff50de7af7ee95c93236ca1a",
+  "donor": "afdd33e7eb5733548129ac678d90842eb448d0f7",
+  "review_mode": "read-only; no tests repeated",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "sha256": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e",
+      "exact_change": "only the donor freeze-loop hunk; entire remaining file byte-for-byte unchanged"
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_ordered_selection_snapshot.py",
+      "sha256": "440b3a68d43f5db585e062161438a16f6ae677b68cdd36e58d313bde2d0e8495",
+      "exact_donor": true
+    }
+  ],
+  "outside_capture_sources_ast_unchanged": true,
+  "findings": [
+    "The outer exact list/tuple and 1..32 bound are still admitted before copying. Each exact dict is field/kind checked and copied before any guard or cancellation callback is invoked.",
+    "The ordered private list and copied dictionaries prevent later caller callbacks from removing, reversing, appending, replacing or retargeting the admitted selections. Valid selection fields are scalar; downstream exact type checks and source authority checks remain in effect.",
+    "The shared budget is established before copying, and check() still runs before every actual capture, during source work, every final validation and before returning. Initial cancellation opens no source and returns no partial capture.",
+    "Current stricter chapter ordinal/type/equality guards, complete fragment admission, inclusive deadline arithmetic, source title checks, duplicate-range rejection and total-character bounds were preserved byte-for-byte, unlike copying the older whole donor file.",
+    "Final validation of every earlier source remains after the last capture, preserving revocation/drift and exact-source checks.",
+    "New donor tests exercise eight actual callback mutation kinds for both guard and cancelled, asserting original two ordered source argument sets and outputs; the pre-cancel case asserts no capture. Their _capture/_validate_current stubs isolate ordering; the existing full book_source suite separately exercises real reading desk/repository/EPUB/source-drift behavior."
+  ],
+  "author_evidence": {
+    "receipt": "readiness-book-selection-source-qualification.json",
+    "sha256": "4a898084d6f1f0863b11d0bee54f5c77573c355fe828f87288bc52859d28eadc",
+    "logs": [
+      {
+        "file": "readiness-book-selection-baseline.log",
+        "sha256": "605e1e901b06d45a95050f81d77c8f9f6080b565df8db5730ae162c0955bb755"
+      },
+      {
+        "file": "readiness-book-selection-final.log",
+        "sha256": "5f589309986a1e368990495d75c942de4b5e37198e262e5668de2cebaca6d9d6"
+      }
+    ],
+    "baseline_passed": 1,
+    "baseline_failed": 16,
+    "final_distinct_passed": 152,
+    "final_failed": 0,
+    "final_skipped": 0,
+    "full_modules": 6
+  },
+  "limits": [
+    "Independent reviewer did not execute tests.",
+    "This source fix does not establish native Windows, NVDA, model, final package or installation acceptance."
+  ]
+}

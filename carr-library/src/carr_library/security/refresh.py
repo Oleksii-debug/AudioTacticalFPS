@@ -6,6 +6,7 @@ returns signed bytes. Requests contain no library paths, documents or searches.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 from dataclasses import dataclass
 import os
 import random
@@ -16,7 +17,7 @@ from typing import Protocol
 
 from .credentials import validate_profile_id, validate_reference
 from ..delivery_contract import Capability, ProviderCapabilities, Readiness, provider_status
-from ._files import TrustError, atomic_write, json_bytes, json_value, locked, read_bytes
+from ._files import BusyError, TrustError, atomic_write, json_bytes, json_value, locked, read_bytes
 from .entitlements import EntitlementStore, ReviewRequired
 
 
@@ -46,7 +47,7 @@ class RefreshWorker:
         validate_profile_id(profile_id)
         validate_reference(credential_reference, profile_id)
         self._check_provider(transport)
-        if not 0 < timeout_seconds <= 60:
+        if type(timeout_seconds) not in (int, float) or not 0 < timeout_seconds <= 60:
             raise TrustError('Invalid authority timeout.')
         self.store, self.transport = store, transport
         self.profile_id = profile_id
@@ -60,6 +61,9 @@ class RefreshWorker:
         self._cancel = None
         self._last = 'Automatic renewal has not run.'
         self._schedule = self._load()
+        self._schedule_dirty = False
+        if self._schedule['review']:
+            self._last = 'Renewal requires explicit review. The last verified entitlement is retained.'
 
     @staticmethod
     def _check_provider(provider):
@@ -89,10 +93,32 @@ class RefreshWorker:
         with self._guard:
             return self._checking or (self._thread is not None and self._thread.is_alive())
 
+    def _reload_schedule(self):
+        # The active-operation lease serializes admission and schedule commits.
+        # A second worker may have advanced durable backoff or review since
+        # this instance was created. Never discard an unsaved local guard.
+        was_review = self._schedule['review']
+        durable = self._load()
+        if not self._schedule_dirty or durable == self._schedule:
+            self._schedule = durable
+            self._schedule_dirty = False
+        else:
+            local = self._schedule
+            self._schedule = {'version': 1,
+                'failures': max(local['failures'], durable['failures']),
+                'next_attempt': max(local['next_attempt'], durable['next_attempt']),
+                'review': local['review'] or durable['review']}
+        if self._schedule['review'] != was_review:
+            with self._guard:
+                self._last = ('Renewal requires explicit review. The last verified entitlement is retained.'
+                              if self._schedule['review'] else
+                              'Renewal review acknowledged by another client. The last verified entitlement is retained.')
+
     def _save(self, value):
         with locked(self.store.root, '.refresh.lock'):
             atomic_write(self.path, json_bytes(value))
         self._schedule = value
+        self._schedule_dirty = False
 
     def tick(self, *, manual=False, cancelled=lambda: False):
         """Admit one due renewal from a background host or existing user job.
@@ -100,14 +126,34 @@ class RefreshWorker:
         Local vault/file/signature checks can block, so GUI callbacks must use
         IdleRenewalHost or the application's existing job executor.
         """
+        if type(manual) is not bool:
+            raise TrustError('Manual renewal admission must be explicit.')
         with self._guard:
             if self._stop.is_set() or cancelled() or self._checking or (self._thread is not None and self._thread.is_alive()):
                 return False
+            # Publish cancellation authority before any potentially blocking
+            # provider/vault admission, not only after those checks finish.
+            admission = threading.Event()
+            self._cancel = admission
             self._checking = True
+        lease = ExitStack()
+        transferred = False
         try:
+            try:
+                lease.enter_context(locked(self.store.root, '.refresh-active.lock'))
+            except BusyError:
+                return False
+            if self._stop.is_set() or admission.is_set() or cancelled():
+                return False
             self._check_provider(self.transport)
+            if self._stop.is_set() or admission.is_set() or cancelled():
+                return False
+            self._reload_schedule()
+            if self._stop.is_set() or admission.is_set() or cancelled():
+                return False
             grant = self.store.current()
-            if grant is None or not grant.needs_refresh:
+            if (self._stop.is_set() or admission.is_set() or cancelled()
+                    or grant is None or not grant.needs_refresh):
                 return False
             now = int(self.clock())
             due = self._schedule['next_attempt'] or grant.issued_at + grant.refresh_interval
@@ -117,19 +163,36 @@ class RefreshWorker:
                                      grant.entitlement_id, grant.sequence, secrets.token_hex(16),
                                      self.profile_id, self.credential_reference, self.timeout_seconds)
             with self._guard:
-                # Closing while the local vault was busy cannot grant a late
-                # request authority to start a connection.
-                if self._stop.is_set() or cancelled():
+                # Reuse the same cancellation event throughout admission and
+                # execution: a cancelled local check cannot grant a late connection.
+                if self._stop.is_set() or admission.is_set() or cancelled():
                     return False
-                self._cancel = threading.Event()
-                self._last = 'Checking the configured authority in the background.'
-                self._thread = threading.Thread(target=self._run, args=(request, self._cancel),
+                self._thread = threading.Thread(target=self._run_with_lease, args=(request, admission, lease),
                                                 name='carr-entitlement-refresh', daemon=True)
-                self._thread.start()
+                self._last = 'Checking the configured authority in the background.'
+                try:
+                    self._thread.start()
+                except Exception:
+                    admission.set()
+                    self._thread = None
+                    self._last = 'Automatic renewal could not start. The last verified entitlement is retained.'
+                    raise TrustError(self._last) from None
+                transferred = True
                 return True
         finally:
-            with self._guard:
-                self._checking = False
+            try:
+                if not transferred:
+                    lease.close()
+            finally:
+                with self._guard:
+                    self._checking = False
+
+    def _run_with_lease(self, request, cancelled, lease):
+        # Keep the OS lock through even an uncooperative transport, protected
+        # state publication and schedule save. close() only cancels; it does
+        # not transfer the lock while the operation can still finish.
+        with lease:
+            self._run(request, cancelled)
 
     def _run(self, request, cancelled):
         deadline = time.monotonic() + request.timeout_seconds
@@ -138,6 +201,22 @@ class RefreshWorker:
                 raise InterruptedError('Renewal was cancelled before protected publication.')
             if time.monotonic() >= deadline:
                 raise TimeoutError('The authority exceeded its time budget.')
+        # Persist an uncertainty barrier before any authority request. If the
+        # process dies or outcome persistence fails, other workers must not
+        # silently retry with an unknown outcome (including changed terms).
+        previous = self._schedule.copy()
+        pending = {'version': 1, 'failures': previous['failures'],
+                   'next_attempt': 0, 'review': True}
+        try:
+            guard()
+        except (InterruptedError, TimeoutError):
+            return
+        try:
+            self._save(pending)
+        except (TrustError, OSError):
+            with self._guard:
+                self._last = 'Renewal was not sent because its safety state could not be saved.'
+            return
         try:
             guard()
             raw = self.transport.renew(request, cancelled)
@@ -147,24 +226,34 @@ class RefreshWorker:
                      'review': False}
             message = 'The signed entitlement was refreshed without changing accepted terms.'
         except ReviewRequired:
-            value = {'version': 1, 'failures': min(32, self._schedule['failures'] + 1),
+            value = {'version': 1, 'failures': min(32, previous['failures'] + 1),
                      'next_attempt': 0, 'review': True}
             message = 'The authority response needs explicit review. The last verified entitlement is retained.'
         except Exception:
-            # Transport exceptions may contain authorization headers or URLs.
-            # Keep only a fixed, nonsecret diagnostic in accessible status.
-            count = min(32, self._schedule['failures'] + 1)
-            jitter = min(1.0, max(0.0, float(self.jitter())))
-            delay = min(3600, 60 * 2 ** min(count - 1, 6))
-            value = {'version': 1, 'failures': count,
-                     'next_attempt': int(self.clock()) + int(delay * (0.8 + 0.4 * jitter)), 'review': False}
-            message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
-        if self._stop.is_set() or cancelled.is_set():
-            return
+            # Orderly cancellation retains the prior schedule. A review result
+            # above is never discarded just because cancellation arrived late.
+            if self._stop.is_set() or cancelled.is_set():
+                value = previous
+                message = 'Renewal was cancelled. The last verified entitlement is retained.'
+            else:
+                # Transport exceptions may contain credentials; retain only a
+                # fixed diagnostic. Compute backoff from the pre-request state.
+                count = min(32, previous['failures'] + 1)
+                jitter = min(1.0, max(0.0, float(self.jitter())))
+                delay = min(3600, 60 * 2 ** min(count - 1, 6))
+                value = {'version': 1, 'failures': count,
+                         'next_attempt': int(self.clock()) + min(3600, int(delay * (0.8 + 0.4 * jitter))),
+                         'review': False}
+                message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
         try:
             self._save(value)
         except (TrustError, OSError):
-            message = 'Renewal finished, but its retry schedule could not be saved. Review client settings.'
+            # The durable pre-request review barrier remains unless the outcome
+            # was already atomically published. Never reopen local admission
+            # on an ambiguous write; a host must explicitly review/recover.
+            self._schedule = pending
+            self._schedule_dirty = True
+            message = 'Renewal finished, but its outcome could not be saved. Review client settings.'
         with self._guard:
             self._last = message
 
@@ -175,10 +264,13 @@ class RefreshWorker:
                 raise TrustError('Wait for the current renewal to finish.')
             self._checking = True
         try:
-            grant = self.store.current()
-            self._save({'version': 1, 'failures': 0,
-                        'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
-                        'review': False})
+            with locked(self.store.root, '.refresh-active.lock'):
+                grant = self.store.current()
+                self._save({'version': 1, 'failures': 0,
+                            'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
+                            'review': False})
+                with self._guard:
+                    self._last = 'Renewal review acknowledged. The last verified entitlement is retained.'
         finally:
             with self._guard:
                 self._checking = False
@@ -187,7 +279,10 @@ class RefreshWorker:
         self._stop.set()
         self.cancel_current()
         thread = self._thread
-        if thread is not None:
+        # Admission may have published a Thread before start() settles.
+        # Never join an unstarted thread (or the current worker). The stop
+        # event already bars any subsequent transport or protected publication.
+        if thread is not None and thread is not threading.current_thread() and thread.is_alive():
             thread.join(max(0, min(1.0, timeout)))
         # An uncooperative owner transport cannot block shutdown or cause a
         # second thread storm. It remains one daemon, and late replies are ignored.
@@ -242,7 +337,7 @@ class IdleRenewalHost:
                 return
             if self._idle.is_set():
                 try:
-                    self.worker.tick()
+                    self.worker.tick(cancelled=lambda: self._stop.is_set() or not self._idle.is_set())
                 except Exception:
                     # Provider/vault diagnostics can include credentials.
                     with self.worker._guard:

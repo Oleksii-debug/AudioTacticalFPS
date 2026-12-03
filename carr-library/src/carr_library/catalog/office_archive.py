@@ -7,6 +7,7 @@ from io import BytesIO
 from pathlib import PureWindowsPath
 import ntpath
 import stat
+import struct
 import unicodedata
 import zipfile
 import zlib
@@ -34,6 +35,10 @@ FORMATS = {
 
 
 def _reserved(part):
+    # Keep the same Windows filename policy on Python 3.11/3.12, whose
+    # pathlib fallback checks device names but not all forbidden characters.
+    if any(char in '<>"|?*' for char in part):
+        return True
     checker = getattr(ntpath, "isreserved", None)
     return checker(part) if checker else PureWindowsPath(part).is_reserved()
 
@@ -53,6 +58,111 @@ def _name(info):
     return unicodedata.normalize('NFC', '/'.join(parts)).casefold()
 
 
+def _local_sizes(extra, compressed, expanded):
+    """Resolve the local ZIP64 size fields when their 32-bit slots overflow."""
+    if 0xffffffff not in (compressed, expanded):
+        return compressed, expanded
+    extended = None
+    cursor = 0
+    while cursor < len(extra):
+        if cursor + 4 > len(extra):
+            raise ValueError('truncated archive local extra field')
+        tag, length = struct.unpack_from('<HH', extra, cursor)
+        cursor += 4
+        if cursor + length > len(extra):
+            raise ValueError('truncated archive local extra field')
+        if tag == 1:
+            if extended is not None:
+                raise ValueError('duplicate archive ZIP64 local extra field')
+            extended = extra[cursor:cursor + length]
+        cursor += length
+    needed = 8 * sum(size == 0xffffffff for size in (compressed, expanded))
+    if extended is None or len(extended) < needed:
+        raise ValueError('missing archive ZIP64 local sizes')
+    cursor = 0
+    if expanded == 0xffffffff:
+        expanded, = struct.unpack_from('<Q', extended, cursor)
+        cursor += 8
+    if compressed == 0xffffffff:
+        compressed, = struct.unpack_from('<Q', extended, cursor)
+    return compressed, expanded
+
+
+def _check_member(raw, archive, info, end_offset):
+    """Qualify the complete compressed extent, not only ZipExtFile's view.
+
+    ZipExtFile can stop at the advertised expanded length and accept a CRC
+    for a prefix even when the underlying stream expands further.
+    """
+    # Retain zipfile's local name, unsupported flags and overlap checks.
+    with archive.open(info):
+        pass
+    raw.seek(info.header_offset)
+    header = raw.read(30)
+    if len(header) != 30 or header[:4] != b'PK\x03\x04':
+        raise ValueError('invalid archive local header')
+    flags, method = struct.unpack_from('<HH', header, 6)
+    if (flags, method) != (info.flag_bits, info.compress_type):
+        raise ValueError('archive local flags or compression mismatch')
+    crc, compressed, expanded = struct.unpack_from('<III', header, 14)
+    extended = 0xffffffff in (compressed, expanded)
+    name_size, extra_size = struct.unpack_from('<HH', header, 26)
+    raw.seek(name_size, 1)
+    extra = raw.read(extra_size)
+    if len(extra) != extra_size or raw.tell() + info.compress_size > end_offset:
+        raise ValueError('archive member exceeds local record boundary')
+    compressed, expanded = _local_sizes(extra, compressed, expanded)
+    receipt = (info.CRC, info.compress_size, info.file_size)
+    local = (crc, compressed, expanded)
+    descriptor = bool(flags & 8)
+    if ((not descriptor and local != receipt) or
+            (descriptor and any(value not in (0, expected)
+                                for value, expected in zip(local, receipt)))):
+        raise ValueError('archive local receipt mismatch')
+    if method == zipfile.ZIP_STORED and info.compress_size != info.file_size:
+        raise ValueError('archive stored size mismatch')
+
+    remaining, count, actual_crc = info.compress_size, 0, 0
+    decoder = zlib.decompressobj(-15) if method == zipfile.ZIP_DEFLATED else None
+    block = 64 * 1024
+
+    def accept(chunk):
+        nonlocal count, actual_crc
+        count += len(chunk)
+        if count > info.file_size:
+            raise ValueError('archive expansion exceeds declared size')
+        actual_crc = zlib.crc32(chunk, actual_crc)
+
+    while remaining:
+        chunk = raw.read(min(block, remaining))
+        if not chunk:
+            raise ValueError('truncated archive compressed member')
+        remaining -= len(chunk)
+        if decoder is None:
+            accept(chunk)
+            continue
+        while True:
+            output = decoder.decompress(chunk, min(block, info.file_size - count + 1))
+            accept(output)
+            if decoder.eof:
+                if decoder.unused_data or decoder.unconsumed_tail or remaining:
+                    raise ValueError('trailing archive deflate bytes')
+                break
+            chunk = decoder.unconsumed_tail
+            if not chunk and not output:
+                break
+    if decoder is not None and not decoder.eof:
+        raise ValueError('incomplete archive deflate stream')
+    if (count, actual_crc) != (info.file_size, info.CRC):
+        raise ValueError('archive size or CRC mismatch')
+    if descriptor:
+        fmt = '<IQQ' if extended or max(info.compress_size, info.file_size) >= 0xffffffff else '<III'
+        expected = struct.pack(fmt, *receipt)
+        actual = raw.read(min(len(expected) + 4, end_offset - raw.tell()))
+        if not (actual.startswith(expected) or actual.startswith(b'PK\x07\x08' + expected)):
+            raise ValueError('archive data descriptor mismatch')
+
+
 def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
                     max_members=MAX_MEMBERS, max_member=MAX_MEMBER) -> str:
     """Check container structure, resource budget and member CRCs, not contents.
@@ -60,11 +170,14 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
     Required filenames are format hints; actual XML/content validity remains
     the extractor's responsibility. Only ZIP_STORED and ZIP_DEFLATED accepted.
     """
-    if suffix not in FORMATS or not 0 < max_expanded <= MAX_EXPANDED or not 0 < max_member <= MAX_MEMBER or not 0 < max_members <= MAX_MEMBERS:
+    limits = ((max_expanded, MAX_EXPANDED), (max_member, MAX_MEMBER),
+              (max_members, MAX_MEMBERS))
+    if suffix not in FORMATS or any(type(value) is not int or not 0 < value <= maximum
+                                    for value, maximum in limits):
         raise ValueError('unsupported archive or invalid limit')
     mime, required = FORMATS[suffix]
     try:
-        with zipfile.ZipFile(BytesIO(data)) as archive:
+        with BytesIO(data) as raw, zipfile.ZipFile(raw) as archive:
             members = archive.infolist()
             if not members or len(members) > max_members:
                 raise ValueError('archive member limit')
@@ -94,6 +207,15 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
             office_roots = {'word/document.xml', 'xl/workbook.xml', 'ppt/presentation.xml', 'fb3/body.xml'}
             if suffix in ('.docx', '.xlsx', '.pptx', '.fb3') and len(office_roots & files) != 1:
                 raise ValueError('ambiguous document container')
+            offsets = sorted(info.header_offset for info in members)
+            if (len(set(offsets)) != len(offsets) or offsets[0] < 0
+                    or offsets[-1] >= archive.start_dir):
+                raise ValueError('invalid archive local member offsets')
+            end_offsets = dict(zip(offsets, offsets[1:] + [archive.start_dir]))
+            # The central sizes were admitted above. Each complete stream must
+            # now independently match its own size and CRC, including directories.
+            for info in members:
+                _check_member(raw, archive, info, end_offsets[info.header_offset])
             if suffix == '.epub':
                 marker = archive.getinfo('mimetype')
                 if marker.file_size != len(b'application/epub+zip') or marker.compress_type != zipfile.ZIP_STORED or archive.read(marker) != b'application/epub+zip':
@@ -104,17 +226,8 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
                 if (marker.file_size != len(expected) or marker.compress_type != zipfile.ZIP_STORED
                         or archive.read(marker) != expected):
                     raise ValueError('invalid OpenDocument mimetype')
-            consumed = 0
-            for info in members:
-                actual = 0
-                with archive.open(info) as stream:
-                    while chunk := stream.read(64 * 1024):
-                        actual += len(chunk)
-                        consumed += len(chunk)
-                        if actual > max_member or consumed > max_expanded or actual > info.file_size:
-                            raise ValueError('archive expansion limit')
-                if actual != info.file_size:
-                    raise ValueError('archive size mismatch')
             return mime
+    except (InterruptedError, TimeoutError):
+        raise
     except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, EOFError, zlib.error) as exc:
         raise ValueError('invalid or corrupt document archive') from exc

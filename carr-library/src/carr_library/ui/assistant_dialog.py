@@ -9,6 +9,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     import wx
     from ..assistant import AssistantService, Scope, HELP, Plan, Step
     from ..assistant.production import LocalProduction
+    from ..assistant.studio_handoff import studio_results as studio_result_snapshot, current_studio_result
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title='Local assistant — review and run a bounded plan', size=(900, 850),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
@@ -16,6 +17,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='local-assistant')
     alive, busy, plan, job_id = True, False, None, None
     busy_kind, revision, approved_inputs = None, 0, None
+    studio_results = ()
+    model_goal = None  # Session-only source; never added to execution scope or persisted.
     progress = getattr(frame, 'operation_progress', None)
     progress_token = None
     bound_library = frame.library
@@ -76,7 +79,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
     for identity, label in (('schedule', 'Schedule reviewed plan...'),
                             ('schedules', 'Local schedules...'),
                             ('disarm', 'Disarm this window'),
-                            ('templates', 'Workflow templates...')):
+                            ('templates', 'Workflow templates...'),
+                            ('studio', 'Open result in Audio Studio...')):
         button = wx.Button(dialog, label=label)
         button.SetName(label)
         buttons[identity] = button
@@ -84,6 +88,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     layout.Add(schedule_row)
     buttons['schedule'].Disable()
     buttons['disarm'].Disable()
+    buttons['studio'].Disable()
     dialog.SetSizer(layout)
     buttons['run'].Disable()
     buttons['pause'].Disable()
@@ -117,13 +122,15 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 file_budget.GetValue(), deadline.GetValue())
 
     def invalidate(event=None):
-        nonlocal plan, job_id, approved_inputs, revision
+        nonlocal plan, job_id, approved_inputs, revision, studio_results
         revision += 1
         plan, job_id, approved_inputs = None, None, None
+        studio_results = ()
         if busy_kind in ('preview', 'model'):
             cancel.set()
         buttons['run'].Disable()
         buttons['schedule'].Disable()
+        buttons['studio'].Disable()
         if event is not None:
             event.Skip()
 
@@ -134,6 +141,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             buttons[key].Enable(not busy)
         buttons['run'].Enable(not busy and (plan is not None or job_id is not None))
         buttons['schedule'].Enable(not busy and (plan is not None or job_id is not None))
+        buttons['studio'].Enable(not busy and bool(studio_results))
         buttons['disarm'].Enable(bool(schedule_session.armed) or kind == 'scheduled')
         buttons['pause'].Enable(busy)
         label = ('Cancel &proposal' if kind == 'model' else
@@ -143,6 +151,74 @@ def show_assistant(frame, *, production=None, on_ready=None):
         for control in (scope_choice, instruction, input_folder, output_folder, full_backup,
                         budget, file_budget, deadline, *folder_buttons):
             control.Enable(not busy)
+
+    def offer_studio_results(result):
+        nonlocal studio_results
+        studio_results = studio_result_snapshot(result)
+        buttons['studio'].Enable(not busy and bool(studio_results))
+
+    def open_studio_result(event=None):
+        if not alive or busy or not library_current() or not studio_results:
+            return
+        captured = studio_results
+        try:
+            selected = 0
+            if len(captured) > 1:
+                picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
+                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
+                try:
+                    selected = picker.GetSelection() if picker.ShowModal() == wx.ID_OK else None
+                finally:
+                    picker.Destroy()
+                if selected is None:
+                    if alive and not busy and library_current():
+                        review.SetFocus()
+                    return
+            if (not alive or busy or not 0 <= selected < len(captured)
+                    or studio_results is not captured or not library_current()):
+                raise ValueError('The reviewed result or library changed. Select the current plan again.')
+        except Exception as exc:
+            report('The plan could not be opened in Audio Studio. ' + str(exc))
+            if alive and not busy and library_current():
+                review.SetFocus()
+            return
+
+        cancel.clear()
+        change_busy('studio-review')
+        try:
+            future = submit_checked(lambda: current_studio_result(
+                service, captured, selected, cancelled=stopped))
+        except Exception as exc:
+            change_busy(None)
+            report('The plan could not be opened in Audio Studio. ' + str(exc))
+            review.SetFocus()
+            return
+
+        def finish(done):
+            def apply():
+                if not alive or busy_kind != 'studio-review':
+                    return
+                change_busy(None)
+                try:
+                    if stopped() or studio_results is not captured:
+                        raise ValueError('The reviewed result or library changed. Select the current plan again.')
+                    row = done.result()
+                    from ..audio.models import ProductionPlan
+                    from .audio_studio import AudioStudioActions
+                    actions = getattr(frame, 'audio_studio_actions', None) or AudioStudioActions(frame)
+                    plan = ProductionPlan.from_dict(row['production_plan'])
+                    defaults = row.get('studio_defaults')
+                    if defaults is None:
+                        actions.open_plan(plan)
+                    else:
+                        actions.open_plan(plan, studio_defaults=defaults)
+                except Exception as exc:
+                    report('The plan could not be opened in Audio Studio. ' + str(exc))
+                finally:
+                    if alive and not busy and library_current():
+                        review.SetFocus()
+            post(apply)
+        future.add_done_callback(finish)
 
     def post(callback):
         try:
@@ -184,13 +260,16 @@ def show_assistant(frame, *, production=None, on_ready=None):
                      max_seconds=float(deadline.GetValue()))
 
     def preview(event=None):
-        nonlocal plan, job_id, approved_inputs
+        nonlocal plan, job_id, approved_inputs, model_goal
         if busy:
             return
         invalidate()
         try:
             scope = selected_scope()
             goal = instruction.GetValue()
+            if not goal.lstrip().startswith('{'):
+                model_goal = None  # A new guided/manual command is not a model draft.
+            source_goal = model_goal
             selected_inputs, selected_revision = input_identity(), revision
             cancel.clear()
             change_busy('preview')
@@ -200,7 +279,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     raise InterruptedError('Plan preview cancelled.')
                 # Audio plan validation may discover a cold local runtime. Keep
                 # that existing service and voice path off the event thread.
-                candidate = service.preview(goal, scope)
+                candidate = service.preview(goal, scope, cancelled=stopped)
+                if stopped():
+                    raise InterruptedError('Plan preview cancelled.')
                 voices = None
                 if any(step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
                        and 'script' not in step.arguments for step in candidate.steps):
@@ -247,33 +328,57 @@ def show_assistant(frame, *, production=None, on_ready=None):
                             choice.Destroy()
                         if not 0 <= selected < len(voices):
                             raise ValueError('Choose an available local voice before narration.')
-                        steps = tuple(Step(step.tool, {**step.arguments, 'voice_ids': [voices[selected].id]})
-                                      if step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
-                                      and 'script' not in step.arguments
-                                      else step for step in candidate.steps)
+                        selected_voice = voices[selected]
+
+                        def bind_selected(step):
+                            if (step.tool != 'audio.produce' or step.arguments.get('voice_ids')
+                                    or 'script' in step.arguments):
+                                return step
+                            args = {**step.arguments, 'voice_ids': [selected_voice.id]}
+                            if 'language' not in args:
+                                # Bind the first language from the catalogue the
+                                # user actually saw. A fresh worker review may
+                                # reject it, but must never silently select a
+                                # different language after the choice dialog.
+                                if not selected_voice.languages:
+                                    raise ValueError('Select an explicit language for the reviewed voice.')
+                                args['language'] = selected_voice.languages[0]
+                            return Step(step.tool, args)
+
+                        steps = tuple(bind_selected(step) for step in candidate.steps)
                         candidate = Plan(scope, steps, candidate.summary)
                         def validate_selected():
                             if stopped():
                                 raise InterruptedError('Selected-voice preview cancelled.')
                             # Even a custom registry or renewed manifest may
                             # need I/O here. Keep revalidation on this worker.
-                            service.validate(candidate)
+                            reviewed = service.review(candidate, cancelled=stopped)
                             if stopped():
                                 raise InterruptedError('Selected-voice preview cancelled.')
-                            return candidate, None
+                            return reviewed, None
                         future = submit_checked(validate_selected)
                         future.add_done_callback(finish)
                         return
                     if (stopped() or selected_revision != revision
                             or selected_inputs != input_identity()):
                         raise ValueError('The goal or selected scope changed. Preview the current inputs again.')
+                    document = candidate.to_dict()
+                    if source_goal is not None:
+                        from ..assistant.proposal_review import format_model_proposal_review
+                        _, review_text = format_model_proposal_review(
+                            source_goal, document, language=getattr(frame, 'ui_language', 'en'), reviewed=True)
+                    else:
+                        review_text = ('LOCAL ONLY — no remote services or charges.\n\n' +
+                                       json.dumps(document, ensure_ascii=False, indent=2) +
+                                       '\n\nChoose Run to authorize these operations inside these directories.')
+                    # Do not expose Run or Schedule before the exact final review is displayed.
+                    report(review_text)
+                    if (stopped() or selected_revision != revision
+                            or selected_inputs != input_identity()):
+                        raise ValueError('The goal or selected scope changed. Preview the current inputs again.')
                     plan, job_id = candidate, None
                     approved_inputs = selected_inputs, selected_revision
                     change_busy(None)
-                    report('LOCAL ONLY — no remote services or charges.\n\n' +
-                           json.dumps(plan.to_dict(), ensure_ascii=False, indent=2) +
-                           '\n\nChoose Run to authorize these operations inside these directories.')
-                    buttons['run'].Enable()
                 except Exception as exc:
                     change_busy(None)
                     invalidate()
@@ -283,6 +388,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         future.add_done_callback(finish)
 
     def propose(event=None):
+        nonlocal model_goal
         if busy:
             return
         from uuid import uuid4
@@ -328,6 +434,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             approval = JobApproval(uuid4().hex, profile.fingerprint,
                 (request.fingerprint(profile),), allow_loopback=True)
             invalidate()
+            model_goal = None
             selected_revision = revision
             cancel.clear()
             change_busy('model')
@@ -348,6 +455,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
         def finish(done):
             def apply():
+                nonlocal model_goal
                 if not alive:
                     return
                 change_busy(None)
@@ -360,11 +468,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 try:
                     candidate = done.result()
                     draft = {key: value for key, value in candidate.to_dict().items() if key != 'scope'}
-                    instruction.ChangeValue(json.dumps(draft, ensure_ascii=False, indent=2))
-                    report('Local model proposal received and structurally checked. Nothing has run.\n\n'
-                           + json.dumps(draft, ensure_ascii=False, indent=2)
-                           + '\n\nReview or edit the goal, then choose Preview plan to bind your current permissions. '
-                             'Run remains disabled until that separate preview succeeds.')
+                    from ..assistant.proposal_review import format_model_proposal_review
+                    editable, review_text = format_model_proposal_review(
+                        goal, draft, language=getattr(frame, 'ui_language', 'en'))
+                    instruction.ChangeValue(editable)
+                    report(review_text)
+                    model_goal = goal
                 except Exception as exc:
                     report(str(exc))
                 review.SetFocus()
@@ -372,7 +481,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         future.add_done_callback(finish)
 
     def run(event=None, *, scheduled=False):
-        nonlocal busy, job_id, progress_token
+        nonlocal busy, job_id, progress_token, studio_results
         if busy or (not scheduled and plan is None and job_id is None):
             return
         try:
@@ -383,6 +492,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 invalidate()
                 raise ValueError('The reviewed goal or scope changed. Preview the current inputs again.')
             selected_plan, selected_identity = plan, job_id
+            studio_results = ()
             cancel.clear()
             if not scheduled and selected_identity is not None:
                 schedule_session.disarm((selected_identity,))
@@ -441,6 +551,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 change_busy(None)
                 try:
                     result = done.result()
+                    offer_studio_results(result)
                     report(f'{result.status}: {result.completed} of {result.total} verified operations.\n' +
                            json.dumps(result.results, ensure_ascii=False, indent=2) + '\n' + result.message)
                 except Exception as exc:
@@ -613,53 +724,81 @@ def show_assistant(frame, *, production=None, on_ready=None):
                'inspect its saved checkpoint before ordinary Resume.')
 
     def jobs(event=None):
-        nonlocal job_id, plan, approved_inputs
-        if busy:
+        nonlocal job_id, plan, approved_inputs, studio_results, model_goal
+        if busy or not alive:
             return
         try:
             if not library_current():
                 raise ValueError('The library location changed. Reopen the assistant.')
             rows = service.jobs()
         except (ValueError, OSError) as exc:
-            job_id, plan = None, None
-            buttons['run'].Disable()
-            buttons['schedule'].Disable()
-            report(str(exc)[:1000])
-            review.SetFocus()
+            if alive and not busy:
+                invalidate()
+                report(str(exc)[:1000])
+                review.SetFocus()
+            return
+        if not alive or busy:
             return
         choice = wx.SingleChoiceDialog(dialog, 'Choose a saved local plan.', 'Assistant jobs',
             [f'{row.id}; {row.status}; {row.completed}/{row.total}' for row in rows])
         try:
-            if choice.ShowModal() == wx.ID_OK and 0 <= choice.GetSelection() < len(rows):
-                row = rows[choice.GetSelection()]
+            answer = choice.ShowModal()
+            if not alive or busy:
+                return
+            if not library_current():
+                invalidate()
+                report('The library location changed. Reopen the assistant.')
+                review.SetFocus()
+                return
+            selected = choice.GetSelection() if answer == wx.ID_OK else -1
+            if 0 <= selected < len(rows):
+                # Selection is not authority: the modal event loop and other
+                # local workers may have changed the owner or saved job.
+                invalidate()
+                model_goal = None
+                row = rows[selected]
                 try:
                     record = service.store.load(row.id)
+                    if not alive:
+                        return
+                    if not library_current():
+                        raise ValueError('The library location changed. Reopen the assistant.')
+                    if record.get('requires_reapproval') or record.get('data_dir') != str(frame.library.root):
+                        draft = service.review_instruction(row.id)
+                        if not alive:
+                            return
+                        if not library_current():
+                            raise ValueError('The library location changed. Reopen the assistant.')
+                        instruction.ChangeValue(draft)
+                        report(row.message + '\nOriginal approved scope and steps:\n' +
+                               json.dumps(record['plan'], ensure_ascii=False, indent=2) +
+                               '\n\nThe goal field contains an unapproved copy of the original steps. '
+                               'Choose the current library and input/output folders, edit path arguments '
+                               'if necessary, then choose Preview and Run to approve a new job. '
+                               'The saved job and its original permissions remain unchanged.')
+                        review.SetFocus()
+                        return
+                    # Do not expose a completed Studio result from the list
+                    # snapshot if the current checkpoint now needs attention.
+                    row = service.get(row.id)
+                    if not alive:
+                        return
+                    if not library_current():
+                        raise ValueError('The library location changed. Reopen the assistant.')
                 except (ValueError, OSError) as exc:
-                    job_id, plan = None, None
-                    buttons['run'].Disable()
-                    report(row.message + '\n' + str(exc)[:1000])
-                    review.SetFocus()
-                    return
-                if record.get('requires_reapproval') or record.get('data_dir') != str(frame.library.root):
-                    job_id, plan = None, None
-                    instruction.ChangeValue(service.review_instruction(row.id))
-                    report(row.message + '\nOriginal approved scope and steps:\n' +
-                           json.dumps(record['plan'], ensure_ascii=False, indent=2) +
-                           '\n\nThe goal field contains an unapproved copy of the original steps. '
-                           'Choose the current library and input/output folders, edit path arguments '
-                           'if necessary, then choose Preview and Run to approve a new job. '
-                           'The saved job and its original permissions remain unchanged.')
-                    buttons['run'].Disable()
-                    buttons['schedule'].Disable()
-                    review.SetFocus()
+                    if alive:
+                        report(row.message + '\n' + str(exc)[:1000])
+                        review.SetFocus()
                     return
                 job_id, plan, approved_inputs = row.id, None, None
+                offer_studio_results(row)
                 report(f'{row.status}: {row.completed}/{row.total}. {row.message}\nResume uses the original reviewed scope.')
                 change_busy(None)
         finally:
             choice.Destroy()
 
     def templates(event=None):
+        nonlocal model_goal
         if busy or not alive:
             return
         selected_plan, selected_job = plan, job_id
@@ -687,6 +826,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if not current() or selected_inputs != input_identity():
                     raise ValueError('The workflow owner changed before its draft was accepted.')
                 invalidate()
+                model_goal = None
                 instruction.ChangeValue(draft)
                 report('Workflow draft loaded. Saved scope, schedule and execution permission were not copied. '
                        'Choose current library and folders, edit literal paths if needed, then Preview and Run.')
@@ -733,7 +873,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
                                'jobs': jobs, 'help': help_text, 'close': close,
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
-                               'templates': templates}.items():
+                               'templates': templates, 'studio': open_studio_result}.items():
         buttons[identity].Bind(wx.EVT_BUTTON, callback)
     for control in (input_folder, output_folder, instruction, budget, file_budget, deadline):
         control.Bind(wx.EVT_TEXT, invalidate)
@@ -749,7 +889,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 'file_budget': file_budget, 'pause': buttons['pause'], 'jobs': buttons['jobs'],
                 'folder_buttons': tuple(folder_buttons),
                 'schedule': buttons['schedule'], 'schedules': buttons['schedules'],
-                'disarm': buttons['disarm'], 'templates': buttons['templates']})
+                'disarm': buttons['disarm'], 'templates': buttons['templates'], 'studio': buttons['studio']})
         dialog.ShowModal()
     finally:
         if alive:

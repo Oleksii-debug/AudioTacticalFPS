@@ -39,7 +39,7 @@ def fake_review(snapshot):
 def test_preview_capture_is_retained_and_publish_is_separate(library, tmp_path):
     dialog, plan = view(library, tmp_path)
     submitted, calls = [], []
-    dialog.frame.run_job = lambda label, work, done, failed: submitted.append((work, done))
+    dialog.frame.run_job = lambda label, work, done, failed: (submitted.append((work, done)), True)[1]
     snapshot = dialog._duration_snapshot()
     reviewed = fake_review(snapshot)
     def review(*args, **kwargs):
@@ -86,7 +86,7 @@ def test_changed_selection_cannot_publish_or_accept_stale_preview(library, tmp_p
 def test_preview_failure_and_late_stop_do_not_grant_output_permission(library, tmp_path):
     dialog, _ = view(library, tmp_path)
     submitted = []
-    dialog.frame.run_job = lambda label, work, done, failed: submitted.append((done, failed))
+    dialog.frame.run_job = lambda label, work, done, failed: (submitted.append((done, failed)), True)[1]
     dialog.measured_action()
     _, failed = submitted.pop()
     failed(ValueError('The current source is no longer visible.'))
@@ -103,7 +103,7 @@ def test_complete_publish_acknowledgement_survives_late_stop(library, tmp_path):
     snapshot = dialog._duration_snapshot()
     dialog.measured = (snapshot, object(), fake_review(snapshot))
     callbacks = []
-    dialog.frame.run_job = lambda label, work, done, failed: callbacks.append(done)
+    dialog.frame.run_job = lambda label, work, done, failed: (callbacks.append(done), True)[1]
     dialog.measured_action(publish=True)
     dialog.cancel.set()
     callbacks.pop()({'status': 'complete', 'id': 'a' * 32,

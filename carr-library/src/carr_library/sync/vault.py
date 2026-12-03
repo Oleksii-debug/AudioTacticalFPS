@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
+from itertools import chain
 import ctypes
 import json
 import os
@@ -23,6 +24,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import stat
 from tempfile import TemporaryDirectory, NamedTemporaryFile
+from ..native_file_metadata import identity_timestamp_ns
 import unicodedata
 
 from ..ingest.writer_guard import exclusive_writer, WriterBusy
@@ -134,7 +136,7 @@ def _relative(value):
 
 
 def _identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 def _plain(path, *, directory=False):
@@ -190,7 +192,7 @@ def _read(path, limit):
     with os.fdopen(os.open(path, flags), 'rb') as stream:
         if _identity(os.fstat(stream.fileno())) != _identity(before):
             raise VaultError('Snapshot file changed while opening.')
-        raw = stream.read(limit + 1)
+        raw = stream.read(before.st_size + 1)
         if _identity(os.fstat(stream.fileno())) != _identity(before):
             raise VaultError('Snapshot file changed while reading.')
     if len(raw) != before.st_size or _identity(_plain(path)) != _identity(before):
@@ -324,11 +326,13 @@ class Vault:
                 raise InterruptedError('Local checkpoint transfer cancelled; verified chunks remain reusable.')
         return check
 
-    def _head(self):
+    def _head(self, *, check=lambda: None):
+        check()
         path = self.root / _HEAD
         if not os.path.lexists(path):
             return None
         raw = _read(path, 4096)
+        check()
         try:
             value = json.loads(raw, object_pairs_hook=_unique)
             if (type(value) is not dict or set(value) != {'version', 'snapshot'}
@@ -336,7 +340,8 @@ class Vault:
                     or _canonical(value) != raw):
                 raise VaultError('Invalid checkpoint head.')
             identity = _id(value['snapshot'])
-            self._manifest(identity, identity)
+            self._manifest(identity, identity, check=check)
+            check()
             return identity
         except (UnicodeError, json.JSONDecodeError, RecursionError):
             raise VaultError('Invalid checkpoint head.') from None
@@ -444,7 +449,7 @@ class Vault:
         committed_receipt = None
         try:
             with self._locked():
-                if self._head() != expected_head:
+                if self._head(check=check) != expected_head:
                     raise VaultConflict('Checkpoint head changed; review the current generation before publishing.')
                 inventory = self._inventory(source, check)
                 files, directories, _, total = inventory
@@ -461,7 +466,9 @@ class Vault:
                     if _identity(_plain(path)) != expected:
                         raise VaultError('Prepared payload changed before transfer.')
                     digest, chunks, count = sha256(), [], 0
-                    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+                             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                             | getattr(os, 'O_CLOEXEC', 0))
                     with os.fdopen(os.open(path, flags), 'rb') as stream:
                         if _identity(os.fstat(stream.fileno())) != expected:
                             raise VaultError('Prepared payload changed while opening.')
@@ -500,10 +507,10 @@ class Vault:
                 if len(raw) > self.max_manifest_bytes:
                     raise VaultError('Snapshot manifest exceeds the configured resource budget.')
                 identity = sha256(raw).hexdigest()
-                self._validate_manifest(manifest)
+                self._validate_manifest(manifest, check=check)
                 check()
                 self._check_root()
-                if self._head() != expected_head:
+                if self._head(check=check) != expected_head:
                     raise VaultConflict('Checkpoint head changed before publication.')
                 snapshots = self.root / _SNAPSHOTS
                 _plain(snapshots, directory=True)
@@ -540,7 +547,8 @@ class Vault:
             # identity and distinguish pending ownership cleanup from disk sync.
             return replace(committed_receipt, lock_cleanup_pending=True)
 
-    def _validate_manifest(self, value):
+    def _validate_manifest(self, value, *, check=lambda: None):
+        check()
         fields = {'version', 'kind', 'parent', 'created_at', 'label', 'chunk_bytes',
                   'directories', 'files', 'total_bytes'}
         if (type(value) is not dict or set(value) != fields
@@ -565,6 +573,7 @@ class Vault:
             raise VaultError('Checkpoint exceeds configured resource budgets.')
         directories, seen = set(), set()
         for path in value['directories']:
+            check()
             _relative(path)
             key = unicodedata.normalize('NFC', path).casefold()
             if key in seen:
@@ -575,6 +584,7 @@ class Vault:
             raise VaultError('Checkpoint directory order is not canonical.')
         total, paths = 0, []
         for row in value['files']:
+            check()
             if (type(row) is not dict or set(row) != {'path', 'size', 'sha256', 'chunks'}
                     or type(row['size']) is not int or not 0 <= row['size'] <= self.max_total_bytes
                     or type(row['chunks']) is not list):
@@ -589,17 +599,23 @@ class Vault:
             if len(row['chunks']) != (row['size'] + size - 1) // size:
                 raise VaultError('Checkpoint chunk count does not match file size.')
             for identity in row['chunks']:
+                check()
                 _id(identity)
             total += row['size']
         if paths != sorted(paths) or total != value['total_bytes']:
             raise VaultError('Checkpoint inventory is inconsistent.')
-        for path in [*directories, *paths]:
-            for parent in PurePosixPath(path).parents:
-                if str(parent) != '.' and str(parent) not in directories:
-                    raise VaultError('Checkpoint parent directory is missing.')
+        # Every directory is itself checked, so its direct parent suffices.
+        # Avoid repeatedly constructing all ancestors of deep portable paths.
+        for path in chain(directories, paths):
+            check()
+            parent = str(PurePosixPath(path).parent)
+            if parent != '.' and parent not in directories:
+                raise VaultError('Checkpoint parent directory is missing.')
+        check()
         return value
 
-    def _manifest(self, identity, token):
+    def _manifest(self, identity, token, *, check=lambda: None):
+        check()
         _id(identity)
         _id(token)
         if identity != token:
@@ -607,13 +623,15 @@ class Vault:
         snapshots = self.root / _SNAPSHOTS
         _plain(snapshots, directory=True)
         raw = _read(snapshots / (identity + '.json'), self.max_manifest_bytes)
+        check()
         if sha256(raw).hexdigest() != token:
             raise VaultError('Checkpoint manifest failed independent-token validation.')
         try:
             manifest = json.loads(raw, object_pairs_hook=_unique)
-            self._validate_manifest(manifest)
+            self._validate_manifest(manifest, check=check)
             if _canonical(manifest) != raw:
                 raise VaultError('Checkpoint manifest is not canonical.')
+            check()
             return manifest
         except (UnicodeError, json.JSONDecodeError, RecursionError):
             raise VaultError('Invalid checkpoint manifest.') from None
@@ -657,7 +675,7 @@ class Vault:
         published, durable = False, False
         try:
             with self._locked():
-                manifest = self._manifest(snapshot_id, expected_token)
+                manifest = self._manifest(snapshot_id, expected_token, check=check)
                 files = manifest['files']
                 completed = 0
                 with TemporaryDirectory(prefix='.carr-snapshot-', dir=target.parent) as temporary:
@@ -689,6 +707,7 @@ class Vault:
                                 completed, manifest['total_bytes']))
                         check()
                     for directory in reversed(manifest['directories']):
+                        check()
                         _sync_directory(stage / directory)
                     _sync_directory(stage)
                     check()

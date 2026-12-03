@@ -78,6 +78,22 @@ def test_invalid_input_is_rejected_before_native_or_worker_owners_are_created(ch
         validate_input(**values)
 
 
+def test_automatic_routes_use_their_own_voice_controls_and_require_current_catalog():
+    dialog = LiveReadingDialog.__new__(LiveReadingDialog)
+    shared = Voice('fixture:default', 'Default', ('en', 'en-GB'), 'fixture', controls=('rate', 'pitch', 'volume'))
+    local = Voice('fixture:limited', 'OmniVoice-style controls', ('uk',), 'fixture', controls=('volume',))
+    dialog.voice_rows = [shared, local]
+    dialog.language_voices = ((shared.id, 'en-GB'), (local.id, 'uk'))
+    default = SpeechSettings(shared.id, 'en', rate=2, pitch=-1, volume=.6)
+    automatic, = dialog._automatic_settings(default)
+    assert automatic == SpeechSettings(local.id, 'uk', volume=.6)
+    automatic.check_voice(local)
+    default.check_voice(shared)
+    dialog.voice_rows = [shared]
+    with pytest.raises(ValueError, match='choose the automatic voice again for uk'):
+        dialog._automatic_settings(default)
+
+
 class PcmRegistry:
     def __init__(self):
         self.hook = lambda: None
@@ -320,4 +336,178 @@ def test_verified_pcm_stays_owned_through_delayed_media_handoff(window):
     drain(value, queue, predicate=lambda window: window.closed)
     assert SpeechPositionStore(value.root).load(value.source)['cursor'] == 0
     assert not excerpt.path.exists()
+
+
+def _assert_idle_pacing_opens(value, monkeypatch):
+    from carr_library.ui import paced_reading
+    value.text = NativeText(value.source, 'utf16', '\r\n')
+    opened = []
+    monkeypatch.setattr(paced_reading, 'show_paced_reader',
+                        lambda *args, **kwargs: opened.append(args[2]))
+    value.show_pacing()
+    assert opened == [value.source], 'A settled speech owner must not block other reader controls.'
+
+
+@pytest.mark.parametrize('whole_book', [False, True])
+def test_completed_speech_releases_sequence_state_and_idle_reader_controls(window, monkeypatch, whole_book):
+    value, registry, broker, queue, messages, selected, disposed = window
+    session = value.session
+    while session.render_next() is not None:
+        session.release(completed=True)
+    value.auto_advance = True
+    value.through_book = whole_book
+    value._prepare(True)
+    drain(value, queue, predicate=lambda item: item.session is None)
+
+    assert not value.auto_advance and not value.through_book and not value.pause_requested
+    assert SpeechPositionStore(value.root).load(value.source)['cursor'] == len(value.source)
+    _assert_idle_pacing_opens(value, monkeypatch)
+
+
+def test_stop_releases_sequence_state_and_idle_reader_controls(window, monkeypatch):
+    value, registry, broker, queue, messages, selected, disposed = window
+    value.session.render_next()
+    value.auto_advance = value.through_book = value.pause_requested = True
+    value.stop()
+    drain(value, queue, predicate=lambda item: item.session is None)
+
+    assert not value.auto_advance and not value.through_book and not value.pause_requested
+    assert SpeechPositionStore(value.root).load(value.source)['cursor'] == 0
+    _assert_idle_pacing_opens(value, monkeypatch)
+
+
+@pytest.mark.parametrize('failed', [False, True], ids=['empty-final-source', 'source-load-error'])
+def test_unreadable_final_source_returns_to_idle_without_an_unstoppable_sequence(window, failed):
+    value, registry, broker, queue, messages, selected, disposed = window
+    settings = value.session.settings
+    value.session.close()
+    value.session = None
+    value.auto_advance = value.through_book = value.pause_requested = True
+    changed = []
+    value.text = SimpleNamespace(ChangeValue=changed.append)
+    def load(ordinal, cancelled):
+        if failed:
+            raise ValueError('Synthetic source cannot be opened.')
+        return SimpleNamespace(raw_text='\r\n', location=None, ordinal=1, total=1)
+    value.source_loader = load
+    value._load_page(1, settings, True)
+    drain(value, queue)
+
+    assert value.session is None and value.future is None
+    assert not value.auto_advance and not value.through_book and not value.pause_requested
+    assert ('cannot be opened' if failed else 'no text to speak') in messages[-1]
+
+
+@pytest.mark.parametrize('completion', ['before-control', 'during-native-command'])
+def test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed(window, completion):
+    value, registry, broker, queue, messages, selected, disposed = window
+    first = value.session.render_next()
+    value.player.path = first.path
+    def pause():
+        value.player.state = 'completed'
+        if completion == 'during-native-command':
+            raise RuntimeError('The completed native stream no longer accepts commands.')
+        return False
+    value.player.pause = pause
+    if completion == 'during-native-command':
+        value.player.state = 'playing'
+    value.playing = value.auto_advance = True
+    value.pause()
+    value.tick()
+    drain(value, queue)
+
+    following = value.session.current
+    assert value.pause_requested and not value.playing and not value.player.calls
+    assert value.session.cursor == first.selection.end
+    assert following.selection.start >= first.selection.end
+    assert 'paused' in messages[-1].lower()
+    value.pause()
+    drain(value, queue)
+    assert not value.pause_requested and value.playing
+    assert value.player.calls == [following.path]
+    assert value.session.cursor == first.selection.end
+
+
+def test_pause_during_completion_checkpoint_defers_next_playback(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    first = value.session.render_next()
+    value.player.path = first.path
+    value.playing = value.auto_advance = True
+    entered, release = Event(), Event()
+    checkpoint = value.session.checkpoint
+    def held_checkpoint():
+        entered.set()
+        if not release.wait(5):
+            raise TimeoutError('Completion checkpoint was not released.')
+        return checkpoint()
+    value.session.checkpoint = held_checkpoint
+    value.tick()
+    try:
+        assert entered.wait(5)
+        value.pause()
+    finally:
+        release.set()
+    drain(value, queue)
+
+    assert value.pause_requested and not value.playing and not value.player.calls
+    assert value.session.current is not None
+    assert value.session.cursor == first.selection.end
+    assert SpeechPositionStore(value.root).load(value.source)['cursor'] == first.selection.end
+
+
+def test_native_pause_refusal_keeps_boundary_intent_and_completion_observer(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    first = value.session.render_next()
+    value.player.path = first.path
+    value.player.state = 'playing'
+    value.playing = value.auto_advance = True
+    # A native stream can close its command admission before it publishes its
+    # final completed status; an actual device failure must also stay visible.
+    value.pause()
+    assert value.pause_requested and value.playing
+    assert 'Pause refused' in messages[-1] and 'next utterance will wait' in messages[-1]
+    value.player.state = 'completed'
+    value.tick()
+    drain(value, queue)
+
+    assert value.pause_requested and not value.playing and not value.player.calls
+    assert value.session.current is not None and value.session.cursor == first.selection.end
+
+
+def test_pause_before_deferred_media_handoff_cannot_start_late_audio(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    callbacks = []
+    def defer(begin, **kwargs):
+        callbacks.append(begin)
+        return SimpleNamespace(close=lambda: callbacks.clear())
+    value.progress = SimpleNamespace(media_action=defer)
+    excerpt = value.session.render_next()
+    value.auto_advance = True
+    value.play()
+    drain(value, queue)
+    assert len(callbacks) == 1 and not value.player.calls
+    value.pause()
+    callbacks[0]()
+
+    assert value.pause_requested and not value.playing and not value.player.calls
+    assert value.session._playback_reader is not None and excerpt.path.exists()
+    value.pause()
+    drain(value, queue)
+    assert len(callbacks) == 1
+    callbacks[0]()
+    assert not value.pause_requested and value.playing and value.player.calls == [excerpt.path]
+
+
+def test_native_resume_refusal_is_not_reported_as_success(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    value.session.render_next()
+    value.session.pin_playback()
+    value.playing = value.auto_advance = value.pause_requested = True
+    value.player.state = 'paused'
+    value.player.resume = lambda: False
+    value.pause()
+
+    assert value.pause_requested and value.playing
+    assert 'resumed' not in messages[-1].lower()
+    assert value.session.current is not None and value.session.cursor == 0
 

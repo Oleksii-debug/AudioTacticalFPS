@@ -139,7 +139,8 @@ def normalize_doi(value):
     if re.match(r'^https?://', value, flags=re.I | re.ASCII):
         url = urlsplit(value)
         if (url.netloc.lower() not in ('doi.org', 'dx.doi.org')
-                or not url.path.startswith('/') or url.query or url.fragment
+                or not url.path.startswith('/') or '?' in value or '#' in value
+                or '\\' in value
                 or re.search(r'%(?![0-9A-Fa-f]{2})', url.path)):
             raise ValueError('Use a DOI resolver URL without credentials, query or fragment, or a bare DOI.')
         try:
@@ -212,11 +213,15 @@ def _validate(values):
     result['isbn'] = normalize_isbn(result['isbn'])
     result['url'] = _text(result['url'], 'URL')
     if result['url']:
-        url = urlsplit(result['url'])
-        if (url.scheme.lower() not in ('http', 'https') or not url.hostname
-                or url.username is not None or url.password is not None
-                or any(c.isspace() for c in result['url'])):
-            raise ValueError('Use a public HTTP or HTTPS URL, without embedded credentials.')
+        try:
+            url = urlsplit(result['url'])
+            if (url.scheme.lower() not in ('http', 'https') or not url.hostname
+                    or url.username is not None or url.password is not None
+                    or '\\' in result['url'] or any(c.isspace() for c in result['url'])):
+                raise ValueError
+            _ = url.port
+        except ValueError as exc:
+            raise ValueError('Use a public HTTP or HTTPS URL, without embedded credentials.') from exc
     for name, permitted in (('item_type', ITEM_TYPES), ('reading_status', READING_STATUSES),
                             ('priority', PRIORITIES)):
         if not isinstance(result[name], str) or result[name] not in permitted:

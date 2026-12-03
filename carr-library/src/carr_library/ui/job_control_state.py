@@ -1,0 +1,49 @@
+"""Preserve native control identities and enabled states around one desktop job."""
+
+from .menu_localization import _same_native
+
+
+class JobControlState:
+    def __init__(self, owner):
+        self.bar = owner.menu_bar
+        self.menus = tuple((self.bar.GetMenu(i), bool(self.bar.IsEnabledTop(i)))
+                           for i in range(self.bar.GetMenuCount()))
+        # A modal owner can disable ancestors without changing a control's
+        # own flag. Restore that intrinsic flag when this job finishes.
+        self.controls = tuple((name, control, bool(control.IsThisEnabled()))
+                              for name in ('choice', 'book', 'cancel_button')
+                              if (control := getattr(owner, name, None)) is not None)
+        help_menus = [menu for menu, label, _ in getattr(owner, '_canonical_menu_labels', ())
+                      if label.replace('&', '') == 'Help']
+        self.help_menu = help_menus[0] if len(help_menus) == 1 else None
+
+    def lock(self, owner, *, keep_help):
+        for name, control, _ in self.controls:
+            if name == 'cancel_button':
+                control.Enable()
+            else:
+                control.Disable()
+        for i, (menu, enabled) in enumerate(self.menus):
+            allowed = (keep_help and enabled and self.help_menu is not None
+                       and _same_native(menu, self.help_menu))
+            self.bar.EnableTop(i, bool(allowed))
+
+    def restore(self, owner):
+        # A rebuilt panel/menu is not owned by this operation's snapshot.
+        for name, control, enabled in self.controls:
+            current = getattr(owner, name, None)
+            if current is not None and _same_native(current, control):
+                try:
+                    (current.Enable if enabled else current.Disable)()
+                except RuntimeError:
+                    # Native wrapper may already be destroyed.
+                    continue
+        bar = owner.menu_bar
+        if not _same_native(bar, self.bar):
+            return
+        for i in range(bar.GetMenuCount()):
+            menu = bar.GetMenu(i)
+            states = [enabled for captured, enabled in self.menus
+                      if _same_native(menu, captured)]
+            if len(states) == 1:
+                bar.EnableTop(i, states[0])

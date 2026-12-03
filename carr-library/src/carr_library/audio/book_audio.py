@@ -69,9 +69,10 @@ class BookAudioService:
                              cancelled=lambda: self._stopping(cancelled), guard=guard)
 
     def save(self, plan, *, cancelled=lambda: False, guard=lambda: None):
-        self._validate(plan, cancelled, guard)
-        return self.store.save(plan, cancelled=cancelled,
-            guard=lambda: self._validate(plan, cancelled, guard))
+        stopping = lambda: self._stopping(cancelled)
+        self._validate(plan, stopping, guard)
+        return self.store.save(plan, cancelled=stopping,
+            guard=lambda: self._validate(plan, stopping, guard))
 
     def _document(self, plan, index):
         root, document, audio = self.managed.paths(plan.job_id(index))
@@ -91,30 +92,39 @@ class BookAudioService:
     def review(self, plan, destination, *, cancelled=lambda: False, guard=lambda: None):
         if not isinstance(plan, BookPlan):
             raise ValueError('Use a typed reviewed book plan.')
-        self._validate(plan, cancelled, guard)
+        stopping = lambda: self._stopping(cancelled)
+        self._validate(plan, stopping, guard)
         parent, identity = output_parent(destination, self.library.root)
         prepared, names = True, []
         for index in range(1, len(plan.parts) + 1):
-            _check(cancelled, guard)
+            _check(stopping, guard)
             prepared = self._document(plan, index) is not None and prepared
             names.append(str(parent / output_name(plan, index)))
         if len({name.casefold() for name in names}) != len(names):
             raise ValueError('The reviewed output names collide on a case-insensitive filesystem.')
+        self._validate(plan, stopping, guard)
+        if output_parent(parent, self.library.root) != (parent, identity):
+            raise ValueError('The reviewed export parent changed.')
+        _check(stopping, guard)
         return BookReview(plan.fingerprint, str(parent), identity, tuple(names), prepared)
 
     def prepare(self, plan, destination, *, approval, cancelled=lambda: False, guard=lambda: None):
-        reviewed = self.review(plan, destination, cancelled=cancelled, guard=guard)
+        stopping = lambda: self._stopping(cancelled)
+        reviewed = self.review(plan, destination, cancelled=stopping, guard=guard)
         if approval != reviewed.fingerprint:
             raise ValueError('Review the exact split, source, voice and output names before Prepare.')
-        self.save(plan, cancelled=cancelled, guard=guard)
+        self.save(plan, cancelled=stopping, guard=guard)
         for index in range(1, len(plan.parts) + 1):
-            self._validate(plan, cancelled, guard)
-            if self._document(plan, index) is None:
+            self._validate(plan, stopping, guard)
+            existing = self._document(plan, index)
+            _check(stopping, guard)
+            if existing is None:
                 _, document, _ = self.managed.paths(plan.job_id(index))
                 value = json.dumps(plan.document(index), ensure_ascii=False, sort_keys=True,
                                    indent=2, allow_nan=False) + '\n'
-                self.managed.write(plan.job_id(index), document, value, cancelled=cancelled)
-        return self.review(plan, destination, cancelled=cancelled, guard=guard)
+                _check(stopping, guard)
+                self.managed.write(plan.job_id(index), document, value, cancelled=stopping)
+        return self.review(plan, destination, cancelled=stopping, guard=guard)
 
     def _engine(self):
         if self.engine is None:
@@ -132,38 +142,57 @@ class BookAudioService:
         from ..operations import ResourceRequest
         from .models import digest
         from .production import _public_result, _verified_output
+        def checkpoint():
+            _check(cancelled, lambda: None)
+
+        checkpoint()
         journal = audio / 'render-journal.json'
-        if not optional_present(journal):
+        present = optional_present(journal)
+        checkpoint()
+        if not present:
             return None
         state = read_json(journal, limit=1024**2)
+        checkpoint()
         if type(state) is not dict:
             raise ValueError('The recorded book production state is invalid.')
         if state.get('state') != 'complete':
             return None
         run_key = state.get('run_key')
         expected = plan.project(index)
+        checkpoint()
         if (type(state.get('schema_version')) is not int or state['schema_version'] != 1
                 or type(run_key) is not str or len(run_key) != 64
                 or any(char not in '0123456789abcdef' for char in run_key)
                 or state.get('source_sha256') != expected.source_sha256):
             raise ValueError('The recorded book completion has a different source identity.')
         stored = read_json(audio / ('plan-' + run_key + '.json'), limit=32 * 1024**2)
+        checkpoint()
         plan_sha256 = digest(expected.to_dict())
-        if type(stored) is not dict or digest(stored) != plan_sha256:
+        checkpoint()
+        stored_sha256 = digest(stored) if type(stored) is dict else None
+        checkpoint()
+        if stored_sha256 != plan_sha256:
             raise ValueError('The recorded book completion has a different typed plan.')
         directory = audio / 'renders' / run_key
-        if not optional_present(directory):
+        present = optional_present(directory)
+        checkpoint()
+        if not present:
             return None
         checked_directory(directory)
+        checkpoint()
         marker = directory / 'complete.json'
-        if not optional_present(marker):
+        present = optional_present(marker)
+        checkpoint()
+        if not present:
             return None
         # Read-only completion verification reserves CPU and memory, not new disk.
         request = ResourceRequest(cpu_slots=1, memory_bytes=64 * 1024**2)
-        with broker.reserve(request, operation_id='studio-verify:' + plan.job_id(index),
+        operation_id = 'studio-verify:' + plan.job_id(index)
+        checkpoint()
+        with broker.reserve(request, operation_id=operation_id,
                             cancelled=cancelled, timeout=60) as lease:
             _check(lease.cancelled, source_guard)
-            receipt = _verified_output(directory, run_key, lease.cancelled)
+            receipt = _verified_output(directory, run_key, lease.cancelled, plan=expected)
             _check(lease.cancelled, source_guard)
             if receipt is None:
                 raise ValueError('The recorded completed book audio no longer verifies.')
@@ -175,7 +204,9 @@ class BookAudioService:
                 raise ValueError('The recorded completed book receipt differs from the reviewed part.')
             # No executable, model, old absolute output path or engine identity
             # from this historical receipt is opened or activated.
-            return _public_result(receipt, directory)
+            result = _public_result(receipt, directory)
+            checkpoint()
+            return result
 
     def run(self, plan_id, destination, *, approval, cancelled=lambda: False,
             guard=lambda: None, progress=None):
@@ -183,7 +214,8 @@ class BookAudioService:
         review = self.review(plan, destination, cancelled=cancelled, guard=guard)
         if not review.prepared or approval != review.fingerprint:
             raise ValueError('Prepare and review the current book destinations before Run.')
-        from ..operations import ResourceBroker
+        from ..operations import ResourceBroker, ResourceCancelled
+        from .jobs import RenderCancelled
         from .production import render_project
         renderer = self.renderer or render_project
         broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
@@ -195,40 +227,46 @@ class BookAudioService:
                 except Exception:
                     pass
         for index in range(1, len(plan.parts) + 1):
-            def source_guard():
-                self._validate(plan, cancelled, guard)
-                if self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None:
-                    raise ValueError('The retained book review changed during production.')
-            source_guard()
-            _, _, audio = self.managed.paths(plan.job_id(index))
-            notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
-            # A completed retained production is data: verify it under the
-            # same native guard before considering any live engine discovery.
-            # This keeps a restored accepted book exportable offline.
-            with project_lock(audio):
+            try:
+                def source_guard():
+                    self._validate(plan, cancelled, guard)
+                    if self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None:
+                        raise ValueError('The retained book review changed during production.')
                 source_guard()
-                result = self._saved_completion(plan, index, audio, broker=broker,
-                    cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-                retained_completion = result is not None
-                if retained_completion:
-                    notify('Retained completion reused; no new synthesis or engine qualification.')
-                    exported = export_part(plan, index, result, audio,
-                        Path(review.output_parent), review.parent_identity, broker=broker,
-                        cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-            if result is None:
-                ffmpeg = resolve_ffmpeg(self.ffmpeg)
-                if ffmpeg is None:
-                    raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
-                result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
-                    cancelled=lambda: self._stopping(cancelled), on_status=notify,
-                    broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
-                # Reacquire the renderer's exact native guard for receipt
-                # validation and copy after the live renderer has settled.
+                _, _, audio = self.managed.paths(plan.job_id(index))
+                notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
+                # A completed retained production is data: verify it under the
+                # same native guard before considering any live engine discovery.
+                # This keeps a restored accepted book exportable offline.
                 with project_lock(audio):
                     source_guard()
-                    exported = export_part(plan, index, result, audio,
-                        Path(review.output_parent), review.parent_identity, broker=broker,
+                    result = self._saved_completion(plan, index, audio, broker=broker,
                         cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                    retained_completion = result is not None
+                    if retained_completion:
+                        notify('Retained completion reused; no new synthesis or engine qualification.')
+                        exported = export_part(plan, index, result, audio,
+                            Path(review.output_parent), review.parent_identity, broker=broker,
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                if result is None:
+                    ffmpeg = resolve_ffmpeg(self.ffmpeg)
+                    if ffmpeg is None:
+                        raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
+                    result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
+                        cancelled=lambda: self._stopping(cancelled), on_status=notify,
+                        broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
+                    # Reacquire the renderer's exact native guard for receipt
+                    # validation and copy after the live renderer has settled.
+                    with project_lock(audio):
+                        source_guard()
+                        exported = export_part(plan, index, result, audio,
+                            Path(review.output_parent), review.parent_identity, broker=broker,
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+            except (InterruptedError, ResourceCancelled, RenderCancelled):
+                if not self._stopping(cancelled):
+                    raise
+                # Preserve earlier durable exports when a later part stops.
+                break
             rows.append({'index': index, 'job': plan.job_id(index),
                          'retained_completion': retained_completion, **exported})
             # A completed publication remains acknowledged even if a stop
@@ -249,19 +287,26 @@ class BookAudioService:
         self._validate(plan, stopping, guard)
         if self._document(plan, index) is None:
             raise ValueError('Prepare and complete the selected Book part before measured splitting.')
+        _check(stopping, guard)
         _, _, audio = self.managed.paths(plan.job_id(index))
         state = read_json(audio / 'render-journal.json', limit=1024**2)
+        _check(stopping, guard)
         run_key = state.get('run_key') if type(state) is dict else None
-        if (type(state) is not dict or state.get('schema_version') != 1
+        if (type(state) is not dict or type(state.get('schema_version')) is not int
+                or state['schema_version'] != 1
                 or state.get('state') != 'complete' or type(run_key) is not str
                 or len(run_key) != 64 or any(char not in '0123456789abcdef' for char in run_key)
                 or state.get('source_sha256') != plan.project(index).source_sha256):
             raise ValueError('Measured splitting requires a recorded complete current Book part.')
+        state_sha256 = digest(state)
         def current():
             self._validate(plan, stopping, guard)
-            if (self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None
-                    or read_json(audio / 'render-journal.json', limit=1024**2) != state):
+            if self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None:
                 raise ValueError('The original Book review or completed production changed.')
+            _check(stopping, guard)
+            if digest(read_json(audio / 'render-journal.json', limit=1024**2)) != state_sha256:
+                raise ValueError('The original Book review or completed production changed.')
+            _check(stopping, guard)
         publisher = PublicationService(audio, private_root=self.library.root,
             broker=ResourceBroker.for_app(self.library.root, cancelled=stopping),
             operation_id='publication:' + plan.job_id(index),

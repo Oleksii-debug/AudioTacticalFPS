@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "scope": "Translation cancellation, acquisition source bytes and final restored-library verification composed with accepted reader/Studio/converter source; source-only qualification, not installed platform acceptance",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/920",
+  "donor_pull_request": 904,
+  "donor_head": "8ae7795f7d1c5ef0cb31f9d5a38ccec24c5073d7",
+  "published_source": "a4db57f33d04c1d6b4a878dfc7e71fee55cbb45c",
+  "repository_tree": "2d207edd6bada36185bec81d8e47e79fc91fe5be",
+  "source_tree": "11acba409db14c8bfb3ca76827ba8447cc31293c",
+  "local_equivalent_commit": "0ce0fed0c9b2873726eef7975be838452d78d0aa",
+  "predecessor_source": "5013df987becac1ae48b0b2ed617abb6b7d97586",
+  "local_earlier_composition": {
+    "repository_tree": "6d5e57c902c00281a4e5e03e14e6f4c84d64f1c7",
+    "source_tree": "776ecb58cf00b7a592e73b0c61ab2512255ff68e",
+    "acquisition_sync": {
+      "passed": 433,
+      "suites": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "translation": {
+      "passed": 641,
+      "suites": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "source_cli": {
+      "passed": 10,
+      "deselected_installed_origin": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "self_test": "PASS",
+    "encrypted_sync_cli": "PASS",
+    "note": "This earlierfc103+904 source preceded laterc1 playback integration; whole-tree PASS not transferred."
+  },
+  "independent_review": {
+    "final_restore_copy": "APPROVE",
+    "exact_head_workflow": "APPROVE"
+  },
+  "donor_identity": "Six production files and twelve test files byte-identical; only donor workflow deliberately extended for exact PR-head testing.",
+  "runs": {
+    "runtime_matrix": {
+      "id": 46783947588,
+      "status": "PASS",
+      "per_os": {
+        "acquisition_sync": {
+          "passed": 433,
+          "suites": 14,
+          "failed": 0,
+          "skipped": 0
+        },
+        "translation": {
+          "passed": 641,
+          "suites": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        "translation_cli": {
+          "passed": 10,
+          "deselected_installed_origin": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "self_test_checks": 9,
+        "encrypted_sync_cli": "PASS"
+      },
+      "jobs": {
+        "windows_acquisition_sync": 143128969286,
+        "windows_translation": 143128969526,
+        "ubuntu_acquisition_sync": 143128969626,
+        "ubuntu_translation": 143128969785
+      },
+      "source_modules_verified_per_job": 7
+    },
+    "studio_converter": {
+      "id": 46783947570,
+      "status": "PASS",
+      "job": 143128969686,
+      "strict": {
+        "passed": 1725,
+        "suites": 21,
+        "failed": 0,
+        "skipped": 0,
+        "studio_stop": 283,
+        "dsp": 889,
+        "converter": 553
+      },
+      "native": {
+        "clips": 29,
+        "effects": 152
+      }
+    },
+    "reader": {
+      "id": 46783947525,
+      "status": "PASS",
+      "job": 143128969451,
+      "strict": {
+        "passed": 1496,
+        "required": 1495,
+        "real_flite": 1,
+        "suites": 40,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native": {
+        "live_sapi": 31,
+        "appearance": 64,
+        "preparation": 48
+      },
+      "attested_modules_verified": 12
+    }
+  },
+  "retained_files": {
+    "local-composition.zip": {
+      "bytes": 34723,
+      "sha256": "e30757c8f49dff7ea48e48fcd895494f2372dce988bf573b440de4cefd015255",
+      "note": "Deterministically archived local raw evidence; not a GitHub artifact ZIP."
+    },
+    "native-evidence.zip": {
+      "bytes": 440697,
+      "sha256": "fa35a2cd527bb579e6f4b7f6da2a5cc27d0132020e36e6635f0aed44a4446b77",
+      "files": 99,
+      "note": "Deterministic outer evidence archive. Its six original GitHub artifact ZIPs retain their original bytes; inner ZIP hashes are recorded separately."
+    }
+  },
+  "not_run": [
+    "real translation model and language quality",
+    "physical audio and keyboard devices",
+    "manual NVDA/Braille",
+    "installed exact application and offline startup",
+    "signed installation/update/rollback delivery"
+  ],
+  "status": "DONE: all six jobs pass on exact a4db57f; named source scopes accepted, full installed platform remains unqualified",
+  "native_evidence": {
+    "matrix_summary": "runtime-matrix-summary.json",
+    "matrix_summary_sha256": "b47024a511d9e11864029fdcae002a7442a68fa073b5f191f466dd41c2cd58ee",
+    "reader_manifest": "reader/manifest.json",
+    "reader_manifest_sha256": "d49a1e4294ea7a4199a457914bef6a818a5be1d0094dcd074c259a3a636ae72a",
+    "studio_manifest": "studio/manifest.json",
+    "studio_manifest_sha256": "d37b9252fce82dc773fb6dafc0ae2e56445a257415d0c246bb0eae120ca70ca3",
+    "path_scope": "All paths in this object are inside native-evidence.zip."
+  },
+  "original_artifacts": {
+    "ubuntu-acquisition-sync/artifact-original.zip": {
+      "id": 15558477536,
+      "bytes": 11856,
+      "sha256": "5606069b445f79ad5e046d121ac167561467008574a57eaff97267ef0bc216e2"
+    },
+    "ubuntu-translation/artifact-original.zip": {
+      "id": 15558192833,
+      "bytes": 14815,
+      "sha256": "c55fd46ffc8684fbfa04bc4b847bca0b5327d0eff60dca2db93cc4655e145aef"
+    },
+    "windows-acquisition-sync/artifact-original.zip": {
+      "id": 15557549423,
+      "bytes": 12054,
+      "sha256": "3c6bcfb7830aab98790bdb6c01667f7e430918ef692e0c1a90ffca2ab4792dae"
+    },
+    "windows-translation/artifact-original.zip": {
+      "id": 15558536211,
+      "bytes": 15053,
+      "sha256": "e8f5531fd7804848b96fa625e0f3b8f57dbb70fadd9df5949990b64dac4b0ab3"
+    },
+    "reader/original.zip": {
+      "id": 15558592542,
+      "bytes": 53895,
+      "sha256": "c0aea1e1aca43330b96c3aec1c85d43c6975f5fbc062c12e3699571d51814769"
+    },
+    "studio/original.zip": {
+      "id": 15558961057,
+      "bytes": 24802,
+      "sha256": "50e5cdb41c77bc3c47a8db0601fc3a22bcdc414c5da700e914f465d7750c9af8"
+    }
+  },
+  "original_artifact_path_scope": "Inside native-evidence.zip; these are the byte-identical downloaded GitHub ZIPs, not the outer archive.",
+  "predecessor_merge": "0ed6cd009e75582dc823b1ec5ecedabe7249d0af",
+  "publication_authorization_scope": "Existing public PR904 source/test scope; unrelated local MP3 patch is not included."
+}

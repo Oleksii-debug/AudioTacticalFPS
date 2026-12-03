@@ -1,0 +1,713 @@
+﻿2026-12-03T08:21:55.4398832Z Current runner version: '2.338.2'
+2026-12-03T08:21:55.4442929Z ##[group]Runner Image Provisioner
+2026-12-03T08:21:55.4443645Z Hosted Compute Agent
+2026-12-03T08:21:55.4444179Z Version: 20261111.635
+2026-12-03T08:21:55.4444761Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T08:21:55.4445385Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T08:21:55.4445999Z Worker ID: {f1377e29-705e-44d2-9888-20c46fdf8880}
+2026-12-03T08:21:55.4446578Z Region: westus2
+2026-12-03T08:21:55.4447063Z Cloud: Azure
+2026-12-03T08:21:55.4447567Z ##[endgroup]
+2026-12-03T08:21:55.4448679Z ##[group]Operating System
+2026-12-03T08:21:55.4449550Z Ubuntu
+2026-12-03T08:21:55.4450143Z 24.04.5
+2026-12-03T08:21:55.4450570Z LTS
+2026-12-03T08:21:55.4451097Z ##[endgroup]
+2026-12-03T08:21:55.4451577Z ##[group]Runner Image
+2026-12-03T08:21:55.4452188Z Image: ubuntu-24.04
+2026-12-03T08:21:55.4452664Z Version: 20261122.23.1
+2026-12-03T08:21:55.4453754Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T08:21:55.4454978Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T08:21:55.4455802Z ##[endgroup]
+2026-12-03T08:21:55.4456769Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T08:21:55.4458647Z Actions: read
+2026-12-03T08:21:55.4459155Z Contents: read
+2026-12-03T08:21:55.4459618Z Metadata: read
+2026-12-03T08:21:55.4460448Z ##[endgroup]
+2026-12-03T08:21:55.4462176Z Secret source: Actions
+2026-12-03T08:21:55.4463073Z Cache mode: write
+2026-12-03T08:21:55.4463940Z Prepare workflow directory
+2026-12-03T08:21:55.4778141Z Prepare all required actions
+2026-12-03T08:21:55.4833828Z Getting action download info
+2026-12-03T08:21:55.9315979Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T08:21:56.1458569Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T08:21:56.3909109Z Complete job name: Linux / read the exact failed NVDA receipt
+2026-12-03T08:21:56.4590963Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T08:21:56.4591840Z with:
+2026-12-03T08:21:56.4592190Z   python-version: 3.11
+2026-12-03T08:21:56.4592569Z   architecture: x64
+2026-12-03T08:21:56.4592928Z   check-latest: false
+2026-12-03T08:21:56.4596167Z   token: ***
+2026-12-03T08:21:56.4596680Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T08:21:56.4597275Z   update-environment: true
+2026-12-03T08:21:56.4597679Z   allow-prereleases: false
+2026-12-03T08:21:56.4598067Z   freethreaded: false
+2026-12-03T08:21:56.4598579Z ##[endgroup]
+2026-12-03T08:21:56.7534734Z ##[group]Installed versions
+2026-12-03T08:21:56.7573204Z Successfully set up CPython (3.11.18)
+2026-12-03T08:21:56.7574706Z ##[endgroup]
+2026-12-03T08:21:56.7802124Z ##[group]Run set -euo pipefail
+2026-12-03T08:21:56.7803773Z [36;1mset -euo pipefail[0m
+2026-12-03T08:21:56.7804778Z [36;1mmkdir -p evidence[0m
+2026-12-03T08:21:56.7806049Z [36;1mpython -I -B -X utf8 - <<'PY' 2>&1 | tee evidence/inspection.log[0m
+2026-12-03T08:21:56.7807436Z [36;1mimport hashlib[0m
+2026-12-03T08:21:56.7808325Z [36;1mimport io[0m
+2026-12-03T08:21:56.7809214Z [36;1mimport json[0m
+2026-12-03T08:21:56.7810340Z [36;1mimport os[0m
+2026-12-03T08:21:56.7811218Z [36;1mfrom pathlib import Path[0m
+2026-12-03T08:21:56.7812239Z [36;1mimport urllib.error[0m
+2026-12-03T08:21:56.7813200Z [36;1mimport urllib.parse[0m
+2026-12-03T08:21:56.7814169Z [36;1mimport urllib.request[0m
+2026-12-03T08:21:56.7815232Z [36;1mimport xml.etree.ElementTree as ET[0m
+2026-12-03T08:21:56.7816376Z [36;1mimport zipfile[0m
+2026-12-03T08:21:56.7817250Z [36;1m[0m
+2026-12-03T08:21:56.7818191Z [36;1mrepository = "Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-03T08:21:56.7819617Z [36;1msource = "ac262b701a5b410a04671e643b920481e90f1245"[0m
+2026-12-03T08:21:56.7821398Z [36;1mrun_id, artifact_id, expected_bytes = 47029104465, 15688489512, 207413[0m
+2026-12-03T08:21:56.7823668Z [36;1mexpected_sha256 = "f2d098f817246e9fd2fbd54d5e6a7f264ffe8932dfb9c853da5b97edde0fd484"[0m
+2026-12-03T08:21:56.7825613Z [36;1mapi_root = "https://api.github.com/repos/" + repository[0m
+2026-12-03T08:21:56.7827029Z [36;1mtoken = os.environ.pop("DIAGNOSTIC_TOKEN")[0m
+2026-12-03T08:21:56.7828228Z [36;1moutput = Path("evidence")[0m
+2026-12-03T08:21:56.7829250Z [36;1m[0m
+2026-12-03T08:21:56.7830456Z [36;1mclass NoRedirect(urllib.request.HTTPRedirectHandler):[0m
+2026-12-03T08:21:56.7832116Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T08:21:56.7833518Z [36;1m        return None[0m
+2026-12-03T08:21:56.7834419Z [36;1m[0m
+2026-12-03T08:21:56.7835213Z [36;1mdef api_request(path):[0m
+2026-12-03T08:21:56.7836491Z [36;1m    return urllib.request.Request(api_root + path, headers={[0m
+2026-12-03T08:21:56.7837915Z [36;1m        "Authorization": "Bearer " + token,[0m
+2026-12-03T08:21:56.7839173Z [36;1m        "Accept": "application/vnd.github+json",[0m
+2026-12-03T08:21:56.7840806Z [36;1m        "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-03T08:21:56.7841927Z [36;1m    })[0m
+2026-12-03T08:21:56.7842790Z [36;1m[0m
+2026-12-03T08:21:56.7843536Z [36;1mdef api_json(path):[0m
+2026-12-03T08:21:56.7845152Z [36;1m    with urllib.request.build_opener(NoRedirect()).open(api_request(path), timeout=30) as response:[0m
+2026-12-03T08:21:56.7846940Z [36;1m        raw = response.read(2_000_001)[0m
+2026-12-03T08:21:56.7847979Z [36;1m    if len(raw) > 2_000_000:[0m
+2026-12-03T08:21:56.7849448Z [36;1m        raise RuntimeError("GitHub metadata exceeded the diagnostic bound")[0m
+2026-12-03T08:21:56.7851666Z [36;1m    return json.loads(raw)[0m
+2026-12-03T08:21:56.7852886Z [36;1m[0m
+2026-12-03T08:21:56.7854114Z [36;1mrun = api_json("/actions/runs/" + str(run_id))[0m
+2026-12-03T08:21:56.7856132Z [36;1martifact = api_json("/actions/artifacts/" + str(artifact_id))[0m
+2026-12-03T08:21:56.7857719Z [36;1mif (run.get("id") != run_id or run.get("head_sha") != source[0m
+2026-12-03T08:21:56.7859504Z [36;1m        or run.get("repository", {}).get("full_name") != repository[0m
+2026-12-03T08:21:56.7861302Z [36;1m        or run.get("head_repository", {}).get("full_name") != repository[0m
+2026-12-03T08:21:56.7863345Z [36;1m        or run.get("head_branch") != "resonance/nvda-real-20261203"[0m
+2026-12-03T08:21:56.7865943Z [36;1m        or run.get("event") != "push" or run.get("status") != "completed"[0m
+2026-12-03T08:21:56.7868054Z [36;1m        or run.get("conclusion") != "failure"):[0m
+2026-12-03T08:21:56.7870310Z [36;1m    raise RuntimeError("Unexpected source run identity or result")[0m
+2026-12-03T08:21:56.7872502Z [36;1mif (artifact.get("id") != artifact_id or artifact.get("expired") is not False[0m
+2026-12-03T08:21:56.7875117Z [36;1m        or artifact.get("name") != "res13-actual-nvda-" + source[0m
+2026-12-03T08:21:56.7877299Z [36;1m        or artifact.get("size_in_bytes") != expected_bytes[0m
+2026-12-03T08:21:56.7879259Z [36;1m        or artifact.get("digest") != "sha256:" + expected_sha256[0m
+2026-12-03T08:21:56.7881449Z [36;1m        or artifact.get("workflow_run", {}).get("id") != run_id[0m
+2026-12-03T08:21:56.7883427Z [36;1m        or artifact.get("workflow_run", {}).get("head_sha") != source):[0m
+2026-12-03T08:21:56.7885663Z [36;1m    raise RuntimeError("Unexpected original artifact identity")[0m
+2026-12-03T08:21:56.7888843Z [36;1m# The authenticated API request MUST NOT follow a storage redirect.[0m
+2026-12-03T08:21:56.7891037Z [36;1mtry:[0m
+2026-12-03T08:21:56.7892877Z [36;1m    response = urllib.request.build_opener(NoRedirect()).open([0m
+2026-12-03T08:21:56.7895401Z [36;1m        api_request("/actions/artifacts/" + str(artifact_id) + "/zip"), timeout=30)[0m
+2026-12-03T08:21:56.7897925Z [36;1mexcept urllib.error.HTTPError as error:[0m
+2026-12-03T08:21:56.7899599Z [36;1m    if error.code != 302:[0m
+2026-12-03T08:21:56.7902021Z [36;1m        raise RuntimeError("Artifact API did not return its supported redirect") from None[0m
+2026-12-03T08:21:56.7904819Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-03T08:21:56.7906474Z [36;1m    error.close()[0m
+2026-12-03T08:21:56.7907904Z [36;1m    parsed = urllib.parse.urlsplit(location)[0m
+2026-12-03T08:21:56.7910480Z [36;1m    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password[0m
+2026-12-03T08:21:56.7912719Z [36;1m            or parsed.fragment):[0m
+2026-12-03T08:21:56.7914505Z [36;1m        raise RuntimeError("Artifact storage location is not a plain signed HTTPS URL")[0m
+2026-12-03T08:21:56.7916871Z [36;1m    # A NEW opener and request contain no token, cookies or Authorization.[0m
+2026-12-03T08:21:56.7919050Z [36;1m    storage_request = urllib.request.Request(location, headers={"Accept": "application/octet-stream"})[0m
+2026-12-03T08:21:56.7921271Z [36;1m    if storage_request.get_header("Authorization") is not None:[0m
+2026-12-03T08:21:56.7922993Z [36;1m        raise RuntimeError("Credentials must never be forwarded to storage")[0m
+2026-12-03T08:21:56.7924412Z [36;1m    try:[0m
+2026-12-03T08:21:56.7925807Z [36;1m        response = urllib.request.build_opener(NoRedirect()).open(storage_request, timeout=60)[0m
+2026-12-03T08:21:56.7927462Z [36;1m    except Exception:[0m
+2026-12-03T08:21:56.7928943Z [36;1m        raise RuntimeError("Credential-free artifact storage download failed") from None[0m
+2026-12-03T08:21:56.7930771Z [36;1mwith response:[0m
+2026-12-03T08:21:56.7931734Z [36;1m    raw = response.read(expected_bytes + 1)[0m
+2026-12-03T08:21:56.7933340Z [36;1mif len(raw) != expected_bytes or hashlib.sha256(raw).hexdigest() != expected_sha256:[0m
+2026-12-03T08:21:56.7935637Z [36;1m    raise RuntimeError("The original artifact archive bytes differ from the frozen digest")[0m
+2026-12-03T08:21:56.7938515Z [36;1m(output / "original-nvda-artifact.zip").write_bytes(raw)[0m
+2026-12-03T08:21:56.7940438Z [36;1m[0m
+2026-12-03T08:21:56.7941817Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-03T08:21:56.7943496Z [36;1m    entries = archive.infolist()[0m
+2026-12-03T08:21:56.7944878Z [36;1m    if len(entries) > 300:[0m
+2026-12-03T08:21:56.7946152Z [36;1m        raise RuntimeError("Unexpected diagnostic member count")[0m
+2026-12-03T08:21:56.7947639Z [36;1m[0m
+2026-12-03T08:21:56.7948639Z [36;1m    def member(name, maximum):[0m
+2026-12-03T08:21:56.7950176Z [36;1m        matches = [entry for entry in entries if entry.filename == name][0m
+2026-12-03T08:21:56.7952112Z [36;1m        if (len(matches) != 1 or matches[0].orig_filename != name or matches[0].is_dir()[0m
+2026-12-03T08:21:56.7953951Z [36;1m                or matches[0].flag_bits & 1 or matches[0].file_size > maximum):[0m
+2026-12-03T08:21:56.7956121Z [36;1m            raise RuntimeError("Missing, ambiguous or oversized diagnostic member: " + name)[0m
+2026-12-03T08:21:56.7957853Z [36;1m        with archive.open(matches[0]) as stream:[0m
+2026-12-03T08:21:56.7959074Z [36;1m            value = stream.read(maximum + 1)[0m
+2026-12-03T08:21:56.7960619Z [36;1m        if len(value) != matches[0].file_size or len(value) > maximum:[0m
+2026-12-03T08:21:56.7962496Z [36;1m            raise RuntimeError("Diagnostic member length mismatch: " + name)[0m
+2026-12-03T08:21:56.7963920Z [36;1m        return value[0m
+2026-12-03T08:21:56.7964777Z [36;1m[0m
+2026-12-03T08:21:56.7965803Z [36;1m    receipt_bytes = member("nvda-announcements.json", 1024 * 1024)[0m
+2026-12-03T08:21:56.7967411Z [36;1m    robot_bytes = member("robot/output.xml", 16 * 1024 * 1024)[0m
+2026-12-03T08:21:56.7968725Z [36;1mreceipt = json.loads(receipt_bytes)[0m
+2026-12-03T08:21:56.7970269Z [36;1mif receipt.get("source_sha") != source or receipt.get("status") != "FAIL":[0m
+2026-12-03T08:21:56.7972195Z [36;1m    raise RuntimeError("The actual NVDA receipt has another source or status")[0m
+2026-12-03T08:21:56.7973987Z [36;1m(output / "nvda-announcements.json").write_bytes(receipt_bytes)[0m
+2026-12-03T08:21:56.7975655Z [36;1m(output / "robot-output.xml").write_bytes(robot_bytes)[0m
+2026-12-03T08:21:56.7976864Z [36;1mmetadata = {[0m
+2026-12-03T08:21:56.7978233Z [36;1m    "schema": 1, "status": "ARTIFACT_VERIFIED", "workflow_source": os.environ["GITHUB_SHA"],[0m
+2026-12-03T08:21:56.7980782Z [36;1m    "source": source, "source_run": run_id, "artifact_id": artifact_id,[0m
+2026-12-03T08:21:56.7983288Z [36;1m    "artifact_bytes": len(raw), "artifact_sha256": expected_sha256,[0m
+2026-12-03T08:21:56.7985750Z [36;1m    "actual_nvda_status": receipt["status"], "new_nvda_execution": "NOT_RUN",[0m
+2026-12-03T08:21:56.7988654Z [36;1m    "members": {name: {"bytes": len(value), "sha256": hashlib.sha256(value).hexdigest()}[0m
+2026-12-03T08:21:56.7991960Z [36;1m                for name, value in (("nvda-announcements.json", receipt_bytes),[0m
+2026-12-03T08:21:56.7994548Z [36;1m                                    ("robot/output.xml", robot_bytes))},[0m
+2026-12-03T08:21:56.7996333Z [36;1m}[0m
+2026-12-03T08:21:56.7998588Z [36;1m(output / "inspection-identity.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")[0m
+2026-12-03T08:21:56.8001461Z [36;1mprint(json.dumps(metadata, ensure_ascii=False))[0m
+2026-12-03T08:21:56.8003338Z [36;1mprint(receipt_bytes.decode("utf-8"))[0m
+2026-12-03T08:21:56.8004891Z [36;1m[0m
+2026-12-03T08:21:56.8006366Z [36;1mmessages = list(ET.fromstring(robot_bytes).iter("msg"))[0m
+2026-12-03T08:21:56.8008752Z [36;1mfailures = [number for number, message in enumerate(messages)[0m
+2026-12-03T08:21:56.8011074Z [36;1m            if message.get("level") in ("FAIL", "ERROR")][:8][0m
+2026-12-03T08:21:56.8012872Z [36;1mselected = sorted({number for failure in failures[0m
+2026-12-03T08:21:56.8015335Z [36;1m                   for number in range(max(0, failure - 12), min(len(messages), failure + 3))})[0m
+2026-12-03T08:21:56.8017430Z [36;1mremaining = 64000[0m
+2026-12-03T08:21:56.8018340Z [36;1mfor number in selected:[0m
+2026-12-03T08:21:56.8019544Z [36;1m    message = messages[number][0m
+2026-12-03T08:21:56.8021020Z [36;1m    text = "".join(message.itertext())[0m
+2026-12-03T08:21:56.8023298Z [36;1m    row = json.dumps({"robot_message": number, "level": message.get("level"),[0m
+2026-12-03T08:21:56.8025870Z [36;1m                      "text": text[:4000], "message_truncated": len(text) > 4000},[0m
+2026-12-03T08:21:56.8027783Z [36;1m                     ensure_ascii=False)[0m
+2026-12-03T08:21:56.8029099Z [36;1m    if len(row) > remaining:[0m
+2026-12-03T08:21:56.8030808Z [36;1m        print("Robot diagnostic context reached its explicit 64000-character bound.")[0m
+2026-12-03T08:21:56.8032404Z [36;1m        break[0m
+2026-12-03T08:21:56.8033238Z [36;1m    print(row)[0m
+2026-12-03T08:21:56.8034093Z [36;1m    remaining -= len(row)[0m
+2026-12-03T08:21:56.8035010Z [36;1mPY[0m
+2026-12-03T08:21:56.8321794Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T08:21:56.8322964Z env:
+2026-12-03T08:21:56.8323870Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:56.8325334Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T08:21:56.8326863Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:56.8328201Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:56.8329534Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:56.8331020Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T08:21:56.8339520Z   DIAGNOSTIC_TOKEN: ***
+2026-12-03T08:21:56.8340397Z ##[endgroup]
+2026-12-03T08:21:59.4093025Z {"schema": 1, "status": "ARTIFACT_VERIFIED", "workflow_source": "6a0b8f6be7b61add7cec2917f6d873fe3b867cf9", "source": "ac262b701a5b410a04671e643b920481e90f1245", "source_run": 47029104465, "artifact_id": 15688489512, "artifact_bytes": 207413, "artifact_sha256": "f2d098f817246e9fd2fbd54d5e6a7f264ffe8932dfb9c853da5b97edde0fd484", "actual_nvda_status": "FAIL", "new_nvda_execution": "NOT_RUN", "members": {"nvda-announcements.json": {"bytes": 16305, "sha256": "ea791ec2af202f04da2084564c6ce313b6d2b9a6654fc9d030d94952aa33ebdc"}, "robot/output.xml": {"bytes": 30348, "sha256": "ac9476dedc9a9267ba7d973c725ce17a70ec16de8e6834fe85eb9f3abad30adc"}}}
+2026-12-03T08:21:59.4095166Z {
+2026-12-03T08:21:59.4095418Z   "schema": "resonance-nvda-announcements/1",
+2026-12-03T08:21:59.4095716Z   "status": "FAIL",
+2026-12-03T08:21:59.4096003Z   "source_sha": "ac262b701a5b410a04671e643b920481e90f1245",
+2026-12-03T08:21:59.4096322Z   "nvda_version": "2026.3.2",
+2026-12-03T08:21:59.4096631Z   "nvda_source": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+2026-12-03T08:21:59.4097094Z   "installer_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+2026-12-03T08:21:59.4097602Z   "scope": "Actual NVDA announcement text for real installed literature dialog controls",
+2026-12-03T08:21:59.4098092Z   "capture": "Unmodified upstream SpeechSpySynthDriver; no acoustic output",
+2026-12-03T08:21:59.4098458Z   "cases": [
+2026-12-03T08:21:59.4098654Z     {
+2026-12-03T08:21:59.4098862Z       "language": "en",
+2026-12-03T08:21:59.4099122Z       "status": "FAIL",
+2026-12-03T08:21:59.4099425Z       "observations": [
+2026-12-03T08:21:59.4099704Z         {
+2026-12-03T08:21:59.4100126Z           "step": "report_check",
+2026-12-03T08:21:59.4100390Z           "gesture": "NVDA+tab",
+2026-12-03T08:21:59.4100626Z           "before": {
+2026-12-03T08:21:59.4100852Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4101117Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4101370Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4101627Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4101866Z             "focus_root": 131770,
+2026-12-03T08:21:59.4102108Z             "visible": true,
+2026-12-03T08:21:59.4102341Z             "enabled": true
+2026-12-03T08:21:59.4102566Z           },
+2026-12-03T08:21:59.4102781Z           "after": {
+2026-12-03T08:21:59.4103006Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4103343Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4103866Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4104110Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4104345Z             "focus_root": 131770,
+2026-12-03T08:21:59.4104580Z             "visible": true,
+2026-12-03T08:21:59.4104808Z             "enabled": true
+2026-12-03T08:21:59.4105030Z           },
+2026-12-03T08:21:59.4105237Z           "speech_start": 2,
+2026-12-03T08:21:59.4105469Z           "speech_end": 6,
+2026-12-03T08:21:59.4107601Z           "speech": "Resonance NVDA synthetic host 082e 32fa 365743109cb 46b 70a 020bb 73  unavailable\nResonance NVDA synthetic host 082e 32fa 365743109cb 46b 70a 020bb 73  pane  unavailable\nCompare sources in this topic  dialog  Topic: Тема  literal  Compare saved source versions, quotations, research notes and themes. Each source version remains separate. Exports recheck the source and saved notes. Source comparison summary 1 source versions; 1 saved evidence items.\nInclude subtopics  check box  checked  Alt plus  s"
+2026-12-03T08:21:59.4109035Z         },
+2026-12-03T08:21:59.4109228Z         {
+2026-12-03T08:21:59.4109429Z           "step": "toggle_off",
+2026-12-03T08:21:59.4109675Z           "gesture": "space",
+2026-12-03T08:21:59.4110085Z           "before": {
+2026-12-03T08:21:59.4110313Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4110572Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4110820Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4111057Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4111282Z             "focus_root": 131770,
+2026-12-03T08:21:59.4111517Z             "visible": true,
+2026-12-03T08:21:59.4111741Z             "enabled": true
+2026-12-03T08:21:59.4111961Z           },
+2026-12-03T08:21:59.4112155Z           "after": {
+2026-12-03T08:21:59.4112386Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4112656Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4112901Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4113260Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4113491Z             "focus_root": 131770,
+2026-12-03T08:21:59.4113730Z             "visible": true,
+2026-12-03T08:21:59.4113958Z             "enabled": true
+2026-12-03T08:21:59.4114175Z           },
+2026-12-03T08:21:59.4114377Z           "speech_start": 6,
+2026-12-03T08:21:59.4114604Z           "speech_end": 7,
+2026-12-03T08:21:59.4114844Z           "speech": "not checked",
+2026-12-03T08:21:59.4115090Z           "native_check_state": 0
+2026-12-03T08:21:59.4115319Z         },
+2026-12-03T08:21:59.4115506Z         {
+2026-12-03T08:21:59.4115704Z           "step": "toggle_on",
+2026-12-03T08:21:59.4115936Z           "gesture": "space",
+2026-12-03T08:21:59.4116161Z           "before": {
+2026-12-03T08:21:59.4116376Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4116627Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4116873Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4117107Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4117349Z             "focus_root": 131770,
+2026-12-03T08:21:59.4117579Z             "visible": true,
+2026-12-03T08:21:59.4117802Z             "enabled": true
+2026-12-03T08:21:59.4118011Z           },
+2026-12-03T08:21:59.4118208Z           "after": {
+2026-12-03T08:21:59.4118436Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4118692Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4118942Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4187722Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4188275Z             "focus_root": 131770,
+2026-12-03T08:21:59.4188667Z             "visible": true,
+2026-12-03T08:21:59.4189027Z             "enabled": true
+2026-12-03T08:21:59.4189407Z           },
+2026-12-03T08:21:59.4189728Z           "speech_start": 7,
+2026-12-03T08:21:59.4190266Z           "speech_end": 8,
+2026-12-03T08:21:59.4190611Z           "speech": "checked",
+2026-12-03T08:21:59.4190938Z           "native_check_state": 1
+2026-12-03T08:21:59.4191244Z         },
+2026-12-03T08:21:59.4191524Z         {
+2026-12-03T08:21:59.4191791Z           "step": "tab_choice",
+2026-12-03T08:21:59.4192127Z           "gesture": "tab",
+2026-12-03T08:21:59.4192427Z           "before": {
+2026-12-03T08:21:59.4192735Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4193082Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4193440Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4193825Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4194173Z             "focus_root": 131770,
+2026-12-03T08:21:59.4194509Z             "visible": true,
+2026-12-03T08:21:59.4194955Z             "enabled": true
+2026-12-03T08:21:59.4195279Z           },
+2026-12-03T08:21:59.4195578Z           "after": {
+2026-12-03T08:21:59.4195926Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4196314Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4196952Z             "focus_hwnd": 66244,
+2026-12-03T08:21:59.4197335Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4197702Z             "focus_root": 131770,
+2026-12-03T08:21:59.4198071Z             "visible": true,
+2026-12-03T08:21:59.4198415Z             "enabled": true
+2026-12-03T08:21:59.4198709Z           },
+2026-12-03T08:21:59.4199011Z           "speech_start": 8,
+2026-12-03T08:21:59.4199374Z           "speech_end": 9,
+2026-12-03T08:21:59.4200037Z           "speech": "Theme or tag  combo box  All themes  collapsed"
+2026-12-03T08:21:59.4200533Z         },
+2026-12-03T08:21:59.4200814Z         {
+2026-12-03T08:21:59.4201119Z           "step": "shift_tab",
+2026-12-03T08:21:59.4201495Z           "gesture": "shift+tab",
+2026-12-03T08:21:59.4201890Z           "before": {
+2026-12-03T08:21:59.4202240Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4202685Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4203071Z             "focus_hwnd": 66244,
+2026-12-03T08:21:59.4203467Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4203832Z             "focus_root": 131770,
+2026-12-03T08:21:59.4204193Z             "visible": true,
+2026-12-03T08:21:59.4204756Z             "enabled": true
+2026-12-03T08:21:59.4205061Z           },
+2026-12-03T08:21:59.4205403Z           "after": {
+2026-12-03T08:21:59.4205762Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4206171Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4206566Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4206864Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4207125Z             "focus_root": 131770,
+2026-12-03T08:21:59.4207387Z             "visible": true,
+2026-12-03T08:21:59.4207626Z             "enabled": true
+2026-12-03T08:21:59.4207852Z           },
+2026-12-03T08:21:59.4208066Z           "speech_start": 9,
+2026-12-03T08:21:59.4208303Z           "speech_end": 10,
+2026-12-03T08:21:59.4208626Z           "speech": "Include subtopics  check box  checked  Alt plus  s"
+2026-12-03T08:21:59.4208943Z         },
+2026-12-03T08:21:59.4209147Z         {
+2026-12-03T08:21:59.4209367Z           "step": "escape_owner",
+2026-12-03T08:21:59.4209630Z           "gesture": "escape",
+2026-12-03T08:21:59.4210076Z           "before": {
+2026-12-03T08:21:59.4210322Z             "foreground_hwnd": 131770,
+2026-12-03T08:21:59.4210594Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4210860Z             "focus_hwnd": 328380,
+2026-12-03T08:21:59.4211112Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4211359Z             "focus_root": 131770,
+2026-12-03T08:21:59.4211609Z             "visible": true,
+2026-12-03T08:21:59.4211846Z             "enabled": true
+2026-12-03T08:21:59.4212069Z           },
+2026-12-03T08:21:59.4212275Z           "after": {
+2026-12-03T08:21:59.4212511Z             "foreground_hwnd": 131708,
+2026-12-03T08:21:59.4212778Z             "foreground_pid": 6668,
+2026-12-03T08:21:59.4213042Z             "focus_hwnd": 131714,
+2026-12-03T08:21:59.4213289Z             "focus_pid": 6668,
+2026-12-03T08:21:59.4213540Z             "focus_root": 131708,
+2026-12-03T08:21:59.4213792Z             "visible": true,
+2026-12-03T08:21:59.4214031Z             "enabled": true
+2026-12-03T08:21:59.4214257Z           },
+2026-12-03T08:21:59.4214470Z           "speech_start": 10,
+2026-12-03T08:21:59.4214715Z           "speech_end": 12,
+2026-12-03T08:21:59.4215287Z           "speech": "Resonance NVDA synthetic host 082e 32fa 365743109cb 46b 70a 020bb 73\nResonance synthetic owner 082e 32fa 365743109cb 46b 70a 020bb 73  button"
+2026-12-03T08:21:59.4215818Z         }
+2026-12-03T08:21:59.4216015Z       ],
+2026-12-03T08:21:59.4216219Z       "nvda_server": {
+2026-12-03T08:21:59.4216444Z         "pid": 4500,
+2026-12-03T08:21:59.4216671Z         "address": "127.0.0.1",
+2026-12-03T08:21:59.4216912Z         "port": 8270,
+2026-12-03T08:21:59.4217186Z         "exe_path": "C:\\Program Files\\nvda\\nvda.exe",
+2026-12-03T08:21:59.4217615Z         "exe_sha256": "f35ecb99964ea92d4ac874e947bd550637b781e7312a52bebca733c8566bb8d5",
+2026-12-03T08:21:59.4218157Z         "product_version": "2026.3.2"
+2026-12-03T08:21:59.4218407Z       },
+2026-12-03T08:21:59.4218609Z       "identity": {
+2026-12-03T08:21:59.4218839Z         "pid": 6668,
+2026-12-03T08:21:59.4219065Z         "dialog_hwnd": 131770,
+2026-12-03T08:21:59.4219312Z         "frame_hwnd": 131708,
+2026-12-03T08:21:59.4219557Z         "owner_hwnd": 131714,
+2026-12-03T08:21:59.4219795Z         "check_hwnd": 328380,
+2026-12-03T08:21:59.4220198Z         "choice_hwnd": 66244,
+2026-12-03T08:21:59.4220549Z         "owner_name": "Resonance synthetic owner 082e32fa365743109cb46b70a020bb73"
+2026-12-03T08:21:59.4220887Z       },
+2026-12-03T08:21:59.4221095Z       "installed_origins": {
+2026-12-03T08:21:59.4221372Z         "carr_library.ui.literature_matrix": {
+2026-12-03T08:21:59.4221869Z           "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+2026-12-03T08:21:59.4222432Z           "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+2026-12-03T08:21:59.4222829Z           "matched_checkout": true,
+2026-12-03T08:21:59.4223095Z           "outside_checkout": true,
+2026-12-03T08:21:59.4223535Z           "inside_selected_environment": true
+2026-12-03T08:21:59.4223795Z         },
+2026-12-03T08:21:59.4224035Z         "carr_library.ui.studio_dialog_language": {
+2026-12-03T08:21:59.4224526Z           "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+2026-12-03T08:21:59.4225080Z           "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+2026-12-03T08:21:59.4225465Z           "matched_checkout": true,
+2026-12-03T08:21:59.4225727Z           "outside_checkout": true,
+2026-12-03T08:21:59.4226006Z           "inside_selected_environment": true
+2026-12-03T08:21:59.4226269Z         }
+2026-12-03T08:21:59.4226465Z       },
+2026-12-03T08:21:59.4226814Z       "fixture_sha256": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd",
+2026-12-03T08:21:59.4227361Z       "app_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+2026-12-03T08:21:59.4227802Z       "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+2026-12-03T08:21:59.4228107Z       "fixture_exit": 0
+2026-12-03T08:21:59.4228332Z     },
+2026-12-03T08:21:59.4228520Z     {
+2026-12-03T08:21:59.4228721Z       "language": "uk",
+2026-12-03T08:21:59.4228947Z       "status": "FAIL",
+2026-12-03T08:21:59.4229170Z       "observations": [
+2026-12-03T08:21:59.4229379Z         {
+2026-12-03T08:21:59.4229589Z           "step": "report_check",
+2026-12-03T08:21:59.4230030Z           "gesture": "NVDA+tab",
+2026-12-03T08:21:59.4230274Z           "before": {
+2026-12-03T08:21:59.4230520Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4230789Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4231056Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4231309Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4231557Z             "focus_root": 131802,
+2026-12-03T08:21:59.4231810Z             "visible": true,
+2026-12-03T08:21:59.4232048Z             "enabled": true
+2026-12-03T08:21:59.4232272Z           },
+2026-12-03T08:21:59.4232482Z           "after": {
+2026-12-03T08:21:59.4232716Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4232977Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4233229Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4233480Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4233727Z             "focus_root": 131802,
+2026-12-03T08:21:59.4233974Z             "visible": true,
+2026-12-03T08:21:59.4234212Z             "enabled": true
+2026-12-03T08:21:59.4234433Z           },
+2026-12-03T08:21:59.4234646Z           "speech_start": 2,
+2026-12-03T08:21:59.4234883Z           "speech_end": 6,
+2026-12-03T08:21:59.4236959Z           "speech": "Resonance NVDA synthetic host 6aada 22363c 04f 3bacb 1ebaae 344df 38  unavailable\nResonance NVDA synthetic host 6aada 22363c 04f 3bacb 1ebaae 344df 38  pane  unavailable\nПорівняння джерел цієї теми  dialog  Тема: Тема  literal  Порівнюйте збережені версії джерел, цитати, дослідницькі нотатки й теми. Кожна версія джерела залишається окремою. Під час експорту джерело та нотатки перевіряються повторно. Підсумок порівняння джерел Версій джерел: 1; збережених матеріалів: 1.\nВключити підтеми (S)  check box  checked  Alt plus  s"
+2026-12-03T08:21:59.4238258Z         },
+2026-12-03T08:21:59.4238456Z         {
+2026-12-03T08:21:59.4238673Z           "step": "toggle_off",
+2026-12-03T08:21:59.4238929Z           "gesture": "space",
+2026-12-03T08:21:59.4239168Z           "before": {
+2026-12-03T08:21:59.4239406Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4239671Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4240107Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4240357Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4240605Z             "focus_root": 131802,
+2026-12-03T08:21:59.4240850Z             "visible": true,
+2026-12-03T08:21:59.4241091Z             "enabled": true
+2026-12-03T08:21:59.4241328Z           },
+2026-12-03T08:21:59.4241531Z           "after": {
+2026-12-03T08:21:59.4241758Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4242133Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4242390Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4242630Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4242865Z             "focus_root": 131802,
+2026-12-03T08:21:59.4243105Z             "visible": true,
+2026-12-03T08:21:59.4243342Z             "enabled": true
+2026-12-03T08:21:59.4243569Z           },
+2026-12-03T08:21:59.4243783Z           "speech_start": 6,
+2026-12-03T08:21:59.4244029Z           "speech_end": 7,
+2026-12-03T08:21:59.4244275Z           "speech": "not checked",
+2026-12-03T08:21:59.4244537Z           "native_check_state": 0
+2026-12-03T08:21:59.4244773Z         },
+2026-12-03T08:21:59.4244966Z         {
+2026-12-03T08:21:59.4245175Z           "step": "toggle_on",
+2026-12-03T08:21:59.4245420Z           "gesture": "space",
+2026-12-03T08:21:59.4245667Z           "before": {
+2026-12-03T08:21:59.4245901Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4246181Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4246442Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4246694Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4246933Z             "focus_root": 131802,
+2026-12-03T08:21:59.4247178Z             "visible": true,
+2026-12-03T08:21:59.4247415Z             "enabled": true
+2026-12-03T08:21:59.4247637Z           },
+2026-12-03T08:21:59.4247839Z           "after": {
+2026-12-03T08:21:59.4248071Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4248327Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4248591Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4248833Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4249069Z             "focus_root": 131802,
+2026-12-03T08:21:59.4249313Z             "visible": true,
+2026-12-03T08:21:59.4249547Z             "enabled": true
+2026-12-03T08:21:59.4249765Z           },
+2026-12-03T08:21:59.4250160Z           "speech_start": 7,
+2026-12-03T08:21:59.4250398Z           "speech_end": 8,
+2026-12-03T08:21:59.4250635Z           "speech": "checked",
+2026-12-03T08:21:59.4250875Z           "native_check_state": 1
+2026-12-03T08:21:59.4251115Z         },
+2026-12-03T08:21:59.4251310Z         {
+2026-12-03T08:21:59.4251518Z           "step": "tab_choice",
+2026-12-03T08:21:59.4251758Z           "gesture": "tab",
+2026-12-03T08:21:59.4251981Z           "before": {
+2026-12-03T08:21:59.4252210Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4252474Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4252729Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4252969Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4253209Z             "focus_root": 131802,
+2026-12-03T08:21:59.4253442Z             "visible": true,
+2026-12-03T08:21:59.4253681Z             "enabled": true
+2026-12-03T08:21:59.4253896Z           },
+2026-12-03T08:21:59.4254095Z           "after": {
+2026-12-03T08:21:59.4254452Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4254714Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4254973Z             "focus_hwnd": 131794,
+2026-12-03T08:21:59.4255216Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4255457Z             "focus_root": 131802,
+2026-12-03T08:21:59.4255693Z             "visible": true,
+2026-12-03T08:21:59.4255921Z             "enabled": true
+2026-12-03T08:21:59.4256138Z           },
+2026-12-03T08:21:59.4256352Z           "speech_start": 8,
+2026-12-03T08:21:59.4256587Z           "speech_end": 9,
+2026-12-03T08:21:59.4256929Z           "speech": "Тема або мітка  combo box  Усі теми  collapsed"
+2026-12-03T08:21:59.4257222Z         },
+2026-12-03T08:21:59.4257411Z         {
+2026-12-03T08:21:59.4257615Z           "step": "shift_tab",
+2026-12-03T08:21:59.4257855Z           "gesture": "shift+tab",
+2026-12-03T08:21:59.4258089Z           "before": {
+2026-12-03T08:21:59.4258321Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4258593Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4258852Z             "focus_hwnd": 131794,
+2026-12-03T08:21:59.4259092Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4259437Z             "focus_root": 131802,
+2026-12-03T08:21:59.4259677Z             "visible": true,
+2026-12-03T08:21:59.4260102Z             "enabled": true
+2026-12-03T08:21:59.4260402Z           },
+2026-12-03T08:21:59.4260592Z           "after": {
+2026-12-03T08:21:59.4260811Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4261072Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4261320Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4261563Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4261809Z             "focus_root": 131802,
+2026-12-03T08:21:59.4262056Z             "visible": true,
+2026-12-03T08:21:59.4262289Z             "enabled": true
+2026-12-03T08:21:59.4262505Z           },
+2026-12-03T08:21:59.4262715Z           "speech_start": 9,
+2026-12-03T08:21:59.4262951Z           "speech_end": 10,
+2026-12-03T08:21:59.4263319Z           "speech": "Включити підтеми (S)  check box  checked  Alt plus  s"
+2026-12-03T08:21:59.4263631Z         },
+2026-12-03T08:21:59.4263831Z         {
+2026-12-03T08:21:59.4264038Z           "step": "escape_owner",
+2026-12-03T08:21:59.4264286Z           "gesture": "escape",
+2026-12-03T08:21:59.4264526Z           "before": {
+2026-12-03T08:21:59.4264756Z             "foreground_hwnd": 131802,
+2026-12-03T08:21:59.4265018Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4265273Z             "focus_hwnd": 131798,
+2026-12-03T08:21:59.4265516Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4265757Z             "focus_root": 131802,
+2026-12-03T08:21:59.4265998Z             "visible": true,
+2026-12-03T08:21:59.4266226Z             "enabled": true
+2026-12-03T08:21:59.4266443Z           },
+2026-12-03T08:21:59.4266643Z           "after": {
+2026-12-03T08:21:59.4266881Z             "foreground_hwnd": 328322,
+2026-12-03T08:21:59.4267134Z             "foreground_pid": 2472,
+2026-12-03T08:21:59.4267386Z             "focus_hwnd": 655536,
+2026-12-03T08:21:59.4267627Z             "focus_pid": 2472,
+2026-12-03T08:21:59.4267872Z             "focus_root": 328322,
+2026-12-03T08:21:59.4268115Z             "visible": true,
+2026-12-03T08:21:59.4268343Z             "enabled": true
+2026-12-03T08:21:59.4268559Z           },
+2026-12-03T08:21:59.4268770Z           "speech_start": 10,
+2026-12-03T08:21:59.4269010Z           "speech_end": 12,
+2026-12-03T08:21:59.4269573Z           "speech": "Resonance NVDA synthetic host 6aada 22363c 04f 3bacb 1ebaae 344df 38\nResonance synthetic owner 6aada 22363c 04f 3bacb 1ebaae 344df 38  button"
+2026-12-03T08:21:59.4270256Z         }
+2026-12-03T08:21:59.4270449Z       ],
+2026-12-03T08:21:59.4270649Z       "nvda_server": {
+2026-12-03T08:21:59.4270869Z         "pid": 2552,
+2026-12-03T08:21:59.4271090Z         "address": "127.0.0.1",
+2026-12-03T08:21:59.4271322Z         "port": 8270,
+2026-12-03T08:21:59.4271588Z         "exe_path": "C:\\Program Files\\nvda\\nvda.exe",
+2026-12-03T08:21:59.4272128Z         "exe_sha256": "f35ecb99964ea92d4ac874e947bd550637b781e7312a52bebca733c8566bb8d5",
+2026-12-03T08:21:59.4272536Z         "product_version": "2026.3.2"
+2026-12-03T08:21:59.4272790Z       },
+2026-12-03T08:21:59.4272991Z       "identity": {
+2026-12-03T08:21:59.4273210Z         "pid": 2472,
+2026-12-03T08:21:59.4273434Z         "dialog_hwnd": 131802,
+2026-12-03T08:21:59.4273684Z         "frame_hwnd": 328322,
+2026-12-03T08:21:59.4273923Z         "owner_hwnd": 655536,
+2026-12-03T08:21:59.4274155Z         "check_hwnd": 131798,
+2026-12-03T08:21:59.4274390Z         "choice_hwnd": 131794,
+2026-12-03T08:21:59.4274740Z         "owner_name": "Resonance synthetic owner 6aada22363c04f3bacb1ebaae344df38"
+2026-12-03T08:21:59.4275082Z       },
+2026-12-03T08:21:59.4275289Z       "installed_origins": {
+2026-12-03T08:21:59.4275560Z         "carr_library.ui.literature_matrix": {
+2026-12-03T08:21:59.4276022Z           "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+2026-12-03T08:21:59.4276566Z           "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+2026-12-03T08:21:59.4277077Z           "matched_checkout": true,
+2026-12-03T08:21:59.4277365Z           "outside_checkout": true,
+2026-12-03T08:21:59.4277643Z           "inside_selected_environment": true
+2026-12-03T08:21:59.4277912Z         },
+2026-12-03T08:21:59.4278156Z         "carr_library.ui.studio_dialog_language": {
+2026-12-03T08:21:59.4278632Z           "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+2026-12-03T08:21:59.4279175Z           "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+2026-12-03T08:21:59.4279553Z           "matched_checkout": true,
+2026-12-03T08:21:59.4279945Z           "outside_checkout": true,
+2026-12-03T08:21:59.4280238Z           "inside_selected_environment": true
+2026-12-03T08:21:59.4280500Z         }
+2026-12-03T08:21:59.4280691Z       },
+2026-12-03T08:21:59.4281037Z       "fixture_sha256": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd",
+2026-12-03T08:21:59.4281567Z       "app_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+2026-12-03T08:21:59.4282011Z       "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+2026-12-03T08:21:59.4282300Z       "fixture_exit": 0
+2026-12-03T08:21:59.4282509Z     }
+2026-12-03T08:21:59.4282693Z   ],
+2026-12-03T08:21:59.4282902Z   "manual_nvda": "NOT_RUN",
+2026-12-03T08:21:59.4283153Z   "physical_keyboard": "NOT_RUN",
+2026-12-03T08:21:59.4283408Z   "physical_hearing": "NOT_RUN",
+2026-12-03T08:21:59.4283652Z   "braille": "NOT_RUN",
+2026-12-03T08:21:59.4283889Z   "interpreter_preflight": {
+2026-12-03T08:21:59.4284156Z     "schema": "resonance-nvda-runtime/1",
+2026-12-03T08:21:59.4284436Z     "phase": "runtime_preflight",
+2026-12-03T08:21:59.4284691Z     "pid": 5268,
+2026-12-03T08:21:59.4284987Z     "executable": "D:\\a\\_temp\\res13-nvda-app\\Scripts\\python.exe",
+2026-12-03T08:21:59.4285450Z     "base_executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+2026-12-03T08:21:59.4285851Z     "prefix": "D:\\a\\_temp\\res13-nvda-app",
+2026-12-03T08:21:59.4286214Z     "base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T08:21:59.4286539Z     "isolated": true,
+2026-12-03T08:21:59.4286756Z     "version": [
+2026-12-03T08:21:59.4286960Z       3,
+2026-12-03T08:21:59.4287151Z       11
+2026-12-03T08:21:59.4287338Z     ],
+2026-12-03T08:21:59.4287537Z     "pointer_bits": 64,
+2026-12-03T08:21:59.4287778Z     "implementation": "cpython",
+2026-12-03T08:21:59.4288150Z     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+2026-12-03T08:21:59.4288523Z     "installed_origins": {
+2026-12-03T08:21:59.4288785Z       "carr_library.ui.literature_matrix": {
+2026-12-03T08:21:59.4289238Z         "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+2026-12-03T08:21:59.4290053Z         "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+2026-12-03T08:21:59.4290462Z         "matched_checkout": true,
+2026-12-03T08:21:59.4290724Z         "outside_checkout": true,
+2026-12-03T08:21:59.4290986Z         "inside_selected_environment": true
+2026-12-03T08:21:59.4291246Z       },
+2026-12-03T08:21:59.4291483Z       "carr_library.ui.studio_dialog_language": {
+2026-12-03T08:21:59.4291942Z         "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+2026-12-03T08:21:59.4292484Z         "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+2026-12-03T08:21:59.4292849Z         "matched_checkout": true,
+2026-12-03T08:21:59.4293100Z         "outside_checkout": true,
+2026-12-03T08:21:59.4293365Z         "inside_selected_environment": true
+2026-12-03T08:21:59.4293616Z       }
+2026-12-03T08:21:59.4293808Z     }
+2026-12-03T08:21:59.4293988Z   },
+2026-12-03T08:21:59.4294239Z   "error": "The actual NVDA Robot suite did not pass"
+2026-12-03T08:21:59.4294522Z }
+2026-12-03T08:21:59.4294882Z {"robot_message": 49, "level": "INFO", "text": "wait_for_speech_to_finish", "message_truncated": false}
+2026-12-03T08:21:59.4295546Z {"robot_message": 50, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4296105Z {"robot_message": 51, "level": "INFO", "text": "emulateKeyPress ('shift+tab',)", "message_truncated": false}
+2026-12-03T08:21:59.4296726Z {"robot_message": 52, "level": "INFO", "text": "wait_for_speech_to_finish {'speechStartedIndex': 9}", "message_truncated": false}
+2026-12-03T08:21:59.4297301Z {"robot_message": 53, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4297841Z {"robot_message": 54, "level": "INFO", "text": "get_speech_at_index_until_now (9,)", "message_truncated": false}
+2026-12-03T08:21:59.4298390Z {"robot_message": 55, "level": "INFO", "text": "wait_for_speech_to_finish", "message_truncated": false}
+2026-12-03T08:21:59.4298904Z {"robot_message": 56, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4299444Z {"robot_message": 57, "level": "INFO", "text": "emulateKeyPress ('escape',)", "message_truncated": false}
+2026-12-03T08:21:59.4300231Z {"robot_message": 58, "level": "INFO", "text": "wait_for_speech_to_finish {'speechStartedIndex': 10}", "message_truncated": false}
+2026-12-03T08:21:59.4300815Z {"robot_message": 59, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4301356Z {"robot_message": 60, "level": "INFO", "text": "get_speech_at_index_until_now (10,)", "message_truncated": false}
+2026-12-03T08:21:59.4301990Z {"robot_message": 61, "level": "FAIL", "text": "NVDA did not announce the expected real control or state", "message_truncated": false}
+2026-12-03T08:21:59.4305289Z {"robot_message": 62, "level": "DEBUG", "text": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\ResonanceNvda.py\", line 302, in qualify_literature_dialog\n    self._observe(step, gesture)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\ResonanceNvda.py\", line 261, in _observe\n    validate_observation(row, identity, self.case[\"language\"])\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\receipt.py\", line 78, in validate_observation\n    require(all(normalized(value) in speech for value in expected),\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            \"NVDA did not announce the expected real control or state\")\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\receipt.py\", line 22, in require\n    raise AssertionError(message)\nAssertionError: NVDA did not announce the expected real control or state", "message_truncated": false}
+2026-12-03T08:21:59.4308553Z {"robot_message": 63, "level": "INFO", "text": "Stopping nvdaSpy server: http://127.0.0.1:8270", "message_truncated": false}
+2026-12-03T08:21:59.4309164Z {"robot_message": 127, "level": "INFO", "text": "wait_for_speech_to_finish", "message_truncated": false}
+2026-12-03T08:21:59.4309684Z {"robot_message": 128, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4310388Z {"robot_message": 129, "level": "INFO", "text": "emulateKeyPress ('shift+tab',)", "message_truncated": false}
+2026-12-03T08:21:59.4311011Z {"robot_message": 130, "level": "INFO", "text": "wait_for_speech_to_finish {'speechStartedIndex': 9}", "message_truncated": false}
+2026-12-03T08:21:59.4311610Z {"robot_message": 131, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4312160Z {"robot_message": 132, "level": "INFO", "text": "get_speech_at_index_until_now (9,)", "message_truncated": false}
+2026-12-03T08:21:59.4312722Z {"robot_message": 133, "level": "INFO", "text": "wait_for_speech_to_finish", "message_truncated": false}
+2026-12-03T08:21:59.4313354Z {"robot_message": 134, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4313879Z {"robot_message": 135, "level": "INFO", "text": "emulateKeyPress ('escape',)", "message_truncated": false}
+2026-12-03T08:21:59.4314488Z {"robot_message": 136, "level": "INFO", "text": "wait_for_speech_to_finish {'speechStartedIndex': 10}", "message_truncated": false}
+2026-12-03T08:21:59.4315072Z {"robot_message": 137, "level": "INFO", "text": "get_next_speech_index", "message_truncated": false}
+2026-12-03T08:21:59.4315613Z {"robot_message": 138, "level": "INFO", "text": "get_speech_at_index_until_now (10,)", "message_truncated": false}
+2026-12-03T08:21:59.4316236Z {"robot_message": 139, "level": "FAIL", "text": "NVDA did not announce the expected real control or state", "message_truncated": false}
+2026-12-03T08:21:59.4319341Z {"robot_message": 140, "level": "DEBUG", "text": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\ResonanceNvda.py\", line 302, in qualify_literature_dialog\n    self._observe(step, gesture)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\ResonanceNvda.py\", line 261, in _observe\n    validate_observation(row, identity, self.case[\"language\"])\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\receipt.py\", line 78, in validate_observation\n    require(all(normalized(value) in speech for value in expected),\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            \"NVDA did not announce the expected real control or state\")\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\receipt.py\", line 22, in require\n    raise AssertionError(message)\nAssertionError: NVDA did not announce the expected real control or state", "message_truncated": false}
+2026-12-03T08:21:59.4322529Z {"robot_message": 141, "level": "INFO", "text": "Stopping nvdaSpy server: http://127.0.0.1:8270", "message_truncated": false}
+2026-12-03T08:21:59.4323178Z {"robot_message": 144, "level": "INFO", "text": "Waiting for process to complete.", "message_truncated": false}
+2026-12-03T08:21:59.4323718Z {"robot_message": 145, "level": "INFO", "text": "Process completed.", "message_truncated": false}
+2026-12-03T08:21:59.4324249Z {"robot_message": 146, "level": "INFO", "text": "Waiting for process to complete.", "message_truncated": false}
+2026-12-03T08:21:59.4324780Z {"robot_message": 147, "level": "INFO", "text": "Process completed.", "message_truncated": false}
+2026-12-03T08:21:59.4325267Z {"robot_message": 148, "level": "INFO", "text": "Saving NVDA log", "message_truncated": false}
+2026-12-03T08:21:59.4327399Z {"robot_message": 149, "level": "INFO", "text": "Copied file from '<a href=\"file://D:\\a\\_temp\\res13-nvda-profile\\nvdaProfile\\nvda.log\">D:\\a\\_temp\\res13-nvda-profile\\nvdaProfile\\nvda.log</a>' to '<a href=\"file://D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-results\\robot\\nvdaTestRunLogs\\Qualification-Ukrainian_literature_controls_announce_focus_and_state_through_NVDA-nvda.log\">D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-results\\robot\\nvdaTestRunLogs\\Qualification-Ukrainian_literature_controls_announce_focus_and_state_through_NVDA-nvda.log</a>'.", "message_truncated": false}
+2026-12-03T08:21:59.4329736Z {"robot_message": 150, "level": "DEBUG", "text": "Log saved to: D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-results\\robot\\nvdaTestRunLogs\\Qualification-Ukrainian_literature_controls_announce_focus_and_state_through_NVDA-nvda.log", "message_truncated": false}
+2026-12-03T08:21:59.4331116Z {"robot_message": 151, "level": "INFO", "text": "File '<a href=\"file://C:\\Program Files\\nvda\\nvda.exe\">C:\\Program Files\\nvda\\nvda.exe</a>' exists.", "message_truncated": false}
+2026-12-03T08:21:59.4331898Z {"robot_message": 152, "level": "INFO", "text": "No py2exe log", "message_truncated": false}
+2026-12-03T08:21:59.4332756Z {"robot_message": 153, "level": "INFO", "text": "File '<a href=\"file://D:\\a\\_temp\\res13-nvda-profile\\nvdaProfile\\nvda_crash.dmp\">D:\\a\\_temp\\res13-nvda-profile\\nvdaProfile\\nvda_crash.dmp</a>' does not exist.", "message_truncated": false}
+2026-12-03T08:21:59.4333608Z {"robot_message": 154, "level": "DEBUG", "text": "Cleaning up NVDA profile", "message_truncated": false}
+2026-12-03T08:21:59.4334419Z {"robot_message": 155, "level": "INFO", "text": "Removed directory '<a href=\"file://D:\\a\\_temp\\res13-nvda-profile\\nvdaProfile\">D:\\a\\_temp\\res13-nvda-profile\\nvdaProfile</a>'.", "message_truncated": false}
+2026-12-03T08:21:59.4335244Z {"robot_message": 156, "level": "FAIL", "text": "The actual NVDA Robot suite did not pass", "message_truncated": false}
+2026-12-03T08:21:59.4336534Z {"robot_message": 157, "level": "DEBUG", "text": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\nvda\\ResonanceNvda.py\", line 345, in finish_qualification\n    raise AssertionError(\"The actual NVDA Robot suite did not pass\")\nAssertionError: The actual NVDA Robot suite did not pass", "message_truncated": false}
+2026-12-03T08:21:59.4417154Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T08:21:59.4417536Z with:
+2026-12-03T08:21:59.4417883Z   name: resonance-nvda-artifact-diagnostic-6a0b8f6be7b61add7cec2917f6d873fe3b867cf9
+2026-12-03T08:21:59.4418282Z   path: evidence/
+2026-12-03T08:21:59.4418502Z   if-no-files-found: error
+2026-12-03T08:21:59.4418733Z   retention-days: 14
+2026-12-03T08:21:59.4418953Z   compression-level: 6
+2026-12-03T08:21:59.4419174Z   overwrite: false
+2026-12-03T08:21:59.4419392Z   include-hidden-files: false
+2026-12-03T08:21:59.4419630Z   archive: true
+2026-12-03T08:21:59.4419963Z env:
+2026-12-03T08:21:59.4420220Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:59.4420627Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T08:21:59.4421017Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:59.4421370Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:59.4421754Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:21:59.4422105Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T08:21:59.4422403Z ##[endgroup]
+2026-12-03T08:21:59.5882216Z With the provided path, there will be 5 files uploaded
+2026-12-03T08:21:59.5882835Z Artifact name is valid!
+2026-12-03T08:21:59.5883096Z Root directory input is valid!
+2026-12-03T08:21:59.9559041Z Uploading artifact: resonance-nvda-artifact-diagnostic-6a0b8f6be7b61add7cec2917f6d873fe3b867cf9.zip
+2026-12-03T08:21:59.9590317Z Beginning upload of artifact content to blob storage
+2026-12-03T08:22:00.5658314Z Uploaded bytes 215936
+2026-12-03T08:22:00.6533719Z Finished uploading artifact content to blob storage!
+2026-12-03T08:22:00.6534554Z SHA256 digest of uploaded artifact is 42bf591a9f7180799ee9319a2e5f0ad54f84722d0b8e889af5f43c4c28551764
+2026-12-03T08:22:00.6535202Z Finalizing artifact upload
+2026-12-03T08:22:01.1748043Z Artifact resonance-nvda-artifact-diagnostic-6a0b8f6be7b61add7cec2917f6d873fe3b867cf9 successfully finalized. Artifact ID 15699137644
+2026-12-03T08:22:01.1749128Z Artifact resonance-nvda-artifact-diagnostic-6a0b8f6be7b61add7cec2917f6d873fe3b867cf9 has been successfully uploaded! Final size is 215936 bytes. Artifact ID is 15699137644
+2026-12-03T08:22:01.1752080Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046366178/artifacts/15699137644
+2026-12-03T08:22:01.1955724Z Post job cleanup.
+2026-12-03T08:22:01.3044678Z Cleaning up orphan processes

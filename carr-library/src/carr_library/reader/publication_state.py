@@ -17,7 +17,10 @@ MAX_POSITIONS = 10000
 def decode_positions(raw):
     if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES:
         raise ValueError('Publication reading positions exceed their bounded byte budget.')
-    value = json.loads(raw, object_pairs_hook=_unique)
+    try:
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
+    except (UnicodeError, RecursionError) as exc:
+        raise ValueError('Publication reading positions must contain bounded UTF-8 JSON.') from exc
     if (type(value) is not dict or set(value) != {'schema', 'positions'}
             or value['schema'] != 'carr-publication-reading/1'):
         raise ValueError('Unsupported publication reading positions.')
@@ -31,7 +34,11 @@ def decode_positions(raw):
                 or re.fullmatch('[0-9a-f]{64}', row['publication_sha256']) is None
                 or row['publication_sha256'] in rows or row['kind'] not in ('epub', 'daisy')):
             raise ValueError('Invalid publication reading position.')
+        if type(row['duration']) not in (int, float) or not .000001 <= row['duration'] <= 365 * 86400:
+            raise ValueError('Publication duration is outside its permitted range.')
         duration = number(row['duration'], .000001, 365 * 86400, 'Publication duration')
+        if type(row['position']) not in (int, float) or not 0 <= row['position'] <= duration:
+            raise ValueError('Publication resume position is outside its permitted range.')
         number(row['position'], 0, duration, 'Publication resume position')
         _timestamp(row['updated_at'])
         rows[row['publication_sha256']] = row
@@ -59,6 +66,9 @@ class PublicationPositions:
         return None
 
     def remember(self, document, position, *, guard=lambda: None):
+        if not callable(guard):
+            raise ValueError('A publication reading guard must be callable.')
+        guard()
         from .media_overlay import PreparedOverlay
         if type(document) is not PreparedOverlay:
             raise ValueError('Prepare the exact publication before saving its cursor.')
@@ -68,9 +78,10 @@ class PublicationPositions:
         with exclusive_writer(self.root):
             guard()
             rows = self._read()
+            guard()
             rows[document.publication_sha256] = row
             value = {'schema': 'carr-publication-reading/1', 'positions': list(rows.values())}
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
             guard()
-            atomic_json(self.path, value)
+            atomic_json(self.path, value, guard=guard)
         return row

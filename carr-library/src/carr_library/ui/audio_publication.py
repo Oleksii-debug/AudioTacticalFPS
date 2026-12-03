@@ -1,11 +1,30 @@
 """Native metadata entry for the existing Studio's synchronized book exporters."""
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+_UK = {
+    'Synchronized audiobook metadata': 'Метадані синхронізованої аудіокнижки',
+    'Publication language code': 'Код мови видання',
+    'Creator name (optional)': 'Ім’я автора (необов’язково)',
+    'Publisher (required for DAISY)': 'Видавець (обов’язково для DAISY)',
+    'Speech is synchronized at measured line boundaries, without word alignment. Audio between lines remains explicitly untranscribed. The exact source and provenance are retained. Choose a new output filename; existing books are never overwritten.': 'Мовлення синхронізується за виміряними межами реплік, без прив’язки окремих слів. Звук між репліками явно позначено як нетранскрибований. Точне джерело та походження зберігаються. Виберіть нову назву вихідного файла; наявні книжки не перезаписуються.',
+    'Audiobook export scope and validation status': 'Обсяг експорту аудіокнижки та стан перевірки',
+    '&OK': 'Підтвердити (&O)',
+    '&Cancel': 'Скасувати (&C)',
+    'Choose a language tag such as en, uk or und (undetermined).': 'Виберіть код мови, наприклад en, uk або und (невизначена).',
+    'DAISY 2.02 requires a two/three-letter language, optionally followed by a country code.': 'DAISY 2.02 потребує дво- або трилітерного коду мови, за бажанням із кодом країни.',
+    'Creator cannot be represented faithfully in XML.': 'Ім’я автора неможливо точно представити в XML.',
+    'Publisher cannot be represented faithfully in XML.': 'Назву видавця неможливо точно представити в XML.',
+}
+
 def show_publication_options(parent, book_format, *, language='und', on_ready=None):
     import wx
     from ..audio.publishing import language_tag, _text
     if book_format not in ('epub', 'daisy-2.02'):
         raise ValueError('Choose EPUB or DAISY publication.')
-    dialog = wx.Dialog(parent, title='Synchronized audiobook metadata',
+    tr = dialog_translator(parent, _UK)
+    dialog = wx.Dialog(parent, title=tr('Synchronized audiobook metadata'),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER, size=(700, 460))
+    dialog.SetName(tr('Synchronized audiobook metadata'))
     layout, fields, result = wx.BoxSizer(wx.VERTICAL), {}, []
     for name, label, value in (
             ('language', 'Publication language code', language or 'und'),
@@ -13,19 +32,28 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
             ('publisher', 'Publisher (required for DAISY)', '')):
         if name == 'publisher' and book_format != 'daisy-2.02':
             continue
+        label = tr(label)
         layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 5)
         control = wx.TextCtrl(dialog, value=value)
         control.SetName(label)
         fields[name] = control
         layout.Add(control, 0, wx.EXPAND | wx.ALL, 5)
-    status = wx.TextCtrl(dialog, value=(
+    layout.Add(wx.StaticText(dialog, label=tr('Audiobook export scope and validation status')), 0, wx.ALL, 5)
+    status = wx.TextCtrl(dialog, value=tr(
         'Speech is synchronized at measured line boundaries, without word alignment. '
         'Audio between lines remains explicitly untranscribed. The exact source and provenance '
         'are retained. Choose a new output filename; existing books are never overwritten.'),
         style=wx.TE_MULTILINE | wx.TE_READONLY)
-    status.SetName('Audiobook export scope and validation status')
+    status.SetName(tr('Audiobook export scope and validation status'))
     layout.Add(status, 1, wx.EXPAND | wx.ALL, 6)
     buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
+    for identifier, caption in ((wx.ID_OK, '&OK'), (wx.ID_CANCEL, '&Cancel')):
+        button = dialog.FindWindow(identifier)
+        if button is not None:
+            label = tr(caption)
+            button.SetLabel(label)
+            button.SetName(accessible_caption(label))
+    dialog.SetEscapeId(wx.ID_CANCEL)
     layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 7)
     dialog.SetSizer(layout)
 
@@ -38,7 +66,7 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
                 daisy_language(value['language'])
                 value['publisher'] = _text(fields['publisher'].GetValue(), 'Publisher', maximum=512)
         except ValueError as exc:
-            status.ChangeValue(str(exc))
+            status.ChangeValue(tr(str(exc)))
             status.SetFocus()
             return
         result.append(value)

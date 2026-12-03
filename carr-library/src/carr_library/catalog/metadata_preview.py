@@ -6,6 +6,7 @@ sandbox (or a trusted synthetic test). Never auto-import untrusted documents.
 from dataclasses import dataclass, field
 from hashlib import sha256
 from io import BytesIO
+import unicodedata
 
 
 class MetadataUnavailable(ValueError):
@@ -25,7 +26,7 @@ class MetadataPreview:
 def _hint(value):
     if not isinstance(value, str) or not value.strip() or len(value) > 4096:
         return None
-    if any(ord(c) < 32 or ord(c) == 127 for c in value):
+    if any(unicodedata.category(c) in ("Cc", "Cs") for c in value):
         return None
     return str(value)
 
@@ -38,7 +39,7 @@ def preview_metadata(snapshot):
     """
     data = snapshot.data
     if (not isinstance(data, bytes) or not 0 < len(data) <= 64 * 1024 * 1024
-            or snapshot.size != len(data) or sha256(data).hexdigest() != snapshot.digest):
+            or type(snapshot.size) is not int or snapshot.size != len(data) or sha256(data).hexdigest() != snapshot.digest):
         raise MetadataUnavailable("invalid asset snapshot")
     if snapshot.mime not in (
         "application/pdf",
@@ -59,6 +60,8 @@ def preview_metadata(snapshot):
             info = Document(BytesIO(data)).core_properties
             origin = "docx_core_properties"
             values = (info.title, info.author, info.language)
+    except (InterruptedError, TimeoutError):
+        raise
     except MetadataUnavailable:
         raise
     except Exception:

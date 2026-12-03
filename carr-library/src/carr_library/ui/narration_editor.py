@@ -6,6 +6,7 @@ the dialog. Background autosave never steals keyboard or screen-reader focus.
 """
 from dataclasses import replace
 from hashlib import sha256
+import re
 import threading
 
 from ..research.export_file import capture_export_destination, write_export
@@ -221,7 +222,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 5)
     state = {'closed': False, 'refreshing': False, 'last_autosaved': None, 'text_dirty': False,
              'close_after_preview': False, 'preview_snapshot': None,
-             'pronunciation_language': '', 'pronunciation_voice': ''}
+             'pronunciation_language': '', 'pronunciation_voice': '', 'find_query': ''}
     timer = wx.Timer(dialog)
     appearance = None
     coordinator = coordinator_for(parent) or SaveCoordinator()
@@ -511,6 +512,40 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         except Exception as exc:
             say(str(exc))
 
+    def find_in_copy(event=None, *, repeat=False):
+        if state['closed'] or preview.busy:
+            return
+        query = state['find_query']
+        if not repeat or not query:
+            query = dialogs.text(dialog, 'Find in the current reading copy', 'Text to find', value=query)
+            if query is None:
+                return
+        if not query.strip() or len(query) > 256 or '\r' in query or '\n' in query:
+            say('Enter up to 256 characters on one line to find in the current copy.')
+            return
+        state['find_query'] = query
+        try:
+            from .live_reading import native_offset, selected_source_offsets
+            capture()
+            text = controller.pending_text
+            start, end = selected_source_offsets(editor, text)
+            pattern = re.compile(re.escape(query), flags=re.IGNORECASE)
+            match = pattern.search(text, end if repeat else start)
+            wrapped = match is None
+            if wrapped:
+                match = pattern.search(text)
+            if match is None:
+                say('No match in the current reading copy.')
+                return
+            first = native_offset(editor, text, match.start())
+            last = native_offset(editor, text, match.end())
+            editor.SetFocus()
+            editor.SetSelection(first, last)
+            editor.ShowPosition(first)
+            say('Match selected after wrapping to the beginning.' if wrapped else 'Match selected.', focus=False)
+        except Exception as exc:
+            say(str(exc))
+
     def replace_text(event=None):
         if preview.busy:
             return
@@ -759,6 +794,8 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         ('Export dictionary...', export_dictionary), ('Read current copy aloud...', read_aloud),
         ('Review spelling...', review_spelling_copy), ('Reader appearance...', review_appearance),
         ('Paced reading...', pace_reading_copy), ('Prepare speech text...', prepare_reading_speech),
+        ('Find in current copy (Ctrl+F)', find_in_copy),
+        ('Find next (F3)', lambda event: find_in_copy(event, repeat=True)),
         ('Cancel preview', cancel_preview), ('C&lose', close),
     )
     ids, native_buttons = [], []
@@ -774,6 +811,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         (wx.ACCEL_CTRL, ord('Z'), ids[2]), (wx.ACCEL_CTRL, ord('Y'), ids[3]),
         (wx.ACCEL_CTRL, ord('H'), ids[8]),
         (wx.ACCEL_CTRL | wx.ACCEL_ALT, ord('A'), ids[11]),
+        (wx.ACCEL_CTRL, ord('F'), ids[-4]), (wx.ACCEL_NORMAL, wx.WXK_F3, ids[-3]),
     ]))
     dialog.Bind(wx.EVT_TIMER, auto, timer)
     dialog.Bind(wx.EVT_CLOSE, close)
@@ -807,6 +845,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                             live_reading=native_buttons[15], spelling=native_buttons[16],
                             appearance=native_buttons[17], paced_reading=native_buttons[18],
                             speech_preparation=native_buttons[19],
+                            find=native_buttons[-4], find_next=native_buttons[-3],
                             close=native_buttons[-1])
             wx.CallAfter(on_ready, dialog, controller, controls)
         dialog.ShowModal()

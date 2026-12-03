@@ -12,23 +12,33 @@ TOKEN_LIMIT = 128
 MAX_WINDOWS = 500
 
 
+class SemanticCapacityExceeded(ValueError):
+    """A genuine bounded model capacity limit; not an integrity failure."""
+
+
 def _encoding(tokenizer, text):
     if tokenizer.truncation is not None or tokenizer.padding is not None:
         raise ValueError('untruncated, unpadded tokenizer required')
     enc = tokenizer.encode(text, add_special_tokens=True)
+    ids, offsets, mask = enc.ids, enc.offsets, enc.special_tokens_mask
     if (tokenizer.truncation is not None or tokenizer.padding is not None
-            or enc.overflowing or not len(enc.ids) == len(enc.offsets) == len(enc.special_tokens_mask)):
+            or enc.overflowing or not all(isinstance(v, (list, tuple)) for v in (ids, offsets, mask))
+            or not ids or not len(ids) == len(offsets) == len(mask)
+            or any(type(i) is not int or not 0 <= i < 2**32 for i in ids)):
         raise ValueError('invalid untruncated encoding')
     starts = []
-    for (a, b), special in zip(enc.offsets, enc.special_tokens_mask):
+    for offset, special in zip(offsets, mask):
+        if not isinstance(offset, (list, tuple)) or len(offset) != 2:
+            raise ValueError('invalid source character offsets')
+        a, b = offset
         if (type(a) is not int or type(b) is not int or not 0 <= a <= b <= len(text)
-                or special not in (0, 1)):
+                or type(special) is not int or special not in (0, 1)):
             raise ValueError('invalid source character offsets')
         if not special and a < b:
             if starts and a < starts[-1]:
                 raise ValueError('nonmonotonic source offsets')
             starts.append(a)
-    return len(enc.ids), starts
+    return len(ids), starts
 
 
 def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: None):
@@ -37,10 +47,15 @@ def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: Non
     Native tokenizer offsets propose cuts; every final raw slice is independently
     re-encoded with special tokens. Unrepresentable budgets fail explicitly.
     """
-    if (not isinstance(raw, str) or not raw or len(raw) > 200_000
-            or '\x00' in raw or any(category(c) == 'Cs' for c in raw)
+    if (not isinstance(raw, str) or not raw
             or type(max_windows) is not int or not 1 <= max_windows <= MAX_WINDOWS):
         raise ValueError('invalid source window budget')
+    # The caller admits the full source hash and text before windowing. Bound
+    # direct calls too, without scanning or tokenizing an unbounded string.
+    if len(raw) > 200_000:
+        raise SemanticCapacityExceeded('source exceeds semantic window character budget')
+    if '\x00' in raw or any(category(c) == 'Cs' for c in raw):
+        raise ValueError('invalid source window text')
     pending = [(0, len(raw))]
     result = []
     while pending:
@@ -54,9 +69,10 @@ def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: Non
         # Use existing tokenizer offsets, not a new word/token segmenter.
         cuts = [i for i in set(starts) if 0 < i < b-a
                 and not category(raw[a+i]).startswith('M')
-                and raw[a+i] != '\u200d' and raw[a+i-1] != '\u200d']
+                and raw[a+i] != '\u200d' and raw[a+i-1] != '\u200d'
+                and raw[a+i-1:a+i+1] != '\r\n']
         if not cuts or len(result) + len(pending) + 2 > max_windows:
-            raise ValueError('source cannot fit semantic window budget')
+            raise SemanticCapacityExceeded('source cannot fit semantic window budget')
         cut = a + min(cuts, key=lambda i: (abs(2*i-(b-a)), i))
         pending.extend(((cut, b), (a, cut)))
     return tuple(result)
@@ -73,12 +89,13 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     Window cuts never remove whole-page lexical matches. Semantic windows are
     deduplicated to their source pages before combining the two page rankings.
     """
-    from .thematic import Passage, _groups, search, search_hybrid, fuse_scoped_rankings
+    from .thematic import Passage, _groups, _source_id, search, search_hybrid, fuse_scoped_rankings
+    if not _source_id(workspace) or len(workspace) > 256:
+        raise ValueError('invalid semantic window scope or budget')
     if semantic_ranker is None:
         return search_hybrid(workspace, passages, query, limit=limit,
                              timeout=timeout, cancelled=cancelled)
     if (tokenizer is None or not callable(semantic_ranker) or not callable(cancelled)
-            or not isinstance(workspace, str) or not workspace
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60):
         raise ValueError('invalid semantic window scope or budget')
@@ -102,7 +119,9 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
         return min(timeout, value)
 
     check()
-    if not _groups(query):
+    groups = _groups(query)
+    check()
+    if not groups:
         return []
     refs, seen = [], set()
     size = 0
@@ -110,7 +129,7 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     for p in passages:
         check()
         if (type(p) is not Passage or p.workspace != workspace
-                or any(not isinstance(v, str) or not v or len(v) > 256 or '\x00' in v
+                or any(not _source_id(v) or len(v) > 256
                        for v in (p.workspace, p.work_id, p.edition_id, p.revision_id, p.passage_id))
                 or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
                 or type(p.start) is not int or type(p.end) is not int
@@ -128,14 +147,16 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     check()
     if not refs:
         return []
-    if _encoding(tokenizer, query)[0] > TOKEN_LIMIT:
-        raise ValueError('query exceeds model token budget; lexical fallback required')
+    query_count, _ = _encoding(tokenizer, query)
+    check()
+    if query_count > TOKEN_LIMIT:
+        raise SemanticCapacityExceeded('query exceeds model token budget; lexical fallback required')
     windows, parents = [], {}
     total = 0
     for p in refs:
         check()
         if len(windows) >= MAX_WINDOWS:
-            raise ValueError('scope exceeds semantic window budget')
+            raise SemanticCapacityExceeded('scope exceeds semantic window budget')
         for a, b in source_windows(tokenizer, p.raw_page[p.start:p.end],
                                    max_windows=MAX_WINDOWS-len(windows), check=check):
             a, b = a+p.start, b+p.start
@@ -145,7 +166,7 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
                 raise ValueError('duplicate semantic window identity')
             total += len(p.raw_page)
             if total > 10_000_000:
-                raise ValueError('expanded scope exceeds hybrid budget')
+                raise SemanticCapacityExceeded('expanded scope exceeds hybrid budget')
             parents[identity] = (p.edition_id, p.revision_id, p.passage_id)
             windows.append(replace(p, passage_id=identity, start=a, end=b))
     check()

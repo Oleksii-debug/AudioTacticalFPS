@@ -1,4 +1,4 @@
-"""Installed native reader appearance without changing source or reading text.
+"""Native reader appearance; installed by default, explicit source mode.
 
 Uses current editable/live readers, real wx controls, preference persistence and
 the production native-dialog handlers. Font/colour picker decisions are seams
@@ -10,6 +10,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
@@ -17,6 +18,14 @@ import traceback
 
 
 def run_native():
+    source_override = os.environ.get('CARR_UI_SOURCE_OVERRIDE', '')
+    if source_override not in ('', '1'):
+        raise ValueError('CARR_UI_SOURCE_OVERRIDE must be absent or exactly 1.')
+    source_root = Path(__file__).resolve().parents[1] if source_override else None
+    if source_root is not None:
+        if not (source_root / 'src' / 'carr_library' / '__init__.py').is_file():
+            raise ValueError('The explicit native source probe checkout is unavailable.')
+        sys.path[:0] = [str(source_root / 'src'), str(source_root)]
     from carr_library.native_runtime import activate_bundled_runtime
     runtime = activate_bundled_runtime()
     import wx
@@ -45,9 +54,15 @@ def run_native():
     activation = wx.EventLoopActivator(loop)
     check('actual Windows wx controls', wx.Platform == '__WXMSW__')
     for module in (appearance, reader_appearance, paced_reading):
-        check('installed source ' + module.__name__,
-              'site-packages' in [part.casefold() for part in Path(module.__file__).parts])
-    frame = wx.Frame(None, title='Installed reader appearance acceptance')
+        if source_root is not None:
+            check('exact source module ' + module.__name__,
+                  Path(module.__file__).resolve() == (source_root / 'src' /
+                  Path(*module.__name__.split('.')).with_suffix('.py')).resolve())
+        else:
+            check('installed source ' + module.__name__,
+                  'site-packages' in [part.casefold() for part in Path(module.__file__).parts])
+    frame = wx.Frame(None, title=('Source' if source_root is not None else 'Installed')
+                     + ' reader appearance acceptance')
     frame.Show()
     app.SetTopWindow(frame)
     native_font, native_colour = wx.FontDialog, wx.ColourDialog
@@ -210,7 +225,12 @@ def run_native():
                 return
             if phase == 'live':
                 live = state['live']
-                check('existing playback controls unchanged', len(live.controls) == 10)
+                expected_controls = {'voices', 'language_voices', 'read', 'prepare',
+                                     'play', 'pause', 'stop', 'seek', 'resume', 'where', 'close'}
+                check('existing playback and language controls remain named',
+                      set(live.controls) == expected_controls
+                      and all(isinstance(control, wx.Button) and control.GetName()
+                              for control in live.controls.values()))
                 check('saved appearance applies to the live source reader',
                       live.appearance.snapshot.preferences.zoom_percent == 175
                       and live.text.GetValue().replace('\r\n', '\n') == source.replace('\r\n', '\n'))
@@ -302,6 +322,9 @@ def run_native():
             runtime.close()
         done.set()
     print(json.dumps({'status': 'PASS', 'checks': len(checks), 'high_contrast': contrast,
+                      'package_mode': 'source' if source_root is not None else 'installed',
+                      'module_origins': {module.__name__: str(Path(module.__file__).resolve())
+                                         for module in (appearance, reader_appearance, paced_reading)},
                       'os_picker_interaction': 'NOT_RUN', 'nvda': 'NOT_RUN',
                       'speech_or_audio': 'NOT_RUN'}, sort_keys=True))
     return 0

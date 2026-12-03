@@ -223,17 +223,18 @@ def test_current_controller_uses_existing_undo_and_rejects_late_acceptance(tmp_p
     assert {path: path.read_bytes() for path in originals} == originals
 
 
-def test_actual_full_render_preserves_adjacent_timeline_without_speech(tmp_path, ffmpeg):
+def test_actual_full_render_preserves_adjacent_timeline_without_speech(tmp_path, ffmpeg, monkeypatch):
     root, first, second, script, _ = fixture(tmp_path)
-    class NoSpeech:
-        def synthesize(self, *args, **kwargs):
-            pytest.fail('Clip-only consolidation cannot invent a speech request.')
-        def cache_identity(self, voice):
-            return {'synthetic': 'unused'}
-    before = render_project(parse_script(script), root, ffmpeg=ffmpeg, engine=NoSpeech())
+    controller = StudioController(private_root=tmp_path / 'private', ffmpeg=ffmpeg)
+    controller.new(script, input_kind='script')
+    controller.configure(output_dir=root)
+    def unexpected_registry():
+        pytest.fail('Clip-only production must not require speech engine discovery.')
+    monkeypatch.setattr(controller, '_registry', unexpected_registry)
+    before = controller.render()
     editor = ClipEditor(script, root)
     result = editor.consolidate(first.id, second.id, ffmpeg=ffmpeg)
-    after = render_project(parse_script(result['script']), root, ffmpeg=ffmpeg, engine=NoSpeech())
+    after = render_project(parse_script(result['script']), root, ffmpeg=ffmpeg, engine=None)
     a, b = array('h', samples(before['output'])), array('h', samples(after['output']))
     assert len(a) == len(b) and before['frames'] == after['frames'] == 3600
     assert max(abs(x - y) for x, y in zip(a, b)) <= 2
@@ -334,3 +335,22 @@ def test_resource_wait_revalidates_original_before_any_native_clip_processing(tm
     from carr_library.audio.jobs import project_lock
     with project_lock(root):
         pass
+
+
+def test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe(tmp_path, ffmpeg, monkeypatch):
+    root, first, second, _, originals = fixture(tmp_path)
+    revision = consolidation.CLIP_MIX_REVISION
+    monkeypatch.setattr(consolidation, 'CLIP_MIX_REVISION', 1)
+    historical = bake(root, first, second, ffmpeg)
+    historical_path = root / historical['receipt']
+    historical_bytes = historical_path.read_bytes()
+    monkeypatch.setattr(consolidation, 'CLIP_MIX_REVISION', revision)
+    receipt = consolidation.verify_receipt(root, historical_path)
+    assert receipt['clip_revision'] == 1
+    current = bake(root, first, second, ffmpeg)
+    assert current['receipt'] != historical['receipt']
+    assert consolidation.verify_receipt(root, root / current['receipt'])['clip_revision'] == revision
+    assert historical_path.read_bytes() == historical_bytes
+    assert {path: path.read_bytes() for path in originals} == originals
+    with pytest.raises(ValueError, match='Unsupported clip consolidation receipt'):
+        consolidation.decode_receipt({**receipt, 'clip_revision': 999})

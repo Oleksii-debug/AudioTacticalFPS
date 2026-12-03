@@ -29,7 +29,7 @@ from .transcription_receipt import PROTOCOL, validate_settings, verify_completio
 from .transcription_state import (
     DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES, MAX_JOB_BYTES, MAX_JSON_BYTES,
     MAX_LOG_BYTES, EXTENSIONS, JOB_ID, check_cancelled, regular, relative_path,
-    read_definition, validate_definition, content_hash,
+    read_definition, validate_definition, content_hash, admit_input_path,
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
@@ -69,25 +69,33 @@ def review_runtime(path, settings, *, expected_sha256=None, cancelled=lambda: Fa
                 or len(set(choices)) != len(choices)
                 or ((chosen != 'auto' or field != 'languages') and chosen not in choices)):
             raise ValueError('The reviewed transcription runtime does not support the selected ' + field + '.')
-    manifest.verify(cancelled=cancelled, require_complete=True)
+    manifest.verify(cancelled=cancelled, require_complete=True, require_unlinked=True)
     interpreter, worker = manifest.asset(declared['interpreter']), manifest.asset(declared['worker'])
     models = manifest.directory(declared['models_dir'])
     prefix = declared['models_dir'] + '/' + settings['model'] + '/'
     inventory = {name[len(prefix):]: checksum for name, checksum in manifest.files if name.startswith(prefix)}
     if not {'model.bin', 'config.json', 'tokenizer.json'} <= set(inventory):
         raise ValueError('The selected local Whisper model is incomplete.')
-    for name, _ in manifest.files:
-        regular(manifest.asset(name))
     model_sha256 = hashlib.sha256(canonical(inventory).encode('utf-8')).hexdigest()
     return ReviewedRuntime(manifest, interpreter, worker, models, model_sha256, settings)
 
 
 def selected_inputs(sources, *, cancelled=lambda: False):
     """Capture explicit local selections without links, aliases or unbounded scans."""
-    sources = tuple(sources)
-    if not sources or len(sources) > MAX_INPUTS:
+    check_cancelled(cancelled)
+    if isinstance(sources, (str, bytes, os.PathLike)):
+        raise ValueError('Choose a sequence of local files or folders.')
+    bounded = []
+    for source in sources:
+        check_cancelled(cancelled)
+        if len(bounded) >= MAX_INPUTS:
+            raise ValueError('Choose one to 1,000 local files or folders.')
+        bounded.append(source)
+    if not bounded:
         raise ValueError('Choose one to 1,000 local files or folders.')
+    sources = bounded
     selected, aliases, total, entries = [], set(), 0, 0
+    roots, owned_aliases, directories = {}, set(), {}
     for source in sources:
         check_cancelled(cancelled)
         source = local_path(source)
@@ -103,6 +111,7 @@ def selected_inputs(sources, *, cancelled=lambda: False):
                 # Count while enumerating rather than allocating an unlimited list.
                 children = []
                 for child in path.iterdir():
+                    check_cancelled(cancelled)
                     if entries + len(candidates) + len(children) >= MAX_ENTRIES:
                         raise ValueError('The transcription selection exceeds its directory-entry budget.')
                     children.append(child)
@@ -121,8 +130,10 @@ def selected_inputs(sources, *, cancelled=lambda: False):
             if not info.st_size or len(selected) >= MAX_INPUTS or total > MAX_JOB_BYTES:
                 raise ValueError('Transcription inputs exceed their file/byte budget or contain an empty file.')
             relative = path.relative_to(root).as_posix()
-            relative_path(relative)
+            owned_root = roots.setdefault(str(root), 'inputs/root-' + str(len(roots)))
+            admit_input_path(relative_path(owned_root + '/' + relative), owned_aliases, directories)
             selected.append((path, root, relative, info.st_size, file_identity(info)))
+    check_cancelled(cancelled)
     if not selected:
         raise ValueError('No supported audio or video files were found in the selected folders.')
     return tuple(selected)
@@ -177,12 +188,15 @@ class TranscriptionService:
         return checked_directory(self.root / identity)
 
     def definition(self, identity, *, verify_inputs=True, cancelled=lambda: False):
+        check_cancelled(cancelled)
         job = self._job(identity)
         if verify_inputs:
             return read_definition(job, cancelled=cancelled)
         regular(job / 'job.json')
         value, _ = _read_json_snapshot(job / 'job.json', max_bytes=MAX_JSON_BYTES)
-        return validate_definition(value, identity=identity)
+        result = validate_definition(value, identity=identity)
+        check_cancelled(cancelled)
+        return result
 
     def prepare(self, sources, runtime_manifest, settings, *, title='Local transcription',
                 expected_manifest_sha256=None, cancelled=lambda: False, job_id=None):
@@ -230,6 +244,7 @@ class TranscriptionService:
         return identity
 
     def jobs(self, *, cancelled=lambda: False):
+        check_cancelled(cancelled)
         if not self.root.exists():
             return ()
         result = []
@@ -238,8 +253,9 @@ class TranscriptionService:
             if count > MAX_INPUTS + 2:
                 raise ValueError('The transcription job count exceeds its budget.')
             if JOB_ID.fullmatch(path.name):
-                value = self.definition(path.name, verify_inputs=False)
+                value = self.definition(path.name, verify_inputs=False, cancelled=cancelled)
                 result.append(dict(id=value['id'], title=value['title'], inputs=len(value['inputs'])))
+        check_cancelled(cancelled)
         return tuple(sorted(result, key=lambda value: value['id']))
 
     def control(self, identity, action):
@@ -247,8 +263,8 @@ class TranscriptionService:
         if action not in ('pause', 'resume', 'stop'):
             raise ValueError('Unknown transcription control.')
         flag = job / ('stop.flag' if action == 'stop' else 'pause.flag')
-        if flag.exists() or flag.is_symlink():
-            regular(flag)
+        if os.path.lexists(flag) and regular(flag).st_size != 0:
+            raise ValueError('A transcription control must be an empty owned file.')
         if action == 'resume':
             flag.unlink(missing_ok=True)
         elif not flag.exists():
@@ -261,6 +277,14 @@ class TranscriptionService:
             raise ValueError('Invalid transcription operation state.')
         atomic_json(job / 'execution.json', dict(schema=SCHEMA, state=state, run_id=run_id,
                                                  exit_code=0 if state == 'complete' else None, updated=_now()))
+
+    def _record_failed_run(self, job, run_id, error):
+        # Failure to persist a terminal record (for example a full disk) must
+        # not replace the original failure or falsely certify completion.
+        try:
+            self._state(job, 'cancelled' if isinstance(error, InterruptedError) else 'failed', run_id)
+        except Exception as state_error:
+            error.add_note('Could not persist the terminal transcription state: ' + type(state_error).__name__)
 
     def _archive_execution(self, job):
         """Retain old absolute bindings as history, including after a restore."""
@@ -289,45 +313,67 @@ class TranscriptionService:
             logs = checked_directory(job / 'logs', create=True)
             preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
             with self._admission(identity, cancelled=cancelled):
-                definition = read_definition(job, cancelled=cancelled)
+                def run_cancelled():
+                    requested = cancelled()
+                    if type(requested) is not bool:
+                        raise ValueError('The transcription cancellation state must be boolean.')
+                    if requested:
+                        return True
+                    marker = job / 'stop.flag'
+                    if os.path.lexists(marker):
+                        if regular(marker).st_size != 0:
+                            raise ValueError('The transcription stop control is invalid.')
+                        return True
+                    return False
+
+                check_cancelled(run_cancelled)
+                definition = read_definition(job, cancelled=run_cancelled)
                 if (expected_definition_sha256 is not None and
                         hashlib.sha256(canonical(definition).encode('utf-8')).hexdigest() != expected_definition_sha256):
                     raise ValueError('The prepared transcription definition differs from its reviewed workflow.')
                 runtime = review_runtime(runtime_manifest, definition['settings'],
-                                         expected_sha256=definition['runtime_manifest_sha256'], cancelled=cancelled)
+                                         expected_sha256=definition['runtime_manifest_sha256'], cancelled=run_cancelled)
                 if runtime.model_sha256 != definition['model_sha256']:
                     raise ValueError('The selected transcription model no longer matches the job.')
-                check_cancelled(cancelled)
+                check_cancelled(run_cancelled)
                 if shutil.disk_usage(job).free < sum(sorted((row['bytes'] for row in definition['inputs']), reverse=True)[:definition['settings']['parallel_files']]) + 32 * 1024**2:
                     raise OSError('Not enough space for the worker to capture the selected concurrent inputs and their results.')
+                check_cancelled(run_cancelled)
                 self._archive_execution(job)
                 run_id = uuid4().hex
-                self._state(job, 'verifying', run_id)
-                inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
-                          for row in definition['inputs']]
-                results = checked_directory(job / 'results', create=True)
-                checked_directory(job / 'logs', create=True)
-                config = dict(run_id=run_id, job_name=definition['title'],
-                              folders=list(dict.fromkeys(row['root'] for row in inputs)), inputs=inputs,
-                              source_provenance=definition['source_provenance'], settings=definition['settings'],
-                              results_root=str(results), models_dir=str(runtime.models),
-                              runtime_manifest=str(runtime.manifest.path),
-                              runtime_manifest_sha256=runtime.manifest.manifest_sha256)
-                atomic_json(job / 'job_config.json', config)
-                config_sha = digest_file(job / 'job_config.json', max_bytes=MAX_JSON_BYTES)
-                check_cancelled(cancelled)
-                environment = offline_environment()
-                for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONINSPECT'):
-                    environment.pop(name, None)
-                from .audio.capture_process import start_owned_process, stop_owned_process
-                process, started, last_status = None, time.monotonic(), None
-                self._state(job, 'running', run_id)
+                try:
+                    self._state(job, 'verifying', run_id)
+                    inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
+                              for row in definition['inputs']]
+                    results = checked_directory(job / 'results', create=True)
+                    checked_directory(job / 'logs', create=True)
+                    config = dict(run_id=run_id, job_name=definition['title'],
+                                  folders=list(dict.fromkeys(row['root'] for row in inputs)), inputs=inputs,
+                                  source_provenance=definition['source_provenance'], settings=definition['settings'],
+                                  results_root=str(results), models_dir=str(runtime.models),
+                                  runtime_manifest=str(runtime.manifest.path),
+                                  runtime_manifest_sha256=runtime.manifest.manifest_sha256)
+                    atomic_json(job / 'job_config.json', config)
+                    config_sha = digest_file(job / 'job_config.json', max_bytes=MAX_JSON_BYTES)
+                    check_cancelled(run_cancelled)
+                    environment = offline_environment()
+                    for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONINSPECT'):
+                        environment.pop(name, None)
+                    from .audio.capture_process import start_owned_process, stop_owned_process
+                    process, started, last_status = None, time.monotonic(), None
+                    check_cancelled(run_cancelled)
+                    self._state(job, 'running', run_id)
+                except BaseException as error:
+                    self._record_failed_run(job, run_id, error)
+                    raise
                 with ExitStack() as execution:
-                    output = execution.enter_context(tempfile.TemporaryFile())
                     try:
+                        output = execution.enter_context(tempfile.TemporaryFile())
+                        check_cancelled(run_cancelled)
                         # Preparation and the supplied worker share its exact native lock.
                         # Release only at the launch boundary; the child owns execution.
                         preparation.close()
+                        check_cancelled(run_cancelled)
                         process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
                                                       cwd=job, env=environment)
@@ -371,12 +417,21 @@ class TranscriptionService:
                                 raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
                         if exit_code != 0:
                             raise RuntimeError('The supplied transcription worker failed with exit code ' + str(exit_code) + '.')
+                        # The child has exited, but the operation has not committed.
+                        # Do not certify a changed runtime or model from an unchanged
+                        # manifest alone. Reuse its exact complete inventory checker.
+                        check_cancelled(run_cancelled)
+                        runtime.manifest.verify(cancelled=run_cancelled,
+                                                require_complete=True, require_unlinked=True)
+                        check_cancelled(run_cancelled)
                         status, _ = _read_json_snapshot(job / 'job_status.json', max_bytes=1024 * 1024)
                         verified = verify_completion(job, config, status, expected_config_sha256=config_sha,
                                                      expected_runtime_sha256=runtime.manifest.manifest_sha256,
-                                                     expected_model_sha256=runtime.model_sha256, cancelled=cancelled)
-                        if read_definition(job, cancelled=cancelled) != definition:
+                                                     expected_model_sha256=runtime.model_sha256,
+                                                     cancelled=run_cancelled)
+                        if read_definition(job, cancelled=run_cancelled) != definition:
                             raise ValueError('The transcription job changed during execution.')
+                        check_cancelled(run_cancelled)
                         self._state(job, 'complete', run_id)
                         return verified
                     except BaseException as error:
@@ -384,7 +439,7 @@ class TranscriptionService:
                             if process is not None and process.poll() is None:
                                 self.control(identity, 'stop')
                         finally:
-                            self._state(job, 'cancelled' if isinstance(error, InterruptedError) else 'failed', run_id)
+                            self._record_failed_run(job, run_id, error)
                         raise
 
     def completed(self, identity, *, cancelled=lambda: False):
@@ -400,17 +455,27 @@ class TranscriptionService:
 
     def reading_copy(self, identity, output_relative, *, cancelled=lambda: False):
         """Use the existing reading-copy editor; preserve the accepted transcript."""
+        check_cancelled(cancelled)
         verified = self.completed(identity, cancelled=cancelled)
+        check_cancelled(cancelled)
         chosen = next((row for row in verified['outputs'] if row['path'] == output_relative), None)
         if chosen is None or chosen['format'] not in ('txt', 'srt', 'vtt', 'json') or chosen['bytes'] > 8 * 1024**2:
             raise ValueError('Choose a verified text output of at most 8 MiB for the reading editor.')
         check_cancelled(cancelled)
         path = Path(verified['results_root']).joinpath(*relative_path(chosen['path']).parts)
         with verified_reader(path) as stream:
+            check_cancelled(cancelled)
             raw = stream.read(8 * 1024**2 + 1)
+        check_cancelled(cancelled)
         if len(raw) != chosen['bytes'] or hashlib.sha256(raw).hexdigest() != chosen['sha256']:
             raise ValueError('The selected transcript changed before opening the editor.')
+        check_cancelled(cancelled)
+        text = raw.decode('utf-8-sig')
+        check_cancelled(cancelled)
         from .reader.narration import new_project
-        definition = self.definition(identity, verify_inputs=False)
-        return new_project(raw.decode('utf-8-sig'), title=definition['title'][:170] + ' — reading copy',
-                           original_path=str(path))
+        definition = self.definition(identity, verify_inputs=False, cancelled=cancelled)
+        check_cancelled(cancelled)
+        project = new_project(text, title=definition['title'][:170] + ' — reading copy',
+                              original_path=str(path))
+        check_cancelled(cancelled)
+        return project

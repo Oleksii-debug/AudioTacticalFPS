@@ -5,8 +5,9 @@ mixing to the reviewed local production service, never execute script text,
 and preserve original text separately from explicit performance edits.
 """
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict, is_dataclass, replace
 import hashlib
+from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -16,11 +17,13 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from ..reader.narration_text import NarrationDraft, decode_json, read_document, text_digest
-from ..research.export_file import write_export, capture_export_destination, _destination, _filename
+from ..research.export_file import ExportDestination, write_export, capture_export_destination, _destination, _filename
 from .export_destination import approve_export_destination
+from .studio_labels import SCRIPT_HELP, studio_text
 from ..audio.jobs import checked_directory, publish_noreplace
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.managed import ManagedProjects
+from ..audio.studio_document import document_output_settings, is_book_part, validate_output_settings
 
 
 def _plain(value, label, *, limit=2048, empty=False):
@@ -94,7 +97,27 @@ def plan_description(plan):
     if value.get('output_format') in ('opus', 'wma') and value.get('sample_rate') != 48000:
         lines.append(f"The {value['output_format'].upper()} encoded file uses 48,000 Hz. "
                      f"The WAV master and timeline retain {value['sample_rate']} Hz.")
+    if value.get('output_format') == 'mp3':
+        lines.append('MP3 is a compressed listening copy. Encoder delay, padding and decoder '
+                     'behavior can change the decoded frame count; sample rate may also change. '
+                     'Use master.wav and WAV stems for exact frame editing and synchronization.')
     return '\n'.join(lines)
+
+
+def _validate_script_stress_selection(source, start, end):
+    """Use the production parser's splitlines boundaries, not only CR/LF."""
+    if 0 <= start < end <= len(source):
+        offset = 0
+        for line in source.splitlines(keepends=True):
+            body = line.splitlines()[0]
+            if offset <= start < offset + len(line):
+                prefix = body[:start - offset].lstrip()
+                if (end <= offset + len(body) and source[start:end].strip()
+                        and ':' in prefix and not prefix.startswith(('[', '#'))):
+                    return
+                break
+            offset += len(line)
+    raise ValueError('In a structured script select spoken words of one role after its colon.')
 
 
 class StudioController:
@@ -126,11 +149,15 @@ class StudioController:
         self.draft, self.title = draft, title
         self.input_kind = input_kind
         self.voice, self.language = 'sapi5:default', 'en'
+        self.output_settings = {}
         self.project_id = uuid4().hex
         self.source_reference = source_reference
         self.project_path = self.output_dir = self.result = None
         self._file_hash = self._saved_value = self._recovery_hash = None
         self._clip_clipboard = None
+        if (not script and title == 'Audio project' and source_id == 'independent-script'
+                and source_reference is None and input_kind == 'narration'):
+            self._saved_value = _json_text(self.to_dict())
 
     def from_reading_project(self, project, *, saved_digest):
         """Take one saved derivative into literal narration without writing back."""
@@ -144,6 +171,19 @@ class StudioController:
         self.draft = draft
         return self
 
+    @classmethod
+    def from_production_plan(cls, private_root, plan, *, studio_defaults=None):
+        """Open a detached editable copy when its source reconstructs the exact typed plan."""
+        from ..audio.studio_document import reconstruct_studio_settings
+        voice, language, settings = reconstruct_studio_settings(plan, studio_defaults=studio_defaults)
+        controller = cls(private_root=private_root)
+        controller.new(plan.original_script, title=plan.title, input_kind=plan.input_kind)
+        controller.configure(voice=voice, language=language, output_options=settings)
+        if controller.plan() != plan:
+            raise ValueError('The source script does not reconstruct all typed plan edits. '
+                             'Include the edits in the structured script before opening it in Studio.')
+        return controller
+
     def _protect_original(self, selected):
         from ..reader.narration import READING_REFERENCE_KIND, protect_original_path
         from ..audio.legacy_project import KIND as CANONICAL_STUDIO
@@ -155,13 +195,57 @@ class StudioController:
     def script(self):
         return self.draft.text
 
-    def edit_script(self, text):
-        changed = self.draft.edit_text(text, reason='Explicit script edit')
+    def _preserve_markers(self, text):
+        if self.input_kind != 'script' or text == self.script:
+            return
+        from ..audio.markers import has_markers, preserve_marker_bindings
+        if not has_markers(text):
+            return
+        if is_book_part(self.source_reference):
+            raise ValueError('Use an independent structured project to edit scene markers.')
+        from ..audio.production import parse_script
+        settings = dict(title=self.title, voice=self.voice, language=self.language)
+        try:
+            parse_script(text, **settings)
+        except ValueError:
+            # The ordinary draft can retain incomplete text while the user edits.
+            return
+        remaining = self.loading_budget
+        unresolved = False
+        for candidate in chain((self.script,), self.draft.previous_texts()):
+            remaining -= len(candidate.encode('utf-8'))
+            if remaining < 0:
+                raise ValueError('Remove and review the markers before changing this scene structure.')
+            try:
+                parse_script(candidate, **settings)
+            except ValueError:
+                unresolved = unresolved or has_markers(candidate)
+                continue
+            preserve_marker_bindings(candidate, text, **settings)
+            return
+        if unresolved:
+            raise ValueError('Remove unresolved markers, correct the script, then add the reviewed markers again.')
+
+    def edit_script(self, text, *, reason='Explicit script edit'):
+        self._preserve_markers(text)
+        changed = self.draft.edit_text(text, reason=reason)
         if changed:
             self.result = None
         return changed
 
-    def configure(self, *, title=None, voice=None, language=None, input_kind=None, output_dir=None, ffmpeg=None):
+    def replace_literal(self, needle, replacement, *, all_occurrences=True):
+        from ..audio.markers import has_markers
+        if self.input_kind == 'script' and has_markers(self.script):
+            preview = NarrationDraft.from_dict(self.draft.to_dict())
+            preview.replace_literal(needle, replacement, all_occurrences=all_occurrences)
+            self._preserve_markers(preview.text)
+        count = self.draft.replace_literal(needle, replacement, all_occurrences=all_occurrences)
+        if count:
+            self.result = None
+        return count
+
+    def configure(self, *, title=None, voice=None, language=None, input_kind=None,
+                  output_dir=None, ffmpeg=None, output_options=None):
         # Validate every supplied field before changing any state.
         values = {}
         if title is not None:
@@ -176,13 +260,17 @@ class StudioController:
             values['input_kind'] = input_kind
         if output_dir is not None:
             values['output_dir'] = self._output_folder(output_dir)
+        if output_options is not None:
+            values['output_settings'] = validate_output_settings(output_options, source_reference=self.source_reference)
         if ffmpeg is not None:
             candidate = _local_path(ffmpeg, 'FFmpeg executable')
             if not candidate.is_file():
                 raise ValueError('The selected FFmpeg executable does not exist.')
             values['ffmpeg'] = candidate
         for key, value in values.items():
-            if getattr(self, key) != value and key in ('voice', 'language', 'input_kind'):
+            # Every changed setting affects the current result's plan,
+            # destination or runtime. Retain the completed files on disk.
+            if getattr(self, key) != value:
                 self.result = None
             if key == 'ffmpeg' and self.ffmpeg != value and self._owns_registry:
                 # Installed Flite capabilities belong to the selected runtime.
@@ -232,7 +320,7 @@ class StudioController:
     def plan(self):
         if not self.script.strip():
             raise ValueError('Enter or import a script before previewing or rendering.')
-        if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+        if is_book_part(self.source_reference):
             from ..audio.book_store import part_plan
             plan, index = part_plan(self.private_root, self.to_dict(), current=True)
             return plan.project(index)
@@ -241,7 +329,8 @@ class StudioController:
             from ..audio.production import parse_script, plan_narration
             parser = plan_narration if self.input_kind == 'narration' else parse_script
         self.draft.assert_source()
-        return parser(self.script, title=self.title, voice=self.voice, language=self.language)
+        plan = parser(self.script, title=self.title, voice=self.voice, language=self.language)
+        return replace(plan, **self.output_settings) if self.output_settings else plan
 
     def preview(self):
         return plan_description(self.plan())
@@ -249,37 +338,37 @@ class StudioController:
     def to_dict(self):
         # Runtime executable paths and credentials are deliberately not imported
         # from projects. A project cannot choose a helper program on reopening.
-        return {'kind': 'research-audio-studio', 'version': 2, 'mode': 'LOCAL ONLY',
-                'project_id': self.project_id, 'title': self.title, 'voice': self.voice,
-                'language': self.language, 'input_kind': self.input_kind,
-                'output_dir': str(self.output_dir) if self.output_dir else None,
-                'source_reference': self.source_reference, 'draft': self.draft.to_dict()}
+        value = {'kind': 'research-audio-studio', 'version': 2, 'mode': 'LOCAL ONLY',
+                 'project_id': self.project_id, 'title': self.title, 'voice': self.voice,
+                 'language': self.language, 'input_kind': self.input_kind,
+                 'output_dir': str(self.output_dir) if self.output_dir else None,
+                 'source_reference': self.source_reference, 'draft': self.draft.to_dict()}
+        if self.output_settings:
+            value.update(version=3, output_settings=dict(self.output_settings))
+        return value
 
     @property
     def dirty(self):
         return self._saved_value != _json_text(self.to_dict())
 
     def _write_checked(self, selected, value, expected, *, cancelled=lambda: False, approval=None):
+        if expected is not None or approval is not None:
+            if approval is None:
+                approval = capture_export_destination(selected, private_root=self.private_root, cancelled=cancelled)
+            if type(approval) is not ExportDestination or approval.content_sha256 != expected:
+                raise ValueError('The save destination changed. Choose the destination again.')
+            # The exporter verifies this snapshot again at publication.
+            # Its cancellation callback can now check only for cancellation.
+            write_export(selected, value, private_root=self.private_root,
+                         cancelled=cancelled, approval=approval)
+            return
+
         def unchanged():
             if cancelled():
                 return True
-            if expected is None:
-                if os.path.lexists(selected):
-                    raise FileExistsError('The destination appeared while saving. Choose another filename.')
-            elif not os.path.lexists(selected) or _path_digest(selected, budget=self.loading_budget) != expected:
-                raise ValueError('The saved destination changed while saving. Reopen it or use Save As.')
+            if os.path.lexists(selected):
+                raise FileExistsError('The destination appeared while saving. Choose another filename.')
             return False
-        if approval is not None:
-            # Keep the destination selected before the native question, as
-            # well as the bounded content hash used by normal project saves.
-            write_export(selected, value, private_root=self.private_root,
-                         cancelled=unchanged, approval=approval)
-            return
-        if expected is not None:
-            # Keep the expected bytes across write_export's preflight and its
-            # final existing-file replacement checks.
-            write_export(selected, value, private_root=self.private_root, cancelled=unchanged)
-            return
         # A new project/recovery/export must never replace a file that appears
         # after the last preflight check. Validate the real filename and route,
         # then stage through the existing text-export safeguards and publish
@@ -299,32 +388,43 @@ class StudioController:
             publish_noreplace(stage, target)
 
     def save(self, path=None, *, overwrite=False, cancelled=lambda: False, approval=None):
+        def check_stop():
+            if cancelled():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+
+        check_stop()
         selected = _local_path(path or self.project_path or '', 'project file')
         # Windows device names can appear to exist before any file is created.
         # Reject unsafe names before asking the filesystem about a destination.
         _filename(selected.name)
         self._protect_original(selected)
+        check_stop()
         same = self.project_path is not None and selected == self.project_path
         expected = None
         if selected.exists():
+            if not same and not overwrite:
+                raise FileExistsError('Choose a new project filename or confirm replacement.')
+            check_stop()
             expected = _path_digest(selected, budget=self.loading_budget)
+            check_stop()
             if same:
                 if self._file_hash != expected:
                     raise ValueError('The saved project changed outside Audio Studio. Use Save As to preserve both versions.')
-            elif not overwrite:
-                raise FileExistsError('Choose a new project filename or confirm replacement.')
         elif same and self._file_hash is not None:
             raise ValueError('The saved project was removed. Use Save As to choose a destination.')
+        check_stop()
         managed = ManagedProjects(self.private_root)
         selected_root = managed.locate(selected, self.project_id)
         if selected_root is not None and approval is not None:
             raise ValueError('Save As requires a destination outside the private library. Use Save project for the managed copy.')
+        check_stop()
         value_data = self.to_dict()
         detach_output = (selected_root is None and self.project_path is not None
                          and managed.locate(self.project_path, self.project_id) is not None)
         if detach_output:
             value_data['output_dir'] = None
         value = _json_text(value_data)
+        check_stop()
         if selected_root is not None:
             managed.write(self.project_id, selected, value,
                           expected_sha256=expected, cancelled=cancelled)
@@ -332,6 +432,7 @@ class StudioController:
             self._write_checked(selected, value, expected, cancelled=cancelled, approval=approval)
         if detach_output:
             self.output_dir = None
+            self.result = None
         self.project_path = selected
         self._file_hash = hashlib.sha256(value.encode('utf-8')).hexdigest()
         self._saved_value = value
@@ -348,10 +449,13 @@ class StudioController:
         previous = self.output_dir
         self.output_dir = output
         try:
-            return self.save(path, cancelled=cancelled)
+            saved = self.save(path, cancelled=cancelled)
         except BaseException:
             self.output_dir = previous
             raise
+        if previous != output:
+            self.result = None
+        return saved
 
     def _rebind_managed_output(self, path, values):
         root = ManagedProjects(self.private_root).locate(path, values['project_id'])
@@ -362,14 +466,8 @@ class StudioController:
         return values
 
     def _validated(self, payload):
-        keys = {'kind', 'version', 'mode', 'project_id', 'title', 'voice', 'language',
-                'output_dir', 'source_reference', 'draft'}
-        if isinstance(payload, dict) and payload.get('version') == 2:
-            keys.add('input_kind')
-        if (type(payload) is not dict or set(payload) != keys or payload['kind'] != 'research-audio-studio'
-                or type(payload['version']) is not int or payload['version'] not in (1, 2)
-                or payload['mode'] != 'LOCAL ONLY'):
-            raise ValueError('This is not a supported local Audio Studio project.')
+        settings = document_output_settings(
+            payload, invalid_message='This is not a supported local Audio Studio project.')
         identity = payload['project_id']
         if not isinstance(identity, str) or len(identity) != 32 or any(c not in '0123456789abcdef' for c in identity):
             raise ValueError('The project identity is invalid.')
@@ -377,7 +475,8 @@ class StudioController:
                   'title': _plain(payload['title'], 'project title', limit=256),
                   'voice': _plain(payload['voice'], 'local voice'),
                   'language': _plain(payload['language'], 'language code', limit=80),
-                  'draft': NarrationDraft.from_dict(payload['draft'])}
+                  'draft': NarrationDraft.from_dict(payload['draft']),
+                  'output_settings': settings}
         output = payload['output_dir']
         # Saved destinations are suggestions until Render revalidates them. The
         # project remains readable when an external drive is disconnected.
@@ -390,7 +489,7 @@ class StudioController:
             from ..audio.legacy_project import KIND as CANONICAL_STUDIO, validate_reference
             if reference.get('kind') == CANONICAL_STUDIO:
                 validate_reference(reference, values['draft'])
-            if reference.get('kind') == 'book-audio-part':
+            if is_book_part(reference):
                 from ..audio.book_plan import validate_reference as validate_book_reference
                 validate_book_reference(reference, values['draft'])
             if reference.get('kind') == READING_REFERENCE_KIND:
@@ -400,10 +499,7 @@ class StudioController:
         # Legacy independent scripts retain their established interpretation.
         # Imported sources use literal narration, including legacy page breaks.
         legacy_kind = 'narration' if reference is not None else 'script'
-        input_kind = payload.get('input_kind', legacy_kind)
-        if input_kind not in ('narration', 'script'):
-            raise ValueError('The saved narration or script mode is invalid.')
-        values['input_kind'] = input_kind
+        values['input_kind'] = payload.get('input_kind', legacy_kind)
         return values
 
     def open(self, path):
@@ -478,15 +574,56 @@ class StudioController:
         root = checked_directory(self.private_root, create=True)
         return ResourceBroker.for_app(root, cancelled=cancelled)
 
+    def marker_snapshot(self):
+        if self.input_kind != 'script' or is_book_part(self.source_reference):
+            raise ValueError('Choose an independent structured project before editing scene markers.')
+        from ..audio.models import digest
+        self.draft.assert_source()
+        scope = digest({'project_id': self.project_id, 'source_reference': self.source_reference,
+                        'source_sha256': self.draft.source_sha256, 'source_id': self.draft.source_id})
+        return {'script': self.script, 'title': self.title, 'voice': self.voice,
+                'language': self.language, 'input_kind': self.input_kind, 'scope': scope}
+
+    def marker_editor(self, snapshot, *, cancelled=lambda: False):
+        from ..audio.markers import MarkerEditor
+        return MarkerEditor(**snapshot, cancelled=cancelled)
+
+    def _assert_marker_snapshot(self, fingerprint):
+        from ..audio.markers import marker_fingerprint
+        if marker_fingerprint(**self.marker_snapshot()) != fingerprint:
+            raise ValueError('The Studio draft changed during marker editing. Review the current markers and retry.')
+
+    def prepare_marker_edit(self, editor, request, *, cancelled=lambda: False):
+        if not self._render_lock.acquire(blocking=False):
+            raise ValueError('Wait for the active Studio operation before editing a marker.')
+        try:
+            self._assert_marker_snapshot(editor.fingerprint)
+            result = editor.apply(request, cancelled=cancelled)
+            self._assert_marker_snapshot(editor.fingerprint)
+            return result
+        finally:
+            self._render_lock.release()
+
+    def accept_marker_edit(self, result):
+        self._assert_marker_snapshot(result['fingerprint'])
+        return self.edit_script(result['script'], reason='Explicit scene marker edit')
+
     def clip_snapshot(self):
         if self.input_kind != 'script':
             raise ValueError('Choose Structured production script explicitly before editing audio clips.')
         if self.output_dir is None:
             raise ValueError('Choose the project audio folder before retaining clips.')
         self.draft.assert_source()
+        from ..audio.models import digest
+        folder = self._output_folder(self.output_dir)
+        info = folder.stat()
+        scope = digest({'project_id': self.project_id, 'source_reference': self.source_reference,
+                        'source_sha256': self.draft.source_sha256, 'source_id': self.draft.source_id,
+                        'root_identity': (info.st_dev, info.st_ino)})
         return {'script': self.script, 'title': self.title, 'voice': self.voice,
                 'language': self.language, 'input_kind': self.input_kind,
-                'project_dir': self._output_folder(self.output_dir)}
+                'project_dir': folder, 'scope': scope,
+                'output_settings': dict(self.output_settings)}
 
     def clip_editor(self, snapshot):
         from ..audio.clips import ClipEditor
@@ -494,11 +631,7 @@ class StudioController:
 
     def _assert_clip_snapshot(self, fingerprint):
         from ..audio.clips import script_fingerprint
-        self.draft.assert_source()
-        current = script_fingerprint(self.script, title=self.title, voice=self.voice,
-                                     language=self.language, input_kind=self.input_kind,
-                                     project_dir=self.output_dir or self.private_root)
-        if self.output_dir is None or current != fingerprint:
+        if self.output_dir is None or script_fingerprint(**self.clip_snapshot()) != fingerprint:
             raise ValueError('The Studio draft changed during clip editing. Review the current chapter and retry.')
 
     def prepare_clip_edit(self, editor, request, *, cancelled=lambda: False):
@@ -543,7 +676,7 @@ class StudioController:
             self._clip_clipboard = result['clipboard']
         return result
 
-    def render(self, *, cancelled=lambda: False, on_status=lambda status: None):
+    def render(self, *, cancelled=lambda: False, on_status=lambda status: None, pause_requested=None):
         if not self._render_lock.acquire(blocking=False):
             raise ValueError('A render is already running in this studio.')
         try:
@@ -569,7 +702,9 @@ class StudioController:
                 options['music_manifest_resolver'] = music_profile
                 options['broker'] = self._resource_broker(cancelled=cancelled)
                 options['operation_id'] = 'studio:' + self.project_id
-            if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+                if pause_requested is not None:
+                    options['pause_requested'] = pause_requested
+            if is_book_part(self.source_reference):
                 from ..audio.book_store import part_plan
                 from ..audio.models import digest
                 expected = digest(plan.to_dict())
@@ -578,7 +713,8 @@ class StudioController:
                     if digest(current.project(index).to_dict()) != expected:
                         raise ValueError('The immutable book part changed during production.')
                 options['source_guard'] = book_source_guard
-            result = renderer(plan, folder, engine=self._registry(), ffmpeg=ffmpeg,
+            engine = self._registry() if self.renderer is not None or plan.synthesis_roles else None
+            result = renderer(plan, folder, engine=engine, ffmpeg=ffmpeg,
                               cancelled=cancelled, on_status=on_status, **options)
             if not isinstance(result, dict) or result.get('status') != 'complete':
                 raise ValueError('The production service did not confirm a complete audio render.')
@@ -653,32 +789,9 @@ class StudioController:
 # Preserve the desktop import name while every caller shares one playback adapter.
 from ..audio.player import WavePlayer as LocalPlayback
 
-SCRIPT_HELP = (
-    'Literal narration reads all entered text using the selected voice. Headings, speaker-like '
-    'labels and bracketed text stay spoken text. Source page separators become chapter boundaries.\n'
-    'Choose Structured production script explicitly to interpret the following directions:\n'
-    'Example directives:\n'
-    '[role Narrator voice=sapi5:default pan=center language=en]\n'
-    '# Chapter one\n'
-    'Narrator: The door was closed.\n'
-    '[pause 2]\n\n'
-    'Put a music directive before the first spoken line of its chapter, for example '
-    '[music mood=calm tempo=90 gain=0.12 seed=0].\n\n'
-    'Use installed voice identifiers from the voice list. Unknown directions are rejected. '
-    'Natural language directions are read as text unless represented by a supported directive. '
-    'Local music capabilities depend on the configured engine. No models download automatically.\n'
-    'Register installed manifests in Local engine profiles. For optional music use the saved '
-    'model_manifest=profiles/<profile-id>.json reference shown there. A project cannot select an executable.\n\n'
-    'Ctrl+S: Save project. Ctrl+Shift+S: Save project as. Ctrl+O: Open project. '
-    'F6: move to Production. Ctrl+Enter: Preview plan. '
-    'Ctrl+Alt+P: pause or resume playback. Ctrl+Alt+Left/Right: seek ten seconds. '
-    'Ctrl+Alt+T: read the current playback position and device. '
-    'Tab and Shift+Tab: named native controls. Escape: close, with unsaved-change protection. '
-    'Use your normal text editing shortcuts in Script. '
-    'The Preparation page applies explicit literal replacements and has separate undo/redo buttons. '
-    'The original is read-only. Save the project before rendering to keep resumable work. '
-    'Named projects keep an automatic recovery draft while edited; Recover draft restores it explicitly.'
-)
+def _studio_text(studio, message, **values):
+    language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
+    return studio_text(language, message, **values)
 
 
 class AudioStudioDialog:
@@ -687,10 +800,11 @@ class AudioStudioDialog:
     def __init__(self, parent, controller):
         import wx
         self.wx, self.parent, self.controller = wx, parent, controller
-        self.dialog = wx.Dialog(parent, title='Audio Studio — Local only', size=(940, 760),
+        self.dialog = wx.Dialog(parent, title=_studio_text(self, 'Audio Studio — Local only'), size=(940, 760),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='audio-studio')
         self.cancelled = threading.Event()
+        self._active_render_pause = None
         self.busy = self.closed = self.close_pending = False
         self.editing_dirty = False
         self._script_dirty = False
@@ -706,34 +820,34 @@ class AudioStudioDialog:
         self._loading = True
         outer = wx.BoxSizer(wx.VERTICAL)
         self.notebook = wx.Notebook(self.dialog)
-        self.notebook.SetName('Audio Studio pages: Script, Preparation, Production, Playback')
+        self.notebook.SetName(_studio_text(self, 'Audio Studio pages: Script, Preparation, Production, Playback'))
         script_page, preparation_page, production_page, playback_page = (wx.Panel(self.notebook) for _ in range(4))
         for page, title in ((script_page, 'Script'), (preparation_page, 'Preparation'),
                             (production_page, 'Production'), (playback_page, 'Playback')):
-            self.notebook.AddPage(page, title)
+            self.notebook.AddPage(page, _studio_text(self, title))
         outer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 8)
 
         script_layout = wx.BoxSizer(wx.VERTICAL)
         self.title = self._text(script_page, script_layout, 'Project title', controller.title)
-        script_layout.Add(wx.StaticText(script_page, label='Text interpretation'), 0, wx.ALL, 5)
-        self.input_kind = wx.Choice(script_page, choices=['Literal narration — read every line',
-                                                        'Structured production script — interpret directions'])
-        self.input_kind.SetName('Text interpretation: literal narration or structured production script')
+        script_layout.Add(wx.StaticText(script_page, label=_studio_text(self, 'Text interpretation')), 0, wx.ALL, 5)
+        self.input_kind = wx.Choice(script_page, choices=[_studio_text(self, 'Literal narration — read every line'),
+                                                        _studio_text(self, 'Structured production script — interpret directions')])
+        self.input_kind.SetName(_studio_text(self, 'Text interpretation: literal narration or structured production script'))
         self.input_kind.SetSelection(0 if controller.input_kind == 'narration' else 1)
         self.controls.append(self.input_kind)
         script_layout.Add(self.input_kind, 0, wx.EXPAND | wx.ALL, 5)
         voice_row = wx.BoxSizer(wx.HORIZONTAL)
-        voice_row.Add(wx.StaticText(script_page, label='Default local voice'), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        voice_row.Add(wx.StaticText(script_page, label=_studio_text(self, 'Default local voice')), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.voice = wx.Choice(script_page)
-        self.voice.SetName('Default local voice; includes voice identifier for script roles')
+        self.voice.SetName(_studio_text(self, 'Default local voice; includes voice identifier for script roles'))
         self.controls.append(self.voice)
         voice_row.Add(self.voice, 1, wx.RIGHT, 8)
         self._button(script_page, voice_row, 'Reload local voices', self.reload_voices)
         script_layout.Add(voice_row, 0, wx.EXPAND | wx.ALL, 5)
         self.language = self._text(script_page, script_layout, 'Language code, for example uk, sk or en', controller.language)
-        script_layout.Add(wx.StaticText(script_page, label='Editable narration or dialogue script'), 0, wx.ALL, 5)
+        script_layout.Add(wx.StaticText(script_page, label=_studio_text(self, 'Editable narration or dialogue script')), 0, wx.ALL, 5)
         self.script = wx.TextCtrl(script_page, value=controller.script, style=wx.TE_MULTILINE | wx.TE_RICH2)
-        self.script.SetName('Editable narration or dialogue script')
+        self.script.SetName(_studio_text(self, 'Editable narration or dialogue script'))
         self.controls.append(self.script)
         script_layout.Add(self.script, 1, wx.EXPAND | wx.ALL, 5)
         script_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -749,19 +863,20 @@ class AudioStudioDialog:
         prep_layout = wx.BoxSizer(wx.VERTICAL)
         self.find = self._text(preparation_page, prep_layout, 'Exact word or phrase to replace', '')
         self.replacement = self._text(preparation_page, prep_layout, 'Pronunciation or reading replacement', '')
-        self.replace_all = wx.CheckBox(preparation_page, label='Replace all matching occurrences')
-        self.replace_all.SetName('Replace all matching occurrences')
+        self.replace_all = wx.CheckBox(preparation_page, label=_studio_text(self, 'Replace all matching occurrences'))
+        self.replace_all.SetName(_studio_text(self, 'Replace all matching occurrences'))
         self.replace_all.SetValue(True)
         self.controls.append(self.replace_all)
         prep_layout.Add(self.replace_all, 0, wx.ALL, 5)
         prep_buttons = wx.WrapSizer(wx.HORIZONTAL)
         for label, handler in (('Apply literal replacement', self.replace_literal),
+                               ('Suggest Ukrainian stress...', self.ukrainian_stress),
                                ('Undo preparation edit', self.undo), ('Redo preparation edit', self.redo),
                                ('Read immutable original', self.show_original), ('Export reading copy', self.export_copy)):
             self._button(preparation_page, prep_buttons, label, handler)
         prep_layout.Add(prep_buttons, 0, wx.EXPAND | wx.ALL, 5)
         self.differences = wx.TextCtrl(preparation_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.differences.SetName('Reading-copy changes; original source remains unchanged')
+        self.differences.SetName(_studio_text(self, 'Reading-copy changes; original source remains unchanged'))
         prep_layout.Add(self.differences, 1, wx.EXPAND | wx.ALL, 5)
         preparation_page.SetSizer(prep_layout)
 
@@ -770,17 +885,41 @@ class AudioStudioDialog:
         output_row = wx.BoxSizer(wx.HORIZONTAL)
         self._button(production_page, output_row, 'Choose output folder', self.choose_output)
         self._button(production_page, output_row, 'Choose FFmpeg executable', self.choose_ffmpeg)
+        self._button(production_page, output_row, 'Output format and stems...', self.choose_audio_output)
         prod_layout.Add(output_row, 0, wx.ALL, 5)
         self.runtime = wx.StaticText(production_page, label=_runtime_description(controller.ffmpeg))
-        self.runtime.SetName('Local FFmpeg runtime path')
+        self.runtime.SetName(_studio_text(self, 'Local FFmpeg runtime path'))
         prod_layout.Add(self.runtime, 0, wx.ALL, 5)
         self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.plan_text.SetName('Production plan; exact roles, directions and local output')
+        self.plan_text.SetName(_studio_text(self, 'Production plan; exact roles, directions and local output'))
         prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)
         production_buttons = wx.WrapSizer(wx.HORIZONTAL)
         self._button(production_page, production_buttons, 'Preview plan', self.preview)
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
+        self._button(production_page, production_buttons, 'Edit scene markers...', self.edit_markers)
+        from .dialogue_take import (export_rendered_line, play_rendered_line,
+                                    show_dialogue_take, show_line_delivery, show_line_language, show_role_voice)
+        self._button(production_page, production_buttons, 'Role voice at script cursor...',
+                     lambda event: show_role_voice(self))
+        self._button(production_page, production_buttons, 'Dialogue language at script cursor...',
+                     lambda event: show_line_language(self))
+        self._button(production_page, production_buttons, 'Dialogue take at script cursor...',
+                     lambda event: show_dialogue_take(self))
+        self._button(production_page, production_buttons, 'Dialogue delivery at script cursor...',
+                     lambda event: show_line_delivery(self))
+        self._button(production_page, production_buttons, 'Play rendered dialogue line at script cursor...',
+                     lambda event: play_rendered_line(self))
+        self._button(production_page, production_buttons, 'Export rendered dialogue line at script cursor...',
+                     lambda event: export_rendered_line(self))
+        self._button(production_page, production_buttons, 'KX-47 voice profiles and transfer...', self.kx47_voice)
+        from .voice_corpus_dialog import show_voice_corpus
+        self._button(production_page, production_buttons, 'VoiceWorkshop corpus...', lambda event: show_voice_corpus(self))
+        from .audio_generation import show_generation
+        self._button(production_page, production_buttons, 'Generate local audio...', lambda event: show_generation(self))
         self.render_button = self._button(production_page, production_buttons, 'Render / resume', self.render)
+        self.pause_render_button = self._button(production_page, production_buttons, 'Pause production',
+                                                self.toggle_render_pause, busy_safe=True)
+        self.pause_render_button.Disable()
         self.cancel_button = self._button(production_page, production_buttons, 'Cancel studio operation', self.cancel, busy_safe=True)
         self.cancel_button.Disable()
         self._button(production_page, production_buttons, 'Export synchronized EPUB',
@@ -796,9 +935,9 @@ class AudioStudioDialog:
         self._button(production_page, production_buttons, 'Stop playback', self.stop_playback, busy_safe=True)
         prod_layout.Add(production_buttons, 0, wx.ALL, 5)
         device_row = wx.BoxSizer(wx.HORIZONTAL)
-        device_row.Add(wx.StaticText(production_page, label='Playback output device'), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        self.playback_device = wx.Choice(production_page, choices=['Windows default output'])
-        self.playback_device.SetName('Playback output device; changes apply on the next Play')
+        device_row.Add(wx.StaticText(production_page, label=_studio_text(self, 'Playback output device')), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        self.playback_device = wx.Choice(production_page, choices=[_studio_text(self, 'Windows default output')])
+        self.playback_device.SetName(_studio_text(self, 'Playback output device; changes apply on the next Play'))
         self.playback_device.SetSelection(0)
         self.playback_device_ids = [None]
         self.controls.append(self.playback_device)
@@ -808,9 +947,9 @@ class AudioStudioDialog:
             'Reload playback devices', self.reload_playback_devices))
         prod_layout.Add(device_row, 0, wx.EXPAND | wx.ALL, 5)
         timeline = wx.WrapSizer(wx.HORIZONTAL)
-        timeline.Add(wx.StaticText(production_page, label='Seek to seconds'), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        timeline.Add(wx.StaticText(production_page, label=_studio_text(self, 'Seek to seconds')), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
         self.seek_seconds = wx.TextCtrl(production_page, value='0')
-        self.seek_seconds.SetName('Playback position in seconds')
+        self.seek_seconds.SetName(_studio_text(self, 'Playback position in seconds'))
         self.controls.append(self.seek_seconds)
         self.windows_playback_controls.append(self.seek_seconds)
         timeline.Add(self.seek_seconds, 0, wx.ALL, 3)
@@ -822,16 +961,16 @@ class AudioStudioDialog:
             if handler != self.read_playback_status:
                 self.windows_playback_controls.append(control)
         prod_layout.Add(timeline, 0, wx.EXPAND | wx.ALL, 5)
-        self.playback_status = wx.TextCtrl(production_page, value='Playback stopped.', style=wx.TE_READONLY)
-        self.playback_status.SetName('Playback state, current time, duration and output device')
+        self.playback_status = wx.TextCtrl(production_page, value=_studio_text(self, 'Playback stopped.'), style=wx.TE_READONLY)
+        self.playback_status.SetName(_studio_text(self, 'Playback state, current time, duration and output device'))
         prod_layout.Add(self.playback_status, 0, wx.EXPAND | wx.ALL, 5)
         self._last_playback_error = None
         production_page.SetSizer(prod_layout)
 
         playback_layout = wx.BoxSizer(wx.VERTICAL)
-        playback_layout.Add(wx.StaticText(playback_page, label='Local WAV playlist — up to 256 recordings'), 0, wx.ALL, 5)
+        playback_layout.Add(wx.StaticText(playback_page, label=_studio_text(self, 'Local WAV playlist — up to 256 recordings')), 0, wx.ALL, 5)
         self.playlist_choice = wx.Choice(playback_page)
-        self.playlist_choice.SetName('Local playback playlist')
+        self.playlist_choice.SetName(_studio_text(self, 'Local playback playlist'))
         self.controls.append(self.playlist_choice)
         playback_layout.Add(self.playlist_choice, 0, wx.EXPAND | wx.ALL, 5)
         queue_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -855,9 +994,9 @@ class AudioStudioDialog:
         self._button(playback_page, sleep_buttons, 'Apply sleep timer', self.apply_sleep)
         self._button(playback_page, sleep_buttons, 'Read playback controls', self.read_playback_status, busy_safe=True)
         playback_layout.Add(sleep_buttons, 0, wx.ALL, 5)
-        playback_layout.Add(wx.StaticText(playback_page, label='Rendered chapter navigation'), 0, wx.ALL, 5)
+        playback_layout.Add(wx.StaticText(playback_page, label=_studio_text(self, 'Rendered chapters and scene markers')), 0, wx.ALL, 5)
         self.segment_choice = wx.Choice(playback_page)
-        self.segment_choice.SetName('Playback chapters and segments')
+        self.segment_choice.SetName(_studio_text(self, 'Playback chapters and segments'))
         self.controls.append(self.segment_choice)
         playback_layout.Add(self.segment_choice, 0, wx.EXPAND | wx.ALL, 5)
         segment_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -867,11 +1006,13 @@ class AudioStudioDialog:
         playback_layout.Add(segment_buttons, 0, wx.ALL, 5)
         playback_page.SetSizer(playback_layout)
 
-        self.status = wx.TextCtrl(self.dialog, value='Local only. Enter a script, choose a local voice and output folder, then preview or render.',
+        status_label = _studio_text(self, 'Audio Studio status and render progress')
+        outer.Add(wx.StaticText(self.dialog, label=status_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        self.status = wx.TextCtrl(self.dialog, value=_studio_text(self, 'Local only. Enter or import a script and choose an output folder. Assign a voice to lines you want to synthesize.'),
                                   style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.status.SetName('Audio Studio status and render progress')
+        self.status.SetName(status_label)
         self.status.SetMinSize((-1, 80))
-        outer.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
+        outer.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         file_buttons = wx.WrapSizer(wx.HORIZONTAL)
         for label, handler in (('New project', self.new), ('Saved library projects', self.open_library),
                                ('Open project', self.open), ('Save project', self.save),
@@ -879,8 +1020,8 @@ class AudioStudioDialog:
                                ('Back up audio project', self.backup), ('Restore audio snapshot', self.restore)):
             self._button(self.dialog, file_buttons, label, handler)
         self._button(self.dialog, file_buttons, 'Save all open drafts', self.save_all, busy_safe=True)
-        close_button = wx.Button(self.dialog, wx.ID_CANCEL, 'Close Audio Studio')
-        close_button.SetName('Close Audio Studio')
+        close_button = wx.Button(self.dialog, wx.ID_CANCEL, _studio_text(self, 'Close Audio Studio'))
+        close_button.SetName(_studio_text(self, 'Close Audio Studio'))
         close_button.Bind(wx.EVT_BUTTON, self.close)
         file_buttons.Add(close_button, 0, wx.ALL, 3)
         outer.Add(file_buttons, 0, wx.ALL, 5)
@@ -910,6 +1051,7 @@ class AudioStudioDialog:
 
     def _text(self, parent, layout, label, value):
         wx = self.wx
+        label = _studio_text(self, label)
         layout.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
         control = wx.TextCtrl(parent, value=value)
         control.SetName(label)
@@ -919,6 +1061,7 @@ class AudioStudioDialog:
 
     def _button(self, parent, layout, label, handler, *, busy_safe=False):
         wx = self.wx
+        label = _studio_text(self, label)
         button = wx.Button(parent, label=label)
         button.SetName(label)
         button.Bind(wx.EVT_BUTTON, handler)
@@ -950,7 +1093,7 @@ class AudioStudioDialog:
             self.editing_dirty = True
             if event is not None and event.GetEventObject() is self.script:
                 self._script_dirty = True
-            self.dialog.SetTitle('Audio Studio — Local only — unsaved changes')
+            self.dialog.SetTitle(_studio_text(self, 'Audio Studio — Local only — unsaved changes'))
         if event is not None:
             event.Skip()
 
@@ -962,7 +1105,7 @@ class AudioStudioDialog:
             self.status.SetFocus()
 
     def _error(self, exc):
-        self._message(str(exc), focus=True)
+        self._message(_studio_text(self, str(exc)), focus=True)
 
     def _capture(self):
         if self.busy:
@@ -975,6 +1118,7 @@ class AudioStudioDialog:
                                   output_dir=output if output else None)
         if not output:
             self.controller.output_dir = None
+            self.controller.result = None
         # Native multiline controls normalize displayed line endings. Merely
         # saving a source must not turn that display normalization into an edit.
         if self._script_dirty:
@@ -998,7 +1142,8 @@ class AudioStudioDialog:
             self.voice.SetSelection(self.wx.NOT_FOUND)
         self.editing_dirty = self.controller.dirty
         self._script_dirty = False
-        self.dialog.SetTitle('Audio Studio — Local only' + (' — unsaved changes' if self.editing_dirty else ''))
+        self.dialog.SetTitle(_studio_text(self, 'Audio Studio — Local only — unsaved changes'
+            if self.editing_dirty else 'Audio Studio — Local only'))
         self._loading = False
         if getattr(self, 'queue_state', None) is not None:
             self.queue_state.bind()
@@ -1026,7 +1171,7 @@ class AudioStudioDialog:
             control.Disable()
         self.cancel_button.Enable()
         if not quiet:
-            self._message(label)
+            self._message(_studio_text(self, label))
         progress = None if quiet else getattr(self, 'operation_progress', None)
         token = progress.start(label, unit='steps').token if progress is not None else None
         admission, accepted = threading.Event(), [False]
@@ -1136,7 +1281,8 @@ class AudioStudioDialog:
     def _file(self, title, *, save=False, text=False):
         wx = self.wx
         dialog = wx.FileDialog(self.dialog, title,
-            wildcard='Text (*.txt)|*.txt|All files (*.*)|*.*' if text else 'Audio project (*.json)|*.json',
+            wildcard=_studio_text(self, 'Text (*.txt)|*.txt|All files (*.*)|*.*'
+                                  if text else 'Audio project (*.json)|*.json'),
             defaultFile='audio-project.json' if save and not text else '',
             # Replacement consent follows selection, after its exact state is captured.
             style=wx.FD_SAVE if save else (wx.FD_OPEN | wx.FD_FILE_MUST_EXIST))
@@ -1178,15 +1324,16 @@ class AudioStudioDialog:
         if not self.editing_dirty and not self.controller.dirty:
             return True
         wx = self.wx
-        prompt = wx.MessageDialog(self.dialog, 'Save this project before continuing?', 'Unsaved Audio Studio changes',
+        prompt = wx.MessageDialog(self.dialog, _studio_text(self, 'Save this project before continuing?'),
+                                  _studio_text(self, 'Unsaved Audio Studio changes'),
                                   wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
         try:
             choice = prompt.ShowModal()
         finally:
             prompt.Destroy()
-        if choice == wx.ID_CANCEL:
-            return False
-        return self.save() if choice == wx.ID_YES else True
+        if choice == wx.ID_YES:
+            return self.save()
+        return choice == wx.ID_NO
 
     def new(self, event=None):
         if self.busy or not self._unsaved():
@@ -1201,7 +1348,7 @@ class AudioStudioDialog:
     def open(self, event=None):
         if self.busy or not self._unsaved():
             return
-        path = self._file('Open local Audio Studio project')
+        path = self._file(_studio_text(self, 'Open local Audio Studio project'))
         if path is None:
             return
         try:
@@ -1210,7 +1357,7 @@ class AudioStudioDialog:
             self.controller.open(path)
             self._refresh_text()
             self.plan_text.ChangeValue('')
-            self._message('Project opened. Choose Recover draft if you want its saved recovery copy.', focus=True)
+            self._message(_studio_text(self, 'Project opened. Choose Recover draft if you want its saved recovery copy.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1226,7 +1373,7 @@ class AudioStudioDialog:
             else:
                 self.controller.save()
             self._refresh_text()
-            self._message('Project saved, including the original and current reading copy.', focus=True)
+            self._message(_studio_text(self, 'Project saved, including the original and current reading copy.'), focus=True)
             return True
         except Exception as exc:
             self._error(exc)
@@ -1238,23 +1385,26 @@ class AudioStudioDialog:
         try:
             projects = ManagedProjects(self.controller.private_root).projects()
             if not projects:
-                self._message('There are no saved audio projects in this library yet.', focus=True)
+                self._message(_studio_text(self, 'There are no saved audio projects in this library yet.'), focus=True)
                 return
-            labels = [f'{title} — project {index}' for index, (title, _path) in enumerate(projects, 1)]
-            chooser = self.wx.SingleChoiceDialog(self.dialog, 'Choose a saved audio project.',
-                                                'Library audio projects', labels)
+            labels = [_studio_text(self, '{title} — project {index}', title=title, index=index) for index, (title, _path) in enumerate(projects, 1)]
+            chooser = self.wx.SingleChoiceDialog(self.dialog, _studio_text(self, 'Choose a saved audio project.'),
+                                                _studio_text(self, 'Library audio projects'), labels)
             try:
                 if chooser.ShowModal() != self.wx.ID_OK:
                     return
                 selected = chooser.GetSelection()
             finally:
                 chooser.Destroy()
+            if not 0 <= selected < len(projects):
+                self._message(_studio_text(self, 'Choose one saved audio project.'), focus=True)
+                return
             if not self._stop_for_project_change():
                 return
             self.controller.open(projects[selected][1])
             self._refresh_text()
             self.plan_text.ChangeValue('')
-            self._message('Library audio project opened. Its output stays with this library.', focus=True)
+            self._message(_studio_text(self, 'Library audio project opened. Its output stays with this library.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1263,7 +1413,7 @@ class AudioStudioDialog:
             return False
         try:
             self._capture()
-            path = self._file('Save Audio Studio project as', save=True)
+            path = self._file(_studio_text(self, 'Save Audio Studio project as'), save=True)
             if path is None:
                 return False
             approval = approve_export_destination(self.dialog, path, private_root=self.controller.private_root)
@@ -1276,7 +1426,7 @@ class AudioStudioDialog:
                 return False
             self.controller.save(path, overwrite=True, approval=approval)
             self._refresh_text()
-            self._message('Project saved to ' + str(path), focus=True)
+            self._message(_studio_text(self, 'Project saved to {path}', path=path), focus=True)
             return True
         except Exception as exc:
             self._error(exc)
@@ -1290,7 +1440,7 @@ class AudioStudioDialog:
                 return
             self.controller.recover()
             self._refresh_text()
-            self._message('Recovery draft restored. Review it and press Ctrl+S to commit it.', focus=True)
+            self._message(_studio_text(self, 'Recovery draft restored. Review it and press Ctrl+S to commit it.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1298,8 +1448,8 @@ class AudioStudioDialog:
         if self.busy or not self.save():
             return
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, 'Create a new Audio Studio snapshot',
-            defaultFile='audio-project-snapshot.zip', wildcard='Audio snapshot (*.zip)|*.zip', style=wx.FD_SAVE)
+        chooser = wx.FileDialog(self.dialog, _studio_text(self, 'Create a new Audio Studio snapshot'),
+            defaultFile='audio-project-snapshot.zip', wildcard=_studio_text(self, 'Audio snapshot (*.zip)|*.zip'), style=wx.FD_SAVE)
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
@@ -1311,23 +1461,24 @@ class AudioStudioDialog:
         self._run('Backing up the idle audio project, recovery draft, assets, cache and completed output.',
             lambda: backup_project(source, destination, project_dir=folder, cancelled=self.cancelled.is_set,
                 on_status=lambda message: self.wx.CallAfter(self._message, message)),
-            lambda result: self._message(f"Audio project snapshot saved: {result['snapshot']}\n"
-                f"{result['files']} files; {result['bytes']} bytes.\n"
-                'Research libraries, API profiles and installed voice/music models require their separate backups.', focus=True))
+            lambda result: self._message(_studio_text(self,
+                'Audio project snapshot saved: {snapshot}\n{files} files; {bytes} bytes.\n'
+                'Research libraries, API profiles and installed voice/music models require their separate backups.',
+                snapshot=result['snapshot'], files=result['files'], bytes=result['bytes']), focus=True))
 
     def restore(self, event=None):
         if self.busy or not self._unsaved():
             return
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, 'Choose an Audio Studio snapshot',
-            wildcard='Audio snapshot (*.zip)|*.zip', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        chooser = wx.FileDialog(self.dialog, _studio_text(self, 'Choose an Audio Studio snapshot'),
+            wildcard=_studio_text(self, 'Audio snapshot (*.zip)|*.zip'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
             snapshot = Path(chooser.GetPath())
         finally:
             chooser.Destroy()
-        parent = wx.DirDialog(self.dialog, 'Choose the parent folder for a new restored project',
+        parent = wx.DirDialog(self.dialog, _studio_text(self, 'Choose the parent folder for a new restored project'),
                               style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
         try:
             if parent.ShowModal() != wx.ID_OK:
@@ -1335,8 +1486,8 @@ class AudioStudioDialog:
             directory = Path(parent.GetPath())
         finally:
             parent.Destroy()
-        name = wx.TextEntryDialog(self.dialog, 'Name of a new folder; existing folders cannot be replaced.',
-                                  'Restored audio project folder', 'restored-audio-project')
+        name = wx.TextEntryDialog(self.dialog, _studio_text(self, 'Name of a new folder; existing folders cannot be replaced.'),
+                                  _studio_text(self, 'Restored audio project folder'), 'restored-audio-project')
         try:
             if name.ShowModal() != wx.ID_OK:
                 return
@@ -1358,9 +1509,11 @@ class AudioStudioDialog:
             self.controller.open(result['project_file'])
             self._refresh_text()
             self.plan_text.ChangeValue('')
-            self._message(f"Audio project verified and restored: {result['directory']}\n"
+            self._message(_studio_text(self,
+                'Audio project verified and restored: {directory}\n'
                 'Output now points to the restored audio folder. Render / resume verifies reusable completed chunks. '
-                'Use Recover draft for any saved recovery copy. Installed voices and models must be configured locally.', focus=True)
+                'Use Recover draft for any saved recovery copy. Installed voices and models must be configured locally.',
+                directory=result['directory']), focus=True)
         self._run('Verifying the snapshot before restoring into a new folder.',
             lambda: restore_project(snapshot, destination, cancelled=self.cancelled.is_set,
                 on_status=lambda message: self.wx.CallAfter(self._message, message)), restored)
@@ -1409,11 +1562,56 @@ class AudioStudioDialog:
     def replace_literal(self, event=None):
         try:
             self._capture()
-            count = self.controller.draft.replace_literal(self.find.GetValue(), self.replacement.GetValue(),
-                                                          all_occurrences=self.replace_all.GetValue())
-            self.controller.result = None
+            count = self.controller.replace_literal(self.find.GetValue(), self.replacement.GetValue(),
+                                                    all_occurrences=self.replace_all.GetValue())
             self._refresh_text()
             self._message(f'{count} literal replacement(s) applied to the reading copy. Original text unchanged.', focus=True)
+        except Exception as exc:
+            self._error(exc)
+
+    def ukrainian_stress(self, event=None):
+        from ..reader.speech_normalization import prepare_ukrainian_stress
+        from .live_reading import selected_source_offsets
+        from .research_actions import NativeDialogs
+        from .speech_preparation import choose_kx47_installation
+
+        try:
+            self._capture()
+            controller, draft = self.controller, self.controller.draft
+            original, mode = controller.script, controller.input_kind
+            start, end = selected_source_offsets(self.script, original)
+            if mode == 'script':
+                _validate_script_stress_selection(original, start, end)
+            elif start == end:
+                start, end = 0, len(original)
+            root = choose_kx47_installation(self.dialog, self.wx)
+            if root is None:
+                return
+
+            def ensure_current():
+                if self.cancelled.is_set():
+                    raise InterruptedError('Ukrainian stress review cancelled.')
+                if (self.closed or self.controller is not controller or controller.draft is not draft
+                        or controller.script != original or controller.input_kind != mode or self._script_dirty):
+                    raise ValueError('The Studio text or project changed. Preview stress again.')
+
+            def finished(proposal):
+                ensure_current()
+                if not proposal.changed:
+                    self._message('The dictionary has no additional unambiguous stress suggestions here.', focus=True)
+                    return
+                self._show_text(_studio_text(self, 'Reviewed Ukrainian stress proposal'), proposal.text)
+                ensure_current()
+                if NativeDialogs().choose(self.dialog, 'Apply Ukrainian stress',
+                        'Apply these accents to the current reading text?', ('Apply', 'Cancel')) != 0:
+                    return
+                ensure_current()
+                controller.edit_script(original[:start] + proposal.text + original[end:])
+                self._refresh_text()
+                self._message('Reviewed accents applied. Ctrl+S saves the Studio project. Undo is available.', focus=True)
+
+            self._run('Reviewing Ukrainian word stress', lambda: prepare_ukrainian_stress(
+                original[start:end], root, cancelled=self.cancelled.is_set), finished)
         except Exception as exc:
             self._error(exc)
 
@@ -1421,7 +1619,8 @@ class AudioStudioDialog:
         try:
             self._capture()
             changed = self.controller.draft.undo()
-            self.controller.result = None
+            if changed:
+                self.controller.result = None
             self._refresh_text()
             self._message('Reading edit undone.' if changed else 'No reading edit to undo.', focus=True)
         except Exception as exc:
@@ -1431,7 +1630,8 @@ class AudioStudioDialog:
         try:
             self._capture()
             changed = self.controller.draft.redo()
-            self.controller.result = None
+            if changed:
+                self.controller.result = None
             self._refresh_text()
             self._message('Reading edit restored.' if changed else 'No reading edit to redo.', focus=True)
         except Exception as exc:
@@ -1442,11 +1642,14 @@ class AudioStudioDialog:
         dialog = wx.Dialog(self.dialog, title=title, size=(800, 600),
                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         layout = wx.BoxSizer(wx.VERTICAL)
+        # MSAA/UIA may derive the native edit name from its preceding sibling.
+        # Escape literal ampersands: this caption must not introduce Alt mnemonics.
+        layout.Add(wx.StaticText(dialog, label=title.replace('&', '&&')), 0, wx.ALL, 8)
         reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-        button = wx.Button(dialog, wx.ID_CANCEL, 'Close')
-        button.SetName('Close ' + title)
+        button = wx.Button(dialog, wx.ID_CANCEL, _studio_text(self, 'Close'))
+        button.SetName(_studio_text(self, 'Close {title}', title=title))
         layout.Add(button, 0, wx.ALL, 8)
         dialog.SetSizer(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
@@ -1458,43 +1661,139 @@ class AudioStudioDialog:
             dialog.Destroy()
 
     def show_original(self, event=None):
-        self._show_text('Immutable original text — not edited by narration preparation', self.controller.draft.source_text)
+        self._show_text(_studio_text(self, 'Immutable original text — not edited by narration preparation'),
+                        self.controller.draft.source_text)
+
+    def choose_audio_output(self, event=None):
+        from ..audio.models import FORMATS
+
+        try:
+            self._capture()
+            if is_book_part(self.controller.source_reference):
+                raise ValueError(_studio_text(self, 'Review a new book plan to change output for this saved book part.'))
+        except ValueError as exc:
+            self._error(exc)
+            return
+
+        wx = self.wx
+        previous = self.controller.output_settings
+        dialog = wx.Dialog(self.dialog, title=_studio_text(self, 'Output format and stems'))
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label=_studio_text(self, 'The WAV master is always kept.')), 0, wx.ALL, 8)
+        fields = (
+            ('output_format', 'Audio output format', (None, *FORMATS),
+             ('From script or project default', *(value.upper() for value in FORMATS))),
+            ('export_stems', 'Separate WAV stems', (None, True, False),
+             ('From script or project default', 'Keep separate WAV stems', 'Master only')),
+        )
+        controls = []
+        for key, label, values, labels in fields:
+            label = _studio_text(self, label)
+            layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            choice = wx.Choice(dialog, choices=[_studio_text(self, item) for item in labels])
+            choice.SetName(label)
+            choice.SetSelection(values.index(previous.get(key)))
+            layout.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
+            controls.append(choice)
+        layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+        dialog.SetSizerAndFit(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
+        controls[0].SetFocus()
+        try:
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            options = {}
+            for (key, _, values, _), choice in zip(fields, controls):
+                if choice.GetSelection() > 0:
+                    options[key] = values[choice.GetSelection()]
+        finally:
+            dialog.Destroy()
+        if options != previous:
+            self.controller.configure(output_options=options)
+            self.plan_text.ChangeValue('')
+            self._changed()
+            self._message(_studio_text(self, 'Output settings changed. Preview the plan to review them or press Ctrl+S to save.'), focus=True)
 
     def help(self, event=None):
         from .audio_effects import effect_reference
-        self._show_text('Audio Studio script and keyboard guide', SCRIPT_HELP + '\n\n' + effect_reference())
+        self._show_text(_studio_text(self, 'Audio Studio script and keyboard guide'),
+                        _studio_text(self, SCRIPT_HELP) + '\n\n' + effect_reference(
+                            getattr(getattr(self, 'parent', None), 'ui_language', 'en')))
+
+    def edit_markers(self, event=None):
+        try:
+            self._capture()
+            controller, draft = self.controller, self.controller.draft
+            snapshot = controller.marker_snapshot()
+        except Exception as exc:
+            self._error(exc)
+            return
+
+        def select(editor):
+            def current():
+                if (self.closed or self.close_pending or self.cancelled.is_set()
+                        or self.controller is not controller or controller.draft is not draft):
+                    raise InterruptedError('The marker editor no longer belongs to the current open Studio draft.')
+                controller._assert_marker_snapshot(editor.fingerprint)
+
+            current()
+            from .audio_markers import show_marker_editor
+            request = show_marker_editor(self.dialog, editor.plan,
+                selected_id=getattr(self, '_selected_marker_id', None), current=current)
+            if request is None:
+                return
+            current()
+
+            def accept(result):
+                current()
+                changed = controller.accept_marker_edit(result)
+                self._selected_marker_id = result['marker_id']
+                self._refresh_text()
+                self._message(_studio_text(self, 'Scene marker updated. Save the project to keep it.'
+                              if changed else 'The scene marker is unchanged.'), focus=True)
+
+            self._run('Applying the scene marker edit',
+                lambda: controller.prepare_marker_edit(editor, request,
+                    cancelled=self.cancelled.is_set), accept)
+
+        self._run('Reading current scene markers',
+            lambda: controller.marker_editor(snapshot, cancelled=self.cancelled.is_set), select)
 
     def edit_clips(self, event=None):
         try:
             self._capture()
-            snapshot = self.controller.clip_snapshot()
+            controller, draft = self.controller, self.controller.draft
+            snapshot = controller.clip_snapshot()
         except Exception as exc:
             self._error(exc)
             return
 
         def selected(editor):
-            if self.closed or self.close_pending or self.cancelled.is_set():
-                return
+            def current():
+                if (self.closed or self.close_pending or self.cancelled.is_set()
+                        or self.controller is not controller or controller.draft is not draft):
+                    raise InterruptedError('The clip editor no longer belongs to the current open Studio draft.')
+                controller._assert_clip_snapshot(editor.fingerprint)
+
+            current()
             from .audio_clips import show_clip_editor
             request = show_clip_editor(self.dialog, editor.plan,
                 selected_id=getattr(self, '_selected_clip_id', None),
-                clipboard_available=getattr(self.controller, '_clip_clipboard', None) is not None)
+                clipboard_available=getattr(controller, '_clip_clipboard', None) is not None)
             if request is None:
                 return
-            self._selected_clip_id = request.get('clip_id')
+            current()
 
             def accepted(value):
-                if self.closed or self.close_pending:
-                    return
-                self.controller.accept_clip_edit(value)
+                current()
+                controller.accept_clip_edit(value)
                 self._selected_clip_id = value.get('clip_id')
                 if 'preview' in value:
                     path = Path(value['preview'])
                     def play():
-                        if self.closed or self.close_pending:
-                            return
                         try:
-                            self.controller._assert_clip_snapshot(value['fingerprint'])
+                            current()
+                            controller._assert_clip_snapshot(value['fingerprint'])
                             index = self.playback_device.GetSelection()
                             device = self.playback_device_ids[index] if 0 <= index < len(self.playback_device_ids) else None
                             self.playback.play(path, device_id=device)
@@ -1502,7 +1801,7 @@ class AudioStudioDialog:
                             self._refresh_playback_choices()
                             self._last_playback_error = None
                             self.refresh_playback()
-                            self._message('Playing the selected saved clip. Stop playback is available in Production.', focus=True)
+                            self._message(_studio_text(self, 'Playing the selected saved clip. Stop playback is available in Production.'), focus=True)
                         except Exception as exc:
                             self._error(exc)
                     self._with_quiet_output(play)
@@ -1512,20 +1811,20 @@ class AudioStudioDialog:
                     message = ('Clip copied. Choose a chapter and Start, then Paste clip.'
                                if 'clipboard' in value and 'script' not in value else
                                'Clip edit applied to the draft. Undo keeps the previous script; save and render to update the master.')
-                    self._message(message, focus=True)
+                    self._message(_studio_text(self, message), focus=True)
             label = 'Preparing selected clip preview' if request['action'] == 'preview' else 'Retaining and checking the clip edit'
-            self._run(label, lambda: self.controller.prepare_clip_edit(
+            self._run(label, lambda: controller.prepare_clip_edit(
                 editor, request, cancelled=self.cancelled.is_set), accepted)
 
         self._run('Reading chapter clip settings',
-                  lambda: self.controller.clip_editor(snapshot), selected)
+                  lambda: controller.clip_editor(snapshot), selected)
 
     def add_effect(self, event=None):
         try:
             self._capture()
             controller = self.controller
             if controller.input_kind != 'script':
-                raise ValueError('Choose Structured production script before editing role or master effects.')
+                raise ValueError(_studio_text(self, 'Choose Structured production script before editing role or master effects.'))
             from ..audio.effect_editing import RoleEffectEditor
             from ..reader.narration import protect_original_path
             from .audio_effects import show_effect_editor
@@ -1541,30 +1840,31 @@ class AudioStudioDialog:
                     protect_original_path(str(recovery), destination)
 
             updated = show_effect_editor(self.dialog, editor, private_root=controller.private_root,
-                                         protect_destination=protect)
+                                         protect_destination=protect,
+                                         language=getattr(getattr(self, 'parent', None), 'ui_language', 'en'))
             if updated is None:
                 return
             if (self.closed or self.controller is not controller or controller.draft is not draft
                     or controller.script != editor.original_script
                     or (controller.project_id, controller.voice, controller.language, controller.input_kind) != binding):
-                raise ValueError('The project changed while effect settings were open. Review its current chain again.')
+                raise ValueError(_studio_text(self, 'The project changed while effect settings were open. Review its current chain again.'))
             controller.edit_script(updated)
             self._refresh_text()
             self.script.SetFocus()
-            self._message('Role and master effects updated in the draft. Save and preview before rendering.', focus=True)
+            self._message(_studio_text(self, 'Role and master effects updated in the draft. Save and preview before rendering.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
     def export_copy(self, event=None):
         try:
             self._capture()
-            path = self._file('Export separate reading copy', save=True, text=True)
+            path = self._file(_studio_text(self, 'Export separate reading copy'), save=True, text=True)
             if path is not None:
                 approval = approve_export_destination(self.dialog, path, private_root=self.controller.private_root)
                 if approval is None:
                     return
                 self.controller.export_reading_copy(path, overwrite=True, approval=approval)
-                self._message('Reading copy exported. Original sources and quotations are unchanged.', focus=True)
+                self._message(_studio_text(self, 'Reading copy exported. Original sources and quotations are unchanged.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1577,7 +1877,7 @@ class AudioStudioDialog:
             if options is None:
                 return
             wx = self.wx
-            picker = wx.FileDialog(self.dialog, 'Choose a new synchronized audiobook filename',
+            picker = wx.FileDialog(self.dialog, _studio_text(self, 'Choose a new synchronized audiobook filename'),
                 wildcard='EPUB (*.epub)|*.epub' if book_format == 'epub' else 'DAISY ZIP (*.zip)|*.zip',
                 defaultFile='audiobook.epub' if book_format == 'epub' else 'audiobook-daisy.zip',
                 style=wx.FD_SAVE)
@@ -1601,9 +1901,10 @@ class AudioStudioDialog:
                 wx.CallAfter(apply)
 
             def finished(record):
-                message = ('Synchronized audiobook saved and verified.\n' + record['output']
-                    + '\nRecovery receipt: ' + record['id']
-                    + '\nMeasured line boundaries; word alignment and reader qualification are not claimed.')
+                message = _studio_text(self, 'Synchronized audiobook saved and verified.\n{output}'
+                    '\nRecovery receipt: {receipt}'
+                    '\nMeasured line boundaries; word alignment and reader qualification are not claimed.',
+                    output=record['output'], receipt=record['id'])
                 if record.get('cleanup_warning'):
                     message += '\n' + record['cleanup_warning']
                 self._message(message, focus=True)
@@ -1611,6 +1912,99 @@ class AudioStudioDialog:
             self._run('Verifying and publishing the completed audiobook',
                 lambda: self.controller.publish_book(path, book_format=book_format, **options,
                     approval=approval, cancelled=self.cancelled.is_set, on_status=progress), finished)
+        except Exception as exc:
+            self._error(exc)
+
+    def kx47_voice(self, event=None):
+        if self.busy or self.closed:
+            return
+        from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
+        from ..operations import ResourceRequest
+        from ..progress import report_progress
+        from .speech_preparation import choose_kx47_installation
+        from uuid import uuid4
+
+        wx = self.wx
+
+        def choose_file(title, wildcard, style, default_file=''):
+            picker = wx.FileDialog(self.dialog, title, wildcard=wildcard, style=style, defaultFile=default_file)
+            try:
+                if picker.ShowModal() != wx.ID_OK:
+                    return ()
+                if style & wx.FD_MULTIPLE:
+                    return tuple(map(Path, picker.GetPaths()))
+                return (Path(picker.GetPath()),)
+            finally:
+                picker.Destroy()
+
+        try:
+            mode = wx.SingleChoiceDialog(self.dialog, 'Choose a local voice operation.', 'KX-47 voices',
+                ['Create a profile from same-speaker PCM WAV references', 'Transfer a profile to recorded speech',
+                 'Register an OpenVoice profile as a local speaking voice',
+                 'Create and register a local speaking voice from WAV recordings',
+                 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'])
+            try:
+                if mode.ShowModal() != wx.ID_OK:
+                    return
+                selected = mode.GetSelection()
+            finally:
+                mode.Destroy()
+            if selected not in (0, 1, 2, 3, 4):
+                return
+            enroll = selected == 0
+            root = choose_kx47_installation(self.dialog, wx)
+            if root is None:
+                return
+            wav, npz = 'PCM WAV (*.wav)|*.wav', 'OpenVoice profile (*.npz)|*.npz'
+            load = wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
+            if selected == 4:
+                recording = choose_file('Select the authorized mono 24 kHz PCM16 voice WAV', wav, load)
+                if recording:
+                    from .kx47_omnivoice_dialog import show_omnivoice
+                    show_omnivoice(self, root, recording[0])
+                return
+            if selected == 2:
+                profile = choose_file('Select the authorized local OpenVoice profile', npz, load)
+                if profile:
+                    from .kx47_named_voice_dialog import show_named_voice
+                    show_named_voice(self, root, profile[0])
+                return
+            if selected == 3:
+                recordings = choose_file('Select WAV references of one authorized speaker', wav, load | wx.FD_MULTIPLE)
+                if recordings:
+                    from .kx47_named_voice_dialog import show_named_voice
+                    show_named_voice(self, root, recordings=recordings)
+                return
+            reference = choose_file('Select WAV references of one authorized speaker' if enroll else 'Select a PCM speech WAV',
+                                    wav, load | wx.FD_MULTIPLE if enroll else load)
+            if not reference:
+                return
+            profile = () if enroll else choose_file('Select the local OpenVoice profile', npz, load)
+            if not enroll and not profile:
+                return
+            destination = choose_file('Save a new voice profile' if enroll else 'Save a new transferred WAV',
+                                      npz if enroll else wav, wx.FD_SAVE, 'voice.npz' if enroll else 'take.wav')
+            if not destination:
+                return
+
+            def work():
+                cancelled = self.cancelled.is_set
+                broker = self.controller._resource_broker(cancelled=cancelled)
+                budget = ResourceRequest(cpu_slots=1, memory_bytes=broker.limits.memory_bytes,
+                                         disk_path=destination[0].parent, disk_bytes=384 * 1024**2)
+                with broker.reserve(budget, operation_id='kx47:' + uuid4().hex, cancelled=cancelled) as lease:
+                    options = {'cancelled': lease.cancelled, 'progress': lambda phase: report_progress(phase=phase)}
+                    if enroll:
+                        return create_voice_profile(root, reference, destination[0], **options)
+                    return transfer_voice_profile(root, reference[0], profile[0], destination[0], **options)
+
+            def finished(result):
+                message = ('OpenVoice profile saved.' if enroll else 'Transferred speech WAV saved.') + '\n' + result['output']
+                if not enroll:
+                    message += '\nOpen the WAV in Playback or select it with Dialogue take at script cursor.'
+                self._message(message, focus=True)
+
+            self._run('Preparing local KX-47 voice processing', work, finished)
         except Exception as exc:
             self._error(exc)
 
@@ -1707,25 +2101,57 @@ class AudioStudioDialog:
                 report_progress(phase=str(status))
                 token = getattr(self, '_job_token', None)
                 def apply():
-                    if not self.closed and getattr(self, '_job_token', None) is token:
-                        self._message(str(status))
+                    from .studio_render_summary import apply_render_progress
+                    apply_render_progress(self, token, status)
                 self.wx.CallAfter(apply)
 
+            pause = threading.Event()
+
+            def clear_pause():
+                if self._active_render_pause is not pause:
+                    return
+                self._active_render_pause = None
+                if self.dialog and not self.closed and not self.dialog.IsBeingDeleted():
+                    self.pause_render_button.SetLabel(_studio_text(self, 'Pause production'))
+                    self.pause_render_button.SetName(_studio_text(self, 'Pause production'))
+                    self.pause_render_button.Disable()
+
             def finished(result):
-                self._message('Audio render completed.\nMaster: ' + result['output'] +
-                              '\nDuration: ' + str(result.get('duration_seconds', 'see production report')) +
-                              ' seconds.\nChoose Play rendered master to listen.', focus=True)
-            self._run('Rendering locally. Completed chunks can be reused after cancellation or restart.',
-                      lambda: self.controller.render(cancelled=self.cancelled.is_set, on_status=progress), finished)
+                clear_pause()
+                from .studio_render_summary import show_render_completion
+                show_render_completion(self, result)
+            if self._run('Rendering locally. Completed chunks can be reused after cancellation or restart.',
+                         lambda: self.controller.render(cancelled=self.cancelled.is_set, on_status=progress,
+                                                        pause_requested=pause.is_set),
+                         finished, failed=lambda _error: clear_pause()):
+                self._active_render_pause = pause
+                self.pause_render_button.Enable()
         except Exception as exc:
             self._error(exc)
+
+    def toggle_render_pause(self, event=None):
+        pause = self._active_render_pause
+        if pause is None or not self.busy or self.cancelled.is_set():
+            return
+        if pause.is_set():
+            pause.clear()
+            label = 'Pause production'
+            status = 'Continuation requested. Production will resume at its saved position.'
+        else:
+            pause.set()
+            label = 'Continue production'
+            status = 'Pause requested. The current audio step will finish and save first.'
+        label = _studio_text(self, label)
+        self.pause_render_button.SetLabel(label)
+        self.pause_render_button.SetName(label)
+        self._message(_studio_text(self, status))
 
     def cancel(self, event=None):
         self.cancelled.set()
         progress = getattr(self, 'operation_progress', None)
         if progress is not None:
             progress.request_cancel()
-        self._message('Cancellation requested. Waiting for the local worker to checkpoint and stop.', focus=True)
+        self._message(_studio_text(self, 'Cancellation requested. Waiting for the local worker to checkpoint and stop.'), focus=True)
 
     def _cancel_content_request(self):
         request = getattr(self, '_content_request', None)
@@ -1739,9 +2165,11 @@ class AudioStudioDialog:
         if progress is None:
             action()
             return
-        result = self.controller.result
+        controller = self.controller
+        result = controller.result
         self._content_request = progress.media_action(action,
-            alive=lambda: not self.closed and self.controller.result is result,
+            alive=lambda: (not self.closed and self.controller is controller
+                           and controller.result is result),
             failed=self._error)
 
     def play(self, event=None):
@@ -1756,15 +2184,26 @@ class AudioStudioDialog:
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
             device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
-            self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
-                               device_id=device)
+            labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
-                from ..audio.ffmpeg import wav_info
-                rate = wav_info(self.playback.path).rate
-                self.playback.set_segments([(row['start_frame'] / rate, row['title']) for row in chapters])
-            else:
-                self.playback.set_segments([])
+                for row in chapters:
+                    frame, title = row['start_frame'], row['title']
+                    if (type(frame) is not int or not isinstance(title, str)
+                            or not title.strip() or '\x00' in title):
+                        raise ValueError('Invalid chapter navigation metadata.')
+                    labels.setdefault(frame, []).append(title)
+                for marker in self.controller.result.get('playback_markers', ()):
+                    frame, title = marker['frame'], marker['label']
+                    if (type(frame) is not int or not isinstance(title, str)
+                            or not title.strip() or '\x00' in title):
+                        raise ValueError('Invalid marker navigation metadata.')
+                    labels.setdefault(frame, []).append('Marker: ' + title)
+            self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
+                               device_id=device, segment_frames=[
+                                   (frame, ' — '.join(names)[:500])
+                                   for frame, names in sorted(labels.items())
+                               ])
             self._refresh_playback_choices()
             self._last_playback_error = None
             self.refresh_playback()
@@ -1876,8 +2315,9 @@ class AudioStudioDialog:
         from ..audio.playback import playback_capabilities
         capabilities = playback_capabilities()
         self.playback_device_ids = [None] + [row['id'] for row in capabilities['devices']]
-        self.playback_device.SetItems(['Windows default output'] +
-            [f"Output {row['id'] + 1}: {row['name']}" for row in capabilities['devices']])
+        self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
+            [_studio_text(self, 'Output {number}: {name}', number=row['id'] + 1, name=row['name'])
+             for row in capabilities['devices']])
         self.playback_device.SetSelection(0)
         if event is not None:
             message = ('Playback devices refreshed. Select an output before Play.' if capabilities['available']
@@ -1898,18 +2338,26 @@ class AudioStudioDialog:
 
     def pause_resume(self, event=None):
         try:
-            status = self.playback.status()
-            if self.playback.native is None:
+            player = self.playback
+            native = player.native
+            status = player.status()
+            if native is None:
                 raise ValueError('Pause and resume use the native Windows player.')
             if status.state == 'paused':
+                path = player.path
                 def resume():
-                    if self.playback.status().state == 'paused':
-                        self.playback.resume()
+                    if (self.closed or self.playback is not player or player.native is not native
+                            or player.path != path):
+                        return
+                    current = player.status()
+                    if (current.state == 'paused' and current.path == status.path
+                            and current.device_id == status.device_id and player.resume()):
                         self._message('Playback resume requested.')
                 self._with_quiet_output(resume)
             elif status.state in ('playing', 'starting'):
-                self.playback.pause()
-                self._message('Playback pause requested.')
+                self._cancel_content_request()
+                if player.pause():
+                    self._message('Playback pause requested.')
             else:
                 raise ValueError('Start playback before pausing or resuming.')
         except Exception as exc:
@@ -1917,7 +2365,9 @@ class AudioStudioDialog:
 
     def seek_playback(self, event=None):
         try:
-            self.playback.seek(float(self.seek_seconds.GetValue().strip()))
+            seconds = float(self.seek_seconds.GetValue().strip())
+            self._cancel_content_request()
+            self.playback.seek(seconds)
             self._message('Playback position change requested.')
         except Exception as exc:
             self._error(exc)
@@ -1928,6 +2378,7 @@ class AudioStudioDialog:
             if status is None or status.state not in ('playing', 'paused', 'starting'):
                 raise ValueError('Start playback before moving through the audio.')
             target = min(status.duration_seconds, max(0, status.position_seconds + delta))
+            self._cancel_content_request()
             self.playback.seek(target)
             self.seek_seconds.ChangeValue(str(round(target, 3)))
             self._message('Playback position change requested.')
@@ -1986,7 +2437,8 @@ class AudioStudioDialog:
             self.playlist_choice.SetSelection(self.playback.playlist_index)
         elif self.playback.playlist:
             self.playlist_choice.SetSelection(0)
-        self.segment_choice.SetItems([f'{seconds:.2f} seconds — {title}' for seconds, title in self.playback.segments])
+        self.segment_choice.SetItems([_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
+                                      for seconds, title in self.playback.segments])
         if self.playback.segments:
             self.segment_choice.SetSelection(0)
 
@@ -2132,6 +2584,14 @@ class AudioStudioActions:
             self.studio_factory(frame, controller).show()
         except Exception as exc:
             frame.report('Audio Studio could not open: ' + str(exc))
+
+    def open_plan(self, plan, *, studio_defaults=None):
+        frame = self.frame
+        if getattr(frame, '_closing', False) or getattr(frame, 'working', False) or getattr(frame, 'busy', False):
+            raise ValueError('Wait for the library operation before opening this plan in Audio Studio.')
+        controller = StudioController.from_production_plan(frame.library.root, plan,
+                                                           studio_defaults=studio_defaults)
+        self.studio_factory(frame, controller).show()
 
     def from_selected_book(self, event=None):
         from ..reader.reading_desk import ReadingDesk

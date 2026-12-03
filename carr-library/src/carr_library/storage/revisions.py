@@ -461,8 +461,8 @@ class Storage:
     def backup(self, path, *, cancelled=lambda: False, maximum_bytes=None):
         """Publish a checked SQLite snapshot without replacing any existing path.
 
-        Requires a local filesystem supporting hard links. Interrupted processes
-        may leave a staging directory, never an incomplete final snapshot.
+        Interrupted processes may leave a staging directory. Publication moves
+        the checked database into place atomically on the same filesystem.
         The caller must own a stable private parent directory and exclude
         concurrent namespace writers; these checks are not a hostile-directory lock.
         """
@@ -520,7 +520,8 @@ class Storage:
             if _sidecars(path):
                 raise FileExistsError(path)
             check()
-            os.link(staged, path)
+            from ..audio.jobs import publish_noreplace
+            publish_noreplace(staged, path, cancelled=cancelled)
 
 
 def migrate_v2_snapshot(source, destination):

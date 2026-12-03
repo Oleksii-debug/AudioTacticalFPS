@@ -1,6 +1,6 @@
 """Compose the existing catalog in a caller-owned transaction; no schema changes."""
 from dataclasses import dataclass
-from .membership import Catalog, _identity, _metadata
+from .membership import Catalog, _identity, _metadata, _asset_manifest
 
 
 @dataclass(frozen=True)
@@ -42,9 +42,7 @@ def register_batch(catalog: Catalog, records: tuple[Registration, ...]):
             if not isinstance(r.collections, tuple) or len(r.collections) > 100:
                 raise ValueError('invalid collections')
             language, edition, volume = map(_metadata, (r.language, r.edition, r.volume))
-            digest, mime, size = (r.manifest[k] for k in ('sha256', 'mime', 'size'))
-            if type(size) is not int or not isinstance(digest, str) or not isinstance(mime, str):
-                raise ValueError('invalid manifest')
+            digest, mime, size = _asset_manifest(r.manifest)
             row = db.execute('SELECT title FROM catalog_work WHERE workspace=? AND id=?', (scope, work)).fetchone()
             if row is None:
                 catalog.add_work(work, title, authors)

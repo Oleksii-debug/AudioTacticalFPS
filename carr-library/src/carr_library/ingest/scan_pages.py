@@ -23,6 +23,10 @@ MAX_CURSOR_BYTES = 256 * 1024
 MAX_METADATA_BYTES = 8 * 1024 * 1024
 
 
+class _AssetLookupError(ValueError):
+    """A failed authorized catalog lookup invalidates the entire scan page."""
+
+
 @dataclass(frozen=True)
 class ScanPage:
     rows: tuple
@@ -41,6 +45,16 @@ def _canonical(value):
                       separators=(',', ':'), allow_nan=False).encode('utf-8')
 
 
+def _validate_root(root):
+    if (not isinstance(root, str) or not 0 < len(root) <= 32768
+            or root.startswith(('//', '\\\\')) or any(ord(c) < 32 for c in root)
+            or any(0xD800 <= ord(c) <= 0xDFFF for c in root)):
+        raise ValueError('Invalid saved import scan root.')
+    path = PureWindowsPath(root) if PureWindowsPath(root).drive else PurePosixPath(root)
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('Invalid saved import scan root.')
+
+
 def selected_paths(paths, recursive, check=lambda: None):
     if type(recursive) is not bool or isinstance(paths, (str, bytes, os.PathLike)):
         raise ValueError('Choose source files/folders and an explicit recursion setting.')
@@ -50,25 +64,27 @@ def selected_paths(paths, recursive, check=lambda: None):
         if count > base.MAX_ROOTS:
             raise ValueError('Too many explicitly selected source roots.')
         path = Path(value).absolute()
-        if '..' in path.parts or '\x00' in str(path) or len(str(path)) > 32768:
-            raise ValueError('Choose a direct source path within the metadata budget.')
+        _validate_root(str(path))
         selected.setdefault(os.path.normcase(str(path)), path)
     if not selected:
         raise ValueError('Choose at least one source file or folder.')
-    return tuple(sorted(selected.values(), key=base._key))
+    roots = tuple(sorted(selected.values(), key=base._key))
+    if len(_canonical(list(map(str, roots)))) > 512 * 1024:
+        raise ValueError('Saved import scan selection exceeds its metadata budget.')
+    return roots
 
 
 def _child_name(value):
     return (isinstance(value, str) and 0 < len(value) <= 1024 and value not in ('.', '..')
             and not any(c in value for c in ('/', '\\', '\x00', ':'))
-            and not any(ord(c) < 32 for c in value))
+            and not any(ord(c) < 32 for c in value) and base._utf8_path(value))
 
 
 def _position_name(value):
     # A rejected basename may contain a colon, backslash or control character
     # on POSIX. This value is compared lexically, never joined to a path.
     return (isinstance(value, str) and 0 < len(value) <= 1024
-            and '/' not in value and '\x00' not in value)
+            and '/' not in value and '\x00' not in value and base._utf8_path(value))
 
 
 def validate_cursor(value, *, root_count=None, binding=None):
@@ -98,6 +114,7 @@ def validate_cursor(value, *, root_count=None, binding=None):
                 or type(row['stack']) is not list or len(row['stack']) > base.MAX_DEPTH):
             raise ValueError('shape or scope')
         previous = None
+        previous_after = None
         for frame in row['stack']:
             if (type(frame) is not dict or set(frame) != {'relative', 'after', 'identity'}
                     or not isinstance(frame['relative'], str) or len(frame['relative']) > 32768
@@ -114,7 +131,9 @@ def validate_cursor(value, *, root_count=None, binding=None):
                     raise ValueError('root frame')
             elif len(parts) != len(previous) + 1 or parts[:-1] != previous:
                 raise ValueError('noncontiguous traversal')
-            previous = parts
+            if previous is not None and previous_after != parts[-1]:
+                raise ValueError('parent position differs from active child')
+            previous, previous_after = parts, frame['after']
         return row
     except (ValueError, TypeError, UnicodeError, RecursionError) as exc:
         raise ValueError('Invalid import scan continuation or changed source selection.') from exc
@@ -144,6 +163,8 @@ def _names(path, after, maximum, expected, check):
         with os.scandir(path) as entries:
             for entry in entries:
                 check()
+                if not base._utf8_path(entry.name):
+                    raise ValueError('A source folder contains a filename that cannot be represented in UTF-8. Rename it or select files directly.')
                 if after is None or base._key(entry.name) > base._key(after):
                     yield entry.name
     names = heapq.nsmallest(maximum, candidates(), key=base._key)
@@ -164,7 +185,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
     """
     if (type(file_budget) is not int or not 1 <= file_budget <= base.MAX_FILES
             or type(entry_budget) is not int or not 1 <= entry_budget <= base.MAX_SCAN_ENTRIES
-            or type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 3600
+            or type(timeout) not in (int, float) or not 0 < timeout <= 3600 or not math.isfinite(timeout)
             or not callable(cancelled) or (existing_contains is not None and not callable(existing_contains))):
         raise ValueError('Choose bounded file, entry and scan-time budgets.')
     deadline = monotonic() + timeout
@@ -228,9 +249,14 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             digest = manifest['sha256']
             found = digest in existing
             if not found and existing_contains is not None:
-                found = existing_contains(digest)
+                try:
+                    found = existing_contains(digest)
+                except (InterruptedError, TimeoutError):
+                    raise
+                except (ValueError, OSError):
+                    raise _AssetLookupError('The authorized existing-asset lookup failed; retry the unchanged scan page.') from None
                 if type(found) is not bool:
-                    raise ValueError('The authorized existing-asset lookup must return a boolean.')
+                    raise _AssetLookupError('The authorized existing-asset lookup must return a boolean.')
             check()
             if found:
                 row = base._row(path, root, 'duplicate',
@@ -242,7 +268,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                 digests[digest] = str(path)
                 row = base._row(path, root, 'queued', 'Ready to import.', manifest)
             append(row)
-        except (InterruptedError, TimeoutError):
+        except (InterruptedError, TimeoutError, _AssetLookupError):
             raise
         except (ValueError, OSError) as exc:
             reject(path, root, str(exc))
@@ -266,7 +292,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                     file(root, root, info)
                     index += 1
                     continue
-            except (InterruptedError, TimeoutError):
+            except (InterruptedError, TimeoutError, _AssetLookupError):
                 raise
             except (OSError, ValueError) as exc:
                 entries += 1
@@ -312,7 +338,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                     continue
             else:
                 file(path, root, info)
-        except (InterruptedError, TimeoutError):
+        except (InterruptedError, TimeoutError, _AssetLookupError):
             raise
         except (OSError, ValueError) as exc:
             reject(path, root, str(exc))
@@ -350,6 +376,19 @@ def successor_id(parent_id, cursor):
     return sha256(_canonical(['carr-import-scan-successor/1', parent_id, cursor])).hexdigest()[:32]
 
 
+def _cursor_position(state):
+    """Compare traversal positions, not serialized cursor bytes or file stamps.
+
+    At equal parent names an active child precedes the completed parent entry.
+    An unstarted root (empty stack) precedes any position within that root.
+    """
+    stack = state['stack']
+    return (state['root'], tuple(
+        ((frame['after'] is not None, *base._key(frame['after'] or '')),
+         index == len(stack) - 1)
+        for index, frame in enumerate(stack)))
+
+
 def validate_batch_scan(value, *, batch_id, recursive):
     """Validate exact archived metadata without opening any selected root."""
     if type(value) is not dict or set(value) != _SCAN_KEYS or value['schema'] != BATCH_SCAN_SCHEMA:
@@ -360,16 +399,11 @@ def validate_batch_scan(value, *, batch_id, recursive):
             or type(value['resumable']) is not bool
             or type(value['file_budget']) is not int or not 1 <= value['file_budget'] <= base.MAX_FILES
             or type(value['entry_budget']) is not int or not 1 <= value['entry_budget'] <= base.MAX_SCAN_ENTRIES
-            or type(value['timeout']) not in (int, float) or not math.isfinite(value['timeout'])
-            or not 0 < value['timeout'] <= 3600):
+            or type(value['timeout']) not in (int, float)
+            or not 0 < value['timeout'] <= 3600 or not math.isfinite(value['timeout'])):
         raise ValueError('Invalid saved import scan bounds.')
     for root in roots:
-        if (not isinstance(root, str) or not 0 < len(root) <= 32768
-                or root.startswith(('//', '\\\\')) or any(ord(c) < 32 for c in root)):
-            raise ValueError('Invalid saved import scan root.')
-        path = PureWindowsPath(root) if PureWindowsPath(root).drive else PurePosixPath(root)
-        if not path.is_absolute() or '..' in path.parts:
-            raise ValueError('Invalid saved import scan root.')
+        _validate_root(root)
     if len(set(roots)) != len(roots) or len(_canonical(roots)) > 512 * 1024:
         raise ValueError('Saved import scan selection exceeds its metadata budget.')
     for name, maximum in (('examined_files', value['file_budget']),
@@ -377,11 +411,11 @@ def validate_batch_scan(value, *, batch_id, recursive):
                           ('rejected_entries', value['entry_budget'])):
         if type(value[name]) is not int or not 0 <= value[name] <= maximum:
             raise ValueError('Invalid saved import scan counters.')
-    if value['examined_files'] > value['scanned_entries']:
+    if max(value['examined_files'], value['rejected_entries']) > value['scanned_entries']:
         raise ValueError('Saved import scan counters disagree.')
     binding = selection_binding(roots, recursive)
-    for name in ('input_cursor', 'next_cursor'):
-        validate_cursor(value[name], root_count=len(roots), binding=binding)
+    input_state, next_state = (validate_cursor(value[name], root_count=len(roots), binding=binding)
+                               for name in ('input_cursor', 'next_cursor'))
     previous = value['previous_batch']
     if previous is None:
         if value['page'] != 1 or value['input_cursor'] is not None:
@@ -394,7 +428,8 @@ def validate_batch_scan(value, *, batch_id, recursive):
     if (value['next_batch'] is not None and
             (value['next_cursor'] is None or value['next_batch'] != successor_id(batch_id, value['next_cursor']))):
         raise ValueError('Saved scan continuation refers to a different successor.')
-    if value['input_cursor'] is not None and value['input_cursor'] == value['next_cursor']:
+    if (input_state is not None and next_state is not None
+            and _cursor_position(next_state) <= _cursor_position(input_state)):
         raise ValueError('Saved import scan did not make forward progress.')
     return value
 
@@ -420,9 +455,11 @@ def validate_scan_successor(parent, child):
     return child
 
 
-def validate_scan_relations(batches):
+def validate_scan_relations(batches, *, check=lambda: None):
     """A complete backup carries every linked page; archived cursors stay data."""
+    check()
     for batch in batches.values():
+        check()
         if batch.get('version') != 2:
             continue
         scan = validate_batch_scan(batch['scan'], batch_id=batch['batch_id'], recursive=batch['recursive'])
@@ -438,3 +475,4 @@ def validate_scan_relations(batches):
             if child is None:
                 raise ValueError('Saved import scan successor is missing.')
             validate_scan_successor(batch, child)
+    check()

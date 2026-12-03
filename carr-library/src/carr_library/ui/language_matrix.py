@@ -3,7 +3,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..language_qualification import build_capability_matrix, load_catalog
+from ..language_qualification import build_capability_matrix, load_catalog, parse_run_evidence
+from .studio_dialog_language import dialog_translator
+from .language_matrix_labels import MATRIX_UK
 
 
 CAPABILITY_LABELS = {
@@ -11,6 +13,7 @@ CAPABILITY_LABELS = {
     "help_translation": "Help translation", "unicode_text": "Unicode text",
     "rtl_layout": "Right-to-left layout", "vertical_layout": "Vertical layout",
     "ocr": "Optical character recognition", "tts": "Speech synthesis",
+    "voice_cloning": "Voice cloning", "asr": "Speech transcription",
     "phonemization": "Phonemization", "stress": "Word stress", "tone": "Tone",
     "punctuation": "Punctuation", "segmentation": "Text segmentation",
     "lexical_retrieval": "Lexical retrieval", "semantic_retrieval": "Semantic retrieval",
@@ -21,7 +24,8 @@ CAPABILITY_LABELS = {
 }
 STATUS_LABELS = {
     "untested": "Untested", "unsupported": "No confirmed local support",
-    "candidate": "Declared candidate", "partial": "Partial candidate", "verified": "Verified",
+    "candidate": "Declared candidate", "partial": "Partial candidate",
+    "executed": "Execution recorded", "verified": "Verified",
 }
 
 
@@ -72,6 +76,7 @@ class LanguageMatrixController:
         self.catalog = load_catalog()
         self.matrix = build_capability_matrix(catalog=self.catalog)
         self.inventory = None
+        self.evidence = ()
         self.selected_id = self.catalog.entries[0].id
 
     def filter(self, query="", *, region=None, capability=None, status=None):
@@ -89,58 +94,70 @@ class LanguageMatrixController:
             raise ValueError("Use an explicitly enumerated installed voice inventory.")
         # No bindings are guessed from names, ISO-like tags, countries or the
         # separate upstream inventory. All enumerated voices remain unmatched.
-        matrix = build_capability_matrix(catalog=self.catalog, voices=inventory.voices, bindings=())
+        matrix = build_capability_matrix(catalog=self.catalog, voices=inventory.voices, bindings=(),
+                                         evidence=self.evidence)
         self.inventory = inventory
         self.matrix = matrix
 
-    def summary(self):
-        values = self.matrix.summary()
-        local = "Not enumerated; use Refresh installed voices" if self.inventory is None else str(len(self.inventory.voices))
-        return (
-            f"Canonical selected entries: {values['selected_entries']}. "
-            f"Qualified language entries: {values['qualified_entries']}.\n"
-            f"Separate upstream inventory: {values['upstream_reported_resources']} resource entries; "
-            f"Windows/NVDA acoustic tests reported there: {values['upstream_reported_acoustic_tests']}.\n"
-            f"Voices enumerated on this installation: {local}. "
-            "Local voices are not automatically assigned to the selected languages."
-        )
+    def set_evidence(self, evidence):
+        evidence = tuple(evidence)
+        voices = () if self.inventory is None else self.inventory.voices
+        matrix = build_capability_matrix(catalog=self.catalog, voices=voices, evidence=evidence)
+        self.evidence, self.matrix = evidence, matrix
 
-    def details(self, qualification):
+    def summary(self, tr=None):
+        tr = tr or dialog_translator(None, MATRIX_UK)
+        values = self.matrix.summary()
+        local = tr("Not enumerated; use Refresh installed voices") if self.inventory is None else str(len(self.inventory.voices))
+        return tr("Canonical selected entries: {selected}. Qualified language entries: {qualified}.\nImported execution observations: {observations}.\nSeparate upstream inventory: {resources} resource entries; Windows/NVDA acoustic tests reported there: {acoustic}.\nVoices enumerated on this installation: {local}. Local voices are not automatically assigned to the selected languages.",
+            selected=values['selected_entries'], qualified=values['qualified_entries'],
+            observations=values['execution_observations'], resources=values['upstream_reported_resources'],
+            acoustic=values['upstream_reported_acoustic_tests'], local=local)
+
+    def details(self, qualification, tr=None):
+        tr = tr or dialog_translator(None, MATRIX_UK)
         entry = self.catalog.get(qualification.language.id)
         regions = {row.id: row.label_uk for row in self.catalog.regions}
-        lines = [f"{entry.order}. {entry.label_uk}", "Selection identity: " + entry.scope,
-                 "Canonical locale: not supplied by the source", "Canonical voice ID: not supplied by the source", "",
-                 "Regions and countries"]
+        lines = [f"{entry.order}. {entry.label_uk}", tr("Selection identity: ") + entry.scope,
+                 tr("Canonical locale: not supplied by the source"), tr("Canonical voice ID: not supplied by the source"), "",
+                 tr("Regions and countries")]
         for association in entry.associations:
             lines.append(regions[association.region_id] + ": " + ", ".join(association.countries))
         if entry.identity_notes:
-            lines.extend(("", "Identity review notes", *entry.identity_notes))
-        lines.extend(("", f"Capability evidence: {len(qualification.capabilities)} categories"))
+            lines.extend(("", tr("Identity review notes"), *entry.identity_notes))
+        lines.extend(("", tr("Capability evidence: {count} categories", count=len(qualification.capabilities))))
         for capability in qualification.capabilities:
-            lines.extend(("", CAPABILITY_LABELS.get(capability.name, capability.name.replace("_", " ")) + ": "
-                          + STATUS_LABELS[capability.status], capability.detail))
-        lines.extend(("", "Canonical source", self.catalog.source.url))
+            lines.extend(("", tr(CAPABILITY_LABELS.get(capability.name, capability.name.replace("_", " "))) + ": "
+                          + tr(STATUS_LABELS[capability.status]), capability.detail))
+            if capability.observations and capability.declaration_status is not None:
+                lines.extend((tr("Declaration: ") + tr(STATUS_LABELS[capability.declaration_status]),
+                              capability.declaration_detail))
+            for report in capability.observations:
+                lines.extend((f"{report.locale} · {report.engine} · {report.result}. {report.detail}",
+                              tr("Runtime ") + report.runtime_identity, tr("Source ") + report.source_commit,
+                              tr("Evidence SHA-256 ") + report.proof_sha256))
+        lines.extend(("", tr("Canonical source"), self.catalog.source.url))
         for association in entry.associations:
-            lines.extend((f"Source line {association.source_line}", association.source_text))
+            lines.extend((tr("Source line {number}", number=association.source_line), association.source_text))
         return "\n".join(lines)
 
-    def inventory_text(self):
+    def inventory_text(self, tr=None):
+        tr = tr or dialog_translator(None, MATRIX_UK)
         if self.inventory is None:
-            return ("Installed voices have not been enumerated. Choose Refresh installed voices to inspect only the "
-                    "configured local adapters. This view does not synthesize text or download a runtime or model.")
-        lines = [f"Local inventory retrieved: {self.inventory.enumerated_at}",
-                 f"Enumerated voices: {len(self.inventory.voices)}.",
-                 "Adapter declarations only. Pronunciation, language coverage and NVDA listening are not qualified by enumeration.",
-                 "No automatic language bindings were made."]
+            return tr("Installed voices have not been enumerated. Choose Refresh installed voices to inspect only the configured local adapters. This view does not synthesize text or download a runtime or model.")
+        lines = [tr("Local inventory retrieved: {date}", date=self.inventory.enumerated_at),
+                 tr("Enumerated voices: {count}.", count=len(self.inventory.voices)),
+                 tr("Adapter declarations only. Pronunciation, language coverage and NVDA listening are not qualified by enumeration."),
+                 tr("No automatic language bindings were made.")]
         for number, voice in enumerate(self.inventory.voices, 1):
-            lines.extend(("", f"{number}. {voice.name}", f"Engine: {voice.engine}",
-                          f"Adapter-declared languages: {', '.join(voice.languages) or 'Not declared'}",
-                          "Declared controls: " + (", ".join(voice.controls) or "None"),
-                          "License notice: " + voice.license))
+            lines.extend(("", f"{number}. {voice.name}", tr("Engine: {engine}", engine=voice.engine),
+                          tr("Adapter-declared languages: {languages}", languages=", ".join(voice.languages) or tr("Not declared")),
+                          tr("Declared controls: ") + (", ".join(voice.controls) or tr("None")),
+                          tr("License notice: ") + voice.license))
         if self.inventory.notices:
-            lines.extend(("", "Adapter notices", *self.inventory.notices))
+            lines.extend(("", tr("Adapter notices"), *self.inventory.notices))
         if not self.inventory.voices:
-            lines.extend(("", "No voices were returned by the configured local adapters."))
+            lines.extend(("", tr("No voices were returned by the configured local adapters.")))
         return "\n".join(lines)
 
 
@@ -165,75 +182,86 @@ def request_voice_inventory(frame, controller, *, completed, failed):
 def _native_dialog_type():
     import wx
 
-    def labelled(parent, layout, label, control, proportion=0):
+    def native_name(label):
+        # Windows derives the provider name from the preceding native label,
+        # including a visible Ukrainian mnemonic suffix such as "(S)".
+        return label.replace("&", "")
+
+    def labelled(parent, layout, label, factory, proportion=0, **options):
         layout.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
-        control.SetName(label.replace("&", ""))
+        control = factory(parent, **options)
+        control.SetName(native_name(label))
         layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 7)
         return control
 
     class LanguageMatrixDialog(wx.Dialog):
         def __init__(self, parent, controller):
-            super().__init__(parent, title="Languages and capability evidence", size=(960, 760),
+            tr = dialog_translator(parent, MATRIX_UK)
+            super().__init__(parent, title=tr("Languages and capability evidence"), size=(960, 760),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self.tr = tr
             self.controller = controller
             self.rows = ()
             self._alive = True
             self.pending = False
             layout = wx.BoxSizer(wx.VERTICAL)
-            self.summary = labelled(self, layout, "Selection, upstream report and local evidence", wx.TextCtrl(self,
-                value=controller.summary(), style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 85)))
+            self.summary = labelled(self, layout, tr("Selection, upstream report and local evidence"), wx.TextCtrl,
+                value=controller.summary(tr), style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 85))
             self.tabs = wx.Notebook(self)
             catalog_page = wx.Panel(self.tabs)
-            self.tabs.AddPage(catalog_page, "Selected languages and capabilities")
+            self.tabs.AddPage(catalog_page, tr("Selected languages and capabilities"))
             catalog_layout = wx.BoxSizer(wx.VERTICAL)
-            self.search = labelled(catalog_page, catalog_layout, "&Search selected languages or countries", wx.TextCtrl(catalog_page,
-                style=wx.TE_PROCESS_ENTER))
+            self.search = labelled(catalog_page, catalog_layout, tr("&Search selected languages or countries"),
+                                   wx.TextCtrl, style=wx.TE_PROCESS_ENTER)
             filters = wx.BoxSizer(wx.HORIZONTAL)
-            filters.Add(wx.StaticText(catalog_page, label="&Region"), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
-            self.regions = wx.Choice(catalog_page, choices=["All regions"] + [row.label_uk for row in controller.catalog.regions])
-            self.regions.SetName("Region filter")
+            filters.Add(wx.StaticText(catalog_page, label=tr("&Region filter")), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
+            self.regions = wx.Choice(catalog_page, choices=[tr("All regions")] + [row.label_uk for row in controller.catalog.regions])
+            self.regions.SetName(native_name(tr("&Region filter")))
             self.regions.SetSelection(0)
             filters.Add(self.regions, 1, wx.ALL, 5)
-            filters.Add(wx.StaticText(catalog_page, label="&Capability"), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
+            filters.Add(wx.StaticText(catalog_page, label=tr("&Capability filter")), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
             self.capability_ids = tuple(row.name for row in controller.matrix.entries[0].capabilities)
-            self.capabilities = wx.Choice(catalog_page, choices=["All capabilities"] + [CAPABILITY_LABELS[key] for key in self.capability_ids])
-            self.capabilities.SetName("Capability filter")
+            self.capabilities = wx.Choice(catalog_page, choices=[tr("All capabilities")] + [tr(CAPABILITY_LABELS[key]) for key in self.capability_ids])
+            self.capabilities.SetName(native_name(tr("&Capability filter")))
             self.capabilities.SetSelection(0)
             filters.Add(self.capabilities, 1, wx.ALL, 5)
-            filters.Add(wx.StaticText(catalog_page, label="&Status"), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
+            filters.Add(wx.StaticText(catalog_page, label=tr("Evidence s&tatus filter")), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
             self.status_ids = tuple(STATUS_LABELS)
-            self.status_filter = wx.Choice(catalog_page, choices=["All statuses"] + list(STATUS_LABELS.values()))
-            self.status_filter.SetName("Evidence status filter")
+            self.status_filter = wx.Choice(catalog_page, choices=[tr("All statuses")] + [tr(label) for label in STATUS_LABELS.values()])
+            self.status_filter.SetName(native_name(tr("Evidence s&tatus filter")))
             self.status_filter.SetSelection(0)
             filters.Add(self.status_filter, 1, wx.ALL, 5)
             catalog_layout.Add(filters, 0, wx.EXPAND)
             columns = wx.BoxSizer(wx.HORIZONTAL)
             left, right = wx.BoxSizer(wx.VERTICAL), wx.BoxSizer(wx.VERTICAL)
-            self.languages = labelled(catalog_page, left, "Languages in canonical order", wx.ListBox(catalog_page), 1)
-            self.details = labelled(catalog_page, right, "Selected language and all capability evidence", wx.TextCtrl(catalog_page,
-                style=wx.TE_READONLY | wx.TE_MULTILINE), 1)
+            self.languages = labelled(catalog_page, left, tr("Languages in canonical order"), wx.ListBox, 1)
+            self.details = labelled(catalog_page, right, tr("Selected language and all capability evidence"),
+                                    wx.TextCtrl, 1, style=wx.TE_READONLY | wx.TE_MULTILINE)
             columns.Add(left, 1, wx.EXPAND)
             columns.Add(right, 2, wx.EXPAND)
             catalog_layout.Add(columns, 1, wx.EXPAND)
             catalog_page.SetSizer(catalog_layout)
             inventory_page = wx.Panel(self.tabs)
-            self.tabs.AddPage(inventory_page, "Installed voice inventory")
+            self.tabs.AddPage(inventory_page, tr("Installed voice inventory"))
             inventory_layout = wx.BoxSizer(wx.VERTICAL)
-            self.inventory = labelled(inventory_page, inventory_layout, "Separately enumerated local voices and adapter notices",
-                wx.TextCtrl(inventory_page, value=controller.inventory_text(), style=wx.TE_READONLY | wx.TE_MULTILINE), 1)
+            self.inventory = labelled(inventory_page, inventory_layout, tr("Separately enumerated local voices and adapter notices"),
+                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=wx.TE_READONLY | wx.TE_MULTILINE)
             inventory_page.SetSizer(inventory_layout)
             layout.Add(self.tabs, 1, wx.EXPAND | wx.ALL, 6)
-            self.status = labelled(self, layout, "View status", wx.TextCtrl(self, style=wx.TE_READONLY))
+            self.status = labelled(self, layout, tr("View status"), wx.TextCtrl, style=wx.TE_READONLY)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.refresh_button = wx.Button(self, label="&Refresh installed voices")
-            self.refresh_button.SetName("Explicitly refresh configured installed voices")
+            self.refresh_button = wx.Button(self, label=tr("Re&fresh installed voices"))
+            self.refresh_button.SetName(tr("Explicitly refresh configured installed voices"))
             self.refresh_button.Bind(wx.EVT_BUTTON, self.refresh)
             buttons.Add(self.refresh_button, 0, wx.ALL, 6)
-            self.cancel_button = wx.Button(self, label="Cancel &voice scan")
+            self.evidence_button = wx.Button(self, label=tr("Open local &execution evidence..."))
+            self.evidence_button.Bind(wx.EVT_BUTTON, self.open_evidence)
+            buttons.Add(self.evidence_button, 0, wx.ALL, 6)
+            self.cancel_button = wx.Button(self, label=tr("Cancel local &operation"))
             self.cancel_button.Disable()
             self.cancel_button.Bind(wx.EVT_BUTTON, self.cancel)
             buttons.Add(self.cancel_button, 0, wx.ALL, 6)
-            close = wx.Button(self, wx.ID_CANCEL, "C&lose")
+            close = wx.Button(self, wx.ID_CANCEL, tr("C&lose"))
             close.Bind(wx.EVT_BUTTON, self.close)
             buttons.Add(close, 0, wx.ALL, 6)
             layout.Add(buttons, 0, wx.ALIGN_RIGHT)
@@ -260,22 +288,21 @@ def _native_dialog_type():
                 index = self.controller.selection_index(self.rows)
                 if index >= 0:
                     self.languages.SetSelection(index)
-                    self.details.ChangeValue(self.controller.details(self.rows[index]))
+                    self.details.ChangeValue(self.controller.details(self.rows[index], self.tr))
                     self.details.SetInsertionPoint(0)
                 else:
-                    self.details.ChangeValue("No selected entries match these filters. No language or voice substitution is made.")
-                self.status.ChangeValue(f"{len(self.rows)} of {len(self.controller.catalog.entries)} selected entries shown. "
-                    "Canonical order retained. Ctrl+Tab changes sections.")
+                    self.details.ChangeValue(self.tr("No selected entries match these filters. No language or voice substitution is made."))
+                self.status.ChangeValue(self.tr("{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.", shown=len(self.rows), total=len(self.controller.catalog.entries)))
                 # Deliberately do not call SetFocus here: typing, region
                 # selection and repeated filter updates keep their input focus.
             except Exception as error:
-                self.status.ChangeValue("Could not apply language filters. " + str(error))
+                self.status.ChangeValue(self.tr("Could not apply language filters. ") + str(error))
 
         def select(self, event=None):
             index = self.languages.GetSelection()
             if 0 <= index < len(self.rows):
                 self.controller.select(self.rows[index].language.id)
-                self.details.ChangeValue(self.controller.details(self.rows[index]))
+                self.details.ChangeValue(self.controller.details(self.rows[index], self.tr))
                 self.details.SetInsertionPoint(0)
 
         def refresh(self, event=None):
@@ -283,38 +310,97 @@ def _native_dialog_type():
                 return
             self.pending = True
             self.refresh_button.Disable()
+            self.evidence_button.Disable()
             self.cancel_button.Enable()
-            self.status.ChangeValue("Enumerating configured local adapters. The canonical language selection is unchanged.")
+            self.status.ChangeValue(self.tr("Enumerating configured local adapters. The canonical language selection is unchanged."))
 
             def completed(inventory):
                 if not self._alive:
                     return
                 self.pending = False
                 self.refresh_button.Enable()
+                self.evidence_button.Enable()
                 self.cancel_button.Disable()
-                self.summary.ChangeValue(self.controller.summary())
-                self.inventory.ChangeValue(self.controller.inventory_text())
+                self.summary.ChangeValue(self.controller.summary(self.tr))
+                self.inventory.ChangeValue(self.controller.inventory_text(self.tr))
                 self.inventory.SetInsertionPoint(0)
                 self.filter()
-                self.status.ChangeValue(f"Local inventory updated: {len(inventory.voices)} voices. "
-                    "Use Ctrl+Tab for details. Qualified language entries remain zero; no exact bindings or acoustic tests were added.")
+                self.status.ChangeValue(self.tr("Local inventory updated: {count} voices. Use Ctrl+Tab for details. No exact bindings or acoustic tests were added.", count=len(inventory.voices)))
 
             def failed(error):
                 if self._alive:
                     self.pending = False
                     self.refresh_button.Enable()
+                    self.evidence_button.Enable()
                     self.cancel_button.Disable()
-                    self.status.ChangeValue("Voice inventory was not updated. " + str(error))
+                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + str(error))
 
             try:
                 request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
             except Exception as error:
                 failed(error)
 
+        def open_evidence(self, event=None):
+            if self.pending:
+                return
+            from ..audio.jobs import read_json
+            from ..audio.model_manifest import local_path
+            frame = self.GetParent()
+            if getattr(frame, "_closing", False) or getattr(frame, "working", False) or getattr(frame, "busy", False):
+                self.status.ChangeValue(self.tr("Finish or cancel the current operation before loading evidence."))
+                return
+            picker = wx.FileDialog(self, self.tr("Choose a local language execution report"),
+                wildcard=self.tr("JSON execution report (*.json)|*.json"), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if picker.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(picker.GetPath())
+            finally:
+                picker.Destroy()
+            library = frame.library
+            self.pending = True
+            self.evidence_button.Disable()
+            self.refresh_button.Disable()
+            self.cancel_button.Enable()
+
+            def ready(observations=None, error=None):
+                if not self._alive:
+                    return
+                self.pending = False
+                self.evidence_button.Enable()
+                self.refresh_button.Enable()
+                self.cancel_button.Disable()
+                if error is not None or frame.library is not library:
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + str(error or self.tr("The library changed.")))
+                    return
+                try:
+                    self.controller.set_evidence(observations)
+                    self.summary.ChangeValue(self.controller.summary(self.tr))
+                    self.filter()
+                    self.status.ChangeValue(self.tr("Loaded {count} recorded executions.", count=len(observations)))
+                    self.status.SetFocus()
+                except ValueError as exc:
+                    self.status.ChangeValue(str(exc))
+
+            def work():
+                if frame.cancel_event.is_set():
+                    raise InterruptedError("The evidence load was cancelled.")
+                observations = parse_run_evidence(read_json(local_path(path), limit=4 * 1024**2),
+                                                  self.controller.catalog)
+                if frame.cancel_event.is_set():
+                    raise InterruptedError("The evidence load was cancelled.")
+                return observations
+
+            try:
+                frame.run_job("Reading local language execution evidence", work,
+                              ready, lambda error: ready(error=error))
+            except Exception as exc:
+                ready(error=exc)
+
         def cancel(self, event=None):
             if self.pending:
                 self.GetParent().cancel_event.set()
-                self.status.ChangeValue("Cancellation requested. The current bounded adapter probe must finish or reach its time limit.")
+                self.status.ChangeValue(self.tr("Cancellation requested for the current local operation."))
 
         def close(self, event=None):
             self.shutdown()
@@ -338,7 +424,7 @@ def show_language_matrix(frame):
         dialog = _native_dialog_type()(frame, controller)
         dialog.ShowModal()
     except Exception as error:
-        frame.report("Language evidence view could not open. " + str(error))
+        frame.report(dialog_translator(frame, MATRIX_UK)("Language evidence view could not open. ") + str(error))
     finally:
         if dialog is not None:
             dialog.shutdown()
@@ -354,16 +440,18 @@ def install_language_actions(frame):
     if bar is None:
         raise ValueError("Install the native menu bar before language actions.")
     menu = None
-    for title in ("Audio", "Voice", "Help"):
+    for title in ("Audio", "Voice", "Help", "Languages"):
         for index in range(bar.GetMenuCount()):
             if bar.GetMenuLabel(index).replace("&", "") == title:
                 menu = bar.GetMenu(index)
+                if title == "Languages" and bar.GetMenuLabel(index) == "Languages":
+                    bar.SetMenuLabel(index, "Lan&guages")
                 break
         if menu is not None:
             break
     if menu is None:
         menu = wx.Menu()
-        bar.Append(menu, "Languages")
+        bar.Append(menu, "Lan&guages")
     elif menu.GetMenuItems():
         menu.AppendSeparator()
     item = menu.Append(wx.ID_ANY, "Languages and capability evidence...")

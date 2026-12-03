@@ -10,9 +10,6 @@ from html import escape
 from html.parser import HTMLParser
 from io import BytesIO
 import json
-import os
-from pathlib import Path, PureWindowsPath
-import stat
 
 from ..research.export_file import (capture_export_destination, write_binary_export, write_export)
 
@@ -70,44 +67,10 @@ class StylePreview:
 def load_style_file(path):
     """Capture one explicitly selected regular local file with a byte budget."""
     from .csl import MAX_CUSTOM_STYLE_BYTES, load_custom_style
-    raw = os.fspath(path)
-    if not isinstance(raw, str) or not raw or raw.startswith(('\\\\', '//', '\\??\\')):
-        raise ValueError('Choose a local CSL file, without a network or device path.')
-    windows = PureWindowsPath(raw)
-    parts = [part for part in windows.parts if part != windows.anchor]
-    if (windows.drive and (len(windows.drive) != 2 or windows.drive[1] != ':'
-                          or not windows.drive[0].isalpha() or not windows.root)
-            or any(PureWindowsPath(part).is_reserved() or ':' in part
-                   or any(char in '<>"|?*' or ord(char) < 32 for char in part)
-                   for part in parts)):
-        raise ValueError('Choose a local CSL filename without Windows devices or alternate streams.')
-    requested = Path(raw).absolute()
-    if os.name == 'nt':
-        # Mapped network drives also perform I/O outside this offline feature.
-        # Classify the drive before opening any user-supplied file or device.
-        import ctypes
-        from ctypes import wintypes
-        if requested.drive.startswith('\\\\'):
-            raise ValueError('Choose a CSL style on a local drive.')
-        drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
-        drive_type.argtypes, drive_type.restype = [wintypes.LPCWSTR], wintypes.UINT
-        if drive_type(requested.anchor) not in (2, 3, 5, 6):
-            raise ValueError('Choose a CSL style on an available local drive.')
-        for component in (*reversed(requested.parents), requested):
-            info = component.lstat()
-            if (stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0)
-                    & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)):
-                raise ValueError('Choose a local CSL file without links or Windows reparse points.')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NONBLOCK', 0)
-    flags |= getattr(os, 'O_NOFOLLOW', 0)
-    descriptor = os.open(requested, flags)
-    with os.fdopen(descriptor, 'rb') as source:
-        info = os.fstat(source.fileno())
-        if not stat.S_ISREG(info.st_mode):
-            raise ValueError('Choose a regular local CSL style file.')
-        if info.st_size > MAX_CUSTOM_STYLE_BYTES:
-            raise ValueError('The custom CSL style exceeds the 512 KiB file limit.')
-        data = source.read(MAX_CUSTOM_STYLE_BYTES + 1)
+    from ..research.bibliography_file import read_local_metadata_file
+    data = read_local_metadata_file(path, max_bytes=MAX_CUSTOM_STYLE_BYTES,
+                                    label='CSL style',
+                                    size_message='The custom CSL style exceeds the 512 KiB file limit.')
     return load_custom_style(data)
 
 
@@ -269,7 +232,7 @@ class _InlineMarkup(HTMLParser):
             return
         if tag == 'div' and attributes.get('class') == 'csl-right-inline' and self.parts:
             self.parts.append(('\t', frozenset()))
-        if tag in ('i', 'em', 'b', 'strong', 'sup', 'sub'):
+        if tag in ('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'):
             self.stack.append(tag)
         elif tag == 'span':
             # Only the processor's typography is meaningful in Word.
@@ -299,7 +262,7 @@ def _safe_entry(entry):
     pieces = []
     for text, styles in _parts(entry):
         text = escape(text).replace('\n', '<br>').replace('\t', ' ')
-        for tag in ('i', 'em', 'b', 'strong', 'sup', 'sub'):
+        for tag in ('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'):
             if tag in styles:
                 text = f'<{tag}>' + text + f'</{tag}>'
         if 'small-caps' in styles:
@@ -342,6 +305,7 @@ def docx_document(rendered):
             run = paragraph.add_run(text)
             run.italic = bool(styles & {'i', 'em'})
             run.bold = bool(styles & {'b', 'strong'})
+            run.underline = 'u' in styles
             run.font.superscript = 'sup' in styles
             run.font.subscript = 'sub' in styles
             run.font.small_caps = 'small-caps' in styles

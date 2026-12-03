@@ -156,6 +156,11 @@ def _spans(folded, starts, ends, needle, check=lambda: None):
         yield starts[i], ends[j]
 
 
+def _identity(value):
+    return (isinstance(value, str) and 0 < len(value) <= 256
+            and '\x00' not in value and not any(ud.category(c) == 'Cs' for c in value))
+
+
 def search(db, workspace, query, *, mode='phrase', edition_ids=None,
            limit=50, offset=0, timeout=5.0, cancelled=lambda: False):
     """One active workspace only; edition_ids is the catalog-resolved filter.
@@ -169,7 +174,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
     Only active_page rows from PR #21 are accepted; no persistent second index.
     Scope/offset caps fail explicitly, not silently with incomplete results.
     """
-    if not isinstance(workspace, str) or not workspace:
+    if not _identity(workspace):
         raise ValueError('explicit workspace required')
     if mode not in ('word', 'phrase', 'terms', 'advanced'):
         raise ValueError('invalid literal mode')
@@ -179,29 +184,47 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         raise ValueError('invalid query')
     if not (type(limit) is int and type(offset) is int and type(timeout) in (int, float)
             and 1 <= limit <= 100
-            and 0 <= offset <= 10000 and 0 < timeout <= 60):
+            and 0 <= offset <= 10000 and 0 < timeout <= 60 and callable(cancelled)):
         raise ValueError('invalid search budget')
-    q = _fold(query).strip()
-    if not q:
-        return []
-    if mode == 'word' and ' ' in q:
-        raise ValueError('word mode requires one term')
-    needles = tuple(dict.fromkeys(q.split(' ') if mode == 'terms' else [q]))
-    if len(needles) > 32:
-        raise ValueError('too many terms')
     deadline = monotonic() + timeout
     latched = False
+    callback_error = None
 
     def stopped():
-        nonlocal latched
-        latched = latched or cancelled() or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
         return latched
+
+    def progress():
+        # SQLite translates callback exceptions into SQLITE_INTERRUPT. Keep
+        # the original failure and never re-enter a failed callback.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
             raise TimeoutError('literal search cancelled or timed out')
 
     check()
+    q = _fold(query).strip()
+    check()
+    if not q:
+        if mode == 'advanced':
+            raise ValueError('advanced query is empty')
+        return []
+    if mode == 'word' and ' ' in q:
+        raise ValueError('word mode requires one term')
+    needles = tuple(dict.fromkeys(q.split(' ') if mode == 'terms' else [q]))
+    if len(needles) > 32:
+        raise ValueError('too many terms')
     advanced = None
     if mode == 'advanced':
         # Lazy import keeps the parser reusable with the exact normalization and
@@ -217,7 +240,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         ids = []
         for item in islice(edition_ids, 501):
             check()
-            if len(ids) == 500 or not isinstance(item, str) or not item:
+            if len(ids) == 500 or not _identity(item):
                 raise ValueError('invalid edition filter')
             ids.append(item)
         check()
@@ -232,7 +255,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
     rows, result = [], []
     size = seen = 0
     try:
-        index.set_progress_handler(lambda: int(stopped()), 1000)
+        index.set_progress_handler(progress, 1000)
         index.execute("CREATE VIRTUAL TABLE scoped USING fts5(text, tokenize='trigram case_sensitive 1')")
         for row in db.execute(sql, params):
             check()
@@ -246,7 +269,11 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             if sha256(raw.encode('utf-8')).hexdigest() != row[10]:
                 raise ValueError('raw page digest mismatch')
             rows.append(tuple(row))
-            index.execute('INSERT INTO scoped(rowid,text) VALUES(?,?)', (len(rows), _fold(raw)))
+            # FTS5 trigram stops tokenizing at NUL. Replace it only in the
+            # disposable candidate index; exact matching still uses raw text.
+            # This can add candidates but cannot invent an accepted quotation.
+            index.execute('INSERT INTO scoped(rowid,text) VALUES(?,?)',
+                          (len(rows), _fold(raw).replace('\x00', ' ')))
         check()
         # Trigram cannot match strings shorter than three code points. Fall back
         # to the scoped row list, then verify all literal needles against raw.
@@ -291,7 +318,13 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         check()
         return result
     except sqlite3.OperationalError as exc:
-        if stopped():
+        if callback_error is not None:
+            if callback_error is exc:
+                raise
+            raise callback_error from exc
+        # Do not consult the callback again while handling an existing SQL
+        # failure. Only an observed cancellation/deadline owns this interrupt.
+        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('literal search cancelled or timed out') from exc
         raise
     finally:
@@ -334,15 +367,30 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
     """
     from pathlib import Path
 
-    if type(timeout) not in (int, float) or not 0 < timeout <= 60:
+    if type(timeout) not in (int, float) or not 0 < timeout <= 60 or not callable(cancelled):
         raise ValueError('invalid search budget')
     deadline = monotonic() + timeout
     latched = False
+    callback_error = None
 
     def stopped():
-        nonlocal latched
-        latched = latched or cancelled() or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
         return latched
+
+    def progress():
+        # SQLite translates callback exceptions into SQLITE_INTERRUPT. Keep
+        # the original failure and never re-enter a failed callback.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
@@ -353,7 +401,7 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
     try:
         uri = Path(path).absolute().as_uri() + '?mode=ro'
         db = sqlite3.connect(uri, uri=True, timeout=0.0)
-        db.set_progress_handler(lambda: int(stopped()), 1000)
+        db.set_progress_handler(progress, 1000)
         db.execute('PRAGMA foreign_keys=ON')
         db.execute('PRAGMA query_only=ON')
         db.execute('PRAGMA trusted_schema=OFF')
@@ -371,7 +419,13 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
         check()
         return hits
     except sqlite3.OperationalError as exc:
-        if stopped():
+        if callback_error is not None:
+            if callback_error is exc:
+                raise
+            raise callback_error from exc
+        # Do not consult the callback again while handling an existing SQL
+        # failure. Only an observed cancellation/deadline owns this interrupt.
+        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('literal search cancelled or timed out') from exc
         raise
     finally:

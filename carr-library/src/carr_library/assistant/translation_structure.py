@@ -36,13 +36,20 @@ def source_text(document):
                        for item in document['documents'])
 
 
-def validate_structure(document, value=None):
+def _structure_stop(cancelled):
+    if cancelled():
+        raise InterruptedError('Translation document validation cancelled.')
+
+
+def validate_structure(document, value=None, *, cancelled=lambda: False):
+    _structure_stop(cancelled)
     if (type(document) is not dict or set(document) != {'schema', 'documents'}
             or document['schema'] != SCHEMA or type(document['documents']) is not list
             or not 1 <= len(document['documents']) <= MAX_DOCUMENTS):
         raise ValueError('Choose a bounded ordered translation document selection.')
     count = characters = 0
     for item in document['documents']:
+        _structure_stop(cancelled)
         if (type(item) is not dict or set(item) != {'title', 'kind', 'sections', 'context'}
                 or item['kind'] not in ('selected-text', 'document', 'range', 'chapter')
                 or type(item['sections']) is not list or not item['sections']):
@@ -53,6 +60,7 @@ def validate_structure(document, value=None):
         if count > MAX_SECTIONS:
             raise ValueError('The translation selection exceeds its section allowance.')
         for section in item['sections']:
+            _structure_stop(cancelled)
             if (type(section) is not dict or set(section) != {'kind', 'level', 'text', 'origin'}
                     or section['kind'] not in ('heading', 'paragraph', 'literal')
                     or type(section['level']) is not int
@@ -65,20 +73,25 @@ def validate_structure(document, value=None):
             if characters > MAX_CHARACTERS:
                 raise ValueError('The complete translation selection exceeds two million characters.')
             _origin(section['origin'], fragment)
-        _validate_context(item)
+        _structure_stop(cancelled)
+        _validate_context(item, cancelled=cancelled)
+    _structure_stop(cancelled)
     result = source_text(document)
     text(result, 'selected translation document', maximum=MAX_CHARACTERS)
     if value is not None and result != value:
         raise ValueError('Translation structure does not match the immutable selected text.')
+    _structure_stop(cancelled)
     return document
 
 
-def _validate_context(item):
+def _validate_context(item, *, cancelled=lambda: False):
+    _structure_stop(cancelled)
     context = item['context']
     if context is None:
         if (item['kind'] != 'selected-text'
                 or any(section['origin'] is not None for section in item['sections'])):
             raise ValueError('Source fragments require their exact retained document context.')
+        _structure_stop(cancelled)
         return
     if item['kind'] == 'selected-text':
         raise ValueError('A retained document cannot claim the independent selected-text profile.')
@@ -86,14 +99,18 @@ def _validate_context(item):
         raise ValueError('Invalid retained document context.')
     from ..reader.book_source import source_pages, source_context
     value = ''.join(section['text'] for section in item['sections'])
+    _structure_stop(cancelled)
     checked = source_context(value, context['source_anchor'], context['source_metadata'], context['source_topic'])
+    _structure_stop(cancelled)
     if item['title'] != (checked['source_metadata']['title'] or 'Unknown title'):
         raise ValueError('The retained translation document title differs from its exact source metadata.')
     pages = source_pages(dict(text=value, title=item['title'], warnings=[], **checked))
+    _structure_stop(cancelled)
     by_ordinal = {row['ordinal']: row for row in pages}
     separators = {row['source_start'] - 2 for row in pages[1:]}
     offset = 0
     for section in item['sections']:
+        _structure_stop(cancelled)
         origin = section['origin']
         if origin is None:
             if not (section['kind'] == 'literal' and section['text'] == '\n\n' and offset in separators):
@@ -106,6 +123,7 @@ def _validate_context(item):
                     or row['raw_text'][origin['start']:origin['end']] != section['text']):
                 raise ValueError('The translation fragment does not match its retained page context.')
         offset += len(section['text'])
+    _structure_stop(cancelled)
 
 
 def structure_hash(document):
@@ -115,6 +133,14 @@ def structure_hash(document):
 
 def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False):
     """Preserve paragraphs, ATX heading levels/markers and fenced code literally."""
+    rows, _ = _blocks(value, location=location, ordinal=ordinal, markdown=markdown,
+                      cancelled=cancelled)
+    return rows
+
+
+def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
+            initial_fence=None):
+    """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
         raise ValueError('Choose a nonempty source text section.')
@@ -125,11 +151,22 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
         if type(ordinal) is not int or not 1 <= ordinal <= MAX_SOURCE_ORDINAL:
             raise ValueError('A retained source ordinal is required.')
     rows, offset, paragraph_start, paragraph = [], 0, 0, []
-    fence = None
+    fence = initial_fence
 
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
+        if markdown and kind == 'paragraph':
+            from .translation_literals import inline_parts
+            pieces = inline_parts(fragment, cancelled=cancelled)
+            if any(literal for literal, _ in pieces):
+                for literal, part in pieces:
+                    emit_raw('literal' if literal else kind, part, start, level)
+                    start += len(part)
+                return
+        emit_raw(kind, fragment, start, level)
+
+    def emit_raw(kind, fragment, start, level=0):
         origin = None if location is None else {'location': asdict(location),
             'ordinal': ordinal, 'start': start, 'end': start + len(fragment)}
         rows.append({'kind': kind, 'level': level, 'text': fragment, 'origin': origin})
@@ -138,37 +175,52 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
     def flush():
         if paragraph:
-            emit('paragraph', ''.join(paragraph), paragraph_start)
+            fragment = ''.join(paragraph)
+            # A paragraph's terminal line ending is source layout, not
+            # language. LibreTranslate may translate an empty trailing
+            # sentence into a spurious full stop. Capture a literal span
+            # for new structures; existing persisted structures and their
+            # receipt/chunk numbering remain untouched.
+            endings = '\r\n' if markdown else '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
+            content = fragment.rstrip(endings)
+            emit('paragraph', content, paragraph_start)
+            emit('literal', fragment[len(content):], paragraph_start + len(content))
             paragraph.clear()
 
-    for line in value.splitlines(keepends=True):
+    # Markdown physical lines end only at LF, CRLF or CR. Unicode line
+    # separators inside code must not create a synthetic fence boundary.
+    lines = (match[0] for match in re.finditer(r'[^\r\n]*(?:\r\n|\r|\n|$)', value) if match[0]) if markdown else value.splitlines(keepends=True)
+    for line in lines:
         if cancelled():
             raise InterruptedError('Translation document capture cancelled.')
-        if markdown and (match := re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line)):
+        match = re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line) if markdown else None
+        if match and (fence is not None or match[1][0] == '~' or '`' not in line[match.end():]):
             marker = match[1]
             flush()
             emit('literal', line, offset)
             if fence is None:
                 fence = marker
             elif (marker[0] == fence[0] and len(marker) >= len(fence)
-                  and not line[match.end():].strip()):
+                  and not line[match.end():].rstrip('\r\n').strip(' \t')):
                 fence = None
         elif fence is not None:
             emit('literal', line, offset)
         elif not line.strip():
             flush()
             emit('literal', line, offset)
-        elif markdown and (match := re.match(r'^(#{1,6})([ \t]+)([^\r\n]*)(\r\n|\r|\n)?$', line)):
+        elif markdown and (match := re.match(r'^([ ]{0,3})(#{1,6})([ \t]+|(?=\r\n|\r|\n|$))([^\r\n]*)(\r\n|\r|\n)?$', line)):
             flush()
-            prefix = match[1] + match[2]
+            prefix = match[1] + match[2] + match[3]
             emit('literal', prefix, offset)
-            heading, closing = match[3], ''
+            heading, closing = match[4], ''
             closing_match = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', heading)
-            if closing_match:
+            if re.fullmatch(r'#+[ \t]*', heading):
+                heading, closing = '', heading
+            elif closing_match:
                 heading, closing = closing_match.groups()
-            emit('heading', heading, offset + len(prefix), len(match[1]))
+            emit('heading', heading, offset + len(prefix), len(match[2]))
             emit('literal', closing, offset + len(prefix) + len(heading))
-            emit('literal', match[4] or '', offset + len(line) - len(match[4] or ''))
+            emit('literal', match[5] or '', offset + len(line) - len(match[5] or ''))
         else:
             if not paragraph:
                 paragraph_start = offset
@@ -177,18 +229,31 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
     flush()
     if ''.join(row['text'] for row in rows) != value:
         raise ValueError('The structure profile did not retain the exact original text.')
-    return rows
+    return rows, fence
 
 
 def capture_text(value, *, title='Selected text', markdown=False, cancelled=lambda: False):
+    _structure_stop(cancelled)
     document = {'schema': SCHEMA, 'documents': [{'title': title, 'kind': 'selected-text',
         'sections': blocks(value, markdown=markdown, cancelled=cancelled), 'context': None}]}
-    return validate_structure(document, value)
+    return validate_structure(document, value, cancelled=cancelled)
 
 
 def capture_library(library, selections, *, markdown=False, cancelled=lambda: False, timeout=60):
     """Use the same current source capture as retained audiobook production."""
     from ..reader.book_source import capture_sources, source_pages
+    from ..audio.models import number
+    number(timeout, .001, 3600, 'Translation source-capture time allowance')
+    deadline = monotonic() + timeout
+
+    def stopped():
+        if cancelled():
+            raise InterruptedError('Translation source capture cancelled.')
+        if monotonic() >= deadline:
+            raise TimeoutError('Translation source capture reached its selected allowance.')
+        return False
+
+    stopped()
     if type(selections) not in (tuple, list) or not 1 <= len(selections) <= MAX_DOCUMENTS:
         raise ValueError('Choose one to 32 explicit ordered sources.')
     for selected in selections:
@@ -198,25 +263,29 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
                 selected.get('first') not in (None, 1) or selected.get('last') is not None):
             raise ValueError('Choose a source range for a partial document.')
     sources = capture_sources(library, selections, max_documents=MAX_DOCUMENTS,
-        max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=cancelled)
+        max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=stopped)
+    stopped()
     documents, count = [], 0
     for selected, source in zip(selections, sources):
+        stopped()
         sections = []
+        fence = None  # A new selected document starts an independent Markdown stream.
         for index, page in enumerate(source_pages(source)):
-            if cancelled():
-                raise InterruptedError('Translation source capture cancelled.')
+            stopped()
             if index:
                 sections.append({'kind': 'literal', 'level': 0, 'text': '\n\n', 'origin': None})
             if page['raw_text']:
-                sections.extend(blocks(page['raw_text'], location=_location(page['location']),
-                    ordinal=page['ordinal'], markdown=markdown, cancelled=cancelled))
+                rows, fence = _blocks(page['raw_text'], location=_location(page['location']),
+                    ordinal=page['ordinal'], markdown=markdown, cancelled=stopped,
+                    initial_fence=fence)
+                sections.extend(rows)
             if count + len(sections) > MAX_SECTIONS:
                 raise ValueError('Choose a smaller explicit batch within the section allowance.')
         count += len(sections)
         documents.append({'title': source['title'], 'kind': selected.get('kind', 'document'),
             'sections': sections, 'context': {key: source[key] for key in
                 ('source_anchor', 'source_metadata', 'source_topic')}})
-    return validate_structure({'schema': SCHEMA, 'documents': documents})
+    return validate_structure({'schema': SCHEMA, 'documents': documents}, cancelled=stopped)
 
 
 def validate_current_sources(library, document, *, cancelled=lambda: False, timeout=60):
@@ -224,7 +293,6 @@ def validate_current_sources(library, document, *, cancelled=lambda: False, time
     from ..reader.book_source import validate_source
     from ..audio.models import number
     number(timeout, .001, 3600, 'Translation source-validation time allowance')
-    validate_structure(document)
     deadline = monotonic() + timeout
     def stopped():
         if cancelled():
@@ -232,6 +300,9 @@ def validate_current_sources(library, document, *, cancelled=lambda: False, time
         if monotonic() >= deadline:
             raise TimeoutError('Translation source validation reached its selected allowance.')
         return False
+    stopped()
+    validate_structure(document, cancelled=stopped)
+    stopped()
     for item in document['documents']:
         stopped()
         context = item['context']
@@ -276,38 +347,66 @@ def parts_and_mask(value, document=None):
     return tuple(parts), tuple(mask)
 
 
-def section_results(document, receipts):
-    """Pair every complete section with its accepted derivative, in source order."""
-    from .translation_state import split_text
-    validate_structure(document)
-    cursor, result = 0, []
+def section_results(document, receipts, *, cancelled=lambda: False):
+    """Pair complete, source-bound receipts with their derivatives in source order."""
+    from .translation_state import MAX_OUTPUT_CHARACTERS, text_hash
+    _structure_stop(cancelled)
+    validate_structure(document, cancelled=cancelled)
+    _structure_stop(cancelled)
+    if type(receipts) not in (list, tuple):
+        raise ValueError('Invalid structured translation receipt inventory.')
+    cursor, result, output_size = 0, [], 0
+
+    def consume(part, remote):
+        nonlocal cursor, output_size
+        _structure_stop(cancelled)
+        if cursor >= len(receipts):
+            raise ValueError('Complete all structured translation sections before exporting.')
+        row = receipts[cursor]
+        if (type(row) is not dict or type(row.get('index')) is not int
+                or row['index'] != cursor or row.get('source_sha256') != text_hash(part)):
+            raise ValueError('The structured translation receipt does not match its source chunk.')
+        translated = text(row.get('text'), 'accepted translation text', maximum=200000, empty=not remote)
+        if row.get('translation_sha256') != text_hash(translated):
+            raise ValueError('The structured translation receipt failed its output hash check.')
+        if not remote and (translated != part or any(key not in row or row[key] is not None for key in (
+                'detected_source', 'operation_id', 'request_hash', 'response_sha256'))):
+            raise ValueError('Literal translation chunks and document separators must remain unchanged.')
+        output_size += len(translated)
+        if output_size > MAX_OUTPUT_CHARACTERS:
+            raise ValueError('Translation output exceeds its storage budget.')
+        cursor += 1
+        return translated
+
     for index, item in enumerate(document['documents']):
+        _structure_stop(cancelled)
         if index:
-            cursor += 1
+            consume('\n\n', False)
         sections = []
         for section in item['sections']:
-            count = len(section_parts(section))
-            rows = receipts[cursor:cursor + count]
-            if len(rows) != count:
-                raise ValueError('Complete all structured translation sections before exporting.')
-            translated = ''.join(row['text'] for row in rows)
+            _structure_stop(cancelled)
+            translated = ''.join(consume(part, section['kind'] != 'literal' and bool(part.strip()))
+                                 for part in section_parts(section))
             sections.append({**section, 'translated': translated})
-            cursor += count
         result.append({**item, 'sections': sections})
+    _structure_stop(cancelled)
     if cursor != len(receipts):
         raise ValueError('The structured translation receipt inventory changed.')
     return result
 
 
-def export_structure(document, receipts):
-    result = section_results(document, receipts)
+def export_structure(document, receipts, *, cancelled=lambda: False):
+    result = section_results(document, receipts, cancelled=cancelled)
+    _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}
     lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for item in result:
+        _structure_stop(cancelled)
         lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
         for section in item['sections']:
+            _structure_stop(cancelled)
             if section['kind'] == 'literal':
                 # Literal Markdown markers and blank lines are retained exactly
                 # in JSON/text; do not turn their contents into executable HTML.
@@ -319,8 +418,12 @@ def export_structure(document, receipts):
                          + html.escape(section['text']) + '</pre></details></section>')
         lines.append('</article>')
     lines.append('</body></html>')
-    return {'structured-translation.json': canonical(payload) + '\n',
-            'structured-bilingual.html': '\n'.join(lines)}
+    _structure_stop(cancelled)
+    data = canonical(payload) + '\n'
+    _structure_stop(cancelled)
+    rendered = '\n'.join(lines)
+    _structure_stop(cancelled)
+    return {'structured-translation.json': data, 'structured-bilingual.html': rendered}
 
 def validate_historical_sources(db, document, *, cancelled=lambda: False):
     """Bind retained lineage to sealed historical pages during complete backup.
@@ -329,7 +432,9 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
     does not open a runtime, grant source access or rebind remote approval.
     """
     from ..reader.legacy_reading import validate_anchor, validate_anchor_database
-    validate_structure(document)
+    if cancelled():
+        raise InterruptedError('Translation source snapshot cancelled.')
+    validate_structure(document, cancelled=cancelled)
     for item in document['documents']:
         if cancelled():
             raise InterruptedError('Translation source snapshot cancelled.')
@@ -338,7 +443,11 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
             continue
         value = ''.join(section['text'] for section in item['sections'])
         anchor = validate_anchor(context['source_anchor'], value)
+        if cancelled():
+            raise InterruptedError('Translation source snapshot cancelled.')
         validate_anchor_database(db, anchor, cancelled=cancelled)
+        if cancelled():
+            raise InterruptedError('Translation source snapshot cancelled.')
         row = db.execute(
             'SELECT author,title,volume,edition_label FROM source_metadata '
             'WHERE workspace=? AND edition=? AND revision=?',
@@ -356,7 +465,11 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
                 (anchor.revision, position.ordinal)).fetchone()
             if size is None or size[1] != 'text' or size[0] != len(expected):
                 raise ValueError('Retained translation page bytes differ from their sealed source.')
+            if cancelled():
+                raise InterruptedError('Translation source snapshot cancelled.')
             row = db.execute('SELECT raw FROM page WHERE revision=? AND ordinal=?',
                              (anchor.revision, position.ordinal)).fetchone()
             if row is None or row[0] != expected:
                 raise ValueError('Retained translation page bytes differ from their sealed source.')
+    if cancelled():
+        raise InterruptedError('Translation source snapshot cancelled.')

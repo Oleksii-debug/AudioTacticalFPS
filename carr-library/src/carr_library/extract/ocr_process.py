@@ -7,6 +7,7 @@ stable inputs/models to a private temporary directory. No short-name, shell,
 global cwd/environment, executable replacement, or model fallback is used.
 """
 from hashlib import sha256
+import math
 import os
 from pathlib import Path
 import re
@@ -15,7 +16,10 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
 from .ocr_languages import model_ids
 from .ocr_runtime import OcrRuntimeError, PackOcrRuntime
 
@@ -25,10 +29,6 @@ _MAX_IMAGE = 128 * 1024 * 1024
 _MAX_OUTPUT = 16 * 1024 * 1024
 _INFORMATIONAL = frozenset(('--version', '--list-langs', '--help', '--help-extra',
                             '--help-psm', '--help-oem', '--print-parameters'))
-
-
-def _stamp(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def _regular(path):
@@ -49,47 +49,83 @@ def _directory(path):
     return path.resolve(strict=True)
 
 
-def _copy(source, target, limit, remaining, expected=None):
+def _remove_owned(path, key):
+    # Identity fencing is not an atomic compare-and-unlink guarantee.
+    try:
+        if file_identity(path.lstat())[:2] == key:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _copy(source, target, limit, remaining, expected=None, *, owned=None):
     """Stream stable bytes, then read back the private copy before native use."""
+    remaining()
     _directory(source.parent)
     before = _regular(source)
+    identity = file_identity(before)
     if before.st_size > limit:
         raise OcrRuntimeError('OCR staging file exceeds its size limit.')
-    created = False
+    created_key = None
     try:
         digest = sha256()
         count = 0
-        with source.open('rb') as inp, target.open('xb') as out:
-            created = True
-            if _stamp(os.fstat(inp.fileno())) != _stamp(before):
+        remaining()
+        with source.open('rb') as inp:
+            if file_identity(os.fstat(inp.fileno())) != identity:
                 raise OcrRuntimeError('OCR staging input changed while opening.')
-            while chunk := inp.read(1024 * 1024):
+            native_before = stream_change_time(inp)
+            remaining()
+            with target.open('xb') as out:
+                created_key = file_identity(os.fstat(out.fileno()))[:2]
+                while count < before.st_size:
+                    remaining()
+                    chunk = inp.read(min(1024 * 1024, before.st_size - count))
+                    if not chunk:
+                        raise OcrRuntimeError('OCR staging input ended before its admitted size.')
+                    count += len(chunk)
+                    digest.update(chunk)
+                    out.write(chunk)
                 remaining()
-                count += len(chunk)
-                if count > limit:
-                    raise OcrRuntimeError('OCR staging input grew past its size limit.')
-                digest.update(chunk)
-                out.write(chunk)
-            if _stamp(os.fstat(inp.fileno())) != _stamp(before):
+                out.flush()
+            if (stream_change_time(inp) != native_before
+                    or file_identity(os.fstat(inp.fileno())) != identity):
                 raise OcrRuntimeError('OCR staging input changed while copying.')
-        if count != before.st_size or _stamp(_regular(source)) != _stamp(before):
+        if count != before.st_size or file_identity(_regular(source)) != identity:
             raise OcrRuntimeError('OCR staging input changed during copying.')
         value = digest.hexdigest()
         if expected is not None and value != expected:
             raise OcrRuntimeError('OCR staging model differs from the selected bytes.')
-        saved = sha256()
-        with target.open('rb') as stream:
-            while chunk := stream.read(1024 * 1024):
-                remaining()
-                saved.update(chunk)
-        if _regular(target).st_size != count or saved.hexdigest() != value:
-            raise OcrRuntimeError('OCR staging copy could not be verified.')
         remaining()
+        target_identity = file_identity(_regular(target))
+        if target_identity[:2] != created_key or target_identity[2] != count:
+            raise OcrRuntimeError('OCR staging copy changed before verification.')
+        saved = sha256()
+        verified = 0
+        with target.open('rb') as stream:
+            if file_identity(os.fstat(stream.fileno())) != target_identity:
+                raise OcrRuntimeError('OCR staging copy changed while opening.')
+            target_native = stream_change_time(stream)
+            while verified < count:
+                remaining()
+                chunk = stream.read(min(1024 * 1024, count - verified))
+                if not chunk:
+                    raise OcrRuntimeError('OCR staging copy ended before its admitted size.')
+                verified += len(chunk)
+                saved.update(chunk)
+            remaining()
+            if (file_identity(os.fstat(stream.fileno())) != target_identity
+                    or stream_change_time(stream) != target_native
+                    or file_identity(_regular(target)) != target_identity
+                    or saved.hexdigest() != value):
+                raise OcrRuntimeError('OCR staging copy could not be verified.')
+        if owned is not None:
+            owned.append((target, target_identity, target_native))
         return count
 
     except BaseException:
-        if created:
-            target.unlink(missing_ok=True)
+        if created_key is not None:
+            _remove_owned(target, created_key)
         raise
 
 
@@ -142,10 +178,64 @@ def _ascii_path(path, cwd):
 
 
 def _execute(command, cwd, remaining):
-    return subprocess.run(command, check=True, capture_output=True,
-                          timeout=remaining(), cwd=cwd,
-                          creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    """Keep native diagnostics out of unbounded in-memory pipe captures."""
+    def budget():
+        value = remaining()
+        try:
+            valid = type(value) in (int, float) and math.isfinite(value) and value > 0
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise OcrRuntimeError('Invalid OCR execution time budget.')
+        return value
 
+    initial = budget()
+    deadline = time.monotonic() + initial
+
+    def seconds_left():
+        seconds = min(budget(), deadline - time.monotonic())
+        if seconds <= 0:
+            raise subprocess.TimeoutExpired(command, initial)
+        return seconds
+
+    def check_output(streams):
+        if any(os.fstat(stream.fileno()).st_size > _MAX_OUTPUT for stream in streams):
+            raise OcrRuntimeError('The OCR engine exceeded its output limit.')
+
+    # Like the language-inventory probe, use file-backed stdout and stderr.
+    # Poll both sizes before and after the child exits; read only bounded bytes.
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+        streams = (output, errors)
+        seconds_left()
+        with subprocess.Popen(command, stdout=output, stderr=errors, cwd=cwd,
+                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as process:
+            try:
+                while True:
+                    seconds = seconds_left()
+                    check_output(streams)
+                    try:
+                        code = process.wait(timeout=min(seconds, 0.05))
+                    except subprocess.TimeoutExpired:
+                        continue
+                    break
+                seconds_left()
+                check_output(streams)
+                captured = []
+                for stream in streams:
+                    stream.seek(0)
+                    data = stream.read(_MAX_OUTPUT + 1)
+                    if len(data) > _MAX_OUTPUT:
+                        raise OcrRuntimeError('The OCR engine exceeded its output limit.')
+                    captured.append(data)
+                seconds_left()
+                result = subprocess.CompletedProcess(command, code, *captured)
+                result.check_returncode()
+                return result
+            except BaseException:
+                if process.poll() is None:
+                    process.kill()
+                process.wait()
+                raise
 
 def normalize_ocr_query_output(data, directory):
     """Map only the real engine's validated relative header to its source."""
@@ -291,11 +381,23 @@ def run_ocr(runtime, argv, *, remaining):
                 for product in products:
                     target = Path(str(destination) + product.suffix)
                     _directory(target.parent)
-                    _copy(product, target, _MAX_OUTPUT, remaining)
-                    copied.append(target)
+                    _copy(product, target, _MAX_OUTPUT, remaining, owned=copied)
+                # Earlier products must still be the verified objects when the
+                # final cancellation/admission boundary is reached.
+                for target, identity, native in copied:
+                    remaining()
+                    if file_identity(_regular(target)) != identity:
+                        raise OcrRuntimeError('OCR output changed before admission.')
+                    with target.open('rb') as stream:
+                        if (file_identity(os.fstat(stream.fileno())) != identity
+                                or stream_change_time(stream) != native
+                                or file_identity(_regular(target)) != identity):
+                            raise OcrRuntimeError('OCR output changed before admission.')
+                remaining()
             except BaseException:
-                for target in copied:
-                    target.unlink(missing_ok=True)
+                for target, identity, _ in copied:
+                    _remove_owned(target, identity[:2])
                 raise
-        remaining()
+        else:
+            remaining()
         return result

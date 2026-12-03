@@ -74,7 +74,7 @@ class ReferenceMetadataDialog(MetadataDialog):
         self.reference_controls = []
         self.current = current
         wx.Dialog.__init__(self, parent, title='Review reference metadata', size=(760, 700))
-        self.save, self.executor, self.pending, self.fields = save, executor, False, {}
+        self._initialize_metadata_state(parent, save=save, executor=executor)
         outer = wx.BoxSizer(wx.VERTICAL)
         form = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
         form.SetScrollRate(0, 12)

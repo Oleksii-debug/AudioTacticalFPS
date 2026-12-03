@@ -117,6 +117,118 @@ def test_one_measured_utterance_then_explicit_completed_playback_advances(prepar
     assert session.text == 'First. Second!'
 
 
+def test_managed_voice_reader_resumes_exact_source_across_engine_limit(tmp_path):
+    from tests.audio.voice_profile_fixtures import bound, prepared
+
+    store, _, saved = prepared(tmp_path)
+    engine, _, registry, voice = bound(store, saved)
+    engine.max_segment_chars = 400
+    source = ' '.join(f'слово_{index}' for index in range(85))
+    settings = SpeechSettings(voice, 'uk')
+    whole = SpeechSelection(0, len(source))
+    session = SpeechSession(store.library_root, source, settings, whole,
+                            registry=registry, temporary_parent=tmp_path)
+    try:
+        previous_end = 0
+        while (result := session.render_next()) is not None:
+            start, end = result.selection.start, result.selection.end
+            assert 0 < end - start <= 400
+            assert not source[previous_end:start].strip()
+            assert engine.calls[-1][:3] == (source[start:end], 'fixture:installed', 'uk')
+            previous_end = end
+            session.release(completed=True)
+        assert previous_end == session.cursor == len(source)
+    finally:
+        session.close()
+    assert len(engine.calls) > 1
+
+def test_language_routing_uses_exact_text_and_explicit_voices(tmp_path, monkeypatch):
+    from carr_library.reader import language_routing
+
+    english = 'The recording starts after the signal.'
+    ukrainian = 'Українське озвучення зберігає кожне слово.'
+    ambiguous = 'Це приблизно однаково для двох мов.'
+    unassigned = 'Wir behalten jede Spur für morgen.'
+    short = 'Áno.'
+    source = f'{english} {ukrainian}\r\n{short} {ambiguous} {unassigned}'
+    scores = {
+        english: [('en', -80.), ('nl', -104.)],
+        ukrainian: [('uk', -99.), ('ru', -113.)],
+        ambiguous: [('uk', -84.), ('ru', -85.)],
+        unassigned: [('de', -30.), ('en', -43.)],
+    }
+    monkeypatch.setattr(language_routing, '_ranker', lambda: scores.__getitem__)
+    engine = PcmEngine()
+    monkeypatch.setattr(engine, 'voices', lambda **_: (
+        Voice('fixture:voice', 'Default', ('en-US',), 'fixture'),
+        Voice('fixture:other', 'Ukrainian', ('uk-UA',), 'fixture')))
+    voice = SpeechSettings('fixture:voice', 'en-US')
+    route = SpeechSettings('fixture:other', 'uk-UA')
+    session = SpeechSession(tmp_path, source, voice, SpeechSelection(0, len(source)),
+                            registry=engine, language_voices=(route,))
+    try:
+        expected = ((english, voice), (ukrainian, route), (short, voice),
+                    (ambiguous, voice))
+        for excerpt, selected in expected:
+            result = session.render_next()
+            assert source[result.selection.start:result.selection.end] == excerpt
+            assert result.language == selected.language
+            assert engine.calls[-1] == (excerpt, asdict(selected))
+            session.release(completed=True)
+        cursor, calls = session.cursor, len(engine.calls)
+        with pytest.raises(ValueError, match='language de'):
+            session.render_next()
+        assert session.cursor == cursor and len(engine.calls) == calls
+        assert session.current is None
+    finally:
+        session.close()
+    with pytest.raises(ValueError, match='one voice for each language'):
+        SpeechSession(tmp_path, source, voice, SpeechSelection(0, len(source)),
+                      language_voices=(replace(route, language='en-GB'),))
+
+
+def test_language_route_survives_fragment_retry_and_short_remainder(tmp_path, monkeypatch):
+    from carr_library.reader import language_routing
+
+    first = 'Український голос читає повне речення так.'
+    last = 'The next sentence uses the default voice.'
+    source = f'{first} {last}'
+    ranked = []
+
+    def rank(value):
+        ranked.append(value)
+        return [('uk', -80.), ('ru', -100.)] if value == first else [('en', -80.), ('nl', -100.)]
+
+    monkeypatch.setattr(language_routing, '_ranker', lambda: rank)
+    engine = PcmEngine()
+    monkeypatch.setattr(engine, 'voices', lambda **_: (
+        Voice('fixture:voice', 'Default', ('en',), 'fixture'),
+        Voice('fixture:other', 'Ukrainian', ('uk',), 'fixture')))
+    engine.segment_limit = lambda voice: 38 if voice == 'fixture:other' else None
+    settings = SpeechSettings('fixture:voice', 'en')
+    route = SpeechSettings('fixture:other', 'uk')
+    session = SpeechSession(tmp_path, source, settings, SpeechSelection(0, len(source)),
+                            registry=engine, language_voices=(route,))
+    try:
+        initial = session.render_next()
+        assert initial.language == 'uk' and initial.selection.end < len(first)
+        session.release(completed=False)
+        assert session.render_next().selection == initial.selection
+        session.release(completed=True)
+        tail = session.render_next()
+        assert source[tail.selection.start:tail.selection.end] == 'так.'
+        assert tail.language == 'uk' and engine.calls[-1] == ('так.', asdict(route))
+        session.release(completed=False)
+        assert session.render_next().language == 'uk'
+        session.release(completed=True)
+        assert session.render_next().language == 'en' and engine.calls[-1] == (last, asdict(settings))
+        session.release(completed=True)
+        assert session.render_next() is None
+    finally:
+        session.close()
+    assert ranked == [first, last]
+
+
 def test_stop_without_observed_completion_repeats_utterance_instead_of_skipping(prepared):
     session, engine, broker = prepared
     first = session.render_next()

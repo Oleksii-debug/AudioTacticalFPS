@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-managed-update.yml
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/product-finish-20261202', 'resonance/finish-fixes-20261203']
     paths:
       - carr-library/**
       - .github/workflows/carr-managed-update.yml
@@ -75,7 +75,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='17 pinned core wheels; optional 53-wheel semantic profile unchanged'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; current optional 55-wheel semantic/OCR profile'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -120,12 +120,8 @@ jobs:
           $zig = @(Get-ChildItem $zigRoot -Filter 'zig.exe' -Recurse)
           if ($zig.Count -ne 1) { throw 'Ambiguous native compiler.' }
 
-          $nativeLock = Get-Content packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
-          $nativePackage = Join-Path $private 'native-runtime.conda'
-          Invoke-WebRequest $nativeLock.package.url -OutFile $nativePackage
-          if ((Get-Item $nativePackage).Length -ne $nativeLock.package.size -or (Get-FileHash $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeLock.package.sha256) { throw 'Original native DLL package mismatch.' }
-          & $env:CARR_MANAGED_PYTHON packaging/prepare_native_runtime.py --package $nativePackage --output (Join-Path $private 'native-runtime') | Tee-Object 'managed-update-results/native-runtime.json'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # This transferable core update target uses the runner's installed C++ runtime.
+          # Owner-local supplemental DLLs must never enter a TUF transfer archive.
           & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory (Join-Path $private 'inno')
           "CARR_MANAGED_ZIG=$($zig[0].FullName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           Copy-Item (Join-Path $private 'inno/toolchain-receipt.json') 'managed-update-results/inno-toolchain.json'
@@ -153,7 +149,8 @@ jobs:
               & $python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $pins = @(Select-String -Path packaging/windows-cp311.lock -Pattern '^[A-Za-z][A-Za-z0-9_.-]*==')
-              if ($pins.Count -ne 17) { throw 'The reviewed core lock must retain all 17 exact pins.' }
+              $expectedPinCount = if ($label -eq 'a') { 17 } else { 18 }
+              if ($pins.Count -ne $expectedPinCount) { throw "The reviewed source $label core lock must retain all $expectedPinCount exact pins; observed $($pins.Count)." }
               & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $application .
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $wheel = @(Get-ChildItem $application -Filter '*.whl')
@@ -164,14 +161,14 @@ jobs:
               & $python packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcher 'ResearchLibrary.exe') --child (Join-Path $launcher 'windows_child_probe.exe') --report (Join-Path $report ('launcher-native-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $base = Join-Path $build 'core-base'
-              $bundle = Join-Path $build 'core-bundle'
+              $bundle = $base
               # No model, OCR or audio acquisition: this lane proves the standard
-              # core installer transaction. Existing full 53-wheel/OCR/audio
+              # core installer transaction. Existing full 55-wheel/OCR/audio
               # acceptance lanes remain independently required and unchanged.
               & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-              & $python packaging/add_native_runtime.py --bundle $base --native-runtime (Join-Path $private 'native-runtime') --output $bundle | Tee-Object (Join-Path $report ('core-native-' + $label + '.json'))
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $inventory = Get-Content (Join-Path $bundle 'bundle-manifest.json') -Raw | ConvertFrom-Json
+              if ($inventory.bundled_native_runtime -or $inventory.bundled_audio_runtime) { throw 'A transferable core update must not carry owner-local runtimes.' }
               $manifest = (Get-FileHash (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
               & $python -I -B packaging/windows_installer/build_setup.py --bundle $bundle --bundle-manifest-sha256 $manifest --output (Join-Path $build 'setup') --iscc (Join-Path $private 'inno/tools/ISCC.exe') --toolchain-receipt (Join-Path $private 'inno/toolchain-receipt.json') | Tee-Object (Join-Path $report ('setup-build-' + $label + '.txt'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
