@@ -257,7 +257,7 @@ jobs:
                   if match:
                       collected.append(int(match.group(1)))
                   if active:
-                      match = re.match(r"(tests/[^:\s]+\.py)::.*\s(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)(?:\s+\[[^]]+\])?\s*$", line)
+                      match = re.match(r"(tests/[^:\s]+\.py)::.*\s(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)(?:\s+\([^\r\n]*\))?(?:\s+\[[^]]+\])?\s*$", line)
                       if match:
                           outcomes[match.group(1)][match.group(2)] += 1
                           if match.group(2) != "PASSED":
