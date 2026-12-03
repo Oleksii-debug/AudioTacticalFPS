@@ -519,7 +519,7 @@ class TranslationService:
             if job['profile']['provider'] in LOCAL_TRANSLATION_PROVIDERS:
                 report.update(schema='carr-translation-export/4',
                     local_runtime_identity='not attested by the local API',
-                    local_protocol=('Qwen 2.5 / llama.cpp b6000 ChatML translation v1; adapter-defined en/uk directions'
+                    local_protocol=('Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')

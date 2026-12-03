@@ -56,10 +56,12 @@ allowance of 1536 tokens. The target model uses byte-level BPE. Source boundary
 whitespace, literal code, document order and original source text remain exact.
 No chunk is dropped to make an input fit.
 
-The adapter accepts only one complete JSON translation, an exact echoed source
-prompt, no reported truncation, normal EOS and finish_reason=stop, and bounded
+The adapter uses the same server's native /completion endpoint; b6000 exposes its
+completion receipt there without enabling verbose server logging. The adapter
+accepts only one complete JSON translation, an exact echoed source
+prompt, no reported truncation, normal EOS from the native completion endpoint, and bounded
 token counters. A changed exact identifier is rejected, never repaired.
-Unsupported response metadata, refusal/tool output, source changes or missing
+Unsupported response metadata, extra output fields, source changes or missing
 receipts stop acceptance. There is no automatic retry or provider fallback.
 
 Stop uses the existing cancellable local HTTP transport. If transmission may

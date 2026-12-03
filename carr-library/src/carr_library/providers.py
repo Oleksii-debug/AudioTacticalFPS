@@ -642,7 +642,7 @@ def _qwen_translation_wire(profile, request):
         raise ProviderError('Use the exact typed request for the selected Qwen translator.')
     if request.operation == 'languages':
         return '/v1/models', {}
-    return '/v1/chat/completions', wire(request.text, request.source, request.target)
+    return '/completion', wire(request.text, request.source, request.target)
 
 
 @dataclass(frozen=True)
@@ -1117,7 +1117,7 @@ class DirectTransport:
             if method not in ('GET', 'POST') or route != expected or (method == 'GET' and payload is not None):
                 raise ProviderError('Invalid Google Basic v2 adapter route.')
         elif local_translation:
-            expected = (('/v1/chat/completions' if method == 'POST' else '/v1/models')
+            expected = (('/completion' if method == 'POST' else '/v1/models')
                         if profile.provider == QWEN_TRANSLATION_PROVIDER else
                         '/translate' if method == 'POST' else '/languages')
             if (method not in ('GET', 'POST') or route != expected

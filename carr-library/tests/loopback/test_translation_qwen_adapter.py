@@ -25,16 +25,16 @@ def profile(**changes):
 
 def reply(body):
     # This echo is deliberately synthetic. It checks retention and protocol only.
-    source = json.loads(body['messages'][1]['content'])['source_text']
+    source_json = body['prompt'].split('<|im_start|>user\n', 1)[1].split('<|im_end|>\n', 1)[0]
+    source = json.loads(source_json)['source_text']
     content = json.dumps({'translation': source}, ensure_ascii=False)
-    return {'id': 'synthetic-response', 'object': 'chat.completion', 'created': 1,
-        'model': qwen.MODEL, 'system_fingerprint': 'b6000-synthetic',
-        'choices': [{'index': 0, 'finish_reason': 'stop',
-                     'message': {'role': 'assistant', 'content': content}}],
-        'usage': {'prompt_tokens': 100, 'completion_tokens': 80, 'total_tokens': 180},
-        '__verbose': {'truncated': False, 'stop': True, 'stop_type': 'eos', 'stopping_word': '',
-                      'prompt': qwen.rendered_prompt(body['messages']), 'content': content,
-                      'tokens_evaluated': 100, 'tokens_predicted': 80}}
+    return {'index': 0, 'content': content, 'model': qwen.MODEL, 'prompt': body['prompt'],
+        'stop': True, 'stop_type': 'eos', 'stopping_word': '', 'truncated': False,
+        'tokens_evaluated': 100, 'tokens_predicted': 80,
+        'generation_settings': {'max_tokens': body['n_predict'], 'seed': body['seed'],
+            'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],
+            'min_p': body['min_p'], 'repeat_penalty': body['repeat_penalty'],
+            'ignore_eos': body['ignore_eos'], 'stream': body['stream'], 'stop': body['stop']}}
 
 
 @pytest.fixture
@@ -59,7 +59,7 @@ def local(tmp_path):
             self.send({'object': 'list', 'data': [{'id': qwen.MODEL, 'object': 'model',
                 'created': 1, 'owned_by': 'llamacpp', 'meta': {'vocab_type': 2, 'n_ctx_train': 32768}}]})
         def do_POST(self):
-            assert self.path == '/v1/chat/completions'
+            assert self.path == '/completion'
             assert not self.headers.get('Authorization')
             body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             state.calls.append(('POST', self.path, body))
@@ -105,7 +105,7 @@ def test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source(lo
     for part, remote in zip(parts, mask):
         if remote:
             wire = qwen.wire(part, 'en', 'uk')
-            assert len(qwen.rendered_prompt(wire['messages']).encode('utf-8')) + 64 <= qwen.MAX_PROMPT_TOKENS
+            assert len(wire['prompt'].encode('utf-8')) + 64 <= qwen.MAX_PROMPT_TOKENS
     stopped = Event()
     result = local.service.resume(identity, cancelled=stopped.is_set,
         progress=lambda *args: stopped.set() if len(local.state.calls) > 1 else None)
@@ -133,7 +133,7 @@ def test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source(lo
     assert len([c for c in local.state.calls if c[0] == 'POST']) == sum(mask)
     for _, _, body in local.state.calls[1:]:
         assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']
-        assert body['max_tokens'] == qwen.MAX_OUTPUT_TOKENS
+        assert body['n_predict'] == qwen.MAX_OUTPUT_TOKENS
 
 
 def test_quiet_native_http_cancellation_keeps_uncertain_intent_and_never_retries(local):
@@ -162,13 +162,13 @@ def test_quiet_native_http_cancellation_keeps_uncertain_intent_and_never_retries
 
 
 @pytest.mark.parametrize('damage', [
-    lambda r: r['choices'][0].update(finish_reason='length'),
-    lambda r: r['__verbose'].update(truncated=True),
-    lambda r: r['__verbose'].update(stop_type='word'),
-    lambda r: r['__verbose'].update(prompt='omitted source'),
-    lambda r: r['usage'].update(prompt_tokens=2049),
-    lambda r: r['choices'][0]['message'].update(tool_calls=[]),
-    lambda r: r['choices'][0]['message'].update(refusal='No'),
+    lambda r: r.update(stop_type='limit'),
+    lambda r: r.update(truncated=True),
+    lambda r: r.update(stop_type='word'),
+    lambda r: r.update(prompt='omitted source'),
+    lambda r: r.update(tokens_evaluated=2049),
+    lambda r: r.update(tool_calls=[]),
+    lambda r: r.update(refusal='No'),
     lambda r: r.update(model='another-model'),
 ])
 def test_incomplete_or_unbound_response_cannot_become_accepted_receipt(local, damage):
@@ -227,7 +227,7 @@ def test_identifier_change_is_refused_without_postediting():
     body = qwen.wire('Keep QX-17 and A_B-09.', 'en', 'uk')
     value = reply(body)
     content = json.dumps({'translation': 'Keep QX- 17 and A_B-09.'})
-    value['choices'][0]['message']['content'] = value['__verbose']['content'] = content
+    value['content'] = content
     with pytest.raises(ValueError, match='identifier'):
         qwen.response(json.dumps(value).encode(), operation='text', text='Keep QX-17 and A_B-09.', source='en', target='uk')
 
@@ -238,7 +238,7 @@ def test_context_chunking_preserves_unicode_and_control_whitespace(text):
     assert ''.join(parts) == text
     for part in parts:
         if part.strip():
-            assert len(qwen.rendered_prompt(qwen.wire(part, 'uk', 'en')['messages']).encode()) + 64 <= qwen.MAX_PROMPT_TOKENS
+            assert len(qwen.wire(part, 'uk', 'en')['prompt'].encode()) + 64 <= qwen.MAX_PROMPT_TOKENS
 
 
 @pytest.mark.parametrize('raw', [b'{"object":"list","object":"list","data":[]}', b'{"object":NaN}', b'\xff'])
