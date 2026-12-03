@@ -123,7 +123,9 @@ def test_native_form_labels_precede_each_control_without_changing_focus(monkeypa
         (view.filters['title'], 'Title contains'),
         (view.filters['language'], 'Language code (exact)'),
         (view.filters['edition'], 'Edition (exact)'),
+        (view.results, 'Search results with library and verification status'),
         (view.details, 'Selected source details, excerpt and verification status'),
+        (view.status, 'Search Center status'),
     )
     for control, label in fields:
         expected = module.search_caption(label, language)

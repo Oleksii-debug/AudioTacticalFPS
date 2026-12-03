@@ -16,7 +16,7 @@ concurrency:
 jobs:
   native-nvda-source:
     runs-on: windows-2022
-    timeout-minutes: 55
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
@@ -25,6 +25,7 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       HF_HUB_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -71,6 +72,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
           & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B -m pip check | Tee-Object nvda-source-results/pip-check.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -123,6 +126,13 @@ jobs:
           assert result.testsRun == 47 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete source reader and search regressions
+        id: product_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual reader UIA and MSAA labels values and native keys
         id: reader_providers
@@ -228,6 +238,7 @@ jobs:
           IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
           CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          PRODUCT_CONTRACTS_OUTCOME: ${{ steps.product_contracts.outcome }}
           NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
           READER_PROVIDERS_OUTCOME: ${{ steps.reader_providers.outcome }}
           RESEARCH_PROVIDERS_OUTCOME: ${{ steps.research_providers.outcome }}
@@ -243,6 +254,7 @@ jobs:
             source_identity = $env:IDENTITY_OUTCOME
             dependency_runtime = $env:DEPENDENCIES_OUTCOME
             source_contracts = $env:CONTRACTS_OUTCOME
+            product_source_regressions = $env:PRODUCT_CONTRACTS_OUTCOME
             native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME
             actual_reader_providers = $env:READER_PROVIDERS_OUTCOME
             actual_research_providers = $env:RESEARCH_PROVIDERS_OUTCOME
@@ -259,7 +271,7 @@ jobs:
             language_quality = 'NOT_RUN'
           }
           $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-source-results/outcomes.json
-          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:READER_PROVIDERS_OUTCOME, $env:RESEARCH_PROVIDERS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {
+          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:PRODUCT_CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:READER_PROVIDERS_OUTCOME, $env:RESEARCH_PROVIDERS_OUTCOME, $env:PREPARATION_OUTCOME, $env:SOURCE_OUTCOME, $env:RESEARCH_OUTCOME, $env:CLEANUP_OUTCOME)) {
             if ($gate -cne 'success') { throw 'A required source NVDA or cleanup gate did not pass.' }
           }
           $audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json
