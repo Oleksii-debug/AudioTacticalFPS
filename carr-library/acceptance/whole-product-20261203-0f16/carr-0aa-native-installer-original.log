@@ -1,0 +1,1083 @@
+﻿2026-12-03T18:57:27.5251018Z Current runner version: '2.338.2'
+2026-12-03T18:57:27.5278285Z ##[group]Runner Image Provisioner
+2026-12-03T18:57:27.5279108Z Hosted Compute Agent
+2026-12-03T18:57:27.5279724Z Version: 20261111.635
+2026-12-03T18:57:27.5280357Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T18:57:27.5281083Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T18:57:27.5281750Z Worker ID: {a8083ef1-899b-4fa9-8e82-768ac59b3b28}
+2026-12-03T18:57:27.5282461Z Region: eastus
+2026-12-03T18:57:27.5283100Z Cloud: Azure
+2026-12-03T18:57:27.5283614Z ##[endgroup]
+2026-12-03T18:57:27.5285137Z ##[group]Operating System
+2026-12-03T18:57:27.5285828Z Microsoft Windows Server 2022
+2026-12-03T18:57:27.5286526Z 10.0.20348
+2026-12-03T18:57:27.5287030Z Datacenter
+2026-12-03T18:57:27.5287512Z ##[endgroup]
+2026-12-03T18:57:27.5288005Z ##[group]Runner Image
+2026-12-03T18:57:27.5288583Z Image: windows-2022
+2026-12-03T18:57:27.5289116Z Version: 20261129.381.1
+2026-12-03T18:57:27.5291254Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T18:57:27.5293255Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T18:57:27.5294248Z ##[endgroup]
+2026-12-03T18:57:27.5295403Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T18:57:27.5297364Z Actions: read
+2026-12-03T18:57:27.5297964Z Contents: read
+2026-12-03T18:57:27.5298486Z Metadata: read
+2026-12-03T18:57:27.5298987Z ##[endgroup]
+2026-12-03T18:57:27.5301117Z Secret source: Actions
+2026-12-03T18:57:27.5302016Z Cache mode: write
+2026-12-03T18:57:27.5302705Z Prepare workflow directory
+2026-12-03T18:57:27.5716241Z Prepare all required actions
+2026-12-03T18:57:27.5787791Z Getting action download info
+2026-12-03T18:57:27.8840867Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T18:57:28.0401304Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T18:57:28.3384635Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T18:57:28.6763511Z Complete job name: Windows x64 / complete semantic, OCR and native installer delivery
+2026-12-03T18:57:28.8628382Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T18:57:28.8630259Z with:
+2026-12-03T18:57:28.8631038Z   ref: 0aa028892fb4e517fec0bef2540b0e7e42f07396
+2026-12-03T18:57:28.8632078Z   persist-credentials: false
+2026-12-03T18:57:28.8633020Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:28.8640373Z   token: ***
+2026-12-03T18:57:28.8641094Z   ssh-strict: true
+2026-12-03T18:57:28.8641832Z   ssh-user: git
+2026-12-03T18:57:28.8642525Z   clean: true
+2026-12-03T18:57:28.8643268Z   sparse-checkout-cone-mode: true
+2026-12-03T18:57:28.8644160Z   fetch-depth: 1
+2026-12-03T18:57:28.8644911Z   fetch-tags: false
+2026-12-03T18:57:28.8645665Z   show-progress: true
+2026-12-03T18:57:28.8646419Z   lfs: false
+2026-12-03T18:57:28.8647098Z   submodules: false
+2026-12-03T18:57:28.8647855Z   set-safe-directory: true
+2026-12-03T18:57:28.8648713Z   allow-unsafe-pr-checkout: false
+2026-12-03T18:57:28.8649812Z env:
+2026-12-03T18:57:28.8650564Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T18:57:28.8651381Z   PYTHONUTF8: 1
+2026-12-03T18:57:28.8652087Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:57:28.8652878Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:57:28.8653723Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:57:28.8654501Z   OMP_NUM_THREADS: 1
+2026-12-03T18:57:28.8655229Z   MKL_NUM_THREADS: 1
+2026-12-03T18:57:28.8655951Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:57:28.8656681Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T18:57:28.8657471Z   DO_NOT_TRACK: 1
+2026-12-03T18:57:28.8658187Z ##[endgroup]
+2026-12-03T18:57:29.0204825Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:29.0207780Z ##[group]Getting Git version info
+2026-12-03T18:57:29.0212705Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T18:57:29.1141366Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:57:29.4733197Z git version 2.56.1.windows.1
+2026-12-03T18:57:29.4772872Z ##[endgroup]
+2026-12-03T18:57:29.4807129Z Temporarily overriding HOME='D:\a\_temp\51cc7a44-5cdd-4125-95e2-a1db526ac0fb' before making global git config changes
+2026-12-03T18:57:29.4808753Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:57:29.4889642Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T18:57:29.5514967Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T18:57:29.5520887Z ##[group]Determining repository object format
+2026-12-03T18:57:29.5523585Z ##[endgroup]
+2026-12-03T18:57:29.5525178Z ##[group]Initializing the repository
+2026-12-03T18:57:29.5533987Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T18:57:29.6411965Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T18:57:29.6453785Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:29.7080240Z ##[endgroup]
+2026-12-03T18:57:29.7081089Z ##[group]Disabling automatic garbage collection
+2026-12-03T18:57:29.7089685Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T18:57:29.7404210Z ##[endgroup]
+2026-12-03T18:57:29.7405430Z ##[group]Setting up auth
+2026-12-03T18:57:29.7406119Z Removing SSH command configuration
+2026-12-03T18:57:29.7416370Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:57:29.7731447Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:57:31.1672353Z Removing HTTP extra header
+2026-12-03T18:57:31.1692305Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:57:31.2023634Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:57:31.7252525Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:57:31.7263738Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:57:31.7573594Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:57:32.2768812Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T18:57:32.3099811Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:32.3415663Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:32.3795930Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:32.4113246Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:32.4474052Z ##[endgroup]
+2026-12-03T18:57:32.4474771Z ##[group]Fetching the repository
+2026-12-03T18:57:32.4487149Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0aa028892fb4e517fec0bef2540b0e7e42f07396
+2026-12-03T18:57:34.6497312Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:57:34.6498971Z  * branch            0aa028892fb4e517fec0bef2540b0e7e42f07396 -> FETCH_HEAD
+2026-12-03T18:57:34.6545286Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 0aa028892fb4e517fec0bef2540b0e7e42f07396^{object}
+2026-12-03T18:57:34.6913070Z 0aa028892fb4e517fec0bef2540b0e7e42f07396
+2026-12-03T18:57:34.6947353Z ##[endgroup]
+2026-12-03T18:57:34.6948006Z ##[group]Determining the checkout info
+2026-12-03T18:57:34.6948875Z ##[endgroup]
+2026-12-03T18:57:34.6958401Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T18:57:34.7441736Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T18:57:34.7764928Z ##[group]Checking out the ref
+2026-12-03T18:57:34.7775098Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 0aa028892fb4e517fec0bef2540b0e7e42f07396
+2026-12-03T18:57:35.5659070Z Note: switching to '0aa028892fb4e517fec0bef2540b0e7e42f07396'.
+2026-12-03T18:57:35.5659950Z 
+2026-12-03T18:57:35.5660303Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T18:57:35.5661007Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T18:57:35.5661637Z state without impacting any branches by switching back to a branch.
+2026-12-03T18:57:35.5662001Z 
+2026-12-03T18:57:35.5662221Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T18:57:35.5662781Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T18:57:35.5663083Z 
+2026-12-03T18:57:35.5663213Z   git switch -c <new-branch-name>
+2026-12-03T18:57:35.5663411Z 
+2026-12-03T18:57:35.5663514Z Or undo this operation with:
+2026-12-03T18:57:35.5663696Z 
+2026-12-03T18:57:35.5663787Z   git switch -
+2026-12-03T18:57:35.5663914Z 
+2026-12-03T18:57:35.5665075Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T18:57:35.5665463Z 
+2026-12-03T18:57:35.5665743Z HEAD is now at 0aa0288 fix: keep periodic MusicGen diagnostics under the Python GIL
+2026-12-03T18:57:35.5779997Z ##[endgroup]
+2026-12-03T18:57:35.6206983Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T18:57:35.6490607Z 0aa028892fb4e517fec0bef2540b0e7e42f07396
+2026-12-03T18:57:35.6523775Z ##[group]Removing auth
+2026-12-03T18:57:35.6524080Z Removing SSH command configuration
+2026-12-03T18:57:35.6532779Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:57:35.6844515Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:57:36.1924366Z Removing HTTP extra header
+2026-12-03T18:57:36.1933643Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:57:36.2241171Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:57:36.7620009Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:57:36.7633638Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:57:36.7910733Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T18:57:36.7912218Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T18:57:36.7912987Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T18:57:36.7913656Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T18:57:36.7950995Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T18:57:36.8223550Z D:\a\_temp\git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:36.8259643Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-4327d870\-dce9\-4349\-b289\-48ab31d6a96d\.config
+2026-12-03T18:57:36.8579525Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T18:57:36.8850757Z D:\a\_temp\git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:36.8889447Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-4327d870\-dce9\-4349\-b289\-48ab31d6a96d\.config
+2026-12-03T18:57:36.9203274Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T18:57:36.9473551Z /github/runner_temp/git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:36.9509591Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4327d870\-dce9\-4349\-b289\-48ab31d6a96d\.config
+2026-12-03T18:57:36.9821861Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T18:57:37.0088685Z /github/runner_temp/git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config
+2026-12-03T18:57:37.0121314Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4327d870\-dce9\-4349\-b289\-48ab31d6a96d\.config
+2026-12-03T18:57:37.0434342Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:57:37.5558722Z Removing credentials config 'D:\a\_temp\git-credentials-4327d870-dce9-4349-b289-48ab31d6a96d.config'
+2026-12-03T18:57:37.5569512Z ##[endgroup]
+2026-12-03T18:57:37.5946132Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T18:57:37.5946576Z with:
+2026-12-03T18:57:37.5946761Z   python-version: 3.11
+2026-12-03T18:57:37.5946976Z   architecture: x64
+2026-12-03T18:57:37.5947165Z   check-latest: false
+2026-12-03T18:57:37.5949541Z   token: ***
+2026-12-03T18:57:37.5949856Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T18:57:37.5950268Z   update-environment: true
+2026-12-03T18:57:37.5950491Z   allow-prereleases: false
+2026-12-03T18:57:37.5950708Z   freethreaded: false
+2026-12-03T18:57:37.5950906Z env:
+2026-12-03T18:57:37.5951072Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T18:57:37.5951287Z   PYTHONUTF8: 1
+2026-12-03T18:57:37.5951465Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:57:37.5951667Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:57:37.5951885Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:57:37.5952088Z   OMP_NUM_THREADS: 1
+2026-12-03T18:57:37.5952280Z   MKL_NUM_THREADS: 1
+2026-12-03T18:57:37.5952506Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:57:37.5952693Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T18:57:37.5952887Z   DO_NOT_TRACK: 1
+2026-12-03T18:57:37.5953059Z ##[endgroup]
+2026-12-03T18:57:37.7490585Z ##[group]Installed versions
+2026-12-03T18:57:37.8066463Z Successfully set up CPython (3.11.9)
+2026-12-03T18:57:37.8067149Z ##[endgroup]
+2026-12-03T18:57:37.8328841Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:57:37.8329636Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:57:37.8330025Z [36;1mNew-Item -ItemType Directory -Force ci-results | Out-Null[0m
+2026-12-03T18:57:37.8330597Z [36;1mpython -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'[0m
+2026-12-03T18:57:37.8331093Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8331493Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'native-preinstall-acceptance'[0m
+2026-12-03T18:57:37.8331888Z [36;1m$wheelhouse = Join-Path $work 'wheelhouse'[0m
+2026-12-03T18:57:37.8332201Z [36;1m$firstParty = Join-Path $work 'application'[0m
+2026-12-03T18:57:37.8332688Z [36;1mNew-Item -ItemType Directory -Force $wheelhouse, $firstParty | Out-Null[0m
+2026-12-03T18:57:37.8333478Z [36;1mpython -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheelhouse[0m
+2026-12-03T18:57:37.8334105Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8334513Z [36;1m# Reuse the same reviewed build-time model client as the integrated[0m
+2026-12-03T18:57:37.8335001Z [36;1m# FULL lane. No package or model acquisition occurs on application startup.[0m
+2026-12-03T18:57:37.8335847Z [36;1mpython -m pip --isolated --disable-pip-version-check install --no-index --no-deps --require-hashes --find-links $wheelhouse -r packaging/windows-semantic-cp311.lock[0m
+2026-12-03T18:57:37.8336611Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8336938Z [36;1m$testWheels = Join-Path $work 'test-wheels'[0m
+2026-12-03T18:57:37.8337300Z [36;1mNew-Item -ItemType Directory -Force $testWheels | Out-Null[0m
+2026-12-03T18:57:37.8337818Z [36;1mpython -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9[0m
+2026-12-03T18:57:37.8338308Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8338728Z [36;1mpython -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .[0m
+2026-12-03T18:57:37.8339174Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8339553Z [36;1m$app = @(Get-ChildItem -LiteralPath $firstParty -Filter '*.whl')[0m
+2026-12-03T18:57:37.8340006Z [36;1mif ($app.Count -ne 1) { throw 'Expected exactly one first-party wheel.' }[0m
+2026-12-03T18:57:37.8340532Z [36;1m$pythonLock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json[0m
+2026-12-03T18:57:37.8340981Z [36;1m$archive = Join-Path $work 'python.tar.gz'[0m
+2026-12-03T18:57:37.8341378Z [36;1mInvoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive[0m
+2026-12-03T18:57:37.8342182Z [36;1mif ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonLock.download.sha256) { throw 'Python archive checksum mismatch.' }[0m
+2026-12-03T18:57:37.8342995Z [36;1m# Build-only decompression uses the exact already reviewed setup wheel.[0m
+2026-12-03T18:57:37.8343468Z [36;1m# It never enters the application's 55-pin dependency inventory.[0m
+2026-12-03T18:57:37.8344004Z [36;1m$setupDependency = Get-Content packaging/setup-dependencies.json -Raw | ConvertFrom-Json[0m
+2026-12-03T18:57:37.8344535Z [36;1m$buildLock = Join-Path $work 'ocr-build-decompressor.lock'[0m
+2026-12-03T18:57:37.8345245Z [36;1m"zstandard @ $($setupDependency.wheel.url) --hash=sha256:$($setupDependency.wheel.sha256)" | Set-Content -LiteralPath $buildLock -Encoding ascii[0m
+2026-12-03T18:57:37.8346175Z [36;1mpython -m pip --isolated --disable-pip-version-check install --only-binary=:all: --no-deps --require-hashes -r $buildLock[0m
+2026-12-03T18:57:37.8346784Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8347077Z [36;1m$ocr = Join-Path $work 'ocr'[0m
+2026-12-03T18:57:37.8347403Z [36;1m$ocrSource = Join-Path $work 'ocr-corresponding-source.tar'[0m
+2026-12-03T18:57:37.8350038Z [36;1mpython -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output $ocr --source-archive $ocrSource --download 2>&1 | Tee-Object ci-results/native-core-ocr-preparation.txt[0m
+2026-12-03T18:57:37.8351611Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8351934Z [36;1m$model = Join-Path $work 'model/minilm'[0m
+2026-12-03T18:57:37.8352301Z [36;1m$modelManifest = Join-Path $work 'model/minilm-manifest.json'[0m
+2026-12-03T18:57:37.8352650Z [36;1m$acquire = @'[0m
+2026-12-03T18:57:37.8352914Z [36;1mimport importlib.util, json, pathlib, shutil, sys[0m
+2026-12-03T18:57:37.8353260Z [36;1mfrom huggingface_hub import hf_hub_download[0m
+2026-12-03T18:57:37.8353806Z [36;1mspec = importlib.util.spec_from_file_location('model_build', pathlib.Path('packaging/model_bundle.py').resolve())[0m
+2026-12-03T18:57:37.8354374Z [36;1mhelper = importlib.util.module_from_spec(spec)[0m
+2026-12-03T18:57:37.8354675Z [36;1mspec.loader.exec_module(helper)[0m
+2026-12-03T18:57:37.8354996Z [36;1mtarget, manifest = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T18:57:37.8355346Z [36;1mtarget.mkdir(parents=True, exist_ok=False)[0m
+2026-12-03T18:57:37.8355643Z [36;1mfor name in sorted(helper.FILES):[0m
+2026-12-03T18:57:37.8356007Z [36;1m    source = hf_hub_download(helper.REPO, name, revision=helper.REVISION,[0m
+2026-12-03T18:57:37.8356443Z [36;1m                             cache_dir=target.parent / 'cache', token=False)[0m
+2026-12-03T18:57:37.8356798Z [36;1m    shutil.copyfile(source, target / name)[0m
+2026-12-03T18:57:37.8357072Z [36;1mproof = helper.seal(target)[0m
+2026-12-03T18:57:37.8357413Z [36;1mwith manifest.open('x', encoding='utf-8', newline='\n') as stream:[0m
+2026-12-03T18:57:37.8357801Z [36;1m    json.dump(proof, stream, sort_keys=True)[0m
+2026-12-03T18:57:37.8358177Z [36;1mprint(json.dumps({'status': 'PASS', 'revision': helper.REVISION,[0m
+2026-12-03T18:57:37.8358619Z [36;1m                  'files': len(proof['hashes']), 'license': proof['license']}))[0m
+2026-12-03T18:57:37.8358963Z [36;1m'@[0m
+2026-12-03T18:57:37.8359150Z [36;1m$env:HF_HUB_OFFLINE = '0'[0m
+2026-12-03T18:57:37.8359418Z [36;1m$env:HF_HUB_DISABLE_IMPLICIT_TOKEN = '1'[0m
+2026-12-03T18:57:37.8359675Z [36;1mtry {[0m
+2026-12-03T18:57:37.8360117Z [36;1m  $acquire | python -I -B -X utf8 - $model $modelManifest 2>&1 | Tee-Object ci-results/native-model-acquisition.txt[0m
+2026-12-03T18:57:37.8360680Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8360968Z [36;1m} finally {[0m
+2026-12-03T18:57:37.8361163Z [36;1m  $env:HF_HUB_OFFLINE = '1'[0m
+2026-12-03T18:57:37.8361378Z [36;1m}[0m
+2026-12-03T18:57:37.8361662Z [36;1m# Reuse the canonical source-owned launcher and its pinned compiler.[0m
+2026-12-03T18:57:37.8362259Z [36;1m$launcherLock = Get-Content packaging/native-launcher/toolchain.lock.json -Raw | ConvertFrom-Json[0m
+2026-12-03T18:57:37.8362779Z [36;1m$toolchain = $launcherLock.'x86_64-windows'[0m
+2026-12-03T18:57:37.8363168Z [36;1m$launcherArchive = Join-Path $work 'zig-x86_64-windows-0.14.1.zip'[0m
+2026-12-03T18:57:37.8363581Z [36;1m$launcherTools = Join-Path $work 'launcher-tools'[0m
+2026-12-03T18:57:37.8363932Z [36;1m$launcherOutput = Join-Path $work 'launcher'[0m
+2026-12-03T18:57:37.8364348Z [36;1mInvoke-WebRequest -Uri $toolchain.url -OutFile $launcherArchive[0m
+2026-12-03T18:57:37.8365296Z [36;1mif ((Get-Item $launcherArchive).Length -ne $toolchain.bytes -or (Get-FileHash $launcherArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $toolchain.sha256) { throw 'Pinned launcher toolchain mismatch.' }[0m
+2026-12-03T18:57:37.8366277Z [36;1mExpand-Archive -LiteralPath $launcherArchive -DestinationPath $launcherTools[0m
+2026-12-03T18:57:37.8366840Z [36;1m$launcherCompiler = Join-Path $launcherTools 'zig-x86_64-windows-0.14.1/zig.exe'[0m
+2026-12-03T18:57:37.8368392Z [36;1mpython -B packaging/native-launcher/build_launcher.py --zig $launcherCompiler --toolchain-archive $launcherArchive --output-dir $launcherOutput --build-probe 2>&1 | Tee-Object ci-results/delivery-launcher-build.txt[0m
+2026-12-03T18:57:37.8369477Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8370650Z [36;1mpython -B packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcherOutput 'ResearchLibrary.exe') --child (Join-Path $launcherOutput 'windows_child_probe.exe') --report ci-results/delivery-launcher-process.json 2>&1 | Tee-Object ci-results/delivery-launcher-process.txt[0m
+2026-12-03T18:57:37.8371847Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8372250Z [36;1m# The existing repacker removes all unreviewed dictionary data. Only[0m
+2026-12-03T18:57:37.8372728Z [36;1m# its exact code-only component joins the selected production wheels.[0m
+2026-12-03T18:57:37.8373124Z [36;1m$spellingRoot = Join-Path $work 'spelling'[0m
+2026-12-03T18:57:37.8373490Z [36;1m$spellingUpstreamRoot = Join-Path $spellingRoot 'upstream'[0m
+2026-12-03T18:57:37.8373906Z [36;1m$spellingOptional = Join-Path $spellingRoot 'optional'[0m
+2026-12-03T18:57:37.8374430Z [36;1mNew-Item -ItemType Directory -Force $spellingUpstreamRoot, $spellingOptional | Out-Null[0m
+2026-12-03T18:57:37.8375071Z [36;1m$spellingUpstream = Join-Path $spellingUpstreamRoot 'spylls-0.1.7-py2.py3-none-any.whl'[0m
+2026-12-03T18:57:37.8377047Z [36;1mpython -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream[0m
+2026-12-03T18:57:37.8378835Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8379323Z [36;1m$spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'[0m
+2026-12-03T18:57:37.8380114Z [36;1mpython -B scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object ci-results/delivery-spelling-component.txt[0m
+2026-12-03T18:57:37.8380758Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8381057Z [36;1m$core = Join-Path $work 'core'[0m
+2026-12-03T18:57:37.8381325Z [36;1m$source = (git rev-parse HEAD).Trim()[0m
+2026-12-03T18:57:37.8381612Z [36;1m$applicationWheel = $app[0].FullName[0m
+2026-12-03T18:57:37.8383234Z [36;1mpython -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $archive --model-dir $model --model-manifest $modelManifest --ocr-dir $ocr --ocr-source-archive $ocrSource --launcher-dir $launcherOutput --spellcheck-wheel $spellingWheel --source-commit $source --output $core[0m
+2026-12-03T18:57:37.8384875Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:57:37.8385305Z [36;1m"CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T18:57:37.8946684Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:57:37.8947155Z env:
+2026-12-03T18:57:37.8947416Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T18:57:37.8947700Z   PYTHONUTF8: 1
+2026-12-03T18:57:37.8947939Z   PYTHONUNBUFFERED: 1
+2026-12-03T18:57:37.8948209Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:57:37.8948497Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:57:37.8948758Z   OMP_NUM_THREADS: 1
+2026-12-03T18:57:37.8948993Z   MKL_NUM_THREADS: 1
+2026-12-03T18:57:37.8949222Z   HF_HUB_OFFLINE: 1
+2026-12-03T18:57:37.8949465Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T18:57:37.8949733Z   DO_NOT_TRACK: 1
+2026-12-03T18:57:37.8950078Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:57:37.8950945Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:57:37.8951546Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:57:37.8952205Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:57:37.8952682Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:57:37.8953053Z ##[endgroup]
+2026-12-03T18:57:55.6031741Z Collecting setuptools==84.2.1
+2026-12-03T18:57:55.7636719Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T18:57:55.8477320Z Collecting wheel==0.48.0
+2026-12-03T18:57:55.8540488Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T18:57:55.9063976Z Collecting packaging<27,>=25
+2026-12-03T18:57:55.9150974Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T18:57:55.9460888Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T18:57:56.0529447Z    ---------------------------------------- 876.3/876.3 kB 13.1 MB/s  0:00:00
+2026-12-03T18:57:56.0616213Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T18:57:56.0889471Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T18:57:56.8447184Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T18:57:56.8453935Z   Attempting uninstall: setuptools
+2026-12-03T18:57:56.8473526Z     Found existing installation: setuptools 65.5.0
+2026-12-03T18:57:58.4195815Z     Uninstalling setuptools-65.5.0:
+2026-12-03T18:57:58.5135344Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T18:58:00.7401898Z 
+2026-12-03T18:58:00.7412537Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T18:58:02.2453839Z Collecting comtypes==1.5.0 (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T18:58:02.4180415Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T18:58:02.6034100Z Collecting defusedxml==0.7.1 (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T18:58:02.6100281Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T18:58:02.6641646Z Collecting annotated-doc==0.0.7 (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T18:58:02.6693761Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T18:58:02.7312674Z Collecting annotated-types==0.8.0 (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T18:58:02.7375871Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T18:58:02.8822210Z Collecting anyio==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T18:58:02.9116061Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T18:58:03.0710539Z Collecting certifi==2026.11.20 (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T18:58:03.0771362Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T18:58:03.4351749Z Collecting charset-normalizer==3.5.3 (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T18:58:03.4764209Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T18:58:03.7003231Z Collecting colorama==0.4.6 (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T18:58:03.7298807Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T18:58:03.9191540Z Collecting fastembed==0.9.1 (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T18:58:03.9282304Z   Downloading fastembed-0.9.1-py3-none-any.whl (150 kB)
+2026-12-03T18:58:04.0672103Z Collecting filelock==3.29.0 (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T18:58:04.0732498Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T18:58:04.1255801Z Collecting flatbuffers==25.12.19 (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T18:58:04.1313677Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+2026-12-03T18:58:04.1898611Z Collecting fsspec==2026.9.0 (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T18:58:04.1961510Z   Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T18:58:04.2863350Z Collecting h11==0.16.0 (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T18:58:04.2922011Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T18:58:04.3808090Z Collecting hf-xet==1.8.0 (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T18:58:04.3902507Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-03T18:58:04.4533961Z      ---------------------------------------- 3.9/3.9 MB 57.9 MB/s  0:00:00
+2026-12-03T18:58:04.4913555Z Collecting httpcore==1.0.9 (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T18:58:04.4984245Z   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T18:58:04.5772391Z Collecting httpx==0.28.1 (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T18:58:04.5826473Z   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-03T18:58:04.6617595Z Collecting huggingface-hub==1.16.1 (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T18:58:04.6688552Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T18:58:04.6936090Z      ---------------------------------------- 668.2/668.2 kB 27.1 MB/s  0:00:00
+2026-12-03T18:58:04.7374098Z Collecting idna==3.20 (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T18:58:04.7433683Z   Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T18:58:04.8194642Z Collecting loguru==0.7.3 (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T18:58:04.8290240Z   Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+2026-12-03T18:58:05.1663333Z Collecting lxml==6.1.3 (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T18:58:05.2199354Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T18:58:05.3181864Z      ---------------------------------------- 4.0/4.0 MB 40.1 MB/s  0:00:00
+2026-12-03T18:58:05.4033299Z Collecting markdown-it-py==4.3.0 (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T18:58:05.4331422Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T18:58:05.6353673Z Collecting mdurl==0.1.2 (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T18:58:05.6416184Z   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T18:58:05.7514655Z Collecting mmh3==5.3.1 (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T18:58:05.7618438Z   Downloading mmh3-5.3.1-cp311-cp311-win_amd64.whl (41 kB)
+2026-12-03T18:58:06.0451222Z Collecting numpy==2.3.5 (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T18:58:06.0521597Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-03T18:58:06.1955130Z      ---------------------------------------- 13.1/13.1 MB 91.5 MB/s  0:00:00
+2026-12-03T18:58:06.3124102Z Collecting onnxruntime==1.32.0 (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T18:58:06.3228847Z   Downloading onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (16.7 MB)
+2026-12-03T18:58:06.4945288Z      ---------------------------------------- 16.7/16.7 MB 105.3 MB/s  0:00:00
+2026-12-03T18:58:06.5235256Z Collecting packaging==26.4 (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T18:58:06.6216788Z   Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T18:58:06.8342194Z Collecting pillow==13.0.0 (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T18:58:06.8402388Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T18:58:06.9684506Z      ---------------------------------------- 7.3/7.3 MB 56.1 MB/s  0:00:00
+2026-12-03T18:58:07.0131202Z Collecting platformdirs==4.10.0 (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T18:58:07.0200799Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T18:58:07.2427022Z Collecting protobuf==7.36.2 (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T18:58:07.2486765Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+2026-12-03T18:58:07.3215354Z Collecting py-rust-stemmers==0.1.8 (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T18:58:07.3290762Z   Downloading py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (208 kB)
+2026-12-03T18:58:07.4821850Z Collecting pydantic==2.14.4 (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T18:58:07.4879694Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T18:58:08.3761146Z Collecting pydantic-core==2.50.5 (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T18:58:08.3880804Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-03T18:58:08.4271694Z      ---------------------------------------- 2.3/2.3 MB 62.8 MB/s  0:00:00
+2026-12-03T18:58:08.4660537Z Collecting pygments==2.21.0 (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T18:58:08.4725984Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T18:58:08.5084562Z      ---------------------------------------- 1.3/1.3 MB 30.9 MB/s  0:00:00
+2026-12-03T18:58:08.5482473Z Collecting pypdf==7.1.1 (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T18:58:08.5554250Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T18:58:08.7135374Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T18:58:08.7235250Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T18:58:08.7889909Z      ---------------------------------------- 3.9/3.9 MB 57.5 MB/s  0:00:00
+2026-12-03T18:58:08.8290279Z Collecting python-docx==1.2.0 (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T18:58:08.8353599Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T18:58:08.9692209Z Collecting pyyaml==6.0.4 (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T18:58:08.9774334Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-03T18:58:09.0377594Z Collecting requests==2.34.2 (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T18:58:09.0445277Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-03T18:58:09.1871948Z Collecting rich==15.0.0 (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T18:58:09.2232162Z   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T18:58:09.3384583Z Collecting shellingham==1.5.4 (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T18:58:09.3439155Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T18:58:09.5746173Z Collecting tokenizers==0.23.3 (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T18:58:09.5868287Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+2026-12-03T18:58:09.6319466Z      ---------------------------------------- 2.9/2.9 MB 55.5 MB/s  0:00:00
+2026-12-03T18:58:09.6861474Z Collecting tqdm==4.70.1 (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T18:58:09.6926448Z   Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T18:58:09.7782919Z Collecting typer==0.29.3 (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T18:58:09.8335801Z   Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T18:58:09.9576043Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T18:58:09.9650312Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T18:58:10.0489872Z Collecting typing-inspection==0.4.5 (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T18:58:10.0547082Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T18:58:10.1138789Z Collecting urllib3==2.8.0 (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T18:58:10.1197336Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T18:58:10.1793881Z Collecting win32-setctime==1.2.1 (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T18:58:10.1858078Z   Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+2026-12-03T18:58:10.2762393Z Collecting wxpython==4.2.4 (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T18:58:10.2830399Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T18:58:10.4617365Z      ---------------------------------------- 16.5/16.5 MB 87.0 MB/s  0:00:00
+2026-12-03T18:58:10.5108076Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T18:58:10.5164972Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T18:58:10.5703128Z Collecting pylatexenc==2.11 (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T18:58:10.5770374Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T18:58:10.7101128Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T18:58:10.7389321Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T18:58:10.9661078Z Collecting cryptography==50.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T18:58:10.9718155Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T18:58:11.0404969Z      ---------------------------------------- 3.8/3.8 MB 45.1 MB/s  0:00:00
+2026-12-03T18:58:11.2507646Z Collecting cffi==2.1.1 (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T18:58:11.2795789Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T18:58:11.4513226Z Collecting pycparser==3.12 (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T18:58:11.4576790Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T18:58:11.6238932Z Collecting py3langid==0.4.0 (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T18:58:11.6790369Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-12-03T18:58:11.7969147Z      ---------------------------------------- 4.6/4.6 MB 39.4 MB/s  0:00:00
+2026-12-03T18:58:11.8290588Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T18:58:11.8298001Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T18:58:11.8305019Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\annotated_doc-0.0.7-py3-none-any.whl
+2026-12-03T18:58:11.8311931Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\annotated_types-0.8.0-py3-none-any.whl
+2026-12-03T18:58:11.8321879Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\anyio-4.16.0-py3-none-any.whl
+2026-12-03T18:58:11.8329654Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\certifi-2026.11.20-py3-none-any.whl
+2026-12-03T18:58:11.8337766Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8345361Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-03T18:58:11.8352945Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\fastembed-0.9.1-py3-none-any.whl
+2026-12-03T18:58:11.8360592Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\filelock-3.29.0-py3-none-any.whl
+2026-12-03T18:58:11.8367622Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\flatbuffers-25.12.19-py2.py3-none-any.whl
+2026-12-03T18:58:11.8375377Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\fsspec-2026.9.0-py3-none-any.whl
+2026-12-03T18:58:11.8382350Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\h11-0.16.0-py3-none-any.whl
+2026-12-03T18:58:11.8408999Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\hf_xet-1.8.0-cp38-abi3-win_amd64.whl
+2026-12-03T18:58:11.8416240Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\httpcore-1.0.9-py3-none-any.whl
+2026-12-03T18:58:11.8423703Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\httpx-0.28.1-py3-none-any.whl
+2026-12-03T18:58:11.8435119Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\huggingface_hub-1.16.1-py3-none-any.whl
+2026-12-03T18:58:11.8442326Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\idna-3.20-py3-none-any.whl
+2026-12-03T18:58:11.8449633Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\loguru-0.7.3-py3-none-any.whl
+2026-12-03T18:58:11.8475675Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8483060Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\markdown_it_py-4.3.0-py3-none-any.whl
+2026-12-03T18:58:11.8489981Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\mdurl-0.1.2-py3-none-any.whl
+2026-12-03T18:58:11.8497544Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\mmh3-5.3.1-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8559356Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\numpy-2.3.5-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8630030Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8637816Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\packaging-26.4-py3-none-any.whl
+2026-12-03T18:58:11.8676765Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8684246Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T18:58:11.8694084Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\protobuf-7.36.2-cp310-abi3-win_amd64.whl
+2026-12-03T18:58:11.8702088Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8710633Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pydantic-2.14.4-py3-none-any.whl
+2026-12-03T18:58:11.8728510Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8742132Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pygments-2.21.0-py3-none-any.whl
+2026-12-03T18:58:11.8750499Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T18:58:11.8774736Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T18:58:11.8782950Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T18:58:11.8790487Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pyyaml-6.0.4-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8797747Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\requests-2.34.2-py3-none-any.whl
+2026-12-03T18:58:11.8809836Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\rich-15.0.0-py3-none-any.whl
+2026-12-03T18:58:11.8817242Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\shellingham-1.5.4-py2.py3-none-any.whl
+2026-12-03T18:58:11.8838534Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\tokenizers-0.23.3-cp310-abi3-win_amd64.whl
+2026-12-03T18:58:11.8845981Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\tqdm-4.70.1-py3-none-any.whl
+2026-12-03T18:58:11.8853327Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\typer-0.29.3-py3-none-any.whl
+2026-12-03T18:58:11.8860775Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T18:58:11.8868163Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\typing_inspection-0.4.5-py3-none-any.whl
+2026-12-03T18:58:11.8876286Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\urllib3-2.8.0-py3-none-any.whl
+2026-12-03T18:58:11.8888701Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\win32_setctime-1.2.1-py3-none-any.whl
+2026-12-03T18:58:11.8966489Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.8975765Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T18:58:11.8986625Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T18:58:11.8996347Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T18:58:11.9021440Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T18:58:11.9028959Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:11.9036268Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\pycparser-3.12-py3-none-any.whl
+2026-12-03T18:58:11.9064917Z Saved d:\a\_temp\native-preinstall-acceptance\wheelhouse\py3langid-0.4.0-py3-none-any.whl
+2026-12-03T18:58:11.9069757Z Successfully downloaded comtypes defusedxml annotated-doc annotated-types anyio certifi charset-normalizer colorama fastembed filelock flatbuffers fsspec h11 hf-xet httpcore httpx huggingface-hub idna loguru lxml markdown-it-py mdurl mmh3 numpy onnxruntime packaging pillow platformdirs protobuf py-rust-stemmers pydantic pydantic-core pygments pypdf pypdfium2 python-docx pyyaml requests rich shellingham tokenizers tqdm typer typing-extensions typing-inspection urllib3 win32-setctime wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser py3langid
+2026-12-03T18:58:13.2313139Z Looking in links: d:\a\_temp\native-preinstall-acceptance\wheelhouse
+2026-12-03T18:58:13.2603690Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\comtypes-1.5.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T18:58:13.2663472Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T18:58:13.2715552Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\annotated_doc-0.0.7-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T18:58:13.2753532Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\annotated_types-0.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T18:58:13.2791320Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\anyio-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T18:58:13.2832565Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\certifi-2026.11.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T18:58:13.2875499Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T18:58:13.2943288Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\colorama-0.4.6-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T18:58:13.2983529Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\fastembed-0.9.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T18:58:13.3040341Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\filelock-3.29.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T18:58:13.3071238Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\flatbuffers-25.12.19-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T18:58:13.3099497Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\fsspec-2026.9.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T18:58:13.3247507Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\h11-0.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T18:58:13.3281171Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\hf_xet-1.8.0-cp38-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T18:58:13.3392841Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\httpcore-1.0.9-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T18:58:13.3440093Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\httpx-0.28.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T18:58:13.3479763Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\huggingface_hub-1.16.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T18:58:13.3634605Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\idna-3.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T18:58:13.3674997Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\loguru-0.7.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T18:58:13.3746759Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T18:58:13.3869499Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\markdown_it_py-4.3.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T18:58:13.3926650Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\mdurl-0.1.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T18:58:13.3963083Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\mmh3-5.3.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T18:58:13.4013845Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\numpy-2.3.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T18:58:13.4560084Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T18:58:13.4918966Z Requirement already satisfied: packaging==26.4 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (from -r packaging/windows-semantic-cp311.lock (line 686)) (26.4)
+2026-12-03T18:58:13.4930123Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T18:58:13.5128670Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\platformdirs-4.10.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T18:58:13.5161876Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\protobuf-7.36.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T18:58:13.5199075Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T18:58:13.5234045Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pydantic-2.14.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T18:58:13.5326057Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T18:58:13.5408471Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pygments-2.21.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T18:58:13.5484523Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pypdf-7.1.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T18:58:13.5546451Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T18:58:13.5698279Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\python_docx-1.2.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T18:58:13.5739651Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pyyaml-6.0.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T18:58:13.5775142Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\requests-2.34.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T18:58:13.5813301Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\rich-15.0.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T18:58:13.5861272Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\shellingham-1.5.4-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T18:58:13.5892991Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\tokenizers-0.23.3-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T18:58:13.5992947Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\tqdm-4.70.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T18:58:13.6064020Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\typer-0.29.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T18:58:13.6105030Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T18:58:13.6136005Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\typing_inspection-0.4.5-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T18:58:13.6165524Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\urllib3-2.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T18:58:13.6207433Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\win32_setctime-1.2.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T18:58:13.6240503Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T18:58:13.6616671Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T18:58:13.6655404Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T18:58:13.6691818Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T18:58:13.6732337Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T18:58:13.6851769Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T18:58:13.6890302Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\pycparser-3.12-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T18:58:13.6926983Z Processing D:\a\_temp\native-preinstall-acceptance\wheelhouse\py3langid-0.4.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T18:58:13.7615412Z Installing collected packages: pylatexenc, flatbuffers, wxpython, win32-setctime, urllib3, typing-inspection, typing-extensions, typer, tqdm, tokenizers, shellingham, rich, requests, quickjs-ng, pyyaml, python-docx, pypdfium2, pypdf, pygments, pydantic-core, pydantic, pycparser, py3langid, py-rust-stemmers, protobuf, platformdirs, pillow, onnxruntime, numpy, mmh3, mdurl, markdown-it-py, lxml, loguru, idna, huggingface-hub, httpx, httpcore, hf-xet, h11, fsspec, filelock, fastembed, defusedxml, cryptography, comtypes, colorama, charset-normalizer, cffi, certifi, bibtexparser, anyio, annotated-types, annotated-doc
+2026-12-03T18:58:50.0168722Z 
+2026-12-03T18:58:50.0203118Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-03T18:58:51.4581005Z Collecting pytest==9.0.2
+2026-12-03T18:58:51.6203094Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T18:58:51.8161770Z Collecting reportlab==4.4.9
+2026-12-03T18:58:51.8234503Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T18:58:51.8570686Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T18:58:51.8641366Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T18:58:51.9506174Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T18:58:51.9582155Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T18:58:51.9916559Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T18:58:51.9942909Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T18:58:52.0267692Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T18:58:52.0326861Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T18:58:52.6968528Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T18:58:52.7094366Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T18:58:52.9893949Z Collecting pillow>=9.0.0 (from reportlab==4.4.9)
+2026-12-03T18:58:52.9982632Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-03T18:58:53.1586503Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T18:58:53.1887732Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T18:58:53.2296302Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T18:58:53.2783832Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T18:58:53.3369143Z    ---------------------------------------- 2.0/2.0 MB 27.3 MB/s  0:00:00
+2026-12-03T18:58:53.3450413Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T18:58:53.3685445Z Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T18:58:53.3751491Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T18:58:53.3955136Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T18:58:53.4947436Z Using cached pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T18:58:53.5009153Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T18:58:53.5039964Z Using cached charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T18:58:53.5650191Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\pytest-9.0.2-py3-none-any.whl
+2026-12-03T18:58:53.5665982Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\reportlab-4.4.9-py3-none-any.whl
+2026-12-03T18:58:53.5673618Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\pluggy-1.7.0-py3-none-any.whl
+2026-12-03T18:58:53.5680952Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-03T18:58:53.5692698Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\iniconfig-2.3.1-py3-none-any.whl
+2026-12-03T18:58:53.5700146Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\packaging-26.4-py3-none-any.whl
+2026-12-03T18:58:53.5737440Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:53.5751071Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-03T18:58:53.5758931Z Saved d:\a\_temp\native-preinstall-acceptance\test-wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-03T18:58:53.5761018Z Successfully downloaded pytest reportlab pluggy colorama iniconfig packaging pillow pygments charset-normalizer
+2026-12-03T18:58:54.6872155Z Processing .\.
+2026-12-03T18:58:54.6908927Z   Preparing metadata (pyproject.toml): started
+2026-12-03T18:58:55.7738846Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T18:58:55.7811898Z Building wheels for collected packages: universal-research-library
+2026-12-03T18:58:55.7837601Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T18:58:57.8890135Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T18:58:57.8958399Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726382 sha256=879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859
+2026-12-03T18:58:57.8960608Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-2qmvo11y\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T18:58:57.9046862Z Successfully built universal-research-library
+2026-12-03T18:58:59.8671768Z Collecting zstandard @ https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\ocr-build-decompressor.lock (line 1))
+2026-12-03T18:59:00.0847849Z   Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl (506 kB)
+2026-12-03T18:59:00.2231231Z Installing collected packages: zstandard
+2026-12-03T18:59:00.2960909Z Successfully installed zstandard-0.25.0
+2026-12-03T19:00:19.1478711Z {
+2026-12-03T19:00:19.1482538Z   "engine_version": "5.5.4",
+2026-12-03T19:00:19.1484999Z   "runtime_files": 205,
+2026-12-03T19:00:19.1487433Z   "runtime_bytes": 55302460,
+2026-12-03T19:00:19.1490417Z   "source_archive_sha256": "11a0045ed934c2d96b85ec1f78e60abb6bea21ee2c8b7af8ee91ad3b989bbab0",
+2026-12-03T19:00:19.1492508Z   "windows_execution": "NOT_RUN"
+2026-12-03T19:00:19.1494984Z }
+2026-12-03T19:00:20.5043546Z [31;1mWarning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.[0m
+2026-12-03T19:00:22.9433224Z {"status": "PASS", "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0", "files": 9, "license": "Apache-2.0"}
+2026-12-03T19:02:27.0617323Z {
+2026-12-03T19:02:27.0617874Z   "schema": 1,
+2026-12-03T19:02:27.0619879Z   "toolchain": {
+2026-12-03T19:02:27.0621596Z     "version": "0.14.1",
+2026-12-03T19:02:27.0623339Z     "archive_sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+2026-12-03T19:02:27.0624320Z     "archive_bytes": 82229343,
+2026-12-03T19:02:27.0627311Z     "binary_sha256": "1ddf230367e07738c4a769eae66c1db7469e37bd520e81c86356453d0db2b9fd",
+2026-12-03T19:02:27.0628582Z     "primary_url": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip"
+2026-12-03T19:02:27.0630597Z   },
+2026-12-03T19:02:27.0632147Z   "source_sha256": {
+2026-12-03T19:02:27.0634065Z     "launcher.c": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87",
+2026-12-03T19:02:27.0635212Z     "launcher_core.h": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b",
+2026-12-03T19:02:27.0637446Z     "launcher.rc": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2",
+2026-12-03T19:02:27.0643802Z     "launcher.manifest": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a",
+2026-12-03T19:02:27.0646533Z     "toolchain.lock.json": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"
+2026-12-03T19:02:27.0647272Z   },
+2026-12-03T19:02:27.0647568Z   "target": "x86_64-windows-gnu",
+2026-12-03T19:02:27.0648158Z   "pe": {
+2026-12-03T19:02:27.0650144Z     "schema": 1,
+2026-12-03T19:02:27.0651912Z     "file": "ResearchLibrary.exe",
+2026-12-03T19:02:27.0653433Z     "bytes": 14336,
+2026-12-03T19:02:27.0654924Z     "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+2026-12-03T19:02:27.0655840Z     "machine": "x86_64",
+2026-12-03T19:02:27.0657690Z     "subsystem": "windows-gui",
+2026-12-03T19:02:27.0659406Z     "aslr": true,
+2026-12-03T19:02:27.0660788Z     "high_entropy_aslr": true,
+2026-12-03T19:02:27.0662355Z     "dep": true,
+2026-12-03T19:02:27.0663756Z     "timestamp": 1215799725,
+2026-12-03T19:02:27.0665129Z     "imports": [
+2026-12-03T19:02:27.0667010Z       "KERNEL32.dll",
+2026-12-03T19:02:27.0668060Z       "USER32.dll",
+2026-12-03T19:02:27.0670050Z       "SHELL32.dll"
+2026-12-03T19:02:27.0671718Z     ],
+2026-12-03T19:02:27.0673541Z     "reproducible_build_marker": true,
+2026-12-03T19:02:27.0674784Z     "embedded_as_invoker": true,
+2026-12-03T19:02:27.0676121Z     "certificate_table_present": false,
+2026-12-03T19:02:27.0677923Z     "authenticode_signed": false,
+2026-12-03T19:02:27.0679302Z     "windows_execution_verified": false,
+2026-12-03T19:02:27.0681038Z     "nvda_verified": false
+2026-12-03T19:02:27.0682296Z   },
+2026-12-03T19:02:27.0684108Z   "release_status": "unsigned-private-candidate"
+2026-12-03T19:02:27.0685047Z }
+2026-12-03T19:02:29.0774501Z {
+2026-12-03T19:02:29.0775632Z   "schema": 1,
+2026-12-03T19:02:29.0776629Z   "status": "passed",
+2026-12-03T19:02:29.0777503Z   "checks": [
+2026-12-03T19:02:29.0778672Z     "unicode-spaces-fixed-argv-offline-optional-runtimes",
+2026-12-03T19:02:29.0780619Z     "ordinary-launch-forwards-model-without-overriding-saved-language",
+2026-12-03T19:02:29.0782676Z     "legacy-audio-cmd-forwards-confirmed-persistent-activation",
+2026-12-03T19:02:29.0783495Z     "read-only-ready-probe",
+2026-12-03T19:02:29.0784190Z     "fixed-installation-check",
+2026-12-03T19:02:29.0784665Z     "child-exit-status-propagated",
+2026-12-03T19:02:29.0785356Z     "extra-arguments-rejected",
+2026-12-03T19:02:29.0786217Z     "incomplete-state-preserved-without-reinstall",
+2026-12-03T19:02:29.0786912Z     "missing-runtime-does-not-search-path",
+2026-12-03T19:02:29.0787849Z     "fresh-package-reuses-fixed-offline-installer",
+2026-12-03T19:02:29.0789125Z     "research-data-sentinel-preserved"
+2026-12-03T19:02:29.0789582Z   ],
+2026-12-03T19:02:29.0791488Z   "check_count": 11,
+2026-12-03T19:02:29.0795489Z   "launcher_sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+2026-12-03T19:02:29.0796704Z   "synthetic_child_sha256": "728ed3b035141e87a80b23436ef45fdfc8e7d47f633cdbc734cc6741ff8b4bcc",
+2026-12-03T19:02:29.0797604Z   "native_launcher_execution_verified": true,
+2026-12-03T19:02:29.0799308Z   "actual_python_installation_verified": false,
+2026-12-03T19:02:29.0799799Z   "nvda_verified": false,
+2026-12-03T19:02:29.0801615Z   "authenticode_verified": false
+2026-12-03T19:02:29.0803112Z }
+2026-12-03T19:02:29.4376673Z {"provenance": {"license": "MPL-2.0", "removed": ["spylls/hunspell/data/en/en_US.aff", "spylls/hunspell/data/en/en_US.dic", "spylls/hunspell/data/ru/ru.aff", "spylls/hunspell/data/ru/ru.dic", "spylls/hunspell/data/sv/sv_SE.aff", "spylls/hunspell/data/sv/sv_SE.dic"], "schema": 1, "unchanged_python_sha256": {"spylls/__init__.py": "20c8e430ededc2143396e553a3c67aac4ec483ef54efdfcb18a31cb162ca0646", "spylls/hunspell/__init__.py": "1520fb1f5297709e2f5347dac048a87978b07e39838cbbefd74c0528f6909322", "spylls/hunspell/algo/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "spylls/hunspell/algo/capitalization.py": "6082fb9bc6cad3438fb7d41b1c8056b30b0d223cf16628561812f593a0cb0cac", "spylls/hunspell/algo/lookup.py": "75e5bdf7290a409be1060b88f974fc7756184ae193363e06dec31218d30c4e8d", "spylls/hunspell/algo/ngram_suggest.py": "b3bbd435475f7691c9efa338a5303ee4f2adf2eaae38970e5572e07133b0bd38", "spylls/hunspell/algo/permutations.py": "acc56a0b94f5dbd9141f45913b656e91de2b5954aea5d5d1a09e84b5c428e7b5", "spylls/hunspell/algo/phonet_suggest.py": "696214842a75a5c830b43b77cfc7ae220819cb54bdd6c3c2b5e5df66ed204a49", "spylls/hunspell/algo/string_metrics.py": "7bd3e237798786e195914bcd869943d0565ca495325c873cd0c67a4acdbdf302", "spylls/hunspell/algo/suggest.py": "9f3764e093d5d099556320fec138f8f991d4c9316251614a029c044d46a6be9f", "spylls/hunspell/algo/trie.py": "0804af6c62179e84e5dc1ea92575397274456f07315282205cbc7ee1d5810e0c", "spylls/hunspell/data/__init__.py": "c75b53d450286bdb1f45803b43ff211ed426a93f905e1ffc4d73e57384166555", "spylls/hunspell/data/aff.py": "8f8e2ca0cee0ab4fb5be9188790b9e823ebcde9c967a7ad08fbadf60d7fb66e2", "spylls/hunspell/data/dic.py": "31dc9aea0189080fa8fb5cd13eb634175be28620ad823634d8ea88bbdb118cde", "spylls/hunspell/dictionary.py": "69746a91a30d5611cb374ddabae6a4d8ffc2eefa2916f6024fff09feb30cd855", "spylls/hunspell/readers/__init__.py": "5d1a9039b702f5a647821e1ef88d8280d3f9a64f3a794174ee52a5d4c73dcc8c", "spylls/hunspell/readers/aff.py": "45ef90f76c8dd77a5cd7ca4489c5ab9a0c578686de3ef94513a6d207494a9883", "spylls/hunspell/readers/dic.py": "4867c696de90372d506892f1788d797dd495d19b158ba688023cacf44081cdd5", "spylls/hunspell/readers/file_reader.py": "8d92e0c9fa960e634b08770841504934899eb26e9c69d46f955a57c7ea04fc99", "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "tests/test_spyll.py": "d37a84bcc4f497393192b06f34b2ea0c820e25cd827be4d42a5689bb082a9e40"}, "upstream_sha256": "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776", "upstream_size": 1509482, "upstream_wheel": "spylls-0.1.7-py2.py3-none-any.whl", "version": "0.1.7+carr.1"}, "sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66", "size": 224323, "wheel": "spylls-0.1.7+carr.1-py2.py3-none-any.whl"}
+2026-12-03T19:02:56.5128308Z {"target": "Windows x64 / CPython 3.11", "wheels": 57, "output": "D:\\a\\_temp\\native-preinstall-acceptance\\core", "manifest_sha256": "6d8ec31405c0a1cd4e5d5b3582bbd19b016489586033ff456d295f2501fd919c"}
+2026-12-03T19:02:56.5749954Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:02:56.5750570Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:02:56.5751009Z [36;1m$core = Join-Path $env:CARR_NATIVE_SETUP_WORK 'core'[0m
+2026-12-03T19:02:56.5751425Z [36;1m$source = (git rev-parse HEAD).Trim()[0m
+2026-12-03T19:02:56.5751814Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:02:56.5752170Z [36;1m$probe = @'[0m
+2026-12-03T19:02:56.5752546Z [36;1mimport hashlib, importlib.util, json, os, pathlib, subprocess, sys[0m
+2026-12-03T19:02:56.5753044Z [36;1mcore = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T19:02:56.5753420Z [36;1mcommit = sys.argv[2][0m
+2026-12-03T19:02:56.5753784Z [36;1mevidence = pathlib.Path('ci-results').resolve(strict=True)[0m
+2026-12-03T19:02:56.5754249Z [36;1mlog_path = evidence / 'shipped-setup-help.log'[0m
+2026-12-03T19:02:56.5754693Z [36;1mreport_path = evidence / 'native-setup-help.json'[0m
+2026-12-03T19:02:56.5755245Z [36;1mreport = dict(schema=1, status='RUNNING', source_commit=commit,[0m
+2026-12-03T19:02:56.5755699Z [36;1m              expected_exit_code=130, exit_code=None,[0m
+2026-12-03T19:02:56.5756087Z [36;1m              application_environment_absent=False,[0m
+2026-12-03T19:02:56.5756551Z [36;1m              sealed_payload_unchanged=False, file_inventory_unchanged=False)[0m
+2026-12-03T19:02:56.5756995Z [36;1mtry:[0m
+2026-12-03T19:02:56.5757377Z [36;1m    path = pathlib.Path('packaging/install_windows.py').resolve(strict=True)[0m
+2026-12-03T19:02:56.5757964Z [36;1m    spec = importlib.util.spec_from_file_location('setup_help_verifier', path)[0m
+2026-12-03T19:02:56.5758474Z [36;1m    verifier = importlib.util.module_from_spec(spec)[0m
+2026-12-03T19:02:56.5758892Z [36;1m    spec.loader.exec_module(verifier)[0m
+2026-12-03T19:02:56.5759618Z [36;1m    raw = verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST)[0m
+2026-12-03T19:02:56.5760134Z [36;1m    manifest = verifier._manifest(core, raw)[0m
+2026-12-03T19:02:56.5760509Z [36;1m    if manifest.get('source_commit') != commit:[0m
+2026-12-03T19:02:56.5760944Z [36;1m        raise ValueError('Setup help must use the exact assembled source.')[0m
+2026-12-03T19:02:56.5761411Z [36;1m    verifier.verify(core, manifest_bytes=raw)[0m
+2026-12-03T19:02:56.5761786Z [36;1m    before = verifier._tree_files(core, core)[0m
+2026-12-03T19:02:56.5762172Z [36;1m    if os.path.lexists(core / '.venv'):[0m
+2026-12-03T19:02:56.5762608Z [36;1m        raise ValueError('Setup help requires an uninstalled core.')[0m
+2026-12-03T19:02:56.5763168Z [36;1m    report.update(bundle_manifest_sha256=hashlib.sha256(raw).hexdigest(),[0m
+2026-12-03T19:02:56.5763670Z [36;1m                  command_sha256=manifest['files']['Setup.cmd'],[0m
+2026-12-03T19:02:56.5764275Z [36;1m                  helper_sha256=manifest['files']['tools/windows-prerequisite/setup_windows_prerequisite.py'])[0m
+2026-12-03T19:02:56.5764952Z [36;1m    command = [str(pathlib.Path(os.environ['SystemRoot']) / 'System32/cmd.exe'),[0m
+2026-12-03T19:02:56.5765429Z [36;1m               '/d', '/c', '.\\Setup.cmd', '--help'][0m
+2026-12-03T19:02:56.5765818Z [36;1m    with log_path.open('xb') as output:[0m
+2026-12-03T19:02:56.5766266Z [36;1m        result = subprocess.run(command, cwd=core, input=b'\r\n', stdout=output,[0m
+2026-12-03T19:02:56.5766796Z [36;1m                                stderr=subprocess.STDOUT, timeout=90, check=False)[0m
+2026-12-03T19:02:56.5767230Z [36;1m    report['exit_code'] = result.returncode[0m
+2026-12-03T19:02:56.5767571Z [36;1m    if result.returncode != 130:[0m
+2026-12-03T19:02:56.5768074Z [36;1m        raise RuntimeError('The shipped Setup help did not stop with exit130 before installation.')[0m
+2026-12-03T19:02:56.5768610Z [36;1m    if os.path.lexists(core / '.venv'):[0m
+2026-12-03T19:02:56.5769070Z [36;1m        raise ValueError('Setup help created an application environment.')[0m
+2026-12-03T19:02:56.5771418Z [36;1m    if verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST) != raw:[0m
+2026-12-03T19:02:56.5772133Z [36;1m        raise ValueError('Setup help changed the sealed manifest.')[0m
+2026-12-03T19:02:56.5772591Z [36;1m    verifier.verify(core, manifest_bytes=raw)[0m
+2026-12-03T19:02:56.5772980Z [36;1m    if verifier._tree_files(core, core) != before:[0m
+2026-12-03T19:02:56.5773439Z [36;1m        raise ValueError('Setup help changed the bundle file inventory.')[0m
+2026-12-03T19:02:56.5773980Z [36;1m    report.update(status='PASS', application_environment_absent=True,[0m
+2026-12-03T19:02:56.5774535Z [36;1m                  sealed_payload_unchanged=True, file_inventory_unchanged=True)[0m
+2026-12-03T19:02:56.5774978Z [36;1mexcept BaseException as error:[0m
+2026-12-03T19:02:56.5775425Z [36;1m    report.update(status='FAIL', error=type(error).__name__ + ': ' + str(error))[0m
+2026-12-03T19:02:56.5775857Z [36;1m    raise[0m
+2026-12-03T19:02:56.5776099Z [36;1mfinally:[0m
+2026-12-03T19:02:56.5776345Z [36;1m    if log_path.is_file():[0m
+2026-12-03T19:02:56.5776655Z [36;1m        with log_path.open('rb') as stream:[0m
+2026-12-03T19:02:56.5777102Z [36;1m            report['stdout_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()[0m
+2026-12-03T19:02:56.5777624Z [36;1m        report['stdout_bytes'] = log_path.stat().st_size[0m
+2026-12-03T19:02:56.5778184Z [36;1m    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + '\n',[0m
+2026-12-03T19:02:56.5778736Z [36;1m                           encoding='utf-8', newline='\n')[0m
+2026-12-03T19:02:56.5779181Z [36;1m    print(json.dumps(report, ensure_ascii=False, sort_keys=True))[0m
+2026-12-03T19:02:56.5779568Z [36;1m'@[0m
+2026-12-03T19:02:56.5780184Z [36;1m$probe | python -I -B -X utf8 - $core $source 2>&1 | Tee-Object ci-results/shipped-setup-help-probe.txt[0m
+2026-12-03T19:02:56.5780756Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:02:56.5822765Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:02:56.5823154Z env:
+2026-12-03T19:02:56.5823389Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T19:02:56.5823666Z   PYTHONUTF8: 1
+2026-12-03T19:02:56.5823909Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:02:56.5824169Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:02:56.5824414Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T19:02:56.5824675Z   OMP_NUM_THREADS: 1
+2026-12-03T19:02:56.5824919Z   MKL_NUM_THREADS: 1
+2026-12-03T19:02:56.5825154Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:02:56.5825418Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T19:02:56.5825674Z   DO_NOT_TRACK: 1
+2026-12-03T19:02:56.5825990Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:02:56.5826488Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:02:56.5826980Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:02:56.5827429Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:02:56.5827874Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:02:56.5828330Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T19:02:56.5828728Z ##[endgroup]
+2026-12-03T19:03:05.4935783Z {"application_environment_absent": true, "bundle_manifest_sha256": "6d8ec31405c0a1cd4e5d5b3582bbd19b016489586033ff456d295f2501fd919c", "command_sha256": "d90dd50039ad6897b5c8d2c524dcaa8c4e6ff889fdb7b8b60ff5357fe526a5fa", "exit_code": 130, "expected_exit_code": 130, "file_inventory_unchanged": true, "helper_sha256": "6969d4f013273bbfd0d58028683c742df83dcff2fc770dfe4adc28e75099ec24", "schema": 1, "sealed_payload_unchanged": true, "source_commit": "0aa028892fb4e517fec0bef2540b0e7e42f07396", "status": "PASS", "stdout_bytes": 846, "stdout_sha256": "fdd9681885b4fda072c871fe01d37c28c987a0d9a1d29abac7319a7761a960fe"}
+2026-12-03T19:03:05.5550846Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:03:05.5551291Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:03:05.5551605Z [36;1m$work = $env:CARR_NATIVE_SETUP_WORK[0m
+2026-12-03T19:03:05.5551883Z [36;1m$core = Join-Path $work 'core'[0m
+2026-12-03T19:03:05.5552168Z [36;1m$prepared = Join-Path $work 'prepared'[0m
+2026-12-03T19:03:05.5552494Z [36;1m$python = Join-Path $core 'runtime/python.exe'[0m
+2026-12-03T19:03:05.5552902Z [36;1m$helper = Join-Path $core 'tools/native-setup/setup_local_native.py'[0m
+2026-12-03T19:03:05.5553486Z [36;1m$sourceManifest = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash[0m
+2026-12-03T19:03:05.5554103Z [36;1mif (Test-Path (Join-Path $core '.venv')) { throw 'The core was already installed.' }[0m
+2026-12-03T19:03:05.5554861Z [36;1m& $python -I -B -X utf8 $helper --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-plan.txt[0m
+2026-12-03T19:03:05.5555498Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:05.5555926Z [36;1mif (Test-Path $prepared) { throw 'Plan-only setup wrote an output.' }[0m
+2026-12-03T19:03:05.5556589Z [36;1m& $python -I -B -X utf8 $helper --download --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-prepare.txt[0m
+2026-12-03T19:03:05.5557184Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:05.5557828Z [36;1mif ((Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash -ne $sourceManifest) { throw 'The source bundle changed.' }[0m
+2026-12-03T19:03:05.5558665Z [36;1mif (Test-Path (Join-Path $core '.venv')) { throw 'Preparation installed into the source.' }[0m
+2026-12-03T19:03:05.5559321Z [36;1mif (Test-Path (Join-Path $prepared '.venv')) { throw 'Preparation installed the application implicitly.' }[0m
+2026-12-03T19:03:05.5560478Z [36;1mif (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The setup worker left its temporary native dependency loaded.' }[0m
+2026-12-03T19:03:05.5601090Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:03:05.5601421Z env:
+2026-12-03T19:03:05.5601603Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T19:03:05.5601825Z   PYTHONUTF8: 1
+2026-12-03T19:03:05.5602028Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:03:05.5602239Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:03:05.5602456Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T19:03:05.5602659Z   OMP_NUM_THREADS: 1
+2026-12-03T19:03:05.5602845Z   MKL_NUM_THREADS: 1
+2026-12-03T19:03:05.5603027Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:03:05.5603212Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T19:03:05.5603416Z   DO_NOT_TRACK: 1
+2026-12-03T19:03:05.5603682Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:05.5604128Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:03:05.5604613Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:05.5605019Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:05.5605416Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:05.5605817Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T19:03:05.5606137Z ##[endgroup]
+2026-12-03T19:03:06.2700940Z Резонанс: локальна підготовка Windows
+2026-12-03T19:03:06.2706366Z Початкова папка: D:\a\_temp\native-preinstall-acceptance\core
+2026-12-03T19:03:06.2709536Z Нова папка: D:\a\_temp\native-preinstall-acceptance\prepared
+2026-12-03T19:03:06.2713424Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T19:03:06.2716382Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T19:03:06.2721337Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T19:03:06.2725552Z Лише план: без завантажень і запису файлів. Для запуску додайте --interactive.
+2026-12-03T19:03:37.8485296Z Резонанс: локальна підготовка Windows
+2026-12-03T19:03:37.8488569Z Початкова папка: D:\a\_temp\native-preinstall-acceptance\core
+2026-12-03T19:03:37.8491263Z Нова папка: D:\a\_temp\native-preinstall-acceptance\prepared
+2026-12-03T19:03:37.8494479Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T19:03:37.8497617Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T19:03:37.8499202Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T19:03:37.8504278Z Підготовлено. Для встановлення відкрийте:
+2026-12-03T19:03:37.8506664Z D:\a\_temp\native-preinstall-acceptance\prepared\Install.cmd
+2026-12-03T19:03:37.8510107Z Ця підготовлена папка призначена для вашого локального використання.
+2026-12-03T19:03:37.9277719Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:03:37.9278318Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:03:37.9278740Z [36;1m$bundle = Join-Path $env:CARR_NATIVE_SETUP_WORK 'prepared'[0m
+2026-12-03T19:03:37.9279215Z [36;1m$bootstrap = Join-Path $bundle 'runtime/python.exe'[0m
+2026-12-03T19:03:37.9279710Z [36;1m$installed = Join-Path $bundle '.venv/Scripts/python.exe'[0m
+2026-12-03T19:03:37.9280755Z [36;1m$expectedPrograms = @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }[0m
+2026-12-03T19:03:37.9281726Z [36;1m$rules = @()[0m
+2026-12-03T19:03:37.9282227Z [36;1m$profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)[0m
+2026-12-03T19:03:37.9282995Z [36;1mtry {[0m
+2026-12-03T19:03:37.9283522Z [36;1m  Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop[0m
+2026-12-03T19:03:37.9284399Z [36;1m  if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled firewall profiles.' }[0m
+2026-12-03T19:03:37.9285122Z [36;1m  foreach ($program in $expectedPrograms) {[0m
+2026-12-03T19:03:37.9285586Z [36;1m    $rule = 'resonance-native-preinstall-' + [Guid]::NewGuid().ToString('N')[0m
+2026-12-03T19:03:37.9286478Z [36;1m    New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null[0m
+2026-12-03T19:03:37.9287221Z [36;1m    $rules += $rule[0m
+2026-12-03T19:03:37.9287471Z [36;1m  }[0m
+2026-12-03T19:03:37.9287879Z [36;1m  $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)[0m
+2026-12-03T19:03:37.9288965Z [36;1m  if ($active.Count -ne $expectedPrograms.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'The offline runtime block is not active.' }[0m
+2026-12-03T19:03:37.9290322Z [36;1m  $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })[0m
+2026-12-03T19:03:37.9291634Z [36;1m  if (@(Compare-Object ($expectedPrograms | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'The offline block does not match the bootstrap, installed interpreters and OCR executable.' }[0m
+2026-12-03T19:03:37.9292728Z [36;1m  & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object ci-results/native-offline-install.txt[0m
+2026-12-03T19:03:37.9293359Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9293901Z [36;1m  & $installed -I -B -m pip check 2>&1 | Tee-Object ci-results/native-installed-dependencies.txt[0m
+2026-12-03T19:03:37.9294442Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9295071Z [36;1m  & $installed -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object ci-results/native-installed-load.txt[0m
+2026-12-03T19:03:37.9295735Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9296289Z [36;1m  & $installed -I -B -m carr_library --self-test 2>&1 | Tee-Object ci-results/native-installed-self-test.txt[0m
+2026-12-03T19:03:37.9296857Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9297534Z [36;1m  & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object ci-results/native-installed-launchers.txt[0m
+2026-12-03T19:03:37.9298221Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9301214Z [36;1m  & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report ci-results/native-installed-launcher.json 2>&1 | Tee-Object ci-results/native-installed-launcher.txt[0m
+2026-12-03T19:03:37.9302316Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9302726Z [36;1m  $commit = (git rev-parse HEAD).Trim()[0m
+2026-12-03T19:03:37.9303730Z [36;1m  & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $commit --report ci-results/native-installed-desktop.json 2>&1 | Tee-Object ci-results/native-installed-desktop.txt[0m
+2026-12-03T19:03:37.9304755Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9305220Z [36;1m  # Add test tools only after the actual production install, dependency[0m
+2026-12-03T19:03:37.9305800Z [36;1m  # checks, launchers and desktop pass. They stay outside the transfer ZIP.[0m
+2026-12-03T19:03:37.9306508Z [36;1m  $testWheels = Join-Path $env:CARR_NATIVE_SETUP_WORK 'test-wheels'[0m
+2026-12-03T19:03:37.9307160Z [36;1m  & $installed -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9[0m
+2026-12-03T19:03:37.9307737Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9308176Z [36;1m  $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'[0m
+2026-12-03T19:03:37.9309319Z [36;1m  & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 tests/e2e/test_semantic_runtime.py tests/extract/test_ocr_language_detection.py tests/packaging/test_ocr_language_detector_inventory.py 2>&1 | Tee-Object ci-results/native-installed-models.txt[0m
+2026-12-03T19:03:37.9311255Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:03:37.9312757Z [36;1m  @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; ordinary_native_launch='PASS'; desktop='PASS'; semantic_inference='PASS'; ocr_language_detection='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json[0m
+2026-12-03T19:03:37.9314186Z [36;1m} finally {[0m
+2026-12-03T19:03:37.9314682Z [36;1m  foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }[0m
+2026-12-03T19:03:37.9315239Z [36;1m  foreach ($profile in $profilesBefore) {[0m
+2026-12-03T19:03:37.9315851Z [36;1m    Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue[0m
+2026-12-03T19:03:37.9316390Z [36;1m  }[0m
+2026-12-03T19:03:37.9316613Z [36;1m}[0m
+2026-12-03T19:03:37.9357534Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:03:37.9357957Z env:
+2026-12-03T19:03:37.9358192Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T19:03:37.9358473Z   PYTHONUTF8: 1
+2026-12-03T19:03:37.9358742Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:03:37.9359017Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:03:37.9359299Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T19:03:37.9359630Z   OMP_NUM_THREADS: 1
+2026-12-03T19:03:37.9359884Z   MKL_NUM_THREADS: 1
+2026-12-03T19:03:37.9360121Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:03:37.9360359Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T19:03:37.9360612Z   DO_NOT_TRACK: 1
+2026-12-03T19:03:37.9360926Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:37.9361438Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:03:37.9361956Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:37.9362402Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:37.9362846Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:03:37.9363306Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T19:03:37.9363682Z ##[endgroup]
+2026-12-03T19:03:45.4250513Z Verifying complete. Creating the application environment.
+2026-12-03T19:03:47.8706300Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmpz8sp9i_d
+2026-12-03T19:03:47.8893736Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpz8sp9i_d\setuptools-79.0.1-py3-none-any.whl
+2026-12-03T19:03:47.9011484Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpz8sp9i_d\pip-26.3-py3-none-any.whl
+2026-12-03T19:03:48.0653515Z Installing collected packages: setuptools, pip
+2026-12-03T19:03:50.0451478Z 
+2026-12-03T19:03:50.0462139Z Successfully installed pip-26.3 setuptools-79.0.1
+2026-12-03T19:03:51.6233884Z Looking in links: file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/annotated_doc-0.0.7-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/annotated_types-0.8.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/anyio-4.16.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/bibtexparser-2.1.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/certifi-2026.11.20-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/cffi-2.1.1-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/colorama-0.4.6-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/comtypes-1.5.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/cryptography-50.0.2-cp311-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/defusedxml-0.7.1-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/fastembed-0.9.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/filelock-3.29.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/flatbuffers-25.12.19-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/fsspec-2026.9.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/h11-0.16.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/hf_xet-1.8.0-cp38-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/httpcore-1.0.9-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/httpx-0.28.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/huggingface_hub-1.16.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/idna-3.20-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/loguru-0.7.3-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/lxml-6.1.3-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/markdown_it_py-4.3.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/mdurl-0.1.2-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/mmh3-5.3.1-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/onnxruntime-1.32.0-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/packaging-26.4-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pillow-13.0.0-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/platformdirs-4.10.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/protobuf-7.36.2-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/py3langid-0.4.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pycparser-3.12-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pydantic-2.14.4-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pydantic_core-2.50.5-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pygments-2.21.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pylatexenc-2.11-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pypdf-7.1.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/python_docx-1.2.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/pyyaml-6.0.4-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/requests-2.34.2-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/rich-15.0.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/shellingham-1.5.4-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/spylls-0.1.7%2Bcarr.1-py2.py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/tokenizers-0.23.3-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/tqdm-4.70.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/typer-0.29.3-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/typing_inspection-0.4.5-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/urllib3-2.8.0-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/win32_setctime-1.2.1-py3-none-any.whl, file:///D:/a/_temp/native-preinstall-acceptance/prepared/wheelhouse/wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T19:03:51.6433442Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\annotated_doc-0.0.7-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 58))
+2026-12-03T19:03:51.6546539Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\annotated_types-0.8.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 59))
+2026-12-03T19:03:51.6632873Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\anyio-4.16.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 60))
+2026-12-03T19:03:51.6771006Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 61))
+2026-12-03T19:03:51.6871433Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\certifi-2026.11.20-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 62))
+2026-12-03T19:03:51.6954947Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 63))
+2026-12-03T19:03:51.7042371Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 64))
+2026-12-03T19:03:51.7149368Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\colorama-0.4.6-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 65))
+2026-12-03T19:03:51.7237563Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\comtypes-1.5.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 66))
+2026-12-03T19:03:51.7331144Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 67))
+2026-12-03T19:03:51.7496664Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 68))
+2026-12-03T19:03:51.7597355Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\fastembed-0.9.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 69))
+2026-12-03T19:03:51.7698096Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\filelock-3.29.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 70))
+2026-12-03T19:03:51.7884436Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\flatbuffers-25.12.19-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 71))
+2026-12-03T19:03:51.7964492Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\fsspec-2026.9.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 72))
+2026-12-03T19:03:51.8150730Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\h11-0.16.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 73))
+2026-12-03T19:03:51.8236814Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\hf_xet-1.8.0-cp38-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 74))
+2026-12-03T19:03:51.8396590Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\httpcore-1.0.9-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 75))
+2026-12-03T19:03:51.8491490Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\httpx-0.28.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 76))
+2026-12-03T19:03:51.8586140Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\huggingface_hub-1.16.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 77))
+2026-12-03T19:03:51.8894463Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\idna-3.20-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 78))
+2026-12-03T19:03:51.8981281Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\loguru-0.7.3-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 79))
+2026-12-03T19:03:51.9111406Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 80))
+2026-12-03T19:03:51.9286967Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\markdown_it_py-4.3.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 81))
+2026-12-03T19:03:51.9396156Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\mdurl-0.1.2-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 82))
+2026-12-03T19:03:51.9474982Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\mmh3-5.3.1-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 83))
+2026-12-03T19:03:51.9580285Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\numpy-2.3.5-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 84))
+2026-12-03T19:03:52.0051506Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 85))
+2026-12-03T19:03:52.0469766Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\packaging-26.4-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 86))
+2026-12-03T19:03:52.0626039Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 87))
+2026-12-03T19:03:52.0991158Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\platformdirs-4.10.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 88))
+2026-12-03T19:03:52.1154219Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\protobuf-7.36.2-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 89))
+2026-12-03T19:03:52.1318227Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 90))
+2026-12-03T19:03:52.1420416Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\py3langid-0.4.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 91))
+2026-12-03T19:03:52.1612483Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pycparser-3.12-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 92))
+2026-12-03T19:03:52.1700080Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pydantic-2.14.4-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 93))
+2026-12-03T19:03:52.1839086Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 94))
+2026-12-03T19:03:52.1971881Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pygments-2.21.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 95))
+2026-12-03T19:03:52.2093950Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 96))
+2026-12-03T19:03:52.2179732Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pypdf-7.1.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 97))
+2026-12-03T19:03:52.2289126Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 98))
+2026-12-03T19:03:52.2501511Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\python_docx-1.2.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 99))
+2026-12-03T19:03:52.2595359Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\pyyaml-6.0.4-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 100))
+2026-12-03T19:03:52.2685138Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 101))
+2026-12-03T19:03:52.2777555Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\requests-2.34.2-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 102))
+2026-12-03T19:03:52.2871696Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\rich-15.0.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 103))
+2026-12-03T19:03:52.2971734Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\shellingham-1.5.4-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 104))
+2026-12-03T19:03:52.3055214Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\spylls-0.1.7+carr.1-py2.py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 105))
+2026-12-03T19:03:52.3145068Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\tokenizers-0.23.3-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 106))
+2026-12-03T19:03:52.3290747Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\tqdm-4.70.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 107))
+2026-12-03T19:03:52.3416319Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\typer-0.29.3-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 108))
+2026-12-03T19:03:52.3507468Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 109))
+2026-12-03T19:03:52.3594634Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\typing_inspection-0.4.5-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 110))
+2026-12-03T19:03:52.3676646Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\universal_research_library-0.2.0.dev3-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 111))
+2026-12-03T19:03:52.3876388Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\urllib3-2.8.0-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 112))
+2026-12-03T19:03:52.3968719Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\win32_setctime-1.2.1-py3-none-any.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 113))
+2026-12-03T19:03:52.4053782Z Processing D:\a\_temp\native-preinstall-acceptance\prepared\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\native-preinstall-acceptance\prepared\.venv\carr-install-7dmgiktk\install.lock (line 114))
+2026-12-03T19:03:52.5201658Z Installing collected packages: pylatexenc, flatbuffers, wxpython, win32-setctime, urllib3, universal-research-library, typing-inspection, typing-extensions, typer, tqdm, tokenizers, spylls, shellingham, rich, requests, quickjs-ng, pyyaml, python-docx, pypdfium2, pypdf, pygments, pydantic-core, pydantic, pycparser, py3langid, py-rust-stemmers, protobuf, platformdirs, pillow, packaging, onnxruntime, numpy, mmh3, mdurl, markdown-it-py, lxml, loguru, idna, huggingface-hub, httpx, httpcore, hf-xet, h11, fsspec, filelock, fastembed, defusedxml, cryptography, comtypes, colorama, charset-normalizer, cffi, certifi, bibtexparser, anyio, annotated-types, annotated-doc
+2026-12-03T19:04:04.7469350Z 
+2026-12-03T19:04:04.7507875Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 spylls-0.1.7+carr.1 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-03T19:04:05.5627878Z No broken requirements found.
+2026-12-03T19:04:07.2469483Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension", "ONNX Runtime offline initialization", "tokenizers native extension", "bundled OCR engine"], "semantic": {"status": "PASS", "telemetry": "disabled", "inference": "NOT_RUN"}, "ocr": {"status": "PASS", "engine": "tesseract 5.5.4", "languages": ["eng", "osd", "slk", "ukr"], "runtime": "portable", "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c", "synthetic_recognition": "RESEARCH", "platform": "win32", "windows_execution": "PASS"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T19:04:09.4815918Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T19:04:10.1897049Z {"spelling": "0.1.7+carr.1", "source_files": 21}
+2026-12-03T19:04:10.2124851Z Installation complete. Open ResearchLibrary.exe. Research data has not been changed.
+2026-12-03T19:04:10.9578817Z No broken requirements found.
+2026-12-03T19:04:12.5045792Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension", "ONNX Runtime offline initialization", "tokenizers native extension", "bundled OCR engine"], "semantic": {"status": "PASS", "telemetry": "disabled", "inference": "NOT_RUN"}, "ocr": {"status": "PASS", "engine": "tesseract 5.5.4", "languages": ["eng", "osd", "slk", "ukr"], "runtime": "portable", "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c", "synthetic_recognition": "RESEARCH", "platform": "win32", "windows_execution": "PASS"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T19:04:14.7172590Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T19:04:21.0163042Z {"status":"PASS","checks":4,"cases":["ResearchLibrary.cmd: incomplete install rejected","CheckInstallation.cmd: incomplete install rejected","ResearchLibrary.cmd: completed install passed","CheckInstallation.cmd: completed install passed"],"nvda":"NOT_RUN"}
+2026-12-03T19:04:35.4804727Z [31;1mTraceback (most recent call last):[0m
+2026-12-03T19:04:35.4812548Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\packaging\native-launcher\probe_installed_windows.py", line 281, in <module>[0m
+2026-12-03T19:04:35.4818228Z [31;1m    report = inspect_installed(args.bundle_root.resolve(strict=True),[0m
+2026-12-03T19:04:35.4823556Z [31;1m             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4829586Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\packaging\native-launcher\probe_installed_windows.py", line 266, in inspect_installed[0m
+2026-12-03T19:04:35.4834443Z [31;1m    ordinary = observe_ordinary_launch(bundle, language='en',[0m
+2026-12-03T19:04:35.4839527Z [31;1m               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4848143Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\packaging\native-launcher\probe_installed_windows.py", line 188, in observe_ordinary_launch[0m
+2026-12-03T19:04:35.4852423Z [31;1m    rows = children(process.pid)[0m
+2026-12-03T19:04:35.4857350Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4863272Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\packaging\native-launcher\probe_installed_windows.py", line 125, in children[0m
+2026-12-03T19:04:35.4868101Z [31;1m    raw = subprocess.check_output([str(powershell), '-NoProfile', '-NonInteractive',[0m
+2026-12-03T19:04:35.4872802Z [31;1m          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4878068Z [31;1m  File "D:\a\_temp\native-preinstall-acceptance\prepared\runtime\Lib\subprocess.py", line 466, in check_output[0m
+2026-12-03T19:04:35.4883048Z [31;1m    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,[0m
+2026-12-03T19:04:35.4887887Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4893127Z [31;1m  File "D:\a\_temp\native-preinstall-acceptance\prepared\runtime\Lib\subprocess.py", line 550, in run[0m
+2026-12-03T19:04:35.4897925Z [31;1m    stdout, stderr = process.communicate(input, timeout=timeout)[0m
+2026-12-03T19:04:35.4902673Z [31;1m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4907994Z [31;1m  File "D:\a\_temp\native-preinstall-acceptance\prepared\runtime\Lib\subprocess.py", line 1209, in communicate[0m
+2026-12-03T19:04:35.4912778Z [31;1m    stdout, stderr = self._communicate(input, endtime, timeout)[0m
+2026-12-03T19:04:35.4917722Z [31;1m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T19:04:35.4923088Z [31;1m  File "D:\a\_temp\native-preinstall-acceptance\prepared\runtime\Lib\subprocess.py", line 1630, in _communicate[0m
+2026-12-03T19:04:35.4927657Z [31;1m    raise TimeoutExpired(self.args, orig_timeout)[0m
+2026-12-03T19:04:35.4937141Z [31;1msubprocess.TimeoutExpired: Command '['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$ErrorActionPreference=\'Stop\'; [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); @(Get-CimInstance Win32_Process -Filter "ParentProcessId = 508 AND Name = \'python.exe\'" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress']' timed out after 10 seconds[0m
+2026-12-03T19:04:36.3449244Z ##[error]Process completed with exit code 1.
+2026-12-03T19:04:36.3637015Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:04:36.3637472Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:04:36.3638122Z [36;1m$plan = Join-Path (Get-Location).Path 'ci-results/delivery-standard-installer/musicgen-installed/egress-plan.json'[0m
+2026-12-03T19:04:36.3638838Z [36;1mif (Test-Path -LiteralPath $plan -PathType Leaf) {[0m
+2026-12-03T19:04:36.3639369Z [36;1m  $p = Get-Content -LiteralPath $plan -Raw -Encoding UTF8 | ConvertFrom-Json[0m
+2026-12-03T19:04:36.3640055Z [36;1m  $expected = '^Res05-User-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '-[a-f0-9]{32}$'[0m
+2026-12-03T19:04:36.3641065Z [36;1m  if ($p.schema -cne 'res05-owned-program-egress/1' -or $p.prefix -cnotmatch $expected -or @($p.programs).Count -ne 5) { throw 'Refusing another run''s egress cleanup plan.' }[0m
+2026-12-03T19:04:36.3642026Z [36;1m  0..4 | ForEach-Object {[0m
+2026-12-03T19:04:36.3642287Z [36;1m    $name = $p.prefix + '-' + $_[0m
+2026-12-03T19:04:36.3642761Z [36;1m    $existing = @(Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue)[0m
+2026-12-03T19:04:36.3643375Z [36;1m    if ($existing.Count -gt 1) { throw 'Owned egress rule identity is ambiguous.' }[0m
+2026-12-03T19:04:36.3643979Z [36;1m    if ($existing.Count -eq 1) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }[0m
+2026-12-03T19:04:36.3644413Z [36;1m  }[0m
+2026-12-03T19:04:36.3644579Z [36;1m}[0m
+2026-12-03T19:04:36.3684261Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:04:36.3684612Z env:
+2026-12-03T19:04:36.3684809Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T19:04:36.3685047Z   PYTHONUTF8: 1
+2026-12-03T19:04:36.3685248Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:04:36.3685482Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:04:36.3685715Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T19:04:36.3685925Z   OMP_NUM_THREADS: 1
+2026-12-03T19:04:36.3686119Z   MKL_NUM_THREADS: 1
+2026-12-03T19:04:36.3686319Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:04:36.3686523Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T19:04:36.3686731Z   DO_NOT_TRACK: 1
+2026-12-03T19:04:36.3687008Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.3687479Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:04:36.3687950Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.3688413Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.3688887Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.3689427Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T19:04:36.3689827Z ##[endgroup]
+2026-12-03T19:04:36.7439872Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T19:04:36.7440360Z with:
+2026-12-03T19:04:36.7440729Z   name: native-preinstall-qualification-0aa028892fb4e517fec0bef2540b0e7e42f07396
+2026-12-03T19:04:36.7441176Z   path: carr-library/ci-results/
+2026-12-03T19:04:36.7441413Z   if-no-files-found: error
+2026-12-03T19:04:36.7441629Z   retention-days: 7
+2026-12-03T19:04:36.7441817Z   compression-level: 6
+2026-12-03T19:04:36.7442003Z   overwrite: false
+2026-12-03T19:04:36.7442192Z   include-hidden-files: false
+2026-12-03T19:04:36.7442409Z   archive: true
+2026-12-03T19:04:36.7442569Z env:
+2026-12-03T19:04:36.7442735Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T19:04:36.7442942Z   PYTHONUTF8: 1
+2026-12-03T19:04:36.7443118Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:04:36.7443321Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:04:36.7443537Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T19:04:36.7443731Z   OMP_NUM_THREADS: 1
+2026-12-03T19:04:36.7443955Z   MKL_NUM_THREADS: 1
+2026-12-03T19:04:36.7444145Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:04:36.7444327Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T19:04:36.7444526Z   DO_NOT_TRACK: 1
+2026-12-03T19:04:36.7444783Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.7445222Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:04:36.7445652Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.7446049Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.7446437Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:04:36.7446831Z   CARR_NATIVE_SETUP_WORK: D:\a\_temp\native-preinstall-acceptance
+2026-12-03T19:04:36.7447155Z ##[endgroup]
+2026-12-03T19:04:36.9256247Z With the provided path, there will be 18 files uploaded
+2026-12-03T19:04:36.9262163Z Artifact name is valid!
+2026-12-03T19:04:36.9264083Z Root directory input is valid!
+2026-12-03T19:04:37.1412430Z Uploading artifact: native-preinstall-qualification-0aa028892fb4e517fec0bef2540b0e7e42f07396.zip
+2026-12-03T19:04:37.1452754Z Beginning upload of artifact content to blob storage
+2026-12-03T19:04:37.2378624Z Uploaded bytes 12602
+2026-12-03T19:04:37.2536383Z Finished uploading artifact content to blob storage!
+2026-12-03T19:04:37.2537472Z SHA256 digest of uploaded artifact is c9a110478639d833ab8e2c0c12d94e6fe211388465ae825e2f91d277314c3d64
+2026-12-03T19:04:37.2538368Z Finalizing artifact upload
+2026-12-03T19:04:37.6456252Z Artifact native-preinstall-qualification-0aa028892fb4e517fec0bef2540b0e7e42f07396 successfully finalized. Artifact ID 15762368957
+2026-12-03T19:04:37.6458392Z Artifact native-preinstall-qualification-0aa028892fb4e517fec0bef2540b0e7e42f07396 has been successfully uploaded! Final size is 12602 bytes. Artifact ID is 15762368957
+2026-12-03T19:04:37.6464202Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47177344094/artifacts/15762368957
+2026-12-03T19:04:37.6789509Z Post job cleanup.
+2026-12-03T19:04:37.9294362Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:04:37.9597315Z git version 2.56.1.windows.1
+2026-12-03T19:04:37.9671499Z Temporarily overriding HOME='D:\a\_temp\ea2c5e7d-4355-4a2d-98ea-69ae6d9ac8ea' before making global git config changes
+2026-12-03T19:04:37.9673621Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:04:37.9686497Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:04:38.0119507Z Removing SSH command configuration
+2026-12-03T19:04:38.0136302Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:04:38.0518198Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:04:38.5724455Z Removing HTTP extra header
+2026-12-03T19:04:38.5738560Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:04:38.6088312Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:04:39.1450193Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:04:39.1465541Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:04:39.1789116Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:04:39.7586980Z Cleaning up orphan processes

@@ -1,0 +1,51 @@
+{
+  "schema": "res02-native-process-query-local-contracts/1",
+  "status": "PASS",
+  "source_base": "0aa028892fb4e517fec0bef2540b0e7e42f07396",
+  "original_native_failure": "6705c9ad49759d519d42c3b3e5f1c4a76bc51b80",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "platform": "linux",
+  "counts": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "29",
+    "time": "0.062",
+    "timestamp": "2026-12-03T19:14:53.210818+00:00",
+    "hostname": "0d53992ecbae"
+  },
+  "compile": "PASS",
+  "python311_grammar": "PASS",
+  "files": {
+    "carr-library/packaging/native-launcher/probe_installed_windows.py": {
+      "blob": "ef138a72fb04c83ad26628ec07dab86372a4152f",
+      "bytes": 16545,
+      "sha256": "5ec9dfaeb6af604b679dca69d19ec29cea1a5438634b4f209bb4c459f0bf6984",
+      "baseline_blob": "e9fda613e44772d77d568a8642263a1156c815cd",
+      "old_prefix_exact": null
+    },
+    "carr-library/tests/packaging/test_installed_desktop_probe.py": {
+      "blob": "50f60ba144abf3d18dad9dd13c765c4645e3e431",
+      "bytes": 14095,
+      "sha256": "8258ad153d7498ddcbd725de721bcda0973c3587733e490349ce5e0ce7510acc",
+      "baseline_blob": "1db320d6512199c015be6bfed1561ad65fcba330",
+      "old_prefix_exact": true
+    }
+  },
+  "full_original_stdout": "76e88fa86547346bf2c0a497bfb7607f098dd5df",
+  "junit": "8570a6c5596bdaa10332771d5f7151702dd84054",
+  "actual_windows": "NOT_RUN",
+  "policy": "A timed-out CIM query supplies no identity and is logged; a future observation must succeed before the unchanged75-second deadline. No other exception is retried. Chain/argument/path/retained handle/private Job/window/menu/close predicates remain required.",
+  "source_before": {
+    "carr-library/packaging/native-launcher/probe_installed_windows.py": "ef138a72fb04c83ad26628ec07dab86372a4152f",
+    "carr-library/tests/packaging/test_installed_desktop_probe.py": "50f60ba144abf3d18dad9dd13c765c4645e3e431"
+  },
+  "source_after": {
+    "carr-library/packaging/native-launcher/probe_installed_windows.py": "ef138a72fb04c83ad26628ec07dab86372a4152f",
+    "carr-library/tests/packaging/test_installed_desktop_probe.py": "50f60ba144abf3d18dad9dd13c765c4645e3e431"
+  },
+  "process_exit": 0,
+  "full_original_stderr": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+  "retention": "Direct subprocess stdout/stderr byte capture and parsed JUnit; exact before/after source identity. This capture supersedes earlier transcript-copy raw."
+}

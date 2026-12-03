@@ -1,0 +1,94 @@
+{
+  "schema": "resonance-final-receiver-retarget-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "scope": "Independent exact reverse-only review of the eca wrapper/workflow identity retarget; all transport and verifier behavior unchanged.",
+  "wrapper": {
+    "baseline": "63f2285e0e96918b5a372b6de7aaede4ee8ab5f9",
+    "candidate": "df86c4689ca23eb13e89aebc592999d37686e316",
+    "replacements": [
+      {
+        "old": "0aa028892fb4e517fec0bef2540b0e7e42f07396",
+        "new": "eca26358136e03ddb7bd32270c90a51643cdb2b9",
+        "occurrences": 1
+      },
+      {
+        "old": "f5e1589162392d09d31645e35982d50956d19004",
+        "new": "bf4f477a7dc41289b04f8b4c07509ce05fdc4776",
+        "occurrences": 1
+      },
+      {
+        "old": "b424d3f6160ac21b0c4120c44b27ea496f28441e",
+        "new": "8351cd3f1570a4d86ff89bb0789b6eb310fb0e0c",
+        "occurrences": 1
+      },
+      {
+        "old": "47177344094",
+        "new": "47183570037",
+        "occurrences": 1
+      },
+      {
+        "old": "47177344058",
+        "new": "47183570123",
+        "occurrences": 1
+      },
+      {
+        "old": "47177344083",
+        "new": "47183570097",
+        "occurrences": 1
+      },
+      {
+        "old": "47177344085",
+        "new": "47183570073",
+        "occurrences": 1
+      },
+      {
+        "old": "resonance/res02-complete-integrated-20261203-0f16",
+        "new": "resonance/res02-complete-final-20261203-0f16",
+        "occurrences": 1
+      }
+    ],
+    "reverse_exact": true
+  },
+  "workflow": {
+    "baseline": "b473313dab0200191415d61ddf122c4e63f7b993",
+    "candidate": "cca64797205a8f7be5f0cc2f81f19bcae3a13a2d",
+    "old_wrapper_pin": "63f2285e0e96918b5a372b6de7aaede4ee8ab5f9",
+    "new_wrapper_pin": "df86c4689ca23eb13e89aebc592999d37686e316",
+    "occurrences": 1,
+    "reverse_exact": true
+  },
+  "artifact_binding": null,
+  "offline_receiver": "da1836dcd2d0ea9753a27050a687db983fb876c5",
+  "transport_source": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+  "private_join_approval": null,
+  "identity": {
+    "source": "eca26358136e03ddb7bd32270c90a51643cdb2b9",
+    "root_tree": "bf4f477a7dc41289b04f8b4c07509ce05fdc4776",
+    "product_tree": "8351cd3f1570a4d86ff89bb0789b6eb310fb0e0c",
+    "branch": "resonance/res02-complete-final-20261203-0f16",
+    "runs": {
+      "carr": 47183570037,
+      "nvda": 47183570123,
+      "voices": 47183570097,
+      "editions": 47183570073
+    }
+  },
+  "validation": {
+    "wrapper_unique_literal_reversals": 8,
+    "workflow_unique_literal_reversals": 1,
+    "reverse_whole_file_byte_equality": true,
+    "other_receiver_and_transport_logic": "BYTE_UNCHANGED",
+    "native_job_ownership": {
+      "job_id": 144529214104,
+      "independent_initial_api_source_branch_attempt_match": true,
+      "status_at_initial_read": "in_progress"
+    },
+    "complete_source_and_four_run_api_binding": "Separately verified by parent/catalog; no duplicate API sweep performed by this reviewer.",
+    "tests_or_native_rerun": "NONE",
+    "actual_product_archive": "UNBOUND",
+    "actual_receiver_execution": "NOT_RUN",
+    "private_join": "UNBOUND",
+    "refs_or_runs_written": false
+  }
+}

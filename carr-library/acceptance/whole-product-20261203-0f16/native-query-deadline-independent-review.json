@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "files": [
+    {
+      "path": "carr-library/packaging/native-launcher/probe_installed_windows.py",
+      "baseline": "e9fda613e44772d77d568a8642263a1156c815cd",
+      "candidate": "ef138a72fb04c83ad26628ec07dab86372a4152f"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_desktop_probe.py",
+      "baseline": "1db320d6512199c015be6bfed1561ad65fcba330",
+      "candidate": "50f60ba144abf3d18dad9dd13c765c4645e3e431"
+    }
+  ],
+  "exact_verification": {
+    "reverse_exact": true,
+    "unique_hunks": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "old_test_prefix_exact": true,
+    "added_functions": [
+      "test_process_inventory_timeout_is_not_identity_and_can_be_reobserved_within_deadline",
+      "test_process_inventory_does_not_start_another_query_after_launch_deadline",
+      "test_process_inventory_last_attempt_is_capped_by_remaining_launch_budget",
+      "test_process_inventory_non_timeout_failure_is_not_retried_or_accepted",
+      "test_process_inventory_malformed_or_ambiguous_results_remain_failures"
+    ],
+    "new_cases_by_parameter_expansion": 8,
+    "old_cases": 21,
+    "new_module_cases": 29,
+    "existing_launch_deadline_75_preserved": true,
+    "same_close_wait_20_preserved": true,
+    "all_other_probe_content_exact": true
+  },
+  "findings": [
+    "The identical trusted PowerShell/CIM query is extracted into query_python_children; its selectors, selected fields, UTF8-BOM decoding,65536-byte cap and at-most-one-row guard are unchanged.",
+    "Every call computes remaining time from the caller's existing absolute75-second deadline; timeout is min(10,remaining), and an expired budget starts no query.",
+    "Only subprocess.TimeoutExpired becomes an incomplete observation. It logs a small JSON timeout record and flushes the existing exclusively created binary launcher log, then returns no identity.",
+    "The existing outer polling loop still requires validated process identity, retained live process handles in the private Job, exact interpreter/arguments, owned visible title and menus, and ordinary Close. No timeout is accepted as a successful identity.",
+    "Non-timeout process failures, malformed JSON, oversized data and ambiguous inventories still raise. No broad exception swallowing or synthetic valid row was introduced.",
+    "The launch deadline75, close wait20, launcher failure check and finally cleanup.stop_owned_process are byte-preserved. The broader step/parent bounds are untouched.",
+    "The complete old test module is an exact byte prefix. Five new test functions expand to eight cases covering transient timeout then real data, no query at/after deadline, remaining-budget cap, non-timeout propagation, and invalid/ambiguous/oversized refusal."
+  ],
+  "independent_primary_runtime_check": {
+    "repository": "python/cpython",
+    "ref": "v3.11.18",
+    "path": "Lib/subprocess.py",
+    "blob": "1d17ae3608a51aaf7de5629f69d1f7ee42cdd3d1",
+    "url": "https://github.com/python/cpython/blob/v3.11.18/Lib/subprocess.py",
+    "behavior": "check_output delegates to run. On TimeoutExpired, run kills the query subprocess; Windows then communicates to drain its output before re-raising. The context manager retains normal child cleanup."
+  },
+  "observed_original_failure": {
+    "source": "0aa028892fb4e517fec0bef2540b0e7e42f07396",
+    "run_id": 47177344094,
+    "job_id": 144506724441,
+    "raw_blob": "5a7df344b78b6feeab67daf24bdc98121347eb58",
+    "outcome_blob": "6705c9ad49759d519d42c3b3e5f1c4a76bc51b80",
+    "exact_failure": "The first CIM child inventory query exceeded10seconds during ordinary launch observation.",
+    "why_the_query_timed_out": "UNDETERMINED; no cold-start or application-failure claim."
+  },
+  "execution": {
+    "author_reported_local": "Complete29 cases PASS on Linux Python3.12, compile and3.11 grammar PASS.",
+    "reviewer_duplicate_tests": "NOT_RUN",
+    "corrected_native_windows": "NOT_RUN",
+    "musicgen_periodic_traceback_change_in0aa": "NOT_RUN: previous job failed before that phase.",
+    "refs_or_runs_created": false
+  }
+}

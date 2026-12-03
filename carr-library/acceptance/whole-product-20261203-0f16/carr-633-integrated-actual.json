@@ -1,0 +1,399 @@
+{
+  "schema": "res633-integrated-windows-outcome/1",
+  "status": "ACTUAL_FAILURE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "6330a6669101a5ae5c474fee3399a3b34491f039",
+  "source_tree": "ab058b4b08803079613884ebc5901186ed4db957",
+  "product_tree": "09dc0b90b6d5cae4137b9378dc2c3b704f43dd01",
+  "workflow": {
+    "path": ".github/workflows/carr-windows.yml",
+    "blob": "a7b72d9f094836e32c859cf873f36939a2d8379f",
+    "run_id": 47167291913,
+    "attempt": 1,
+    "branch": "resonance/res02-complete-final-20261203-0f16",
+    "conclusion": "failure"
+  },
+  "job": {
+    "id": 144470759808,
+    "name": "Windows x64 / CPython 3.11 / integrated desktop",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "raw_log": {
+    "blob": "a40f0c9044d0bd4e688132bc8d252b1fa5c481d6",
+    "sha256": "f22d7c6b138650b2861b99c602af5c7acd30ac4a753c3d846d554c477b5e3e6c",
+    "bytes": 4917202
+  },
+  "environment": {
+    "platform": "win32",
+    "python": "3.11.9",
+    "pytest": "9.0.2",
+    "wxPython": "4.2.4",
+    "python_path": "D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe",
+    "source": "Actual raw runner/pytest records; not local execution",
+    "actual_wx_versions": [
+      "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    ]
+  },
+  "first_failed_step": {
+    "number": 47,
+    "name": "Run required integrated source workflows",
+    "actual_exit": 1,
+    "observed_finished_at": "2026-12-03T18:58:23.0601916Z"
+  },
+  "main_source_cohort": {
+    "log_line": 34112,
+    "time": "2026-12-03T18:58:23.0249610Z",
+    "suites": 303,
+    "passed": 302,
+    "failed": 1,
+    "distinct_module_paths": 303,
+    "junit_passed": 7852,
+    "junit_failed": 4,
+    "junit_skipped": 0
+  },
+  "failure": {
+    "module": "tests/audio/test_cache_retained_readers.py",
+    "baseline_blob": "6017b9fd1c5a4c00041c89bcf86d8eb82ed92da7",
+    "same_blob_on_next_0aa": true,
+    "tests": {
+      "passed": 2,
+      "failed": 4,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 2.55
+    },
+    "function": "test_late_child_writer_never_changes_an_admitted_snapshot",
+    "parameters": [
+      "receipt",
+      "audio",
+      "midi",
+      "music"
+    ],
+    "observed": [
+      {
+        "outcome": "blocked",
+        "errno": 13,
+        "winerror": null
+      }
+    ],
+    "expected_before_correction": [
+      {
+        "outcome": "blocked",
+        "errno": 13,
+        "winerror": 32
+      }
+    ],
+    "assertion": "The exact writer-result dictionary differed only in winerror metadata.",
+    "already_executed_in_each_failed_case": [
+      "Real admitted cache.get returned expected audio/receipt",
+      "Real isolated Path.open('r+b') writer was blocked with errno13"
+    ],
+    "after_failing_assertion": "Unchanged-file assertion, quarantine absence, post-release real write, restored cache reread were NOT_RUN in these four failed cases.",
+    "production_failure_proven": false,
+    "classification": "Incorrect expected Windows CRT error metadata; existing production deny-write behavior was observed, complete case still FAIL."
+  },
+  "strict_cohorts": [
+    {
+      "index": 1,
+      "workflow_step": 6,
+      "step_name": "Require complete local native setup and unchanged transfer boundaries",
+      "log_line": 1254,
+      "time": "2026-12-03T17:59:29.3146211Z",
+      "suites": 16,
+      "passed": 16,
+      "failed": 0,
+      "distinct_module_paths": 16,
+      "junit_passed": 556,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 2,
+      "workflow_step": 9,
+      "step_name": "Require supplied-worker supervision, receipt, recovery and UI contracts",
+      "log_line": 2213,
+      "time": "2026-12-03T18:01:05.4670018Z",
+      "suites": 14,
+      "passed": 14,
+      "failed": 0,
+      "distinct_module_paths": 14,
+      "junit_passed": 609,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 3,
+      "workflow_step": 10,
+      "step_name": "Require shared tasks, V5 publication, local profiles and scoped reading contracts",
+      "log_line": 7392,
+      "time": "2026-12-03T18:09:47.2677874Z",
+      "suites": 120,
+      "passed": 120,
+      "failed": 0,
+      "distinct_module_paths": 120,
+      "junit_passed": 2865,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 4,
+      "workflow_step": 12,
+      "step_name": "Require complete measured audio export receipts after sealed FFmpeg preparation",
+      "log_line": 7493,
+      "time": "2026-12-03T18:10:04.5565718Z",
+      "suites": 1,
+      "passed": 1,
+      "failed": 0,
+      "distinct_module_paths": 1,
+      "junit_passed": 15,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 5,
+      "workflow_step": 13,
+      "step_name": "Require the actual local HTTP planning fixture within numeric loopback",
+      "log_line": 7616,
+      "time": "2026-12-03T18:10:58.3596530Z",
+      "suites": 2,
+      "passed": 2,
+      "failed": 0,
+      "distinct_module_paths": 2,
+      "junit_passed": 57,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 6,
+      "workflow_step": 21,
+      "step_name": "Retain explicit core-only fallback and offline startup coverage",
+      "log_line": 8211,
+      "time": "2026-12-03T18:11:31.1517201Z",
+      "suites": 2,
+      "passed": 2,
+      "failed": 0,
+      "distinct_module_paths": 2,
+      "junit_passed": 8,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 7,
+      "workflow_step": 24,
+      "step_name": "Require Windows OCR script models and reviewed publication boundaries early",
+      "log_line": 8763,
+      "time": "2026-12-03T18:14:11.5179490Z",
+      "suites": 4,
+      "passed": 4,
+      "failed": 0,
+      "distinct_module_paths": 4,
+      "junit_passed": 235,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 8,
+      "workflow_step": 25,
+      "step_name": "Require actual capture, clip rendering and synchronized publication recovery",
+      "log_line": 9689,
+      "time": "2026-12-03T18:23:27.2317459Z",
+      "suites": 24,
+      "passed": 24,
+      "failed": 0,
+      "distinct_module_paths": 24,
+      "junit_passed": 466,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 9,
+      "workflow_step": 44,
+      "step_name": "Require assistant modules with exact native and local-network scopes",
+      "log_line": 11294,
+      "time": "2026-12-03T18:25:45.4975647Z",
+      "suites": 1,
+      "passed": 1,
+      "failed": 0,
+      "distinct_module_paths": 1,
+      "junit_passed": 26,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 10,
+      "workflow_step": 46,
+      "step_name": "Require complete managed translation and HTTPS source lifecycles",
+      "log_line": 20010,
+      "time": "2026-12-03T18:34:20.9356368Z",
+      "suites": 2,
+      "passed": 2,
+      "failed": 0,
+      "distinct_module_paths": 2,
+      "junit_passed": 57,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 11,
+      "workflow_step": 46,
+      "step_name": "Require complete managed translation and HTTPS source lifecycles",
+      "log_line": 20128,
+      "time": "2026-12-03T18:35:15.4345182Z",
+      "suites": 2,
+      "passed": 2,
+      "failed": 0,
+      "distinct_module_paths": 2,
+      "junit_passed": 81,
+      "junit_failed": 0,
+      "junit_skipped": 0
+    },
+    {
+      "index": 12,
+      "workflow_step": 47,
+      "step_name": "Run required integrated source workflows",
+      "log_line": 34112,
+      "time": "2026-12-03T18:58:23.0249610Z",
+      "suites": 303,
+      "passed": 302,
+      "failed": 1,
+      "distinct_module_paths": 303,
+      "junit_passed": 7852,
+      "junit_failed": 4,
+      "junit_skipped": 0
+    }
+  ],
+  "assistant_gate": {
+    "distinct_modules": 127,
+    "status": "PASS",
+    "scoped_platform_exclusions": "Only existing explicit per-module policy selections; original127 records retained separately."
+  },
+  "important_actual_source_passes": [
+    {
+      "log_line": 20009,
+      "time": "2026-12-03T18:34:20.9355764Z",
+      "status": "PASS",
+      "path": "scripts/test_madlad_diagnostic.py",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.59
+    },
+    {
+      "log_line": 20085,
+      "time": "2026-12-03T18:34:46.6362807Z",
+      "status": "PASS",
+      "path": "tests/loopback/test_managed_translation.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 25.62
+    },
+    {
+      "log_line": 20127,
+      "time": "2026-12-03T18:35:15.4344644Z",
+      "status": "PASS",
+      "path": "tests/security/test_update_https.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 28.8
+    },
+    {
+      "log_line": 21468,
+      "time": "2026-12-03T18:35:32.6107940Z",
+      "status": "PASS",
+      "path": "tests/assistant/test_artifact_retained_reader.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.66
+    },
+    {
+      "log_line": 30808,
+      "time": "2026-12-03T18:54:00.1016021Z",
+      "status": "PASS",
+      "path": "tests/audio/test_musicgen_setup.py",
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.69
+    },
+    {
+      "log_line": 32149,
+      "time": "2026-12-03T18:55:15.5606071Z",
+      "status": "PASS",
+      "path": "tests/ui/test_res13_job_control_state.py",
+      "passed": 271,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 7.74
+    }
+  ],
+  "not_run": [
+    {
+      "number": 48,
+      "name": "Prepare the pinned local model through the existing upstream verifier",
+      "status": "NOT_RUN"
+    },
+    {
+      "number": 49,
+      "name": "Build and execute the native launcher privately",
+      "status": "NOT_RUN"
+    },
+    {
+      "number": 50,
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "status": "NOT_RUN"
+    },
+    {
+      "number": 51,
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "status": "NOT_RUN"
+    }
+  ],
+  "retained_artifact": {
+    "id": 15763265232,
+    "name": "carr-windows-6330a6669101a5ae5c474fee3399a3b34491f039-1",
+    "bytes": 633674,
+    "sha256": "61f61a99843b7b71b9560e32564539d624b78c6386e09a3c4bb883fbdbfde86f",
+    "expired_at_read": false
+  },
+  "correction_candidate": {
+    "path": "carr-library/tests/audio/test_cache_retained_readers.py",
+    "blob": "ad38b4ad1d09535cd3ea53cb7a2964ee7e8760b2",
+    "reverse_exact": true,
+    "change": "Expected winerror32→None plus two explanatory comments only; all6case inputs and other assertions preserved.",
+    "independent_source_review": "4eb2686f4a0cdcc987bc48384312a6eeda660732",
+    "corrected_execution": "NOT_RUN",
+    "production_change": false
+  },
+  "primary_source_context": {
+    "python_tag": "v3.11.9",
+    "fileio": {
+      "path": "Modules/_io/fileio.c",
+      "blob": "fee97f266f09d2618e36aee66d0bbfa108219eb3",
+      "mapping": "_wopen line382 failure → PyErr_SetFromErrnoWithFilenameObject line394"
+    },
+    "errors": {
+      "path": "Python/errors.c",
+      "blob": "8e150c3d008b7ed25134fc586f9097fda5aa69a2",
+      "mapping": "errno-derived wrapper750–756, distinct from WindowsErr path888"
+    },
+    "review_origin": "Exact source independently read by research_e2e and supplied as an existing primary-source pointer."
+  },
+  "counting_policy": "Each whole-module cohort is reported separately. Never add repeated source/installed or policy scopes into an invented unique-case total. Main303 source cohort has303 distinct paths. No full CARR success, final CORE manifest, installed-source suite or whole-product claim follows from this failed job.",
+  "actions": {
+    "ref_changes": [],
+    "reruns": [],
+    "models_downloaded_by_this_review": [],
+    "local_source_edits": []
+  },
+  "complete_receipts_blob": "1f5a0d88817f245fb892e8d626e0607ee4ce0f59"
+}

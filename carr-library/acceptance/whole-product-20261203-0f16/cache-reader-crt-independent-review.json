@@ -1,0 +1,55 @@
+{
+  "schema": "res02-cache-retained-reader-crt-expectation-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": "carr-library/tests/audio/test_cache_retained_readers.py",
+  "baseline": {
+    "blob": "6017b9fd1c5a4c00041c89bcf86d8eb82ed92da7",
+    "bytes": 6165,
+    "sha256": "2880ef4fa0c3f157f7eb8c74d640a1bba33e56f0f1f7da8f76ea7775247d0bc4"
+  },
+  "candidate": {
+    "blob": "ad38b4ad1d09535cd3ea53cb7a2964ee7e8760b2",
+    "bytes": 6324,
+    "sha256": "0fdf4465dbdc07a24073177ca8755d1899d8a663dd338410fddc4ffca3d1af77"
+  },
+  "prior_accepted_same_operation": {
+    "blob": "825c41b867260e7fad460f16209ce9de89090b14",
+    "bytes": 5784,
+    "sha256": "41638a8b396ea1aee6e908d17b00e036d20bc58001805fed493f2f8baebd3f30"
+  },
+  "read_scope": "Full baseline and candidate cache fixture, plus prior accepted assistant retained-reader fixture. No production files changed.",
+  "exact_delta": {
+    "unique_hunks": 1,
+    "old": "            assert attempts == [{'outcome': 'blocked', 'errno': 13, 'winerror': 32}]\n",
+    "new": "            # Path.open uses the Windows CRT: a denied writer reports errno\n            # without a native winerror field, as the real child result records.\n            assert attempts == [{'outcome': 'blocked', 'errno': 13, 'winerror': None}]\n",
+    "whole_file_reverse_byte_equality": true,
+    "old_assertion_lines": 18,
+    "all_other_bytes_unchanged": true,
+    "test_functions": 3,
+    "parameterized_and_plain_cases": 6
+  },
+  "findings": [
+    "The isolated WRITER still invokes real pathlib.Path.open('r+b'), writes one actual byte, flushes/fsyncs and retains the original mtime; no writer or admission primitive is mocked on Windows.",
+    "The Windows assertion remains exact: one blocked attempt, errno 13 and absent native winerror. The old expected Win32-specific 32 is replaced by None only for this CRT-open operation.",
+    "The prior accepted assistant fixture distinguishes native replace winerror 5/32 from CRT overwrite/grow winerror None. The cache writer uses the latter operation.",
+    "All content/receipt identity assertions, POSIX mutation rejection, no-quarantine condition for the held lookup, cancellation release, four-component quarantine and real write after reader release remain byte-identical.",
+    "No exception is swallowed and no passing case, parameter, timeout, skip policy or production behavior is changed."
+  ],
+  "reported_actual_failure": {
+    "source": "6330a6669101a5ae5c474fee3399a3b34491f039",
+    "raw_log_blob": "a40f0c9044d0bd4e688132bc8d252b1fa5c481d6",
+    "source_of_observation": "Original failure supplied and retained by workspace_recovery; this review did not re-download the full job log.",
+    "observed_reported": "Four real Windows child writers were blocked with errno 13 and winerror None; the two remaining module cases passed."
+  },
+  "execution": {
+    "corrected_compile": "NOT_RUN_BY_REVIEWER",
+    "corrected_tests": "NOT_RUN",
+    "corrected_Windows": "NOT_RUN"
+  },
+  "limitations": [
+    "This is source approval only; the original failed run remains failed.",
+    "The fix does not qualify the complete product or installed engines."
+  ]
+}
