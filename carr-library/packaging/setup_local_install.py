@@ -235,6 +235,12 @@ def _opener():
                                       urllib.request.HTTPSHandler(context=context))
 
 
+def _publish_download(stage, destination):
+    # Already loaded from the admitted first-party wheel before any download.
+    from carr_library.file_publication import publish_file_no_replace
+    publish_file_no_replace(stage, destination)
+
+
 def _download(record, directory):
     _path(directory)
     destination = directory / record["name"]
@@ -276,9 +282,9 @@ def _download(record, directory):
             os.fsync(stream.fileno())
         if _identity(_plain(stage))[:2] != _identity(owned)[:2]:
             raise ValueError("The owned setup download stage was replaced.")
-        # Atomic create-only publication; an intervening destination is never replaced.
-        os.link(stage, destination, follow_symlinks=False)
-        stage.unlink()
+        # Reuse the application's atomic exclusive rename, including Windows
+        # filesystems without hard-link support. A competing destination stays.
+        _publish_download(stage, destination)
         if hashlib.sha256(_read(destination, record["bytes"])).hexdigest() != record["sha256"]:
             raise ValueError("The setup download changed during publication.")
         return destination

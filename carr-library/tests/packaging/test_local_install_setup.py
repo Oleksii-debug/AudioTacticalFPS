@@ -236,13 +236,13 @@ def test_download_mismatch_never_publishes(remote, case):
 
 
 def test_concurrent_download_destination_is_never_replaced(remote, monkeypatch):
-    original = setup.os.link
+    original = setup._publish_download
 
-    def compete(source, target, **kwargs):
+    def compete(source, target):
         Path(target).write_bytes(b"another owner")
-        original(source, target, **kwargs)
+        original(source, target)
 
-    monkeypatch.setattr(setup.os, "link", compete)
+    monkeypatch.setattr(setup, "_publish_download", compete)
     with pytest.raises(FileExistsError):
         setup._download(remote.record, remote.folder)
     assert (remote.folder / remote.record["name"]).read_bytes() == b"another owner"
