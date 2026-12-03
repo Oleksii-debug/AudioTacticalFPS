@@ -1,18 +1,18 @@
 {
   "schema": "res09-hplt-runtime-receiver-audit/1",
   "scope": "Static immutable source/trigger and runtime-evidence review; no model qualification",
-  "observed_utc": "2026-12-03 13:40:21 UTC",
-  "control_parent": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+  "observed_utc": "2026-12-03 14:01:08 UTC",
+  "control_parent": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
   "product": {
-    "commit": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
-    "tree": "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76",
+    "commit": "37c6e7d0529d87b390645ff3e0c024ed9e66ec04",
+    "tree": "583311b12aa61743f65827fbef72ae1ed09a16fc",
     "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
   "branch": "verification/res09-hplt-runtime-20261203",
   "branch_api": {
     "ref": "refs/heads/verification/res09-hplt-runtime-20261203",
-    "sha": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "sha": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
     "required_update": "expected-head fast-forward only after review"
   },
   "open_pull_requests": [],
@@ -821,7 +821,7 @@
   "matching_new_push": [
     ".github/workflows/res09-hplt-runtime.yml"
   ],
-  "new_workflow_sha256": "67a7fd9996c00a49f9d79c8487fe7b50180ae3862599a90b9da6b8fe5fb5f323",
+  "new_workflow_sha256": "3fe7df180322c6185d1a0b22a336e81b8723fddac1068c24ecabdd53198324e2",
   "new_driver_sha256": "639ede7c8d2b270276de80508bfdba870619046f569267a638bb28077897ec5a",
   "new_contracts_sha256": "dcc255a6ed3782d300f4d57b917d41f0cb585dcc95d139aad406a6587cffb937",
   "step_order": [
@@ -848,7 +848,7 @@
       "revalidates_same_job_source_receipt": true
     }
   ],
-  "source_gate_driver_blob": "48b45f153f68d6184c6a252cec829c6d5b80ddbf",
+  "source_gate_driver_blob": "1a9962ac8d7e0648dd9e89d8d13f6f6b46a61aad",
   "strict_runner_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a",
   "runtime": {
     "python": "CPython3.11.18 x64",
@@ -916,9 +916,13 @@
     "inference80": "NOT_RUN",
     "language_quality": "NOT_REVIEWED"
   },
-  "publication": "UNREFERENCED_CONTROL_UPDATE; require expected branch dd4ec4e9dde3db27dff61e92b9b18077c776206f and no open PR immediately before publication.",
-  "source_gate_control": "04d16f669ef4beb424e9a0b96000ef10a22e1445",
-  "source_gate_driver_sha256": "4a0ff411840696a899d6fa6c5b32183bf722d57499785b1a5636fc8444d23679",
+  "publication": "UNREFERENCED_RUNTIME_CONTROL_UPDATE; require expected branch 566a1d319c0ef8a1e658db0b7d5042f852e94132 and no open PR immediately before publication.",
+  "source_gate_control": {
+    "separate_unchanged_control": "04d16f669ef4beb424e9a0b96000ef10a22e1445",
+    "separate_product": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+    "this_job": "Rebound source-gate driver only in runtime control; no separate source ref changed."
+  },
+  "source_gate_driver_sha256": "f211f587bce6ce8e3625e941430bcf0c76de90eebd5f8ff213245494bea03d98",
   "prior_runtime": {
     "control": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
     "product": "272a99082b3487ef4a8724b039acf0cc98dbda85",
@@ -945,5 +949,41 @@
     "array_load": "NOT_RUN",
     "conversion": "NOT_RUN"
   },
-  "correction": "Exact config <i1 spelling only; compare loaded NumPy |i1 while retaining raw header. Single NUL/tensor/finite/source/lock/corpus/budget/trigger rules unchanged."
+  "correction": "Failure-only bounded readiness operands. Original complete guard, native process lifetime, model/converter/corpus/quality criteria remain unchanged.",
+  "previous_config_correction": "Exact config <i1 spelling only; compare loaded NumPy |i1 while retaining raw header. Single NUL/tensor/finite/source/lock/corpus/budget/trigger rules unchanged.",
+  "prior_runtime_readiness": {
+    "control": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
+    "product": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+    "run": 47118830252,
+    "job": 144297069417,
+    "source_contracts": "28_PASS_0_FAIL_0_SKIP",
+    "control_contracts": "6_PASS_0_FAIL_0_SKIP",
+    "runtime": "FAIL_BEFORE_PROBE",
+    "error": "Readiness is not from this exact bound child.",
+    "expected_leader_pid": "NOT_RECORDED_IN_ORIGINAL",
+    "mechanism": "NOT_ESTABLISHED_BY_ORIGINAL_RECEIPTS",
+    "original_primary_log_bytes": 99227,
+    "original_primary_log_sha256": "c709f93af48430d33c0fd2191053f7f6501871b2fef7f85cd00ab4a7ddcfd6d0",
+    "evidence_commit": "5b871e2a09ac174d4ea5d6c3c54db8576a6331cb"
+  },
+  "preserved_source_run": {
+    "control": "04d16f669ef4beb424e9a0b96000ef10a22e1445",
+    "product": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+    "run": 47118825256,
+    "linux": {
+      "job": 144297049942,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "job": 144297050636,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "raw_log_bytes": 79994,
+      "raw_log_sha256": "8f4a3e1d431e520532fd1df712fb3280d3aa310c1a8855df5b3a1635956b06d9"
+    },
+    "scope": "Exact e132 only; no source result transferred to37c6."
+  }
 }
