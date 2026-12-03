@@ -1,8 +1,8 @@
-name: RES-09 OPUS real CPU quality candidate
+name: RES-09 OPUS real CPU quality candidate on current runner
 
 on:
   push:
-    branches: [res09/opus-real-quality-20261203]
+    branches: [res09/opus-real-quality-current-runner-20261203]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   runtime:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     defaults:
       run:
@@ -131,27 +131,6 @@ jobs:
           "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label opus-mt-tc-big-en-zle-zle-en-pinned-cpu-int8 --output "$EVIDENCE/probe" --allow-loopback --quality-review
           SH
           sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
-      - name: Expose complete synthetic review texts for independent review
-        if: always()
-        run: |
-          set -euo pipefail
-          python - "$RES09_EVIDENCE/probe" <<'PY'
-          import hashlib, json, sys
-          from pathlib import Path
-          root = Path(sys.argv[1])
-          for name in ('quality-review-en-uk.json', 'quality-review-uk-en.json',
-                       'en-uk/structured-translation.json', 'uk-en/structured-translation.json'):
-              path = root / name
-              if not path.is_file():
-                  print(json.dumps(dict(review_file=name, status='NOT_PRODUCED')))
-                  continue
-              raw = path.read_bytes()
-              if len(raw) > 1024 * 1024:
-                  raise ValueError('synthetic review exceeds its bounded allowance')
-              value = json.loads(raw)
-              print('RES09_REVIEW ' + json.dumps(dict(file=name, size=len(raw),
-                    sha256=hashlib.sha256(raw).hexdigest(), payload=value), ensure_ascii=False))
-          PY
       - name: Verify exact converted files after inference
         if: always()
         run: |
@@ -159,6 +138,55 @@ jobs:
           if test -n "$RES09_STAGE" && test -f "$RES09_EVIDENCE/uk-en-converted-before.json"; then
             python product/carr-library/scripts/res09_opus_inputs.py verify --stage "$RES09_STAGE/models" --evidence "$RES09_EVIDENCE"
           fi
+      - name: Expose all original bounded review and provenance files
+        if: always()
+        run: |
+          set -euo pipefail
+          python - "$RES09_EVIDENCE" <<'PY'
+          import base64, hashlib, json, os, stat, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          suffixes = ('upstream-metadata.json', 'acquisition.json', 'source-before.json',
+                      'source-after.json', 'converted-before.json', 'converted-after.json',
+                      'conversion.json', 'model-notice.md')
+          names = tuple(pair + '-' + suffix for pair in ('en-uk', 'uk-en')
+                        for suffix in suffixes) + (
+              'probe/runtime-evidence.json', 'probe/quality-review-en-uk.json',
+              'probe/quality-review-uk-en.json', 'probe/en-uk/structured-translation.json',
+              'probe/uk-en/structured-translation.json')
+          total = 0
+          for name in names:
+              path = root / name
+              if not path.exists():
+                  print('RES09_EVIDENCE ' + json.dumps(dict(file=name, status='NOT_PRODUCED')))
+                  continue
+              before = path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 2 * 1024**2:
+                  raise ValueError('Review evidence is not a bounded independent file: ' + name)
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  if (opened.st_dev, opened.st_ino, opened.st_size) != (
+                          before.st_dev, before.st_ino, before.st_size):
+                      raise ValueError('Review evidence changed before reading: ' + name)
+                  raw = stream.read(2 * 1024**2 + 1)
+                  after = os.fstat(stream.fileno())
+              if len(raw) != before.st_size or (
+                      after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns) != (
+                      before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns):
+                  raise ValueError('Review evidence changed while reading: ' + name)
+              total += len(raw)
+              if total > 8 * 1024**2:
+                  raise ValueError('Complete review evidence exceeds its total byte allowance')
+              payload = json.loads(raw) if name.endswith('.json') else raw.decode('utf-8')
+              print('RES09_EVIDENCE ' + json.dumps(dict(file=name, size=len(raw),
+                    sha256=hashlib.sha256(raw).hexdigest(), payload=payload,
+                    raw_base64=base64.b64encode(raw).decode('ascii')), ensure_ascii=False))
+          print('RES09_RUNNER ' + json.dumps(dict(
+              image_os=os.environ.get('ImageOS'), image_version=os.environ.get('ImageVersion'),
+              runner_os=os.environ.get('RUNNER_OS'), runner_arch=os.environ.get('RUNNER_ARCH'),
+              run_id=os.environ.get('GITHUB_RUN_ID'), commit=os.environ.get('GITHUB_SHA'),
+              review_files=len(names), review_total_bytes=total)))
+          PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
