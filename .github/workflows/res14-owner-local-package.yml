@@ -54,7 +54,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py
+          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
           New-Item -ItemType Directory -Force $work | Out-Null
@@ -300,20 +300,6 @@ jobs:
           } finally {
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
           }
-
-      - name: Retain the verified transferable core download
-        if: ${{ success() && steps.verified_core.outcome == 'success' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: Resonance-Windows-core-ocr-${{ github.sha }}
-          path: |
-            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/Universal-Research-Library-Application-${{ steps.verified_core.outputs.archive_suffix }}.zip
-            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/Universal-Research-Library-Sources-${{ steps.verified_core.outputs.archive_suffix }}.zip
-            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/delivery-verification.json
-            ${{ runner.temp }}/res14-owner-local-package/private-core-delivery/START_HERE_UK.txt
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
 
       - name: Upload first-party wheel and textual qualification only
         if: always()
