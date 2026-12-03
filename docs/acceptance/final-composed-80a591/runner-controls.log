@@ -1,0 +1,79 @@
+RUN: required suite: tests/packaging/test_ci_check.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 53 items
+
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close PASSED [  1%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_error_cannot_turn_success_into_a_pass PASSED [  3%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals PASSED [  5%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup PASSED [  7%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence PASSED [  9%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_deselection_notification_allows_pass PASSED [ 11%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green PASSED [ 13%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green PASSED [ 15%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings PASSED [ 16%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup PASSED [ 18%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green PASSED [ 20%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass PASSED [ 22%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy PASSED [ 24%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green PASSED [ 26%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite PASSED [ 28%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green PASSED [ 30%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path PASSED [ 32%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution PASSED [ 33%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_outside_tree_rejected PASSED [ 35%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_owned_runner_accepts_probe_directory_and_explicit_timeout PASSED [ 37%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 39%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite PASSED [ 41%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 43%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes PASSED [ 45%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass PASSED    [ 47%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_persistent_report_cleanup_permission_error_is_named_and_never_passes PASSED [ 49%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence PASSED [ 50%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_report_cleanup_permission_error_preserves_original_timeout PASSED [ 52%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green PASSED [ 54%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_source_subprocess_imports_both_reviewed_package_roots PASSED [ 56%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 58%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_transient_report_cleanup_permission_error_is_retried_before_pass PASSED [ 60%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_unexpected_deselection_not_green PASSED [ 62%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded PASSED [ 64%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green PASSED [ 66%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_child_records_exact_partition PASSED [ 67%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_missing_reviewed_module_fails_collection PASSED [ 69%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_additional_filter_cannot_hide_common_cases PASSED [ 71%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_duplicate_test_identity_is_rejected PASSED [ 73%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_dependency_collection_skip_is_fatal PASSED [ 75%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review 
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review PASSED [ 77%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_unlisted_runtime_skip_is_fatal PASSED [ 79%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_windows_partition_retains_every_common_and_similarly_named_case PASSED [ 81%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_changed_shipped_python_is_rejected PASSED [ 83%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_declared_wheel_python_excludes_unshipped_developer_probe PASSED [ 84%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_child_activates_and_holds_native_handle_before_extension_import PASSED [ 86%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_child_rejects_native_inventory_before_tests_can_run PASSED [ 88%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_cannot_bypass_changed_installed_bytes PASSED [ 90%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_runs_real_origin_and_offline_child_contract PASSED [ 92%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_application_root_cannot_shrink_installed_verification PASSED [ 94%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_shipped_python_is_rejected PASSED [ 96%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_source_shadowing_is_rejected PASSED [ 98%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_unexpected_installed_python_is_rejected PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xs8vue6p/junit.xml --------------
+============================= slowest 5 durations ==============================
+4.19s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings
+0.55s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed
+0.54s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals
+0.48s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup
+0.47s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close
+=================== 53 passed, 32 subtests passed in 13.97s ====================
+PASS: tests/packaging/test_ci_check.py: junit_passed=53, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.29
+Required suites complete: 1; passed=1; failed=0

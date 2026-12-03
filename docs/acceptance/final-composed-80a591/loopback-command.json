@@ -1,0 +1,29 @@
+{
+  "source_commit": "80a59192dce94451c50c45b02bb50f84013b6c7d",
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--allow-loopback",
+    "--jobs",
+    "2",
+    "tests/packaging/test_local_model_setup.py",
+    "tests/loopback/test_translation_qwen_adapter.py",
+    "tests/loopback/test_managed_translation.py",
+    "tests/loopback/test_translation_local_adapter.py"
+  ],
+  "modules": [
+    "tests/packaging/test_local_model_setup.py",
+    "tests/loopback/test_translation_qwen_adapter.py",
+    "tests/loopback/test_managed_translation.py",
+    "tests/loopback/test_translation_local_adapter.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 36.49382829666138,
+  "log_sha256": "6f9999bb865956e851c2349fafc22fcc16a09e7653e0fd2effc156ed67666b37",
+  "log_bytes": 87740,
+  "checkout_after": ""
+}
