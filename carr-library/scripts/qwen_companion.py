@@ -302,13 +302,13 @@ class CompanionSession:
     def origin(self):
         return "http://127.0.0.1:" + str(self.port) + "/v1"
 
-    def health(self):
+    def health(self, *, timeout=.5):
         if self.child is None or self.child.poll() is not None:
             raise RuntimeError("The owned planner is not running.")
         expected = {("127.0.0.1", self.child.pid)}
         if listener_owners(self.port) != expected:
             raise RuntimeError("The planner lost its exact native socket ownership.")
-        value = readiness(self.port)
+        value = readiness(self.port, timeout=timeout)
         if value is None or self.child.poll() is not None or listener_owners(self.port) != expected:
             raise RuntimeError("The owned planner is no longer ready.")
         return value
@@ -359,7 +359,16 @@ class CompanionSession:
                         # Recheck the exact sealed bytes after the native loader has
                         # opened the model; a changed installation is never READY.
                         verify(self.root, expected_sha256=self.receipt["manifest_sha256"], cancelled=cancelled)
-                        self.health()
+                        if cancelled():
+                            raise InterruptedError("Local planner startup cancelled.")
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            raise TimeoutError("The owned planner readiness exceeded its startup limit.")
+                        self.health(timeout=min(.5, remaining / 2))
+                        if cancelled():
+                            raise InterruptedError("Local planner startup cancelled.")
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError("The owned planner readiness exceeded its startup limit.")
                         result = {**self.receipt, "pid": self.child.pid, "origin": self.origin,
                                   "model_id": MODEL_ID, "status": "READY",
                                   "semantic_acceptance": "NOT_ATTESTED",

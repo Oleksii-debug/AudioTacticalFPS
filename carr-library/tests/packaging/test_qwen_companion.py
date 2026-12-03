@@ -372,3 +372,48 @@ def test_preparation_never_bypasses_explicit_license_admission(tmp_path):
         builder.build(product_root=PROJECT, python_archive=tmp_path / "missing",
                       server_archive=tmp_path / "missing", native_package=tmp_path / "missing",
                       model=tmp_path / "missing", output=tmp_path / "output")
+
+
+@pytest.mark.parametrize("boundary", ["verify", "health", "cancel-after-health"])
+def test_final_revalidation_preserves_deadline_and_cancellation(tmp_path, monkeypatch, boundary):
+    """The owner must not publish READY after expensive admission used its budget."""
+    import time as real_time
+    session = owner.CompanionSession(tmp_path / "package", tmp_path / "session")
+    session.root.mkdir()
+    clock = [0.]
+    cancel = [False]
+    observations = {"verify": 0, "health": 0}
+    monkeypatch.setattr(owner, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=real_time.sleep))
+    monkeypatch.setattr(owner, "_host", lambda root: None)
+    monkeypatch.setattr(owner, "refuse_occupied_port", lambda port: None)
+    def verify(*args, **options):
+        observations["verify"] += 1
+        if observations["verify"] == 2 and boundary == "verify":
+            clock[0] = owner.STARTUP_SECONDS
+        return {"manifest_sha256": "a" * 64}
+    monkeypatch.setattr(owner, "verify", verify)
+    monkeypatch.setattr(owner, "server_environment", lambda root: dict(os.environ))
+    monkeypatch.setattr(owner, "server_command", lambda root, port: [
+        sys.executable, "-I", "-B", "-c", "import time; time.sleep(30)"])
+    monkeypatch.setattr(owner, "listener_owners", lambda port: (
+        {("127.0.0.1", session.child.pid)}
+        if session.child is not None and session.child.poll() is None else set()))
+    def ready(*args, **options):
+        observations["health"] += 1
+        if observations["health"] == 2:
+            if boundary == "health":
+                clock[0] = owner.STARTUP_SECONDS
+            elif boundary == "cancel-after-health":
+                cancel[0] = True
+        return _catalog()["data"][0]
+    monkeypatch.setattr(owner, "readiness", ready)
+    try:
+        expected = InterruptedError if boundary == "cancel-after-health" else TimeoutError
+        with pytest.raises(expected):
+            session.start(cancelled=lambda: cancel[0])
+        assert session.child is None
+        assert not (session.state / "ready.json").exists()
+        assert json.loads((session.state / "stopped.json").read_text())["family_quiescent"] is True
+        assert all(not reader.is_alive() for reader in session.readers)
+    finally:
+        session.stop()
