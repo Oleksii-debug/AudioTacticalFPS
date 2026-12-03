@@ -224,13 +224,47 @@ jobs:
           python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
+          # The Actions artifact itself is the installable ZIP, not a wrapper
+          # around a second installer archive. Recheck its exact root inventory.
+          $ready = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          recorded = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8-sig'))
+          spec = importlib.util.spec_from_file_location('owner_ready_verifier',
+              pathlib.Path('packaging/install_windows.py').resolve())
+          verifier = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(verifier)
+          raw = verifier._read_metadata(root, root / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          if hashlib.sha256(raw).hexdigest() != recorded['manifest_sha256']:
+              raise ValueError('The exact qualified transfer manifest changed before upload.')
+          manifest = verifier._manifest(root, raw)
+          if manifest['source_commit'] != sys.argv[3]:
+              raise ValueError('The ready transfer root belongs to a different source.')
+          verifier.verify(root, manifest_bytes=raw)
+          expected = set(manifest['files']) | {'bundle-manifest.json'}
+          if verifier._tree_files(root, root) != expected:
+              raise ValueError('The ready transfer root has missing or unlisted files.')
+          excluded = {'native-runtime', 'audio-runtime', 'audio', '.venv', 'cache',
+              '.cache', '__pycache__', '.pytest_cache', '.git', 'owner-inputs', 'test-wheels'}
+          if any(path.name.casefold() in excluded for path in root.iterdir()):
+              raise ValueError('The ready transfer root contains local installation state.')
+          proof = dict(schema=1, status='PASS', source_commit=sys.argv[3],
+              manifest_sha256=hashlib.sha256(raw).hexdigest(), exact_payload_files=len(expected),
+              delivery_shape='complete bundle at artifact root', transferred_native_runtime=False,
+              transferred_audio_runtime=False, source_inventory_unchanged=True)
+          pathlib.Path(sys.argv[4]).write_text(json.dumps(proof, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $ready | python -I -B -X utf8 - $base 'owner-install-results/assembly.json' $env:GITHUB_SHA 'owner-install-results/ready-archive-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; unicode_start_menu_shortcut='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain verified owner installation files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Resonance-Windows-${{ github.sha }}
-          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/
+          path: ${{ env.RESONANCE_OWNER_BUILD }}/transfer-base/
+          include-hidden-files: true
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
