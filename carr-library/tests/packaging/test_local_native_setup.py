@@ -385,3 +385,224 @@ def test_launcher_uses_bundled_python_before_installed_environment():
     assert '.venv' not in raw
     assert '-I -B -X utf8' in raw and '--interactive' in raw
     assert '%ERRORLEVEL%' in raw
+
+
+@pytest.fixture
+def shortcut_diagnostic_case(tmp_path, monkeypatch):
+    target = tmp_path / "Резонанс Ω 'literal'"
+    target.mkdir()
+    (target / 'ResearchLibrary.cmd').write_bytes(b'PUBLIC INERT TARGET; NEVER EXECUTED')
+    roaming = tmp_path / 'owned-roaming'
+    folder = roaming / 'Microsoft/Windows/Start Menu/Programs'
+    folder.mkdir(parents=True)
+    windows = tmp_path / 'Windows'
+    windows.mkdir()
+    work = tmp_path / 'owned-log-directory'
+    work.mkdir()
+    monkeypatch.setenv('APPDATA', str(roaming))
+    monkeypatch.setenv('SystemRoot', str(windows))
+    value = {'source_commit': 'c' * 40}
+    final = folder / ('Резонанс — Resonance (' + 'c' * 12 + ').lnk')
+    return SimpleNamespace(target=target, folder=folder, work=work, value=value,
+                           final=final, log=work / 'shortcut.log')
+
+
+def _write_owned_shortcut_log(options, raw):
+    # Use a real exclusive file descriptor for the diagnostic's ownership token.
+    with options['log'].open('xb') as stream:
+        info = os.fstat(stream.fileno())
+        options['on_log_open']((info.st_dev, info.st_ino))
+        stream.write(raw)
+
+
+def _shortcut_diagnostic(capsys):
+    output = capsys.readouterr()
+    reports = [json.loads(line) for line in output.err.splitlines()]
+    assert len(reports) == 1
+    report = reports[0]
+    assert report['schema'] == 'res14-shortcut-failure/1' and report['status'] == 'FAIL'
+    assert report['elapsed_seconds'] >= 0
+    return report, output.err
+
+
+@pytest.mark.parametrize('failure', ['process', 'timeout', 'filesystem'])
+def test_shortcut_failure_preserves_typed_cause_and_exact_owned_log(
+        shortcut_diagnostic_case, monkeypatch, capsys, failure):
+    import base64
+    import errno
+    case = shortcut_diagnostic_case
+    raw = b'PUBLIC RAW LOG\x00\xff' + b'x' * (setup.SHORTCUT_LOG_TAIL + 31)
+    encoded = []
+
+    def run(command, **options):
+        assert options['timeout'] == 30
+        assert command[-2] == '-EncodedCommand'
+        encoded.append(command[-1])
+        _write_owned_shortcut_log(options, raw)
+        if failure == 'process':
+            raise subprocess.CalledProcessError(23, command)
+        if failure == 'timeout':
+            raise TimeoutError('EXCEPTION_ARGUMENTS_MUST_NOT_BE_EMITTED')
+        raise PermissionError(errno.EACCES, 'EXCEPTION_ARGUMENTS_MUST_NOT_BE_EMITTED')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    report, stderr = _shortcut_diagnostic(capsys)
+    assert report['stage'] == 'native-creator'
+    assert report['exception_type'] == {
+        'process': 'CalledProcessError', 'timeout': 'TimeoutError',
+        'filesystem': 'PermissionError',
+    }[failure]
+    if failure == 'process':
+        assert report['returncode'] == 23
+    elif failure == 'filesystem':
+        assert report['errno'] == errno.EACCES
+    else:
+        assert 'returncode' not in report and 'errno' not in report
+    observed = report['log']
+    assert observed['status'] == 'CAPTURED'
+    assert Path(observed['path']).samefile(case.log)
+    assert observed['bytes'] == len(raw)
+    assert observed['sha256'] == hashlib.sha256(raw).hexdigest()
+    assert observed['tail_bytes'] == setup.SHORTCUT_LOG_TAIL
+    assert observed['tail_truncated'] is True
+    assert base64.b64decode(observed['tail_base64'], validate=True) == raw[-setup.SHORTCUT_LOG_TAIL:]
+    assert encoded[0] not in stderr and '-EncodedCommand' not in stderr
+    assert 'EXCEPTION_ARGUMENTS_MUST_NOT_BE_EMITTED' not in stderr
+    assert case.log.read_bytes() == raw
+    assert not case.final.exists() and list(case.folder.iterdir()) == []
+
+
+def test_shortcut_diagnostic_refuses_log_replaced_before_its_fresh_read(
+        shortcut_diagnostic_case, monkeypatch, capsys):
+    case = shortcut_diagnostic_case
+    foreign = b'FOREIGN LOG CONTENT MUST NOT BE READ OR EMITTED'
+    real_read = setup._read
+    saved = case.work / 'retained-original-shortcut.log'
+
+    def run(command, **options):
+        _write_owned_shortcut_log(options, b'PUBLIC OWNED ORIGINAL LOG')
+        raise TimeoutError('Synthetic native timeout')
+
+    def replace_before_fresh_stat(path, limit, expected=None, **options):
+        assert path == case.log and options.get('owned_identity') is not None
+        path.rename(saved)
+        path.write_bytes(foreign)
+        return real_read(path, limit, expected, **options)
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    monkeypatch.setattr(setup, '_read', replace_before_fresh_stat)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    report, stderr = _shortcut_diagnostic(capsys)
+    assert report['log'] == {
+        'status': 'UNAVAILABLE', 'relative_path': 'shortcut.log',
+        'exception_type': 'ValueError',
+    }
+    assert 'tail_base64' not in stderr and 'sha256' not in report['log']
+    assert case.log.read_bytes() == foreign
+    assert saved.read_bytes() == b'PUBLIC OWNED ORIGINAL LOG'
+    assert not case.final.exists()
+
+
+def test_shortcut_diagnostic_refuses_replaced_owned_log_directory(
+        shortcut_diagnostic_case, monkeypatch, capsys):
+    case = shortcut_diagnostic_case
+    foreign = b'FOREIGN DIRECTORY LOG MUST REMAIN'
+    saved = case.work.with_name('retained-original-log-directory')
+
+    def run(command, **options):
+        _write_owned_shortcut_log(options, b'PUBLIC OWNED LOG')
+        case.work.rename(saved)
+        case.work.mkdir()
+        case.log.write_bytes(foreign)
+        raise TimeoutError('Synthetic native timeout')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    monkeypatch.setattr(setup, '_read', lambda *a, **kw: pytest.fail('Do not read a replaced log directory.'))
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    report, _ = _shortcut_diagnostic(capsys)
+    assert report['log']['status'] == 'UNAVAILABLE'
+    assert report['log']['exception_type'] == 'ValueError'
+    assert 'tail_base64' not in report['log']
+    assert case.log.read_bytes() == foreign
+    assert (saved / 'shortcut.log').read_bytes() == b'PUBLIC OWNED LOG'
+
+
+def test_shortcut_diagnostic_does_not_adopt_an_unowned_existing_log(
+        shortcut_diagnostic_case, monkeypatch, capsys):
+    import errno
+    case = shortcut_diagnostic_case
+    foreign = b'FOREIGN EXISTING LOG MUST NOT BE ADOPTED'
+    case.log.write_bytes(foreign)
+
+    def run(command, **options):
+        # The real exclusive open would fail before on_log_open is called.
+        raise FileExistsError(errno.EEXIST, 'EXCEPTION_ARGUMENTS_MUST_NOT_BE_EMITTED')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    monkeypatch.setattr(setup, '_read', lambda *a, **kw: pytest.fail('An unowned log is not diagnostic input.'))
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    report, stderr = _shortcut_diagnostic(capsys)
+    assert report['exception_type'] == 'FileExistsError' and report['errno'] == errno.EEXIST
+    assert report['log'] == {'status': 'NOT_CAPTURED', 'relative_path': 'shortcut.log'}
+    assert 'EXCEPTION_ARGUMENTS_MUST_NOT_BE_EMITTED' not in stderr
+    assert case.log.read_bytes() == foreign
+
+
+def test_shortcut_diagnostic_failure_does_not_change_refusal(
+        shortcut_diagnostic_case, monkeypatch):
+    case = shortcut_diagnostic_case
+
+    def run(command, **options):
+        _write_owned_shortcut_log(options, b'PUBLIC OWNED LOG')
+        raise TimeoutError('Synthetic native timeout')
+
+    def broken_stderr(*args, **kwargs):
+        raise OSError('Synthetic unavailable diagnostic output')
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    monkeypatch.setattr(setup, 'print', broken_stderr, raising=False)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    assert case.log.read_bytes() == b'PUBLIC OWNED LOG'
+    assert not case.final.exists() and list(case.folder.iterdir()) == []
+
+
+def test_shortcut_reports_native_file_admission_failure(
+        shortcut_diagnostic_case, monkeypatch, capsys):
+    case = shortcut_diagnostic_case
+
+    def run(command, **options):
+        _write_owned_shortcut_log(options, b'')
+        # Retain the zero-byte placeholder to exercise the real lstat guard.
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    report, _ = _shortcut_diagnostic(capsys)
+    assert report['stage'] == 'native-file-admission'
+    assert report['exception_type'] == 'ValueError'
+    assert report['log']['status'] == 'CAPTURED'
+    assert report['log']['bytes'] == 0
+    assert report['log']['sha256'] == hashlib.sha256(b'').hexdigest()
+    assert report['log']['tail_base64'] == '' and report['log']['tail_truncated'] is False
+    assert not case.final.exists() and list(case.folder.iterdir()) == []
+
+
+def test_shortcut_reports_publication_collision_and_preserves_foreign_link(
+        shortcut_diagnostic_case, monkeypatch, capsys):
+    case = shortcut_diagnostic_case
+    foreign = b'FOREIGN PUBLISHED LINK MUST REMAIN'
+
+    def run(command, **options):
+        _write_owned_shortcut_log(options, b'PUBLIC OWNED CREATOR LOG')
+        temporary, = case.folder.glob('.resonance-shortcut-*.lnk')
+        temporary.write_bytes(b'PUBLIC SYNTHETIC NATIVE LINK')
+        case.final.write_bytes(foreign)
+
+    monkeypatch.setattr(setup, '_run_owned', run)
+    assert setup._shortcut(case.target, case.value, case.work) is None
+    report, _ = _shortcut_diagnostic(capsys)
+    assert report['stage'] == 'publish-no-replace'
+    assert report['exception_type'] == 'FileExistsError'
+    assert report['log']['status'] == 'CAPTURED'
+    assert case.final.read_bytes() == foreign
+    assert list(case.folder.iterdir()) == [case.final]

@@ -48,6 +48,7 @@ ZSTANDARD_BYTES = 506183
 MAX_METADATA = 8 * 1024 * 1024
 MAX_WHEEL = 128 * 1024 * 1024
 MAX_LOG = 4 * 1024 * 1024
+SHORTCUT_LOG_TAIL = 16 * 1024
 RESERVE_BYTES = 64 * 1024 * 1024
 DOWNLOAD_SECONDS = 180
 WORKER_SECONDS = 600
@@ -84,7 +85,7 @@ def _parents(path):
         _ordinary(item, directory=True)
 
 
-def _read(path, limit, expected=None):
+def _read(path, limit, expected=None, *, owned_identity=None):
     """Capture bounded ordinary bytes before executing or parsing them."""
     path = _absolute(path)
     _parents(path.parent)
@@ -94,6 +95,8 @@ def _read(path, limit, expected=None):
     flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
     with os.fdopen(os.open(path, flags), 'rb') as stream:
         opened = os.fstat(stream.fileno())
+        if owned_identity is not None and (opened.st_dev, opened.st_ino) != owned_identity:
+            raise ValueError('The owned setup log was replaced before reading.')
         identity = lambda value: (value.st_dev, value.st_ino, value.st_size,
                                   value.st_mtime_ns, value.st_ctime_ns, value.st_nlink)
         if identity(opened) != identity(before):
@@ -456,7 +459,7 @@ def _wait_cleanup(owner):
         raise interrupted
 
 
-def _run_owned(command, *, cwd, log, timeout=1800):
+def _run_owned(command, *, cwd, log, timeout=1800, on_log_open=None):
     """Retain the existing Windows Job owner until every descendant is gone."""
     from carr_library.audio.windows_job import JobProcess
     from carr_library.audio.capture_types import AudioCleanupPending
@@ -468,6 +471,9 @@ def _run_owned(command, *, cwd, log, timeout=1800):
                        ORT_DISABLE_TELEMETRY='1', HF_HUB_OFFLINE='1',
                        HF_HUB_DISABLE_TELEMETRY='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
     with log.open('xb') as output:
+        if on_log_open is not None:
+            info = os.fstat(output.fileno())
+            on_log_open((info.st_dev, info.st_ino))
         try:
             child = JobProcess([str(item) for item in command], cwd=cwd, env=environment,
                                stdin_pipe=False, stdout=output, stderr=output)
@@ -576,6 +582,51 @@ public static class ResonanceShortcut {
 '''
 
 
+def _shortcut_failure(error, *, stage, work, work_identity, log_identity, started):
+    """Observe only this owned log; reporting never changes shortcut refusal."""
+    try:
+        report = {
+            'schema': 'res14-shortcut-failure/1', 'status': 'FAIL',
+            'stage': stage, 'exception_type': type(error).__name__,
+            'elapsed_seconds': round(time.monotonic() - started, 6),
+            'log': {'status': 'NOT_CAPTURED', 'relative_path': 'shortcut.log'},
+        }
+        for key in ('returncode', 'errno', 'winerror'):
+            value = getattr(error, key, None)
+            if type(value) is int:
+                report[key] = value
+        # Never stringify the exception: CalledProcessError carries the complete
+        # EncodedCommand argv. Keep the real process output as bounded raw bytes.
+        if work_identity is not None and len(log_identity) == 1:
+            try:
+                directory = _ordinary(work, directory=True)
+                if (directory.st_dev, directory.st_ino) != work_identity:
+                    raise ValueError('The owned shortcut log directory was replaced.')
+                path = work / 'shortcut.log'
+                raw = _read(path, MAX_LOG, owned_identity=log_identity[0])
+                directory = _ordinary(work, directory=True)
+                if (directory.st_dev, directory.st_ino) != work_identity:
+                    raise ValueError('The owned shortcut log directory changed while reading.')
+                tail = raw[-SHORTCUT_LOG_TAIL:]
+                report['log'] = {
+                    'status': 'CAPTURED', 'path': str(path),
+                    'relative_path': 'shortcut.log', 'bytes': len(raw),
+                    'sha256': hashlib.sha256(raw).hexdigest(),
+                    'tail_bytes': len(tail), 'tail_truncated': len(tail) != len(raw),
+                    'tail_base64': base64.b64encode(tail).decode('ascii'),
+                }
+            except Exception as diagnostic_error:
+                report['log'] = {
+                    'status': 'UNAVAILABLE', 'relative_path': 'shortcut.log',
+                    'exception_type': type(diagnostic_error).__name__,
+                }
+        print(json.dumps(report, ensure_ascii=True, sort_keys=True),
+              file=sys.stderr, flush=True)
+    except Exception:
+        # Even a replaced/unreadable log or broken stderr must preserve None.
+        pass
+
+
 def _shortcut(target, value, work):
     """Create a fresh, versioned per-user shortcut; never replace another link."""
     appdata, windows = os.environ.get('APPDATA'), os.environ.get('SystemRoot')
@@ -600,10 +651,18 @@ def _shortcut(target, value, work):
     script = (UNICODE_SHORTCUT_CREATOR + '[ResonanceShortcut]::Create('
               + quote(temporary) + ', ' + quote(executable) + ', ' + quote(target) + ')')
     encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
+    started, stage, log_identity, work_identity = time.monotonic(), 'native-creator', [], None
+    try:
+        directory = _ordinary(work, directory=True)
+        work_identity = (directory.st_dev, directory.st_ino)
+    except Exception:
+        pass  # The existing owned process still decides whether this path works.
     try:
         _run_owned([Path(windows) / 'System32/WindowsPowerShell/v1.0/powershell.exe',
                     '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand', encoded],
-                   cwd=target, log=work / 'shortcut.log', timeout=30)
+                   cwd=target, log=work / 'shortcut.log', timeout=30,
+                   on_log_open=log_identity.append)
+        stage = 'native-file-admission'
         info = temporary.lstat()
         if (not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
                 or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
@@ -611,11 +670,14 @@ def _shortcut(target, value, work):
             raise ValueError('The native shortcut was not saved as a bounded regular file.')
         # Windows rename refuses an existing destination. Keep a foreign link
         # created after the initial admission, including a concurrent installer.
+        stage = 'publish-no-replace'
         if os.name == 'nt':
             os.rename(temporary, path)
         else:
             os.link(temporary, path)
-    except Exception:
+    except Exception as error:
+        _shortcut_failure(error, stage=stage, work=work, work_identity=work_identity,
+                          log_identity=log_identity, started=started)
         return None
     finally:
         if temporary.is_file() or temporary.is_symlink():
