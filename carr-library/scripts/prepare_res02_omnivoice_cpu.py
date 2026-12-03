@@ -271,7 +271,15 @@ class Commands:
                             first = error
                         else:
                             first.add_note('Secondary process cleanup failure: ' + repr(error))
-                row.update(exit_code=code, elapsed_seconds=time.monotonic() - started,
+                try:
+                    elapsed = time.monotonic() - started
+                except BaseException as error:
+                    elapsed = None
+                    if first is None:
+                        first = error
+                    else:
+                        first.add_note('Secondary command timing failure: ' + repr(error))
+                row.update(exit_code=code, elapsed_seconds=elapsed,
                            status='FAIL' if first else 'PASS',
                            stdout=out_path.name, stderr=err_path.name)
                 if first:
@@ -451,6 +459,9 @@ def cmake_options():
                 'GGML_AVX512_VNNI', 'GGML_AVX512_BF16', 'GGML_AMX_TILE', 'GGML_AMX_INT8',
                 'GGML_AMX_BF16', 'GGML_VULKAN', 'GGML_CUDA', 'GGML_HIP', 'GGML_SYCL',
                 'GGML_MUSA', 'GGML_METAL', 'GGML_RPC', 'GGML_BLAS', 'GGML_LLAMAFILE',
+                'GGML_ACCELERATE', 'GGML_CPU_HBM', 'GGML_CANN', 'GGML_WEBGPU', 'GGML_OPENVINO',
+                'GGML_ET', 'GGML_ET_SYSEMU', 'GGML_OPENCL', 'GGML_HEXAGON', 'GGML_ZENDNN',
+                'GGML_ZDNN', 'GGML_VIRTGPU', 'GGML_VIRTGPU_BACKEND',
                 'GGML_BUILD_TESTS', 'GGML_BUILD_EXAMPLES', 'GGML_LTO',
                 'CMAKE_FIND_USE_PACKAGE_REGISTRY', 'CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY')
     return ['-DOMNIVOICE_SHARED=ON', '-DGGML_CPU=ON', '-DCMAKE_BUILD_TYPE=Release',

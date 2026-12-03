@@ -32,7 +32,7 @@ class Audio(C.Structure):
 
 
 class Reference(C.Structure):
-    _fields_ = [('codes', C.POINTER(C.c_int32)), ('ref_T', C.c_int),
+    _fields_ = [('ref_codes', C.POINTER(C.c_int32)), ('ref_T', C.c_int),
                 ('num_codebooks', C.c_int)]
 
 

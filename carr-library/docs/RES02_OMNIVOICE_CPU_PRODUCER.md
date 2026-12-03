@@ -73,14 +73,14 @@ does not switch silently to an ambient compiler or another runtime.
 
 ## Source contracts and control workflow
 
-tests/packaging/test_res02_omnivoice_cpu_producer.py contains 36 portable methods.
+tests/packaging/test_res02_omnivoice_cpu_producer.py contains 38 portable methods.
 They exercise real temporary archives/files and Git repositories, synthetic PE
 boundaries, exact download digests/lengths, independent x64 layout values, and
 controlled owned-process lifetime/error ordering. No model or compiler runs.
 
 The new workflow .github/workflows/res02-omnivoice-cpu-source.yml has a single
 specific push branch: verification/res02-omnivoice-cpu-source-20261203. It first
-requires all 36 contracts on Linux and Windows, with zero failures/skips. One
+requires all 38 contracts on Linux and Windows, with zero failures/skips. One
 Windows job then performs the third-party producer with an 80-minute cooperative
 deadline inside a 90-minute step and 105-minute job. Native helpers retain their
 owners during cleanup; the job leaves additional time to preserve artifacts.
@@ -116,7 +116,7 @@ approval or installed-product acceptance. Those remain distinct requirements.
 ## Current acceptance
 
 Implementation and immutable source review preparation are complete.
-Python/YAML parsing, all 36 portable tests, actual third-party compilation,
+Python/YAML parsing, all 38 portable tests, actual third-party compilation,
 Windows DLL loading, binary reproducibility and inference are NOT_RUN while the
 executor is unavailable. Existing application _ASSETS and private-profile
 identities are unchanged. No output hashes or runtime PASS are invented.

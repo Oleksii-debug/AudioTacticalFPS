@@ -296,6 +296,20 @@ class Boundaries(unittest.TestCase):
         self.assertIs(caught.exception, first)
         self.assertEqual(events[-1], 'stop')
 
+    def test_secondary_timing_failure_cannot_mask_the_primary_operation_error(self):
+        first = ValueError('original operation failure')
+        command, events, streams, _ = self.commands(poll_error=first)
+        with mock.patch.object(producer.time, 'monotonic',
+                               side_effect=[1.0, OSError('timing observation failed')]):
+            with self.assertRaises(ValueError) as caught:
+                self.invoke(command)
+        self.assertIs(caught.exception, first)
+        self.assertEqual(events[-1], 'stop')
+        self.assertTrue(all(stream.closed for stream in streams))
+        self.assertEqual(command.rows[0]['status'], 'FAIL')
+        self.assertIsNone(command.rows[0]['elapsed_seconds'])
+        self.assertTrue(any('timing observation failed' in note for note in first.__notes__))
+
     def test_primary_failure_survives_cleanup_and_receipt_failures(self):
         first = ValueError('first operation failure')
         command, events, _, _ = self.commands(poll_error=first, stop_error=OSError('stop diagnostic'))
@@ -421,6 +435,16 @@ class Boundaries(unittest.TestCase):
         self.assertIn('offsetof(struct ov_tts_params, postproc)', generated)
         self.assertIn('_Alignof(struct ov_voice_ref)', generated)
 
+    def test_voice_reference_uses_the_exact_public_header_member_names(self):
+        # a5bd24f6/src/omnivoice.h, Git blob d0170eb91bca6d69d39b9d4b86996564fad71615.
+        # The C compiler checks these names against that independently acquired header.
+        self.assertEqual(abi.expected_layout()['structures']['ov_voice_ref']['offsets'],
+                         {'ref_codes': 0, 'ref_T': 8, 'num_codebooks': 12})
+        generated = abi.layout_source()
+        for field in ('ref_codes', 'ref_T', 'num_codebooks'):
+            self.assertIn('offsetof(struct ov_voice_ref, ' + field + ')', generated)
+        self.assertNotIn('offsetof(struct ov_voice_ref, codes)', generated)
+
     def test_one_compiled_offset_mismatch_is_rejected(self):
         value = copy.deepcopy(abi.expected_layout())
         value['structures']['ov_tts_params']['offsets']['cancel'] += 8
@@ -432,6 +456,10 @@ class Boundaries(unittest.TestCase):
         for value in ('-DOMNIVOICE_SHARED=ON', '-DBUILD_SHARED_LIBS=OFF',
                       '-DGGML_NATIVE=OFF', '-DGGML_AVX2=OFF', '-DGGML_VULKAN=OFF',
                       '-DGGML_OPENMP=OFF', '-DGGML_OPENMP_FETCH=OFF', '-DGGML_CPU_KLEIDIAI=OFF',
+                      '-DGGML_ACCELERATE=OFF', '-DGGML_CPU_HBM=OFF', '-DGGML_CANN=OFF', '-DGGML_WEBGPU=OFF',
+                      '-DGGML_OPENVINO=OFF', '-DGGML_ET=OFF', '-DGGML_ET_SYSEMU=OFF',
+                      '-DGGML_OPENCL=OFF', '-DGGML_HEXAGON=OFF', '-DGGML_ZENDNN=OFF',
+                      '-DGGML_ZDNN=OFF', '-DGGML_VIRTGPU=OFF', '-DGGML_VIRTGPU_BACKEND=OFF',
                       '-DFETCHCONTENT_FULLY_DISCONNECTED=ON', '-DCMAKE_DISABLE_FIND_PACKAGE_CUDAToolkit=ON'):
             self.assertIn(value, options)
         toolchain = producer.toolchain_text(self.root / 'zig.exe', self.root / 'source')
@@ -459,7 +487,7 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(value['build'], 'NOT_RUN')
 
 
-EXPECTED_TESTS = 36
+EXPECTED_TESTS = 38
 
 
 def main():

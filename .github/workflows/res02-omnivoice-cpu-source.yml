@@ -50,7 +50,7 @@ jobs:
               output.write('OMNI_CPU_PYTHON=' + executable.as_posix() + '\n')
               output.write('OMNI_CPU_CONTRACTS=' + evidence.as_posix() + '\n')
           PY
-      - name: Run all 36 portable source contracts
+      - name: Run all 38 portable source contracts
         run: |
           set -euo pipefail
           "$OMNI_CPU_PYTHON" -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
