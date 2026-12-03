@@ -154,12 +154,14 @@ class SearchPanel(wx.Panel):
             self.status.ChangeValue(self._caption('Context unavailable or selection invalid'))
             self.status.SetFocus()
             return
-        dialog = wx.Dialog(self, title=self._caption('Original source context'), size=(760, 550))
+        caption = self._caption('Original source context')
+        dialog = wx.Dialog(self, title=caption, size=(760, 550))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(wx.StaticText(dialog, label=caption), 0, wx.EXPAND | wx.ALL, 8)
             reader = wx.TextCtrl(dialog, value=hit.citation + '\n\n' + context,
                                  style=wx.TE_READONLY | wx.TE_MULTILINE)
-            reader.SetName(self._caption('Original source context'))
+            reader.SetName(caption)
             layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
             from carr_library.ui.search_labels import search_accessible_name
             back = wx.Button(dialog, wx.ID_CANCEL, self._caption('&Back'))

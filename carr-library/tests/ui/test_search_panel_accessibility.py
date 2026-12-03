@@ -260,7 +260,15 @@ def test_more_return_refreshes_details_without_selection_event(panel, monkeypatc
     p.frame = SimpleNamespace(ui_language=language)
     wx = p.on_more.__func__.__globals__['wx']
     dialog, reader = Mock(), Mock()
-    for name, value in dict(Dialog=Mock(return_value=dialog), TextCtrl=Mock(return_value=reader),
+    created = []
+    def make_caption(*args, **kwargs):
+        created.append('caption')
+        return Mock()
+    def make_reader(*args, **kwargs):
+        created.append('reader')
+        return reader
+    for name, value in dict(Dialog=Mock(return_value=dialog),
+                            StaticText=Mock(side_effect=make_caption), TextCtrl=Mock(side_effect=make_reader),
                             BoxSizer=Mock(), Button=Mock(), VERTICAL=1, TE_READONLY=2,
                             TE_MULTILINE=4, EXPAND=8, ALL=16, ID_CANCEL=32).items():
         monkeypatch.setattr(wx, name, value, raising=False)
@@ -275,6 +283,8 @@ def test_more_return_refreshes_details_without_selection_event(panel, monkeypatc
     p.more_service.assert_called_once_with(h.workspace, h.ref, h.revision)
     expected_title = 'Контекст оригінального джерела' if language == 'uk' else 'Original source context'
     assert wx.Dialog.call_args.kwargs['title'] == expected_title
+    assert created == ['caption', 'reader']
+    wx.StaticText.assert_called_once_with(dialog, label=expected_title)
     reader.SetName.assert_called_once_with(expected_title)
     assert wx.TextCtrl.call_args.kwargs['value'] == h.citation + '\n\n' + context
     assert wx.Button.call_args.args[1:] == (wx.ID_CANCEL, 'Назад (&B)' if language == 'uk' else '&Back')
