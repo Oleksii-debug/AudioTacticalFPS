@@ -546,6 +546,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
             'tests/audio/test_cache_retained_readers.py',
+            'tests/audio/test_res12_chunk_rollback_owner.py',
+            'tests/audio/test_res12_chunk_rollback_primary.py',
+            'tests/audio/test_chunk_cache_budget.py',
+            'tests/audio/test_res12_owned_stage_cleanup.py',
+            'tests/audio/test_res12_owned_stage_stream.py',
+            'tests/audio/test_res12_stage_close.py',
+            'tests/audio/test_res12_uncertain_receipt.py',
             'tests/audio/test_ffmpeg_resources.py',
             'tests/audio/test_res12_chunk_admission.py',
             'tests/assistant/test_artifact_retained_reader.py',
@@ -1300,6 +1307,13 @@ jobs:
                             'tests/audio/test_playback_devices.py',
                             'tests/ui/test_reader_playback_controls.py',
                             'tests/audio/test_cache_retained_readers.py',
+                            'tests/audio/test_res12_chunk_rollback_owner.py',
+                            'tests/audio/test_res12_chunk_rollback_primary.py',
+                            'tests/audio/test_chunk_cache_budget.py',
+                            'tests/audio/test_res12_owned_stage_cleanup.py',
+                            'tests/audio/test_res12_owned_stage_stream.py',
+                            'tests/audio/test_res12_stage_close.py',
+                            'tests/audio/test_res12_uncertain_receipt.py',
                             'tests/audio/test_ffmpeg_resources.py',
                             'tests/audio/test_res12_chunk_admission.py',
                             'tests/assistant/test_artifact_retained_reader.py',
@@ -1753,6 +1767,13 @@ jobs:
             tests/audio/test_playback_devices.py \
             tests/ui/test_reader_playback_controls.py \
             tests/audio/test_cache_retained_readers.py \
+            tests/audio/test_res12_chunk_rollback_owner.py \
+            tests/audio/test_res12_chunk_rollback_primary.py \
+            tests/audio/test_chunk_cache_budget.py \
+            tests/audio/test_res12_owned_stage_cleanup.py \
+            tests/audio/test_res12_owned_stage_stream.py \
+            tests/audio/test_res12_stage_close.py \
+            tests/audio/test_res12_uncertain_receipt.py \
             tests/audio/test_ffmpeg_resources.py \
             tests/audio/test_res12_chunk_admission.py \
             tests/assistant/test_artifact_retained_reader.py \
