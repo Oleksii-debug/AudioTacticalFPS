@@ -61,6 +61,37 @@ def test_catalog_action_uses_exact_edition_and_preserves_query_and_filters(scope
     panel.clear_edition.Enable.assert_called_with(True)
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('reset', ['clear', 'library'])
+def test_selected_query_updates_and_resets_the_same_native_label(scoped, language, reset):
+    panel = scoped.panel
+    panel.frame.ui_language = language
+    label = panel.field_labels['Search words or phrase']
+    query = panel.query.GetValue()
+    assert search_selected_edition(panel.frame)
+    expected = search_caption('Search words or phrase in selected edition: {title}', language).format(
+        title=scoped.selected.title)
+    label.SetLabel.assert_called_once_with(expected)
+    panel.query.SetName.assert_called_once_with(expected)
+    assert panel._selected_edition == scoped.selected
+    panel.query.SetFocus.reset_mock()
+
+    if reset == 'clear':
+        panel.clear_selected_edition()
+        panel.query.SetFocus.assert_called_once_with()
+    else:
+        panel.set_workspace('another-workspace')
+        panel.query.SetFocus.assert_not_called()
+
+    expected = search_caption('Search words or phrase', language)
+    assert panel.field_labels['Search words or phrase'] is label
+    label.SetLabel.assert_called_with(expected)
+    panel.query.SetName.assert_called_with(expected)
+    assert panel._selected_edition is None
+    panel.query.ChangeValue.assert_not_called()
+    assert panel.query.GetValue() == query
+
+
 def test_selected_edition_remains_exact_across_next_previous_and_research_scope(scoped):
     panel = scoped.panel
     assert search_selected_edition(panel.frame)
