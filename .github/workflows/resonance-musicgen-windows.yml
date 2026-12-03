@@ -1,0 +1,49 @@
+# Preparation only. Native builds and model acquisition/inference are disabled.
+name: Resonance Windows MusicGen metadata preparation
+on:
+  push:
+    branches: [resonance/musicgen-windows-f16-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-musicgen-windows.yml
+      - carr-library/scripts/qualification/res05/resolve_windows_musicgen_lock.py
+      - carr-library/packaging/musicgen-windows-metadata-inputs.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Exact qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: qualification
+      - name: Exact application lock source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: application
+          ref: f16b7772f0e573c315e709bb9557de4efbf745be
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Resolve primary metadata without downloading any dependency or model payload
+        run: |
+          set -euo pipefail
+          test "$(git -C qualification rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C application rev-parse HEAD)" = f16b7772f0e573c315e709bb9557de4efbf745be
+          test "$(git -C application rev-parse 'HEAD^{tree}')" = 2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a
+          python -I -B -X utf8 qualification/carr-library/scripts/qualification/res05/resolve_windows_musicgen_lock.py \
+            --spec qualification/carr-library/packaging/musicgen-windows-metadata-inputs.json \
+            --core-lock application/carr-library/packaging/windows-cp311.lock \
+            --output "$RUNNER_TEMP/resonance-musicgen-metadata"
+      - name: Retain only candidate lock and metadata receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-musicgen-windows-metadata
+          path: ${{ runner.temp }}/resonance-musicgen-metadata/
+          if-no-files-found: error
+          retention-days: 7
