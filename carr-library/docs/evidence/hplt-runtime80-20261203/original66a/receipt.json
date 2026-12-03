@@ -1,0 +1,377 @@
+{
+  "schema": "res09-hplt80-observed-originals/1",
+  "control": "66a752135caeaacd72737e80e7c787d669fb8931",
+  "product": "8138ec057754fca3bb67f5ed5871f85230788396",
+  "run": 47127113539,
+  "job": 144326463444,
+  "actual_source": {
+    "modules": 4,
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_controller": {
+    "modules": 1,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "application_path": "SOURCE_RUNTIME_PATH_PASS",
+  "linguistic_review": "NOT_INCLUDED_IN_THIS_ORIGINAL_EVIDENCE_COMMIT",
+  "installed_runtime": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "primary": {
+    "file": "original-job.log",
+    "bytes": 252499,
+    "sha256": "b8d4cba41c706c6328a0223d3af544799e25bf192f041904209076ea9b8a90cf"
+  },
+  "original_frames": {
+    "file": "original-pairs.log",
+    "bytes": 61205,
+    "sha256": "d4036cda365d4e9d090555ef4c2b0bfb43560ad4a767fea7aefa36501703a40b"
+  },
+  "independent_byte_checks": {
+    "count": 80,
+    "unique": 80,
+    "source_derivative_hashes": true,
+    "line_json_hashes": true,
+    "original_bytes": 61205,
+    "original_sha256": "d4036cda365d4e9d090555ef4c2b0bfb43560ad4a767fea7aefa36501703a40b",
+    "source_identity_unchanged": true
+  },
+  "artifact": {
+    "id": 15733622453,
+    "name": "res09-hplt-runtime-66a752135caeaacd72737e80e7c787d669fb8931",
+    "size_in_bytes": 378851,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15733622453",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15733622453/zip",
+    "expired": false,
+    "created_at": "2026-12-03T14:37:32Z",
+    "expires_at": "2026-12-17T14:37:31Z",
+    "updated_at": "2026-12-03T14:37:32Z",
+    "digest": "sha256:f9d2f0c3ce77137274bd5d2b1c2bad16565770133c840e931ef20989bc63d8da",
+    "workflow_run": {
+      "id": 47127113539,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res09-hplt-runtime-20261203",
+      "head_sha": "66a752135caeaacd72737e80e7c787d669fb8931"
+    }
+  },
+  "provenance": {
+    "source": {
+      "commit": "8138ec057754fca3bb67f5ed5871f85230788396",
+      "tree": "e503a1bad1586e19eacebbf9c023e32081db2676",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "base_product": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb"
+    },
+    "source_lock_sha256": "71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf",
+    "source_assets": {
+      "en-uk.npz": {
+        "bytes": 307935566,
+        "sha256": "175586ed42c3f52ab8a62d2c334ead615cde02ab3332c544fdb32a651f5f3c08"
+      },
+      "uk-en.npz": {
+        "bytes": 307935566,
+        "sha256": "da505c6a4d31db8f73598962f4cb9942f8b55657811912c70523b028e1f5c28b"
+      },
+      "shared.spm": {
+        "bytes": 1642012,
+        "sha256": "a57065267cdc1d75d64780a5286cd4d1279b4a037bab11540f61ed3989155238"
+      }
+    },
+    "runtime": {
+      "packages": {
+        "ctranslate2": "4.9.1",
+        "sentencepiece": "0.2.3",
+        "numpy": "2.2.6",
+        "PyYAML": "6.0.3"
+      },
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "python_version": "3.11.18",
+      "python_implementation": "cpython",
+      "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+      "executable_observation": {
+        "bytes": 262144,
+        "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+      },
+      "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+      "converter_raw_git_blob": "54a55a33e418dd37cf267e7c23e40fe780d0ba62",
+      "converter_sha256": "d7fecfdc46c80cf39dc896ed6ff2e9f8b0813c16fd03c13d3a1ce8c85c136fae",
+      "converter_line_endings": "CRLF",
+      "quantization": "float32",
+      "device": "cpu",
+      "compute_type": "float32"
+    },
+    "inspected": {
+      "en-uk": {
+        "config": {
+          "bert-train-type-embeddings": true,
+          "bert-type-vocab-size": 2,
+          "dec-cell": "gru",
+          "dec-cell-base-depth": 2,
+          "dec-cell-high-depth": 1,
+          "dec-depth": 6,
+          "dim-emb": 512,
+          "dim-rnn": 1024,
+          "dim-vocabs": [
+            64000,
+            64000
+          ],
+          "enc-cell": "gru",
+          "enc-cell-depth": 1,
+          "enc-depth": 6,
+          "enc-type": "bidirectional",
+          "factors-combine": "sum",
+          "factors-dim-emb": 0,
+          "input-types": [],
+          "layer-normalization": false,
+          "lemma-dependency": "",
+          "lemma-dim-emb": 0,
+          "output-omit-bias": false,
+          "right-left": false,
+          "skip": false,
+          "tied-embeddings": false,
+          "tied-embeddings-all": true,
+          "tied-embeddings-src": false,
+          "transformer-aan-activation": "swish",
+          "transformer-aan-depth": 2,
+          "transformer-aan-nogate": false,
+          "transformer-decoder-autoreg": "self-attention",
+          "transformer-decoder-dim-ffn": 0,
+          "transformer-decoder-ffn-depth": 0,
+          "transformer-dim-aan": 2048,
+          "transformer-dim-ffn": 2048,
+          "transformer-ffn-activation": "relu",
+          "transformer-ffn-depth": 2,
+          "transformer-guided-alignment-layer": "last",
+          "transformer-heads": 8,
+          "transformer-no-projection": false,
+          "transformer-pool": false,
+          "transformer-postprocess": "dan",
+          "transformer-postprocess-emb": "d",
+          "transformer-postprocess-top": "",
+          "transformer-preprocess": "",
+          "transformer-rnn-projection": false,
+          "transformer-tied-layers": [],
+          "transformer-train-position-embeddings": false,
+          "type": "transformer",
+          "ulr": false,
+          "ulr-dim-emb": 0,
+          "ulr-trainable-transformation": false,
+          "version": "v1.11.13 fde3d3c8 2023-12-04 18:04:48 +0200"
+        },
+        "config_sha256": "bc5585b2e35df4df3db6dce53dcde1bdb66c2ea468fbabc6c4d254403b336ab6",
+        "vocabulary_size": 64000,
+        "special_ids": {
+          "eos": 0,
+          "unknown": 1,
+          "bos": -1
+        },
+        "vocabulary_sha256": "94569924ea702155d976b7854eecee58243f3918eb3a4f073fc4ceb2b2ae77aa",
+        "arrays": 255,
+        "tensor_payload_bytes": 307883282
+      },
+      "uk-en": {
+        "config": {
+          "bert-train-type-embeddings": true,
+          "bert-type-vocab-size": 2,
+          "dec-cell": "gru",
+          "dec-cell-base-depth": 2,
+          "dec-cell-high-depth": 1,
+          "dec-depth": 6,
+          "dim-emb": 512,
+          "dim-rnn": 1024,
+          "dim-vocabs": [
+            64000,
+            64000
+          ],
+          "enc-cell": "gru",
+          "enc-cell-depth": 1,
+          "enc-depth": 6,
+          "enc-type": "bidirectional",
+          "factors-combine": "sum",
+          "factors-dim-emb": 0,
+          "input-types": [],
+          "layer-normalization": false,
+          "lemma-dependency": "",
+          "lemma-dim-emb": 0,
+          "output-omit-bias": false,
+          "right-left": false,
+          "skip": false,
+          "tied-embeddings": false,
+          "tied-embeddings-all": true,
+          "tied-embeddings-src": false,
+          "transformer-aan-activation": "swish",
+          "transformer-aan-depth": 2,
+          "transformer-aan-nogate": false,
+          "transformer-decoder-autoreg": "self-attention",
+          "transformer-decoder-dim-ffn": 0,
+          "transformer-decoder-ffn-depth": 0,
+          "transformer-dim-aan": 2048,
+          "transformer-dim-ffn": 2048,
+          "transformer-ffn-activation": "relu",
+          "transformer-ffn-depth": 2,
+          "transformer-guided-alignment-layer": "last",
+          "transformer-heads": 8,
+          "transformer-no-projection": false,
+          "transformer-pool": false,
+          "transformer-postprocess": "dan",
+          "transformer-postprocess-emb": "d",
+          "transformer-postprocess-top": "",
+          "transformer-preprocess": "",
+          "transformer-rnn-projection": false,
+          "transformer-tied-layers": [],
+          "transformer-train-position-embeddings": false,
+          "type": "transformer",
+          "ulr": false,
+          "ulr-dim-emb": 0,
+          "ulr-trainable-transformation": false,
+          "version": "v1.11.13 fde3d3c8 2023-12-04 18:04:48 +0200"
+        },
+        "config_sha256": "bc5585b2e35df4df3db6dce53dcde1bdb66c2ea468fbabc6c4d254403b336ab6",
+        "vocabulary_size": 64000,
+        "special_ids": {
+          "eos": 0,
+          "unknown": 1,
+          "bos": -1
+        },
+        "vocabulary_sha256": "94569924ea702155d976b7854eecee58243f3918eb3a4f073fc4ceb2b2ae77aa",
+        "arrays": 255,
+        "tensor_payload_bytes": 307883282
+      }
+    },
+    "converted": {
+      "en-uk": {
+        "config.json": {
+          "bytes": 231,
+          "sha256": "95dabd564e6abdb470e95f9106766647d8dc59e1bc2a1517d292c0cee5ca5812"
+        },
+        "model.bin": {
+          "bytes": 312087617,
+          "sha256": "10a896c410da14e835826114ad122a1b202cb87ea8d0e73daff0dd2d2c57a5c6"
+        },
+        "shared_vocabulary.json": {
+          "bytes": 2450722,
+          "sha256": "f311ace701144cf8732399385e8be0b7072f75c7134cd30e3364b254ecf79e10"
+        }
+      },
+      "uk-en": {
+        "config.json": {
+          "bytes": 231,
+          "sha256": "95dabd564e6abdb470e95f9106766647d8dc59e1bc2a1517d292c0cee5ca5812"
+        },
+        "model.bin": {
+          "bytes": 312087617,
+          "sha256": "dff2a3185007fec726721d7ba8c1178e92379829b4edda9ad54bc0898a3555fd"
+        },
+        "shared_vocabulary.json": {
+          "bytes": 2450722,
+          "sha256": "f311ace701144cf8732399385e8be0b7072f75c7134cd30e3364b254ecf79e10"
+        }
+      }
+    },
+    "conversion_sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194",
+    "server": {
+      "schema": "res09-hplt-owned-server/1",
+      "status": "BOUND",
+      "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+      "nonce": "e0edc89bd23842d4a2e35748f3412b4d",
+      "pid": 3036,
+      "endpoint": "http://127.0.0.1:65318",
+      "conversion_sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194",
+      "runtime": {
+        "packages": {
+          "ctranslate2": "4.9.1",
+          "sentencepiece": "0.2.3",
+          "numpy": "2.2.6",
+          "PyYAML": "6.0.3"
+        },
+        "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "python_version": "3.11.18",
+        "python_implementation": "cpython",
+        "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+        "executable_observation": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+        "converter_raw_git_blob": "54a55a33e418dd37cf267e7c23e40fe780d0ba62",
+        "converter_sha256": "d7fecfdc46c80cf39dc896ed6ff2e9f8b0813c16fd03c13d3a1ce8c85c136fae",
+        "converter_line_endings": "CRLF",
+        "quantization": "float32",
+        "device": "cpu",
+        "compute_type": "float32"
+      }
+    },
+    "conversion_process": {
+      "command": [
+        "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_worker.py",
+        "convert",
+        "--assets",
+        "D:\\a\\_temp\\res09-hplt-owned-model-work\\assets",
+        "--conversion",
+        "D:\\a\\_temp\\res09-hplt-owned-model-work\\converted",
+        "--lock",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\hplt-qualification\\source-lock.json"
+      ],
+      "pid": 6540,
+      "returncode": 0,
+      "seconds": 5.546999999999969,
+      "owned_family_settled": true,
+      "stdout": {
+        "bytes": 81,
+        "sha256": "79c2177d44a89a338b9304943736506643a4f2bbbf87545beecba5fbe23d196c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "probe_process": {
+      "command": [
+        "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_runtime_probe.py",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "8138ec057754fca3bb67f5ed5871f85230788396",
+        "--origin",
+        "http://127.0.0.1:65318",
+        "--output",
+        "D:\\a\\_temp\\res09-hplt-owned-model-work\\probe",
+        "--allow-loopback"
+      ],
+      "pid": 4424,
+      "returncode": 0,
+      "seconds": 30.827999999999975,
+      "owned_family_settled": true,
+      "stdout": {
+        "bytes": 61401,
+        "sha256": "25a4776a6099a18678ca016b595c12741c4a003ef7f250dc5e076d45ae77e41a"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "owned_server_family_settled": true
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "res09-hplt80-independent-linguistic-review/1",
+  "reviewer": "semantic_quality AI source-text review",
+  "human_review": "NOT_PERFORMED",
+  "control": "66a752135caeaacd72737e80e7c787d669fb8931",
+  "product": "8138ec057754fca3bb67f5ed5871f85230788396",
+  "run": 47127113539,
+  "job": 144326463444,
+  "original_evidence_commit": "15320c5dc52c981ecb1b6d19387eb57059d9f4f2",
+  "original_pairs": {
+    "bytes": 61205,
+    "sha256": "d4036cda365d4e9d090555ef4c2b0bfb43560ad4a767fea7aefa36501703a40b"
+  },
+  "inventory": {
+    "frozen64": 64,
+    "holdout16": 16,
+    "total": 80,
+    "all_reviewed": true
+  },
+  "per_set_direction": {
+    "frozen64/en-uk": {
+      "PASS": 18,
+      "MINOR": 4,
+      "MATERIAL": 10
+    },
+    "frozen64/uk-en": {
+      "PASS": 21,
+      "MINOR": 2,
+      "MATERIAL": 9
+    },
+    "holdout16/en-uk": {
+      "PASS": 3,
+      "MINOR": 4,
+      "MATERIAL": 1
+    },
+    "holdout16/uk-en": {
+      "PASS": 4,
+      "MINOR": 1,
+      "MATERIAL": 3
+    }
+  },
+  "total": {
+    "PASS": 46,
+    "MINOR": 11,
+    "MATERIAL": 23
+  },
+  "decision": "NOT_ACCEPTED_AS_QUALITY_READY_TRANSLATION",
+  "definitions": {
+    "PASS": "No material meaning/checklist defect identified in this bounded independent review.",
+    "MINOR": "Core checklist meaning retained, with fluency, terminology or ambiguity concern.",
+    "MATERIAL": "A fact, required semantic distinction, actor, constraint or requested content changed or disappeared."
+  },
+  "limits": [
+    "These are derived linguistic judgments, not native test verdicts or human certification.",
+    "The original corpus, references, prompts, thresholds and raw model rows are unchanged.",
+    "Borderline judgments do not affect the rejection: clear number, scientific-term, action and disambiguation errors remain.",
+    "Source/runtime-path success is retained separately and is not relabeled as language-quality success."
+  ],
+  "observations": {
+    "language": "All40 Ukrainian outputs are predominantly Ukrainian; no complete Russian response was observed. Wrong Ukrainian lexical choices still change meaning.",
+    "critical_number": "EN→UK Q007 changes seventeen to seven.",
+    "identifiers": "QX-17 and A_B-09 survive literally in both directions.",
+    "paragraphs": "All four directional Q031/Q032 pairs preserve the two-paragraph structure.",
+    "execution_seconds": {
+      "conversion": 5.546999999999969,
+      "full80_application_probe": 30.827999999999975
+    },
+    "timing_scope": "Observed current runner wall time for complete process paths, not a performance guarantee."
+  }
+}
