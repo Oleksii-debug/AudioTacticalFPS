@@ -10,11 +10,13 @@ from pathlib import Path
 from time import monotonic_ns
 
 import api
+import controlTypes
 import core
 import globalPluginHandler
 import globalVars
 from speech.extensions import pre_speechQueued
 import synthDriverHandler
+import textInfos
 import versionInfo
 
 
@@ -43,8 +45,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def object_record(self, obj):
         # These are values exposed by the real NVDA object provider. Do not
         # introduce overlay classes or infer names from the application's wx API.
+        # NVDA EditBase intentionally exposes value=None. Its real TextInfo
+        # provider supplies native edit content; reading it does not move focus
+        # or selection and avoids inferring text from the product's wx object.
+        text = (obj.makeTextInfo(textInfos.POSITION_ALL).text
+                if obj.role == controlTypes.Role.EDITABLETEXT else None)
         return dict(process_id=obj.processID, hwnd=getattr(obj, 'windowHandle', 0),
-                    name=obj.name, value=obj.value,
+                    name=obj.name, value=obj.value, text_info=text,
                     role=getattr(obj.role, 'name', str(obj.role)),
                     states=sorted(getattr(state, 'name', str(state)) for state in obj.states))
 

@@ -85,6 +85,12 @@ def spoken(rows, after, target_pid, *, text, name=None):
     return None
 
 
+def native_text_matches(actual, expected):
+    # wx and the native edit TextInfo provider use different Windows line-end
+    # representations. Every other source character remains an exact match.
+    return type(actual) is str and actual.replace('\r\n', '\n') == expected.replace('\r\n', '\n')
+
+
 def validate_ready(row, *, pid, target_pid, profile, observer):
     require(row.get('kind') == 'ready' and row.get('nvda_pid') == pid
             and row.get('target_pid') == target_pid and row.get('version') == VERSION
@@ -300,7 +306,7 @@ def exercise_reader(private, events, nvda, native, report):
                            'Current source location and verification status')
                 location = reader.location.GetValue()
                 require(any(row.get('kind') == 'focus' and row.get('sequence', 0) > before
-                            and row.get('focus', {}).get('value') == location
+                            and native_text_matches(row.get('focus', {}).get('text_info'), location)
                             for row in read_events(events)),
                         'NVDA location provider did not expose the real current source location.')
                 report['checks'].append('exact current location exposed by NVDA provider')

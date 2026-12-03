@@ -121,6 +121,13 @@ class FreshSpeechTests(unittest.TestCase):
     def test_source_nonce_is_required_in_actual_speech(self):
         self.assertIsNone(self.find({**self.row, 'text': ['First exact source different-token']}))
 
+    def test_native_edit_textinfo_preserves_all_content_except_windows_line_endings(self):
+        expected = 'Synthetic source; автор Україна.\nReading position 2 of 2.'
+        self.assertTrue(probe.native_text_matches(expected.replace('\n', '\r\n'), expected))
+        self.assertFalse(probe.native_text_matches(None, expected))
+        self.assertFalse(probe.native_text_matches(expected.replace('2 of 2', '1 of 2'), expected))
+        self.assertFalse(probe.native_text_matches(expected + ' ', expected))
+
 
 if __name__ == '__main__':
     unittest.main()
