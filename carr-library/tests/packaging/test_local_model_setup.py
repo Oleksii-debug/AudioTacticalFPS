@@ -1,6 +1,7 @@
 """Real optional-controller boundaries with tiny assets; no inference claim."""
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import io
 import json
@@ -10,9 +11,10 @@ import socket
 import stat
 import subprocess
 import sys
-from threading import Event
+from threading import Event, Thread
 import time
 from unittest.mock import patch
+import urllib.error
 from zipfile import ZipFile, ZipInfo
 
 import pytest
@@ -321,6 +323,75 @@ def test_exit_during_http_readiness_is_not_announced(tmp_path):
             setup._own_session([str(tmp_path / 'unused.exe')], tmp_path, tmp_path,
                 lambda: False, lambda value: pytest.fail('Dead owner announced readiness'), None)
     stop.assert_called_once_with(process)
+
+
+@contextmanager
+def readiness_server(health, *, model_meta=None):
+    """Actual bounded loopback HTTP; synthetic b6000 declarations, no model."""
+    requests = []
+    model = {'models': [{'name': setup.MODEL, 'model': setup.MODEL,
+        'type': 'model', 'capabilities': ['completion'], 'details': {'format': 'gguf'}}],
+        'object': 'list', 'data': [{'id': setup.MODEL, 'object': 'model',
+        'owned_by': 'llamacpp', 'meta': model_meta}]}
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            requests.append(self.path)
+            if self.path == '/health':
+                status, raw = health.pop(0)
+            elif self.path == '/v1/models':
+                status, raw = 200, json.dumps(model).encode('utf-8')
+            else:
+                status, raw = 404, b'{}'
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    worker = Thread(target=server.serve_forever, kwargs={'poll_interval': .01}, daemon=True)
+    worker.start()
+    try:
+        with patch.object(setup, 'ENDPOINT', 'http://127.0.0.1:' + str(server.server_port)):
+            yield requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join(timeout=3)
+        assert not worker.is_alive()
+
+
+def test_loading_http_server_is_not_a_ready_model():
+    # Actual b6000 serves /v1/models with meta:null during model loading.
+    # Its health middleware is the readiness boundary, even after HTTP binds.
+    health = [(503, b'{"error":{"message":"Loading model","code":503}}'),
+              (200, b'{"status":"ok"}')]
+    with readiness_server(health, model_meta={'vocab_type': 2, 'n_ctx_train': 131072}) as requests:
+        with pytest.raises(urllib.error.HTTPError) as loading:
+            setup._ready()
+        assert loading.value.code == 503
+        assert requests == ['/health']
+        assert setup._ready() is True
+        assert requests == ['/health', '/health', '/v1/models']
+
+
+@pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+    b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)])
+def test_invalid_health_never_reads_or_admits_model(raw):
+    with readiness_server([(200, raw)]) as requests:
+        with pytest.raises(ValueError):
+            setup._ready()
+        assert requests == ['/health']
+
+
+def test_healthy_http_does_not_weaken_exact_model_admission():
+    with readiness_server([(200, b'{"status":"ok"}')], model_meta=None) as requests:
+        with pytest.raises(ValueError, match='incompatible tokenizer'):
+            setup._ready()
+        assert requests == ['/health', '/v1/models']
 
 
 def test_output_capture_is_bounded_and_has_no_persistent_prompt_log():
