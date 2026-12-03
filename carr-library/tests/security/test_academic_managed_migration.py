@@ -358,15 +358,22 @@ def test_named_replacement_after_observer_close_cannot_enter_storage(tmp_path, m
     item = legacy(tmp_path)
     foreign = tmp_path / 'foreign-equal-byte.sqlite'
     shutil.copyfile(item.app.database, foreign)
-    actual = sqlite3.connect
-    replaced = []
+    actual, actual_reader = sqlite3.connect, migration._open_json_file
+    replaced, readers = [], []
     original = item.app.database.read_bytes()
     original_identity = item.app.database.stat()
     foreign_identity = foreign.stat()
     displaced = tmp_path / 'displaced-original.sqlite'
+
+    def retained_reader(path):
+        stream = actual_reader(path)
+        readers.append(stream)
+        return stream
+
     class ReplacingConnection(sqlite3.Connection):
         def close(self):
             super().close()
+            assert len(readers) == 1 and not readers[0].closed
             if os.name == 'nt':
                 # Windows can refuse replacement of an existing open target
                 # even if its retained reader shares deletion. Rename it to a
@@ -376,12 +383,16 @@ def test_named_replacement_after_observer_close_cannot_enter_storage(tmp_path, m
                 os.rename(foreign, item.app.database)
             else:
                 os.replace(foreign, item.app.database)
+            held, named = os.fstat(readers[0].fileno()), item.app.database.stat()
+            assert (held.st_dev, held.st_ino) == (original_identity.st_dev, original_identity.st_ino)
+            assert (named.st_dev, named.st_ino) == (foreign_identity.st_dev, foreign_identity.st_ino)
             replaced.append(item.app.database.read_bytes())
     def connect(path, *args, **kwargs):
         if str(path) == item.app.database.as_uri() + '?mode=rw' and not replaced:
             kwargs['factory'] = ReplacingConnection
         return actual(path, *args, **kwargs)
     monkeypatch.setattr(sqlite3, 'connect', connect)
+    monkeypatch.setattr(migration, '_open_json_file', retained_reader)
     monkeypatch.setattr(migration, 'Storage', no_storage)
     with exclusive_writer(item.app.root):
         with pytest.raises(TrustError, match='changed|retained native'):
@@ -395,6 +406,8 @@ def test_named_replacement_after_observer_close_cannot_enter_storage(tmp_path, m
         assert displaced.read_bytes() == original
         retained_identity = displaced.stat()
         assert (retained_identity.st_dev, retained_identity.st_ino) == (original_identity.st_dev, original_identity.st_ino)
+
+    assert len(readers) == 1 and readers[0].closed
 
 
 def test_observed_connection_is_closed_before_exact_current_storage_owner(tmp_path, monkeypatch):

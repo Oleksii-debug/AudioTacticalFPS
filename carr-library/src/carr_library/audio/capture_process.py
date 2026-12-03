@@ -243,17 +243,8 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
     stream_failed = threading.Event()
     buffers = {'stdout': bytearray(), 'stderr': bytearray()}
     latest = [None]
-    if owned_tree and os.name == 'nt':
-        from .windows_job import JobProcess
-        process = JobProcess(args, cwd=cwd, env=native_audio_environment(env),
-                             stdin_pipe=stop_requested is not None)
-    else:
-        process = subprocess.Popen(args,
-            stdin=subprocess.PIPE if stop_requested is not None else subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
-            cwd=cwd, env=native_audio_environment(env), start_new_session=os.name == 'posix',
-            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0) if os.name == 'nt' else 0)
-    started = time.monotonic()
+    process = None
+    started = None
     stopped_at = None
 
     def progress_line(line):
@@ -357,7 +348,21 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
             progress(current_progress)
             last_progress = current_progress
 
+    first_failure = None
     try:
+        # Every operation after a child is acquired belongs to this cleanup
+        # scope, including the initial clock read and reader construction.
+        if owned_tree and os.name == 'nt':
+            from .windows_job import JobProcess
+            process = JobProcess(args, cwd=cwd, env=native_audio_environment(env),
+                                 stdin_pipe=stop_requested is not None)
+        else:
+            process = subprocess.Popen(args,
+                stdin=subprocess.PIPE if stop_requested is not None else subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
+                cwd=cwd, env=native_audio_environment(env), start_new_session=os.name == 'posix',
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0) if os.name == 'nt' else 0)
+        started = time.monotonic()
         for pipe, name in ((process.stdout, 'stdout'), (process.stderr, 'stderr')):
             threads.append(threading.Thread(target=read_pipe, args=(pipe, name), daemon=True))
         for thread in threads:
@@ -380,34 +385,60 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
         return ProcessResult(bytes(buffers['stdout']), bytes(buffers['stderr']),
                              time.monotonic() - started, process.returncode,
                              stopped_at is not None)
+    except BaseException as exc:
+        first_failure = exc
+        raise
     finally:
         def cleanup_process():
+            # A constructor which raises has not transferred a process here.
+            # Its own retained-owner error, when present, must pass unchanged.
+            if process is None:
+                return True
             if owned_tree:
                 return _close_owned_family(process)
             _terminate(process)
             return True
 
         def release_streams():
+            if process is None:
+                return
+            stream_failure = None
             if process.stdin is not None:
                 try:
                     process.stdin.close()
                 except OSError:
                     pass
+                except BaseException as exc:
+                    stream_failure = exc
             for index, pipe in enumerate((process.stdout, process.stderr)):
                 thread = threads[index] if index < len(threads) else None
-                if thread is not None and thread.ident is not None:
-                    thread.join(timeout=2)
-                elif pipe is not None:
-                    pipe.close()
+                try:
+                    if thread is not None and thread.ident is not None:
+                        thread.join(timeout=2)
+                    elif pipe is not None:
+                        pipe.close()
+                except BaseException as exc:
+                    if stream_failure is None:
+                        stream_failure = exc
+                    else:
+                        stream_failure.add_note('Another audio stream cleanup failed: ' + repr(exc))
+            if stream_failure is not None:
+                if first_failure is None:
+                    raise stream_failure
+                first_failure.add_note('Audio stream cleanup also failed: ' + repr(stream_failure))
 
         try:
             if cleanup_process() is False:
                 raise AudioError('The native capture family has not confirmed shutdown.')
         except (Exception, KeyboardInterrupt, SystemExit) as exc:
             from .cleanup import pending_cleanup
-            raise pending_cleanup(cleanup_process,
+            pending = pending_cleanup(cleanup_process,
                 message='Audio process cleanup is still pending; its admission remains reserved.',
-                callbacks=(release_streams,)) from exc
+                callbacks=(release_streams,))
+            if first_failure is not None:
+                first_failure.add_note('Audio process cleanup also failed: ' + repr(exc))
+                raise pending from first_failure
+            raise pending from exc
         release_streams()
 
 
