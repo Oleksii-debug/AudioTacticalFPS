@@ -60,13 +60,15 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
         names.append('master.' + fmt)
     files = []
     measurements = guard = None
-    frames = project.sample_rate // 10
+    chapter_frames = project.sample_rate // 10
+    frames = chapter_frames * chapters
     for name in names:
         path = source / name
         if name.endswith('.wav'):
             with wave.open(str(path), 'wb') as stream:
-                stream.setparams((1, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
-                stream.writeframes(b'\x00\x00' * frames)
+                stream.setparams((2, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x00\x00\x00\x00' * (
+                    chapter_frames if name.startswith('chapter-') else frames))
         elif name == 'master.mp3':
             ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
             if not ffmpeg.is_file():
@@ -81,7 +83,7 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
     receipt = {'schema_version': 1, 'run_key': RUN, 'status': 'complete',
                'output_name': 'master.' + fmt, 'frames': frames,
                'sample_rate': project.sample_rate, 'duration_seconds': frames / project.sample_rate,
-               'stem_names': [], 'files': files, 'plan_sha256': digest(project.to_dict()),
+               'stem_names': [], 'stem_labels': {}, 'files': files, 'plan_sha256': digest(project.to_dict()),
                'source_sha256': project.source_sha256, 'input_kind': project.input_kind,
                'extra': {'count': 1}}
     if fmt == 'mp3':
