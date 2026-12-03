@@ -1,0 +1,92 @@
+{
+  "schema": "resonance.musicgen-build-host-failure/1",
+  "status": "FAIL",
+  "workflow_source": "94c1346eaf6b9c7d3a16c5531624a157d31e82c8",
+  "source_tree": "89bb546ae6461fbfacbdcfafc2acdaecf3ade54e",
+  "run_id": 47081680535,
+  "job_id": 144166965385,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47081680535",
+  "observed_runner": {
+    "os": "Windows Server 2022",
+    "image": "windows-2022",
+    "image_version": "20261123.376.1",
+    "source_check_python": "3.11.9"
+  },
+  "source_contracts": [
+    {
+      "module": "check_musicgen_windows_runtime.py",
+      "tests": 21,
+      "status": "PASS",
+      "seconds": 0.548
+    },
+    {
+      "module": "check_audiocraft_inference_wheel.py",
+      "tests": 12,
+      "status": "PASS",
+      "seconds": 11.897
+    },
+    {
+      "module": "check_ffmpeg6_msvc_sdk.py",
+      "tests": 12,
+      "status": "PASS",
+      "seconds": 1.098
+    }
+  ],
+  "source_contract_tests": 45,
+  "retained_log": {
+    "path": "original-job.log",
+    "bytes": 50931,
+    "sha256": "2fada8896c21570a24b274485023a00f8226e91e0a74af4592719c3c2f083da6",
+    "representation": "Original decoded GitHub job log; timestamps, CRLF and ANSI controls preserved"
+  },
+  "observed_before_failure": {
+    "pinned_standalone_python": "3.11.18",
+    "exact_prefix_and_version_admission": "PASS",
+    "source_archive_acquisition": "PASS"
+  },
+  "failure": {
+    "stage": "source SDK host-tool admission before compilation",
+    "exception": "ValueError",
+    "message": "Required existing MSVC/MSYS2 tool is missing: make",
+    "required_path": "C:\\msys64\\usr\\bin\\make.exe",
+    "sdk_helper_git_blob": "cddbc4f38c19b0b823576a695ee70240961cf288"
+  },
+  "not_run": [
+    "native SDK compilation",
+    "PyAV or framework installation/import qualification",
+    "model acquisition",
+    "MusicGen inference",
+    "installed application",
+    "listening"
+  ],
+  "artifact": {
+    "id": 15712951773,
+    "name": "musicgen-windows-47081680535",
+    "bytes": 4380,
+    "github_reported_sha256": "da90e4c61534443bfdea950e2bd9550d0010d47e3bfbc03d4205990b61f2fb0b",
+    "independent_zip_readback": "NOT_RUN"
+  },
+  "correction": {
+    "scope": "Build-host provisioning only",
+    "action": "msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c",
+    "release": false,
+    "update": false,
+    "install": [
+      "make"
+    ],
+    "cache": false,
+    "existing_root": "C:\\msys64",
+    "package_database_refresh": false,
+    "compiler": "Existing MSVC x64 unchanged",
+    "runtime_source_model_changes": "NONE",
+    "new_execution": "NOT_RUN",
+    "fragment_git_blob": "2fd071d4e8da551788c86fcb6bccd22dc926ff13",
+    "fragment_sha256": "5758853f09bb27b58a93e8314f9805ce3cded0ac4a1754fcba4c64afae6b44d2"
+  },
+  "primary_sources": [
+    "https://github.com/msys2/setup-msys2/blob/3c51bf698df1e37b2261f53cb67797b97761185c/action.yml",
+    "https://github.com/msys2/setup-msys2/blob/3c51bf698df1e37b2261f53cb67797b97761185c/README.md",
+    "https://github.com/msys2/setup-msys2/blob/3c51bf698df1e37b2261f53cb67797b97761185c/index.js",
+    "https://www.msys2.org/docs/updating/"
+  ]
+}
