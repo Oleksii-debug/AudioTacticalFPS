@@ -148,19 +148,21 @@ def test_native_name_client_keeps_generated_com_wrappers_outside_install(tmp_pat
     probe = run_path(str(probe_path))
     package = ModuleType('comtypes')
     package.__path__ = []
-    generated, client = ModuleType('comtypes.gen'), ModuleType('comtypes.client')
-    generated.__path__ = ['sealed-install/comtypes/gen']
-    client.gen_dir = generated.__path__[0]
-    package.gen, package.client = generated, client
-    for name, module in (('comtypes', package), ('comtypes.gen', generated), ('comtypes.client', client)):
+    client = ModuleType('comtypes.client')
+    client.gen_dir = 'sealed-install/comtypes/gen'
+    package.client = client
+    for name, module in (('comtypes', package), ('comtypes.client', client)):
         monkeypatch.setitem(sys.modules, name, module)
+    # The pinned wheel omits this package; require the bootstrap to create it.
+    monkeypatch.setitem(sys.modules, 'comtypes.gen', None)
     helper = probe_path.parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
     monkeypatch.setattr(sys, 'argv', ['-c', str(helper), str(tmp_path), '[]'])
     observed = []
 
     def load_client(path):
         assert path == str(helper)
-        assert generated.__path__ == [str(tmp_path)] and client.gen_dir is None
+        assert package.gen is sys.modules['comtypes.gen']
+        assert package.gen.__path__ == [str(tmp_path)] and client.gen_dir is None
         return {'client': observed.append}
 
     import runpy

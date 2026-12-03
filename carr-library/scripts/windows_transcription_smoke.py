@@ -23,10 +23,14 @@ _NATIVE_NAME_CLIENT = """\
 import json
 import runpy
 import sys
-import comtypes.gen
-# Keep typelib generation out of the sealed application. The actual provider
-# client below is unchanged; comtypes supports generated modules in memory.
-comtypes.gen.__path__ = [sys.argv[2]]
+from types import ModuleType
+import comtypes
+# The wheel may omit comtypes.gen. Create only its child-local generated-code
+# namespace, before client import can try creating it in the sealed install.
+generated = ModuleType('comtypes.gen')
+generated.__path__ = [sys.argv[2]]
+sys.modules['comtypes.gen'] = generated
+comtypes.gen = generated
 import comtypes.client
 comtypes.client.gen_dir = None
 runpy.run_path(sys.argv[1])['client'](json.loads(sys.argv[3]))
