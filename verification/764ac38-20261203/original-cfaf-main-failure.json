@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-03 03:30:49 UTC",
+  "kind": "completed_windows_main_failure",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "cfaf0791d5542a3e9f818e37fb8c30e24df6eb4c",
+  "run_id": 47012112242,
+  "job_id": 143932326771,
+  "job": "Windows x64 / CPython 3.11 / integrated desktop",
+  "conclusion": "failure",
+  "failed_step": {
+    "number": 16,
+    "name": "Exercise native academic references and reading controls"
+  },
+  "raw_job_log_blob": "6fdead77194ee5077fd2d4784f6809afb43f99ee",
+  "raw_log_characters": 917758,
+  "exact_failure": "2026-12-03T03:28:42.1245198Z {\"result\": \"FAIL\", \"error\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_academic_smoke.py\\\", line 346, in <module>\\n    raise SystemExit(main())\\n                     ^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_academic_smoke.py\\\", line 322, in main\\n    raise RuntimeError('\\\\n'.join(scenario_errors + failures))\\nRuntimeError: Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_academic_smoke.py\\\", line 303, in scenarios\\n    check('native archive view exposes a restore action for the correct reference',\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_academic_smoke.py\\\", line 35, in check\\n    raise AssertionError(name)\\nAssertionError: native archive view exposes a restore action for the correct reference\\n\\n\", \"nvda\": \"NOT_RUN\"}",
+  "academic_success_observations": 35,
+  "full_install": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "classification": "Previously diagnosed mnemonic-markup assertion; no new source change required",
+  "failing_script": {
+    "path": "carr-library/scripts/windows_academic_smoke.py",
+    "blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+    "assertion": "academic.selected().id == archived.id and 'Restore' in academic.actions['archive'].GetLabel()"
+  },
+  "existing_correction": [
+    {
+      "source_commit": "640b0d7c30dbd33ead7c583a6c2b2ae923225bbc",
+      "script_blob": "f6f7a587fd85a22c1c570c2bb554291b0f358007",
+      "assertion": "academic.selected().id == archived.id and academic.actions['archive'].IsEnabled() and academic.actions['archive'].GetLabelText() == 'Restore reference'",
+      "verification": "GitHub exact-ref source readback; corrected Windows execution not yet claimed"
+    },
+    {
+      "source_commit": "1ae9cb1008afbf042a3078fa4ed6913f61d381e7",
+      "script_blob": "f6f7a587fd85a22c1c570c2bb554291b0f358007",
+      "assertion": "academic.selected().id == archived.id and academic.actions['archive'].IsEnabled() and academic.actions['archive'].GetLabelText() == 'Restore reference'",
+      "verification": "GitHub exact-ref source readback; corrected Windows execution not yet claimed"
+    }
+  ],
+  "artifact": {
+    "id": 15682257884,
+    "name": "carr-windows-cfaf0791d5542a3e9f818e37fb8c30e24df6eb4c-1",
+    "size_in_bytes": 95139,
+    "digest": "sha256:9a41234ef9a1f821229c549eb7c02a4ed45be5a6d01d3ff2ce90470ff5067ac0"
+  },
+  "source_changes_made": [],
+  "limits": [
+    "This failed old-source run does not qualify full installation or NVDA.",
+    "Corrected640 and1ae9 main jobs are queued at observation; source inspection is not execution."
+  ]
+}
