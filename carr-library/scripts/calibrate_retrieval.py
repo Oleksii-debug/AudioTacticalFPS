@@ -5,12 +5,14 @@ separate held-out material. Synthetic splits are not independent expert gold.
 Run from carr-library with PYTHONPATH=src;. and the verified local model pack.
 """
 import argparse
+from copy import deepcopy
 import json
 from hashlib import sha256
 from pathlib import Path
 import unicodedata
 
 from evaluate_retrieval import evaluate, load_gold
+from verify_retrieval_receipt import same_execution_identity
 
 BASELINE = 0.25
 GRID = (BASELINE, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65)
@@ -101,6 +103,36 @@ def select(results, baseline_threshold=BASELINE):
                                        -quality(results[t])['overall']['precision'], t))
 
 
+def measurement_identity(result, raw, k, similarity, *, prominence=None, previous=None):
+    """Freeze exact execution identity across diagnostic measurements.
+
+    Only the explicitly swept parameters may vary. Reject Python numeric/type
+    aliases (including bool), nonfinite metadata and mutable receipt aliasing.
+    This is consistency evidence, not proof of actual model execution.
+    """
+    try:
+        profile = result['runtime_profile']
+        current = [result[key] for key in ('model_identity', 'harness_sha256',
+                                          'module_sha256', 'versions')]
+        if (type(profile) is not dict or type(k) is not int or not 1 <= k <= 20
+                or not same_execution_identity(result['k'], k)
+                or result['fixture_sha256'] != sha256(raw).hexdigest()
+                or result['semantic_status'] != 'EXECUTED'
+                or not same_execution_identity(profile['minimum_similarity'], similarity)
+                or not same_execution_identity(profile.get('minimum_prominence'), prominence)
+                or any(type(v) is not str or not v for v in current[:2])
+                or any(type(v) is not dict for v in current[2:])):
+            raise ValueError('Invalid diagnostic measurement identity.')
+        current.append({key: value for key, value in profile.items()
+                        if key not in ('minimum_similarity', 'minimum_prominence')})
+        if (not same_execution_identity(current, current)
+                or (previous is not None and not same_execution_identity(previous, current))):
+            raise ValueError('Diagnostic execution identity changed.')
+        return deepcopy(current)
+    except (KeyError, TypeError, ValueError, RecursionError) as exc:
+        raise RuntimeError('Evaluation identity or source verification mismatch.') from exc
+
+
 def run(calibration, holdout, model_dir, k):
     languages = check_split(calibration, holdout)
     identity = None
@@ -108,12 +140,7 @@ def run(calibration, holdout, model_dir, k):
     def measure(raw, threshold):
         nonlocal identity
         r = evaluate(raw, model_dir, k, minimum_similarity=threshold)
-        current = (r['model_identity'], r['harness_sha256'], r['module_sha256'], r['versions'])
-        if (r['fixture_sha256'] != sha256(raw).hexdigest() or r['k'] != k
-                or r['semantic_status'] != 'EXECUTED' or not current[0]
-                or r['runtime_profile']['minimum_similarity'] != threshold
-                or (identity is not None and current != identity)):
-            raise RuntimeError('Evaluation identity or source verification mismatch.')
+        current = measurement_identity(r, raw, k, threshold, previous=identity)
         verify_source_evidence(r, raw, quality(r, languages=languages))
         identity = current
         return r
