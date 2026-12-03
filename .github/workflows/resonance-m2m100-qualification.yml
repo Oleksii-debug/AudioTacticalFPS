@@ -1,0 +1,33 @@
+# Preparation stage only: conversion and inference jobs are not enabled.
+name: Resonance pinned M2M qualification
+on:
+  push:
+    branches: [resonance/m2m100-qualification-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-m2m100-qualification.yml
+      - carr-library/scripts/qualification/res09/recover_m2m100_lock.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Restore only the already measured public lock
+        run: |
+          python -I -B -X utf8 carr-library/scripts/qualification/res09/recover_m2m100_lock.py --output ci-results
+      - name: Retain exact lock and source metadata receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-m2m100-lock-recovery
+          path: ci-results/
+          if-no-files-found: error
+          retention-days: 7
