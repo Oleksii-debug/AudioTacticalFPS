@@ -88,12 +88,14 @@ def read_events(path):
     return rows
 
 
-def speech_receipt(events, *, after, target_pid, nvda_pid, text):
+def speech_receipt(events, *, after, target_pid, nvda_pid, synthesizer, text):
+    require(synthesizer in SYNTHESIZERS, 'Select an explicit real NVDA speech synthesizer.')
     for row in events:
         focus = row.get('focus')
         if (row.get('schema') == 1 and row.get('kind') == 'queued_speech'
                 and type(row.get('sequence')) is int and row['sequence'] > after
                 and row.get('target_pid') == target_pid and row.get('nvda_pid') == nvda_pid
+                and row.get('synthesizer') == synthesizer
                 and isinstance(focus, dict) and focus.get('process_id') == target_pid
                 and isinstance(row.get('text'), str) and text.casefold() in row['text'].casefold()):
             return row
@@ -166,7 +168,7 @@ def app_child(args, report):
 
         def heard(text):
             row = speech_receipt(read_events(events_path), after=state['cursor'],
-                                 target_pid=os.getpid(), nvda_pid=nvda_pid, text=text)
+                                 target_pid=os.getpid(), nvda_pid=nvda_pid, synthesizer=args.synthesizer, text=text)
             if row:
                 report['speech_checks'].append(dict(phase=state['phase'], expected=text, evidence=row))
             return row is not None
