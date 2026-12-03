@@ -10,9 +10,9 @@ from carr_library.extract import ocr_regions as regions
 HEADER = 'level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n'
 
 
-def wire(words, *, groups=1):
+def wire(words, *, groups=1, distinct=False):
     return ' '.join(words), HEADER + ''.join(
-        f'5\t1\t1\t{i % groups + 1}\t1\t{i + 1}\t5\t5\t6\t6\t95\t{word}\n'
+        f'5\t1\t1\t{i % groups + 1}\t1\t{i + 1}\t{5 + (i % 8) * 8 if distinct else 5}\t{5 + (i // 8) * 8 if distinct else 5}\t6\t6\t95\t{word}\n'
         for i, word in enumerate(words))
 
 
@@ -88,15 +88,31 @@ def test_csv_field_overflow_is_optional_failure(classifier, stage, limit, symbol
 @pytest.mark.parametrize('groups', [1, 2, 4, 8, 12])
 @pytest.mark.parametrize('word', ['alpha', 'їжак', 'café'])
 def test_nonempty_valid_candidate_still_admitted(classifier, groups, word):
+    raw, tsv = wire([word] * groups, groups=groups, distinct=True)
+    with Image.new('RGB', (80, 80), 'white') as image:
+        result, candidate = regions.language_candidates(image, raw, tsv,
+            SimpleNamespace(languages='eng+ukr', max_pixels=20_000_000), lambda: 60,
+            lambda image, name, **kwargs: (wire([word] * groups, groups=groups, distinct=True)
+                if name == 'language-page' else wire([word])))
+    assert candidate == wire([word] * groups, groups=groups, distinct=True)
+    assert result['status'] == 'single_language_page_candidate'
+    assert result['first_pass_raw_text'] == raw
+    assert result['first_pass_raw_tsv'] == tsv
+
+
+@pytest.mark.parametrize('groups', [2, 4, 8, 12])
+@pytest.mark.parametrize('word', ['alpha', 'їжак', 'café'])
+def test_nonempty_duplicate_geometry_retains_baseline(classifier, groups, word):
     raw, tsv = wire([word] * groups, groups=groups)
     with Image.new('RGB', (80, 80), 'white') as image:
         result, candidate = regions.language_candidates(image, raw, tsv,
             SimpleNamespace(languages='eng+ukr', max_pixels=20_000_000), lambda: 60,
-            lambda image, name, **kwargs: wire([word]))
-    assert candidate == wire([word])
-    assert result['status'] == 'single_language_page_candidate'
-    assert result['first_pass_raw_text'] == raw
-    assert result['first_pass_raw_tsv'] == tsv
+            lambda image, name, **kwargs: ((raw, tsv)
+                if name == 'language-page' else wire([word])))
+    assert candidate is None
+    assert result['status'] == 'page_candidate_incomplete_geometry'
+    assert (result['first_pass_raw_text'], result['first_pass_raw_tsv']) == (raw, tsv)
+    assert (result['candidate_raw_text'], result['candidate_raw_tsv']) == (raw, tsv)
 
 
 @pytest.mark.parametrize('stage', ['region', 'page'])
