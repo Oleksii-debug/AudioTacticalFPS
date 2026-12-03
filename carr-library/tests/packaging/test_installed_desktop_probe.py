@@ -195,3 +195,102 @@ def test_parent_canonicalizes_owned_temporary_root_without_accepting_foreign_pre
         assert launches == [(bundle, 'uk')]
         assert report['ordinary_launch'] == {'status': 'PASS'}
         assert report['settings_sha256'] == sha256(settings.read_bytes()).hexdigest()
+
+
+def test_process_inventory_timeout_is_not_identity_and_can_be_reobserved_within_deadline(
+        tmp_path, monkeypatch):
+    import io
+    import json
+
+    original_subprocess = launcher.subprocess
+    calls = []
+    clock = [100.0]
+    row = dict(ProcessId=102, ParentProcessId=101,
+               ExecutablePath=str(tmp_path / '.venv/Scripts/python.exe'), CommandLine='observed')
+
+    def query(arguments, *, timeout):
+        calls.append((arguments, timeout))
+        if len(calls) == 1:
+            clock[0] += timeout
+            raise original_subprocess.TimeoutExpired(arguments, timeout)
+        return json.dumps(row).encode('utf-8')
+
+    monkeypatch.setattr(launcher, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(launcher, 'subprocess', SimpleNamespace(
+        check_output=query, TimeoutExpired=original_subprocess.TimeoutExpired))
+    log = io.BytesIO()
+    assert launcher.query_python_children('powershell.exe', 101, deadline=175, log=log) == []
+    assert json.loads(log.getvalue()) == {
+        'event': 'ordinary-process-query-timeout', 'parent_pid': 101, 'timeout_seconds': 10}
+    assert launcher.query_python_children('powershell.exe', 101, deadline=175, log=log) == [row]
+    assert len(calls) == 2 and calls[0] == calls[1]
+    assert calls[0][0][:4] == ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command']
+    assert "ParentProcessId = 101 AND Name = 'python.exe'" in calls[0][0][4]
+    # A returned inventory still has to pass the unchanged chain/argument guard.
+    with pytest.raises(RuntimeError, match='another process chain'):
+        launcher.validate_child(row, launcher.expected_arguments(tmp_path), tmp_path, 999)
+
+
+@pytest.mark.parametrize('now', [175.0, 176.0], ids=['at-deadline', 'after-deadline'])
+def test_process_inventory_does_not_start_another_query_after_launch_deadline(monkeypatch, now):
+    import io
+
+    def forbidden_query(*args, **kwargs):
+        raise AssertionError('An exhausted ordinary-launch deadline cannot start a query.')
+
+    monkeypatch.setattr(launcher, 'time', SimpleNamespace(monotonic=lambda: now))
+    monkeypatch.setattr(launcher, 'subprocess', SimpleNamespace(check_output=forbidden_query))
+    log = io.BytesIO()
+    assert launcher.query_python_children('powershell.exe', 101, deadline=175, log=log) == []
+    assert log.getvalue() == b''
+
+
+def test_process_inventory_last_attempt_is_capped_by_remaining_launch_budget(monkeypatch):
+    import io
+
+    original_subprocess = launcher.subprocess
+    timeouts = []
+
+    def query(arguments, *, timeout):
+        timeouts.append(timeout)
+        raise original_subprocess.TimeoutExpired(arguments, timeout)
+
+    monkeypatch.setattr(launcher, 'time', SimpleNamespace(monotonic=lambda: 172.5))
+    monkeypatch.setattr(launcher, 'subprocess', SimpleNamespace(
+        check_output=query, TimeoutExpired=original_subprocess.TimeoutExpired))
+    assert launcher.query_python_children('powershell.exe', 101, deadline=175, log=io.BytesIO()) == []
+    assert timeouts == [2.5]
+
+
+def test_process_inventory_non_timeout_failure_is_not_retried_or_accepted(monkeypatch):
+    import io
+
+    original_subprocess = launcher.subprocess
+    error = original_subprocess.CalledProcessError(1, ['powershell.exe'])
+
+    def query(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(launcher, 'time', SimpleNamespace(monotonic=lambda: 100))
+    monkeypatch.setattr(launcher, 'subprocess', SimpleNamespace(
+        check_output=query, TimeoutExpired=original_subprocess.TimeoutExpired))
+    log = io.BytesIO()
+    with pytest.raises(original_subprocess.CalledProcessError) as caught:
+        launcher.query_python_children('powershell.exe', 101, deadline=175, log=log)
+    assert caught.value is error and log.getvalue() == b''
+
+
+@pytest.mark.parametrize('payload,error', [
+    (b'{invalid', ValueError),
+    (b'[{},{}]', RuntimeError),
+    (b' ' * 65537, RuntimeError),
+], ids=['malformed-json', 'ambiguous-inventory', 'oversized-inventory'])
+def test_process_inventory_malformed_or_ambiguous_results_remain_failures(monkeypatch, payload, error):
+    import io
+
+    original_subprocess = launcher.subprocess
+    monkeypatch.setattr(launcher, 'time', SimpleNamespace(monotonic=lambda: 100))
+    monkeypatch.setattr(launcher, 'subprocess', SimpleNamespace(
+        check_output=lambda *args, **kwargs: payload, TimeoutExpired=original_subprocess.TimeoutExpired))
+    with pytest.raises(error):
+        launcher.query_python_children('powershell.exe', 101, deadline=175, log=io.BytesIO())

@@ -1169,3 +1169,208 @@ def test_cleanup_live_native_window_does_not_turn_readiness_error_into_destructi
     assert state.closed == ["MusicGen"]
     assert len(state.errors) == 1 and "Readiness query failed" in state.errors[0]
     assert state.cleanup.finished is False
+
+
+def test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps(tmp_path, monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+    threading = probe.threading
+    original_dump = probe.faulthandler.dump_traceback
+    calls, ready, release = [], threading.Event(), threading.Event()
+
+    def forbidden_native_timer(*args, **kwargs):
+        raise AssertionError("The asynchronous C watchdog must not be armed or cancelled.")
+
+    def direct_dump(*, file, all_threads):
+        calls.append((threading.current_thread(), all_threads))
+        original_dump(file=file, all_threads=all_threads)
+
+    monkeypatch.setattr(probe, "faulthandler", SimpleNamespace(
+        dump_traceback=direct_dump, dump_traceback_later=forbidden_native_timer,
+        cancel_dump_traceback_later=forbidden_native_timer))
+
+    def known_waiting_worker():
+        ready.set()
+        release.wait(5)
+
+    worker = threading.Thread(target=known_waiting_worker, name="diagnostic-contract-worker", daemon=True)
+    worker.start()
+    target = tmp_path / "thread-traces.log"
+    try:
+        assert ready.wait(2)
+        with target.open("wb") as stream:
+            watcher = probe.PeriodicTraceback(interval=0.01, dump_limit=2, file=stream)
+            try:
+                watcher.thread.join(timeout=2)
+                assert not watcher.thread.is_alive()  # The actual dump cap terminates the watcher.
+            finally:
+                watcher.close()
+        assert calls == [(watcher.thread, True), (watcher.thread, True)]
+        assert watcher.thread is not threading.current_thread()
+        text = target.read_text(encoding="ascii")
+        assert text.count("in known_waiting_worker") == 2
+        assert "in test_periodic_traceback_uses_real_python_thread_and_direct_all_thread_dumps" in text
+        assert [values["dump"] for event, values in traces
+                if event == "traceback-watchdog-dump-complete"] == [1, 2]
+        assert watcher.errors == []
+    finally:
+        release.set()
+        worker.join(timeout=2)
+        assert not worker.is_alive()
+
+
+def test_periodic_traceback_stop_interrupts_original_cadence_without_a_dump(monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+
+    def forbidden_dump(*args, **kwargs):
+        raise AssertionError("A cancelled waiting watcher must not dump or arm a native timer.")
+
+    monkeypatch.setattr(probe, "faulthandler", SimpleNamespace(
+        dump_traceback=forbidden_dump, dump_traceback_later=forbidden_dump,
+        cancel_dump_traceback_later=forbidden_dump))
+    watcher = probe.PeriodicTraceback()
+    assert watcher.interval == 120 and watcher.dump_limit == 20
+    assert watcher.thread.ident is not None and watcher.thread.daemon
+    watcher.close()
+    watcher.close()  # Repeated cleanup never starts or retains another thread.
+    assert watcher.stop_event.is_set() and not watcher.thread.is_alive()
+    assert watcher.errors == []
+    assert [event for event, _values in traces] == [
+        "traceback-watchdog-cancelled", "traceback-watchdog-cancelled"]
+
+
+def test_periodic_traceback_close_joins_an_in_progress_real_dump(tmp_path, monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+    threading = probe.threading
+    entered, release, closed = threading.Event(), threading.Event(), threading.Event()
+    close_errors = []
+    target = tmp_path / "held-thread-trace.log"
+    with target.open("wb") as stream:
+        class HeldDestination:
+            def fileno(self):
+                entered.set()
+                assert release.wait(5), "The test must release the retained diagnostic destination."
+                return stream.fileno()
+
+            def flush(self):
+                stream.flush()
+
+        watcher = probe.PeriodicTraceback(interval=0.01, dump_limit=2, file=HeldDestination())
+
+        def close_watcher():
+            try:
+                watcher.close()
+            except BaseException as error:
+                close_errors.append(error)
+            finally:
+                closed.set()
+
+        closer = threading.Thread(target=close_watcher, name="diagnostic-contract-close", daemon=True)
+        try:
+            assert entered.wait(2)  # Entered by the actual faulthandler.dump_traceback call.
+            closer.start()
+            assert watcher.stop_event.wait(2)
+            assert not closed.is_set() and watcher.thread.is_alive()
+            release.set()
+            assert closed.wait(2)
+            closer.join(timeout=2)
+            assert not closer.is_alive() and not watcher.thread.is_alive()
+            assert close_errors == [] and watcher.errors == []
+        finally:
+            release.set()
+            if closer.ident is not None:
+                closer.join(timeout=2)
+            watcher.close()
+    assert target.read_bytes()  # The real all-thread dump completed before close returned.
+    assert [values["dump"] for event, values in traces
+            if event == "traceback-watchdog-dump-complete"] == [1]
+
+
+def test_periodic_traceback_retains_real_dump_error_and_fails_clean_shutdown(monkeypatch):
+    probe, traces = _cleanup_probe(monkeypatch)
+
+    class FailedDestination:
+        def fileno(self):
+            raise OSError("Owned diagnostic descriptor unavailable")
+
+    watcher = probe.PeriodicTraceback(interval=0.01, dump_limit=2, file=FailedDestination())
+    watcher.thread.join(timeout=2)
+    assert not watcher.thread.is_alive()
+    with pytest.raises(AssertionError, match="Owned diagnostic descriptor unavailable"):
+        watcher.close()
+    assert watcher.stop_event.is_set()
+    assert len(watcher.errors) == 1 and "OSError" in watcher.errors[0]
+    assert [event for event, _values in traces] == [
+        "traceback-watchdog-dump-begin", "traceback-watchdog-error"]
+
+
+def _musicgen_caption_controls(captions):
+    import os
+    _probe, controls, _, _, _, _ = _musicgen_window_probe([])
+    controls.types.UIA_ButtonControlTypeId = 50000
+    controls.types.UIA_EditControlTypeId = 50004
+    rows = [SimpleNamespace(CurrentName=name, CurrentAutomationId=str(index),
+        CurrentProcessId=os.getpid(), CurrentIsOffscreen=False, CurrentIsEnabled=True)
+        for index, name in enumerate(captions)]
+
+    def native_controls(_window, kind, names=None):
+        assert kind in (50000, 50004)
+        return [row for row in rows if names is None or row.CurrentName in names]
+
+    controls.controls = native_controls
+    return controls, rows
+
+
+@pytest.mark.parametrize("native_caption,requested_caption", [
+    ("Вибрати ZIP і встановити… (I)", "Вибрати ZIP і встановити…"),
+    ("Вибрати ZIP і встановити… (&I)", "Вибрати ZIP і встановити…"),
+    ("Choose ZIP and install... (I)", "Choose ZIP and &install..."),
+    ("Choose ZIP and install...", "Choose ZIP and &install..."),
+])
+def test_musicgen_setup_readiness_matches_native_button_mnemonic(native_caption, requested_caption):
+    controls, rows = _musicgen_caption_controls([native_caption])
+    window = object()
+    assert controls.matching_buttons(window, (requested_caption,)) == rows
+    assert controls.ready_button(window, (requested_caption,), "settled setup button") is rows[0]
+    assert rows[0].CurrentName == native_caption
+    assert controls.actions == []  # Readiness never activates the install action again.
+
+
+def test_musicgen_setup_readiness_waits_for_enabled_native_button():
+    controls, rows = _musicgen_caption_controls(["Вибрати ZIP і встановити… (I)"])
+    rows[0].CurrentIsEnabled = False
+    names = ("Вибрати ZIP і встановити…",)
+    assert controls.ready_button(object(), names, "settled setup button") is None
+    rows[0].CurrentIsEnabled = True
+    assert controls.ready_button(object(), names, "settled setup button") is rows[0]
+    assert controls.actions == []
+
+
+@pytest.mark.parametrize("captions", [[], ["Choose ZIP and install...", "Choose ZIP and install... (I)"]])
+def test_musicgen_setup_readiness_rejects_missing_or_ambiguous_button(captions):
+    controls, _rows = _musicgen_caption_controls(captions)
+    with pytest.raises(AssertionError, match="Expected exactly one settled setup button"):
+        controls.ready_button(object(), ("Choose ZIP and install...",), "settled setup button")
+    assert controls.actions == []
+
+
+@pytest.mark.parametrize("boundary", ["foreign-process", "offscreen"])
+def test_musicgen_setup_readiness_keeps_owned_visible_control_guards(boundary):
+    controls, rows = _musicgen_caption_controls(["Choose ZIP and install... (I)"])
+    if boundary == "foreign-process":
+        rows[0].CurrentProcessId += 1
+        message = "outside the owned application"
+    else:
+        rows[0].CurrentIsOffscreen = True
+        message = "not visible"
+    with pytest.raises(AssertionError, match=message):
+        controls.ready_button(object(), ("Choose ZIP and install...",), "settled setup button")
+    assert controls.actions == []
+
+
+def test_musicgen_native_button_matching_never_normalizes_profile_field_names():
+    controls, rows = _musicgen_caption_controls(["Music (I)"])
+    with pytest.raises(AssertionError, match="Expected exactly one profile name"):
+        controls.one(object(), controls.types.UIA_EditControlTypeId, ("Music",), "profile name")
+    assert controls.one(object(), controls.types.UIA_EditControlTypeId,
+                        ("Music (I)",), "profile name") is rows[0]
+    assert rows[0].CurrentName == "Music (I)" and controls.actions == []

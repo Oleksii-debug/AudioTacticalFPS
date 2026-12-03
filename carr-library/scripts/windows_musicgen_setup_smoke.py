@@ -94,6 +94,43 @@ def trace_native_ui(event, **values):
         ensure_ascii=False, sort_keys=True), flush=True)
 
 
+class PeriodicTraceback:
+    """Dump from a Python thread holding the GIL, not the native timer walker.
+
+    The external process deadline still handles a GIL deadlock. The ordinary
+    Python call avoids walking concurrently changing frames without the GIL.
+    """
+    def __init__(self, *, interval=120, dump_limit=20, file=None):
+        require(math.isfinite(interval) and interval > 0, "Use a positive traceback interval.")
+        require(type(dump_limit) is int and 0 < dump_limit <= 20,
+                "Keep periodic tracebacks within the original twenty-dump allowance.")
+        self.interval, self.dump_limit = interval, dump_limit
+        self.file = sys.stderr if file is None else file
+        self.stop_event, self.errors = threading.Event(), []
+        self.thread = threading.Thread(target=self._run, name="musicgen-traceback-watchdog", daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        for number in range(1, self.dump_limit + 1):
+            if self.stop_event.wait(self.interval):
+                return
+            try:
+                trace_native_ui("traceback-watchdog-dump-begin", dump=number)
+                faulthandler.dump_traceback(file=self.file, all_threads=True)
+                trace_native_ui("traceback-watchdog-dump-complete", dump=number)
+            except BaseException:
+                self.errors.append(traceback.format_exc())
+                trace_native_ui("traceback-watchdog-error", traceback=self.errors[-1])
+                return
+
+    def close(self):
+        self.stop_event.set()
+        self.thread.join(timeout=10)
+        require(not self.thread.is_alive(), "The owned traceback watcher did not stop.")
+        require(not self.errors, "The owned traceback watcher failed: " + "\n".join(self.errors))
+        trace_native_ui("traceback-watchdog-cancelled")
+
+
 class CleanupOwnedModals:
     """Unwind one owned modal only after the inner ShowModal has returned."""
     def __init__(self, wx, frame, finish, failed, *, native_picker=lambda: None):
@@ -458,14 +495,24 @@ class NativeControls:
                              "process_id": element.CurrentProcessId})
         trace_native_ui("native-value-complete", action=self.actions[-1])
 
-    def button(self, window, names):
-        trace_native_ui("native-button-begin", requested_names=list(names))
+    def matching_buttons(self, window, names):
         def caption(value):
             # Owned native button captions may expose the displayed mnemonic;
             # user profile names are never normalized by this routine.
             return re.sub(r" \([A-Za-zА-Яа-яІіЇїЄєҐґ]\)$", "", value.replace("&", ""))
-        rows = [row for row in self.controls(window, self.types.UIA_ButtonControlTypeId)
+        return [row for row in self.controls(window, self.types.UIA_ButtonControlTypeId)
                 if any(caption(row.CurrentName) == caption(name) for name in names)]
+
+    def ready_button(self, window, names, label):
+        rows = self.matching_buttons(window, names)
+        require(len(rows) == 1, "Expected exactly one " + label + "; observed " + repr(
+            [(row.CurrentName, row.CurrentAutomationId) for row in rows]))
+        control = self.owned(rows[0])
+        return control if control.CurrentIsEnabled else None
+
+    def button(self, window, names):
+        trace_native_ui("native-button-begin", requested_names=list(names))
+        rows = self.matching_buttons(window, names)
         require(len(rows) == 1, "Expected one owned native button for " + repr(names))
         control = self.owned(rows[0])
         require(control.CurrentIsEnabled, "The native button is disabled.")
@@ -816,7 +863,7 @@ def run_ui(args, report):
                     require(len(values) <= 1, "Setup published an unexpected extra profile.")
                     if values:
                         return values[0]
-                    starts = controls.controls(setup_window, controls.types.UIA_ButtonControlTypeId,
+                    starts = controls.matching_buttons(setup_window,
                         (accessible_caption(mt("Choose ZIP and &install...")),))
                     if len(starts) == 1 and starts[0].CurrentIsEnabled:
                         status = controls.pattern(controls.one(setup_window, controls.types.UIA_EditControlTypeId,
@@ -832,8 +879,8 @@ def run_ui(args, report):
                 root = Path(profile.manifest_path).parent
                 require(root.parent == model_parent and root.name.startswith("MusicGen-"),
                         "Setup did not use a new relocated model directory.")
-                controls.until(lambda: controls.one(setup_window, controls.types.UIA_ButtonControlTypeId,
-                    (accessible_caption(mt("Choose ZIP and &install...")),), "settled setup button").CurrentIsEnabled or None,
+                controls.until(lambda: controls.ready_button(setup_window,
+                    (accessible_caption(mt("Choose ZIP and &install...")),), "settled setup button"),
                     "settled actual setup worker", timeout=45)
                 report["profile"] = asdict(profile)
                 report["completed_setup_status"] = controls.pattern(controls.one(
@@ -873,6 +920,11 @@ def run_ui(args, report):
                 controls.pattern(tab, "SelectionItem").Select()
                 controls.until(lambda: controls.pattern(tab, "SelectionItem").CurrentIsSelected or None,
                                "selected actual Production page")
+                trace_native_ui("awaiting-initial-studio-controls")
+                controls.until(lambda: controls.ready_button(studio_window,
+                    (st("Choose FFmpeg executable"),), "ready FFmpeg selection"),
+                    "completed initial Studio discovery", timeout=45)
+                trace_native_ui("initial-studio-controls-ready")
                 controls.button(studio_window, (st("Choose FFmpeg executable"),))
                 controls.picker(st("Choose reviewed local FFmpeg executable"), args.ffmpeg)
                 def selected_ffmpeg():
@@ -988,12 +1040,11 @@ def main():
               "physical_keyboard": "NOT_RUN", "nvda": "NOT_RUN", "listening": "NOT_RUN",
               "multi_hour_neural_generation": "NOT_RUN", "native_egress_measurement": "NOT_MEASURED"}
     native_handle = None
-    traceback_watchdog_started = False
+    traceback_watchdog = None
     try:
         # The parent owns this stderr log and the existing hard process deadline.
         # At most 20 periodic dumps fit inside the 2460-second setup allowance.
-        faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)
-        traceback_watchdog_started = True
+        traceback_watchdog = PeriodicTraceback()
         trace_native_ui("probe-begin", phase=args.phase)
         require(sys.platform == "win32" and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
                 "Use native Windows installed Python with -I -B -X utf8.")
@@ -1034,9 +1085,11 @@ def main():
     except BaseException as error:
         report.update(status="FAIL", error=type(error).__name__ + ": " + str(error), traceback=traceback.format_exc())
     finally:
-        if traceback_watchdog_started:
-            faulthandler.cancel_dump_traceback_later()
-            trace_native_ui("traceback-watchdog-cancelled")
+        if traceback_watchdog is not None:
+            try:
+                traceback_watchdog.close()
+            except BaseException as error:
+                report.update(status="FAIL", traceback_watchdog_error=type(error).__name__ + ": " + str(error))
         if native_handle is not None:
             try:
                 native_handle.close()

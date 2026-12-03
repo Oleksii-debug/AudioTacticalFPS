@@ -22,9 +22,9 @@ import time
 import traceback
 import zipfile
 
-PROBE_BLOB = "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb"
-BASE_SOURCE = "60dc54148072da8bcf20d8758db383293bb26778"
-MODES = ("open", "save", "folder", "chain", "cleanup-file", "cleanup-folder")
+PROBE_BLOB = "fa8717137797a6f7b8ced2db65fbb862347952d3"
+BASE_SOURCE = "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6"
+MODES = ("open", "save", "folder", "chain", "cleanup-file", "cleanup-folder", "save-default")
 CHILD_SECONDS = 120
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = ROOT / "scripts/windows_musicgen_setup_smoke.py"
@@ -85,8 +85,20 @@ def child(mode, work, output):
     }
     negative = mode.startswith("cleanup-")
     folder = mode in ("folder", "cleanup-folder")
-    saving = mode == "save"
+    saving = mode in ("save", "save-default")
     selected = work / ("ціль Ω" if folder else ("Новий результат Ω.wav" if saving else "Вхід Ω.zip"))
+    runtime_input = None
+    if mode == "save-default":
+        runtime_folder = work / "runtime"
+        runtime_folder.mkdir()
+        runtime_input = runtime_folder / "ffmpeg.exe"
+        runtime_input.write_text("Synthetic selection input only; never executed.\n", encoding="utf-8")
+        output_folder = work / "requested outputs Ω"
+        output_folder.mkdir()
+        selected = output_folder / "relocated-musicgen.wav"
+        state["preceding_open_expected"] = str(runtime_input.resolve(strict=True))
+        state["production_save_options"] = {"defaultFile": "music.wav", "defaultDir": None,
+                                             "style": "wx.FD_SAVE"}
     if folder:
         selected.mkdir()
     elif not saving:
@@ -148,7 +160,20 @@ def child(mode, work, output):
 
     def show_picker():
         try:
-            if folder:
+            if mode == "save-default":
+                preceding = wx.FileDialog(windows["inner"], message=title + " runtime",
+                    wildcard="FFmpeg executable (ffmpeg.exe)|ffmpeg.exe|Executable (*.exe)|*.exe",
+                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+                preceding_result, preceding_path = native_result(preceding, "preceding-runtime")
+                state["preceding_open_result"] = preceding_result
+                state["preceding_open_path"] = preceding_path
+                require(preceding_result == wx.ID_OK
+                        and str(Path(preceding_path).resolve(strict=True)) == state["preceding_open_expected"],
+                        "The real preceding runtime picker did not return the exact owned input.")
+                state["working_directory_before_save"] = os.getcwd()
+                native = wx.FileDialog(windows["inner"], message=title,
+                    wildcard="PCM WAV (*.wav)|*.wav", style=wx.FD_SAVE, defaultFile="music.wav")
+            elif folder:
                 native = wx.DirDialog(windows["inner"], message=title,
                     defaultPath=str(work), style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
             else:
@@ -229,6 +254,8 @@ def child(mode, work, output):
                 state["intentional_failure_requested"] = True
                 note("intentional-native-picker-failure")
             else:
+                if mode == "save-default":
+                    controls.picker(title + " runtime", runtime_input)
                 controls.picker(title, selected, folder=folder, save=saving)
                 if mode == "chain":
                     controls.picker(title + " folder", chain_folder, folder=True)
