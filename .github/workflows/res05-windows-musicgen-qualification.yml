@@ -1,5 +1,6 @@
 # Candidate qualification only. Reuses the measured MusicGen adapter and models.
-# No runtime, wheel, weight or generated-audio upload is authorized by this file.
+# Retains the exact qualified runtime and source materials for explicit personal-local setup.
+# Model weights, generated audio, libraries and private workers are never uploaded.
 name: RES-05 native Windows MusicGen component qualification
 on:
   push:
@@ -9,6 +10,8 @@ on:
       - carr-library/scripts/check_musicgen_qualification_measurement.py
       - carr-library/scripts/prepare_windows_musicgen_runtime.py
       - carr-library/scripts/check_windows_musicgen_runtime.py
+      - carr-library/scripts/package_windows_musicgen_runtime.py
+      - carr-library/scripts/check_musicgen_runtime_pack.py
       - .github/workflows/res05-windows-musicgen-qualification.yml
 permissions:
   contents: read
@@ -71,7 +74,8 @@ jobs:
               raw=(root/path).read_bytes()
               assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,path
           files=['musicgen_qualification.py','check_musicgen_qualification_measurement.py',
-                 'prepare_windows_musicgen_runtime.py','check_windows_musicgen_runtime.py']
+                 'prepare_windows_musicgen_runtime.py','check_windows_musicgen_runtime.py',
+                 'package_windows_musicgen_runtime.py','check_musicgen_runtime_pack.py']
           for name in files:
               path=root/'scripts'/name
               compile(path.read_bytes(),str(path),'exec')
@@ -121,7 +125,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "RES05_APP_BASE=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Prepare the existing exact FFmpeg executable and require 11 complete regressions
+      - name: Prepare the existing exact FFmpeg executable and require 16 complete regressions
         timeout-minutes: 8
         run: |
           $ErrorActionPreference = 'Stop'
@@ -142,15 +146,16 @@ jobs:
           import json,pathlib,sys,unittest
           suite=unittest.TestSuite()
           loader=unittest.TestLoader()
-          for pattern in ('check_musicgen_qualification_measurement.py','check_windows_musicgen_runtime.py'):
+          for pattern in ('check_musicgen_qualification_measurement.py','check_windows_musicgen_runtime.py',
+                          'check_musicgen_runtime_pack.py'):
               suite.addTests(loader.discover('scripts',pattern=pattern))
-          assert suite.countTestCases()==11
+          assert suite.countTestCases()==16
           result=unittest.TextTestRunner(verbosity=2).run(suite)
           proof={'schema':'res05-musicgen-build-regressions/1','tests':result.testsRun,
                  'failures':len(result.failures),'errors':len(result.errors),
                  'skips':len(result.skipped),'expected_failures':len(result.expectedFailures),
                  'unexpected_successes':len(result.unexpectedSuccesses)}
-          proof['status']='PASS' if (proof['tests']==11 and not any(proof[k] for k in
+          proof['status']='PASS' if (proof['tests']==16 and not any(proof[k] for k in
                  ('failures','errors','skips','expected_failures','unexpected_successes'))) else 'FAIL'
           pathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
           print(json.dumps(proof,sort_keys=True))
@@ -163,6 +168,12 @@ jobs:
         timeout-minutes: 25
         run: |
           python -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py build-runtime --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'component-build.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve original source materials and notices before network is blocked
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 scripts/package_windows_musicgen_runtime.py prepare-sources --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'source-materials.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Deny component network access and exercise the exact production imports
@@ -212,7 +223,7 @@ jobs:
           & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py render --installed-application --source-root $PWD --root $env:RES05_COMPONENT --output $output --report (Join-Path $env:RES05_EVIDENCE 'inference.json') 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'inference.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Require complete observed native results and preserve a non-shipping inventory
+      - name: Require complete observed native results before runtime packaging
         timeout-minutes: 2
         run: |
           $code = @'
@@ -222,7 +233,7 @@ jobs:
               return json.loads((root/name).read_text(encoding='utf-8-sig'))
           source,build,test,result=map(read,('source.json','component-build.json','regressions.json','inference.json'))
           assert source['source_commit']==os.environ['GITHUB_SHA']
-          assert test['status']=='PASS' and test['tests']==11
+          assert test['status']=='PASS' and test['tests']==16
           assert not any(test[key] for key in ('failures','errors','skips','expected_failures','unexpected_successes'))
           assert build['status']=='BUILT_NOT_QUALIFIED' and build['application_core_modified'] is False
           assert result['status']==result['actual_musicgen_inference']==result['windows_inference']=='PASS'
@@ -244,12 +255,27 @@ jobs:
                  'vendor_sha256_authority':build['vendor']['sha256_authority'],
                  'built_wheels':build['wheels'],'model_runtime_manifest':result['inventory'],
                  'shipping':'NOT_APPROVED','standard_installed_product':'NOT_RUN',
-                 'remaining':'Review and hard-pin a distributable component before user setup; no payload uploaded'}
+                 'remaining':'Runtime capture follows only after this PASS; end-user setup remains NOT_RUN'}
           (root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
           print(json.dumps(proof,sort_keys=True))
           '@
           $code | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Seal and re-read the exact qualified runtime ZIP without models or generated audio
+        timeout-minutes: 10
+        run: |
+          & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/package_windows_musicgen_runtime.py pack --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'runtime-pack.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain the exact successful MusicGen runtime for personal local setup
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: res05-windows-musicgen-runtime-${{ github.run_id }}
+          path: ${{ runner.temp }}/res05-musicgen-windows-0f16/delivery/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Remove only this candidate job's firewall rules
         if: always()
