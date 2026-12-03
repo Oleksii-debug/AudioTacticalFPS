@@ -1,0 +1,203 @@
+# Small immutable upstream-byte inspection only; no checkout/build/inference/artifacts.
+name: MusicGen fixed upstream native wheel inspection
+on:
+  push:
+    branches: [review/musicgen-native-wheels-20261203]
+    paths: [.github/workflows/musicgen-native-wheels-readback.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: musicgen-native-wheels-readback
+  cancel-in-progress: false
+jobs:
+  inspect-original-wheels:
+    if: ${{ github.ref == 'refs/heads/review/musicgen-native-wheels-20261203' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Read three fixed original wheels without installing or executing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -B -X utf8 - <<'PY'
+          import hashlib, io, json, os, pathlib, re, resource, ssl, stat, sys, time, unicodedata
+          import urllib.error, urllib.parse, urllib.request, zipfile
+          from email.parser import BytesParser
+          
+          PINS = (
+              ("soundfile", "0.12.1", "soundfile-0.12.1-py2.py3-none-win_amd64.whl",
+               "0d86924c00b62552b650ddd28af426e3ff2d4dc2e9047dae5b3d8452e0a49a77",
+               "https://files.pythonhosted.org/packages/50/ff/26a4ee48d0b66625a4e4028a055b9f25bc9d7c7b2d17d21a45137621a50d/soundfile-0.12.1-py2.py3-none-win_amd64.whl"),
+              ("lameenc", "1.9.0", "lameenc-1.9.0-cp311-cp311-win_amd64.whl",
+               "92029dcfe07a8a014360548ddf45c18549139c02a3483253d2ba45d247a2a33e",
+               "https://files.pythonhosted.org/packages/d1/50/0d1684093978b8243c74b54093a90f38f83dd7af30bc9bfa45e202216791/lameenc-1.9.0-cp311-cp311-win_amd64.whl"),
+              ("soxr", "1.2.0", "soxr-1.2.0-cp311-cp311-win_amd64.whl",
+               "68aa48ee12d58a7c45d16c7cf071f5b076b0515c49789f852177df0caf06524a",
+               "https://files.pythonhosted.org/packages/3c/bf/5c9d3298e9cbe4a6bc39fbd651db98d98ef48dacc90223db82445c0f69a9/soxr-1.2.0-cp311-cp311-win_amd64.whl"),
+          )
+          resource.setrlimit(resource.RLIMIT_AS, (512 * 1024**2, 512 * 1024**2))
+          resource.setrlimit(resource.RLIMIT_CPU, (60, 60))
+          os.sched_setaffinity(0, set(sorted(os.sched_getaffinity(0))[:2]))
+          deadline = time.monotonic() + 240
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  raise ValueError("Unexpected redirect")
+          
+          context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+          context.load_default_certs()
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
+                                               urllib.request.HTTPSHandler(context=context))
+          
+          def fetch(url, maximum, expected=None):
+              parsed = urllib.parse.urlsplit(url)
+              if (parsed.scheme != "https" or parsed.hostname not in {"pypi.org", "files.pythonhosted.org"}
+                      or parsed.username or parsed.password or parsed.port not in (None, 443)
+                      or parsed.query or parsed.fragment):
+                  raise ValueError("Unexpected origin")
+              request = urllib.request.Request(url, headers={"Accept-Encoding": "identity",
+                  "User-Agent": "Resonance-fixed-native-wheel-inspection/1"})
+              chunks, size = [], 0
+              with opener.open(request, timeout=20) as response:
+                  if response.status != 200 or response.geturl() != url or response.headers.get("Content-Encoding", "identity") != "identity":
+                      raise ValueError("Unexpected response")
+                  declared = response.headers.get("Content-Length")
+                  if declared is not None and (not declared.isdecimal() or int(declared) > maximum
+                          or (expected is not None and int(declared) != expected)):
+                      raise ValueError("Unexpected declared size")
+                  while True:
+                      if time.monotonic() >= deadline:
+                          raise TimeoutError("Inspection deadline")
+                      block = response.read1(min(1024**2, maximum - size + 1))
+                      if not block:
+                          break
+                      size += len(block)
+                      if size > maximum:
+                          raise ValueError("Response byte allowance")
+                      chunks.append(block)
+              if expected is not None and size != expected:
+                  raise ValueError("Unexpected received size")
+              return b"".join(chunks)
+          
+          def unique(items):
+              out = {}
+              for key, value in items:
+                  if key in out:
+                      raise ValueError("Duplicate JSON key")
+                  out[key] = value
+              return out
+          
+          def safe_name(name):
+              path = pathlib.PurePosixPath(name)
+              reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
+                          *(f"LPT{i}" for i in range(1, 10))}
+              if (not name or path.is_absolute() or path.as_posix() != name or "\\" in name
+                      or any(part in ("", ".", "..") or part.rstrip(" .") != part
+                             or re.search(r'[<>:"|?*\x00-\x1f]', part)
+                             or part.split(".", 1)[0].upper() in reserved for part in path.parts)):
+                  raise ValueError("Unsafe ZIP name")
+              return path
+          
+          def inspect(pin):
+              name, version, filename, digest, url = pin
+              primary = fetch(f"https://pypi.org/pypi/{name}/{version}/json", 2 * 1024**2)
+              record = json.loads(primary.decode("utf-8"), object_pairs_hook=unique)
+              if re.sub(r"[-_.]+", "-", record["info"]["name"]).lower() != name or record["info"]["version"] != version:
+                  raise ValueError("Metadata identity")
+              choices = [row for row in record["urls"] if row["filename"] == filename]
+              if len(choices) != 1:
+                  raise ValueError("Wheel selection")
+              choice = choices[0]
+              size = choice["size"]
+              if (choice["url"] != url or choice["digests"]["sha256"] != digest
+                      or choice["packagetype"] != "bdist_wheel" or choice.get("yanked") is not False
+                      or type(size) is not int or not 0 < size <= 8 * 1024**2):
+                  raise ValueError("Primary wheel pin")
+              raw = fetch(url, 8 * 1024**2, expected=size)
+              if hashlib.sha256(raw).hexdigest() != digest:
+                  raise ValueError("Original wheel hash")
+              rows, native, metadata, aliases, exact, files, total = [], [], [], {}, set(), set(), 0
+              with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                  entries = archive.infolist()
+                  if not 1 <= len(entries) <= 512:
+                      raise ValueError("ZIP member count")
+                  for info in entries:
+                      value = info.filename[:-1] if info.is_dir() else info.filename
+                      path = safe_name(value)
+                      if value in exact:
+                          raise ValueError("Duplicate ZIP member")
+                      exact.add(value)
+                      for depth in range(1, len(path.parts) + 1):
+                          prefix = "/".join(path.parts[:depth])
+                          folded = unicodedata.normalize("NFC", prefix).casefold()
+                          if aliases.setdefault(folded, prefix) != prefix:
+                              raise ValueError("ZIP alias")
+                      mode = stat.S_IFMT(info.external_attr >> 16)
+                      if (info.flag_bits & 1 or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                              or mode not in ((0, stat.S_IFDIR) if info.is_dir() else (0, stat.S_IFREG))):
+                          raise ValueError("ZIP member kind")
+                      if info.is_dir():
+                          if info.file_size != 0:
+                              raise ValueError("Directory payload")
+                          continue
+                      files.add(value)
+                      total += info.file_size
+                      if not 0 <= info.file_size <= 32 * 1024**2 or total > 32 * 1024**2:
+                          raise ValueError("Expanded ZIP allowance")
+                      hasher, count, text = hashlib.sha256(), 0, []
+                      with archive.open(info) as incoming:
+                          while True:
+                              if time.monotonic() >= deadline:
+                                  raise TimeoutError("Inspection deadline")
+                              block = incoming.read(min(1024**2, info.file_size - count + 1))
+                              if not block:
+                                  break
+                              count += len(block)
+                              if count > info.file_size:
+                                  raise ValueError("ZIP member size")
+                              hasher.update(block)
+                              if value.endswith(".dist-info/METADATA"):
+                                  if count > 1024**2:
+                                      raise ValueError("Metadata allowance")
+                                  text.append(block)
+                      if count != info.file_size:
+                          raise ValueError("Short ZIP member")
+                      row = {"member": value, "bytes": count, "sha256": hasher.hexdigest()}
+                      rows.append(row)
+                      if path.suffix.lower() in {".dll", ".pyd"}:
+                          native.append(row)
+                      if value.endswith(".dist-info/METADATA"):
+                          parsed = BytesParser().parsebytes(b"".join(text))
+                          if (len(parsed.get_all("Name", [])) != 1 or len(parsed.get_all("Version", [])) != 1
+                                  or re.sub(r"[-_.]+", "-", parsed["Name"]).lower() != name
+                                  or parsed["Version"] != version):
+                              raise ValueError("Wheel metadata identity")
+                          metadata.append(row)
+                  for name_in_zip in files:
+                      if any("/".join(pathlib.PurePosixPath(name_in_zip).parts[:depth]) in files
+                             for depth in range(1, len(pathlib.PurePosixPath(name_in_zip).parts))):
+                          raise ValueError("ZIP file directory collision")
+              if len(metadata) != 1 or not 1 <= len(native) <= 16:
+                  raise ValueError("Finite metadata/native selection")
+              return {"name": name, "version": version, "filename": filename, "url": url,
+                      "bytes": size, "sha256": digest,
+                      "primary_metadata_sha256": hashlib.sha256(primary).hexdigest(),
+                      "members": rows, "native_members": native, "metadata": metadata[0],
+                      "expanded_bytes": total}
+          
+          try:
+              result = {"schema": "resonance.native-wheel-inspection/1", "status": "PASS",
+                  "workflow_commit": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"],
+                  "python": sys.version, "distributions": [inspect(pin) for pin in PINS],
+                  "execution": "NO_WHEEL_CODE_OR_MODEL_EXECUTED",
+                  "runtime_qualification": "NOT_RUN", "native_prefix_match": "NOT_RUN",
+                  "retention": "TEXT_LOG_ONLY"}
+              print("NATIVE_WHEEL_INSPECTION_JSON=" + json.dumps(result, sort_keys=True, separators=(",", ":")))
+          except BaseException as error:
+              print(json.dumps({"status": "FAIL", "error_type": type(error).__name__,
+                                "http_status": getattr(error, "code", None)}, sort_keys=True))
+              raise SystemExit(1)
+          PY
