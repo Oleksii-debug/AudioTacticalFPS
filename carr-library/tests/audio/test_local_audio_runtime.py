@@ -207,3 +207,47 @@ def test_oversized_saved_selection_is_not_silently_discarded(selected):
     store.path.write_bytes(b'x' * (local_runtime.MAX_SETTINGS_BYTES + 1))
     with pytest.raises(ValueError, match='too large'):
         store.resolve()
+
+
+def _independent_system_voice(monkeypatch, root):
+    from carr_library.audio import engines
+    def which(name):
+        assert name == 'espeak-ng', 'A saved runtime must not fall through to a different FFmpeg on PATH.'
+        return str(root / 'ffprobe.exe')
+    monkeypatch.setattr(engines.shutil, 'which', which)
+    return engines
+
+
+def test_reader_registry_discovers_saved_flite_without_path_or_environment(selected, tmp_path, monkeypatch):
+    root, store = selected
+    activate(root, store)
+    _independent_system_voice(monkeypatch, root)
+    from carr_library.runtime_settings import configured_voice_registry
+    library = tmp_path / 'not-created-library'
+    registry = configured_voice_registry(library)
+    assert registry.engines['flite'].binary == root / 'ffmpeg.exe'
+    assert 'espeak-ng' in registry.engines and not library.exists()
+
+
+def test_broken_saved_flite_remains_visible_without_disabling_system_voice(selected, monkeypatch):
+    root, store = selected
+    activate(root, store)
+    engines = _independent_system_voice(monkeypatch, root)
+    (root / 'ffmpeg.exe').write_bytes(b'changed after explicit selection')
+    registry = engines.default_registry()
+    assert 'flite' not in registry.engines and 'espeak-ng' in registry.engines
+    notice = next(row for row in registry.notices if row['engine'] == 'flite')
+    assert notice['available'] is False
+    assert 'Local audio component' in notice['reason'] and 'review or forget' in notice['reason']
+
+
+@pytest.mark.parametrize('environment', [False, True])
+def test_registry_does_not_replace_an_invalid_explicit_audio_override(selected, monkeypatch, environment):
+    root, store = selected
+    activate(root, store)
+    engines = _independent_system_voice(monkeypatch, root)
+    invalid = root / 'missing-override.exe'
+    if environment:
+        monkeypatch.setenv('CARR_FFMPEG', str(invalid))
+    with pytest.raises((OSError, ValueError)):
+        engines.default_registry(ffmpeg=None if environment else invalid)

@@ -50,7 +50,7 @@ def main():
     prepared = None
     try:
         import wx
-        from carr_library.audio import local_runtime, playback_processing, runtime
+        from carr_library.audio import engines, local_runtime, playback_processing, runtime
         from carr_library.audio.ffmpeg import wav_info
         from carr_library.operations import ResourceBroker
         from carr_library.ui import local_audio_settings
@@ -61,7 +61,7 @@ def main():
         check('the prepared runtime was not added to PATH',
               all(Path(value).resolve() != root for value in os.get_exec_path() if value))
         purelib = Path(sysconfig.get_paths()['purelib']).resolve()
-        modules = (local_runtime, runtime, local_audio_settings, playback_processing)
+        modules = (local_runtime, runtime, engines, local_audio_settings, playback_processing)
         check('the component and playback modules are installed outside the checkout',
               all(Path(module.__file__).resolve().is_relative_to(purelib) for module in modules))
         result['installed_modules'] = {
@@ -237,6 +237,15 @@ def main():
                 exercise(save_again=True)
                 check('a fresh resolver uses the persisted choice with no explicit path',
                       runtime.resolve_ffmpeg() == root / 'ffmpeg.exe')
+                from carr_library.runtime_settings import configured_voice_registry
+                registry = configured_voice_registry(library)
+                check('the reader registry discovers the saved Flite engine',
+                      'flite' in registry.engines and registry.engines['flite'].binary == root / 'ffmpeg.exe')
+                voices = registry.engines['flite'].voices()
+                check('the saved real FFmpeg enumerates actual English Flite voices',
+                      bool(voices) and all(voice.engine == 'flite' and voice.languages == ('en',) for voice in voices))
+                result['flite_voice_ids'] = [voice.id for voice in voices]
+                check('independent Windows SAPI remains registered', 'sapi5' in registry.engines)
                 prepared = playback_processing.prepare_playback(
                     original, playback_processing.PlaybackControls(volume=.5),
                     library_root=library)
@@ -263,6 +272,11 @@ def main():
                               'unavailable or changed' in str(error))
                     else:
                         raise AssertionError('A changed saved manifest was accepted.')
+                    unavailable = configured_voice_registry(library)
+                    check('a changed optional component leaves SAPI available and reports Flite unavailable',
+                          'sapi5' in unavailable.engines and 'flite' not in unavailable.engines
+                          and any(row.get('engine') == 'flite' and row.get('available') is False
+                                  and 'review' in row.get('reason', '') for row in unavailable.notices))
                 finally:
                     manifest_path.write_bytes(original_manifest)
                 check('restoring the exact reviewed bytes restores normal resolution',

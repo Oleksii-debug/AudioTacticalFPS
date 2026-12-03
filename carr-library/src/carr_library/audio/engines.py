@@ -1151,9 +1151,19 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
         engines.append(ESpeakEngine(Path(espeak).resolve()))
     else:
         notices.append({'engine': 'espeak-ng', 'available': False, 'reason': 'eSpeak NG is not installed.'})
-    selected_ffmpeg = ffmpeg or shutil.which('ffmpeg')
-    if selected_ffmpeg:
-        engines.append(FliteEngine(Path(selected_ffmpeg).resolve()))
+    from .runtime import resolve_ffmpeg
+    try:
+        selected_ffmpeg = resolve_ffmpeg(ffmpeg)
+    except (OSError, ValueError, RuntimeError) as error:
+        # An explicit override remains authoritative. A broken saved optional
+        # component must not disable independent installed system voices.
+        if ffmpeg is not None or 'CARR_FFMPEG' in os.environ:
+            raise
+        selected_ffmpeg = None
+        notices.append({'engine': 'flite', 'available': False,
+                        'reason': 'Local audio component needs review: ' + ' '.join(str(error).split())[:500]})
+    if selected_ffmpeg is not None:
+        engines.append(FliteEngine(selected_ffmpeg))
     if dordiai_manifest is not None:
         engines.append(DordiaiVoicesEngine(dordiai_manifest))
     else:

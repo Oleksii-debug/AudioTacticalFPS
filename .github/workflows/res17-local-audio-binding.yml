@@ -38,6 +38,11 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
+      - name: Require syntax of every changed Python file before package acquisition
+        run: |
+          set -euo pipefail
+          mkdir -p local-audio-results
+          python -I -B -c 'import ast; from pathlib import Path; paths=["src/carr_library/audio/runtime.py","packaging/setup_local_audio.py","src/carr_library/ui/engine_settings.py","src/carr_library/ui/engine_settings_labels.py","tests/audio/test_audio_runtime.py","tests/packaging/test_local_audio_setup.py","tests/ui/test_engine_settings.py","src/carr_library/audio/local_runtime.py","src/carr_library/ui/local_audio_settings.py","tests/audio/test_local_audio_runtime.py","tests/ui/test_local_audio_settings.py","scripts/windows_local_audio_selection_smoke.py","scripts/windows_dialog_locale_smoke.py","src/carr_library/audio/engines.py"]; [(ast.parse(Path(p).read_bytes(), filename=p), print(p)) for p in paths]' | tee local-audio-results/changed-source-syntax.txt
       - name: Install exact selected source and test dependencies
         run: |
           set -euo pipefail

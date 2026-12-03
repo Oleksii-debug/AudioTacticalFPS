@@ -144,10 +144,12 @@ def _native_engine_checks(wx, app, frame, language, root, check):
               + ' — fluidsynth — ' + ('вимкнено' if language == 'uk' else 'disabled'))
         names = (('Вибрати й перевірити маніфест', 'Зберегти перевірену реєстрацію',
                   'Повторно перевірити вибраний профіль', 'Увімкнути або вимкнути вибране',
-                  'Видалити реєстрацію', 'Оновити список', 'Керовані голосові референси', 'Закрити')
+                  'Видалити реєстрацію', 'Оновити список', 'Керовані голосові референси',
+                  'Локальний аудіокомпонент', 'Закрити')
                  if language == 'uk' else ('Choose and review manifest', 'Save reviewed registration',
                   'Recheck selected profile', 'Enable or disable selected', 'Remove registration',
-                  'Refresh list', 'Managed voice references', 'Close'))
+                  'Refresh list', 'Managed voice references', 'Local audio component', 'Close'))
+        check(prefix + '.complete_button_inventory', len(native.buttons) == len(names))
         for (key, button), expected_name in zip(native.buttons.items(), names):
             check(prefix + '.button_name.' + key, button.GetName() == expected_name)
         check(prefix + '.unreviewed_registration_disabled', not native.buttons['register'].IsEnabled())
