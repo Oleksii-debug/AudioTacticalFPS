@@ -507,7 +507,9 @@ function Get-VbCableOwnership([string]$DeviceId, [switch]$AllowUnhealthy) {
         throw (New-VbCableSystemDriverMismatch -Rows $systemDriver -Expected $image -Observed $null -Stage 'ROW_COUNT')
     }
     $systemDriverImage = Resolve-VbCableImage ([string]$systemDriver[0].PathName) $env:SystemRoot
-    if ($systemDriverImage -cne $image) {
+    # Both operands already passed the exact absolute DIRID13 image guards.
+    # CIM may spell the same ordinary Windows component as system32.
+    if (-not [string]::Equals($systemDriverImage, $image, [StringComparison]::OrdinalIgnoreCase)) {
         throw (New-VbCableSystemDriverMismatch -Rows $systemDriver -Expected $image -Observed $systemDriverImage -Stage 'RESOLVED_IMAGE')
     }
     if ($null -eq $native[0].ConfigManagerErrorCode) { throw 'The native device health code is missing.' }

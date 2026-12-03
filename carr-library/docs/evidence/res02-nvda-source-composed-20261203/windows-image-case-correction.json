@@ -1,0 +1,52 @@
+{
+  "schema": "res02-vbcable-windows-image-case-correction/1",
+  "parent": "ca6e7fc8296c0258afdd5a189144d1840e013d6e",
+  "original_run": 47116241405,
+  "original_job": 144287902074,
+  "original_evidence_commit": "915ef6cbefb58615422cf863180bb4d40eb7cef2",
+  "original_operands": {
+    "schema": 1,
+    "status": "OBSERVED_BEFORE_REFUSAL",
+    "comparison": "RESOLVED_IMAGE",
+    "original_row_count": 1,
+    "reported_rows": [
+      {
+        "raw_path_name": "C:\\Windows\\system32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\\vbaudio_cable64_win10.sys",
+        "native_state": "Running"
+      }
+    ],
+    "omitted_rows": 0,
+    "expected_service_image": "C:\\Windows\\System32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\\vbaudio_cable64_win10.sys",
+    "resolved_system_driver_image": "C:\\Windows\\system32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\\vbaudio_cable64_win10.sys"
+  },
+  "correction": "Compare the two already fully validated absolute Windows DIRID13 image paths using StringComparison.OrdinalIgnoreCase. No path rewriting, prefix equality, filename-only match, or identity substitution.",
+  "existing_admission_retained": [
+    "Exact native row count and root device ID",
+    "Native PnP hardware/service/class/software-key/version binding",
+    "Exact service Type/Start/ErrorControl",
+    "Resolve-VbCableImage for both complete raw paths",
+    "Exact package directory, amd64 architecture and required filename",
+    "Real installed INF/CAT/x64 bytes and hashes with no reparse traversal",
+    "All four held pre-install ordinary /kp catalog/member checks",
+    "Exact original service spelling and raw path in the captured cleanup identity",
+    "Exact current-run ownership equality and foreign-use refusal before cleanup"
+  ],
+  "windows_namespace_basis": {
+    "primary_url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file",
+    "scope": "The existing resolver already uses Windows case-insensitive semantics for the fixed system root, DIRID13 directory and expected filename. The correction uses that same explicit policy for complete-path equality only. It is not a standalone native file-ID or binary-authority check."
+  },
+  "regression": {
+    "module": "tests/ui/test_vbcable_audio.ps1",
+    "existing_contracts": 18,
+    "changes": "Extend the two existing real-file installed-package contracts. The positive case proves System32/system32 reach the same actual owned file using Windows sharing violation 32, then executes the full original ownership observer with only native metadata stubbed. Negative cases create real equal-content files with a wrong filename or different valid package directory and require rejection. All original cleanup/signature contracts remain.",
+    "new_tests_executed": "NOT_RUN"
+  },
+  "workflow": "UNCHANGED",
+  "python_contracts": 135,
+  "application_source": "UNCHANGED",
+  "kernel_qualification": "No new verdict",
+  "nvda": "NOT_RUN",
+  "parse": "NOT_RUN",
+  "execution": "NOT_RUN",
+  "publication": "Unreferenced candidate; parent review required."
+}

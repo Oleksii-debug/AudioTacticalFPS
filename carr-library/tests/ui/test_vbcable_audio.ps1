@@ -14,6 +14,7 @@ foreach ($source in @($helper, $preparer)) {
 . $helper
 $script:realExpand = (Get-Command Expand-VbCableArchive).ScriptBlock
 $script:realPackageEvidence = (Get-Command Get-VbCablePackageEvidence).ScriptBlock
+$script:realOwnership = (Get-Command Get-VbCableOwnership).ScriptBlock
 function Assert-True([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
 function Assert-Equal($Expected, $Actual, [string]$Message) {
     if ($Expected -cne $Actual) { throw ($Message + ': expected ' + $Expected + ', observed ' + $Actual) }
@@ -189,6 +190,45 @@ function New-InstalledPackageScenario {
     }
     $directory
 }
+# Exercise the shipped complete ownership observer. Only native CIM, PnP and
+# registry metadata are supplied by this synthetic fixture; actual file guards,
+# package content hashes and image-path admission remain the original code.
+function Invoke-InstalledImageOwnership([string]$Directory, [string]$SystemDriverImage) {
+    $serviceImage = Join-Path $Directory 'vbaudio_cable64_win10.sys'
+    function Get-CimInstance([string]$ClassName, [string]$Filter) {
+        if ($ClassName -ceq 'Win32_PnPEntity') {
+            [pscustomobject]@{ PNPDeviceID = $script:owner.device_id; ConfigManagerErrorCode = 0; Service = 'VBAudioVACMME' }
+        } elseif ($ClassName -ceq 'Win32_SystemDriver') {
+            Assert-Equal "Name = 'VBAudioVACMME'" $Filter 'Exact native service query'
+            [pscustomobject]@{ PathName = $SystemDriverImage; State = 'Running' }
+        } else { throw 'Unexpected synthetic native inventory query.' }
+    }
+    function Get-VbCableDeviceProperty([string]$DeviceId, [string]$Key) {
+        Assert-Equal $script:owner.device_id $DeviceId 'Exact native property owner'
+        switch -CaseSensitive ($Key) {
+            'DEVPKEY_Device_HardwareIds' { return @('VBAudioVACWDM') }
+            'DEVPKEY_Device_Service' { return 'VBAudioVACMME' }
+            'DEVPKEY_Device_ClassGuid' { return '{4d36e96c-e325-11ce-bfc1-08002be10318}' }
+            'DEVPKEY_Device_Driver' { return '{4d36e96c-e325-11ce-bfc1-08002be10318}\0004' }
+            'DEVPKEY_Device_DriverInfPath' { return 'oem42.inf' }
+            'DEVPKEY_Device_DriverVersion' { return '3.5.2.0' }
+            default { throw 'Unexpected synthetic native property.' }
+        }
+    }
+    function Get-ItemProperty([string]$LiteralPath) {
+        if ($LiteralPath -ceq 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}\0004') {
+            return [pscustomobject]@{ InfPath = 'oem42.inf'; DriverVersion = '3.5.2.0'; Driver = 'vbaudio_cable64_win10.sys' }
+        }
+        if ($LiteralPath -ceq 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') {
+            return [pscustomobject]@{ Type = 1; Start = 3; ErrorControl = 1; ImagePath = $serviceImage }
+        }
+        throw 'Unexpected synthetic registry observation.'
+    }
+    function Get-VbCablePackageEvidence([string]$PublishedInf) {
+        & $script:realPackageEvidence $PublishedInf
+    }
+    & $script:realOwnership $script:owner.device_id
+}
 # Capture the real filesystem Test-Path. Only registry observations are a stub.
 function Test-Path {
     param([string]$LiteralPath, [string]$PathType)
@@ -218,6 +258,24 @@ try {
             Assert-Equal $actual.path $entry.file.path 'Actual installed file path'
         }
         Assert-Equal 4 @(Get-VbCableVerificationPlan $script:sourceText).Count 'Full pre-install signing closure is retained'
+        $serviceImage = Join-Path $directory 'vbaudio_cable64_win10.sys'
+        $nativeImage = $serviceImage.Replace('\System32\', '\system32\')
+        Assert-True ($nativeImage -cne $serviceImage) 'The real regression requires distinct case spellings'
+        $sameFile = Get-VbCableFile $nativeImage
+        Assert-Equal (Get-VbCableFile $serviceImage).sha256 $sameFile.sha256 'Both case spellings read the actual pinned fixture'
+        $held = [IO.File]::Open($serviceImage, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::None)
+        try {
+            $other = $null; $sharedIdentity = $false
+            try { $other = [IO.File]::Open($nativeImage, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read) }
+            catch [IO.IOException] {
+                $sharedIdentity = (($_.Exception.GetBaseException().HResult -band 0xffff) -eq 32)
+            } finally { if ($null -ne $other) { $other.Dispose() } }
+            Assert-True $sharedIdentity 'Both spellings must encounter the same real sharing-violation owner'
+        } finally { $held.Dispose() }
+        $owner = Invoke-InstalledImageOwnership $directory $nativeImage
+        Assert-Equal $serviceImage $owner.service_image 'Keep the original admitted service spelling'
+        Assert-Equal 'Running' $owner.driver_state 'The complete ownership observer reaches native health'
+        Assert-Equal 3 $owner.package.files.Count 'All actual installed member hashes remain required'
     }
     Invoke-Contract 'The real installed observer rejects missing changed foreign and wrongly published package bytes' {
         foreach ($name in @('vbMmeCable64_win10.inf', 'vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys')) {
@@ -241,6 +299,16 @@ try {
             }
             Assert-Throws { & $script:realPackageEvidence 'oem42.inf' } ('Foreign installed observation admitted: ' + $change)
         }
+        $directory = New-InstalledPackageScenario
+        $wrongName = Join-Path $directory 'vbaudio_cable64arm_win10.sys'
+        [IO.File]::WriteAllBytes($wrongName, $script:payloads['vbaudio_cable64_win10.sys'])
+        Assert-Throws { Invoke-InstalledImageOwnership $directory $wrongName } 'A different real filename must fail the DIRID13 image guard'
+        $foreignDirectory = Join-Path ([IO.Path]::GetDirectoryName($directory)) 'vbmmecable64_win10.inf_amd64_0000000000000000'
+        $null = [IO.Directory]::CreateDirectory($foreignDirectory)
+        $foreignImage = Join-Path $foreignDirectory 'vbaudio_cable64_win10.sys'
+        [IO.File]::WriteAllBytes($foreignImage, $script:payloads['vbaudio_cable64_win10.sys'])
+        Assert-Equal (Get-VbCableFile (Join-Path $directory 'vbaudio_cable64_win10.sys')).sha256 (Get-VbCableFile $foreignImage).sha256 'The foreign-directory refusal is not merely missing or different bytes'
+        Assert-Throws { Invoke-InstalledImageOwnership $directory $foreignImage } 'A different real package directory must fail complete path equality'
     }
     Invoke-Contract 'Missing, duplicate, extra or malformed declared sources fail closed' {
         foreach ($text in @(
