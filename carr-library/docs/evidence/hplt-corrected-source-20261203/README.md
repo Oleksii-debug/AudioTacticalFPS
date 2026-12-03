@@ -1,0 +1,7 @@
+# Corrected HPLT source contracts — original completed evidence
+
+The exact source-only control `3845d6c3426b76c2aca92e54f23b6e3ac7ae145f` selected product `272a99082b3487ef4a8724b039acf0cc98dbda85`. Run `47107061949` completed on both Windows and Linux. Each original log reports all four complete modules: 12 model-boundary, 7 worker, 6 source-qualification and 3 application-probe cases; 28 passed, zero failed/skipped, actual pytest exit zero. The tests use explicit synthetic model/native boundaries where documented. No actual weight download, conversion, model inference, linguistic verdict, application build or installation occurred.
+
+These are the complete original decoded GitHub job logs, retained without line normalization. `receipt.json` records their UTF-8 sizes/hashes and the original artifact metadata. ZIP contents have not been independently inspected here; the actual raw/normalized Windows converter identities remain unobserved in stdout. The uniform-LF/CRLF admission has passed its source fixtures, but that does not establish what representation the original refused Windows wheel contained.
+
+The earlier run `47103865019` remains separately preserved under the original source evidence: Linux28 passed and Windows refused converter bytes before pytest. This correction does not relabel the old Windows attempt. The separately published actual80 model run selects the same272a source but owns its independent model/output evidence.
