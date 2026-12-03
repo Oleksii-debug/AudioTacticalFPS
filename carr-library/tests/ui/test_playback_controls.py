@@ -367,3 +367,43 @@ def test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_fu
             pending = getattr(owner, '_playback_cleanup_owner', None)
             if pending is not None:
                 assert pending.quiescent_event.wait(5)
+
+
+@pytest.mark.parametrize('stage', ['before', 'during'])
+@pytest.mark.parametrize('replacement', [False, True], ids=['missing', 'replaced'])
+def test_close_revalidates_library_identity_through_playlist_restore(
+        workspace, monkeypatch, stage, replacement):
+    value, current, copies, paths = workspace
+    derivative = prepare(value)
+    value.play(.3)
+    count = len(value.player.native.plays)
+    original = value.player.restore_configuration
+    calls = []
+
+    def change_root():
+        value.root.rename(value.root.with_name('old-library'))
+        if replacement:
+            value.root.mkdir()
+
+    def restore(saved, *, cancelled):
+        def checked():
+            result = cancelled()
+            calls.append(result)
+            if stage == 'during' and len(calls) == 1:
+                change_root()
+            return result
+        return original(saved, cancelled=checked)
+
+    monkeypatch.setattr(value.player, 'restore_configuration', restore)
+    if stage == 'before':
+        change_root()
+    assert current[0]  # The UI selection alone cannot identify the directory.
+    warnings = value.close()
+    assert warnings and 'original playlist' in warnings[-1]
+    assert value.closed and value.snapshot is None
+    assert value.player.playlist == () and value.player.path is None
+    assert len(value.player.native.plays) == count
+    assert not derivative.audio.exists()
+    assert value.close() == []
+    if stage == 'during':
+        assert calls  # At least one successful guard preceded replacement.
