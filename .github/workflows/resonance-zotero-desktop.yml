@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   installed-desktop:
-    runs-on: windows-2022
+    runs-on: ${{ github.ref_name == 'resonance/zotero-desktop-final-handoff-20261203' && 'windows-2025' || 'windows-2022' }}
     timeout-minutes: 22
     defaults:
       run:
@@ -34,6 +34,47 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 2
+      - name: Prove targeted qualification retains the frozen product objects
+        if: startsWith(github.ref_name, 'resonance/zotero-desktop-final-handoff-')
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = '578a9091d3faf6b6f04ff3ed11699261656d0014'
+          git cat-file -e $expected
+          if ($LASTEXITCODE -ne 0) { throw 'The exact frozen source commit is absent.' }
+          $allowed = @(
+            'carr-library/scripts/zotero_desktop_interoperability_smoke.py',
+            'carr-library/scripts/zotero_desktop_process_owner_smoke.py',
+            '.github/workflows/resonance-zotero-desktop.yml'
+          )
+          $changes = @(git diff --name-only --no-renames $expected HEAD)
+          if ($LASTEXITCODE -ne 0) { throw 'Could not compare qualification with frozen source.' }
+          $unexpected = @($changes | Where-Object { $_ -notin $allowed })
+          if ($unexpected.Count -ne 0) { throw ('Unapproved source differences: ' + ($unexpected -join ', ')) }
+          $objects = @()
+          foreach ($path in @('carr-library/src', 'carr-library/packaging', 'carr-library/pyproject.toml')) {
+            $original = (git rev-parse ($expected + ':' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the frozen product object.' }
+            $candidate = (git rev-parse ('HEAD:' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0 -or $candidate -ne $original) { throw 'Runtime or packaging object differs.' }
+            $objects += [ordered]@{ path = $path; frozen_object = $original; qualification_object = $candidate }
+          }
+          New-Item -ItemType Directory -Force zotero-desktop-results | Out-Null
+          $operatingSystem = Get-CimInstance Win32_OperatingSystem
+          if ([string]::IsNullOrWhiteSpace($env:ImageOS) -or [string]::IsNullOrWhiteSpace($env:ImageVersion)) {
+            throw 'Hosted Windows image identity is absent.'
+          }
+          $requestedRunner = if ($env:GITHUB_REF_NAME -eq 'resonance/zotero-desktop-final-handoff-20261203') { 'windows-2025' } else { 'windows-2022' }
+          [ordered]@{
+            status = 'PASS'; frozen_product_commit = $expected; qualification_commit = $env:GITHUB_SHA
+            qualification_platform = [ordered]@{
+              requested_runner = $requestedRunner; runner_os = $env:RUNNER_OS; runner_arch = $env:RUNNER_ARCH
+              image_os = $env:ImageOS; image_version = $env:ImageVersion
+              caption = $operatingSystem.Caption; version = $operatingSystem.Version
+              build = $operatingSystem.BuildNumber; architecture = $operatingSystem.OSArchitecture
+            }
+            changed_paths = $changes; unchanged_product_objects = $objects
+          } | ConvertTo-Json -Depth 5 | Out-File zotero-desktop-results/frozen-product-equivalence.json -Encoding utf8
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -44,7 +85,7 @@ jobs:
           New-Item -ItemType Directory -Force zotero-desktop-results | Out-Null
           if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Checkout identity mismatch.' }
           git rev-parse HEAD | Out-File zotero-desktop-results/source-commit.txt -Encoding utf8
-          python -m py_compile scripts/zotero_desktop_interoperability_smoke.py
+          python -m py_compile scripts/zotero_desktop_interoperability_smoke.py scripts/zotero_desktop_process_owner_smoke.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -53,6 +94,10 @@ jobs:
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip list --format=json | Out-File zotero-desktop-results/installed-dependencies.json -Encoding utf8
+      - name: Verify actual Windows job handoff, rejection and cleanup
+        run: |
+          python -I -B scripts/zotero_desktop_process_owner_smoke.py --output zotero-desktop-results/owner
+          if ($LASTEXITCODE -ne 0) { throw 'Native process-owner qualification failed.' }
       - name: Extract the exact signed official Zotero release without running its installer
         run: |
           $ErrorActionPreference = 'Stop'
@@ -117,7 +162,7 @@ jobs:
       - name: Expose bounded isolated native diagnostics
         if: always()
         run: |
-          foreach ($relative in @('probe/result.json', 'probe/zotero-desktop.log')) {
+          foreach ($relative in @('probe/result.json', 'probe/zotero-desktop.log', 'owner/result.json')) {
             $diagnostic = Join-Path 'zotero-desktop-results' $relative
             if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
               [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } |
@@ -131,6 +176,8 @@ jobs:
           path: |
             carr-library/zotero-desktop-results/*.txt
             carr-library/zotero-desktop-results/*.json
+            carr-library/zotero-desktop-results/owner/*.json
+            carr-library/zotero-desktop-results/owner/*/*.log
             carr-library/zotero-desktop-results/probe/*.json
             carr-library/zotero-desktop-results/probe/*.log
             carr-library/zotero-desktop-results/probe/resonance-export.*

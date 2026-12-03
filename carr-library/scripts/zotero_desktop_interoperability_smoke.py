@@ -97,10 +97,110 @@ def visible_windows(pid):
     return windows
 
 
+def command_arguments(command):
+    require(isinstance(command, str) and 0 < len(command) <= 32768 and "\x00" not in command,
+            "The owned process command line is absent or invalid.")
+    shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    parse = shell32.CommandLineToArgvW
+    parse.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_int)]
+    parse.restype = ctypes.POINTER(wintypes.LPWSTR)
+    free = kernel32.LocalFree
+    free.argtypes, free.restype = [ctypes.c_void_p], ctypes.c_void_p
+    count = ctypes.c_int()
+    values = parse(command, ctypes.byref(count))
+    if not values:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        require(0 < count.value <= 256, "The owned process argument list is excessive.")
+        return tuple(values[index] for index in range(count.value))
+    finally:
+        if free(ctypes.cast(values, ctypes.c_void_p)):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
+def exact_scope_arguments(command, executable, profile, data):
+    arguments = command_arguments(command)
+    require(Path(arguments[0]).resolve() == executable,
+            "The admitted application command names a different executable.")
+    require("contentproc" not in {value.lstrip("-/").casefold() for value in arguments},
+            "A content subprocess cannot own the desktop API.")
+    for flag, expected in (("-profile", profile), ("-datadir", data)):
+        aliases = (flag, "-" + flag, "/" + flag[1:])
+        matches = [index for index, value in enumerate(arguments) if value.casefold() in aliases]
+        require(not any(value.lstrip("-/").casefold().startswith(flag[1:] + "=")
+                        for value in arguments), "Inline scope options are not admitted.")
+        require(len(matches) == 1 and matches[0] + 1 < len(arguments)
+                and Path(arguments[matches[0] + 1]).resolve() == expected,
+                "The admitted application does not name exactly the private " + flag + ".")
+    return arguments
+
+
+class BoundJobProcess:
+    """Keep one authenticated job member's read-only handle across PID use."""
+    def __init__(self, family, pid, executable):
+        require(type(pid) is int and pid in family._process_ids(),
+                "The API process is not a member of the private job.")
+        self.family, self.pid, self.returncode = family, pid, None
+        self._api = family._api
+        self._handle = self._api.OpenProcess(0x00101000, False, pid)  # query + synchronize
+        if not self._handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            belongs = wintypes.BOOL()
+            if not self._api.IsProcessInJob(self._handle, family._job, ctypes.byref(belongs)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            require(bool(belongs.value), "The opened API process is outside the private job.")
+            process_id = self._api.GetProcessId
+            process_id.argtypes, process_id.restype = [wintypes.HANDLE], wintypes.DWORD
+            require(process_id(self._handle) == pid and self.poll() is None,
+                    "The admitted process identity is no longer live.")
+            query_image = self._api.QueryFullProcessImageNameW
+            query_image.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
+                                    ctypes.POINTER(wintypes.DWORD)]
+            query_image.restype = wintypes.BOOL
+            size = wintypes.DWORD(32768)
+            image = ctypes.create_unicode_buffer(size.value)
+            if not query_image(self._handle, 0, image, ctypes.byref(size)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            require(Path(image.value).resolve() == executable,
+                    "The retained process handle names a different executable.")
+        except BaseException:
+            self.release()
+            raise
+
+    def poll(self):
+        if self.returncode is not None:
+            return self.returncode
+        require(self._handle is not None, "The admitted process handle was already released.")
+        outcome = self._api.WaitForSingleObject(self._handle, 0)
+        if outcome == 0x102:
+            return None
+        if outcome != 0:
+            raise ctypes.WinError(ctypes.get_last_error())
+        code = wintypes.DWORD()
+        if not self._api.GetExitCodeProcess(self._handle, ctypes.byref(code)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self.returncode = int(code.value)
+        return self.returncode
+
+    def wait(self, timeout):
+        outcome = self._api.WaitForSingleObject(self._handle, max(0, int(timeout * 1000)))
+        if outcome == 0x102:
+            raise TimeoutError("The authenticated application did not exit within its time limit.")
+        if outcome != 0:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return self.poll()
+
+    def release(self):
+        if self._handle is not None:
+            if not self._api.CloseHandle(self._handle):
+                raise ctypes.WinError(ctypes.get_last_error())
+            self._handle = None
+
+
 def close_owned(process, window):
-    if process.poll() is not None:
-        require(process.returncode == 0, "Owned Zotero exited unexpectedly.")
-        return
+    require(process.poll() is None, "Owned Zotero exited before its requested normal shutdown.")
     if window is not None:
         owner = wintypes.DWORD()
         get_owner = ctypes.windll.user32.GetWindowThreadProcessId
@@ -152,11 +252,13 @@ def configure(profile, data, port):
 class LocalDesktop:
     def __init__(self, executable, profile, data, port, log):
         self.executable, self.profile, self.data, self.port, self.log = executable, profile, data, port, log
-        self.process = self.window = self.server_id = None
+        self.process = self.family = self.window = self.server_id = None
+        self.lifecycle = []
         self.http = build_opener(ProxyHandler({}))
 
     def request(self, path, *, payload=None, content_type="text/plain"):
         require(path.startswith(("/api/", "/connector/import")), "Unexpected local endpoint.")
+        self._live_endpoint()
         headers = {"User-Agent": "Resonance-Disposable-Desktop-Acceptance",
                    "Zotero-API-Version": "3", "Content-Type": content_type}
         if self.server_id and path.startswith("/api/"):
@@ -176,33 +278,76 @@ class LocalDesktop:
             require(len(raw) <= MAX_RESPONSE, "Local API response exceeded its bounded test budget.")
             return raw.decode("utf-8"), response.status
 
+    def _live_endpoint(self):
+        require(self.process is not None and self.process.poll() is None
+                and self.family is not None and self.process.pid in self.family._process_ids(),
+                "The authenticated desktop process is no longer live in its owned job.")
+        endpoints = listeners(self.port)
+        require(bool(endpoints)
+                and all(row["OwningProcess"] == self.process.pid
+                        and row["LocalAddress"] in ("127.0.0.1", "::1") for row in endpoints),
+                "The desktop API listener no longer belongs exclusively to its admitted process.")
+        return endpoints
+
     def start(self):
+        from carr_library.audio.windows_job import JobProcess
+
+        require(self.family is None and self.process is None, "The previous owned job is not closed.")
         require(not zotero_processes(), "An existing Zotero process will not be reused or stopped.")
         require(not listeners(self.port), "The private local test port is already in use.")
         self.window = None
-        self.process = subprocess.Popen(
-            [str(self.executable), "-no-remote", "-profile", str(self.profile),
-             "-datadir", str(self.data), "-ZoteroDebugText"],
-            stdout=self.log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        # The signed Gecko launcher normally hands off to a distinct browser
+        # PID. This documented flag waits for that child without disabling the
+        # launcher. The existing job owner contains descendants from creation.
+        self.family = JobProcess(
+            [str(self.executable), "-wait-for-browser", "-no-remote",
+             "-profile", str(self.profile), "-datadir", str(self.data), "-ZoteroDebugText"],
+            stdout=self.log, stderr=self.log)
+        self.lifecycle.append({"stage": "launch", "launcher_pid": self.family.pid,
+                               "arguments": self.family.args,
+                               "owned_members": list(self.family._process_ids())})
         deadline = monotonic() + 75
         last_error = None
         while monotonic() < deadline:
-            require(self.process.poll() is None, "Owned Zotero stopped before startup completed.")
+            launcher_code = self.family.poll()
+            members = self.family._process_ids()
+            require(launcher_code in (None, 0),
+                    "The owned Zotero launcher exited unsuccessfully: " + str(launcher_code))
+            require(bool(members), "The entire owned Zotero family stopped before startup completed.")
             try:
-                rows = zotero_processes()
-                owned = [row for row in rows if row["ProcessId"] == self.process.pid]
-                require(len(owned) == 1
-                        and Path(owned[0]["ExecutablePath"]).resolve() == self.executable
-                        and str(self.profile) in owned[0]["CommandLine"]
-                        and str(self.data) in owned[0]["CommandLine"],
-                        "The live Zotero process differs from the private executable/profile.")
                 endpoints = listeners(self.port)
                 if not endpoints:
                     sleep(0.25)
                     continue
-                require(all(row["OwningProcess"] == self.process.pid
-                            and row["LocalAddress"] in ("127.0.0.1", "::1") for row in endpoints),
-                        "The local API is not exclusively owned on loopback by this Zotero process.")
+                owners = {row["OwningProcess"] for row in endpoints}
+                require(len(owners) == 1 and next(iter(owners)) in members
+                        and all(row["LocalAddress"] in ("127.0.0.1", "::1") for row in endpoints),
+                        "The local API is not exclusively owned on loopback by one job member.")
+                pid = next(iter(owners))
+                if self.process is None:
+                    # Bind the native handle before inspecting a PID-based CIM
+                    # snapshot; that retained object prevents accepting a
+                    # recycled foreign PID between the identity observations.
+                    candidate = BoundJobProcess(self.family, pid, self.executable)
+                    try:
+                        rows = [row for row in zotero_processes() if row["ProcessId"] == pid]
+                        require(len(rows) == 1
+                                and Path(rows[0]["ExecutablePath"]).resolve() == self.executable,
+                                "The admitted application executable differs from the private release.")
+                        arguments = exact_scope_arguments(rows[0]["CommandLine"], self.executable,
+                                                          self.profile, self.data)
+                    except BaseException:
+                        candidate.release()
+                        raise
+                    self.process = candidate
+                    self.lifecycle.append({"stage": "application_admitted",
+                        "launcher_pid": self.family.pid, "application_pid": pid,
+                        "launcher_exit_at_admission": launcher_code,
+                        "distinct_launcher_pid": pid != self.family.pid,
+                        "process": rows[0], "arguments": arguments,
+                        "owned_members": list(members)})
+                require(self.process.pid == pid, "The startup API moved to another process.")
+                self._live_endpoint()
                 windows = visible_windows(self.process.pid)
                 self.window = next((row for row in windows if "zotero" in row["title"].casefold()), None)
                 if self.window is None:
@@ -215,24 +360,48 @@ class LocalDesktop:
                     continue
                 text, status = self.request("/api/users/0/items/top?format=json")
                 require(status == 200 and isinstance(json.loads(text), list), "Desktop API is not ready.")
-                return {"pid": self.process.pid, "profile": str(self.profile),
-                        "executable": str(self.executable), "window": self.window,
-                        "listeners": endpoints, "server_id": self.server_id,
+                return {"pid": self.process.pid, "launcher_pid": self.family.pid,
+                        "launcher_exit_at_ready": self.family.poll(),
+                        "owned_members": list(self.family._process_ids()),
+                        "profile": str(self.profile), "executable": str(self.executable),
+                        "window": self.window, "listeners": endpoints, "server_id": self.server_id,
                         "bundled_translators": {name: digest(path) for name, path in bundled.items()}}
             except (OSError, ValueError) as error:
                 last_error = repr(error)
                 sleep(0.25)
         raise TimeoutError("Zotero Desktop did not become ready: " + repr(last_error))
 
-    def stop(self):
-        if self.process is None:
+    def stop(self, *, normal=True):
+        if self.family is None:
+            require(self.process is None, "An admitted process handle lost its job owner.")
             return
+        completed_normally = False
+        family = self.family
+        process = self.process
         try:
-            close_owned(self.process, self.window)
+            if normal:
+                require(process is not None, "No desktop application was admitted for normal shutdown.")
+                close_owned(process, self.window)
+                launcher_code = family.wait(timeout=30)
+                require(launcher_code == 0, "The waiting Zotero launcher reported an application failure.")
+                deadline = monotonic() + 15
+                while (family._process_ids() or family._active_processes()) and monotonic() < deadline:
+                    sleep(0.05)
+                require(not family._process_ids() and family._active_processes() == 0,
+                        "Owned Zotero descendants survived normal shutdown.")
+                completed_normally = True
+                self.lifecycle.append({"stage": "normal_shutdown", "application_pid": process.pid,
+                    "application_exit": process.returncode, "launcher_pid": family.pid,
+                    "launcher_exit": launcher_code, "owned_job_empty": True})
         finally:
-            if self.process.poll() is None:
-                self.process.terminate()
-                self.process.wait(timeout=15)
+            # close() is the reviewed exact-handle drain, never a substitute for
+            # the normal-exit assertions above. It also owns startup failures.
+            family.close()
+            if process is not None:
+                process.release()
+            self.lifecycle.append({"stage": "job_closed", "launcher_pid": family.pid,
+                                   "forced_cleanup": not completed_normally})
+            self.family = self.process = self.window = None
 
 
 def returned_metadata(payload, format):
@@ -275,7 +444,7 @@ def main():
         report["source_sha256"] = {}
         for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py",
                          "catalog/bibliographic_metadata.py", "catalog/ris_preview.py",
-                         "research/evidence_export.py"):
+                         "research/evidence_export.py", "audio/windows_job.py", "audio/cleanup.py"):
             require(digest(installed / relative) == digest(source / "src/carr_library" / relative),
                     "Installed source identity differs: " + relative)
             report["source_sha256"][relative] = digest(installed / relative)
@@ -289,8 +458,9 @@ def main():
             port = reservation.getsockname()[1]
         profile, data = output / "owned-profile", output / "owned-data"
         report["initial_profile_sha256"] = configure(profile, data, port)
-        with (output / "zotero-desktop.log").open("w", encoding="utf-8") as log:
+        with (output / "zotero-desktop.log").open("wb") as log:
             client = LocalDesktop(executable, profile, data, port, log)
+            report["process_lifecycle"] = client.lifecycle
             report["runtime"] = client.start()
             report["native_zotero_window"] = "PASS"
             ris_header, _ = json.JSONDecoder().raw_decode(
@@ -405,9 +575,9 @@ def main():
     except BaseException:
         report["failures"].append(traceback.format_exc())
     finally:
-        if client is not None and client.process is not None and client.process.poll() is None:
+        if client is not None and client.family is not None:
             try:
-                client.stop()
+                client.stop(normal=False)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
         if report["failures"]:
