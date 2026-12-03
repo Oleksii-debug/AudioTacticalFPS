@@ -67,6 +67,59 @@ def observe(app, targets, timeout):
     return response['rows']
 
 
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def validate_rows(targets, rows):
+    require(len(rows) == len(targets), 'Every actual provider target must be observed.')
+    methods = ('IUIAutomationTextPattern.DocumentRange.GetText',
+               'IUIAutomationValuePattern.CurrentValue',
+               'IUIAutomationLegacyIAccessiblePattern.CurrentValue')
+    for target, row in zip(targets, rows, strict=True):
+        name = target['control']
+        require(row.get('hwnd') == target['hwnd'] and row.get('control') == name,
+                name + ': a response belongs to another native control.')
+        uia, msaa = row['uia'], row['msaa']
+        require(uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']
+                and uia.get('role') == target['expected_uia_role']
+                and uia.get('enabled') is True and uia.get('focusable') is True
+                and uia.get('has_focus') is target['expected_focus'],
+                name + ': actual UIA name, role, enabled state or focus did not match.')
+        state = msaa.get('state')
+        require(msaa.get('result') == 'OBSERVED' and msaa.get('name') == target['expected_name']
+                and msaa.get('role') == target['expected_msaa_role']
+                and type(state) is int and not state & 1 and bool(state & 0x100000)
+                and bool(state & 4) is target['expected_focus'],
+                name + ': actual MSAA name, role, enabled state or focus did not match.')
+        if 'expected_value' not in target:
+            continue
+        require(bool(state & 0x40) is target['expected_readonly'],
+                name + ': actual MSAA read-only state did not match.')
+        for layer, actual in (('uia', uia), ('msaa', msaa)):
+            value = actual.get('value_observation', {})
+            method = ('IAccessible.accValue(CHILDID_SELF)' if layer == 'msaa'
+                      else 'IUIAutomationValuePattern.CurrentValue')
+            if layer == 'uia' and target['value_pattern'] == 'multiline':
+                attempts = value.get('attempts')
+                require(type(attempts) is list and 1 <= len(attempts) <= 3
+                        and all(type(item) is dict for item in attempts)
+                        and tuple(item.get('method') for item in attempts) == methods[:len(attempts)]
+                        and all(item.get('result') == 'UNAVAILABLE' for item in attempts[:-1])
+                        and attempts[-1] == {key: item for key, item in value.items() if key != 'attempts'},
+                        name + ': UIA value observation omitted or hid an API result.')
+                method = methods[len(attempts) - 1]
+            require(value.get('result') == 'OBSERVED' and value.get('complete') is True
+                    and value.get('method') == method and type(value.get('value')) is str,
+                    name + ': ' + layer + ' did not return its complete observed value.')
+            actual_text = value['value']
+            if target['value_pattern'] == 'multiline':
+                actual_text = actual_text.replace('\r\n', '\n')
+            require(actual_text == target['expected_value'],
+                    name + ': ' + layer + ' changed or truncated the expected display value.')
+
+
 def fixture():
     item = SimpleNamespace(topic_id='root', topic_name='Тема {literal}', evidence_id='e1',
         tags=('Theme',), note='Synthetic note', quotes=('Exact quotation',),

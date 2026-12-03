@@ -184,6 +184,10 @@ jobs:
               "carr-library/tests/ui/native_academic_comparison_smoke.py",
               "carr-library/tests/ui/native_acquisition_isbn_smoke.py",
               "carr-library/tests/ui/native_nvda_research_smoke.py",
+              "carr-library/tests/ui/native_res11_exact_edition_smoke.py",
+              "carr-library/tests/ui/native_source_origins.py",
+              "carr-library/tests/ui/probe_catalog_quality_providers.py",
+              "carr-library/tests/ui/probe_literature_matrix_providers.py",
               "carr-library/tests/ui/test_academic_actions.py",
               "carr-library/tests/ui/test_academic_export_handler.py",
               "carr-library/tests/ui/test_academic_tools.py",
@@ -380,5 +384,160 @@ jobs:
         with:
           name: resonance-companion-source-${{ github.sha }}
           path: carr-library/ci-results/companion/
+          if-no-files-found: error
+          retention-days: 14
+
+  native-source-controls:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact committed source bytes on the disposable runner
+        working-directory: ${{ github.workspace }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to retain exact checkout bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Install the pinned shipping desktop dependencies without installing the application
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force ci-results/native-controls | Out-Null
+          python -B -X utf8 -m pip install --require-hashes --only-binary=:all: -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned desktop dependencies were not installed.' }
+          python -B -X utf8 -m pip install pytest==9.0.2 packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source-test dependencies were not installed.' }
+          python -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Native source-test dependency closure is inconsistent.' }
+          python -B -X utf8 -m pip freeze --all | Set-Content -Encoding utf8 ci-results/native-controls/dependencies.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency evidence could not be recorded.' }
+      - name: Bind the actual Windows source and every native probe dependency
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import ast, hashlib, importlib.metadata, json, os, pathlib, re, struct, subprocess, sys
+          import wx
+          import carr_library
+          root = pathlib.Path.cwd().resolve()
+          repo = root.parent
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args],
+                                             cwd=repo, text=True, timeout=10).strip()
+          assert sys.platform == "win32" and sys.version_info[:3] == (3, 11, 9)
+          assert struct.calcsize("P") == 8 and sys.flags.utf8_mode == 1
+          assert wx.Platform == "__WXMSW__" and importlib.metadata.version("wxPython") == "4.2.4"
+          assert git("rev-parse", "HEAD") == os.environ["GITHUB_SHA"]
+          assert not git("status", "--porcelain", "--untracked-files=no")
+          assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          assert pathlib.Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          pins = re.findall(r"^([A-Za-z0-9_.-]+)==([^\s]+)", (root / "packaging/windows-cp311.lock").read_text(), re.M)
+          assert len(pins) == 18 and len({name.lower() for name, version in pins}) == 18
+          assert all(importlib.metadata.version(name) == version for name, version in pins)
+          inputs = (
+              "scripts/ci_check.py",
+              "tests/ui/native_source_origins.py",
+              "tests/ui/probe_literature_matrix_providers.py",
+              "tests/ui/probe_catalog_quality_providers.py",
+              "tests/ui/native_acquisition_isbn_smoke.py",
+              "tests/ui/native_res11_exact_edition_smoke.py",
+              "src/carr_library/ui/literal_static_text.py",
+          )
+          inventory = {}
+          for name in inputs:
+              raw = (root / name).read_bytes()
+              committed = subprocess.check_output(["git", "--no-replace-objects", "show",
+                  os.environ["GITHUB_SHA"] + ":carr-library/" + name], cwd=repo, timeout=10)
+              assert raw == committed, name
+              ast.parse(raw, filename=name)
+              inventory[name] = hashlib.sha256(raw).hexdigest()
+          record = dict(source_commit=os.environ["GITHUB_SHA"], source_tree=git("rev-parse", "HEAD^{tree}"),
+                        python=sys.version, wx=wx.version(), inputs_sha256=inventory,
+                        scope="actual native source controls and UIA/MSAA; installed application and NVDA NOT_RUN")
+          pathlib.Path("ci-results/native-controls/identity.json").write_text(
+              json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, ensure_ascii=False))
+          '@ | python -B -X utf8 - | Tee-Object ci-results/native-controls/identity.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native source identity or dependency admission failed.' }
+      - name: Require the complete selected Windows contracts including both actual acquisition dialogs
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @(
+            'tests/ui/test_literal_static_text.py',
+            'tests/ui/test_res11_exact_edition_search.py',
+            'tests/ui/test_search_panel_accessibility.py',
+            'tests/ui/test_desktop_handlers.py',
+            'tests/ui/test_native_acquisition.py',
+            'tests/ui/test_res13_composed_menu_contract.py',
+            'tests/e2e/test_export_destination.py'
+          )
+          python -B -X utf8 scripts/ci_check.py --jobs 1 @required 2>&1 | Tee-Object ci-results/native-controls/required-source.txt
+          if ($LASTEXITCODE -ne 0) { throw 'A required Windows contract failed or skipped.' }
+      - name: Observe both locales through actual native keyboard and cross-process UIA and MSAA
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($language in @('en', 'uk')) {
+            python -I -B -X utf8 tests/ui/native_acquisition_isbn_smoke.py --language $language --source-commit $env:GITHUB_SHA --report "ci-results/native-controls/isbn-$language.json" --timeout 90 2>&1 | Tee-Object "ci-results/native-controls/isbn-$language.txt"
+            if ($LASTEXITCODE -ne 0) { throw "Native ISBN controls failed: $language" }
+            python -B -X utf8 tests/ui/native_res11_exact_edition_smoke.py --language $language --timeout 90 2>&1 | Tee-Object "ci-results/native-controls/edition-$language.txt"
+            if ($LASTEXITCODE -ne 0) { throw "Native exact-edition controls failed: $language" }
+          }
+          @'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path.cwd()
+          output = root / "ci-results/native-controls"
+          for language in ("en", "uk"):
+              isbn = json.loads((output / f"isbn-{language}.json").read_text(encoding="utf-8-sig"))
+              assert isbn["status"] == "PASS" and isbn["language"] == language
+              assert isbn["source_commit"] == os.environ["GITHUB_SHA"]
+              assert len(isbn["native_providers"]) == 3 and all(
+                  row["status"] == "PASS" for row in isbn["native_providers"])
+              rows = (output / f"edition-{language}.txt").read_text(encoding="utf-8-sig").splitlines()
+              edition = json.loads(rows[-1])
+              assert edition["status"] == "PASS" and edition["language"] == language
+              assert edition["native_providers"]["status"] == "PASS"
+              assert len(edition["native_providers"]["targets"]) == 3
+              for name, digest in edition["source_sha256"].items():
+                  assert digest == hashlib.sha256((root / "src/carr_library/ui" / (name + ".py")).read_bytes()).hexdigest()
+              assert edition["probe_sha256"] == hashlib.sha256(
+                  (root / "tests/ui/native_res11_exact_edition_smoke.py").read_bytes()).hexdigest()
+              for report in (isbn, edition):
+                  for name, digest in report["provider_helpers_sha256"].items():
+                      assert digest == hashlib.sha256((root / "tests/ui" / name).read_bytes()).hexdigest()
+              (output / f"edition-{language}.json").write_text(
+                  json.dumps(edition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("PASS: exact source, both locales, native controls, keyboard and UIA/MSAA")
+          '@ | python -B -X utf8 - | Tee-Object ci-results/native-controls/native-summary.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native result or executed-source binding failed.' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Native qualification changed tracked source.' }
+      - name: Retain native source qualification text
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-native-source-controls-${{ github.sha }}
+          path: carr-library/ci-results/native-controls/
           if-no-files-found: error
           retention-days: 14
