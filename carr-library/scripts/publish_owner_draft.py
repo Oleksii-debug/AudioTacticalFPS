@@ -164,6 +164,10 @@ class GitHub:
                      authenticated=False, host="github.com", expected=404,
                      accept="application/octet-stream")
 
+    def application_commit(self, repository, commit):
+        return self.request("GET", "/repos/" + repository + "/git/commits/" + commit,
+                            authenticated=False)
+
     def create(self, body):
         return self.request("POST", self.base + "/releases", body=body, expected=201)
 
@@ -230,8 +234,12 @@ def verify_asset(value, row):
     return value["id"]
 
 
-def publish(api, application, files, run_id, attempt, progress, *, probe_only=False):
+def publish(api, application, files, run_id, attempt, progress, *, probe_only=False,
+            application_repository=None):
     require(not probe_only or not files, "probe_has_payload")
+    application_repository = application_repository or api.repository
+    require(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", application_repository),
+            "application_repository")
     repository = api.get("")
     require(repository.get("full_name", "").casefold() == api.repository.casefold(),
             "repository_identity")
@@ -239,13 +247,13 @@ def publish(api, application, files, run_id, attempt, progress, *, probe_only=Fa
     require(isinstance(branch, str) and branch, "default_branch")
     target = api.get("/commits/" + quote(branch, safe="")).get("sha")
     require(isinstance(target, str) and COMMIT.fullmatch(target), "container_commit")
-    require(api.get("/git/commits/" + application).get("sha") == application,
+    require(api.application_commit(application_repository, application).get("sha") == application,
             "application_commit_missing")
     tag = "resonance-owner-" + run_id + "-" + attempt + "-" + secrets.token_hex(4)
     created = api.create({
         "tag_name": tag, "target_commitish": target, "name": "Resonance owner handoff",
         "body": "Private owner handoff. Keep this release as a draft.\n\n"
-                "Application source: " + application + ".\n"
+                "Application source: " + application_repository + "@" + application + ".\n"
                 "Container target: " + target + " (not application source).\n"
                 "The delivery manifest identifies the actual supplied files.",
         "draft": True, "prerelease": True, "make_latest": "false",
@@ -254,6 +262,7 @@ def publish(api, application, files, run_id, attempt, progress, *, probe_only=Fa
     release_id = created.get("id")
     require(type(release_id) is int and release_id > 0, "release_id")
     state = dict(schema=1, status="INCOMPLETE", repository=api.repository,
+                 application_repository=application_repository,
                  application_commit=application, container_commit=target,
                  id=release_id, tag=tag, assets=[], probe_only=probe_only)
     url = created.get("html_url")
@@ -313,6 +322,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--application-commit", required=True)
+    parser.add_argument("--application-repository")
     parser.add_argument("--artifact-dir", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--receipt", type=Path, required=True)
@@ -341,7 +351,8 @@ def main():
             receipt.flush()
             os.fsync(receipt.fileno())
         result = publish(GitHub(args.repository, token), args.application_commit,
-                         files, run_id, attempt, progress, probe_only=args.probe_only)
+                         files, run_id, attempt, progress, probe_only=args.probe_only,
+                         application_repository=args.application_repository)
     print(json.dumps(dict(status=result["status"], owner_url=result["owner_url"],
                           release_id=result["id"], asset_count=len(result["assets"]),
                           probe_only=args.probe_only,

@@ -37,6 +37,10 @@ class FakeAPI:
             return self.assets[int(suffix.rsplit("/", 1)[1])]
         raise AssertionError(suffix)
 
+    def application_commit(self, repository, commit):
+        self.events.append(("application_commit", repository, commit))
+        return dict(sha=commit)
+
     def create(self, body):
         self.events.append(("create", body))
         self.release = dict(body, id=7, published_at=None,
@@ -144,6 +148,16 @@ class OwnerDraftTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "probe_has_payload"):
             self.run_publish(api, probe=True)
         self.assertEqual(api.events, [])
+
+    def test_application_identity_is_separate_from_owner_container_repository(self):
+        api = FakeAPI()
+        result = delivery.publish(api, APP, self.files(), "123", "1", lambda value: None,
+                                  application_repository="owner/application")
+        self.assertEqual(result["application_repository"], "owner/application")
+        self.assertEqual(result["repository"], "owner/repository")
+        self.assertEqual(result["container_commit"], TARGET)
+        self.assertIn(("application_commit", "owner/application", APP), api.events)
+        self.assertIn("owner/application@" + APP, api.release["body"])
 
     def test_manifest_rejects_application_substitution(self):
         with self.assertRaisesRegex(delivery.DeliveryError, "manifest_identity"):
