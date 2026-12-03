@@ -2,7 +2,26 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, the current 18-package core lock, or the 55-package full semantic lock.
+
+## Мова підготовки / Setup language
+
+**SetupLocalAudio.cmd** показує основні інструкції українською. Щоб вибрати
+англійську, запустіть **SetupLocalAudio.cmd --language en**. В обох мовах
+підготовка починається лише після точного підтвердження **YES**. Параметри
+--output і --archive працюють так само.
+
+Після успішної підготовки відкрийте аудіостудію, вкладку **Виробництво**,
+кнопку **Вибрати виконуваний файл FFmpeg** і виберіть показаний ffmpeg.exe.
+Якщо інтерфейс програми англійською, виберіть --language en для відповідних
+підказок. Збережіть усю папку разом із ffprobe.exe, ліцензіями й документацією.
+
+The CMD entry point uses Ukrainian instructions by default; pass **--language en**
+for English or **--language uk** explicitly. The Python helper keeps its existing
+English default. The exact confirmation **YES**, archive identity checks,
+output boundaries and explicit engine selection are unchanged.
+
+## Local preparation
 
 After installing the core application, run **SetupLocalAudio.cmd**. Review the
 archive URL, exact SHA-256, download size and new external output directory.
@@ -25,7 +44,7 @@ From an installed application directory:
 
 This prints a plan. Add --interactive to require YES or --download to explicitly
 download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
-form and accepts --output and --archive arguments.
+form and accepts --output, --archive and --language arguments.
 
 To reuse the exact already-downloaded archive without any network access:
 

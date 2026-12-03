@@ -27,6 +27,7 @@ from carr_library.audio import runtime
 from carr_library.audio.jobs import checked_directory, publish_noreplace, verified_reader
 from carr_library.audio.model_manifest import local_path
 from carr_library.installation_lease import installed_entrypoint
+from carr_library.ui.studio_labels import studio_text
 
 HERE = Path(__file__).absolute().parent
 MAX_LOCK_BYTES = 64 * 1024
@@ -34,6 +35,62 @@ RESERVE_BYTES = 64 * 1024 * 1024
 DOWNLOAD_SECONDS = 600
 DOWNLOAD_HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com',
                             'objects.githubusercontent.com'))
+
+
+MESSAGES = {
+    "uk": {
+        "title": "Resonance: локальне налаштування FFmpeg FULL",
+        "version": "Версія: {version}; SHA-256 архіву: {sha256}",
+        "output": "Нова папка аудіокомпонентів поза програмою: {path}",
+        "download_url": "Джерело завантаження: {url}",
+        "download_size": "Розмір завантаження: {bytes} байтів.",
+        "local_archive": "Наявний локальний архів: {path}; завантаження не потрібне.",
+        "licenses": "Оригінальні ліцензії та документація залишаться разом з аудіокомпонентами.",
+        "no_upload": "Документи, голоси, облікові дані й налаштування бібліотек нікуди не надсилаються та не реєструються.",
+        "rights": "Ця локальна підготовка не надає дозволу на подальше розповсюдження аудіокомпонентів.",
+        "downloading": "Завантажую перевірений публічний архів FULL...",
+        "preparing": "Перевіряю та готую локальні аудіокомпоненти...",
+        "plan": "Це лише план: архів не завантажується, папка аудіокомпонентів не створюється.",
+        "actions": "Додайте --interactive для підтвердження або --download для явного запуску підготовки без запиту.",
+        "confirm": "Введіть YES, щоб підготувати саме ці локальні аудіокомпоненти: ",
+        "cancelled": "Скасовано до завантаження та підготовки аудіокомпонентів.",
+        "prepared": "Файли підготовлено й перевірено. Аудіопрограми ще не запускалися.",
+        "choose": "Відкрийте аудіостудію, вкладку «{production}», потім «{choose}»:",
+        "keep": "Збережіть усю папку аудіокомпонентів. FFprobe розташовано поруч із FFmpeg:",
+        "no_confirmation": "Скасовано: підтвердження не отримано.",
+        "interrupted": "\nПідготовку перервано. Налаштування рушіїв не змінено; збережіть створену папку для перевірки.",
+        "failed": "Локальне налаштування аудіо не завершилося: {kind}: {error}",
+        "retained": "Налаштування рушіїв не змінено. Збережіть створені файли й виберіть нову папку результату.",
+    },
+    "en": {
+        "title": "Resonance: local FFmpeg FULL setup",
+        "version": "Version: {version}; archive SHA-256: {sha256}",
+        "output": "New external runtime folder: {path}",
+        "download_url": "Explicit download: {url}",
+        "download_size": "Download size: {bytes} bytes.",
+        "local_archive": "Existing local archive: {path}; no download.",
+        "licenses": "Original licenses and documents remain with the local runtime.",
+        "no_upload": "No documents, voices, credentials or library settings are sent or registered.",
+        "rights": "This local preparation does not authorize redistribution of the audio runtime.",
+        "downloading": "Downloading the reviewed public FULL archive...",
+        "preparing": "Verifying and preparing the existing local runtime...",
+        "plan": "Plan only: no archive is downloaded and no runtime folder is created.",
+        "actions": "Use --interactive to confirm this plan or --download for explicit unattended setup.",
+        "confirm": "Type YES to prepare this exact local runtime: ",
+        "cancelled": "Cancelled before download or runtime preparation.",
+        "prepared": "The pinned files were prepared and verified. No audio program was executed.",
+        "choose": "Open Audio Studio, {production}, then {choose}:",
+        "keep": "Keep the entire runtime folder. FFprobe is beside FFmpeg:",
+        "no_confirmation": "Cancelled: no confirmation was received.",
+        "interrupted": "\nInterrupted. Engine settings were not changed; retain any created folder for review.",
+        "failed": "Local audio setup failed: {kind}: {error}",
+        "retained": "No engine settings were changed. Retain any created files and choose a new output folder.",
+    },
+}
+
+
+def _text(language, key, **values):
+    return MESSAGES[language][key].format(**values)
 
 
 def _unique(items):
@@ -226,7 +283,7 @@ def _require_windows():
         raise ValueError('This reviewed local runtime is for Windows x64.')
 
 
-def _prepare(output, record, *, archive=None):
+def _prepare(output, record, *, archive=None, language='en'):
     _require_windows()
     output = _external_output(output)
     if record != inputs():
@@ -243,9 +300,9 @@ def _prepare(output, record, *, archive=None):
     output.mkdir(mode=0o700, exist_ok=False)
     checked_directory(output)
     if selected is None:
-        print('Downloading the reviewed public FULL archive...', flush=True)
+        print(_text(language, 'downloading'), flush=True)
         selected = _download(record, output)
-    print('Verifying and preparing the existing local runtime...', flush=True)
+    print(_text(language, 'preparing'), flush=True)
     target = output / 'runtime'
     # No binary is executed by setup, and no library or engine registration is
     # changed. The existing preparer retains all pinned licenses and documents.
@@ -258,18 +315,18 @@ def _prepare(output, record, *, archive=None):
             'registration_changed': False}
 
 
-def _show_plan(record, output, archive):
-    print('Resonance: local FFmpeg FULL setup')
-    print('Version: ' + runtime.FFMPEG_VERSION + '; archive SHA-256: ' + record['sha256'])
-    print('New external runtime folder: ' + str(output))
+def _show_plan(record, output, archive, *, language='en'):
+    print(_text(language, 'title'))
+    print(_text(language, 'version', version=runtime.FFMPEG_VERSION, sha256=record['sha256']))
+    print(_text(language, 'output', path=output))
     if archive is None:
-        print('Explicit download: ' + record['url'])
-        print('Download size: ' + str(record['bytes']) + ' bytes.')
+        print(_text(language, 'download_url', url=record['url']))
+        print(_text(language, 'download_size', bytes=record['bytes']))
     else:
-        print('Existing local archive: ' + str(archive) + '; no download.')
-    print('Original licenses and documents remain with the local runtime.')
-    print('No documents, voices, credentials or library settings are sent or registered.')
-    print('This local preparation does not authorize redistribution of the audio runtime.')
+        print(_text(language, 'local_archive', path=archive))
+    print(_text(language, 'licenses'))
+    print(_text(language, 'no_upload'))
+    print(_text(language, 'rights'))
 
 
 @installed_entrypoint
@@ -280,6 +337,7 @@ def main(argv=None):
     consent = parser.add_mutually_exclusive_group()
     consent.add_argument('--interactive', action='store_true', help='Require YES before download or preparation.')
     consent.add_argument('--download', action='store_true', help='Explicitly download and prepare the reviewed archive.')
+    parser.add_argument('--language', choices=('uk', 'en'), default='en', help='Language of the setup instructions.')
     args = parser.parse_args(argv)
     try:
         if args.archive is not None and args.download:
@@ -287,31 +345,32 @@ def main(argv=None):
         record = inputs()
         output = _external_output(args.output if args.output is not None else _default_output())
         archive = local_path(args.archive) if args.archive is not None else None
-        _show_plan(record, output, archive)
+        _show_plan(record, output, archive, language=args.language)
         if not args.download:
             if not args.interactive:
-                print('Plan only: no archive is downloaded and no runtime folder is created.')
-                print('Use --interactive to confirm this plan or --download for explicit unattended setup.')
+                print(_text(args.language, 'plan'))
+                print(_text(args.language, 'actions'))
                 return 0
-            if input('Type YES to prepare this exact local runtime: ').strip() != 'YES':
-                print('Cancelled before download or runtime preparation.')
+            if input(_text(args.language, 'confirm')).strip() != 'YES':
+                print(_text(args.language, 'cancelled'))
                 return 0
-        report = _prepare(output, record, archive=archive)
-        print('The pinned files were prepared and verified. No audio program was executed.')
-        print('Open Audio Studio, Production, then Choose FFmpeg executable:')
+        report = _prepare(output, record, archive=archive, language=args.language)
+        print(_text(args.language, 'prepared'))
+        print(_text(args.language, 'choose', production=studio_text(args.language, 'Production'),
+                    choose=studio_text(args.language, 'Choose FFmpeg executable')))
         print(report['ffmpeg'])
-        print('Keep the entire runtime folder. FFprobe is beside FFmpeg:')
+        print(_text(args.language, 'keep'))
         print(report['ffprobe'])
         return 0
     except EOFError:
-        print('Cancelled: no confirmation was received.')
+        print(_text(args.language, 'no_confirmation'))
         return 0
     except KeyboardInterrupt:
-        print('\nInterrupted. Engine settings were not changed; retain any created folder for review.')
+        print(_text(args.language, 'interrupted'))
         return 130
     except Exception as error:
-        print('Local audio setup failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
-        print('No engine settings were changed. Retain any created files and choose a new output folder.', file=sys.stderr)
+        print(_text(args.language, 'failed', kind=type(error).__name__, error=str(error)), file=sys.stderr)
+        print(_text(args.language, 'retained'), file=sys.stderr)
         return 1
 
 
