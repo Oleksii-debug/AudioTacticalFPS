@@ -1,5 +1,36 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 03.12.2026 — прийнято #1708, нові інтеграційні регресії і фактичний Piper
+
+**DONE (тільки source acceptance #1708).** Exact donor `5a488248a7d35bcc418197c159b02a4899d27588`, [run 47162460962](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47162460962): незалежно прочитані два первинні журнали; checkout відповідає донору, кожен явний selector `python -B scripts/ci_check.py` має рівно одну strict receipt, усі failed/skipped/pytest_exit=0.
+
+| Exact donor job | Unique strict suites | PASS | FAIL | SKIP |
+|---|---:|---:|---:|---:|
+| [Windows](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47162460962/job/144453421144) | 216 | 11275 | 0 | 0 |
+| [Linux](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47162460962/job/144453420669) | 22 | 793 | 0 | 0 |
+
+У кожній ОС нові strict modules: measured mapping cancellation 8, PDFium SBOM identity 5, localized PDFium credits 11 PASS; це 24 випадки на ОС, не 48 унікальних тестів. #1708 фактично MERGED: `0d105b370f939bf5cd73565ce0b1413907e9cd03`. Workflow blob `116ce5f33c563dc1dc395b464b93b76f385ff08a` підтверджено у свіжому receiver `9a22ff7422692ff5ce27e0e9a721d0d67d2803a4`. Новий receiver має інші зміни RES-01/02/06/09/10, тому exact donor verdict не переноситься автоматично. #99 merged to canonical, #152/#173/#199–202 open; preserve independent candidates.
+
+**DONE (незалежна звірка журналу реального Piper, окрема історична ревізія).** [RES-02 job 144366379833](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138288053/job/144366379833) підтверджує `c0cbf47d989ea06aa407d7a7f08f0c28d4a1ac30`, Piper 1.8.0, український manifest `7649059bc812d180ac4939673d21791b2b6a7cc34b75463f35cd33926a566f5b`, actual reader PASS cases=5, unittest 33+6+26, uploaded artifact [15745525866](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138288053/artifacts/15745525866). [RES-02 ledger](res02-piper-reader-20261203/README_UK.md) зберігає 9 WAV та їхні hashes, дві negative cases і три reader PCM cases. У цьому RES-15 прогоні перевірено первинний журнал, не повторно ZIP/WAV bytes. Модельна інференція та durable reader route — bounded historical evidence, не voice cloning, SAPI або слухове приймання. Фізичне відтворення, NVDA speech, acoustic stress review, distribution clearance NOT_RUN/not cleared.
+
+**FAIL — мовна якість RES-09, не приховувати за зеленим runtime.** Незалежно прочитані три primary runtime logs: [HPLT 47125643603](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47125643603/job/144321151987), product `6bf52209ed942f98a3a2075b8ffe415fb5ae0d71`, source 30 PASS and SOURCE_RUNTIME_PATH_PASS; [Qwen 47093418814](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47093418814/job/144208000523), product `9a3829501a6dfa1d56daaabd8598fb49fe120f52`, 78 executed diagnostic rows, linguistic quality explicitly NOT_REVIEWED at execution; [MADLAD 47076692472](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47076692472/job/144149675580), `71fdb5850d7b041c8a747ba288dc4e1f6f7ef4ca`, successful diagnostic with retained artifact. Existing [cross-archive byte audit](res09-cross-archive-audit-20261203/README.md) records HPLT 80 pairs/18 export groups, Qwen 78 rows, persistent wrong word senses and name identity; [MADLAD beam review](res09-madlad-beam-20261203/README_UK.md) records 56 executed rows, two Russian-language outputs persistent at each beam. AI bilingual review, not professional human review or population accuracy. ZIPs were not independently downloaded a second time in RES-15. Current local model translation quality remains unaccepted; no silent automatic substitution, beam change or global fallback promotion.
+
+**Патч source gate:** чотири вже інтегровані regression modules були відсутні в integrated gate. Додано кожний рівно один раз на Windows і Linux, не змінено старих selectors, dependencies, receipt policy, timeout, trigger scope чи runtime identity. Статичний contract: 216→220 Windows, 22→26 Linux, всі old selectors збережено, 4 new per OS. Фактичний CI нового SHA NOT_RUN at publication:
+- `tests/reader/test_res02_piper_reader_probe.py`: PCM evidence, retained source/reader authority, watchdog.
+- `tests/assistant/test_res06_local_step_schema.py`: explicit model tool arguments, no invented missing object.
+- `tests/assistant/test_res09_autolink_literals.py`: exact Markdown URI literals, cancellation.
+- `tests/e2e/test_res10_batch_result_binding.py`: completed import result identity, replay and source integrity.
+
+Актуальні bounded зміни до 18 рядків (критерії та звичайні входи у canonical matrix нижче незмінні; base receiver `9a22ff7422692ff5ce27e0e9a721d0d67d2803a4`; жодна нова product gate не DONE):
+- 2: actual Ukrainian Piper historical route above; remaining real SAPI4/5, full native reader/NVDA, hearing and pronunciation.
+- 3/4/6/15: source donor measured mapping 8, local synthetic HTTP + real Flite/FFmpeg 16, role render replay 2; new model wire schema regression NOT_RUN. Complete authorized neural scenario→voices→takes→scene→export→restore remains OPEN.
+- 9: URI literal regression NOT_RUN; multilingual semantic quality FAIL on historical model cases; human review and durable complete export on current product remain OPEN.
+- 10/11/12/13/15: exact donor mixed corpus 1 Windows, archive directory import 1 per OS; new completed batch identity regression NOT_RUN. Full document→library→search→citation on current receiver, actual OCR and native Word/Zotero remain OPEN.
+- 16/17: PDFium credits 11 and SBOM identity 5 per OS in donor, source-only. All actual menus, native navigation, NVDA speech, signing and rollback remain OPEN.
+- 1/5/7/8/14/18: no new final acceptance; existing evidence remains exact-SHA bound. Language dimensions UI/TTS/clone/pronunciation/OCR/ASR/translation/search remain separate. Only Ukrainian Piper actual inference added as historical evidence; translation execution is not language qualification; do not promote other language capabilities or 135-catalog coverage.
+
+No final application build/install. All 18 final product gates OPEN. Next: exact composed source qualification; current model and material routes (including OCR/ASR/clone and translation quality); actual Windows/NVDA, hearing, signing/rollback.
+
 ## 03.12.2026 — фактичне приймання інтегрованого f233e51
 
 **DONE — source acceptance exact merged SHA**, не новий реліз. Прочитано два первинні журнали [run 47151111731](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151111731), обидва SUCCESS; checkout і rev-parse підтвердили `f233e5107d1205534effe1d013cd5bfe91b17a0b`. В обох журналах незалежно перевірено кожну квитанцію `junit_passed, failed, skipped, pytest_exit`, унікальність шляхів і суми. Не переносити на новіший SHA.
