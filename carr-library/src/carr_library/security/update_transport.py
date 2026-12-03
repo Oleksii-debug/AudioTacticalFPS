@@ -17,7 +17,8 @@ import tempfile
 import time
 
 from ._files import (TrustError, atomic_write, directory, file_info, json_bytes,
-                     json_value, read_bytes, sync_directory)
+                     json_value, read_bytes, sync_directory,
+                     snapshot_reader, require_snapshot, _publication_stamp)
 from .updates import LocalRepositoryClient, UpdateCancelled, _cancel, _release
 from .update_http_worker import _directories, _endpoint, _file_identity
 
@@ -99,7 +100,35 @@ def _fetcher(client, cancelled):
             if offset > maximum or not total and offset:
                 raise TrustError('The resumable prefix exceeds its reviewed bound.')
             if total and offset == total:
-                return response, identity
+                # A cancelled transfer may have finished, or an earlier bad
+                # response may occupy the entire prefix. Never endlessly reuse
+                # a complete prefix whose bytes differ from the signed target.
+                digest = sha256()
+                with snapshot_reader(response, before) as stream:
+                    remaining = total
+                    while remaining:
+                        self.check()
+                        block = stream.read(min(1024 * 1024, remaining))
+                        if not block:
+                            raise TrustError('The resumable prefix was truncated.')
+                        digest.update(block)
+                        remaining -= len(block)
+                        require_snapshot(response, stream, before)
+                    if stream.read(1):
+                        raise TrustError('The resumable prefix grew while reading.')
+                self.check()
+                if (_directories(parent) != rows
+                        or _publication_stamp(file_info(response)) != _publication_stamp(before)):
+                    raise TrustError('The resumable prefix changed before retry.')
+                if digest.hexdigest() == self.target.hashes['sha256']:
+                    return response, identity
+                # Only reset this private, unverified prefix, never a published
+                # package or a library. The shared writer refuses changed paths.
+                atomic_write(response, b'')
+                before = file_info(response)
+                identity, offset = _file_identity(before), before.st_size
+                if offset or _directories(parent) != rows:
+                    raise TrustError('The private retry prefix changed.')
             request = {'schema': 1, 'endpoint': client.endpoint, 'url': url,
                 'maximum': maximum, 'total': total, 'offset': offset,
                 'timeout': max(.05, self.deadline - time.monotonic()),
@@ -200,23 +229,20 @@ def _fetcher(client, cancelled):
                 before = file_info(path)
                 if _file_identity(before) != identity:
                     raise TrustError('The isolated response changed before verification.')
-                descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-                with os.fdopen(descriptor, 'rb') as stream:
-                    if _file_identity(os.fstat(descriptor)) != identity:
-                        raise TrustError('The isolated response changed while opening.')
-                    size = 0
-                    while block := stream.read(65536):
+                with snapshot_reader(path, before) as stream:
+                    remaining = before.st_size
+                    while remaining:
                         self.check()
-                        size += len(block)
-                        if size > before.st_size:
-                            raise TrustError('The isolated response grew during verification.')
+                        block = stream.read(min(65536, remaining))
+                        if not block:
+                            raise TrustError('The isolated response was truncated during verification.')
+                        remaining -= len(block)
+                        require_snapshot(path, stream, before)
                         yield block
-                    after = os.fstat(descriptor)
-                    if (size, after.st_size, after.st_mtime_ns) != (
-                            before.st_size, before.st_size, before.st_mtime_ns):
-                        raise TrustError('The isolated response changed during verification.')
-                if _file_identity(file_info(path)) != identity:
-                    raise TrustError('The isolated response path changed during verification.')
+                    self.check()
+                    if stream.read(1):
+                        raise TrustError('The isolated response grew during verification.')
+
 
         def forget_prefix(self):
             if self.prefix is not None and _file_identity(file_info(self.prefix)) == self.prefix_identity:
