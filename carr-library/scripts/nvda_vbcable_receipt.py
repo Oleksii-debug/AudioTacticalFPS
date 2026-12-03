@@ -166,20 +166,24 @@ def validate_receipt(audio, runtime):
     require(type(checks) is list and len(checks) == 4, "Every current-run kernel catalog/member verdict is required.")
     for index, (name, catalog) in enumerate(((CAT, None), (INF, CAT), (SYS, CAT), (ARM, CAT))):
         check = checks[index]
-        require(type(check) is dict and check.get("file") == name and check.get("catalog") == catalog
-                and type(check.get("os_policy")) is str and re.fullmatch(r"2:10\.0\.\d+", check["os_policy"]) is not None,
-                "The current kernel verification plan or Windows policy changed.")
+        require(type(check) is dict and check.get("file") == name and check.get("catalog") == catalog,
+                "The current kernel verification plan changed.")
+        require((catalog is None and check.get("os_policy") is None)
+                or (catalog is not None and type(check.get("os_policy")) is str
+                    and re.fullmatch(r"2:10\.0\.\d+", check["os_policy"]) is not None),
+                "Only explicit catalog-member checks carry an operating-system policy argument.")
         file_record(check.get("file_evidence"), package / name, PINS[name])
-        args = ["verify", "/kp", "/v", "/o", check["os_policy"]]
+        args = ["verify", "/kp", "/v"]
         if catalog is None:
             require(check.get("catalog_evidence") is None, "A standalone catalog check was replaced.")
         else:
             file_record(check.get("catalog_evidence"), package / catalog, PINS[catalog])
-            args += ["/c", by_name[catalog]["path"]]
+            args += ["/o", check["os_policy"], "/c", by_name[catalog]["path"]]
         args += [by_name[name]["path"]]
         require(check.get("arguments") == args, "Actual ordinary kernel verification arguments differ.")
         process_result(check.get("result"), work / f"vbcable-kernel-{index}.log", audio["source_commit"])
-    require(len({check["os_policy"] for check in checks}) == 1, "Kernel checks used different Windows policies.")
+    require(len({check["os_policy"] for check in checks[1:]}) == 1,
+            "Catalog-member checks used different Windows policies.")
     process_result(audio.get("installation"), work / "vbcable-install.log", audio["source_commit"])
     owner = audio.get("ownership")
     require(type(owner) is dict and type(owner.get("schema")) is int and owner["schema"] == 1
@@ -253,8 +257,10 @@ def validate_files(audio, runner_temp, system_root, program_files_x86, os_policy
     require(work.is_relative_to(runner_temp)
             and Path(audio["windows_directory"]).resolve(strict=True) == system_root,
             "The VBCABLE work or Windows directory belongs to another runner.")
-    require(all(row["os_policy"] == os_policy for row in audio["kernel_verifications"]),
-            "VBCABLE kernel verification did not use this running Windows policy.")
+    checks = audio["kernel_verifications"]
+    require(len(checks) == 4 and checks[0]["os_policy"] is None
+            and all(row["os_policy"] == os_policy for row in checks[1:]),
+            "VBCABLE catalog-member verification did not use this running Windows policy.")
     tool = audio["signtool"]
     require(path(tool["path"]).parent.parent.parent ==
             PureWindowsPath(program_files_x86) / "Windows Kits" / "10" / "bin",

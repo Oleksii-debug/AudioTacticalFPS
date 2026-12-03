@@ -560,18 +560,22 @@ function Initialize-OwnedVbCableEndpoint {
         $os = [Environment]::OSVersion.Version
         $target = '2:' + $os.Major + '.' + $os.Minor + '.' + $os.Build
         foreach ($check in $plan) {
-            $arguments = @('verify', '/kp', '/v', '/o', $target)
+            # A standalone catalog uses the documented kernel-policy form.
+            # /o is valid only with a catalog selection option such as /c.
+            $arguments = @('verify', '/kp', '/v')
+            $policy = $null
             $catalogEvidence = $null
             if ($null -ne $check.catalog) {
                 $catalogPath = Join-Path $packageDirectory $check.catalog
-                $arguments += @('/c', $catalogPath)
+                $policy = $target
+                $arguments += @('/o', $policy, '/c', $catalogPath)
                 $catalogEvidence = Get-VbCableFile $catalogPath
             }
             $memberPath = Join-Path $packageDirectory $check.file
             $arguments += $memberPath
             $result = Invoke-VbCableProcess $tool.Observation.path $arguments (Join-Path $work ('vbcable-kernel-' + $audio.kernel_verifications.Count + '.log')) 30
             $verdict = [ordered]@{
-                file = $check.file; catalog = $check.catalog; os_policy = $target; arguments = $arguments
+                file = $check.file; catalog = $check.catalog; os_policy = $policy; arguments = $arguments
                 file_evidence = (Get-VbCableFile $memberPath); catalog_evidence = $catalogEvidence
                 result = $result
             }

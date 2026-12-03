@@ -19,8 +19,12 @@ verification. No vendor executable is run.
 
 The producer repeats ordinary Authenticode checks on the CAT and both SYS files.
 It then executes installed, locked, ordinarily trusted Microsoft SDK SignTool
-with `verify /kp /v /o <this Windows version>` for the CAT, and the same
-policy with `/c <that CAT>` for the INF and both SYS members. Each current
+with `verify /kp /v <CAT>` for the standalone catalog. Each INF/SYS member uses
+`verify /kp /v /o <this Windows version> /c <CAT> <member>`.
+The standalone catalog's receipt has `os_policy: null`; only the three
+catalog-member rows carry the explicit current Windows version. The native
+consumer checks that these three versions match its own running Windows.
+Each current
 actual exit, exact arguments, file hash, raw stdout and raw stderr is retained.
 Every check must succeed before installation begins. A prior inspection receipt
 cannot authorize installation. No trust store, test-signing, Secure Boot, Code
@@ -95,3 +99,21 @@ archive/file/disposal helpers. These tests do not install or qualify a driver.
 - Actual published INF: https://learn.microsoft.com/en-us/windows-hardware/drivers/install/devpkey-device-driverinfpath
 - Native package inventory: https://learn.microsoft.com/en-us/powershell/module/dism/get-windowsdriver
 - Exact PnPUtil removal: https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax
+
+## Original diagnostic and corrected command shape
+
+The read-only collector for original run 47059074299 independently downloaded
+and hashed artifact 15705446775 (49,549 bytes; SHA256
+`b924c8da2f9ad90a8cf080fbc631a7a0864e1945836abdaac8a4541b40e76f0e`).
+Its original `kernel-signature-14.txt` reports that `/o` requires a catalog
+selection option; the three retained member diagnostics report incompatible
+`/o` and `/pa` arguments. Collector run 47083613408 did not repeat signing
+verification or install a driver. Those command-parser errors do not establish
+whether the package satisfies the native kernel trust policy.
+
+The guarded producer already required `/kp` for all four checks. This correction
+removes the invalid `/o` only from the standalone catalog check, while retaining
+`/o` plus explicit `/c` for all three members. The receiver refuses old invalid
+standalone arguments, weakened `/pa` policy, missing member OS selection and
+changed current-run files. Actual ordinary verification, installation, endpoint
+capture and NVDA remain required; source review supplies none of those outcomes.

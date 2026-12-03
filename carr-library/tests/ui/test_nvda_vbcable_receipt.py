@@ -62,11 +62,11 @@ def receipt():
     checks = []
     for index, (name, cat) in enumerate(((cable.CAT, None), (cable.INF, cable.CAT),
                                         (cable.SYS, cable.CAT), (cable.ARM, cable.CAT))):
-        args = ["verify", "/kp", "/v", "/o", "2:10.0.26100"]
+        args = ["verify", "/kp", "/v"]
         if cat:
-            args += ["/c", str(package / cat)]
+            args += ["/o", "2:10.0.26100", "/c", str(package / cat)]
         args.append(str(package / name))
-        checks.append(dict(file=name, catalog=cat, os_policy="2:10.0.26100", arguments=args,
+        checks.append(dict(file=name, catalog=cat, os_policy="2:10.0.26100" if cat else None, arguments=args,
                            file_evidence=observed_file(package / name, pins[name]),
                            catalog_evidence=observed_file(package / cat, pins[cat]) if cat else None,
                            result=result(work / f"vbcable-kernel-{index}.log")))
@@ -221,7 +221,9 @@ class VbCableReceiptTests(unittest.TestCase):
                 self.assert_rejected(value)
 
     def test_ordinary_kernel_policy_catalog_and_actual_arguments_cannot_be_weakened(self):
-        for change in ("kp", "os", "catalog", "member", "log", "empty_log"):
+        for change in ("kp", "os", "catalog", "member", "log", "empty_log",
+                       "standalone_os", "standalone_old_arguments", "standalone_authenticode",
+                       "member_missing_os", "member_missing_os_argument"):
             value = receipt()
             row = value["audio_endpoint"]["kernel_verifications"][2]
             if change == "kp":
@@ -234,8 +236,20 @@ class VbCableReceiptTests(unittest.TestCase):
                 row["file_evidence"]["sha256"] = "0" * 64
             elif change == "log":
                 row["result"]["stdout"]["path"] = r"C:\unowned\kernel.log"
-            else:
+            elif change == "empty_log":
                 row["result"]["stdout"]["bytes"] = 0
+            elif change.startswith("standalone"):
+                row = value["audio_endpoint"]["kernel_verifications"][0]
+                if change == "standalone_os":
+                    row["os_policy"] = "2:10.0.26100"
+                elif change == "standalone_old_arguments":
+                    row["arguments"][3:3] = ["/o", "2:10.0.26100"]
+                else:
+                    row["arguments"][1] = "/pa"
+            elif change == "member_missing_os":
+                row["os_policy"] = None
+            else:
+                del row["arguments"][3:5]
             with self.subTest(change=change):
                 self.assert_rejected(value)
 

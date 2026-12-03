@@ -202,8 +202,24 @@ try {
         Assert-Equal 'verify|verify|verify|verify|install' (($script:commands | ForEach-Object { $_.arguments[0] }) -join '|') 'Actual command ordering'
         Assert-Equal 'VBAudioVACWDM' $script:commands[4].arguments[2] 'Literal declared hardware ID'
         Assert-Equal 'vbMmeCable64_win10.inf' ([IO.Path]::GetFileName($script:commands[4].arguments[1])) 'Exact selected INF'
-        foreach ($command in $script:commands | Select-Object -First 4) {
-            Assert-Equal 'verify|/kp|/v|/o' (($command.arguments | Select-Object -First 4) -join '|') 'Unchanged ordinary kernel-policy flags'
+        foreach ($index in 0..3) {
+            $command = $script:commands[$index]
+            $observed = $script:saved.kernel_verifications[$index]
+            Assert-Equal 'verify|/kp|/v' (($command.arguments | Select-Object -First 3) -join '|') 'Required ordinary kernel-policy flags'
+            Assert-True (-not ($command.arguments -contains '/pa')) 'Authenticode policy cannot replace kernel policy'
+            if ($index -eq 0) {
+                Assert-Equal 4 $command.arguments.Count 'Standalone catalog has no catalog-selection or OS-version flags'
+                Assert-Equal 'vbaudio_cable64_win10.cat' ([IO.Path]::GetFileName($command.arguments[3])) 'The standalone catalog target'
+                Assert-True ($null -eq $observed.os_policy) 'Do not claim an unpassed catalog OS-version argument'
+            } else {
+                Assert-Equal 8 $command.arguments.Count 'Complete catalog-member command'
+                Assert-Equal '/o' $command.arguments[3] 'Explicit current Windows version for members'
+                Assert-Equal $observed.os_policy $command.arguments[4] 'Observed policy is the actual argument'
+                Assert-True ($observed.os_policy -match '^2:10\.0\.\d+$') 'Actual current Windows version format'
+                Assert-Equal '/c' $command.arguments[5] 'Explicit pinned catalog selection'
+                Assert-Equal 'vbaudio_cable64_win10.cat' ([IO.Path]::GetFileName($command.arguments[6])) 'Pinned member catalog'
+                Assert-Equal $observed.file ([IO.Path]::GetFileName($command.arguments[7])) 'Exact observed member target'
+            }
         }
         Assert-Equal 'NOT_RUN' $script:saved.trust_store_changes 'No trust changes'
         Assert-Equal 'NOT_RUN' $script:saved.default_audio_route_changes 'No default routing changes'
