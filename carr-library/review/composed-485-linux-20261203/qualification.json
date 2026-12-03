@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "exact complete Linux composed source qualification",
+  "control_commit": "485435c6144bda630e2853a71868e760102bfc93",
+  "product": {
+    "commit": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
+    "tree": "33b6db5464faa02cf7a1519cadce4a3fa4730692",
+    "source_tree": "38a087b48ec625c40bf0ad6512976a6f0c967bfb",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+  },
+  "run_id": 47103115880,
+  "job_id": 144241725625,
+  "modules": 156,
+  "offline_modules": 153,
+  "loopback_modules": 3,
+  "passed": 5618,
+  "failed": 0,
+  "skipped": 0,
+  "all_pytest_exit_codes": 0,
+  "platform": "linux",
+  "python": "3.11.18",
+  "strict_inventory": "all manifest common + Linux + loopback modules exactly once",
+  "source_cleanliness": "PASS before and after",
+  "omissions": {
+    "windows_native": [
+      "tests/ui/test_keyboard_labels.py",
+      "tests/ui/test_native_acquisition.py"
+    ],
+    "windows_media": [
+      "scripts/qualification/res07/test_score_batch_observations.py",
+      "scripts/qualification/res07/test_verify_subtitle_exports.py",
+      "scripts/qualification/res07/test_score_video_observation.py",
+      "tests/audio/test_publication.py",
+      "tests/audio/test_production_integrity.py"
+    ],
+    "status": "NOT_SCHEDULED",
+    "reason": "Run against the product's reviewed pinned Windows FFmpeg runtime. This receiver has no reviewed Linux FFmpeg archive pin; these complete media modules are explicitly NOT_SCHEDULED on Linux."
+  },
+  "claims": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "native_uia_msaa_acceptance": "NOT_RUN",
+    "nvda_acceptance": "NOT_RUN",
+    "actual_semantic_model": "NOT_RUN",
+    "asr_model_inference": "NOT_RUN",
+    "managed_windows_update": "NOT_RUN"
+  },
+  "artifact_verification": "API metadata and original upload digest only; artifact ZIP not downloaded",
+  "other_platform": "Windows qualification remains separately observed"
+}

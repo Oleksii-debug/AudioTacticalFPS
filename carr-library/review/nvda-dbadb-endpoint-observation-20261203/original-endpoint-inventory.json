@@ -1,0 +1,39 @@
+[
+  {
+    "status": "FAIL",
+    "schema": 1,
+    "kind": "carr-render-endpoint-inventory",
+    "actual_native": "MMDEVICE_TOPOLOGY_OBSERVED",
+    "observed_at_utc": "2026-12-03T13:55:25.792892+00:00",
+    "pid": 800,
+    "caller_thread_id": 3040,
+    "source_script_sha256": "1ed92fc3d46c981578154b968321e96fbbc499eda23abfc3bcb416da2247140e",
+    "default_routing_changed": false,
+    "driver_operations": "NOT_RUN",
+    "audio_capture": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "requested_adapter_instance_id": "ROOT\\MEDIA\\0000",
+    "endpoints": [
+      {
+        "endpoint_id": "{0.0.0.00000000}.{3ddda362-1e57-4c13-8651-681e978ac41a}",
+        "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+        "adapter_instance_id": "ROOT\\MEDIA\\0000",
+        "state": 1,
+        "data_flow": "eRender",
+        "connector_count": 1
+      },
+      {
+        "endpoint_id": "{0.0.0.00000000}.{e241fed7-d6e8-4a61-a4c3-ef97cc667811}",
+        "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+        "adapter_instance_id": "ROOT\\MEDIA\\0000",
+        "state": 1,
+        "data_flow": "eRender",
+        "connector_count": 1
+      }
+    ],
+    "endpoint_count": 2,
+    "observation_passes": 2,
+    "error": "InventoryError: Exactly one active render endpoint must match the complete owned adapter instance ID; found 2.",
+    "error_notes": []
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "schema": "res09-hplt-collected-conversion-diagnostics/1",
+  "collector": {
+    "commit": "a2177dd54d9dcb19bdfa0391cb7b0828bbffae39",
+    "run": 47114380007,
+    "job": 144281315907,
+    "conclusion": "success"
+  },
+  "original": {
+    "run": 47107993903,
+    "job": 144258805246,
+    "head": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "artifact_id": 15721477189,
+    "artifact_bytes": 22361,
+    "artifact_sha256": "0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134"
+  },
+  "primary_log": {
+    "file": "collector.original-job.log",
+    "utf8_bytes": 54788,
+    "sha256": "1cf624a7dd204c2aa94f380c14d29d6c37cae4152e50e67cf04ff6564a13fde2"
+  },
+  "exact_framed_rows": {
+    "file": "original-diagnostics.jsonl",
+    "utf8_bytes": 28829,
+    "sha256": "08edda0fb8329c35b42fbd82d0cc6a58a591096321b1e1304d52273ee9f21746"
+  },
+  "members": [
+    {
+      "path": "actual-runtime/original/conversion.process.json",
+      "retained_file": "conversion.process.json",
+      "bytes": 1231,
+      "sha256": "59d13549c951b9ff0334e9b98c8413b65debae8196fe3637d68376d174d18d41",
+      "crc_verified": true
+    },
+    {
+      "path": "actual-runtime/original/conversion.stderr.log",
+      "retained_file": "conversion.stderr.log",
+      "bytes": 2041,
+      "sha256": "ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4",
+      "crc_verified": true
+    },
+    {
+      "path": "actual-runtime/original/conversion.stdout.log",
+      "retained_file": "conversion.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "crc_verified": true
+    },
+    {
+      "path": "actual-runtime/original/invocation.json",
+      "retained_file": "invocation.json",
+      "bytes": 1266,
+      "sha256": "40b929e46022254869844e4d9fc67da7dff8372e724c1a99df30a0762bbe697d",
+      "crc_verified": true
+    },
+    {
+      "path": "actual-runtime/original/qualification.json",
+      "retained_file": "qualification.json",
+      "bytes": 5537,
+      "sha256": "315dd4ea0bcd466340091f1daa51c17f399613d07c5eb27e93ceee4a20a234f3",
+      "crc_verified": true
+    },
+    {
+      "path": "contracts/source-qualification.json",
+      "retained_file": "source-qualification.json",
+      "bytes": 14790,
+      "sha256": "055ec2d101a14ff22589661c8acaa6feee1afa6d4ea530205b35a8fcf43a1c8c",
+      "crc_verified": true
+    }
+  ],
+  "observed": {
+    "conversion_exit": 1,
+    "conversion_seconds": 1.6399999999998727,
+    "owned_family_settled": true,
+    "failing_call": "res09_hplt_models.array_header",
+    "failing_line": 170,
+    "error_type": "ValueError",
+    "error_message": "Only fixed numeric tensors and raw config bytes are allowed.",
+    "npz_member_name": "NOT_PRINTED",
+    "dtype_descriptor": "NOT_PRINTED",
+    "native_model_conversion": "NOT_STARTED",
+    "server": "NOT_STARTED",
+    "inference": "NOT_STARTED"
+  },
+  "collector_artifact": {
+    "artifacts": [
+      {
+        "id": 15724410566,
+        "name": "original-hplt-conversion-47114380007",
+        "size_in_bytes": 11097,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15724410566",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15724410566/zip",
+        "expired": false,
+        "created_at": "2026-12-03T13:19:05Z",
+        "expires_at": "2026-12-17T13:19:04Z",
+        "updated_at": "2026-12-03T13:19:05Z",
+        "digest": "sha256:8d4ff1eac16f587c1a3f8c5db4c92c6be99e26dae362052fbdc59f00ee6f3772",
+        "workflow_run": {
+          "id": 47114380007,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res09-hplt-diagnostics-20261203",
+          "head_sha": "a2177dd54d9dcb19bdfa0391cb7b0828bbffae39"
+        }
+      }
+    ]
+  },
+  "boundary": "The dtype refusal is an actual original observation. Specific dtype or padding content remains unobserved; Marian writer evidence is separate source reasoning, not a claimed observation of these model bytes.",
+  "model_rerun": "NOT_RUN",
+  "source_changed": "NO"
+}

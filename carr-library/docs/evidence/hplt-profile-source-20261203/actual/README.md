@@ -1,0 +1,7 @@
+# Actual explicit HPLT adapter source qualification
+
+Run47120135078 tested exact product59200bc114bb4eb277cb5f3cdf5e733731a9f483 under controllerfd9666be096659cf526b45da45ae47f7f47ce654. Linux completed33 whole modules /693 passed, Windows32 /685 passed; both had zero failures and zero skips. Each ran29 common modules /600 cases and3 numeric-loopback modules /85 cases. Linux additionally ran the complete8-case POSIX publication module; that whole module was explicitly not scheduled on Windows. All per-module verdicts, before/after source identities and final aggregation are retained in the original primary logs and exact extracted JSON frames.
+
+The new explicit HPLT source module6 and real loopback adapter module5 both passed on each OS. The complete existing Qwen module40 and Google/Libre/provider approval/persistence/backup/UI compatibility modules also passed. Loopback uses synthetic local HTTP data and does not run HPLT or another model. This is source profile-path evidence only: language quality, installed runtime admission and actual80 model execution are not established. No application distribution was built or installed.
+
+Artifact identifiers/digests are original API metadata; this checkpoint preserves primary logs and their reported phase records, not a claim that the ZIPs were downloaded here. Original older failures remain failures and retain their exact product/control attribution.

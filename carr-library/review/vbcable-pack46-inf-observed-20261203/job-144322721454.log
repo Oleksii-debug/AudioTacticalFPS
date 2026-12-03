@@ -1,0 +1,203 @@
+﻿2026-12-03T14:23:22.9881847Z Current runner version: '2.338.2'
+2026-12-03T14:23:22.9908415Z ##[group]Runner Image Provisioner
+2026-12-03T14:23:22.9909404Z Hosted Compute Agent
+2026-12-03T14:23:22.9910039Z Version: 20261111.635
+2026-12-03T14:23:22.9910692Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T14:23:22.9911489Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T14:23:22.9912232Z Worker ID: {7a21472a-f5f0-4039-9cc9-b915e0cd2e36}
+2026-12-03T14:23:22.9912944Z Region: eastus
+2026-12-03T14:23:22.9913658Z Cloud: Azure
+2026-12-03T14:23:22.9914212Z ##[endgroup]
+2026-12-03T14:23:22.9916004Z ##[group]Operating System
+2026-12-03T14:23:22.9916714Z Ubuntu
+2026-12-03T14:23:22.9917235Z 24.04.5
+2026-12-03T14:23:22.9917825Z LTS
+2026-12-03T14:23:22.9918361Z ##[endgroup]
+2026-12-03T14:23:22.9918944Z ##[group]Runner Image
+2026-12-03T14:23:22.9919603Z Image: ubuntu-24.04
+2026-12-03T14:23:22.9920181Z Version: 20261129.29.1
+2026-12-03T14:23:22.9921500Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T14:23:22.9923523Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T14:23:22.9924646Z ##[endgroup]
+2026-12-03T14:23:22.9926286Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T14:23:22.9928817Z Contents: read
+2026-12-03T14:23:22.9929425Z Metadata: read
+2026-12-03T14:23:22.9930136Z ##[endgroup]
+2026-12-03T14:23:22.9932406Z Secret source: Actions
+2026-12-03T14:23:22.9933466Z Cache mode: write
+2026-12-03T14:23:22.9934473Z Prepare workflow directory
+2026-12-03T14:23:23.0539307Z Prepare all required actions
+2026-12-03T14:23:23.0647784Z Getting action download info
+2026-12-03T14:23:23.3117967Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T14:23:23.4809335Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T14:23:23.6996043Z Complete job name: observe-fixed-inf
+2026-12-03T14:23:23.7849282Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T14:23:23.7850373Z with:
+2026-12-03T14:23:23.7850832Z   persist-credentials: false
+2026-12-03T14:23:23.7851401Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:23:23.7855600Z   token: ***
+2026-12-03T14:23:23.7856054Z   ssh-strict: true
+2026-12-03T14:23:23.7856502Z   ssh-user: git
+2026-12-03T14:23:23.7856937Z   clean: true
+2026-12-03T14:23:23.7857391Z   sparse-checkout-cone-mode: true
+2026-12-03T14:23:23.7857941Z   fetch-depth: 1
+2026-12-03T14:23:23.7858383Z   fetch-tags: false
+2026-12-03T14:23:23.7858833Z   show-progress: true
+2026-12-03T14:23:23.7859296Z   lfs: false
+2026-12-03T14:23:23.7859720Z   submodules: false
+2026-12-03T14:23:23.7860179Z   set-safe-directory: true
+2026-12-03T14:23:23.7860688Z   allow-unsafe-pr-checkout: false
+2026-12-03T14:23:23.7861439Z env:
+2026-12-03T14:23:23.7861876Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:23:23.7862393Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:23:23.7862905Z   PYTHONUTF8: 1
+2026-12-03T14:23:23.7863334Z ##[endgroup]
+2026-12-03T14:23:24.1066951Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:23:24.1070542Z ##[group]Getting Git version info
+2026-12-03T14:23:24.1072222Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T14:23:24.1077995Z [command]/usr/bin/git version
+2026-12-03T14:23:24.1374371Z git version 2.56.1
+2026-12-03T14:23:24.1401630Z ##[endgroup]
+2026-12-03T14:23:24.1417957Z Temporarily overriding HOME='/home/runner/work/_temp/15aed9ed-0c50-4bd3-9f6b-f6514342154b' before making global git config changes
+2026-12-03T14:23:24.1420889Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:23:24.1425919Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T14:23:24.1630861Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T14:23:24.1635711Z ##[group]Determining repository object format
+2026-12-03T14:23:24.1637938Z ##[endgroup]
+2026-12-03T14:23:24.1639920Z ##[group]Initializing the repository
+2026-12-03T14:23:24.1643310Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T14:23:24.2329888Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T14:23:24.2331586Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T14:23:24.2332951Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T14:23:24.2334008Z hint: call:
+2026-12-03T14:23:24.2334578Z hint:
+2026-12-03T14:23:24.2335199Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T14:23:24.2336269Z hint:
+2026-12-03T14:23:24.2336949Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T14:23:24.2338012Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T14:23:24.2338932Z hint:
+2026-12-03T14:23:24.2339414Z hint: 	git branch -m <name>
+2026-12-03T14:23:24.2339955Z hint:
+2026-12-03T14:23:24.2340657Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T14:23:24.2429731Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T14:23:24.2443207Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:23:24.2708844Z ##[endgroup]
+2026-12-03T14:23:24.2710575Z ##[group]Disabling automatic garbage collection
+2026-12-03T14:23:24.2712640Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T14:23:24.2761596Z ##[endgroup]
+2026-12-03T14:23:24.2763551Z ##[group]Setting up auth
+2026-12-03T14:23:24.2764661Z Removing SSH command configuration
+2026-12-03T14:23:24.2769506Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:23:24.2818728Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:23:24.5347927Z Removing HTTP extra header
+2026-12-03T14:23:24.5352877Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:23:24.5398394Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:23:24.5640080Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:23:24.5652913Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:23:24.5697660Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:23:24.5944425Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T14:23:24.5997693Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:24.6042583Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:24.6094792Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:24.6142332Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:24.6185951Z ##[endgroup]
+2026-12-03T14:23:24.6189292Z ##[group]Fetching the repository
+2026-12-03T14:23:24.6196354Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f5827df37fd538940f10bf8d66493eb0b28e076b:refs/remotes/origin/verification/res02-vbcable-inf-metadata-20261203
+2026-12-03T14:23:26.6492804Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:23:26.6494738Z  * [new ref]         f5827df37fd538940f10bf8d66493eb0b28e076b -> origin/verification/res02-vbcable-inf-metadata-20261203
+2026-12-03T14:23:26.6504117Z [command]/usr/bin/git branch --list --remote origin/verification/res02-vbcable-inf-metadata-20261203
+2026-12-03T14:23:26.6551768Z   origin/verification/res02-vbcable-inf-metadata-20261203
+2026-12-03T14:23:26.6561790Z [command]/usr/bin/git rev-parse refs/remotes/origin/verification/res02-vbcable-inf-metadata-20261203
+2026-12-03T14:23:26.6599757Z f5827df37fd538940f10bf8d66493eb0b28e076b
+2026-12-03T14:23:26.6604758Z ##[endgroup]
+2026-12-03T14:23:26.6605839Z ##[group]Determining the checkout info
+2026-12-03T14:23:26.6606915Z ##[endgroup]
+2026-12-03T14:23:26.6611085Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T14:23:26.6841489Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T14:23:26.6887620Z ##[group]Checking out the ref
+2026-12-03T14:23:26.6892579Z [command]/usr/bin/git checkout --progress --force -B verification/res02-vbcable-inf-metadata-20261203 refs/remotes/origin/verification/res02-vbcable-inf-metadata-20261203
+2026-12-03T14:23:26.9947955Z Switched to a new branch 'verification/res02-vbcable-inf-metadata-20261203'
+2026-12-03T14:23:26.9995645Z branch 'verification/res02-vbcable-inf-metadata-20261203' set up to track 'origin/verification/res02-vbcable-inf-metadata-20261203'.
+2026-12-03T14:23:27.0092025Z ##[endgroup]
+2026-12-03T14:23:27.0116114Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T14:23:27.0142814Z f5827df37fd538940f10bf8d66493eb0b28e076b
+2026-12-03T14:23:27.0152952Z ##[group]Removing auth
+2026-12-03T14:23:27.0154123Z Removing SSH command configuration
+2026-12-03T14:23:27.0158658Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:23:27.0203599Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:23:27.0451195Z Removing HTTP extra header
+2026-12-03T14:23:27.0455014Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:23:27.0500651Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:23:27.0745120Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:23:27.0749574Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:23:27.0792433Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T14:23:27.0793851Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T14:23:27.0794474Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:23:27.0794923Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:23:27.0803106Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T14:23:27.0839286Z /home/runner/work/_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:27.0850067Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e84faf1e\-ad1e\-49ca\-88c1\-ea80d2c51ce0\.config
+2026-12-03T14:23:27.0902901Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T14:23:27.0941853Z /home/runner/work/_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:27.0951304Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e84faf1e\-ad1e\-49ca\-88c1\-ea80d2c51ce0\.config
+2026-12-03T14:23:27.0997117Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:23:27.1033773Z /github/runner_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:27.1042949Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e84faf1e\-ad1e\-49ca\-88c1\-ea80d2c51ce0\.config
+2026-12-03T14:23:27.1088053Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:23:27.1122167Z /github/runner_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config
+2026-12-03T14:23:27.1130542Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e84faf1e\-ad1e\-49ca\-88c1\-ea80d2c51ce0\.config
+2026-12-03T14:23:27.1247256Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:23:27.1491797Z Removing credentials config '/home/runner/work/_temp/git-credentials-e84faf1e-ad1e-49ca-88c1-ea80d2c51ce0.config'
+2026-12-03T14:23:27.1500278Z ##[endgroup]
+2026-12-03T14:23:27.1704669Z ##[group]Run python3 -I -B -X utf8 carr-library/scripts/observe_vbcable_pack46_inf.py --output "$RUNNER_TEMP/vbcable-inf-observation"
+2026-12-03T14:23:27.1705985Z [36;1mpython3 -I -B -X utf8 carr-library/scripts/observe_vbcable_pack46_inf.py --output "$RUNNER_TEMP/vbcable-inf-observation"[0m
+2026-12-03T14:23:27.1752582Z shell: /usr/bin/bash -e {0}
+2026-12-03T14:23:27.1752876Z env:
+2026-12-03T14:23:27.1753088Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:23:27.1753345Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:23:27.1753560Z   PYTHONUTF8: 1
+2026-12-03T14:23:27.1753755Z ##[endgroup]
+2026-12-03T14:23:27.4714300Z {"schema": 1, "status": "OBSERVED", "kind": "fixed-public-vbcable-inf-observation", "observed_at_utc": "2026-12-03T14:23:27.233725+00:00", "pin_source": "dbadb901063d00fcb7b908da52288357ce688356", "collector_commit": "f5827df37fd538940f10bf8d66493eb0b28e076b", "collector_script_sha256": "d0c896db9966721bfcbf6989b2cb4684b31d8ff211a3f6ff0556ef59534368d8", "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]", "signature_verification": "NOT_RUN", "driver_install": "NOT_RUN", "endpoint_selection": "NOT_RUN", "native_execution": "NOT_RUN", "application_build_install": "NOT_RUN", "archive": {"url": "https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip", "bytes": 1324680, "sha256": "bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90", "authentication": "WHOLE_ARCHIVE_SHA256"}, "member": {"name": "vbMmeCable64_win10.inf", "bytes": 11361, "sha256": "cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee", "encoding": "utf-8", "crc": "VERIFIED_BY_ZIP_EOF", "text": ";\r\n; vbaudio_cable.inx\r\n;\r\n\r\n[Version]\r\nSignature=\"$WINDOWS NT$\"\r\nClass=MEDIA\r\nClassGUID={4d36e96c-e325-11ce-bfc1-08002be10318}\r\nProvider=%ManufacturerName%\r\nDriverVer = 10/31/2026,3.5.2.0\r\nCatalogFile=vbaudio_cable64_win10.cat\r\nPnpLockdown=1\r\n\r\n;This template is supported for OS version 17763 (Windows 10 version 1809) and after.\r\n;For Windows OS prior to Windows 10 1809 set DefaultDestDir = 12\r\n;To ensure that file operations always occur in the correct directory, an INF file that includes Include and Needs entries should not specify a default destination directory\r\n[DestinationDirs]\r\nDefaultDestDir = 13 ; 13=Package's DriverStore directory\r\n;DefaultDestDir = 12\r\n;VBCableInst.CopyList=12\r\n\r\n\r\n[SourceDisksNames]\r\n;1 = %DiskName%,,,\"\"\r\n222 = %DiskName%,\"\",222\r\n\r\n[SourceDisksFiles]\r\nvbaudio_cable64_win10.sys=222\r\nvbaudio_cable64arm_win10.sys=222\r\n\r\n[Manufacturer]\r\n%ManufacturerName%=VBAudioVACWDM,NTamd64.10.0...16299,NTARM64.10.0...16299\r\n\r\n[VBAudioVACWDM.NTamd64.10.0...16299]\r\n%DeviceName%=VBCableInst.NTamd64,%HardwareId%\r\n\r\n[VBAudioVACWDM.NTARM64.10.0...16299]\r\n%DeviceName%=VBCableInst.NTARM64,%HardwareId%\r\n\r\n\r\n;======================================================\r\n; VBCableInst .NTamd64\r\n;======================================================\r\n\r\n[VBCableInst.NTamd64]\r\nInclude=ks.inf,wdmaudio.inf\r\nNeeds=KS.Registration, WDMAUDIO.Registration\r\nCopyFiles=VBCableInst.NTamd64.CopyList\r\nAddReg=VBCableInst.NTamd64.AddReg\r\n\r\n[VBCableInst.NTamd64.CopyList]\r\nvbaudio_cable64_win10.sys\r\n\r\n[VBCableInst.NTamd64.AddReg]\r\n;HKR,,AssociatedFilters,,\"wdmaud,swmidi,redbook\"\r\nHKR,,AssociatedFilters,,\"wdmaud,redbook\"\r\nHKR,,Driver,,%DriverFile_amd64%\r\n\r\n\r\nHKR,Drivers,SubClasses,,\"wave,mixer\"\r\n\r\nHKR,Drivers\\wave\\wdmaud.drv,Driver,,wdmaud.drv\r\n;HKR,Drivers\\midi\\wdmaud.drv,Driver,,wdmaud.drv\r\nHKR,Drivers\\mixer\\wdmaud.drv,Driver,,wdmaud.drv\r\n\r\nHKR,Drivers\\wave\\wdmaud.drv,Description,,%DeviceName%\r\n;HKR,Drivers\\midi\\wdmaud.drv,Description,,%DeviceName_MIDI%\r\nHKR,Drivers\\mixer\\wdmaud.drv,Description,,%DeviceName%\r\n\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.INPUTGUID1%,Name,,%VBCABLE.INPUTNAME1%\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.INPUTGUID1%,Display,1,00,00,00,00\r\n\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID1%,Name,,%VBCABLE.OUTPUTNAME1%\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID1%,Display,1,00,00,00,00\r\n\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID2%,Name,,%VBCABLE.OUTPUTNAME2%\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID2%,Display,1,00,00,00,00\r\n\r\n\r\n;======================================================\r\n; VBCableInst .NTARM64\r\n;======================================================\r\n\r\n[VBCableInst.NTARM64]\r\nInclude=ks.inf,wdmaudio.inf\r\nNeeds=KS.Registration, WDMAUDIO.Registration\r\nCopyFiles=VBCableInst.NTARM64.CopyList\r\nAddReg=VBCableInst.NTARM64.AddReg\r\n\r\n[VBCableInst.NTARM64.CopyList]\r\nvbaudio_cable64arm_win10.sys\r\n\r\n[VBCableInst.NTARM64.AddReg]\r\n;HKR,,AssociatedFilters,,\"wdmaud,swmidi,redbook\"\r\nHKR,,AssociatedFilters,,\"wdmaud,redbook\"\r\nHKR,,Driver,,%DriverFile_ARM64%\r\n\r\n\r\nHKR,Drivers,SubClasses,,\"wave,mixer\"\r\n\r\nHKR,Drivers\\wave\\wdmaud.drv,Driver,,wdmaud.drv\r\n;HKR,Drivers\\midi\\wdmaud.drv,Driver,,wdmaud.drv\r\nHKR,Drivers\\mixer\\wdmaud.drv,Driver,,wdmaud.drv\r\n\r\nHKR,Drivers\\wave\\wdmaud.drv,Description,,%DeviceName%\r\n;HKR,Drivers\\midi\\wdmaud.drv,Description,,%DeviceName_MIDI%\r\nHKR,Drivers\\mixer\\wdmaud.drv,Description,,%DeviceName%\r\n\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.INPUTGUID1%,Name,,%VBCABLE.INPUTNAME1%\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.INPUTGUID1%,Display,1,00,00,00,00\r\n\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID1%,Name,,%VBCABLE.OUTPUTNAME1%\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID1%,Display,1,00,00,00,00\r\n\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID2%,Name,,%VBCABLE.OUTPUTNAME2%\r\nHKLM,%MEDIA_CATEGORIES%\\%VBCABLE.OUTPUTGUID2%,Display,1,00,00,00,00\r\n\r\n\r\n\r\n;======================================================\r\n; render interfaces:\r\n;======================================================\r\n[VBCableInst.I.WaveRender1]\r\nAddReg=VBCableInst.I.WaveRender1.AddReg\r\n\r\n[VBCableInst.I.WaveRender1.AddReg]\r\nHKR,,CLSID,,%Proxy.CLSID%\r\nHKR,,FriendlyName,,%VBCABLE.NAMELine1%\r\n\r\n[VBCableInst.I.TopologyRender1]\r\nAddReg=VBCableInst.I.TopologyRender1.AddReg, OEMSettingsOverride.AddReg\r\n\r\n[VBCableInst.I.TopologyRender1.AddReg]\r\nHKR,,CLSID,,%Proxy.CLSID%\r\nHKR,,FriendlyName,,%VBCABLE.NAMELine1%\r\n\r\n\r\n\r\n;======================================================\r\n; capture interfaces:\r\n;======================================================\r\n[VBCableInst.I.WaveCapture1]\r\nAddReg=VBCableInst.I.WaveCapture1.AddReg\r\n\r\n[VBCableInst.I.WaveCapture1.AddReg]\r\nHKR,,CLSID,,%Proxy.CLSID%\r\nHKR,,FriendlyName,,%VBCABLE.NAMELine1%\r\n\r\n\r\n[VBCableInst.I.TopologyCapture1]\r\nAddReg=VBCableInst.I.TopologyCapture1.AddReg, OEMSettingsOverride.AddReg\r\n\r\n[VBCableInst.I.TopologyCapture1.AddReg]\r\nHKR,,CLSID,,%Proxy.CLSID%\r\nHKR,,FriendlyName,,%VBCABLE.NAMELine1%\r\n\r\n;======================================================\r\n; VBCableInst .NTamd64\r\n;======================================================\r\n\r\n[VBCableInst.NTamd64.Interfaces]\r\n;\r\n; Interfaces for render endpoint.\r\n;\r\n\r\nAddInterface=%KSCATEGORY_AUDIO%, %REFERENCESTRING_WaveRender1%, VBCableInst.I.WaveRender1\r\nAddInterface=%KSCATEGORY_REALTIME%,%REFERENCESTRING_WaveRender1%, VBCableInst.I.WaveRender1\r\nAddInterface=%KSCATEGORY_RENDER%, %REFERENCESTRING_WaveRender1%, VBCableInst.I.WaveRender1\r\nAddInterface=%KSCATEGORY_AUDIO%, %REFERENCESTRING_TopoRender1%, VBCableInst.I.TopologyRender1\r\nAddInterface=%KSCATEGORY_TOPOLOGY%, %REFERENCESTRING_TopoRender1%, VBCableInst.I.TopologyRender1\r\n\r\n;\r\n; Interfaces for capture endpoint \r\n;\r\n\r\nAddInterface=%KSCATEGORY_AUDIO%,    %REFERENCESTRING_WaveCapture1%, VBCableInst.I.WaveCapture1\r\nAddInterface=%KSCATEGORY_REALTIME%, %REFERENCESTRING_WaveCapture1%, VBCableInst.I.WaveCapture1\r\nAddInterface=%KSCATEGORY_CAPTURE%,  %REFERENCESTRING_WaveCapture1%, VBCableInst.I.WaveCapture1\r\nAddInterface=%KSCATEGORY_AUDIO%,    %REFERENCESTRING_TopoCapture1%, VBCableInst.I.TopologyCapture1\r\nAddInterface=%KSCATEGORY_TOPOLOGY%, %REFERENCESTRING_TopoCapture1%, VBCableInst.I.TopologyCapture1\r\n\r\n\r\n;======================================================\r\n; VBCableInst .NTARM64\r\n;======================================================\r\n\r\n[VBCableInst.NTARM64.Interfaces]\r\n;\r\n; Interfaces for render endpoint.\r\n;\r\n\r\nAddInterface=%KSCATEGORY_AUDIO%, %REFERENCESTRING_WaveRender1%, VBCableInst.I.WaveRender1\r\nAddInterface=%KSCATEGORY_REALTIME%,%REFERENCESTRING_WaveRender1%, VBCableInst.I.WaveRender1\r\nAddInterface=%KSCATEGORY_RENDER%, %REFERENCESTRING_WaveRender1%, VBCableInst.I.WaveRender1\r\nAddInterface=%KSCATEGORY_AUDIO%, %REFERENCESTRING_TopoRender1%, VBCableInst.I.TopologyRender1\r\nAddInterface=%KSCATEGORY_TOPOLOGY%, %REFERENCESTRING_TopoRender1%, VBCableInst.I.TopologyRender1\r\n\r\n;\r\n; Interfaces for capture endpoint \r\n;\r\n\r\nAddInterface=%KSCATEGORY_AUDIO%,    %REFERENCESTRING_WaveCapture1%, VBCableInst.I.WaveCapture1\r\nAddInterface=%KSCATEGORY_REALTIME%, %REFERENCESTRING_WaveCapture1%, VBCableInst.I.WaveCapture1\r\nAddInterface=%KSCATEGORY_CAPTURE%,  %REFERENCESTRING_WaveCapture1%, VBCableInst.I.WaveCapture1\r\nAddInterface=%KSCATEGORY_AUDIO%,    %REFERENCESTRING_TopoCapture1%, VBCableInst.I.TopologyCapture1\r\nAddInterface=%KSCATEGORY_TOPOLOGY%, %REFERENCESTRING_TopoCapture1%, VBCableInst.I.TopologyCapture1\r\n\r\n\r\n;======================================================\r\n; OEM Setting Override - Default Format\r\n;======================================================\r\n[OEMSettingsOverride.AddReg]\r\nHKR,\"EP\\\\0\", %PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%\r\n;48KHz 24Bits Stereo\r\nHKR,\"EP\\\\0\", %PKEY_AudioEngine_OEMFormat%, %REG_BINARY%, 41,00,00,00,28,00,00,00,FE,FF,02,00,80,bb,00,00,00,65,04,00,06,00,18,00,16,00,18,00,03,00,00,00,01,00,00,00,00,00,10,00,80,00,00,AA,00,38,9B,71\r\nHKR,\"EP\\\\1\", %PKEY_AudioEngine_OEMFormat%, %REG_BINARY%, 41,00,00,00,28,00,00,00,FE,FF,02,00,80,bb,00,00,00,65,04,00,06,00,18,00,16,00,18,00,03,00,00,00,01,00,00,00,00,00,10,00,80,00,00,AA,00,38,9B,71\r\n\r\n\r\n\r\n[VBCableInst.NTamd64.Services]\r\naddService=%ServiceName%,0x00000002,SrvIntSection.NTamd64\r\n\r\n\r\n[SrvIntSection.NTamd64]\r\nDisplayName=%DeviceName% (WDM)\r\nServiceType=%SERVICE_KERNEL_DRIVER%\r\nStartType=%SERVICE_DEMAND_START%\r\nErrorControl=%SERVICE_ERROR_NORMAL%\r\nServiceBinary=%13%\\%DriverFile_amd64%\r\n\r\n\r\n[VBCableInst.NTARM64.Services]\r\naddService=%ServiceName%,0x00000002,SrvIntSection.NTARM64\r\n\r\n\r\n[SrvIntSection.NTARM64]\r\nDisplayName=%DeviceName% (WDM)\r\nServiceType=%SERVICE_KERNEL_DRIVER%\r\nStartType=%SERVICE_DEMAND_START%\r\nErrorControl=%SERVICE_ERROR_NORMAL%\r\nServiceBinary=%13%\\%DriverFile_ARM64%\r\n\r\n\r\n;======================================================\r\n; WDF\r\n;======================================================\r\n[VBCableInst.Wdf]\r\nKmdfService = VBAudioVACMME, VBCableInst_WdfSect\r\n\r\n[VBCableInst_WdfSect]\r\nKmdfLibraryVersion = 1.15\r\n\r\n\r\n\r\n;======================================================\r\n; COMMON\r\n;======================================================\r\n\r\n[Strings]\r\nManufacturerName=\"VB-Audio Software\"\r\nDeviceName=\"VB-Audio Virtual Cable\"\r\n;DeviceName_MIDI=\"VB-Audio Virtual Cable - Midi Device\"\r\nHardwareId=\"VBAudioVACWDM\"\r\nServiceName=\"VBAudioVACMME\"\r\nDriverFile_amd64=\"vbaudio_cable64_win10.sys\"\r\nDriverFile_ARM64=\"vbaudio_cable64arm_win10.sys\"\r\nDriverFile=\"vbaudio_cable64_win10.sys\"\r\nDiskName=\"VB-Audio Disk\"\r\n\r\n\r\nPKEY_AudioEndpoint_ControlPanelProvider = \"{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},1\"\r\nPKEY_AudioEndpoint_Association          = \"{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},2\"\r\nPKEY_AudioEngine_OEMFormat              = \"{E4870E26-3CC5-4CD2-BA46-CA0A9A70ED04},3\"\r\n;PKEY_AudioEngine_OEMFormat              = \"{E4870E26-3CC5-4CD2-BA46-CA0A9A70ED04},0\"\r\n\r\n;KSNAME_WaveRender=\"WaveRender\"\r\n;KSNAME_TopologyRender=\"TopologyRender\"\r\nREFERENCESTRING_WaveRender1=\"VBAudioVACWDM2022_Out1_Wave_E51A78A01FB100001\"\r\nREFERENCESTRING_TopoRender1=\"VBAudioVACWDM2022_Out1_Topo_E51A78A01FB100001\"\r\n\r\n;KSNAME_WaveCapture=\"WaveCapture\"\r\n;KSNAME_TopologyCapture=\"TopologyCapture\"\r\nREFERENCESTRING_WaveCapture1=\"VBAudioVACWDM2022_In1_Wave_E51A78A01FB200001\"\r\nREFERENCESTRING_TopoCapture1=\"VBAudioVACWDM2022_In1_Topo_E51A78A01FB200001\"\r\n\r\n\r\nProxy.CLSID=\"{17CCA71B-ECD7-11D0-B908-00A0C9223196}\"\r\nKSCATEGORY_AUDIO=\"{6994AD04-93EF-11D0-A3CC-00A0C9223196}\"\r\nKSCATEGORY_REALTIME=\"{EB115FFC-10C8-4964-831D-6DCB02E6F23F}\"\r\nKSCATEGORY_RENDER=\"{65E8773E-8F56-11D0-A3B9-00A0C9223196}\"\r\nKSCATEGORY_CAPTURE=\"{65E8773D-8F56-11D0-A3B9-00A0C9223196}\"\r\nKSCATEGORY_TOPOLOGY = \"{DDA54A40-1E4C-11D1-A050-405705C10000}\"\r\n\r\nKSNODETYPE_ANY      = \"{00000000-0000-0000-0000-000000000000}\"\r\nKSNODETYPE_SPEAKER  = \"{DFF21CE1-F70F-11D0-B917-00A0C9223196}\"\r\nKSNODETYPE_LINE_CONNECTOR  = \"{DFF21FE3-F70F-11D0-B917-00A0C9223196}\"\r\n\r\nREG_BINARY          = 0x00000001\r\n\r\nAUDIOENDPOINT_EXT_UI_CLSID = \"{6C57B2A2-91F5-4b90-93D5-FAB82485ECA6}\"\r\n\r\nSERVICE_KERNEL_DRIVER = 1\r\nSERVICE_DEMAND_START  = 3\r\nSERVICE_ERROR_NORMAL  = 1\r\n\r\n\r\n;; FriendlyName\r\nVBCABLE.INPUTGUID1 = \"{B961F7FC-8C2D-4378-9DA3-5A3A89511B74}\"\r\nVBCABLE.OUTPUTGUID1 = \"{B961F7FD-8C2D-4378-9DA3-5A3A89511B74}\"\r\nVBCABLE.OUTPUTGUID2 = \"{B961F7FD-8C2D-4378-9DA3-5A3A89511B75}\"\r\n\r\n\r\nVBCABLE.NAMELine1  = \"VB-Audio Point\"\r\nVBCABLE.INPUTNAME1  = \"CABLE Output\"\r\nVBCABLE.OUTPUTNAME1 = \"CABLE Input\"\r\nVBCABLE.OUTPUTNAME2 = \"CABLE In 16 Ch\"\r\n\r\n\r\nMEDIA_CATEGORIES = \"SYSTEM\\CurrentControlSet\\Control\\MediaCategories\"\r\n"}, "inventory": [{"name": "vbMmeCable64_win10.inf", "bytes": 11361, "compressed_bytes": 2445, "crc32": "635229a1", "directory": false}, {"name": "pin_in.ico", "bytes": 7358, "compressed_bytes": 1261, "crc32": "16e844d7", "directory": false}, {"name": "pin_out.ico", "bytes": 7358, "compressed_bytes": 1333, "crc32": "d2eda2d9", "directory": false}, {"name": "readme.txt", "bytes": 3846, "compressed_bytes": 1628, "crc32": "14baa3f0", "directory": false}, {"name": "vbaudio_cable_2003.cat", "bytes": 8868, "compressed_bytes": 5838, "crc32": "07293010", "directory": false}, {"name": "vbaudio_cable_2003.sys", "bytes": 34024, "compressed_bytes": 19155, "crc32": "8bc4ad0e", "directory": false}, {"name": "vbaudio_cable_vista.cat", "bytes": 8872, "compressed_bytes": 5842, "crc32": "027cb31e", "directory": false}, {"name": "vbaudio_cable_vista.sys", "bytes": 34024, "compressed_bytes": 19152, "crc32": "6e87b382", "directory": false}, {"name": "vbaudio_cable_win7.cat", "bytes": 8868, "compressed_bytes": 5846, "crc32": "5fffb904", "directory": false}, {"name": "vbaudio_cable_win7.sys", "bytes": 34024, "compressed_bytes": 19139, "crc32": "c046711c", "directory": false}, {"name": "vbaudio_cable_xp.cat", "bytes": 8860, "compressed_bytes": 5843, "crc32": "5dd419dd", "directory": false}, {"name": "vbaudio_cable_xp.sys", "bytes": 34024, "compressed_bytes": 19176, "crc32": "73eb61a0", "directory": false}, {"name": "vbaudio_cable64_2003.cat", "bytes": 8876, "compressed_bytes": 5839, "crc32": "ab2bf7f1", "directory": false}, {"name": "vbaudio_cable64_2003.sys", "bytes": 41192, "compressed_bytes": 21787, "crc32": "fe267c32", "directory": false}, {"name": "vbaudio_cable64_vista.cat", "bytes": 8880, "compressed_bytes": 5844, "crc32": "51410fab", "directory": false}, {"name": "vbaudio_cable64_vista.sys", "bytes": 41192, "compressed_bytes": 21772, "crc32": "9fab7942", "directory": false}, {"name": "vbaudio_cable64_win7.cat", "bytes": 8876, "compressed_bytes": 5845, "crc32": "c6cd0176", "directory": false}, {"name": "vbaudio_cable64_win7.sys", "bytes": 41192, "compressed_bytes": 21765, "crc32": "649fa3a4", "directory": false}, {"name": "vbaudio_cable64_win10.cat", "bytes": 12993, "compressed_bytes": 7778, "crc32": "d4eba815", "directory": false}, {"name": "vbaudio_cable64_win10.sys", "bytes": 144632, "compressed_bytes": 60479, "crc32": "2cdede48", "directory": false}, {"name": "vbaudio_cable64arm_win10.sys", "bytes": 152824, "compressed_bytes": 59790, "crc32": "50bfcbfe", "directory": false}, {"name": "VBCABLE_ControlPanel.exe", "bytes": 930848, "compressed_bytes": 310355, "crc32": "a0527bff", "directory": false}, {"name": "VBCABLE_Setup.exe", "bytes": 914176, "compressed_bytes": 333691, "crc32": "5e78217c", "directory": false}, {"name": "VBCABLE_Setup_x64.exe", "bytes": 937728, "compressed_bytes": 350341, "crc32": "a7500bac", "directory": false}, {"name": "vbMmeCable_2003.inf", "bytes": 4586, "compressed_bytes": 1320, "crc32": "bc6ffdd9", "directory": false}, {"name": "vbMmeCable_vista.inf", "bytes": 4142, "compressed_bytes": 1272, "crc32": "2644facf", "directory": false}, {"name": "vbMmeCable_win7.inf", "bytes": 4138, "compressed_bytes": 1273, "crc32": "1e6af017", "directory": false}, {"name": "vbMmeCable_xp.inf", "bytes": 4576, "compressed_bytes": 1318, "crc32": "03167197", "directory": false}, {"name": "vbMmeCable64_2003.inf", "bytes": 4596, "compressed_bytes": 1322, "crc32": "2cc150ee", "directory": false}, {"name": "vbMmeCable64_vista.inf", "bytes": 4150, "compressed_bytes": 1274, "crc32": "8af35484", "directory": false}, {"name": "vbMmeCable64_win7.inf", "bytes": 4146, "compressed_bytes": 1275, "crc32": "e613802d", "directory": false}], "other_member_crc": "NOT_PERFORMED"}
+2026-12-03T14:23:27.4933650Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T14:23:27.4934097Z with:
+2026-12-03T14:23:27.4934412Z   name: vbcable-inf-metadata-f5827df37fd538940f10bf8d66493eb0b28e076b-1
+2026-12-03T14:23:27.4934880Z   path: /home/runner/work/_temp/vbcable-inf-observation
+2026-12-03T14:23:27.4935208Z   if-no-files-found: error
+2026-12-03T14:23:27.4935667Z   retention-days: 7
+2026-12-03T14:23:27.4935912Z   compression-level: 6
+2026-12-03T14:23:27.4936128Z   overwrite: false
+2026-12-03T14:23:27.4936357Z   include-hidden-files: false
+2026-12-03T14:23:27.4936594Z   archive: true
+2026-12-03T14:23:27.4936779Z env:
+2026-12-03T14:23:27.4936974Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:23:27.4937214Z   PYTHONUNBUFFERED: 1
+2026-12-03T14:23:27.4937431Z   PYTHONUTF8: 1
+2026-12-03T14:23:27.4937627Z ##[endgroup]
+2026-12-03T14:23:27.6469276Z With the provided path, there will be 3 files uploaded
+2026-12-03T14:23:27.6470793Z Artifact name is valid!
+2026-12-03T14:23:27.6471605Z Root directory input is valid!
+2026-12-03T14:23:27.9441229Z Uploading artifact: vbcable-inf-metadata-f5827df37fd538940f10bf8d66493eb0b28e076b-1.zip
+2026-12-03T14:23:27.9484050Z Beginning upload of artifact content to blob storage
+2026-12-03T14:23:28.1733645Z Uploaded bytes 1328283
+2026-12-03T14:23:28.1905990Z Finished uploading artifact content to blob storage!
+2026-12-03T14:23:28.1907603Z SHA256 digest of uploaded artifact is 62ba3a7881f110f53464c783e9f1fad77c31b7a43ae518f37fb4d1fa5dff2b80
+2026-12-03T14:23:28.1908770Z Finalizing artifact upload
+2026-12-03T14:23:28.5628473Z Artifact vbcable-inf-metadata-f5827df37fd538940f10bf8d66493eb0b28e076b-1 successfully finalized. Artifact ID 15732092838
+2026-12-03T14:23:28.5630013Z Artifact vbcable-inf-metadata-f5827df37fd538940f10bf8d66493eb0b28e076b-1 has been successfully uploaded! Final size is 1328283 bytes. Artifact ID is 15732092838
+2026-12-03T14:23:28.5632616Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47126075815/artifacts/15732092838
+2026-12-03T14:23:28.5860006Z Post job cleanup.
+2026-12-03T14:23:28.6755826Z [command]/usr/bin/git version
+2026-12-03T14:23:28.6804281Z git version 2.56.1
+2026-12-03T14:23:28.6848546Z Temporarily overriding HOME='/home/runner/work/_temp/d1f5f51e-0f3a-46cf-bb8e-a95db0fe14de' before making global git config changes
+2026-12-03T14:23:28.6849890Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:23:28.6854086Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T14:23:28.6891348Z Removing SSH command configuration
+2026-12-03T14:23:28.6899096Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:23:28.6942753Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:23:28.7243166Z Removing HTTP extra header
+2026-12-03T14:23:28.7244416Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:23:28.7287235Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:23:28.7554261Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:23:28.7555617Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:23:28.7602540Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:23:28.8037489Z Cleaning up orphan processes

@@ -1,0 +1,85 @@
+{
+  "schema": "res02-original-native-job/1",
+  "status": "FAIL",
+  "source_commit": "dbadb901063d00fcb7b908da52288357ce688356",
+  "run_id": 47120329427,
+  "attempt": 1,
+  "job_id": 144302308172,
+  "python_contracts": {
+    "passed": 135,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 7.581
+  },
+  "powershell_contracts": {
+    "passed": 18,
+    "failed": 0
+  },
+  "source_suites": {
+    "modules": 7,
+    "passed": 332,
+    "failed": 0,
+    "skipped": 0
+  },
+  "native_providers": {
+    "reader": "PASS",
+    "research_en": "PASS",
+    "research_uk": "PASS",
+    "evidence": "Original full job log contains the complete native JSON reports; this is UIA/MSAA, not NVDA speech."
+  },
+  "ordinary_current_host_kernel_checks": {
+    "observed_rows": 4,
+    "all_actual_exit_codes": 0,
+    "all_owned_families": "SETTLED",
+    "explicit_os_target_qualification": "NOT_QUALIFIED"
+  },
+  "failure": {
+    "stage": "Render endpoint selection after driver ownership admission",
+    "actual_native": "MMDEVICE_TOPOLOGY_OBSERVED",
+    "owned_adapter_instance_id": "ROOT\\MEDIA\\0000",
+    "stable_observation_passes": 2,
+    "matching_active_render_endpoints": 2,
+    "message": "InventoryError: Exactly one active render endpoint must match the complete owned adapter instance ID; found 2.",
+    "selection": "REFUSED: exactly-one selector retained",
+    "endpoint_friendly_names": "NOT_OBSERVED",
+    "endpoint_format_properties": "NOT_OBSERVED"
+  },
+  "cleanup": {
+    "status": "FAIL",
+    "source_guard": "vbcable_audio.ps1:770-774",
+    "message": "The exact owned service, software key or package remains; no cleanup PASS is claimed.",
+    "individual_residual_operands": "NOT_PRINTED_IN_ORIGINAL_LOG"
+  },
+  "wasapi": "NOT_RUN",
+  "nvda_reader": "NOT_RUN",
+  "nvda_research": "NOT_RUN",
+  "manual_hearing": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "original_log": {
+    "path": "job-144302308172.log",
+    "chars": 245120,
+    "bytes": 246636,
+    "sha256": "191c77a977700e0ffa85740ea983ab5489bc65e26127cde9b8d83522756491b0"
+  },
+  "artifact": {
+    "id": 15731085629,
+    "name": "res02-nvda-source-dbadb901063d00fcb7b908da52288357ce688356-1",
+    "size_in_bytes": 1378729,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15731085629",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15731085629/zip",
+    "expired": false,
+    "created_at": "2026-12-03T13:55:33Z",
+    "expires_at": "2026-12-10T13:55:32Z",
+    "updated_at": "2026-12-03T13:55:33Z",
+    "digest": "sha256:4007bae51982e32d5fb72fcc43c991f736108394dd99127669fd4858be956839",
+    "workflow_run": {
+      "id": 47120329427,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-nvda-source-composed-20261203",
+      "head_sha": "dbadb901063d00fcb7b908da52288357ce688356"
+    },
+    "zip_downloaded": false,
+    "zip_hash_verified_locally": false
+  }
+}

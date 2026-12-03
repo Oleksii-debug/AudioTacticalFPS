@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "source_commit": "444071d4272c3de6e083a72639d9ec3cd77261c1",
+  "run_id": 47107626846,
+  "job_id": 144257529017,
+  "source_contracts": {
+    "python_passed": 135,
+    "powershell_vbcable_passed": 16,
+    "complete_product_modules": 7,
+    "product_passed": 332
+  },
+  "current_host_kernel_verification": {
+    "checks": 4,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "owned_families": "SETTLED",
+    "stderr_bytes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "scope": "CURRENT_HOST_KERNEL_POLICY",
+    "explicit_os_target_qualification": "NOT_QUALIFIED"
+  },
+  "failure": {
+    "stage": "installed-device ownership observation",
+    "observed": "ARM64 SYS was absent from the actual amd64 DriverStore package directory.",
+    "path": "C:\\Windows\\System32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\\vbaudio_cable64arm_win10.sys",
+    "classification": "Installed ownership inventory is incomplete under the current producer's requirement; no full device ownership or driver-load acceptance is claimed.",
+    "cleanup": "REFUSED_UNKNOWN_PARTIAL_OWNERSHIP"
+  },
+  "outcomes": {
+    "IDENTITY_OUTCOME": "success",
+    "DEPENDENCIES_OUTCOME": "success",
+    "CONTRACTS_OUTCOME": "success",
+    "DRIVER_CONTRACTS_OUTCOME": "success",
+    "PRODUCT_CONTRACTS_OUTCOME": "success",
+    "NATIVE_CONTRACTS_OUTCOME": "success",
+    "READER_PROVIDERS_OUTCOME": "success",
+    "RESEARCH_PROVIDERS_OUTCOME": "success",
+    "RESEARCH_OUTCOME": "skipped",
+    "PREPARATION_OUTCOME": "failure",
+    "SOURCE_OUTCOME": "skipped",
+    "CLEANUP_OUTCOME": "failure"
+  },
+  "claims": {
+    "wasapi_capture": "NOT_RUN",
+    "nvda_reader": "NOT_RUN",
+    "nvda_research_en_uk": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "driver_full_ownership": "NOT_CONFIRMED",
+    "driver_cleanup": "REFUSED"
+  },
+  "artifact_verification": "Metadata and original upload digest only; ZIP not downloaded."
+}

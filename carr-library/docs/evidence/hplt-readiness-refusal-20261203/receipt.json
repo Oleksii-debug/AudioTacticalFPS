@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "scope": "ACTUAL_ORIGINAL_RESULTS_ONLY",
+  "product": {
+    "commit": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+    "tree": "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76"
+  },
+  "source_linux": {
+    "control": "04d16f669ef4beb424e9a0b96000ef10a22e1445",
+    "run": 47118825256,
+    "job": 144297049942,
+    "conclusion": "success",
+    "module_verdicts": [
+      {
+        "suite": "tests/assistant/test_res09_hplt_worker.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res09_hplt_models.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res09_hplt_source_qualification.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/assistant/test_res09_hplt_application_probe.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "totals": {
+      "modules": 4,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "source_windows": {
+    "control": "04d16f669ef4beb424e9a0b96000ef10a22e1445",
+    "run": 47118825256,
+    "job": 144297050636,
+    "status": "NOT_COLLECTED_AT_THIS_CHECKPOINT"
+  },
+  "actual_windows": {
+    "control": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
+    "run": 47118830252,
+    "job": 144297069417,
+    "conclusion": "failure",
+    "module_verdicts": [
+      {
+        "suite": "tests/assistant/test_res09_hplt_worker.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res09_hplt_models.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res09_hplt_source_qualification.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/assistant/test_res09_hplt_application_probe.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res09_hplt_runtime_control.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "source28": "PASS_0_FAIL_0_SKIP",
+    "control6": "PASS_0_FAIL_0_SKIP",
+    "error": {
+      "type": "ValueError",
+      "message": "Readiness is not from this exact bound child.",
+      "notes": []
+    },
+    "retained_originals": [
+      {
+        "path": "invocation.json",
+        "bytes": 1266,
+        "sha256": "f086fb84cd841d1651b45111945db26236c07575961d6bd8c82f48a275646c49"
+      },
+      {
+        "path": "qualification.json",
+        "bytes": 6928,
+        "sha256": "5e50d92345b513b01639c5b95a9be5d4d5dadf0361629ec111ce1fa5487d9bbd"
+      },
+      {
+        "path": "conversion.process.json",
+        "bytes": 1228,
+        "sha256": "9092f164910a473994a7f665a1f8ba736a740b49311d872543bd0c307eda757d"
+      },
+      {
+        "path": "server-ready.json",
+        "bytes": 1092,
+        "sha256": "e823471ff47591fb25c82f95c3aaa34a944798d031c8ffbfec6ef2e2e56f3bb2"
+      },
+      {
+        "path": "conversion.stdout.log",
+        "bytes": 81,
+        "sha256": "79c2177d44a89a338b9304943736506643a4f2bbbf87545beecba5fbe23d196c"
+      },
+      {
+        "path": "conversion.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "server.stdout.log",
+        "bytes": 48,
+        "sha256": "1c062856508dae48c2c8d20ca77cbf19995a3f2e08d64bbdc9b2196f571bcd0a"
+      },
+      {
+        "path": "server.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "inference-trace.jsonl",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "converted/conversion.json",
+        "bytes": 7317,
+        "sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194"
+      }
+    ],
+    "artifact": {
+      "id": 15730280017,
+      "name": "res09-hplt-runtime-566a1d319c0ef8a1e658db0b7d5042f852e94132",
+      "size_in_bytes": 26296,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15730280017",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15730280017/zip",
+      "expired": false,
+      "created_at": "2026-12-03T13:50:01Z",
+      "expires_at": "2026-12-17T13:50:01Z",
+      "updated_at": "2026-12-03T13:50:01Z",
+      "digest": "sha256:e74178e8730d1d8dfd46fa09c65c04c37a101097f4c506977b16f1e5af4a14c5",
+      "workflow_run": {
+        "id": 47118830252,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-hplt-runtime-20261203",
+        "head_sha": "566a1d319c0ef8a1e658db0b7d5042f852e94132"
+      }
+    },
+    "readiness_failure_cause": "NOT_DETERMINED_FROM_PRIMARY_LOG; expected leader PID absent",
+    "inference": "NOT_RUN",
+    "quality": "NOT_REVIEWED"
+  },
+  "files": [
+    {
+      "path": "carr-library/docs/evidence/hplt-readiness-refusal-20261203/original-windows-runtime.log",
+      "bytes": 99227,
+      "sha256": "c709f93af48430d33c0fd2191053f7f6501871b2fef7f85cd00ab4a7ddcfd6d0"
+    },
+    {
+      "path": "carr-library/docs/evidence/hplt-readiness-refusal-20261203/original-runtime-provenance.json",
+      "bytes": 8306,
+      "sha256": "9ae983cec204748977331d80a01c46b790c56d57a782a7f952232b13df03f671"
+    },
+    {
+      "path": "carr-library/docs/evidence/hplt-readiness-refusal-20261203/original-linux-source.log",
+      "bytes": 84217,
+      "sha256": "0525565a1fd7d9a3899db831770a146ba14accf8b66bf24b4e6a7ef6b61ccdfe"
+    }
+  ],
+  "replay": "No model/converter rerun during this collection",
+  "next_readonly_collector": "f45325a186215d88d52fe73f6b0774ea4bb9707d"
+}

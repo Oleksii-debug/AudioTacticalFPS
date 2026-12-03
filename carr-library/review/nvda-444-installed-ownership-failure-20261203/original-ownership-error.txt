@@ -1,0 +1,20 @@
+WARNING: Partial device ownership could not be proved; cleanup must retain it: Cannot find path 'C:\Windows\System32\DriverStore\FileRepository\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\vbaudio_cable64arm_win10.sys' because it does not exist.
+Get-Item: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\vbcable_audio.ps1:36
+Line |
+  36 |      $item = Get-Item -LiteralPath $Path -Force
+     |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path
+     | 'C:\Windows\System32\DriverStore\FileRepository\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\vbaudio_cable64arm_win10.sys' because it does not exist.
+##[error]Process completed with exit code 1.
+##[group]Run $ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$code = 1
+try {
+  pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -CleanupAudio 2>&1 | Tee-Object nvda-source-results/cleanup.txt
+
+     | The partial installation has no complete new-device ownership; retaining it.
+  RESEARCH_OUTCOME: skipped
+  PREPARATION_OUTCOME: failure
+  SOURCE_OUTCOME: skipped
+  CLEANUP_OUTCOME: failure

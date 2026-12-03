@@ -1,0 +1,85 @@
+{
+  "schema": "res09-hplt-native-pid-refusal-proof/1",
+  "control_commit": "98eeb830d3d2e2ca37675fb44221c05d747d31e1",
+  "source_commit": "37c6e7d0529d87b390645ff3e0c024ed9e66ec04",
+  "source_tree": "583311b12aa61743f65827fbef72ae1ed09a16fc",
+  "run_id": 47122865594,
+  "job_id": 144311216850,
+  "status": "FAIL",
+  "log": {
+    "file": "original-job.log",
+    "bytes": 100027,
+    "sha256": "6ceea9067c1656369009b3ca1f2a07558612d1eed735d87ca566d443931dc497"
+  },
+  "original_observation": {
+    "file": "readiness-observation.json",
+    "bytes": 723,
+    "sha256": "cdc0da0871a5ce78604f1937d497ae822e0f10c0beab83bb17a55803dc0f980d"
+  },
+  "actual_source": {
+    "full_modules": 4,
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_controller": {
+    "full_modules": 1,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "observed": {
+    "schema": "res09-hplt-readiness-refusal-observation/1",
+    "status": "OBSERVED_BEFORE_REFUSAL",
+    "expected": {
+      "schema": "res09-hplt-owned-server/1",
+      "status": "BOUND",
+      "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+      "pid": 6584,
+      "conversion_sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194"
+    },
+    "observed": {
+      "schema": "res09-hplt-owned-server/1",
+      "status": "BOUND",
+      "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+      "pid": 7884,
+      "conversion_sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194",
+      "endpoint": "http://127.0.0.1:56821"
+    },
+    "checks": {
+      "schema": true,
+      "status": true,
+      "family": true,
+      "pid": false,
+      "conversion_sha256": true,
+      "nonce": true,
+      "endpoint": true
+    },
+    "nonce_value": "NOT_EMITTED",
+    "ownership_admission": "REFUSED"
+  },
+  "artifact": {
+    "id": 15730387812,
+    "name": "res09-hplt-runtime-98eeb830d3d2e2ca37675fb44221c05d747d31e1",
+    "size_in_bytes": 26580,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15730387812",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15730387812/zip",
+    "expired": false,
+    "created_at": "2026-12-03T14:08:46Z",
+    "expires_at": "2026-12-17T14:08:45Z",
+    "updated_at": "2026-12-03T14:08:46Z",
+    "digest": "sha256:0bba2cfa1f6bdef5ba0adae7acede1442ff9a2778a1504ce9705273ff4cd1b04",
+    "workflow_run": {
+      "id": 47122865594,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res09-hplt-runtime-20261203",
+      "head_sha": "98eeb830d3d2e2ca37675fb44221c05d747d31e1"
+    }
+  },
+  "limitations": [
+    "Original native readiness was refused; no translation pairs or linguistic acceptance are claimed.",
+    "The frame observes a leader/worker PID difference; it does not itself establish native job membership.",
+    "Later source repair 8138 is separate and unexecuted."
+  ]
+}

@@ -1,0 +1,29 @@
+tests/loopback/test_translation_qwen_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source Timeout (0:02:00)!
+Thread 0x0000175c (most recent call first):
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\selectors.py", line 314 in _select
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\selectors.py", line 323 in select
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\socketserver.py", line 233 in serve_forever
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\tests\loopback\test_translation_qwen_adapter.py", line 85 in <lambda>
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\threading.py", line 982 in run
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00001a68 (most recent call first):
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\dataclasses.py", line 16 in _is_dataclass_instance
+  File ???Windows fatal exception: access violation
+
+Thread 0x0000175c (most recent call first):
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\selectors.py", line 314 in _select
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\selectors.py", line 323 in select
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\socketserver.py", line 233 in serve_forever
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\tests\loopback\test_translation_qwen_adapter.py", line 85 in <lambda>
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\threading.py", line 982 in run
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "D:\a\_temp\composed-source-runtime\expanded\python\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00001a68 (most recent call first):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\src\carr_library\assistant\translation_qwen.py"Windows fatal exception: access violation
+
+FAIL: tests/loopback/test_translation_qwen_adapter.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-ci-43n6nzim\\junit.xml'
+
+Required suites complete: 3; passed=2; failed=1
