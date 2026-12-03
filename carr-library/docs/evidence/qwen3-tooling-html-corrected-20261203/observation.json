@@ -1,0 +1,118 @@
+{
+  "schema": "qwen3-corrected-tooling-source-observation/1",
+  "observed_at_utc": "2026-12-03 16:19:05 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control": {
+    "commit": "e84a91f359edb39f2d7f1590ca37fc97117eda88",
+    "tree": "40c26f82cecaab8e202b77e48476c2a67e072bbc"
+  },
+  "product": {
+    "commit": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "tree": "36ab17853447c72fbb4ce4c250f3b3093940d7b5",
+    "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+  },
+  "original_failure": {
+    "evidence_commit": "ecac08c764ee6a09bfd946e6a4ce9489f7e61aee",
+    "control": "2592af3673407a774ba04c9fc3e21d41267d721b",
+    "product": "76b1de4e10a70a7e9c5b1d41f86ab23e9faba172",
+    "outcome": "All three original source jobs failed the HTML collection contract before real model acquisition; their logs remain unchanged in the parent proof."
+  },
+  "correction": {
+    "product_commit": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "scope": "Only the exact eighteen actual structured-bilingual.html exports are admitted by the public text collector; two complete test modules retain their eleven methods and all original service/receipt/export assertions. No model, prompt, corpus, sampling or application source changed."
+  },
+  "actual_source_runs": [
+    {
+      "run_id": 47146834209,
+      "job_id": 144397036113,
+      "platform": "linux",
+      "status": "SUCCESS",
+      "modules": 2,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "log": {
+        "bytes": 86277,
+        "sha256": "cbc6ae347b68e248e910c8e868218168b9f839a9af6ef6377cf13d8aaf383c39"
+      },
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "source_identity_unchanged": true,
+      "application_distribution": "ABSENT"
+    },
+    {
+      "run_id": 47146834209,
+      "job_id": 144397036967,
+      "platform": "windows",
+      "status": "SUCCESS",
+      "modules": 2,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "log": {
+        "bytes": 82678,
+        "sha256": "a9df3d8bec0d6ce961d51730a51dab810fc5181e6b03f5fc9bba8c9dd3eaca25"
+      },
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "source_identity_unchanged": true,
+      "application_distribution": "ABSENT"
+    }
+  ],
+  "artifacts": {
+    "observation": "GitHub API metadata only; archives were not downloaded in this observation.",
+    "records": [
+      {
+        "id": 15748410457,
+        "name": "res09-qwen3-tooling-linux-e84a91f359edb39f2d7f1590ca37fc97117eda88",
+        "size_in_bytes": 6168,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15748410457",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15748410457/zip",
+        "expired": false,
+        "created_at": "2026-12-03T16:08:29Z",
+        "expires_at": "2026-12-17T16:08:27Z",
+        "updated_at": "2026-12-03T16:08:29Z",
+        "digest": "sha256:d3ce0142fc2fa5fb192f8c0698fec3a9e452e0f4aae32900f94be4640977fa00",
+        "workflow_run": {
+          "id": 47146834209,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res09-qwen3-tooling-20261203",
+          "head_sha": "e84a91f359edb39f2d7f1590ca37fc97117eda88"
+        }
+      },
+      {
+        "id": 15746144603,
+        "name": "res09-qwen3-tooling-windows-e84a91f359edb39f2d7f1590ca37fc97117eda88",
+        "size_in_bytes": 6858,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15746144603",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15746144603/zip",
+        "expired": false,
+        "created_at": "2026-12-03T16:09:08Z",
+        "expires_at": "2026-12-17T16:09:07Z",
+        "updated_at": "2026-12-03T16:09:08Z",
+        "digest": "sha256:4880ae84a262fc8c86652031526474e9a8e197b1f51b832fc9f15d931ed30def",
+        "workflow_run": {
+          "id": 47146834209,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res09-qwen3-tooling-20261203",
+          "head_sha": "e84a91f359edb39f2d7f1590ca37fc97117eda88"
+        }
+      }
+    ]
+  },
+  "separate_runtime_run": {
+    "run_id": 47146847571,
+    "job_id": 144397085491,
+    "status": "IN_PROGRESS_AT_OBSERVATION",
+    "source_phase_steps": "All thirty-four source modules and final source admission had succeeded; the owned real-model eighty-case step was in progress. Its actual source counts and model outputs are not included or claimed by this proof."
+  },
+  "exclusions": {
+    "application_build_install": "NOT_RUN",
+    "model_quality": "NOT_REVIEWED",
+    "runtime_qualification": "NOT_ESTABLISHED",
+    "default_profile_activation": "NOT_PERFORMED"
+  },
+  "original_text_scope": "Full decoded original GitHub job logs are retained verbatim; hashes above are SHA-256 of their exact UTF-8 representation."
+}
