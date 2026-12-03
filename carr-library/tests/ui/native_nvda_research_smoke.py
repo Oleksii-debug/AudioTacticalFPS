@@ -186,6 +186,9 @@ def main():
         import carr_library.ui.research_actions as research_module
         import carr_library.ui.reading_desk as reader_module
         import carr_library.ui.audio_studio as studio_module
+        import carr_library.ui.topic_panel as topic_module
+        import carr_library.ui.workspace_shell as workspace_module
+        import carr_library.ui.catalog_panel as catalog_module
         from carr_library.citations.bibliography_workbench import BibliographyWorkbench, StylePreview
         from carr_library.extract.ocr_model_store import OcrModelStore
         from carr_library.application import LibraryApp
@@ -194,7 +197,8 @@ def main():
         checkout = Path(__file__).resolve().parents[2]
         modules = (app_module, desktop_module, federated_module, checked_module,
                    academic_module, word_module, ocr_module, search_panel_module,
-                   evidence_module, research_module, reader_module, studio_module)
+                   evidence_module, research_module, reader_module, studio_module,
+                   topic_module, workspace_module, catalog_module)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -438,6 +442,40 @@ def main():
                       state[key + "_return"] == cancel_result)
                 report.setdefault("checklist_dialogs", []).append(key)
 
+            def tab_to(control, label):
+                for _ in range(64):
+                    if wx.Window.FindFocus() == control:
+                        return
+                    previous = wx.Window.FindFocus()
+                    press(wx.WXK_TAB)
+                    yield from wait(lambda: wx.Window.FindFocus() != previous,
+                                    label + " native Tab delivery", 3)
+                raise AssertionError(label + " is not reachable by native Tab.")
+
+            def select_section(page, label):
+                for _ in range(frame.book.GetPageCount()):
+                    selected = frame.book.GetSelection()
+                    if frame.book.GetPage(selected) == page:
+                        return
+                    press(wx.WXK_TAB, wx.MOD_CONTROL)
+                    yield from wait(lambda: frame.book.GetSelection() != selected,
+                                    label + " native Ctrl+Tab section change", 3)
+                raise AssertionError(label + " is not reachable by native Ctrl+Tab.")
+
+            def field_observed(phase, control, caption, role, readonly=None):
+                check(phase + " has its exact focused application control",
+                      wx.Window.FindFocus() == control and control.GetName() == caption)
+                if readonly is not None:
+                    check(phase + " has its actual editability",
+                          control.IsEditable() == (not readonly))
+                yield from speech(phase, [caption], phase + " native field name")
+                check(phase + " has its exact NVDA name, role and state",
+                      any(row["focus"]["role"] == role
+                          and row["focus"]["name"] == caption
+                          and (readonly is None or
+                               ("READONLY" in row["focus"]["states"]) == readonly)
+                          for row in speech_since(phase)))
+
             def sequence():
                 yield from wait(lambda: not frame.working and frame.evidence is not None
                                 and frame.evidence.displayed is not None
@@ -613,6 +651,53 @@ def main():
                       and library.evidence(workspace, topic) == before_evidence
                       and library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and tuple(academic.list()) == (reference,))
+
+                # Exercise the existing notebook and outer workspace with real
+                # keys. Do not open another scope or change any source metadata.
+                yield from tab_to(frame.evidence.note, "original evidence note")
+                topics = next(page for page, _ in frame._shell_pages
+                              if isinstance(page, topic_module.TopicPanel))
+                catalog = next(page for page, _ in frame._shell_pages
+                               if isinstance(page, catalog_module.CatalogPanel))
+                mark("topic_name")
+                yield from select_section(topics, "Topics and Sections")
+                yield from tab_to(topics.name, "topic name")
+                yield from field_observed("topic_name", topics.name,
+                                          "Topic name", "EDITABLETEXT", readonly=False)
+                mark("topic_destination")
+                yield from tab_to(topics.destination, "topic destination")
+                yield from field_observed("topic_destination", topics.destination,
+                                          "Move to parent topic", "COMBOBOX")
+                mark("topic_status")
+                yield from tab_to(topics.status, "topic status")
+                yield from field_observed("topic_status", topics.status,
+                                          "Topic operation status", "EDITABLETEXT", readonly=True)
+                mark("catalog_status")
+                yield from select_section(catalog, "Books and Collections")
+                yield from tab_to(catalog.status, "catalog status")
+                yield from field_observed("catalog_status", catalog.status,
+                    "Catalog operation status" if en else "Стан операції каталогу",
+                    "EDITABLETEXT", readonly=True)
+                mark("workspace_scope")
+                yield from tab_to(frame.choice, "workspace scope")
+                yield from field_observed("workspace_scope", frame.choice,
+                    "Library and research topic" if en else "Бібліотека й тема дослідження",
+                    "COMBOBOX")
+                mark("workspace_status")
+                yield from tab_to(frame.status, "workspace status")
+                yield from field_observed("workspace_status", frame.status,
+                    "Library operation status" if en else "Стан операцій бібліотеки",
+                    "EDITABLETEXT", readonly=True)
+                # Return through the notebook's own keyboard route, preserving
+                # the original draft and the already-open authorized workspace.
+                yield from tab_to(catalog.filter, "catalog keyboard return")
+                yield from select_section(frame.evidence, "Evidence and Notes")
+                yield from tab_to(frame.evidence.note, "original note keyboard return")
+                check("core workspace navigation preserves the original scope and draft",
+                      frame.active == (workspace, topic)
+                      and frame.evidence.note.GetValue() == DRAFT and frame._dirty()
+                      and library.evidence(workspace, topic) == before_evidence
+                      and library.assets.resolve(imported["asset"]).read_bytes() == before_source)
                 report["word_automation"] = "NOT_RUN"
                 report["checklist_approvals_and_installs"] = "NOT_RUN"
                 captured = read_events(events_path)

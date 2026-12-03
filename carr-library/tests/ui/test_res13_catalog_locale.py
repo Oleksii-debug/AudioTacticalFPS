@@ -30,6 +30,7 @@ class Control:
     def Bind(self, event, handler): self.handlers[event] = handler
     def Add(self, *args): pass
     def SetSizer(self, layout): pass
+    def SetMinSize(self, size): pass
     def Layout(self): pass
     def Clear(self): self.items.clear(); self.selection = -1
     def Append(self, text): self.items.append(text)
@@ -104,7 +105,7 @@ def ui(monkeypatch):
     wx = ModuleType('wx')
     for key in ('Panel', 'Choice', 'ListBox', 'TextCtrl', 'BoxSizer', 'StaticText', 'Button'):
         setattr(wx, key, Control)
-    for key in ('LB_SINGLE', 'TE_READONLY', 'VERTICAL', 'EXPAND', 'EVT_BUTTON', 'EVT_CHOICE',
+    for key in ('LB_SINGLE', 'TE_READONLY', 'TE_MULTILINE', 'VERTICAL', 'EXPAND', 'EVT_BUTTON', 'EVT_CHOICE',
                 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
         setattr(wx, key, 1 << len(vars(wx)))
     wx.MessageBox = lambda *args: 0
@@ -310,7 +311,7 @@ def test_workspace_language_routes_only_to_registered_live_catalog(ui, registere
     book = NS(SetName=lambda name: None, GetPageCount=lambda: len(pages),
               GetPage=lambda index: pages[index], SetPageText=lambda *args: seen.append(args))
     shell = NS(_shell_text=lambda message: message, scope_caption=Control(), choice=Control(),
-               _shell_rows=[], status=Control(), citation_credit=Control(), _shell_buttons=[],
+               _shell_rows=[], status=Control(), status_caption=Control(), citation_credit=Control(), _shell_buttons=[],
                book=book, _shell_pages=[(p, 'Books and Collections')] if registered else [],
                _shell_status=None, host=Control())
     before = p._selection(), service.reads, p.books.focuses
