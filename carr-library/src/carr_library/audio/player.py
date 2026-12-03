@@ -77,6 +77,7 @@ class WavePlayer:
         self._path, self._duration, self._device_id = None, 0, None
         self._selection_cleared = False
         self._auto_advance, self._ended = False, False
+        self._repeat_armed = False
         self._end_seconds, self._ab, self._sleep_deadline = 0, None, None
         self.segments = ()
 
@@ -119,8 +120,9 @@ class WavePlayer:
                               device_id=device_id, segment_frames=segment_frames)
         self._queue, self.playlist_index = (item,), 0
         self._ab, self.segments, self._auto_advance = None, checked, end_seconds is None
+        self._repeat_armed = False
 
-    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET, segment_frames=()):
+    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET, segment_frames=(), start_paused=False):
         from .playback import PCMPlayer
         selected = local_path(path)
         # Validate all bounds before interrupting an existing valid recording.
@@ -130,8 +132,11 @@ class WavePlayer:
         selected_device = self._device_id if device_id is _DEVICE_UNSET else device_id
         if self.native is not None:
             self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
-                             device_id=selected_device)
+                             device_id=selected_device,
+                             **({'start_paused': True} if start_paused else {}))
         else:
+            if start_paused:
+                raise ValueError('Paused playback requires native Windows playback.')
             if selected_device is not None:
                 raise ValueError('Selecting an output device requires native Windows playback.')
             executable = shutil.which('ffplay')
@@ -211,9 +216,9 @@ class WavePlayer:
                 raise ValueError('Choose a position within the active playback endpoint.')
         self._check_current_recording()
         paused = self.state == 'paused'
-        self._start(self.path, start_seconds=seconds, end_seconds=end)
-        if paused:
-            self.pause()
+        self._start(self.path, start_seconds=seconds, end_seconds=end,
+                    **({'start_paused': True} if paused else {}))
+        self._repeat_armed = self._ab is not None
 
     def _halt(self):
         if self.native is not None:
@@ -232,10 +237,12 @@ class WavePlayer:
 
     def stop(self):
         self._auto_advance, self._sleep_deadline = False, None
+        self._repeat_armed = False
         self._halt()
 
     def close(self):
         self._auto_advance, self._sleep_deadline = False, None
+        self._repeat_armed = False
         if self.native is not None:
             self.native.close()
             self._ended = False
@@ -357,6 +364,7 @@ class WavePlayer:
         if not same_file or start_seconds is not None:
             self._ab, self.segments = None, ()
         self.playlist_index, self._auto_advance = index, True
+        self._repeat_armed = loop is not None
         return True
 
     def next_track(self):
@@ -374,10 +382,14 @@ class WavePlayer:
         self._check_current_recording()
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
-            self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end)
+            self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end,
+                        **({'start_paused': True} if state == 'paused' else {}))
         self._ab = float(start), float(end)
-        if state == 'paused':
-            self.pause()
+        # Configuring a stopped/completed recording must not start audio on
+        # the next timer tick. Explicit play/seek arms the saved range.
+        self._repeat_armed = state in ('starting', 'playing', 'paused')
+        if not self._repeat_armed:
+            self._auto_advance = False
 
     def clear_ab_loop(self):
         if self._ab is None:
@@ -386,11 +398,11 @@ class WavePlayer:
             self._check_current_recording()
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
-            self._start(self.path, start_seconds=position)
+            self._start(self.path, start_seconds=position,
+                        **({'start_paused': True} if state == 'paused' else {}))
         self._ab = None
-        if state == 'paused':
-            self.pause()
-        elif state not in ('starting', 'playing'):
+        self._repeat_armed = False
+        if state not in ('starting', 'playing', 'paused'):
             self._end_seconds = self.duration_seconds
 
     @property
@@ -481,9 +493,16 @@ class WavePlayer:
             self.stop()
             return 'sleep'
         state = self.state
-        if self._ab is not None and (self._ended or state == 'playing' and self.position_seconds >= self._ab[1]):
-            self._check_current_recording()
-            self._start(self.path, start_seconds=self._ab[0], end_seconds=self._ab[1])
+        if (self._repeat_armed and self._ab is not None
+                and (state == 'stopped' and self._ended
+                     or state == 'playing' and self.position_seconds >= self._ab[1])):
+            try:
+                self._check_current_recording()
+                self._start(self.path, start_seconds=self._ab[0], end_seconds=self._ab[1])
+            except Exception:
+                # Disarm failed replay rather than retrying every timer tick.
+                self._repeat_armed, self._auto_advance = False, False
+                raise
             return 'repeat'
         if self._ended and self._auto_advance:
             self._ended, self._auto_advance = False, False
