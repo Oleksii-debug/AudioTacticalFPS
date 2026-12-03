@@ -1,0 +1,47 @@
+{
+  "schema": "resonance.setup-help-diagnostic.source-review.v1",
+  "reviewer": "/root/workspace_recovery",
+  "decision": "APPROVED_READ_ONLY_DIAGNOSTIC_SOURCE",
+  "workflow_blob": "b810c59653d75456993ecabec81fe42576575d43",
+  "intended_path": ".github/workflows/res11-setup-help-artifact-inspection.yml",
+  "checks": {
+    "permissions": "actions: read only; no repository checkout",
+    "artifact_metadata_verified_independently": {
+      "artifact_id": 15683366984,
+      "bytes": 242452,
+      "digest": "sha256:e62f6ed2b6770a7ebe9af9a814d25f3e78db261b10462cd8868f776df513fde4",
+      "expired": false,
+      "run_id": 47027939200,
+      "head_sha": "0a419b7110c1b28c3a0c4d26833ce710e51870ea"
+    },
+    "authenticated_request": "Only the fixed GitHub API artifact endpoint receives the token. The artifact ZIP endpoint uses a no-redirect opener.",
+    "storage_request": "The returned HTTPS storage location is requested anew without the Authorization header. Neither token nor signed location is printed.",
+    "integrity": "Download length and SHA256 must match the pinned artifact before ZIP reading.",
+    "bounded_output": {
+      "allowlist": [
+        "shipped-setup-help.log",
+        "shipped-setup.json",
+        "system-prerequisite.json"
+      ],
+      "maximum_member_bytes": 65536,
+      "unique_zip_names_required": true,
+      "extraction_to_filesystem": false
+    },
+    "output_format": "JSON string encoding keeps log content within data fields.",
+    "no_product_checkout_build_or_execution": true,
+    "no_test_or_gate_changes": true
+  },
+  "source_triage": {
+    "setup_cmd_blob": "9fdcf4766b317215442382cea368709d361c4013",
+    "helper_blob": "23e320e961667c60231eb340ca7185dce556eedf",
+    "finding": "Static inspection finds the expected help return130 and an exit-code capture outside the batch conditional block. The actual captured log and exit code are required before attributing a product defect.",
+    "diagnostic_receipt_expected": "The producing workflow writes shipped-setup.json from finally even when its help assertion fails."
+  },
+  "boundaries": {
+    "diagnostic_execution": "NOT_RUN_BY_REVIEWER",
+    "actual_help_log_contents": "NOT_READ_AT_SOURCE_REVIEW",
+    "original_qualification": "UNCHANGED_FAILURE",
+    "product_source_changes": false,
+    "local_executor": "UNAVAILABLE"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "FAIL",
+  "scope": "ACTUAL_WINDOWS2025_TRANSFER_QUALIFICATION",
+  "run_id": 47027939200,
+  "job_id": 143985418361,
+  "workflow_head": "0a419b7110c1b28c3a0c4d26833ce710e51870ea",
+  "source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+  "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+  "first_failed_stage": "Run the shipped Setup command and launch the fresh installed desktop",
+  "first_failure": "AssertionError: Setup.cmd --help must stop before installing",
+  "actual_help_returncode": "UNKNOWN_PENDING_ARTIFACT_READ",
+  "actual_help_stdout": "UNKNOWN_PENDING_ARTIFACT_READ",
+  "verified_successful_stages": [
+    "immutable source and source tree",
+    "actual harness compilation",
+    "official system Microsoft prerequisite",
+    "locked 55-wheel, exact9 MiniLM and OCR assembly",
+    "both transfer ZIPs created and fresh union verified",
+    "pinned official portable NVDA prepared",
+    "outbound offline program rules enabled"
+  ],
+  "not_run": [
+    "normal Setup install",
+    "installed desktop",
+    "research CLI/MiniLM/DOCX/backup restore",
+    "158 installed cases",
+    "native OCR controls",
+    "native academic and notebook controls",
+    "NVDA EN/UK text"
+  ],
+  "product_artifact": "NOT_UPLOADED",
+  "evidence_artifact": {
+    "id": 15683366984,
+    "bytes": 242452,
+    "sha256": "e62f6ed2b6770a7ebe9af9a814d25f3e78db261b10462cd8868f776df513fde4"
+  },
+  "log_excerpt": "2026-12-03T03:49:30.8372714Z \u001b[31;1mTraceback (most recent call last):\u001b[0m\r\n2026-12-03T03:49:30.8382186Z \u001b[31;1m  File \"<stdin>\", line 33, in <module>\u001b[0m\r\n2026-12-03T03:49:30.8419224Z \u001b[31;1mAssertionError: Setup.cmd --help must stop before installing\u001b[0m\r\n2026-12-03T03:49:30.9018059Z ##[error]Process completed with exit code 1.\r"
+}
