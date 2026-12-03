@@ -285,10 +285,12 @@ def namespace(args):
     interfaces = {row["ifname"] for row in decode(subprocess.check_output(
         ["ip", "-json", "link", "show"], timeout=10))}
     status = dict(line.split(":\t", 1) for line in Path("/proc/self/status").read_text().splitlines() if ":\t" in line)
-    caps = {name: status[name].strip() for name in ("CapInh", "CapPrm", "CapEff", "CapAmb")}
-    require(os.getuid() != 0 and current != host and interfaces == {"lo"}
-            and all(int(value, 16) == 0 for value in caps.values()),
-            "Use the original unprivileged loopback-only namespace with no capabilities.")
+    caps = {name: status[name].strip() for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")}
+    no_new_privs = status["NoNewPrivs"].strip()
+    require(os.getuid() == os.geteuid() != 0 and os.getgid() == os.getegid() != 0
+            and os.getgroups() == [] and current != host and interfaces == {"lo"}
+            and no_new_privs == "1" and all(int(value, 16) == 0 for value in caps.values()),
+            "Use the unprivileged loopback-only namespace with no capabilities or privilege regain.")
     routes = {}
     for family in ("-4", "-6"):
         routes[family] = subprocess.check_output(["ip", family, "route", "show", "default"],
@@ -305,8 +307,10 @@ def namespace(args):
     finally:
         connection.close()
     write(args.evidence / "namespace.json", {"status": "ENFORCED", "namespace": current,
-        "host_namespace": host, "uid": os.getuid(), "interfaces": sorted(interfaces),
-        "capabilities": caps, "default_routes": routes, "external_socket": "DENIED", "denial": denied})
+        "host_namespace": host, "uid": os.getuid(), "gid": os.getgid(),
+        "supplementary_groups": os.getgroups(), "no_new_privs": int(no_new_privs),
+        "interfaces": sorted(interfaces), "capabilities": caps,
+        "default_routes": routes, "external_socket": "DENIED", "denial": denied})
 
 
 @contextmanager
@@ -397,6 +401,9 @@ def compare(args):
     require(isolation["status"] == "ENFORCED" and isolation["external_socket"] == "DENIED"
             and isolation["namespace"] != isolation["host_namespace"]
             and isolation["interfaces"] == ["lo"] and not any(isolation["default_routes"].values())
+            and isolation["uid"] != 0 and isolation["gid"] != 0
+            and isolation["supplementary_groups"] == [] and isolation["no_new_privs"] == 1
+            and set(isolation["capabilities"]) == {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}
             and all(int(value, 16) == 0 for value in isolation["capabilities"].values()),
             "Actual native namespace enforcement was not established.")
     runtime = decode((args.evidence / "probe/runtime-evidence.json").read_bytes())

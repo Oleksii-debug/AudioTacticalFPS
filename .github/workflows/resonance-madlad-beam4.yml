@@ -125,7 +125,7 @@ jobs:
           trap - EXIT
           "$STAGE/client/bin/python" -I -B -X utf8 "$HELPER" compare --product "$PRODUCT" --stage "$STAGE" --evidence "$EVIDENCE"
           SH
-          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/src:$3" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" HELPER="$4" EVIDENCE="$5" HOST_NETNS="$6" bash "$2/inside.sh"' bash "$(id -un)" "$BEAM_STAGE" "$BEAM_PRODUCT" "$BEAM_HELPER" "$BEAM_EVIDENCE" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$BEAM_EVIDENCE/namespace-run.txt"
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec setpriv --reuid="$1" --regid="$2" --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs env -i PATH=/usr/bin:/bin HOME="$3/home" PYTHONPATH="$4/src:$4" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$3" PRODUCT="$4" HELPER="$5" EVIDENCE="$6" HOST_NETNS="$7" bash "$3/inside.sh"' bash "$(id -u)" "$(id -g)" "$BEAM_STAGE" "$BEAM_PRODUCT" "$BEAM_HELPER" "$BEAM_EVIDENCE" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$BEAM_EVIDENCE/namespace-run.txt"
       - name: Verify final source and model bytes and admit bounded text evidence only
         id: bounded_evidence
         if: always()
