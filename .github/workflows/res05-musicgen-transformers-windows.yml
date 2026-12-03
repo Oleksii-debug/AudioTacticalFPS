@@ -63,7 +63,7 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          python-version: '3.11.9'
           architecture: x64
 
       - name: Admit committed inputs or acquire exact developer qualification inputs
@@ -344,6 +344,7 @@ jobs:
                      'input_receipt_sha256':hashlib.sha256(input_raw).hexdigest(),
                      'input_origin':input_receipt['origin'],
                      'source_scope':'Committed code; separate input receipt binds acquired or committed data.',
+                     'controller_python':sys.version,
                      'runner_image':os.environ.get('ImageVersion')}
           (evidence / 'source.json').write_text(json.dumps(payload, sort_keys=True), encoding='utf-8')
           print(json.dumps(payload, sort_keys=True))

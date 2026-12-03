@@ -1,0 +1,21 @@
+{
+  "source_commit": "ee77e2c7d47272867e88f81ccc44ec13fac00c2b",
+  "production_blob": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+  "scope": "Original production with only the new synthetic stdio regression module overlaid; no model/ASR execution",
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "-B",
+    "scripts/verify_offline.py",
+    "--ci",
+    "--jobs",
+    "1",
+    "tests/test_transcription_stdio.py"
+  ],
+  "exit_code": 1,
+  "seconds": 0.796,
+  "log_sha256": "7178727379121a6690f2cc9978c9a827eef3c8bbe6aab8ae07868c6af2d823eb",
+  "log_bytes": 28233
+}

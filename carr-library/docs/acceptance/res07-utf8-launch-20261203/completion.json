@@ -1,0 +1,119 @@
+{
+  "schema": "res07-isolated-worker-utf8/1",
+  "status": "SOURCE_ACCEPTED",
+  "source_base": "ee77e2c7d47272867e88f81ccc44ec13fac00c2b",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "before_blob": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+      "after_blob": "48fea0d0ec6df370a0d7e466d58245fc09361fde",
+      "bytes": 32273,
+      "sha256": "0373696045b424a433c5c8a901c965996bcd14d90db30113c3bfbfc1119ec3df"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_stdio.py",
+      "before_blob": null,
+      "after_blob": "9a3b9b431a4b9225cd6a8ea014d434b5d3b089e2",
+      "bytes": 4181,
+      "sha256": "1995d25f1f9ab3d0b4cddecdb3b902214dce048436e539bf33e8240a8346d1ce"
+    },
+    {
+      "path": ".github/workflows/res14-owner-local-package.yml",
+      "before_blob": "60075e518fec364604404507ab17f22749e487c0",
+      "after_blob": "133bd5513a7d92eb22be4fc7cbc2a6c7fb2bf634",
+      "bytes": 39181,
+      "sha256": "8e0f0b9fee9372689ca3da629eb04e17b8bc6120dc7ecb54ff611e6b66ab3e8a"
+    },
+    {
+      "path": ".github/workflows/res14-composed-setup-source.yml",
+      "before_blob": "f1dcd6ed4d739e6e19a7d2e4cb93310e11f9aecf",
+      "after_blob": "ee92b7b8a7c8353f4de32aac58dbf798c3c1f29d",
+      "bytes": 8001,
+      "sha256": "11a5abab387c63fe3b5bb20ed8f5f186629ab6b3899342467971a148c01b2243"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before_blob": "20fd00ef72bacc2b676800e607083b99fa1d3411",
+      "after_blob": "f7da4773b95a9575a236bf94c5d395739e614f02",
+      "bytes": 152831,
+      "sha256": "732316b71241705145d960a553b5d4a5a2f9db5f2db2c96d0388af1066c089b0"
+    }
+  ],
+  "runtime_interpreter": "Python3.12.16",
+  "network": "Linux kernel network-deny, owned real synthetic child processes",
+  "baseline": {
+    "production_blob": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+    "new_cases": 2,
+    "outcomes": "2FAIL, utf8_mode0 recorded for ambient PYTHONUTF8=0 and1; Linux stdout alreadyUTF8, not a Windows codepage reproduction"
+  },
+  "intermediate_fixture_failure": {
+    "cases": 2,
+    "reason": "Default settings request TXT only; test expected4outputs. Final test explicitly requests all4formats, assertion unchanged.",
+    "original_log": "fixed-five-modules.log"
+  },
+  "accepted_modules": [
+    {
+      "path": "tests/test_transcription_service.py",
+      "passed": 50
+    },
+    {
+      "path": "tests/test_transcription_terminal_diagnostics.py",
+      "passed": 27
+    },
+    {
+      "path": "tests/test_res07_runtime_finalization.py",
+      "passed": 21
+    },
+    {
+      "path": "tests/test_transcription_cli.py",
+      "passed": 19
+    },
+    {
+      "path": "tests/test_transcription_stdio.py",
+      "passed": 2
+    }
+  ],
+  "accepted_distinct_cases": 119,
+  "accepted_failures": 0,
+  "accepted_skips": 0,
+  "one_green_aggregate": false,
+  "preserved": "-B/-I, exact reviewed interpreter and worker, cwd/environment, stdout/stderr FD, owned synchronous cleanup, budgets, runtime/receipt/Stop guards",
+  "actual_private_asr4c_failure": "Original child exit1 innercause is UNKNOWN; no claim that this source proof identifies its actual exception",
+  "native_windows": "NOT_RUN for this corrected source; private qualifier will bind this public commit and capture existing child diagnostics",
+  "model_asr_inference": "NOT_RUN locally",
+  "logs": {
+    "baseline-command.json": {
+      "bytes": 635,
+      "sha256": "c028c9521dc1463f8cebc33945655f728d5983dcca93f4a06f2c38b4fd45da71"
+    },
+    "baseline-new2.log": {
+      "bytes": 28233,
+      "sha256": "7178727379121a6690f2cc9978c9a827eef3c8bbe6aab8ae07868c6af2d823eb"
+    },
+    "baseline-observed-command.json": {
+      "bytes": 496,
+      "sha256": "db484b54a1677d73603372b61841842e968816bd9b405b877228509d0d2e974d"
+    },
+    "baseline-observed-new2.log": {
+      "bytes": 32659,
+      "sha256": "a6cfd8304e13d4829de8299c4e09518e287011b112bfb417ca66f173ec3d0c71"
+    },
+    "fixed-command.json": {
+      "bytes": 976,
+      "sha256": "e0447f93f02501ebd7c43efbe18231ba53765113e148ac715e08443b7dae6ec5"
+    },
+    "fixed-five-modules.log": {
+      "bytes": 30451,
+      "sha256": "c157867dc29d17189d36472fa2b21f8765ed3c72fb7bf33b36633c1a623bdd07"
+    },
+    "fixed-stdio-command.json": {
+      "bytes": 541,
+      "sha256": "b4a6dcc2ccc4e36d20a60ea4b39c411e668b44cce691d93526b4aa7d1e4aa32c"
+    },
+    "fixed-stdio2-final.log": {
+      "bytes": 1825,
+      "sha256": "05689a91c2131a64cb438ab428a5feedc282f3100eecc0b2f2a5f7f581a79035"
+    }
+  },
+  "review": "Independent peer ACCEPT production48fea and finaltest9a3b9; fixture correction and original failures retained"
+}

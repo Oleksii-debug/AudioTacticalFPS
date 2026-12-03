@@ -1,0 +1,22 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/test_transcription_stdio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] PASSED [ 50%]
+tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-r8ud9jjn/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0]
+0.10s call     tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+0.00s setup    tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0]
+0.00s setup    tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+0.00s teardown tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+============================== 2 passed in 0.39s ===============================
+PASS: tests/test_transcription_stdio.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+Required suites complete: 1; passed=1; failed=0
