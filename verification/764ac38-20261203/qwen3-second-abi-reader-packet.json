@@ -1,0 +1,61 @@
+{
+  "schema": "resonance-qwen3-second-abi-reader/1",
+  "baseline": "f210160ae3257add86dcbb98f59eb8400577dd42",
+  "candidate": "cc3708294bf26d14f4efe9f6e3856bcf903f2d6d",
+  "changes": [
+    {
+      "before": "ARTIFACT_ID = 15777509981",
+      "after": "ARTIFACT_ID = 15779828686"
+    },
+    {
+      "before": "EXPECTED_SIZE = 106744",
+      "after": "EXPECTED_SIZE = 1737213"
+    },
+    {
+      "before": "EXPECTED_SHA = \"7d6e146eefc32bc329f3041d1d06ed2789fcf8ccbaedbf3de6073830993d69f3\"",
+      "after": "EXPECTED_SHA = \"0ac5d015cfae0d71ee9b67a0c5d5fa43aeb99cfa20c8495a2685a045bd68dcb9\""
+    },
+    {
+      "before": "SOURCE = \"24c84d9b39a6244ad9d244a8ec87c64229a17eb0\"",
+      "after": "SOURCE = \"a824edd58e529f0bb11ab44ea56f3d2b0854f2f3\""
+    },
+    {
+      "before": "and 0 <= entry.file_size <= 8 * 1024**2,",
+      "after": "and 0 <= entry.file_size <= 32 * 1024**2,"
+    },
+    {
+      "before": "if name.suffix in (\".json\", \".txt\", \".log\"):",
+      "after": "if name.suffix in (\".json\", \".txt\", \".log\") and name.name != \"abi-child.json\":"
+    },
+    {
+      "before": "required = (\"abi-owner.json\", \"abi-child.json\", \"abi.log\")",
+      "after": "require(\"abi-child.json\" in files, \"The original full child receipt is missing.\")\n              required = (\"abi-owner.json\", \"abi.log\")"
+    },
+    {
+      "before": "\"original_qualification_commit\": SOURCE, \"original_run\": 47214387149,",
+      "after": "\"original_qualification_commit\": SOURCE, \"original_run\": 47216119685,"
+    }
+  ],
+  "exact_forward_inverse": true,
+  "artifact": {
+    "id": 15779828686,
+    "name": "qwen3-stock-conversion-evidence-47216119685",
+    "size_in_bytes": 1737213,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15779828686",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15779828686/zip",
+    "expired": false,
+    "created_at": "2026-12-03T22:20:26Z",
+    "expires_at": "2026-12-17T22:20:26Z",
+    "updated_at": "2026-12-03T22:20:26Z",
+    "digest": "sha256:0ac5d015cfae0d71ee9b67a0c5d5fa43aeb99cfa20c8495a2685a045bd68dcb9",
+    "workflow_run": {
+      "id": 47216119685,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/qwen3-translation-20261203-764ac38",
+      "head_sha": "a824edd58e529f0bb11ab44ea56f3d2b0854f2f3"
+    }
+  },
+  "original_raw": "f6aeb9946f5c66963f8ae6af3501848bb3bc74cd",
+  "retention": "Full5 member CRC/bytecount/SHA. Original full abi-child.json stays in exact artifact; do not dump its large installed-member inventory. Retain original abi.log/owner/source/wheel texts unchanged.32MiB whole archive remains; member maximum equals that archive bound. No extraction/import/execution/weights."
+}

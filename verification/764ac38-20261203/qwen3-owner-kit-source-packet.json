@@ -1,0 +1,33 @@
+{
+  "schema": "resonance-qwen3-owner-kit-source/1",
+  "builder": "e9a64c5ce3d77b456e502e3a356bcf9775fa1743",
+  "tests": "49161b611f426cb5e0054cce2a752674c144ec54",
+  "test_methods": 15,
+  "source_scope": "Pure data packaging, no network/application/model import, exact source/template/provenance/runtime bindings, small13-file ZIP with no GGUF. Full CRC/hash and NEW extraction retained.",
+  "setup_template_packet": "367e08fa0f27e394f85288ee7c1cb4bcb405c949",
+  "template": "900906505ee24d8f158900f0d20eab73bd8b9b74",
+  "powershell": "4b66de1c66db90132000530c4816a63cfe609674",
+  "setup_cmd": "bc8033e7a60fd9708cf50d3eb3108f1fdb50cb35",
+  "start_cmd": "1c41b5f9d124da114e5bd2da34ab93d9e65d4d1a",
+  "guide": "4aca5e05f9be37faf6fde0d3506e0ac374b9bb57",
+  "guide_baseline": "68624a637ba6e4dbfd156fc112ef4ecd745ef4f0",
+  "guide_changes": [
+    {
+      "before": "   http://127.0.0.1:18090. Ключ доступу не потрібний. У вікні перекладу\n   виберіть цей профіль, українську або англійську як мову оригіналу та\n   іншу з цих двох мов як мову перекладу. Автовизначення тут не використовується.\n6. Перегляньте результат, збережіть його та скористайтеся звичайним експортом\n   програми. Вихідний текст залишається окремим від перекладу.\n",
+      "after": "   http://127.0.0.1:18090. Ключ доступу не потрібний; нульовий бюджет для\n   локального перекладу застосовується автоматично. У вікні перекладу виберіть\n   цей профіль і натисніть «Отримати перелік мов (&F)». Окремо погодьте\n   отримання переліку; текст документа на цьому кроці не передається.\n   Після цього виберіть українську або англійську як мову оригіналу та іншу\n   з цих двох мов як мову перекладу. Автовизначення тут не використовується.\n6. Натисніть «Переглянути (&P)» та перевірте точний текст, підключення й мови.\n   Потім натисніть «Перекласти / продовжити (&R)» і окремо погодьте передавання\n   саме цього тексту локальному серверу. Після виконання перевірте й збережіть\n   результат; «Експортувати похідну версію (&E)» створить звичайні вихідні файли\n   програми. Вихідний текст залишається окремим від перекладу.\n"
+    },
+    {
+      "before": "   http://127.0.0.1:18090. No API key is required. In Translation, select this\n   profile and explicit Ukrainian/English source and target languages.\n   Automatic source-language detection is not used on this route.\n6. Review and save the result, then use the application's normal export.\n   The original source remains separate from its translation.\n",
+      "after": "   http://127.0.0.1:18090. No API key is required; the local zero-cost budget\n   is automatic. In Translation, select this profile, press Fetch languages\n   and approve the separate supported-language discovery confirmation. This\n   discovery does not send your document text. Then select explicit Ukrainian\n   and English source/target languages. Automatic detection is not used here.\n6. Press Preview and check the exact text, connection and language pair.\n   Press Translate / resume and separately approve transferring that exact\n   text to the local server. Review and save the completed result, then use\n   Export derivative. The original source remains separate from translation.\n"
+    }
+  ],
+  "peers": {
+    "setup_api_guide": "01e10d913210131fa2ba9ab4a91721933c703636",
+    "builder_tests": "f3d479d9c6ad13389e11c701672b867841dd5065"
+  },
+  "current_consumer_app": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+  "current_consumer_tree": "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+  "converted_input_donor": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+  "converted_identity": "PENDING_ACTUAL_CONVERSION",
+  "execution": "NOT_RUN"
+}

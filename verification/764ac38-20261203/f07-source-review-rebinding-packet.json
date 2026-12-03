@@ -1,0 +1,75 @@
+{
+  "schema": "resonance-source-review-current-identity/1",
+  "status": "READY_SOURCE_REVIEW_NATIVE_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+    "tree": "f00a52ed397723c3234d51fd11d5e1a6d393b731"
+  },
+  "candidate_tree": "dd89430a5470c9639e1ce297ae6296a9bc360180",
+  "branch": "resonance/source-review-identity-20261203-764ac38",
+  "original_failure": {
+    "run": 47218152121,
+    "job": 144652991453,
+    "raw": "e5ce071b38b14a9c0716d3b4341f14a2c5c09ecf",
+    "message": "A reviewed helper differs: scripts/ci_check.py",
+    "native_observations": 0
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/ui/native_source_review_smoke.py",
+      "before": "3652ff0dd5c3eb33957ee16d5084226636be70d8",
+      "after": "c160459aff7d4c0555d182d673f76c169c384ee2",
+      "sha256": "91f96ac1d7db243c71fc08910d77f687e095d7d8dcc7ef0b7ce611777c613984",
+      "bytes": 30059,
+      "transforms": [
+        {
+          "old": "IDENTITY_BLOB = \"5dc6c08d9903be0b5523982cd8291008e7acea3a\"",
+          "new": "IDENTITY_BLOB = \"f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d\""
+        },
+        {
+          "old": "EXPECTED_PYTHON_FILES = 474",
+          "new": "EXPECTED_PYTHON_FILES = 475"
+        }
+      ],
+      "inverse": "EXACT"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "before": "fcaa2cdeb34864084cf896eba4cc27db61d5b124",
+      "after": "64c1b98e0aa45c47f00ce913fe143fe72a88af7c",
+      "sha256": "6434f6c0ac71008bd61402d2dd74550d527d0f4d0e86277b89f65648e820ed1e",
+      "bytes": 9577,
+      "transforms": [
+        {
+          "old": "resonance/ui-locale-candidate-20261203-764ac38]",
+          "new": "resonance/ui-locale-candidate-20261203-764ac38, resonance/source-review-identity-20261203-764ac38]"
+        }
+      ],
+      "inverse": "EXACT"
+    }
+  ],
+  "identity": {
+    "old_ci": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+    "current_ci": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+    "installed_verifier_body": "BYTE_IDENTICAL",
+    "old_count": 474,
+    "current_declared_packaged_python": 475,
+    "count_derivation": "Exact f07 full-tree direct .py children of all27 explicit pyproject packages, matching existing verifier semantics.",
+    "pyproject": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "provider_unchanged": "40f5dcd763d26a7d1ff88b89d52d5f97ddfa2944"
+  },
+  "union": {
+    "before": 3258,
+    "after": 3258,
+    "changed": [
+      ".github/workflows/carr-trusted-client.yml",
+      "carr-library/tests/ui/native_source_review_smoke.py"
+    ],
+    "all_other_leaves": "EXACT",
+    "production": "UNCHANGED"
+  },
+  "gate": "Existing complete24 source modules on both OSes, actual installed trust, EN/UK SourceReview four modal scenarios, and full native book workload; no selection, assertion, dependency, deadline or process change.",
+  "native_claim": "NOT_RUN",
+  "main_ref_mutation": "NONE"
+}

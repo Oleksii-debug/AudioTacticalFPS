@@ -1,0 +1,512 @@
+{
+  "schema": "original-dev4-current-core-companion-source-packet/1",
+  "parent": "79b1c7f88bc6ee3e9706a5e98822401170f8ec2d",
+  "base_tree": "4b8c6558f2abb2dbe91851931be8bc9664c30a75",
+  "compatibility_packet": "a05235fc055d158e87c018134b398d1163cd7660",
+  "actual_original_source_confirmation": "0d634a437efac6c184d4a04e01b4fb5651c1a7fd",
+  "shared_core_binding_packet": "1f1a86917ac0948f41247a30b1264da942d0ae2c",
+  "application": {
+    "commit": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+    "tree": "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+    "python_files": 475,
+    "wheel_archive_members": 564,
+    "installed_members": 563
+  },
+  "historical_input_inspector_application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "unchanged_current_application_voice_and_installer_sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "blob": "184fb64c0e66015455abab882973db95e133a53c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob": "8b4a3a7f9a3645a37730f9c6a285718e825045cd"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "blob": "3b989fba4c7556c8f8102ca8ebc205b043b7495d"
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "d1d9314fd78cec4ece69398949018e8b79977ca9"
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/packaging/dev4_dll_directory_companion.py",
+      "key": "source",
+      "blob": "6f0a54b709dd84ccd72f0f8ece5eb5b64cfa7bf4",
+      "transforms": null
+    },
+    {
+      "path": "carr-library/tests/packaging/test_dev4_dll_directory_companion.py",
+      "key": "tests",
+      "blob": "75a1952ead2cd4336eb77a91772dc1a85d025753",
+      "transforms": null
+    },
+    {
+      "path": "carr-library/scripts/prepare_dev4_owner_pack.py",
+      "key": "builder",
+      "blob": "d516b4c7b53a0b4399cc3499026e9716778a777f",
+      "transforms": [
+        [
+          "GUIDES = (\"START_VOICES_UK.txt\", \"START_VOICES_EN.txt\")\n",
+          "GUIDES = (\"START_VOICES_UK.txt\", \"START_VOICES_EN.txt\")\nCOMPANION = \"carr-library/packaging/dev4_dll_directory_companion.py\"\nCOMPANION_BLOB = \"6f0a54b709dd84ccd72f0f8ece5eb5b64cfa7bf4\"\nEXECUTION_MODE = \"ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION\"\nORIGINAL_BOOTSTRAP_SOURCES = {\n    \"nvda_worker.py\": {\"bytes\":20606,\n        \"sha256\":\"69462fb7ac8b35fb2f20f77de6b2efa7a11390d710dafb4e9bc99fb7148ab935\"},\n    \"windows_runtime.py\": {\"bytes\":1474,\n        \"sha256\":\"d9bb4282c8a19a9e81ebe9c877fac3365572a39c1629d78c83f1b7a0483d8752\"},\n}\n"
+        ],
+        [
+          "for relative in (HERE, *(\"carr-library/packaging/\" + name for name in GUIDES)):",
+          "for relative in (HERE, COMPANION, *(\"carr-library/packaging/\" + name for name in GUIDES)):"
+        ],
+        [
+          "def extend_manifest(candidate, extra):\n",
+          "def reviewed_bootstrap_companion(candidate, original_files, raw, *, authorize_execution=False):\n    \"\"\"Route only the generated manifest through the exact added DLL companion.\"\"\"\n    require(authorize_execution is True and candidate.get(\"trusted_weights\") is True\n            and candidate.get(\"license_accepted\") is True, \"explicit_companion_execution_required\")\n    require(type(raw) is bytes and hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()\n            == COMPANION_BLOB, \"companion_source_changed\")\n    settings = candidate.get(\"settings\")\n    require(type(settings) is dict and settings.get(\"protocol\") == \"nvda-worker-jsonl-pcm24k-v1\"\n            and type(settings.get(\"worker\")) is str, \"original_worker_route\")\n    worker = checked_name(settings[\"worker\"])\n    require(Path(worker).name == \"nvda_worker.py\", \"original_worker_name\")\n    bootstrap = Path(worker).with_name(\"windows_runtime.py\").as_posix()\n    added = Path(worker).with_name(\"resonance_dev4_worker.py\").as_posix()\n    require(added.casefold() not in {name.casefold() for name in original_files}\n            and len(original_files) == full.ADDON_MEMBERS\n            and set(candidate[\"files\"]) == set(original_files)\n            and all(candidate[\"files\"][name] == pin[\"sha256\"] for name, pin in original_files.items()),\n            \"companion_original_inventory\")\n    pins = {}\n    for name, relative in ((\"nvda_worker.py\", worker), (\"windows_runtime.py\", bootstrap)):\n        pin = ORIGINAL_BOOTSTRAP_SOURCES[name]\n        require(original_files.get(relative) == pin and candidate[\"files\"].get(relative) == pin[\"sha256\"],\n                \"exact_original_bootstrap_required\")\n        pins[relative] = dict(pin)\n    result = deepcopy(candidate)\n    result[\"settings\"][\"worker\"] = added\n    original_settings = deepcopy(result[\"settings\"])\n    original_settings[\"worker\"] = worker\n    require(original_settings == settings and\n            {key:value for key,value in result.items() if key != \"settings\"} ==\n            {key:value for key,value in candidate.items() if key != \"settings\"},\n            \"companion_changed_other_fields\")\n    review = {\"schema\":\"resonance-dev4-dll-directory-companion/1\",\n        \"execution_mode\":EXECUTION_MODE, \"status\":\"EXACT_ADDITIONAL_COMPANION_BOUND\",\n        \"original_source_commit\":\"041d51d84467b6774637fefce6249a978e4aa215\",\n        \"original_source_blobs\":{\"nvda_worker.py\":\"15063b06dd0cfbc953de77aeeba4d21c52259fed\",\n                                 \"windows_runtime.py\":\"c3d338e7a2444bfb3f12043318e5a53f85c3605c\"},\n        \"original_source_pins\":pins, \"original_worker\":worker, \"added_worker\":added,\n        \"source_git_blob\":COMPANION_BLOB, \"source_sha256\":hashlib.sha256(raw).hexdigest(),\n        \"source_bytes\":len(raw), \"replaced_symbol\":\"windows_runtime.reset_inherited_dll_directory\",\n        \"verification\":\"GetDllDirectoryW_buffer_value\", \"settings_changed\":[\"worker\"],\n        \"original_file_bytes_unchanged\":True, \"model_weights_changed\":False,\n        \"native_acceptance\":\"PENDING\"}\n    return result, review\n\n\ndef extend_manifest(candidate, extra):\n"
+        ],
+        [
+          "    addon.unlink()\n    extra = {}\n",
+          "    companion_raw = (root / COMPANION).read_bytes()\n    reviewed, compatibility = reviewed_bootstrap_companion(reviewed, originals, companion_raw,\n                                                           authorize_execution=True)\n    addon.unlink()\n    companion_path = original / compatibility[\"added_worker\"]\n    with companion_path.open(\"xb\") as stream:\n        require(stream.write(companion_raw) == len(companion_raw), \"short_companion_write\")\n        stream.flush()\n        os.fsync(stream.fileno())\n    extra = {compatibility[\"added_worker\"]:compatibility[\"source_sha256\"]}\n"
+        ],
+        [
+          "                  \"runtime_review\": execution_review,\n                  \"runtime_qualification\": \"PENDING_INSTALLED_CONSUMER\"}",
+          "                  \"runtime_review\": execution_review, \"runtime_compatibility\": compatibility,\n                  \"execution_mode\":EXECUTION_MODE,\n                  \"runtime_qualification\": \"PENDING_INSTALLED_CONSUMER\"}"
+        ],
+        [
+          "        \"runtime_review\": execution_review,\n        \"payload_execution\": \"NOT_RUN\",",
+          "        \"runtime_review\": execution_review, \"runtime_compatibility\": compatibility,\n        \"execution_mode\":EXECUTION_MODE,\n        \"payload_execution\": \"NOT_RUN\","
+        ],
+        [
+          "                      \"payload_execution\": \"NOT_RUN\", \"model_overlay\": \"NONE\"}))",
+          "                      \"payload_execution\": \"NOT_RUN\", \"model_overlay\": \"NONE\",\n                      \"execution_mode\":EXECUTION_MODE}))"
+        ]
+      ],
+      "compatibility_blob": "75cf2824ae0ba8ac6b5bfc44968e44b948b401a1",
+      "binding_transforms": [
+        [
+          "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+          1
+        ],
+        [
+          "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+          1
+        ],
+        [
+          "    require(base.APPLICATION == APP and base.INPUT_APPLICATION != APP, \"provenance_scope\")",
+          "    require(base.APPLICATION == \"52d8e377992ac68c86cf598cdc3f69d15e66c726\"\n            and base.INPUT_APPLICATION != base.APPLICATION, \"historical_input_inspection_scope\")"
+        ],
+        [
+          "\"consuming_application_commit\": APP, \"consuming_application_tree\": TREE,",
+          "\"consuming_application_commit\": APP, \"consuming_application_tree\": TREE,\n                  \"metadata_inspection_application_commit\":base.APPLICATION,"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_dev4_owner_pack.py",
+      "key": "packTests",
+      "blob": "afda9ec5da65865c48a6394de16f339061055d9b",
+      "transforms": [
+        [
+          "    def test_complete_seal_extract_move_preserves_every_original_byte(self):\n",
+          "    def companion_inputs(self):\n        candidate, observed, originals = self.review_inputs()\n        for index, (name,pin) in enumerate(q.ORIGINAL_BOOTSTRAP_SOURCES.items()):\n            old = f\"runtime/file-{index}.bin\"\n            originals.pop(old)\n            candidate[\"files\"].pop(old)\n            originals[\"runtime/\"+name] = copy.deepcopy(pin)\n            candidate[\"files\"][\"runtime/\"+name] = pin[\"sha256\"]\n        candidate[\"trusted_weights\"] = True\n        candidate[\"settings\"] = {\"python\":\"runtime/file-2.bin\",\"worker\":\"runtime/nvda_worker.py\",\n            \"protocol\":\"nvda-worker-jsonl-pcm24k-v1\",\"nested\":{\"route\":\"original\"}}\n        raw = (PATH.parents[1] / \"packaging/dev4_dll_directory_companion.py\").read_bytes()\n        return candidate, originals, raw\n\n    def test_companion_requires_explicit_existing_execution_and_trust(self):\n        candidate, originals, raw = self.companion_inputs()\n        for flag in (False,None,1,\"true\"):\n            with self.subTest(flag=flag), self.assertRaises(q.Refused):\n                q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=flag)\n        candidate[\"trusted_weights\"] = False\n        with self.assertRaises(q.Refused):\n            q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)\n\n    def test_companion_changes_only_new_manifest_worker_and_preserves_originals(self):\n        candidate, originals, raw = self.companion_inputs()\n        before = copy.deepcopy((candidate,originals))\n        result, review = q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)\n        self.assertEqual((candidate,originals),before)\n        self.assertEqual(result[\"settings\"][\"worker\"],\"runtime/resonance_dev4_worker.py\")\n        original_settings = copy.deepcopy(result[\"settings\"])\n        original_settings[\"worker\"] = candidate[\"settings\"][\"worker\"]\n        self.assertEqual(original_settings,candidate[\"settings\"])\n        self.assertEqual(result[\"files\"],candidate[\"files\"])\n        generated = q.extend_manifest(result,{review[\"added_worker\"]:review[\"source_sha256\"]})\n        self.assertEqual(len(generated[\"files\"]),10221)\n        self.assertTrue(all(generated[\"files\"][name] == pin[\"sha256\"] for name,pin in originals.items()))\n        self.assertEqual(review[\"execution_mode\"],\"ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION\")\n        self.assertEqual(review[\"settings_changed\"],[\"worker\"])\n        self.assertFalse(review[\"model_weights_changed\"])\n        self.assertEqual(review[\"native_acceptance\"],\"PENDING\")\n\n    def test_companion_refuses_each_changed_original_bootstrap_source(self):\n        for name in q.ORIGINAL_BOOTSTRAP_SOURCES:\n            for field,value in ((\"sha256\",\"a\"*64),(\"bytes\",1)):\n                candidate, originals, raw = self.companion_inputs()\n                originals[\"runtime/\"+name][field] = value\n                if field == \"sha256\":\n                    candidate[\"files\"][\"runtime/\"+name] = value\n                with self.subTest(name=name,field=field), self.assertRaises(q.Refused):\n                    q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)\n\n    def test_companion_refuses_unreviewed_source_bytes(self):\n        candidate, originals, raw = self.companion_inputs()\n        for changed in (b\"\",raw+b\"\\n\",bytes([raw[0]^1])+raw[1:]):\n            with self.subTest(size=len(changed)), self.assertRaises(q.Refused):\n                q.reviewed_bootstrap_companion(candidate,originals,changed,authorize_execution=True)\n\n    def test_companion_refuses_original_casefold_collision(self):\n        candidate, originals, raw = self.companion_inputs()\n        pin = originals.pop(\"runtime/file-2.bin\")\n        candidate[\"files\"].pop(\"runtime/file-2.bin\")\n        originals[\"runtime/RESONANCE_DEV4_WORKER.PY\"] = pin\n        candidate[\"files\"][\"runtime/RESONANCE_DEV4_WORKER.PY\"] = pin[\"sha256\"]\n        with self.assertRaises(q.Refused):\n            q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)\n\n    def test_companion_refuses_changed_protocol_or_original_worker_route(self):\n        for field,value in ((\"protocol\",\"different\"),(\"worker\",\"../runtime/nvda_worker.py\"),\n                            (\"worker\",\"runtime/other.py\"),(\"worker\",\"unreviewed/nvda_worker.py\")):\n            candidate, originals, raw = self.companion_inputs()\n            candidate[\"settings\"][field] = value\n            with self.subTest(field=field,value=value), self.assertRaises(q.Refused):\n                q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)\n\n    def test_complete_seal_extract_move_preserves_every_original_byte(self):\n"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualify_dev4_owner_pack.py",
+      "key": "consumer",
+      "blob": "148b4b7709dcf72d68264531505dee94fe77fd46",
+      "transforms": [
+        [
+          "\"\"\"Exercise the exact original dev4 through the unchanged installed CORE.",
+          "\"\"\"Exercise preserved dev4 with its explicit DLL companion through unchanged CORE."
+        ],
+        [
+          "LOG_BYTES = 32 * 1024**2\n",
+          "LOG_BYTES = 32 * 1024**2\nEXECUTION_MODE = \"ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION\"\n"
+        ],
+        [
+          "             SHARED_PATH, PREPARER_PATH, \"carr-library/scripts/qualify_dev4_owner_pack.ps1\")",
+          "             SHARED_PATH, PREPARER_PATH, \"carr-library/scripts/qualify_dev4_owner_pack.ps1\",\n             \"carr-library/packaging/dev4_dll_directory_companion.py\")"
+        ],
+        [
+          "            and record.get(\"model_overlay\") == \"NONE\"\n",
+          "            and record.get(\"model_overlay\") == \"NONE\"\n            and record.get(\"execution_mode\") == EXECUTION_MODE\n"
+        ],
+        [
+          "            and len(expected) == 10224\n",
+          "            and len(expected) == 10225\n"
+        ],
+        [
+          "    require(not os.path.lexists(args.pack.parent / \"prepared-original\")\n",
+          "    compatibility = record.get(\"runtime_compatibility\")\n    manifest, manifest_sha = read_json(args.pack / preparer.MANIFEST)\n    public_source = args.qualification_root / preparer.COMPANION\n    require(type(compatibility) is dict and compatibility.get(\"execution_mode\") == EXECUTION_MODE\n            and compatibility.get(\"status\") == \"EXACT_ADDITIONAL_COMPANION_BOUND\"\n            and compatibility.get(\"source_git_blob\") == preparer.COMPANION_BLOB\n            and compatibility.get(\"verification\") == \"GetDllDirectoryW_buffer_value\"\n            and compatibility.get(\"settings_changed\") == [\"worker\"]\n            and compatibility.get(\"original_file_bytes_unchanged\") is True\n            and compatibility.get(\"model_weights_changed\") is False\n            and blob(public_source.read_bytes()) == preparer.COMPANION_BLOB\n            and compatibility.get(\"source_sha256\") == sha(public_source)\n            and compatibility.get(\"added_worker\") == manifest[\"settings\"][\"worker\"]\n            and manifest_sha == record[\"moved\"][\"manifest_sha256\"],\n            \"The explicit dev4 compatibility execution is not the reviewed companion.\")\n    original_worker = preparer.checked_name(compatibility[\"original_worker\"])\n    added_worker = preparer.checked_name(compatibility[\"added_worker\"])\n    require(Path(original_worker).name == \"nvda_worker.py\"\n            and Path(added_worker) == Path(original_worker).with_name(\"resonance_dev4_worker.py\")\n            and expected[added_worker] == {\"bytes\":compatibility[\"source_bytes\"],\n                                          \"sha256\":compatibility[\"source_sha256\"]}\n            and sha(args.pack / added_worker) == sha(public_source),\n            \"The added worker did not preserve the original worker directory.\")\n    pins = {Path(original_worker).with_name(name).as_posix():pin\n            for name,pin in preparer.ORIGINAL_BOOTSTRAP_SOURCES.items()}\n    require(compatibility.get(\"original_source_pins\") == pins\n            and all(record[\"original_files\"].get(name) == pin for name,pin in pins.items())\n            and all(manifest[\"files\"].get(name) == pin[\"sha256\"] for name,pin in pins.items()),\n            \"An original worker or bootstrap source is not the hash-bound preserved input.\")\n    require(not os.path.lexists(args.pack.parent / \"prepared-original\")\n"
+        ],
+        [
+          "        \"original_files\":10220, \"ready_files\":len(expected)}",
+          "        \"original_files\":10220, \"ready_files\":len(expected),\n        \"execution_mode\":EXECUTION_MODE, \"companion_sha256\":compatibility[\"source_sha256\"]}"
+        ],
+        [
+          "        \"original_dev4_only\":True, \"model_overlay\":\"NONE\", \"nvda_addon_launcher\":\"NOT_RUN\"}",
+          "        \"original_dev4_assets_only\":True, \"model_overlay\":\"NONE\", \"nvda_addon_launcher\":\"NOT_RUN\",\n        \"execution_mode\":EXECUTION_MODE}"
+        ],
+        [
+          "        prepared, result[\"delivery_before\"] = prepared_identity(args, preparer)\n",
+          "        prepared, result[\"delivery_before\"] = prepared_identity(args, preparer)\n        result[\"runtime_compatibility\"] = prepared[\"runtime_compatibility\"]\n"
+        ],
+        [
+          "                  \"complete_native_matrix_cases\": 10}",
+          "                  \"complete_native_matrix_cases\": 10, \"execution_mode\":EXECUTION_MODE}"
+        ],
+        [
+          "                    and child.get(\"completed_cases\") == 10, \"The actual installed original dev4 owner consumer failed.\")",
+          "                    and child.get(\"completed_cases\") == 10\n                    and child.get(\"execution_mode\") == EXECUTION_MODE,\n                    \"The actual installed dev4 compatibility consumer failed.\")"
+        ],
+        [
+          "                          helpers=helpers, actual_original_dev4_execution=\"PASS\", completed_cases=10)",
+          "                          helpers=helpers, actual_original_dev4_execution=\"PASS\", completed_cases=10,\n                          runtime_compatibility=child[\"runtime_compatibility\"])"
+        ],
+        [
+          "actual_original_dev4_execution",
+          "actual_dev4_compatibility_execution",
+          3
+        ]
+      ],
+      "compatibility_blob": "b8399628b65a8cf9adf417913ac903b9dbe9bc85",
+      "binding_transforms": [
+        [
+          "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+          1
+        ],
+        [
+          "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+          1
+        ],
+        [
+          "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",
+          "0a23d0da3164cd93e60d0bc36744ccfdb3d6576d"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualify_dev4_owner_pack.ps1",
+      "key": "ps",
+      "blob": "c305effae7372f69929f727a20ea46d60a4b7569",
+      "transforms": [
+        [
+          "# Actual installed CORE consumer of the exact original supplied dev4.",
+          "# Actual installed CORE consumer of preserved dev4 with its explicit DLL companion."
+        ],
+        [
+          "-or $prepared.model_overlay -ne 'NONE') { throw 'The unchanged original dev4 preparation is not ready.' }",
+          "-or $prepared.model_overlay -ne 'NONE' -or $prepared.execution_mode -ne 'ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION') { throw 'The preserved dev4 companion preparation is not ready.' }"
+        ],
+        [
+          "             'scripts/prepare_owner_engine_core.ps1'):",
+          "             'scripts/prepare_owner_engine_core.ps1','packaging/dev4_dll_directory_companion.py'):"
+        ],
+        [
+          "ready_files=10224;",
+          "ready_files=10225;"
+        ],
+        [
+          "model_overlay='NONE'; nvda_addon_launcher='NOT_RUN'; owner_receipt_sha256=",
+          "model_overlay='NONE'; nvda_addon_launcher='NOT_RUN'; execution_mode='ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION'; runtime_compatibility=$prepared.runtime_compatibility; owner_receipt_sha256="
+        ],
+        [
+          "Write-Output 'PASS: original dev4, complete nine language cases, real cancellation and recovery through installed CORE.'",
+          "Write-Output 'PASS: preserved dev4 with explicit DLL companion, complete nine language cases, real cancellation and recovery through installed CORE.'"
+        ],
+        [
+          "actual_original_dev4_execution",
+          "actual_dev4_compatibility_execution",
+          1
+        ],
+        [
+          "original_dev4_execution='PASS'",
+          "dev4_compatibility_execution='PASS'",
+          1
+        ]
+      ],
+      "compatibility_blob": "fe1814a1015d6979b6f1443a98c0a0c329088fa4",
+      "binding_transforms": [
+        [
+          "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/scripts/bind_dev4_owner_handoff.py",
+      "key": "binder",
+      "blob": "0eb50030b8fde9cd0e77fceda77bce63cde63edb",
+      "transforms": [
+        [
+          "def admit(prepared, qualification, owner, consumer, proof, commit):\n",
+          "def admit(prepared, qualification, owner, consumer, proof, commit):\n    compatibility = prepared.get(\"runtime_compatibility\")\n    require(type(compatibility) is dict\n            and compatibility.get(\"execution_mode\") == EXECUTION_MODE\n            and compatibility.get(\"status\") == \"EXACT_ADDITIONAL_COMPANION_BOUND\"\n            and compatibility.get(\"source_git_blob\") == COMPANION_BLOB\n            and compatibility.get(\"source_sha256\") == COMPANION_SHA256\n            and compatibility.get(\"verification\") == \"GetDllDirectoryW_buffer_value\"\n            and compatibility.get(\"settings_changed\") == [\"worker\"]\n            and compatibility.get(\"original_file_bytes_unchanged\") is True\n            and compatibility.get(\"model_weights_changed\") is False, \"companion_provenance\")\n    for record in (prepared,qualification,owner,consumer):\n        require(record.get(\"execution_mode\") == EXECUTION_MODE\n                and record.get(\"runtime_compatibility\") == compatibility,\n                \"explicit_companion_attribution_required\")\n"
+        ],
+        [
+          "MAX_FILES = 8192\n",
+          "MAX_FILES = 8192\nEXECUTION_MODE = \"ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION\"\nCOMPANION_BLOB = \"6f0a54b709dd84ccd72f0f8ece5eb5b64cfa7bf4\"\nCOMPANION_SHA256 = \"03152340eec383912e6243637b4b3f44499e352bddf1b62a9a9cdf3093226598\"\n"
+        ],
+        [
+          "                     \"carr-library/packaging/START_VOICES_UK.txt\",",
+          "                     \"carr-library/packaging/dev4_dll_directory_companion.py\",\n                     \"carr-library/packaging/START_VOICES_UK.txt\","
+        ],
+        [
+          "        \"moved_before_registration\":True,\"model_overlay\":\"NONE\",\"nvda_addon_launcher\":\"NOT_RUN\",",
+          "        \"moved_before_registration\":True,\"model_overlay\":\"NONE\",\"nvda_addon_launcher\":\"NOT_RUN\",\n        \"execution_mode\":EXECUTION_MODE,\"runtime_compatibility\":prepared[\"runtime_compatibility\"],"
+        ],
+        [
+          "                      \"native_completed_cases\":10,\"model_overlay\":\"NONE\"}))",
+          "                      \"native_completed_cases\":10,\"model_overlay\":\"NONE\",\"execution_mode\":EXECUTION_MODE}))"
+        ],
+        [
+          "10224",
+          "10225",
+          3
+        ],
+        [
+          "actual_original_dev4_execution",
+          "actual_dev4_compatibility_execution",
+          2
+        ],
+        [
+          "\"original_dev4_execution\"",
+          "\"dev4_compatibility_execution\"",
+          1
+        ],
+        [
+          "\"original_dev4_only\"",
+          "\"original_dev4_assets_only\"",
+          1
+        ]
+      ],
+      "compatibility_blob": "a44b1eae9e66dfa1696cb25b0ce792877fcf134e",
+      "binding_transforms": [
+        [
+          "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+          1
+        ],
+        [
+          "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+          1
+        ],
+        [
+          "installed.get(\"installed_python_files\") == 474",
+          "installed.get(\"installed_python_files\") == 475"
+        ],
+        [
+          "installed.get(\"installed_wheel_members\") == 562",
+          "installed.get(\"installed_wheel_members\") == 563"
+        ],
+        [
+          "installed.get(\"wheel_archive_members\") == 563",
+          "installed.get(\"wheel_archive_members\") == 564"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_dev4_owner_handoff.py",
+      "key": "handoffTests",
+      "blob": "cf8923856d69ee89c9e22ff4dd73b5339289dd1e",
+      "transforms": [
+        [
+          "10224",
+          "10225",
+          2
+        ],
+        [
+          "actual_original_dev4_execution",
+          "actual_dev4_compatibility_execution",
+          2
+        ],
+        [
+          "\"original_dev4_execution\"",
+          "\"dev4_compatibility_execution\"",
+          2
+        ],
+        [
+          "\"original_dev4_only\"",
+          "\"original_dev4_assets_only\"",
+          2
+        ],
+        [
+          "    return [prepared,qualification,owner,consumer,proof]\n",
+          "    compatibility = {\"execution_mode\":q.EXECUTION_MODE,\n        \"status\":\"EXACT_ADDITIONAL_COMPANION_BOUND\",\"source_git_blob\":q.COMPANION_BLOB,\n        \"source_sha256\":q.COMPANION_SHA256,\"verification\":\"GetDllDirectoryW_buffer_value\",\n        \"settings_changed\":[\"worker\"],\"original_file_bytes_unchanged\":True,\"model_weights_changed\":False}\n    for record in (prepared,qualification,owner,consumer):\n        record[\"execution_mode\"] = q.EXECUTION_MODE\n        record[\"runtime_compatibility\"] = copy.deepcopy(compatibility)\n    return [prepared,qualification,owner,consumer,proof]\n"
+        ],
+        [
+          "    def test_incomplete_or_excess_native_case_matrix_is_refused(self):\n",
+          "    def test_each_stage_requires_explicit_changed_execution_attribution(self):\n        for index in (0,1,2,3):\n            for value in (None,\"ORIGINAL_UNCHANGED\",\"\"):\n                values = records()\n                if value is None:\n                    values[index].pop(\"execution_mode\")\n                else:\n                    values[index][\"execution_mode\"] = value\n                with self.subTest(index=index,value=value), self.assertRaises(ValueError):\n                    q.admit(*values,COMMIT)\n\n    def test_companion_identity_cannot_be_changed_in_all_receipts_together(self):\n        for field,value in ((\"source_git_blob\",\"0\"*40),(\"source_sha256\",\"0\"*64),\n                            (\"verification\",\"capacity_only\"),(\"settings_changed\",[]),\n                            (\"original_file_bytes_unchanged\",False),(\"model_weights_changed\",True)):\n            values = records()\n            for record in values[:4]:\n                record[\"runtime_compatibility\"][field] = value\n            with self.subTest(field=field), self.assertRaises(ValueError):\n                q.admit(*values,COMMIT)\n\n    def test_missing_or_divergent_companion_receipt_is_refused(self):\n        for index in (0,1,2,3):\n            for missing in (True,False):\n                values = records()\n                if missing:\n                    values[index].pop(\"runtime_compatibility\")\n                else:\n                    values[index][\"runtime_compatibility\"][\"unexpected\"] = \"changed\"\n                with self.subTest(index=index,missing=missing), self.assertRaises(ValueError):\n                    q.admit(*values,COMMIT)\n\n    def test_incomplete_or_excess_native_case_matrix_is_refused(self):\n"
+        ]
+      ],
+      "compatibility_blob": "cc961379c8c061ef704dfda048f74fe8d540cbc1",
+      "binding_transforms": [
+        [
+          "\"installed_python_files\":474,",
+          "\"installed_python_files\":475,"
+        ],
+        [
+          "\"installed_wheel_members\":562,\"wheel_archive_members\":563",
+          "\"installed_wheel_members\":563,\"wheel_archive_members\":564"
+        ],
+        [
+          "((\"installed_python_files\",473),(\"installed_wheel_members\",563),\n                            (\"wheel_archive_members\",562),",
+          "((\"installed_python_files\",474),(\"installed_wheel_members\",564),\n                            (\"wheel_archive_members\",563),"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/packaging/START_VOICES_UK.txt",
+      "key": "guideUK",
+      "blob": "ce6a38777bd3b8b461d18ca210afa75cba04df86",
+      "transforms": [
+        [
+          "Це оригінальний наданий приватний комплект dev4, а не нові моделі й не оновлений NVDA-додаток. Його власний Python та всі модельні файли входять у пакет. Програма використовує окремий локальний процес і не потребує встановлення цих залежностей до основного Python.",
+          "Пакет зберігає всі 10 220 файлів наданого dev4 без змін, зокрема його власний Python та модельні файли. Доданий окремий файл запуску виправляє відому помилку перевірки пошуку DLL у дочірньому процесі Windows. Новий local-model.json обирає саме цей файл; точні хеші та зміну запуску записано в resonance-provenance/original-input.json і qualification.json. Програма використовує окремий локальний процес і не потребує встановлення цих залежностей до основного Python."
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/packaging/START_VOICES_EN.txt",
+      "key": "guideEN",
+      "blob": "ec4a50039391952f1c7658023e7e05497beb41be",
+      "transforms": [
+        [
+          "This is the original supplied private dev4 package, not new model weights or an upgraded NVDA add-on. Its private Python and all admitted model files are included. The application uses a separate local process; these dependencies do not belong in the main application's Python environment.",
+          "The package preserves all 10,220 supplied dev4 files unchanged, including its private Python and admitted model files. One added launch companion corrects the known Windows child DLL-directory verification error. The new local-model.json selects that companion; exact source hashes and the changed execution route are recorded in resonance-provenance/original-input.json and qualification.json. The application uses a separate local process with its included dependencies."
+        ]
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-original-dev4-owner.yml",
+      "key": "ownerWorkflow",
+      "blob": "f273a65356d55e3bbf52f796ece7de85e34f2237",
+      "transforms": [
+        [
+          "name: Original supplied dev4 ready owner pack and installed native qualification",
+          "name: Preserved dev4 with DLL companion and complete installed qualification"
+        ],
+        [
+          "run-name: Original dev4 complete installed consumer /",
+          "run-name: Preserved dev4 compatibility consumer /"
+        ],
+        [
+          "      - carr-library/packaging/START_VOICES_EN.txt\n",
+          "      - carr-library/packaging/START_VOICES_EN.txt\n      - carr-library/packaging/dev4_dll_directory_companion.py\n      - carr-library/tests/packaging/test_dev4_dll_directory_companion.py\n"
+        ],
+        [
+          "              'packaging/START_VOICES_UK.txt','packaging/START_VOICES_EN.txt',",
+          "              'packaging/START_VOICES_UK.txt','packaging/START_VOICES_EN.txt',\n              'packaging/dev4_dll_directory_companion.py',"
+        ],
+        [
+          "              'tests/packaging/test_dev4_private_native_diagnostics.py')",
+          "              'tests/packaging/test_dev4_private_native_diagnostics.py',\n              'tests/packaging/test_dev4_dll_directory_companion.py')"
+        ],
+        [
+          "('test_dev4_owner_pack.py',18),('test_dev4_owner_handoff.py',9),",
+          "('test_dev4_owner_pack.py',24),('test_dev4_owner_handoff.py',12),"
+        ],
+        [
+          "              ('test_dev4_private_native_diagnostics.py',6))",
+          "              ('test_dev4_private_native_diagnostics.py',6),('test_dev4_dll_directory_companion.py',14))"
+        ],
+        [
+          "all74 current private/pack contracts",
+          "all97 current private/pack contracts"
+        ],
+        [
+          "Write-Output 'PASS: original10220 files, metadata-only native admission, sealed ZIP independently extracted and moved. Payload not run.'",
+          "Write-Output 'PASS: original10220 files preserved, explicit DLL companion bound, sealed ZIP independently extracted and moved. Model payload not run.'"
+        ],
+        [
+          "      - name: Exercise original three-profile language matrix with real cancel and recovery",
+          "      - name: Exercise preserved three-profile matrix through the explicit DLL companion"
+        ],
+        [
+          "Write-Output 'PASS: complete10 native cases, post-PCM cancellation, recovery and all original-file identities.'",
+          "Write-Output 'PASS: complete10 native cases through explicit DLL companion, post-PCM cancellation, recovery and all original-file identities.'"
+        ],
+        [
+          "completed_native_cases=10; original_files=10220; model_overlay='NONE'",
+          "completed_native_cases=10; original_files=10220; model_overlay='NONE'; execution_mode='ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION'"
+        ]
+      ],
+      "compatibility_blob": "52693b318b8643a9d98e1e2ed4778c887416f085",
+      "binding_transforms": [
+        [
+          "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+          3
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "key": "coreCurrent",
+      "blob": "f1738b47af17f3a12587cb4cdc732da746aab4e5",
+      "baseline": "18f79042d06839850efa175f5b25b69796d6f143",
+      "binding_transforms": [
+        {
+          "before": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "after": "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+        },
+        {
+          "before": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "after": "f00a52ed397723c3234d51fd11d5e1a6d393b731"
+        },
+        {
+          "before": "assert proof['required_runtime_files'] == 474",
+          "after": "assert proof['required_runtime_files'] == 475"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "key": "sharedCurrent",
+      "blob": "0a23d0da3164cd93e60d0bc36744ccfdb3d6576d",
+      "baseline": "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",
+      "binding_transforms": [
+        {
+          "before": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "after": "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+        },
+        {
+          "before": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "after": "f00a52ed397723c3234d51fd11d5e1a6d393b731"
+        },
+        {
+          "before": "require(len(members) == 563 and",
+          "after": "require(len(members) == 564 and"
+        },
+        {
+          "before": "require(count == 562,",
+          "after": "require(count == 563,"
+        },
+        {
+          "before": "require(identity[\"verify_packaged_python\"](project, selected) == 474,",
+          "after": "require(identity[\"verify_packaged_python\"](project, selected) == 475,"
+        },
+        {
+          "before": "\"installed_python_files\": 474,",
+          "after": "\"installed_python_files\": 475,"
+        }
+      ]
+    }
+  ],
+  "source_contracts": 132,
+  "native_matrix_cases": 10,
+  "original_files": 10220,
+  "ready_files": 10225,
+  "models_changed": false,
+  "execution_mode": "ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION",
+  "payload_execution": "PENDING",
+  "limits_and_observer_and_firewall": "UNCHANGED"
+}

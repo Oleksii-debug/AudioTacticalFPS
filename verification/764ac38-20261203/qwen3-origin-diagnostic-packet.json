@@ -1,0 +1,117 @@
+{
+  "schema": "resonance-qwen3-origin-metadata-diagnostic/1",
+  "base_commit": "fae8e6f128e1c437cc615526ff22906dd83238ca",
+  "base_tree": "dcfd475c8c5cc3d962735de3c600c2bbcc5b7745",
+  "tree": "9578d87117b04bb036426c8b3305461aa18792ce",
+  "paths": [
+    {
+      "path": "carr-library/scripts/qualification/res09/convert_qwen3_offline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc363f607ee9b095769b7e0c596d2f0fc4822c3f"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/own_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4dcab8a84514c00031cda1213b1bed857355cd2b"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cccac8f617421b233c4f73d39ae13b07ab5d351"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b40a3eea3d2eeb18801f7057c803ccd7cf8019d"
+    }
+  ],
+  "changes": {
+    "converter": [
+      {
+        "before": "def origins(upstream, data, installed_inventory):",
+        "after": "def fileless_metadata(data, installed_inventory):\n    \"\"\"Bounded inert stock-module metadata; this never grants origin admission.\"\"\"\n    expected = {\"torch\", \"numpy\", \"transformers\", \"safetensors\", \"tokenizers\", \"sentencepiece\",\n                \"huggingface_hub\", \"jinja2\", \"yaml\", \"tqdm\", \"packaging\", \"regex\", \"fsspec\",\n                \"sympy\", \"networkx\", \"requests\", \"certifi\", \"urllib3\", \"charset_normalizer\", \"idna\", \"filelock\"}\n    prefix = Path(sys.prefix).resolve(strict=True)\n    installed = {Path(item[\"path\"]).as_posix(): item for item in installed_inventory[\"installed_files\"]}\n    files, rows = {}, []\n    def text(value):\n        require(isinstance(value, str) and len(value) <= 512, \"Module metadata string exceeds its bound.\")\n        return value\n    def source_file(value):\n        if not isinstance(value, str) or not value:\n            return None\n        path = Path(value).resolve(strict=True)\n        if not path.is_relative_to(prefix):\n            return \"OUTSIDE_INSTALLED_PREFIX\"\n        key = path.relative_to(prefix).as_posix()\n        if key not in files:\n            require(len(files) < 128, \"Module metadata file inventory exceeds its bound.\")\n            observed = {\"path\": str(path), \"bytes\": data.regular(path).st_size, \"sha256\": data.digest(path)}\n            original = installed.get(key)\n            observed[\"original_wheel\"] = original\n            observed[\"matches_original_wheel\"] = (original is not None\n                and observed[\"bytes\"] == original[\"bytes\"] and observed[\"sha256\"] == original[\"sha256\"])\n            files[key] = observed\n        return key\n    for name, module in sorted(sys.modules.items()):\n        top = name.split(\".\")[0]\n        if top not in expected and top != \"gguf\" and not name.startswith(\"google.protobuf\"):\n            continue\n        if not isinstance(module, types.ModuleType) or vars(module).get(\"__file__\"):\n            continue\n        require(len(rows) < 256, \"Module metadata inventory exceeds its bound.\")\n        cls = type(module)\n        row = {\"name\": text(name), \"type_module\": text(cls.__module__),\n               \"type_name\": text(cls.__qualname__), \"registered\": sys.modules.get(name) is module,\n               \"namespace_paths\": [], \"parents\": [], \"methods\": {}}\n        for value in vars(module).get(\"__path__\", ()):\n            require(len(row[\"namespace_paths\"]) < 16, \"Namespace metadata exceeds its bound.\")\n            path = Path(value).resolve(strict=True)\n            row[\"namespace_paths\"].append(str(path) if path.is_relative_to(prefix) else \"OUTSIDE_INSTALLED_PREFIX\")\n        class_module = sys.modules.get(cls.__module__)\n        row[\"class_module_file\"] = source_file(vars(class_module).get(\"__file__\")) if isinstance(class_module, types.ModuleType) else None\n        for member in (\"__init__\", \"__getattr__\"):\n            method = vars(cls).get(member)\n            if isinstance(method, types.FunctionType):\n                row[\"methods\"][member] = {\"module\": text(method.__module__),\n                    \"source_file\": source_file(method.__code__.co_filename),\n                    \"line\": method.__code__.co_firstlineno}\n        current_name, current = name, module\n        for _ in range(8):\n            if \".\" not in current_name:\n                break\n            parent_name, _, leaf = current_name.rpartition(\".\")\n            parent = sys.modules.get(parent_name)\n            is_module = isinstance(parent, types.ModuleType)\n            row[\"parents\"].append({\"name\": text(parent_name), \"module\": is_module,\n                \"direct_binding\": is_module and vars(parent).get(leaf) is current,\n                \"current_registered\": sys.modules.get(current_name) is current,\n                \"file\": source_file(vars(parent).get(\"__file__\")) if is_module else None})\n            if not is_module:\n                break\n            current_name, current = parent_name, parent\n        rows.append(row)\n    value = {\"scope\": \"DIAGNOSTIC_METADATA_ONLY_NO_ADMISSION\", \"rows\": rows, \"files\": files}\n    require(len(json.dumps(value, ensure_ascii=True).encode(\"ascii\")) <= 256 * 1024,\n            \"Complete module metadata exceeds its bound.\")\n    return value\n\n\ndef origins(upstream, data, installed_inventory):"
+      },
+      {
+        "before": "        report[\"loaded_origins_before\"] = origins(args.upstream, data, report[\"installed_before\"])\n",
+        "after": "        report[\"fileless_module_metadata\"] = fileless_metadata(data, report[\"installed_before\"])\n        print(json.dumps({\"stock_fileless_module_metadata\": report[\"fileless_module_metadata\"]}, ensure_ascii=True), flush=True)\n        report[\"loaded_origins_before\"] = origins(args.upstream, data, report[\"installed_before\"])\n"
+      }
+    ],
+    "owner": [
+      {
+        "before": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+        "after": "fc363f607ee9b095769b7e0c596d2f0fc4822c3f"
+      }
+    ],
+    "binder": [
+      {
+        "before": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+        "after": "fc363f607ee9b095769b7e0c596d2f0fc4822c3f"
+      }
+    ],
+    "workflow": [
+      {
+        "before": "name: Official Qwen3 stock conversion",
+        "after": "name: Qwen3 stock-origin ABI diagnostic"
+      },
+      {
+        "before": "branches: [\"resonance/qwen3-translation-20261203-764ac38\"]",
+        "after": "branches: [\"resonance/qwen3-origin-diagnostic-20261203-764ac38\"]"
+      },
+      {
+        "before": "    timeout-minutes: 190",
+        "after": "    timeout-minutes: 60"
+      },
+      {
+        "before": "      contents: write",
+        "after": "      contents: read"
+      },
+      {
+        "before": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+        "after": "fc363f607ee9b095769b7e0c596d2f0fc4822c3f"
+      },
+      {
+        "before": "c34e06c3a5938aa02c43f368ab2bc620c3d409ee",
+        "after": "4dcab8a84514c00031cda1213b1bed857355cd2b"
+      },
+      {
+        "before": "a2743354c9269e2a90d004ec09687ae35cb0947b",
+        "after": "0cccac8f617421b233c4f73d39ae13b07ab5d351"
+      },
+      {
+        "before": "      - name: Acquire exactly the thirteen official model data files under measured space admission\n        timeout-minutes: 65\n        run: |\n          set -euo pipefail\n          helper=\"$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09\"\n          python -I -B -X utf8 \"$helper/prepare_qwen3_conversion.py\" acquire \\\n            --metadata \"$helper/qwen3-input-metadata.json\" --metadata-sha256 \"$Q3_METADATA_SHA\" \\\n            --phase model --output \"$Q3_ROOT/official-model\" --receipt \"$Q3_EVIDENCE/model-acquisition.json\" 2>&1\n      - name: Convert the unchanged official safetensors directly to bounded native Q8 shards offline\n        timeout-minutes: 32\n        run: |\n          set -euo pipefail\n          helper=\"$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09\"\n          host_netns=\"$(readlink /proc/self/ns/net)\"\n          sudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B \"$helper/namespace_qwen3.py\" \\\n            \"$(id -u)\" \"$(id -g)\" \"$host_netns\" \"$Q3_BOOTSTRAP\" \"$helper/own_qwen3_conversion.py\" \\\n            convert --python \"$Q3_ROOT/venv/bin/python\" --upstream \"$GITHUB_WORKSPACE/upstream\" \\\n            --metadata \"$helper/qwen3-input-metadata.json\" --wheels \"$Q3_ROOT/wheels\" --host-netns \"$host_netns\" \\\n            --receipt \"$Q3_EVIDENCE/conversion-owner.json\" --child-receipt \"$Q3_EVIDENCE/conversion-child.json\" \\\n            --log \"$Q3_EVIDENCE/conversion.log\" --scratch \"$Q3_ROOT/conversion-scratch\" \\\n            --inputs \"$Q3_ROOT/official-model\" --output \"$Q3_ROOT/converted\"\n      - name: Rehash and move the converted inputs without a second model copy\n        timeout-minutes: 8\n        run: |\n          set -euo pipefail\n          helper=\"$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09\"\n          python -I -B -X utf8 \"$helper/retain_qwen3_conversion.py\" \\\n            --metadata \"$helper/qwen3-input-metadata.json\" \\\n            --owner-receipt \"$Q3_EVIDENCE/conversion-owner.json\" --child-receipt \"$Q3_EVIDENCE/conversion-child.json\" \\\n            --converted \"$Q3_ROOT/converted\" --official-model \"$Q3_ROOT/official-model\" \\\n            --output \"$Q3_ROOT/private-inputs\" --receipt \"$Q3_EVIDENCE/private-input-retention.json\" \\\n            --qualification-commit \"$GITHUB_SHA\"\n          git diff --exit-code HEAD --\n      - name: Retain converted inputs privately pending actual Windows quality qualification\n        timeout-minutes: 18\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py \\\n            --repository \"$GITHUB_REPOSITORY\" --application-repository Oleksii-debug/AudioTacticalFPS \\\n            --application-commit \"$Q3_APPLICATION\" --artifact-dir \"$Q3_ROOT/private-inputs\" \\\n            --manifest \"$Q3_ROOT/private-inputs/private-handoff-manifest.json\" \\\n            --receipt \"$Q3_EVIDENCE/private-input-publication.json\"\n",
+        "after": ""
+      }
+    ]
+  },
+  "prior_failure": {
+    "run": 47220584762,
+    "job": 144661459573,
+    "raw": "b96c624c2d8c6cf3e73395b4e8336f795f3a2921",
+    "source31": "PASS",
+    "abi_origin": "FAIL",
+    "model_weights": "NOT_ACQUIRED",
+    "artifact": {
+      "id": 15781362142,
+      "bytes": 1737250,
+      "sha256": "55690b389980cac145adf5d9606c3a1130a6b66162d86840d8f5a33861930439"
+    }
+  },
+  "scope": [
+    "Entire original origins admission and all model/framework/audit predicates are byte-identical.",
+    "Add metadata for every selected imported fileless/namespace module: exact name/type, registered direct parent chains, concrete constructor/getattr/class files and original installed wheel bytes/hashes.",
+    "No arbitrary module import, getattr lookup, object repr, frame locals or private payload.",
+    "All metadata bounded to256 modules/128 files/256KiB; printed and retained before unchanged refusal.",
+    "ABI-only workflow removes all four model acquisition/conversion/retention/publication steps; read-only token; original31 source cases remain."
+  ],
+  "proof": {
+    "full_leaf_union": 3266,
+    "changed_paths": 4,
+    "all_source_readbacks": true,
+    "all_unique_forward_inverse": true
+  },
+  "execution": "NOT_RUN"
+}

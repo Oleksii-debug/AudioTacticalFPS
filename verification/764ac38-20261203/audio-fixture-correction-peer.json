@@ -1,0 +1,26 @@
+{
+  "schema": "resonance-source-peer/1",
+  "scope": "Two manifest-authority Modal test doubles only",
+  "application": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+  "observations": [
+    "Both complete candidates fetched independently from GitHub.",
+    "Each differs from its exact current application baseline only by one 98-character SetYesNoLabels method insertion before ShowModal.",
+    "Inverse removal recovers the complete baseline byte-for-byte; all original test bodies/assertions unchanged.",
+    "Production consent callers already invoke SetYesNoLabels for localized Yes/No buttons; the fixture records the labels and returns success like the wx API.",
+    "No production, model, renderer, consent result or negative-guard change."
+  ],
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_res01_dialog_manifest_authority.py",
+      "before": "1f961a7320e586372e5a447e6d5e3cecbe13d96b",
+      "after": "68b1484024d065532fbe4aae30b835062160b13a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_manifest_authority.py",
+      "before": "b93fd21c737f83743227b227459b4c2bd4f6c592",
+      "after": "104bf73d3e32b2ce14d282bd3f4c46b8639be070"
+    }
+  ],
+  "verdict": "SOURCE_REVIEW_CLEAR",
+  "execution": "NOT_RUN_BY_REVIEWER"
+}

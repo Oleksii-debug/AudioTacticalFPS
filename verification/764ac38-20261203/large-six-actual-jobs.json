@@ -1,0 +1,453 @@
+{
+  "schema": "resonance-large-current-six-job-retention/1",
+  "application": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "run": 47195643309,
+  "status": "ALL6_JOBS_PASS",
+  "jobs": [
+    {
+      "id": 144572858313,
+      "name": "windows-2022 actual 513 MiB legacy playback queue",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the current portable wheel and exact declared test dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require installed historical archive, current migration and admission contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "raw_log_blob": "f9f5757029d2c5c1798807811f3a96370520c071",
+      "legacy_actual_json": {
+        "status": "PASS",
+        "fixture": "physically_written_pcm16",
+        "bytes": 537919532,
+        "frames": 268959744,
+        "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+        "selected_mib": 513,
+        "required_free_bytes": 6450839904,
+        "observed_initial_free_bytes": 157762174976,
+        "phases_seconds": {
+          "create_empty_base": 0.219,
+          "write_physical_pcm": 1.14,
+          "hash_original": 0.563,
+          "verify_actual_historical_backup": 2.25,
+          "restore_inert_history": 8.984,
+          "upgrade_restored_catalog": 0.016,
+          "review_retained_history": 2.329,
+          "import_current_managed_queue": 7.859,
+          "verify_current_queue": 1.125,
+          "complete_backup": 18.328,
+          "verify_complete_backup": 5.703,
+          "restore_complete_under_new_root": 10.047,
+          "review_relocated_queue": 1.125,
+          "hash_final_retained_pcm": 0.594
+        },
+        "checks": [
+          "restore leaves historical queue inactive",
+          "restore preserves exact old queue bytes",
+          "actual retained historical input exceeds 512 MiB",
+          "saved order and historical coordinate survive explicit import",
+          "old controls and device do not become current settings",
+          "current project retains exact raw provenance",
+          "current PCM is a separate unaliased retained file",
+          "relocated managed queue preserves exact typed state",
+          "relocated project preserves original provenance bytes",
+          "relocated history preserves raw queue independently",
+          "relocated PCM matches every original byte"
+        ],
+        "historical_backup": "PASS",
+        "explicit_current_import": "PASS",
+        "complete_rebackup": "PASS",
+        "actual_audio_output": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "four_gib_capacity": "NOT_RUN"
+      }
+    },
+    {
+      "id": 144572858989,
+      "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "raw_log_blob": "26db9ab7756357c9c15d6ea02d814600a30aa56b",
+      "legacy_actual_json": null
+    },
+    {
+      "id": 144572858997,
+      "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "raw_log_blob": "07084324cb17195cb3758b3e12caa5525708ca58",
+      "legacy_actual_json": null
+    },
+    {
+      "id": 144572859057,
+      "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the current portable wheel and exact declared test dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require installed historical archive, current migration and admission contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "raw_log_blob": "b85b29c0aad4f6a8e4991cc1a4887620c2c17604",
+      "legacy_actual_json": {
+        "status": "PASS",
+        "fixture": "physically_written_pcm16",
+        "bytes": 537919532,
+        "frames": 268959744,
+        "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+        "selected_mib": 513,
+        "required_free_bytes": 6450839904,
+        "observed_initial_free_bytes": 90612985856,
+        "phases_seconds": {
+          "create_empty_base": 0.092,
+          "write_physical_pcm": 2.909,
+          "hash_original": 0.276,
+          "verify_actual_historical_backup": 1.102,
+          "restore_inert_history": 6.573,
+          "upgrade_restored_catalog": 0.008,
+          "review_retained_history": 1.136,
+          "import_current_managed_queue": 7.427,
+          "verify_current_queue": 0.558,
+          "complete_backup": 12.843,
+          "verify_complete_backup": 2.755,
+          "restore_complete_under_new_root": 9.257,
+          "review_relocated_queue": 0.544,
+          "hash_final_retained_pcm": 0.274
+        },
+        "checks": [
+          "restore leaves historical queue inactive",
+          "restore preserves exact old queue bytes",
+          "actual retained historical input exceeds 512 MiB",
+          "saved order and historical coordinate survive explicit import",
+          "old controls and device do not become current settings",
+          "current project retains exact raw provenance",
+          "current PCM is a separate unaliased retained file",
+          "relocated managed queue preserves exact typed state",
+          "relocated project preserves original provenance bytes",
+          "relocated history preserves raw queue independently",
+          "relocated PCM matches every original byte"
+        ],
+        "historical_backup": "PASS",
+        "explicit_current_import": "PASS",
+        "complete_rebackup": "PASS",
+        "actual_audio_output": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "four_gib_capacity": "NOT_RUN"
+      }
+    },
+    {
+      "id": 144572859149,
+      "name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "raw_log_blob": "9a2339c502d0fbf11ceacdb33ff7d6da4812a60d",
+      "legacy_actual_json": null
+    },
+    {
+      "id": 144572859218,
+      "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "raw_log_blob": "b96f1eb2d9c4b887059046eaee1e28375fe3d8bb",
+      "legacy_actual_json": null
+    }
+  ],
+  "scope": "Windows/Linux installed-package acceptance for2048MiB TXT/PDF,257/129MiB TXT/PDF and actual513MiB retained historical PCM queue.",
+  "measurement_limit": "The four large-source scripts save detailed actual-size.json only to their retained artifacts; those bodies are not included in these logs and still need data-only retention. Both513MiB actual JSON receipts are included.",
+  "no_new_execution": true
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "resonance-qwen3-native-module-origin-repair/1",
+  "parent": "a824edd58e529f0bb11ab44ea56f3d2b0854f2f3",
+  "tree": "dcfd475c8c5cc3d962735de3c600c2bbcc5b7745",
+  "paths": [
+    {
+      "path": "carr-library/scripts/qualification/res09/convert_qwen3_offline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8f7bf827e78d432939e3e82a4850a4184a26e8a"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/own_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c34e06c3a5938aa02c43f368ab2bc620c3d409ee"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2743354c9269e2a90d004ec09687ae35cb0947b"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebe38a1badd82882e0235a7d247dd48aeaf22597"
+    }
+  ],
+  "original": {
+    "run": 47216119685,
+    "job": 144645970578,
+    "raw": "f6aeb9946f5c66963f8ae6af3501848bb3bc74cd",
+    "artifact": {
+      "id": 15779828686,
+      "name": "qwen3-stock-conversion-evidence-47216119685",
+      "size_in_bytes": 1737213,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15779828686",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15779828686/zip",
+      "expired": false,
+      "created_at": "2026-12-03T22:20:26Z",
+      "expires_at": "2026-12-17T22:20:26Z",
+      "updated_at": "2026-12-03T22:20:26Z",
+      "digest": "sha256:0ac5d015cfae0d71ee9b67a0c5d5fa43aeb99cfa20c8495a2685a045bd68dcb9",
+      "workflow_run": {
+        "id": 47216119685,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/qwen3-translation-20261203-764ac38",
+        "head_sha": "a824edd58e529f0bb11ab44ea56f3d2b0854f2f3"
+      }
+    },
+    "recovered": "31b49cffcf873e9485d2b87cdfd5f200dffe2362",
+    "reader_raw": "33bfc237100623eab6c957c67c78e331b9e82df4",
+    "cause": "origins() rejects the actual fileless native torch._C._autograd at line308, after complete exact27 audit and real frameworks() returned.",
+    "source26": "PASS",
+    "model_acquisition": "NOT_RUN",
+    "conversion": "NOT_RUN",
+    "owned_cleanup": true,
+    "full_child_receipt_scope": "Original8,158,059B child remains in the exact artifact; its complete CRC/hash was verified, not emitted as raw text."
+  },
+  "primary_sources": [
+    {
+      "repository": "pytorch/pytorch",
+      "revision": "6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0",
+      "path": "torch/csrc/autograd/init.cpp",
+      "retained_blob": "ce1163748e9fb47c80abf57c1208180c15ef2289"
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "revision": "6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0",
+      "path": "torch/csrc/Module.cpp",
+      "retained_blob": "abb3d97c9b93eefb66c0c079642323850a9c5bad"
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "revision": "6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0",
+      "path": "torch/_VF.py",
+      "retained_blob": "c6b63c511959616aeb787f4303015241057201de"
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "revision": "6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0",
+      "path": "torch/__init__.py",
+      "retained_blob": "f52060e97133cfb19326b694dc2fa174d06576e0"
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "revision": "6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0",
+      "path": "torch/nn/functional.py",
+      "retained_blob": "707fc04f7e734789e4172ce8d2ee6b40e0bf8f67"
+    }
+  ],
+  "deltas": [
+    {
+      "baseline": "b793ffa79f39969debd0602efe4583219da14884",
+      "candidate": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+      "changes": [
+        {
+          "before": "import importlib.util\n",
+          "after": "import importlib.util\nimport importlib.machinery\n"
+        },
+        {
+          "before": "import time\n",
+          "after": "import time\nimport types\n"
+        },
+        {
+          "before": "def origins(upstream, data):\n    expected = {\"torch\", \"numpy\", \"transformers\", \"safetensors\", \"tokenizers\", \"sentencepiece\",\n                \"huggingface_hub\", \"jinja2\", \"yaml\", \"tqdm\", \"packaging\", \"regex\", \"fsspec\",\n                \"sympy\", \"networkx\", \"requests\", \"certifi\", \"urllib3\", \"charset_normalizer\", \"idna\", \"filelock\"}\n    prefix, gguf_root = Path(sys.prefix).resolve(strict=True), upstream / \"gguf-py\"\n    result = {}\n    for name, module in sorted(sys.modules.items()):\n        top = name.split(\".\")[0]\n        if top not in expected and top != \"gguf\" and not name.startswith(\"google.protobuf\"):\n            continue\n        allowed_root = gguf_root if top == \"gguf\" else prefix\n        path = getattr(module, \"__file__\", None)\n        if path:\n            location = Path(path).resolve(strict=True)\n            require(location.is_relative_to(allowed_root), \"Source-shadowed conversion import: \" + name)\n            result[name] = {\"path\": str(location), \"sha256\": data.digest(location)}\n        else:\n            paths = [Path(item).resolve(strict=True) for item in getattr(module, \"__path__\", ())]\n            require(paths and all(item.is_relative_to(allowed_root) for item in paths),\n                    \"Source-shadowed conversion namespace: \" + name)\n            result[name] = {\"namespace_paths\": [str(item) for item in paths]}\n    return result\n\n",
+          "after": "def audited_origin(path, prefix, installed, data):\n    path = Path(path).resolve(strict=True)\n    require(path.is_relative_to(prefix), \"Native origin escaped the installed prefix.\")\n    expected = installed.get(path.relative_to(prefix).as_posix())\n    require(expected is not None and data.regular(path).st_size == expected[\"bytes\"]\n            and data.digest(path) == expected[\"sha256\"], \"Native origin is not an audited original wheel member.\")\n    return {\"path\": str(path), \"sha256\": expected[\"sha256\"]}\n\n\ndef native_module_origin(name, module, prefix, installed, data):\n    \"\"\"Admit only live children registered by the already audited torch._C.\"\"\"\n    require(isinstance(module, types.ModuleType), \"Fileless runtime object is not a module.\")\n    chain, current_name, current = [], name, module\n    while \".\" in current_name:\n        parent_name, _, leaf = current_name.rpartition(\".\")\n        parent = sys.modules.get(parent_name)\n        require(isinstance(parent, types.ModuleType) and vars(parent).get(leaf) is current\n                and sys.modules.get(current_name) is current,\n                \"Fileless native child is not directly registered by its actual parent.\")\n        chain.append(current_name)\n        filename = vars(parent).get(\"__file__\")\n        if filename is not None:\n            require(parent_name == \"torch._C\" and isinstance(filename, str)\n                    and any(filename.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES),\n                    \"Fileless child has no exact native-extension owner.\")\n            result = audited_origin(filename, prefix, installed, data)\n            result.update(native_extension_parent=parent_name, registered_chain=chain)\n            return result\n        current_name, current = parent_name, parent\n    raise RuntimeError(\"Unadmitted fileless runtime module.\")\n\n\ndef vf_module_origin(module, prefix, installed, data):\n    \"\"\"Torch2.2.1's explicit Python proxy for its native VariableFunctions.\"\"\"\n    torch = sys.modules.get(\"torch\")\n    native = sys.modules.get(\"torch._C\")\n    require(isinstance(torch, types.ModuleType) and isinstance(native, types.ModuleType)\n            and vars(torch).get(\"_C\") is native and vars(torch).get(\"_VF\") is module\n            and sys.modules.get(\"torch._VF\") is module and isinstance(module, types.ModuleType),\n            \"The exact Torch VF proxy is not registered by its real parents.\")\n    cls = type(module)\n    require(cls.__name__ == \"VFModule\" and cls.__module__ == \"torch._VF\"\n            and vars(module).get(\"vf\") is vars(native).get(\"_VariableFunctions\")\n            and vars(native).get(\"_VariableFunctions\") is not None,\n            \"The Torch VF proxy differs from its native function owner.\")\n    torch_file = vars(torch).get(\"__file__\")\n    require(isinstance(torch_file, str), \"Torch package origin is missing.\")\n    source = Path(torch_file).resolve(strict=True).parent / \"_VF.py\"\n    source_record = audited_origin(source, prefix, installed, data)\n    for name in (\"__init__\", \"__getattr__\"):\n        method = vars(cls).get(name)\n        require(isinstance(method, types.FunctionType) and method.__module__ == \"torch._VF\"\n                and Path(method.__code__.co_filename).resolve(strict=True) == source\n                and method.__globals__.get(\"torch\") is torch,\n                \"The exact VF proxy method source or native binding changed.\")\n    filename = vars(native).get(\"__file__\")\n    require(isinstance(filename, str)\n            and any(filename.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES),\n            \"The VF function owner is not the audited native extension.\")\n    return {\"python_proxy\": \"torch._VF.VFModule\", \"source\": source_record,\n            \"native_extension\": audited_origin(filename, prefix, installed, data)}\n\n\ndef origins(upstream, data, installed_inventory):\n    expected = {\"torch\", \"numpy\", \"transformers\", \"safetensors\", \"tokenizers\", \"sentencepiece\",\n                \"huggingface_hub\", \"jinja2\", \"yaml\", \"tqdm\", \"packaging\", \"regex\", \"fsspec\",\n                \"sympy\", \"networkx\", \"requests\", \"certifi\", \"urllib3\", \"charset_normalizer\", \"idna\", \"filelock\"}\n    prefix, gguf_root = Path(sys.prefix).resolve(strict=True), upstream / \"gguf-py\"\n    installed = {Path(item[\"path\"]).as_posix(): item for item in installed_inventory[\"installed_files\"]}\n    result = {}\n    for name, module in sorted(sys.modules.items()):\n        top = name.split(\".\")[0]\n        if top not in expected and top != \"gguf\" and not name.startswith(\"google.protobuf\"):\n            continue\n        allowed_root = gguf_root if top == \"gguf\" else prefix\n        if name == \"torch._VF\":\n            result[name] = vf_module_origin(module, prefix, installed, data)\n            continue\n        path = vars(module).get(\"__file__\")\n        if path:\n            location = Path(path).resolve(strict=True)\n            require(location.is_relative_to(allowed_root), \"Source-shadowed conversion import: \" + name)\n            result[name] = {\"path\": str(location), \"sha256\": data.digest(location)}\n        else:\n            paths = [Path(item).resolve(strict=True) for item in vars(module).get(\"__path__\", ())]\n            if paths:\n                require(all(item.is_relative_to(allowed_root) for item in paths),\n                        \"Source-shadowed conversion namespace: \" + name)\n                result[name] = {\"namespace_paths\": [str(item) for item in paths]}\n            else:\n                result[name] = native_module_origin(name, module, prefix, installed, data)\n    return result\n\n"
+        },
+        {
+          "before": "report[\"loaded_origins_before\"] = origins(args.upstream, data)",
+          "after": "report[\"loaded_origins_before\"] = origins(args.upstream, data, report[\"installed_before\"])"
+        },
+        {
+          "before": "report[\"loaded_origins_after\"] = origins(args.upstream, data)",
+          "after": "report[\"loaded_origins_after\"] = origins(args.upstream, data, report[\"installed_before\"])"
+        }
+      ]
+    },
+    {
+      "baseline": "04f32079fcfdcad2f53c46802de494622757628b",
+      "candidate": "c34e06c3a5938aa02c43f368ab2bc620c3d409ee",
+      "changes": [
+        {
+          "before": "CHILD_BLOB = \"b793ffa79f39969debd0602efe4583219da14884\"",
+          "after": "CHILD_BLOB = \"c8f7bf827e78d432939e3e82a4850a4184a26e8a\""
+        },
+        {
+          "before": "def main():\n",
+          "after": "def failure_tail(path):\n    \"\"\"Transport only a bounded owned offline child tail as inert JSON text.\"\"\"\n    record = {\"owned_child_log_tail\": None, \"maximum_tail_bytes\": 65536}\n    try:\n        if path.exists():\n            with path.open(\"rb\") as stream:\n                size = os.fstat(stream.fileno()).st_size\n                stream.seek(max(0, size - 65536))\n                raw = stream.read(65536)\n            record.update(log_bytes=size, owned_child_log_tail=raw.decode(\"utf-8\", errors=\"replace\"))\n    except OSError as error:\n        record[\"tail_error_type\"] = type(error).__name__\n    return json.dumps(record, ensure_ascii=True, allow_nan=False).replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n\n\ndef main():\n"
+        },
+        {
+          "before": "    if failure is not None:\n        raise failure\n",
+          "after": "    if failure is not None:\n        print(failure_tail(args.log), flush=True)\n        raise failure\n"
+        }
+      ]
+    },
+    {
+      "baseline": "b2dd8389936c09e5ccf2bb314c90076ff3ab4c95",
+      "candidate": "a2743354c9269e2a90d004ec09687ae35cb0947b",
+      "changes": [
+        {
+          "before": "b793ffa79f39969debd0602efe4583219da14884",
+          "after": "c8f7bf827e78d432939e3e82a4850a4184a26e8a"
+        }
+      ]
+    },
+    {
+      "baseline": "e9edc5937e6f57de3f522c300f0ea224ea7c11eb",
+      "candidate": "ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da",
+      "import": {
+        "before": "import time\n",
+        "after": "import time\nimport types\n"
+      },
+      "added_before_main": "\n    def _native_origin_fixture(self, root):\n        prefix = root / \"prefix\"\n        package = prefix / \"torch\"\n        package.mkdir(parents=True)\n        init = package / \"__init__.py\"\n        init.write_bytes(b\"# synthetic package origin\\n\")\n        extension = package / (\"_C\" + converter.importlib.machinery.EXTENSION_SUFFIXES[0])\n        extension.write_bytes(b\"synthetic immutable native-origin witness; never imported\")\n        torch = types.ModuleType(\"torch\")\n        torch.__file__ = str(init)\n        native = types.ModuleType(\"torch._C\")\n        native.__file__ = str(extension)\n        native._VariableFunctions = object()\n        child = types.ModuleType(\"torch._C._autograd\")\n        nested = types.ModuleType(\"torch._C._autograd.profiler\")\n        torch._C, native._autograd, child.profiler = native, child, nested\n        modules = {\"torch\": torch, \"torch._C\": native, child.__name__: child, nested.__name__: nested}\n        installed = {path.relative_to(prefix).as_posix(): {\"path\": path.relative_to(prefix).as_posix(),\n                     \"bytes\": path.stat().st_size, \"sha256\": data.digest(path)} for path in (init, extension)}\n        return prefix, package, modules, installed, child, nested\n\n    def test_registered_native_children_anchor_to_original_extension_bytes(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            prefix, _, modules, installed, child, nested = self._native_origin_fixture(Path(temporary))\n            with patch.object(converter, \"sys\", Namespace(modules=modules, prefix=str(prefix))):\n                direct = converter.native_module_origin(child.__name__, child, prefix, installed, data)\n                deep = converter.native_module_origin(nested.__name__, nested, prefix, installed, data)\n            self.assertEqual(\"torch._C\", direct[\"native_extension_parent\"])\n            self.assertEqual([child.__name__], direct[\"registered_chain\"])\n            self.assertEqual([nested.__name__, child.__name__], deep[\"registered_chain\"])\n            self.assertEqual(data.digest(Path(direct[\"path\"])), direct[\"sha256\"])\n\n    def test_unbound_nonmodule_nonextension_and_unhashed_native_origins_refuse(self):\n        for case in (\"unbound\", \"nonmodule\", \"nonextension\", \"outside\", \"changed\"):\n            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:\n                root = Path(temporary)\n                prefix, package, modules, installed, child, _ = self._native_origin_fixture(root)\n                selected = child\n                if case == \"unbound\":\n                    selected = types.ModuleType(child.__name__)\n                    modules[child.__name__] = selected\n                elif case == \"nonmodule\":\n                    selected = Namespace()\n                elif case == \"nonextension\":\n                    source = package / \"ordinary.py\"\n                    source.write_bytes(b\"# ordinary Python cannot own native child modules\\n\")\n                    modules[\"torch._C\"].__file__ = str(source)\n                elif case == \"outside\":\n                    outside = root / (\"outside\" + converter.importlib.machinery.EXTENSION_SUFFIXES[0])\n                    outside.write_bytes(b\"outside witness\")\n                    modules[\"torch._C\"].__file__ = str(outside)\n                else:\n                    installed[next(key for key in installed if \"_C.\" in key)][\"sha256\"] = \"0\" * 64\n                with patch.object(converter, \"sys\", Namespace(modules=modules, prefix=str(prefix))):\n                    with self.assertRaises(RuntimeError):\n                        converter.native_module_origin(child.__name__, selected, prefix, installed, data)\n\n    def test_exact_vf_proxy_requires_python_source_and_native_function_identity(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            prefix, package, modules, installed, _, _ = self._native_origin_fixture(Path(temporary))\n            source = package / \"_VF.py\"\n            source.write_text(\n                \"class VFModule(types.ModuleType):\\n\"\n                \"    def __init__(self, name):\\n\"\n                \"        super().__init__(name)\\n\"\n                \"        self.vf = torch._C._VariableFunctions\\n\"\n                \"    def __getattr__(self, attr):\\n\"\n                \"        return getattr(self.vf, attr)\\n\", encoding=\"utf-8\")\n            namespace = {\"__name__\": \"torch._VF\", \"types\": types, \"torch\": modules[\"torch\"]}\n            exec(compile(source.read_bytes(), str(source), \"exec\"), namespace)\n            proxy = namespace[\"VFModule\"](\"torch._VF\")\n            modules[\"torch._VF\"] = modules[\"torch\"]._VF = proxy\n            installed[\"torch/_VF.py\"] = {\"path\": \"torch/_VF.py\", \"bytes\": source.stat().st_size, \"sha256\": data.digest(source)}\n            with patch.object(converter, \"sys\", Namespace(modules=modules, prefix=str(prefix))):\n                result = converter.vf_module_origin(proxy, prefix, installed, data)\n                self.assertEqual(\"torch._VF.VFModule\", result[\"python_proxy\"])\n                self.assertEqual(data.digest(source), result[\"source\"][\"sha256\"])\n                original = proxy.vf\n                proxy.vf = object()\n                with self.assertRaisesRegex(RuntimeError, \"native function owner\"):\n                    converter.vf_module_origin(proxy, prefix, installed, data)\n                proxy.vf = original\n                type(proxy).__getattr__ = lambda self, name: None\n                with self.assertRaisesRegex(RuntimeError, \"method source\"):\n                    converter.vf_module_origin(proxy, prefix, installed, data)\n\n    def test_ordinary_file_and_namespace_origin_checks_stay_inside_prefix(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            root = Path(temporary)\n            prefix = root / \"prefix\"\n            package = prefix / \"numpy\"\n            package.mkdir(parents=True)\n            source = package / \"__init__.py\"\n            source.write_bytes(b\"# ordinary fixture\\n\")\n            module = types.ModuleType(\"numpy\")\n            module.__file__ = str(source)\n            with patch.object(converter, \"sys\", Namespace(modules={\"numpy\": module}, prefix=str(prefix))):\n                result = converter.origins(root, data, {\"installed_files\": []})\n                self.assertEqual(data.digest(source), result[\"numpy\"][\"sha256\"])\n                del module.__file__\n                module.__path__ = [str(package)]\n                self.assertEqual([str(package)], converter.origins(root, data, {\"installed_files\": []})[\"numpy\"][\"namespace_paths\"])\n                module.__path__ = [str(root)]\n                with self.assertRaisesRegex(RuntimeError, \"namespace\"):\n                    converter.origins(root, data, {\"installed_files\": []})\n\n    def test_failed_child_tail_is_bounded_json_not_workflow_commands(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            path = Path(temporary) / \"child.log\"\n            path.write_bytes(b\"A\" * 70000 + b\"\\n::error::not a workflow command\\n##[warning]inert\\n\")\n            encoded_tail = owner.failure_tail(path)\n            self.assertNotIn(\"::\", encoded_tail)\n            self.assertNotIn(\"##[\", encoded_tail)\n            result = json.loads(encoded_tail)\n            self.assertEqual(path.stat().st_size, result[\"log_bytes\"])\n            self.assertLessEqual(len(result[\"owned_child_log_tail\"].encode()), 65536)\n            self.assertTrue(result[\"owned_child_log_tail\"].endswith(\"##[warning]inert\\n\"))\n",
+      "original13_methods_exact": true,
+      "total18": true
+    },
+    {
+      "baseline": "c7e58e45581a748cc049ebf2d9614a001cd42250",
+      "candidate": "ebe38a1badd82882e0235a7d247dd48aeaf22597",
+      "changes": [
+        {
+          "before": "all26 finite contracts",
+          "after": "all31 finite contracts"
+        },
+        {
+          "before": "b793ffa79f39969debd0602efe4583219da14884",
+          "after": "c8f7bf827e78d432939e3e82a4850a4184a26e8a"
+        },
+        {
+          "before": "04f32079fcfdcad2f53c46802de494622757628b",
+          "after": "c34e06c3a5938aa02c43f368ab2bc620c3d409ee"
+        },
+        {
+          "before": "b2dd8389936c09e5ccf2bb314c90076ff3ab4c95",
+          "after": "a2743354c9269e2a90d004ec09687ae35cb0947b"
+        },
+        {
+          "before": "e9edc5937e6f57de3f522c300f0ea224ea7c11eb",
+          "after": "ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da"
+        },
+        {
+          "before": "(\"carr-library/tests/packaging/test_qwen3_conversion.py\",13)",
+          "after": "(\"carr-library/tests/packaging/test_qwen3_conversion.py\",18)"
+        },
+        {
+          "before": "assert result.testsRun == 26",
+          "after": "assert result.testsRun == 31"
+        },
+        {
+          "before": "{\"status\":\"PASS\",\"tests\":26,",
+          "after": "{\"status\":\"PASS\",\"tests\":31,"
+        }
+      ]
+    }
+  ],
+  "guards": {
+    "native": "Only ModuleType, direct vars(parent)[leaf] and sys.modules identity through exact torch._C whose extension file matches a hashed original installed member.",
+    "vf": "One exact stock VFModule proxy, direct torch parent and native VariableFunctions identity, both Python method co_filename/global Torch binding and original installed _VF.py hash; same original native extension.",
+    "ordinary": "Existing file and namespace prefix rules preserved; no generic fileless or missing path bypass.",
+    "diagnostics": "After actual owned cleanup, failure-only last65536 bytes of the already-retained offline child log emitted as JSON with GitHub command characters escaped; original log and FAIL unchanged.",
+    "execution": "NOT_RUN; original ABI,27 closure,model13,stock conversion,network/deadlines retained."
+  }
+}

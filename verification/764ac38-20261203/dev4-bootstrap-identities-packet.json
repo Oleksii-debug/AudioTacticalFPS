@@ -1,0 +1,46 @@
+{
+  "schema": "original-dev4-bootstrap-inventory-private-projection/1",
+  "parent": "e3f3f5040239f283162981448baafde0e2948709",
+  "tree": "48a93027600619325da2990252b4f7a669db0f40",
+  "original_reader": "a6c96081f2ab0a315040bbd1956b326a8962e5d7",
+  "original_tests": "fbf417812c4c4d00aba00708a221d3178c496c86",
+  "original_workflow": "29ee628a260206e721037bb8b2a149f8fecdcd65",
+  "sources": {
+    "helper": "9980a52e1b6ec8ced5a5a2f270dd427f0975eda9",
+    "tests": "0c56cd0318b69a5b7bb1b331ab59faf25ef503c1",
+    "workflow": "1a2e24c8a4e1a65fea9247ab7e5257183857fcdf"
+  },
+  "transforms": [
+    [
+      "from pathlib import Path\n",
+      "from pathlib import Path, PurePosixPath\n"
+    ],
+    [
+      "def inspect(path,base):\n",
+      "def bootstrap_inventory(value):\n    \"\"\"Project only the two original source identities into the private report.\"\"\"\n    require(type(value) is dict and type(value.get(\"candidate_settings\")) is dict\n            and type(value.get(\"files\")) is list and type(value.get(\"archive_prefix\")) is str)\n    worker = value[\"candidate_settings\"].get(\"worker\")\n    require(type(worker) is str and worker.endswith(\"/nvda_worker.py\")\n            and not PurePosixPath(worker).is_absolute() and \"..\" not in PurePosixPath(worker).parts\n            and \"\\\\\" not in worker)\n    bootstrap = str(PurePosixPath(worker).with_name(\"windows_runtime.py\"))\n    result = {}\n    for role, relative in ((\"worker\", worker), (\"bootstrap\", bootstrap)):\n        name = value[\"archive_prefix\"] + relative\n        matches = [row for row in value[\"files\"] if type(row) is dict and row.get(\"path\") == name]\n        require(len(matches) == 1)\n        row = matches[0]\n        require(type(row.get(\"bytes\")) is int and 0 < row[\"bytes\"] <= 1024**2\n                and type(row.get(\"sha256\")) is str and len(row[\"sha256\"]) == 64\n                and all(character in \"0123456789abcdef\" for character in row[\"sha256\"]))\n        result[role] = {\"path\": name, \"bytes\": row[\"bytes\"], \"sha256\": row[\"sha256\"]}\n    return result\n\n\ndef inspect(path,base):\n"
+    ],
+    [
+      "                selected[name] = {key:value[key] for key in keys if key in value}\n    return {\"schema\":",
+      "                selected[name] = {key:value[key] for key in keys if key in value}\n                if name == \"metadata/original-metadata.json\":\n                    selected[name][\"original_bootstrap_inventory\"] = bootstrap_inventory(value)\n    return {\"schema\":"
+    ]
+  ],
+  "workflow_transforms": [
+    [
+      "('test_dev4_failure_reader.py',5)",
+      "('test_dev4_failure_reader.py',9)"
+    ],
+    [
+      "all34 private-boundary contracts",
+      "all38 private-boundary contracts"
+    ]
+  ],
+  "existing_boundary_contracts": 34,
+  "new_contracts": 4,
+  "scope": "Data-only exact two original worker/bootstrap inventory records into the existing private body. Same original diagnostic ZIP, all member hashes/CRC, visibility guards, no payload execution, unchanged download/publication. Original worker hash already matches public 041d source. Bootstrap hash still to be observed.",
+  "private_source_archive": {
+    "release": 468405417,
+    "asset": 829233428,
+    "bytes": 1594613,
+    "sha256": "2b39c759d5f99d1a3b080a7ad3fcc360749b97b34dde804d8bf75cf14ccfc3d1"
+  }
+}

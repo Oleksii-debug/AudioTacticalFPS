@@ -1,0 +1,54 @@
+{
+  "schema": "original-dev4-bootstrap-failure-and-source-identity/1",
+  "actual_native": {
+    "commit": "79b1c7f88bc6ee3e9706a5e98822401170f8ec2d",
+    "run": 47209167675,
+    "job": 144621603629,
+    "status": "FAIL",
+    "source_contracts": 109,
+    "installed_CORE18": "PASS",
+    "registered_profile_reopened": true,
+    "discovery_exit": 0,
+    "selected_profiles": 3,
+    "completed_native_cases": 0,
+    "stderr": {
+      "bytes": 1235,
+      "sha256": "5afbebe3c250c1d4c262b10482d9908fe517eb2a43da114de4d4d67e7cb31deb"
+    },
+    "concrete_public_source_cause": "Original nvda_worker.py line16 calls original windows_runtime.py; its line30 incorrectly treats zero-size GetDllDirectoryW return capacity as nonempty returned text.",
+    "raw": "0aa8d901cdeac8e8515cb46bcc657ead6e99dd24",
+    "cleanup": {
+      "owned_firewall_rules": 28,
+      "remaining_rules": 0,
+      "original_profiles_restored": true,
+      "status": "PASS"
+    }
+  },
+  "actual_private_data_only_confirmation": {
+    "commit": "ae7291e932c99332a57769ee3ceb514332d03693",
+    "run": 47216974471,
+    "job": 144648941177,
+    "status": "PASS",
+    "contracts": 38,
+    "verified_archive_files": 24,
+    "payload_execution": "NOT_RUN",
+    "private_projection_release": 468432805,
+    "private_body_sha256": "3ac28404bc9520a48c08b5856d4429b340564b7c7906dbb5d500a9c6e2e3163e",
+    "raw": "792f0c51f71be5f5409bbdbcce487c580e4262ad"
+  },
+  "source_match": {
+    "public_repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+    "public_commit": "041d51d84467b6774637fefce6249a978e4aa215",
+    "worker": {
+      "git_blob": "15063b06dd0cfbc953de77aeeba4d21c52259fed",
+      "bytes": 20606,
+      "sha256": "69462fb7ac8b35fb2f20f77de6b2efa7a11390d710dafb4e9bc99fb7148ab935"
+    },
+    "bootstrap": {
+      "git_blob": "c3d338e7a2444bfb3f12043318e5a53f85c3605c",
+      "bytes": 1474,
+      "sha256": "d9bb4282c8a19a9e81ebe9c877fac3365572a39c1629d78c83f1b7a0483d8752"
+    }
+  },
+  "next": "Explicit additional DLL-directory buffer-read companion; preserve all10220 supplied files. Actual corrected native qualification remains pending."
+}

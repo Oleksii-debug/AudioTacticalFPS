@@ -1,0 +1,71 @@
+{
+  "schema": "resonance-audio-confirmation-fixture-correction/1",
+  "base_application": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+  "base_tree": "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+  "candidate_tree": "25441eb1dd684c0e7d0fe54e4e0fb93db5ca91f8",
+  "branch": "resonance/voice-fixture-source-20261203-764ac38",
+  "changes": [
+    {
+      "path": "carr-library/tests/audio/test_res01_dialog_manifest_authority.py",
+      "before": "1f961a7320e586372e5a447e6d5e3cecbe13d96b",
+      "after": "68b1484024d065532fbe4aae30b835062160b13a",
+      "bytes": 6354,
+      "sha256": "fee165c701f788a8b2bf70aeb4b093a4a98a5b4028e2c9da33cd2fb3aab4f5b4",
+      "transforms": [
+        {
+          "before": "    def ShowModal(self):\n",
+          "after": "    def SetYesNoLabels(self, yes, no):\n        self.yes_no_labels = (yes, no)\n        return True\n    def ShowModal(self):\n",
+          "count": 1
+        }
+      ],
+      "inverse": "EXACT",
+      "all_original_test_bodies": "BYTE_IDENTICAL"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_manifest_authority.py",
+      "before": "b93fd21c737f83743227b227459b4c2bd4f6c592",
+      "after": "104bf73d3e32b2ce14d282bd3f4c46b8639be070",
+      "bytes": 7651,
+      "sha256": "a23a31657a7fe760b4beed1044dcdbc40dc6bd7ec9dff985ced40de23ab2d829",
+      "transforms": [
+        {
+          "before": "    def ShowModal(self):\n",
+          "after": "    def SetYesNoLabels(self, yes, no):\n        self.yes_no_labels = (yes, no)\n        return True\n    def ShowModal(self):\n",
+          "count": 1
+        }
+      ],
+      "inverse": "EXACT",
+      "all_original_test_bodies": "BYTE_IDENTICAL"
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/resonance-voice-fixture-source.yml",
+    "blob": "d0958af34fe6c74263b8a66d6e26556ea5e3a5bb",
+    "bytes": 7805,
+    "sha256": "5071c16bab96b107dbc2f7f3880d8bec8ac5436021b2adba431f47bd6588d0be",
+    "complete_expected_modules": {
+      "tests/audio/test_res01_dialog_manifest_authority.py": 68,
+      "tests/audio/test_res01_named_manifest_authority.py": 64
+    },
+    "os": [
+      "windows-2022",
+      "ubuntu-24.04"
+    ],
+    "executor": "unchanged ci_check.py --jobs2; original600-second owner and offline/source policy",
+    "numpy": "2.4.6 as original failed Windows lock70203838",
+    "model_or_native_execution": "NOT_RUN"
+  },
+  "full_tree_union": {
+    "before": 3258,
+    "after": 3259,
+    "changed_existing": 2,
+    "added": 1,
+    "all_other_leaf_modes_types_hashes_exact": true
+  },
+  "production_changed": false,
+  "original_test_bodies_and_assertions": "BYTE_IDENTICAL",
+  "original_failure": "05992206a0b26982043368a1f7a9be4f322f00df",
+  "fixture_peer": "d30151eeded0c2563c34e59669270bab5f8848b0",
+  "execution": "PENDING_SOURCE_GATE",
+  "refs": "UNCHANGED"
+}

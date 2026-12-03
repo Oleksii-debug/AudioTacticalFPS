@@ -1,0 +1,36 @@
+{
+  "schema": "resonance-literal-prompt-actual-failure/1",
+  "application": "22367b93ae73f5f90dd347c10a859e4cf87a3378",
+  "qualification": "08cbb7c168c59a105113338a6b3b46011ee2e4d3",
+  "run": 47215957015,
+  "job": 144645406158,
+  "status": "FAIL_LITERAL_SOURCE_BOUNDARY",
+  "source_contracts": "PASS_69_AND_ORIGINAL_SELECTED_SUITES",
+  "actual_cases_passed": [
+    "P01",
+    "P02"
+  ],
+  "failure_case": "P03",
+  "observed_reference": {
+    "after": "BEGIN\n",
+    "before": "END"
+  },
+  "cause": "Closing anchor END occurs twice in the whole caller instruction; strict resolution correctly refuses it.",
+  "unchanged_native_probe": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+  "artifact": {
+    "id": 15778664823,
+    "bytes": 64785,
+    "sha256": "4c10002cbe0506802887901b03655280caf1f90440bae011c6cd3206ac469b79",
+    "members": 39
+  },
+  "complete_artifact_blob": "459b374838d63efb4cc722880d3f71e4fe5aa8ef",
+  "reader_log_blob": "4832408ffd2b1ff64bd49a5cfa08b331b06371ec",
+  "reader": {
+    "commit": "5f8e5e61d84b79da324a129e332b25bc5df51d65",
+    "run": 47219397340,
+    "job": 144657328928,
+    "status": "PASS_COMPLETE_DATA_ONLY_READ"
+  },
+  "error": "ValueError: A narration boundary must identify one exact source position.",
+  "next": "Deterministic caller-supplied indexed source-lines protocol; no further prompt-only replay."
+}

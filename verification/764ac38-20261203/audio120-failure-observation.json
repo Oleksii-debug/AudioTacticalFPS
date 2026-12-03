@@ -1,0 +1,128 @@
+{
+  "schema": "resonance-audio120-original-evidence/1",
+  "status": "ORIGINAL_FAILURE_RECOVERED",
+  "application_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "original_run": 47195643280,
+  "original_job": 144572859504,
+  "reader": {
+    "commit": "5288734e36ce7ba11ec759f4a7172929c9b126f5",
+    "run": 47218589864,
+    "job": 144654509449,
+    "conclusion": "SUCCESS",
+    "source": "230074155f2ba666672a24350d52324ffb261b61",
+    "peer": "6a2943810712f6277be91fd2641f101f5badc693"
+  },
+  "original_artifact": {
+    "id": 15778816711,
+    "bytes": 314851,
+    "sha256": "f88d66fbfa0c9885899f5f75bcb0f25414f83da1316a13003a0840be65dad67a",
+    "members": 36,
+    "files": 36,
+    "all_member_bytes_sha256_crc_read": true
+  },
+  "retained": {
+    "full_decoded_reader_log": "39d6c76dadb0603332bafa584e9608a9fb46db86",
+    "full_decoded_reader_log_utf8_sha256": "5aa645d69f302161ffbca44ca40cd2f30e7758f714f8f3e3e79e3c1b9f6be057",
+    "complete_projection": "a2610f17f716ee1a0b8b1cbcff09607959a251fb",
+    "junit": {
+      "bytes": 3814913,
+      "sha256": "724d95ec4ca4c1d4c8962bb5eb8430658349b7f57e5d857b2217f816dd15c0b7"
+    }
+  },
+  "original_regression_step": {
+    "completed_at": "2026-12-03T22:08:37Z",
+    "conclusion": "failure",
+    "name": "Run provider safety, source integrity and audio recovery regressions",
+    "number": 15,
+    "started_at": "2026-12-03T20:42:38Z"
+  },
+  "collection": {
+    "collected": 22965,
+    "limit_utf16_units": 32767,
+    "max_assignment_utf16_units_with_nul": 14159,
+    "max_value_utf16_units_with_nul": 14139,
+    "oversized_count": 0,
+    "oversized_labels": []
+  },
+  "actual_testcase_records": {
+    "errors": 0,
+    "failures": 121,
+    "passed": 22254,
+    "skipped": 590,
+    "tests": 22965
+  },
+  "declared_suite_counts": {
+    "errors": 0,
+    "failures": 121,
+    "skipped": 590,
+    "tests": 22999
+  },
+  "declared_minus_actual_testcases": 34,
+  "counter_difference": "PRESERVED_UNRESOLVED: current primary pytest9.0.2 counts report events separately from finalized testcase nodes; no new green/count claim.",
+  "failure_groups": {
+    "tests.assistant.test_res09_local_header_budget": 1,
+    "tests.audio.test_res01_dialog_manifest_authority": 64,
+    "tests.audio.test_res01_named_manifest_authority": 56
+  },
+  "failure_causes": [
+    {
+      "count": 1,
+      "cause": "Stale301-second LLM test expectation; f07e already contains reviewed27-case600-bound fixture."
+    },
+    {
+      "count": 120,
+      "cause": "Two test-only Modal doubles lack actual production SetYesNoLabels;64 Omni+56 named registration cases fail before their existing manifest-authority assertions."
+    }
+  ],
+  "complete_skip_reasons": {
+    "POSIX FIFO and alarm test": 4,
+    "platform refuses directory handles at open": 4,
+    "Pre-open same-size writes with restored mtime need separate native Windows qualification.": 1,
+    "Pre-open same-size overwrite with restored mtime requires native Windows qualification.": 1,
+    "Replacing an open file depends on Windows sharing flags.": 1,
+    "Filesystem aliases this name.": 4,
+    "Filesystem rejects this name.": 2,
+    "FIFO not available on this platform.": 18,
+    "Case-insensitive filesystem.": 2,
+    "POSIX byte-name test.": 2,
+    "Filesystem does not expose the requested mode change.": 16,
+    "POSIX SIGINT delivery; native Windows cancellation is separately probed.": 1,
+    "Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.": 2,
+    "POSIX os.replace injection": 2,
+    "POSIX replacement test; Windows retains a deny-write/delete handle": 1,
+    "Windows payload readers exclude these writers; separately tested": 4,
+    "Windows uses its native device gate": 1,
+    "Windows reports no audio output device.": 1,
+    "Actual ffplay dummy-device probe requires an installed POSIX ffplay.": 1,
+    "POSIX descriptor/path replacement injection": 5,
+    "POSIX same-size mutation injection": 1,
+    "POSIX external writer fault injection; Windows native leases tested separately": 112,
+    "External mutation fault injection is POSIX-specific": 112,
+    "POSIX dummy sink; native WinMM requires separate acceptance": 3,
+    "Standalone runtime-copy probe is POSIX only": 30,
+    "Native Windows write denial requires separate qualification": 1,
+    "could not import 'mido': No module named 'mido'": 9,
+    "Requires standalone POSIX FFmpeg runtime copy": 6,
+    "Explicit native fixture opt-in required": 12,
+    "Windows denied the injected modification while the stage was open.": 3,
+    "POSIX special-file fixture": 2,
+    "POSIX link fixture": 2,
+    "POSIX FIFO test": 1,
+    "Windows write/delete exclusion has a separate test": 192,
+    "Requires an explicitly supplied private Linux tmpfs": 11,
+    "POSIX FIFO/symlink race": 6,
+    "Windows holds an exclusive-to-writers input handle.": 3,
+    "POSIX absolute-path optimization": 3,
+    "POSIX symlink semantics": 4,
+    "Portable name can be created on POSIX": 3,
+    "POSIX replacement diagnostic; Windows denies writers.": 1
+  },
+  "scope": [
+    "All22965 collected testcase records are present; original suite time5149.496s, no aggregate job timeout.",
+    "First14 original native/source steps PASS, step15 FAIL, subsequent installed smoke skipped.",
+    "590 original skip outcomes remain recorded; no zero-skip/full-audio acceptance is asserted.",
+    "No model, audio, native or pytest execution was repeated by this inspection."
+  ],
+  "new_fixture_source": "PENDING_ACTUAL132_GATE",
+  "main_ref_changed": false
+}

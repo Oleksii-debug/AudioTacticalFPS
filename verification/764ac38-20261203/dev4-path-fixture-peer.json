@@ -1,0 +1,31 @@
+{
+  "schema": "dev4-canonical-argv-fixture-peer/1",
+  "status": "PASS_SOURCE_REVIEW",
+  "packet": "49c50b7d9442f3e3a59f3229c3ad9d37cc094ae2",
+  "baseline": "75a1952ead2cd4336eb77a91772dc1a85d025753",
+  "candidate": "161827536ad1010cc79d2f0f6fd7fddc48430bba",
+  "sha256": "6d188e18d8583142eee559ca971075c0df7160bc0c539f0f7e1736dd464fda67",
+  "bytes": 9939,
+  "forward_inverse": "EXACT_ONE_REPLACEMENT",
+  "tests": 14,
+  "findings": [
+    "The production run_original explicitly resolves the original worker path with strict=True before assigning sys.argv[0].",
+    "Only expected fixture argv0 now uses the same canonical existing-file spelling; every remaining argv argument, original-source byte check, callback restoration and all14 tests remain unchanged.",
+    "No product, workflow, ownership, timeout, file identity or model change."
+  ],
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "original_failure": {
+    "run": 47221620610,
+    "job": 144665051822,
+    "commit": "90d1fcab229ce209318ab4118b70228ba6587b1e",
+    "raw": "8d8417b94ae13bc2baafda90346531ce5e32c317",
+    "stage": "SOURCE_CONTRACTS_BEFORE_PRIVATE_ACCESS",
+    "failure": "New fixture compared unresolved temporary8.3 pathname with the production wrapper's correctly resolved original worker pathname.",
+    "passed_current_contracts": 96,
+    "failed_current_contracts": 1,
+    "unchanged_observer_contracts": "NOT_REACHED",
+    "actual_fresh_windows_DLL_child": "PASS",
+    "private_input_access": "NOT_RUN",
+    "model_execution": "NOT_RUN"
+  }
+}

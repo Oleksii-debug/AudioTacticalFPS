@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-qwen3-owner-kit-source-peer/1",
+  "verdict": "NO_CONCRETE_SOURCE_API_BLOCKER",
+  "reviewed": [
+    {
+      "path": "packaging/build_qwen3_owner_kit.py",
+      "git_blob": "e9a64c5ce3d77b456e502e3a356bcf9775fa1743",
+      "bytes": 23248,
+      "sha256": "9ca0454fb7deff18cc47bd1b25b5d87b0e350039c8b8498964065dff0d20bf05"
+    },
+    {
+      "path": "tests/packaging/test_qwen3_owner_kit.py",
+      "git_blob": "49161b611f426cb5e0054cce2a752674c144ec54",
+      "bytes": 9785,
+      "sha256": "f60312e82f37ef49712e512baf3c21aa686b54630e93c824a95c0b6ac25ccbf5"
+    },
+    {
+      "path": "scripts/qualification/res09/retain_qwen3_conversion.py",
+      "git_blob": "b2dd8389936c09e5ccf2bb314c90076ff3ab4c95",
+      "bytes": 8148,
+      "sha256": "53ae848f285998e053dbf7a80da54381bad7b48cb28549dc8932415d4b269610"
+    }
+  ],
+  "source_chain": {
+    "prior_setup_peer": "01e10d913210131fa2ba9ab4a91721933c703636",
+    "template": "900906505ee24d8f158900f0d20eab73bd8b9b74",
+    "guide": "4aca5e05f9be37faf6fde0d3506e0ac374b9bb57",
+    "retained_conversion_producer": "b2dd8389936c09e5ccf2bb314c90076ff3ab4c95",
+    "producer_child": "b793ffa79f39969debd0602efe4583219da14884",
+    "old_runtime_lock": "fe41486242086f745062a45c06d460fbad36c749"
+  },
+  "checked": [
+    "Exact donor545 application/tree, official model/revision, stock b6000 source1358 and27-wheel receipt fields align with the retained producer.",
+    "Tensor/NumPy and Q8 preflight keys plus two native network-denial rows align with the actual child producer; no missing or renamed field found.",
+    "Generated source lock and exactly two template placeholders match inputs(), _files(), prepare() and run() of reviewed900906.",
+    "Finite kit has12 data/support files plus one manifest=13 ZIP files; GGUF shards remain separately supplied and are individually rehashed before and after packaging.",
+    "All original notices and b6000 archive bytes are retained; complete ZIP inventory/hash/ordinary-file admission and exclusive fresh extraction precede readiness.",
+    "Fifteen stdlib contracts call real builder APIs and use ordinary synthetic files; rendered setup is compiled without importing application/model modules."
+  ],
+  "caller_boundary": [
+    "Run the15-contract module in a fresh stdlib-only process, as its no-application-import assertion requires.",
+    "The converted-input root is the downloaded retained asset set only; the producer's private-handoff-manifest.json is deliberately not a delivered payload and is not admitted there.",
+    "Actual converted shard identities, conversion provenance SHA, qualification source tree and current consumer application must be supplied by the later caller; none is inferred by this review."
+  ],
+  "tests_count": 15,
+  "compile_or_contract_execution": "NOT_RUN",
+  "conversion_or_windows_native": "NOT_RUN",
+  "model_quality": "NOT_REVIEWED",
+  "files_or_refs_mutated": false
+}
