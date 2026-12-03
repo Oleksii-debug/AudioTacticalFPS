@@ -147,3 +147,14 @@ def test_physical_receipt_gate(tmp_path, fault):
     assert (result.returncode == 0) == (fault is None), result.stdout + result.stderr
     if fault is None:
         assert all(f"{count} PASS" in result.stdout for count in (64, 15, 14))
+
+
+@pytest.mark.parametrize("module", [
+    "test_res01_omnivoice_reference_runtime_matrix",
+    "test_res01_source_provenance",
+    "test_res01_preflight_language_evidence",
+])
+def test_received_omnivoice_matrix_is_selected(module):
+    _, paths, tests = workflow_paths("omnivoice-receiver")
+    required = PRODUCT + "tests/audio/" + module + ".py"
+    assert required in paths & tests

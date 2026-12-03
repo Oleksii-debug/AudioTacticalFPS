@@ -1,12 +1,11 @@
 """Measure the decoded listening copy without changing the PCM programme."""
 from __future__ import annotations
 
-import json
 import math
 from pathlib import Path
-import re
 
 from . import ffmpeg as audio
+from .loudness_measurement import parse_loudnorm_input
 from .jobs import check_cancelled, file_identity, regular_file, sha256_file, verified_reader
 
 
@@ -37,17 +36,9 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
             '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
             cancelled=cancelled, loglevel='info')
         check_cancelled(cancelled)
-        matches = re.findall(r'\{\s*"input_i".*?\}', log, re.DOTALL)
-        if len(matches) != 1:
-            raise RuntimeError('FFmpeg did not return one encoded-output loudness measurement.')
-        try:
-            data = json.loads(matches[0])
-            def finite(key):
-                value = float(data[key])
-                return value if math.isfinite(value) else None
-            level, peak, loudness_range = (finite(key) for key in ('input_i', 'input_tp', 'input_lra'))
-        except (ValueError, KeyError, TypeError, OverflowError) as exc:
-            raise RuntimeError('Invalid encoded-output loudness measurement.') from exc
+        measured = parse_loudnorm_input(log)
+        level, peak, loudness_range = (measured[key] for key in
+            ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu'))
         checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
     check_cancelled(cancelled)
     return {'artifact': path.name, 'format': format, 'sha256': checksum, 'integrated_lufs': level,
@@ -84,6 +75,10 @@ def encoded_measurement_matches(report, artifact, files):
                 return False
         except OverflowError:
             return False
+    # Unlike level and peak, FFmpeg always reports a finite nonnegative LRA.
+    loudness_range = report['loudness_range_lu']
+    if loudness_range is None or loudness_range < 0:
+        return False
     level, peak = report['integrated_lufs'], report['true_peak_dbfs']
     status = 'measured' if level is not None and peak is not None else 'unmeasurable'
     over = None if peak is None else peak > 0

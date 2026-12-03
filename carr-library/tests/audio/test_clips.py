@@ -355,3 +355,49 @@ def test_opening_a_saved_project_clears_the_session_clipboard(tmp_path):
     assert controller._clip_clipboard is not None
     controller.open(project)
     assert controller._clip_clipboard is None
+
+
+@pytest.mark.parametrize('directive', [
+    '[duration\t0.5]', '[ duration 0.5 ]', '["duration" 0.5]',
+    "['duration' '0.5']", '[du"ration" 0.5]', '[duration 0.5]',
+])
+@pytest.mark.parametrize('separator', ['\n', '\r\n', '\u2028'])
+@pytest.mark.parametrize('action', ['duration', 'crossfade'])
+def test_res04_duration_edit_follows_parser_grammar(tmp_path, directive, separator, action):
+    root = tmp_path / 'Проєкт'
+    assets = root / 'assets'
+    assets.mkdir(parents=True)
+    source = assets / 'test.wav'
+    pcm(source)
+    original_bytes = source.read_bytes()
+    first = Clip('first', source.name, duration=.5)
+    second = Clip('second', source.name, start=.5, trim_start=.5, duration=.5)
+    rows = ['[output sample_rate=8000]', '# First', clip_directive(first),
+            clip_directive(second), directive, '# Later', 'Narrator: Незмінний текст.',
+            '[duration 3]']
+    script = separator.join(rows)
+    editor = ClipEditor(script, root)
+    assert editor.plan.scenes[0].minimum_duration == .5
+    request = ({'action': 'duration', 'scene_id': 'scene-000001', 'minimum_duration': 2}
+               if action == 'duration' else
+               {'action': 'crossfade', 'clip_id': 'first', 'other_id': 'second',
+                'crossfade_seconds': .25})
+    changed = editor.apply(request)['script']
+    reopened = ClipEditor(changed, root)
+    chapter = reopened.plan.scenes[0]
+    assert chapter.minimum_duration == (2 if action == 'duration' else 1)
+    assert reopened.plan.scenes[1] == editor.plan.scenes[1]
+    assert changed.splitlines(keepends=True)[4] == (
+        ('[duration 2]' if action == 'duration' else '[duration 1.0]') + separator)
+    assert changed.endswith(separator.join(rows[5:]))
+    assert len(changed.splitlines()) == len(rows)
+    if action == 'duration':
+        assert chapter.clips == editor.plan.scenes[0].clips
+        assert changed == script.replace(directive, '[duration 2]', 1)
+    else:
+        left, right = chapter.clips
+        assert left.fade_out == right.fade_in == .25
+        assert right.start == .25
+        assert left.duration == right.duration == .5
+    assert source.read_bytes() == original_bytes
+    assert editor.original == script
