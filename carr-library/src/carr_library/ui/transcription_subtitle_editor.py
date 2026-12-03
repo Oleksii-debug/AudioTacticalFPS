@@ -34,6 +34,8 @@ _UK = {
     '&Open project...': 'Відкрити проєкт... (&O)',
     '&Import speaker intervals...': 'Імпортувати інтервали мовців... (&I)',
     '&Detect speakers...': 'Розрізнити мовців... (&D)',
+    'The subtitle project changed while speaker detection was open. Keep the current edits and run detection again.': 'Проєкт субтитрів змінився під час розрізнення мовців. Збережіть поточні зміни й запустіть розрізнення ще раз.',
+    'The speaker result belongs to a different subtitle project.': 'Результат розрізнення мовців належить іншому проєкту субтитрів.',
     '&Export edited formats...': 'Експортувати виправлені формати... (&E)',
     'S&top operation': 'Зупинити операцію (&T)',
     'C&lose': 'Закрити (&L)',
@@ -512,10 +514,16 @@ class SubtitleDialog:
             self._apply()
             self.guard()
             from .transcription_diarization import detect_speakers
-            result = detect_speakers(self.dialog, deepcopy(self.controller.project),
+            captured = deepcopy(self.controller.project)
+            result = detect_speakers(self.dialog, deepcopy(captured),
                 frame=self.frame, private_root=self.controller.private_root, guard=self.guard)
             self.guard()
             if result is not None:
+                if self.controller.project != captured or self._pending_fields():
+                    raise ValueError(self.t('The subtitle project changed while speaker detection was open. Keep the current edits and run detection again.'))
+                subtitles.validate_project(result)
+                if result['id'] != captured['id'] or result['source'] != captured['source']:
+                    raise ValueError(self.t('The speaker result belongs to a different subtitle project.'))
                 self.controller.replace(result)
                 self.refresh()
                 self.report(self.t('Speaker labels added. Review them against the recording; Undo restores the previous labels.'))
