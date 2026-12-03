@@ -1406,8 +1406,12 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
+    if cancelled():
+        raise InterruptedError('Music generation cancelled.')
     target = _output(output)
     with _audio_cue_lock(target):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
         _reject_other_cue_family(target, sound=False)
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
@@ -1508,6 +1512,8 @@ def _check_sound_cue_capacity(target, frames):
 
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
     """Serialize WAV-last sound cue publication with the music renderer."""
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
     target = _output(output)
     frames = _sound_cue_frames(cue, duration, seed)
     if cancelled():
@@ -1516,6 +1522,8 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
     # The locked implementation repeats capacity/cancellation checks.
     _check_sound_cue_capacity(target, frames)
     with _audio_cue_lock(target):
+        if cancelled():
+            raise InterruptedError('Sound cue generation cancelled.')
         _reject_other_cue_family(target, sound=True)
         return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
                                        ffmpeg=ffmpeg, cancelled=cancelled)
