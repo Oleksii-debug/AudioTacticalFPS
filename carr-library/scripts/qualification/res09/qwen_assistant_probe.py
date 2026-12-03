@@ -158,6 +158,7 @@ def run(args):
                 request = llm.local_plan_request(case["instruction"])
                 observed = ObservedTransport(DirectTransport(), folder, profile, request,
                                              (private_marker, str(selected), str(unselected), str(app.root)))
+                row["calls"] = observed.calls
                 ledger = BudgetLedger(app.root / "api-operations.sqlite")
                 gateway = ProviderGateway(ledger, vault=NoCredentials(), transport=observed)
                 approval = JobApproval(uuid4().hex, profile.fingerprint,
@@ -195,7 +196,6 @@ def run(args):
                 report["model_requests"] += 1
                 proposal = json.loads(llm._proposal_text(observed.responses[0], expected_model=profile.model))
                 row["raw_proposal"] = proposal
-                row["calls"] = observed.calls
                 require(service.jobs() == () and tuple(item.name for item in app.workspaces()) == before_names
                         and not list(output_root.iterdir()),
                         "Receiving a model proposal performed an unapproved operation.")
@@ -289,6 +289,7 @@ def run(args):
         report["error"] = {"type": type(error).__name__, "message": str(error)[:4000]}
         raise
     finally:
+        report["transport_calls"] = sum(len(row.get("calls", ())) for row in report["cases"])
         report["seconds"] = round(monotonic() - started, 3)
         write(output / "planning-evidence.json", report)
     return report
