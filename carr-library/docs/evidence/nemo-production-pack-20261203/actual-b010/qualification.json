@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "kind": "nemo-production-pack-original-b010",
+  "status": "NATIVE_FAILED_AFTER_SOURCE_PASS",
+  "control": {
+    "commit": "b010ac05c2c684739f9bfdd0343d853db8345a47",
+    "tree": "bc68df5157d75d9e3b0cbf5cbdc9852146dfd182"
+  },
+  "product": {
+    "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+    "tree": "6e7af253bee6346a615c36d643c7455089bfd428",
+    "source": "ed9db0759057b591854331c88e13ac1c802b4c69"
+  },
+  "run": 47190216078,
+  "jobs": {
+    "linux": 144553325401,
+    "windows": 144553815283
+  },
+  "source": {
+    "linux": {
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "native_failure": {
+    "type": "ValueError",
+    "message": "Invalid task-owned firewall rule name.",
+    "observed_at": "context.native.observe_firewall(rule, executable)",
+    "product_inference": "NOT_REACHED"
+  },
+  "files": {
+    "linux-original.log": {
+      "bytes": 104390,
+      "sha256": "a4dd32e4b276d520772ae2225bb32748e42e99b17075198367843113c08d4b05"
+    },
+    "linux-source-report-emitted.json": {
+      "bytes": 19725,
+      "sha256": "53cb8599972cd522f7b05de62e82abc1d43b539b4063cf1d8b933bd051976416"
+    },
+    "windows-original.log": {
+      "bytes": 207217,
+      "sha256": "2dac20a3883fcc468106319efd49ea8c80e64c8740b453afea33a322ddc957d7"
+    },
+    "windows-source-report-emitted.json": {
+      "bytes": 20045,
+      "sha256": "4e491f0935f384d968fee7fd17201889c86c252442f90fad181c547f7dc0dc7f"
+    },
+    "windows-qualification-emitted.json": {
+      "bytes": 68376,
+      "sha256": "96cfe84084ea63782839b4b4f1769c7ce959ab04a1aee71089ca71c808443151"
+    }
+  },
+  "artifact_body_downloaded": false,
+  "application_build_install": "NOT_RUN"
+}

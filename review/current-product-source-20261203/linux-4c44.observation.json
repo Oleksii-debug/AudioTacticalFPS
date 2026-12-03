@@ -1,0 +1,123 @@
+{
+  "schema": "resonance-current-source-linux-observation/1",
+  "observed_utc": "2026-12-03 20:10:18 UTC",
+  "control_commit": "4c44d5059ddae29b6e5ee9f3b4c321411dd27fa5",
+  "product_commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+  "product_source_tree": "ed9db0759057b591854331c88e13ac1c802b4c69",
+  "run": 47189068633,
+  "job": 144549157550,
+  "platform": "ubuntu-24.04",
+  "conclusion": "success",
+  "primary": {
+    "bytes": 2649441,
+    "sha256": "3a63db5a09f1eb01217ceff9b071178bab823a8d068338587612a3d11c396f7b"
+  },
+  "phases": [
+    {
+      "phase": "identity",
+      "status": "PASS",
+      "modules": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "totals": null,
+      "error": null
+    },
+    {
+      "phase": "common",
+      "status": "PASS",
+      "modules": 260,
+      "passed": 9845,
+      "failed": 0,
+      "skipped": 0,
+      "totals": null,
+      "error": null
+    },
+    {
+      "phase": "platform",
+      "status": "PASS",
+      "modules": 3,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "totals": null,
+      "error": null
+    },
+    {
+      "phase": "media",
+      "status": "NOT_SCHEDULED",
+      "modules": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "totals": null,
+      "error": null
+    },
+    {
+      "phase": "loopback",
+      "status": "PASS",
+      "modules": 5,
+      "passed": 146,
+      "failed": 0,
+      "skipped": 0,
+      "totals": null,
+      "error": null
+    },
+    {
+      "phase": "mixed",
+      "status": "PASS",
+      "modules": 4,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 4,
+      "totals": null,
+      "error": null
+    },
+    {
+      "phase": "final",
+      "status": "PASS",
+      "modules": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "totals": {
+        "modules": 272,
+        "offline_modules": 267,
+        "loopback_modules": 5,
+        "passed": 10094,
+        "failed": 0,
+        "skipped": 4
+      },
+      "error": null
+    }
+  ],
+  "artifacts": {
+    "artifacts": [
+      {
+        "id": 15767452632,
+        "name": "composed-source-ubuntu-24.04-4c44d5059ddae29b6e5ee9f3b4c321411dd27fa5-1",
+        "size_in_bytes": 37114532,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15767452632",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15767452632/zip",
+        "expired": false,
+        "created_at": "2026-12-03T19:58:44Z",
+        "expires_at": "2026-12-17T19:58:42Z",
+        "updated_at": "2026-12-03T19:58:44Z",
+        "digest": "sha256:2eb75d29859b0636771fcae646705ae5757c37ab9506885247d8a98b140f64a1",
+        "workflow_run": {
+          "id": 47189068633,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res11-composed-product-source-20261203",
+          "head_sha": "4c44d5059ddae29b6e5ee9f3b4c321411dd27fa5"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Only this Linux source run completed at the observation time; current Windows source run is still active.",
+    "The four mixed-suite skips are the declared exact Windows-only native cases.",
+    "The 26 real Windows media modules are explicitly not scheduled on Linux.",
+    "No application build, installation, release readiness, linguistic quality or manual accessibility result is inferred."
+  ]
+}
