@@ -1,0 +1,51 @@
+{
+  "schema": "res05-musicgen-native-caption-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_at_utc": "2026-12-03T19:49:31.127639+00:00",
+  "source_commit_observed_failure": "eca26358136e03ddb7bd32270c90a51643cdb2b9",
+  "failure_run_id": 47183570037,
+  "failure_job_id": 144529214104,
+  "original_raw_git_blob": "46da345661a430067e0ae37a55d9d93c457c1fdd",
+  "original_setup_sha256": "5db88f7d260ea988b9e0cb0d88630c5b2ad36f3f5826d1e13582365c40b66e99",
+  "bindings": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "baseline_git_blob": "50a3710d54fdd7d93f1ceb3c40fd477895083fae",
+      "candidate_git_blob": "11036dff3ec83187c07681667973140216f51426",
+      "candidate_sha256": "175b2dd00aac5e281fe846a4e3bd86e7e38cf1dcd450682e0eeee26c00182533"
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "baseline_git_blob": "480e6e58b51d64f960babe7d793efe8460692228",
+      "candidate_git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d",
+      "candidate_sha256": "33d4519a3caf01b6daef8935458cba500c378ca5960ad0f5a46c206180c2c0b4"
+    }
+  ],
+  "exact_source_reverse_to_baseline": true,
+  "old_test_bytes_exact_prefix": true,
+  "added_source_cases": 10,
+  "observed_cause": {
+    "last_completed_phase": "completed-registry-profile-observed",
+    "error": "Expected exactly one settled setup button; observed []",
+    "actual_previous_native_button_name": "Вибрати ZIP і встановити… (I)",
+    "requested_name": "Вибрати ZIP і встановити…",
+    "baseline_mismatch": "button activation normalized its owned native mnemonic, but registered() and settled-button lookup used literal CurrentName matching."
+  },
+  "review": [
+    "Existing button caption normalization is copied without changing its accepted strings.",
+    "Only three button lookup paths share the normalization; literal edit/profile names remain exact.",
+    "ready_button retains exactly-one matching control, current-process and visible-control guards; disabled control returns None for the same 45-second polling deadline.",
+    "button activation preserves all existing focus, foreground process, keyboard-event count and captured-name guards.",
+    "Registry identity, relocated path, UI completion status, model provenance, worker ownership, phase deadlines and failure cleanup remain unchanged.",
+    "Old test bytes remain the exact prefix; added cases cover the actual Ukrainian mnemonic, English forms, disabled readiness, missing/ambiguous controls, foreign/offscreen refusal and unchanged literal edit names."
+  ],
+  "execution": {
+    "reviewer_reran_tests": false,
+    "parent_reported_local_full_module": "75 PASS on Linux Python 3.12.16; parent owns raw/JUnit qualification",
+    "corrected_windows_native": "NOT_RUN",
+    "corrected_installed_generation": "NOT_RUN"
+  },
+  "refs_changed": false,
+  "publication": false
+}

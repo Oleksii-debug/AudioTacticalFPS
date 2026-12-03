@@ -1,0 +1,69 @@
+{
+  "schema": "res05-native-caption-local-qualification/1",
+  "status": "PASS",
+  "baseline_source": "eca26358136e03ddb7bd32270c90a51643cdb2b9",
+  "started_at_utc": "2026-12-03T19:49:49.722192+00:00",
+  "completed_at_utc": "2026-12-03T19:49:50.340203+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "command": [
+    "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/audio/test_musicgen_setup.py",
+    "--junitxml=/workspace/scratch/0f16c91ba746/musicgen-caption-final-junit.xml"
+  ],
+  "process_exit": 0,
+  "tests": 75,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "old_tests_unchanged": "PASS",
+  "python_3_11_grammar": "PASS",
+  "compile": "PASS",
+  "diff_check": "PASS",
+  "source_before": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "bytes": 63303,
+      "sha256": "175b2dd00aac5e281fe846a4e3bd86e7e38cf1dcd450682e0eeee26c00182533",
+      "git_blob": "11036dff3ec83187c07681667973140216f51426"
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "bytes": 61098,
+      "sha256": "33d4519a3caf01b6daef8935458cba500c378ca5960ad0f5a46c206180c2c0b4",
+      "git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d"
+    }
+  },
+  "source_after": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "bytes": 63303,
+      "sha256": "175b2dd00aac5e281fe846a4e3bd86e7e38cf1dcd450682e0eeee26c00182533",
+      "git_blob": "11036dff3ec83187c07681667973140216f51426"
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "bytes": 61098,
+      "sha256": "33d4519a3caf01b6daef8935458cba500c378ca5960ad0f5a46c206180c2c0b4",
+      "git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d"
+    }
+  },
+  "original_outputs": {
+    "musicgen-caption-final-stdout.log": {
+      "bytes": 179,
+      "sha256": "ebdcc74706daa80b0d0f53260ca1b9939fa06311aae932e1f612271ab6d05fe8",
+      "git_blob": "9b4f6acd643757b648ec9059d65a32c43378da95"
+    },
+    "musicgen-caption-final-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "musicgen-caption-final-junit.xml": {
+      "bytes": 12360,
+      "sha256": "7c5508f72631bb063719c4575932cc8ac81f1f6530bd26d58f33e277f02fdb96",
+      "git_blob": "8250f8f14195b4c7cf128310895f1def02dad939"
+    }
+  },
+  "actual_windows_ui": "NOT_RUN",
+  "actual_installed_musicgen": "NOT_RUN"
+}
