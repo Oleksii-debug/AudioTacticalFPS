@@ -1,0 +1,63 @@
+{
+  "schema": "resonance.receiver-alternate.exact-pin-review.v1",
+  "reviewer": "/root/workspace_recovery",
+  "decision": "APPROVED_TWO_PIN_SOURCE_DELTA",
+  "baseline": {
+    "filename": "receive_product.py",
+    "blob_sha": "a518ecb063723c994b1bad48be30d75d75ee0bc4",
+    "run_id": 47019807588,
+    "workflow_head": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+    "retained": true
+  },
+  "alternate": {
+    "filename": "receive_product_windows2025.py",
+    "blob_sha": "5ae80b7e6990d6ae9d2252e348353cca6dc0977c",
+    "run_id": 47027939200,
+    "workflow_head": "0a419b7110c1b28c3a0c4d26833ce710e51870ea"
+  },
+  "mechanical_verification": {
+    "method": "Read the exact immutable approved baseline blob; replace the two assignment lines once each; reverse both replacements and compare the complete text.",
+    "changed_line_count": 2,
+    "changes": [
+      {
+        "line": 30,
+        "before": "WORKFLOW_HEAD = \"b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7\"",
+        "after": "WORKFLOW_HEAD = \"0a419b7110c1b28c3a0c4d26833ce710e51870ea\""
+      },
+      {
+        "line": 31,
+        "before": "RUN_ID = 47019807588",
+        "after": "RUN_ID = 47027939200"
+      }
+    ],
+    "whole_file_reverse_replacement_equals_baseline": true,
+    "all_other_bytes_identical": true
+  },
+  "immutable_product_binding": {
+    "source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+    "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+    "repository_tree": "c87c0c8f495aa1112ad427b7810e5ce4fe2f36fd",
+    "frozen_checker_pins": "UNCHANGED",
+    "archive_and_transfer_gates": "UNCHANGED",
+    "installed_cases_and_nvda_gates": "UNCHANGED",
+    "publication_and_owned_wrapper_cleanup": "UNCHANGED"
+  },
+  "run_identity_check": {
+    "method": "Independent GitHub Actions run metadata GET",
+    "run_id": 47027939200,
+    "head_sha": "0a419b7110c1b28c3a0c4d26833ce710e51870ea",
+    "branch": "delivery/resonance-windows2025-20261203-0f16",
+    "status_at_review": "in_progress",
+    "conclusion_at_review": null
+  },
+  "execution_boundaries": {
+    "compile": "NOT_RUN_ENVIRONMENT_UNAVAILABLE",
+    "receiver_execution": "NOT_RUN",
+    "artifact_download": "NOT_RUN",
+    "artifact_verification": "NOT_RUN",
+    "product_acceptance": "NOT_CLAIMED_BY_THIS_SOURCE_REVIEW",
+    "selection_rule": "Retain both exact receivers. Use only the receiver for the actual qualified successful run selected by root; never substitute an arbitrary run or source.",
+    "product_changes": false,
+    "git_ref_changes": false
+  }
+}

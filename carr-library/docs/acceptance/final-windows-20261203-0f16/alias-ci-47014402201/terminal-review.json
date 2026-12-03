@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "kind": "publication-alias-ci-path-fix-terminal-review",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "status": "DONE",
+  "run_id": 47014402201,
+  "run_conclusion": "success",
+  "workflow_commit": "646322609d2186ac8b7de39fc7bb4a7e7bd914c0",
+  "workflow_blob": "76cd133ad2f0a10c8e592918518b8b2f2a9075f7",
+  "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+  "product_tree": "0df9fd14380c0683968f7ebe3668a531397d9aeb",
+  "linux": {
+    "job_id": 143940128221,
+    "conclusion": "success",
+    "status": "PASS",
+    "cases": 165,
+    "passed": 165,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "alias_passed": 11,
+    "exit_code": 0,
+    "elapsed_seconds": 48.517,
+    "independent_artifact_and_junit_review_blob": "5c8d44c407998ca3fec7900ebbcdf5f0acd5a0a1",
+    "artifact_id": 15682252566,
+    "artifact_sha256": "41e4fd6b7c0156a231af7259694ad04eb16afe4d57b416df9c9b360a41a83d64",
+    "evidence_blobs": {
+      "dependencies.json": "d43647ddaa19d860c59307b9c70eaca6d750a358",
+      "ffmpeg.json": "c5eed449c0a36017ab030aede33679ddc70e675a",
+      "imports.json": "166bd9acccd1f562f244cd8980ee53bf26075974",
+      "process.json": "6400a9ae27b2d183522372b615d72866a05f7f63",
+      "publication.log": "f424338522d2172c99287c6f904d460e8398f3b3",
+      "publication.xml": "f6ced2d00e83e17038c72efcf66bdf2536a714ef",
+      "requirements.txt": "abcaa38fecca6c2293a14de9ed8efb2e93aaa5af",
+      "source.json": "0ef0c8e3124a7dbc87c7e0b30e0a82a658c5fb25",
+      "test-selection.json": "843c798db72f646b9a2877d7010a21449b90c5cd",
+      "verdict.json": "050ff32d5f8d317290761e796f7c56bf4e626d3c",
+      "raw-job.log": "49ed2bffbf70903f9e5fc00db6043c1369186647"
+    }
+  },
+  "windows": {
+    "job_id": 143940127573,
+    "conclusion": "success",
+    "status": "PASS_WITH_EXPLICIT_PLATFORM_SKIPS",
+    "cases": 165,
+    "passed": 162,
+    "failed": 0,
+    "errors": 0,
+    "skipped": [
+      {
+        "module": "test_res05_publication_flush",
+        "name": "test_mutated_publication_rejected[replace-midi-stage]",
+        "message": "Windows denied the injected modification while the stage was open.",
+        "allowed_platform_absence": true
+      },
+      {
+        "module": "test_res05_publication_flush",
+        "name": "test_mutated_publication_rejected[replace-json-stage]",
+        "message": "Windows denied the injected modification while the stage was open.",
+        "allowed_platform_absence": true
+      },
+      {
+        "module": "test_res05_publication_flush",
+        "name": "test_mutated_publication_rejected[replace-wave-stage]",
+        "message": "Windows denied the injected modification while the stage was open.",
+        "allowed_platform_absence": true
+      }
+    ],
+    "alias_passed": 11,
+    "alias_skipped": 0,
+    "all_165_passed": false,
+    "exit_code": 0,
+    "elapsed_seconds": 253.953,
+    "interpreter": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.EXE",
+    "module_counts": {
+      "test_publication_alias": 11,
+      "test_publication_fsync": 11,
+      "test_publication_cleanup": 14,
+      "test_job_integrity": 26,
+      "test_res12_publication_admission": 14,
+      "test_res05_publication_flush": 40,
+      "test_res05_receipt_guard": 26,
+      "test_publication": 23
+    },
+    "artifact_id": 15682482613,
+    "artifact_bytes": 12233,
+    "artifact_sha256": "5ea6c4e7b4011ab6d64a7a65704f29ad72020b9debea3b76af4fa3d1199c3ff9",
+    "independent_review": "Read completed raw job log, parsed the actual emitted verdict, reconciled all eight module counts and exact three declared skip names/reasons. The producer's strict JUnit gate completed successfully.",
+    "independent_artifact_xml_unpack": "NOT_RUN_ENVIRONMENT_UNAVAILABLE",
+    "evidence_blobs": {
+      "windows-raw-job.log": "9f95812ae2f19861a600cf78a2df4cfd83538778",
+      "windows-logged-verdict.json": "4f49cbe14581b5b085abfcb5f3ca30d3360284ed",
+      "terminal-run-jobs-artifacts.json": "3088e3af89c9ec4a5cead3aad77bee84342b4680"
+    }
+  },
+  "scope": {
+    "same_declared_case_set_on_both_platforms": true,
+    "cases_are_not_summed_as_unique_functionality": true,
+    "linux_interpreter_path_fix_actual_execution": "PASS",
+    "windows_path_behavior_regression": "PASS_WITH_THREE_DECLARED_PLATFORM_SKIPS",
+    "original_failed_linux_run": 47004882162,
+    "original_failed_linux_raw_blob": "e34fb81669a02c205fc343a3713dc448f7759c7e",
+    "original_failure_retained": true,
+    "installed_product_acceptance": "NOT_RUN_BY_THIS_SOURCE_COHORT",
+    "frozen_release_source": "34b68a1ea01348eaab619537da1308158777699b",
+    "release_source_and_workflow_changes": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+  "command": [
+    "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-ra",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "xfail_strict=true",
+    "--import-mode=importlib",
+    "--junitxml=/home/runner/work/_temp/publication-alias-evidence/publication.xml",
+    "tests/audio/test_publication_alias.py",
+    "tests/audio/test_publication_fsync.py",
+    "tests/audio/test_publication_cleanup.py",
+    "tests/audio/test_job_integrity.py",
+    "tests/audio/test_res12_publication_admission.py",
+    "tests/audio/test_res05_publication_flush.py",
+    "tests/audio/test_res05_receipt_guard.py",
+    "tests/audio/test_publication.py"
+  ],
+  "status": "EXITED",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 48.517
+}

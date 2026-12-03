@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "kind": "independent-alias-ci-path-fix-linux-verification",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47014402201,
+  "job_id": 143940128221,
+  "job_conclusion": "success",
+  "workflow_commit": "646322609d2186ac8b7de39fc7bb4a7e7bd914c0",
+  "workflow_blob": "76cd133ad2f0a10c8e592918518b8b2f2a9075f7",
+  "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+  "product_tree": "0df9fd14380c0683968f7ebe3668a531397d9aeb",
+  "status": "PASS",
+  "scope": "Complete existing source publication cohort on Ubuntu24.04; installed product not run.",
+  "artifact": {
+    "id": 15682252566,
+    "name": "publication-alias-ubuntu-24.04-b779967e9bdba552b66cff0a0e4f11821fba2162-1",
+    "bytes": 7724,
+    "sha256": "41e4fd6b7c0156a231af7259694ad04eb16afe4d57b416df9c9b360a41a83d64",
+    "download_bytes_and_digest_independently_verified": true,
+    "members": 10
+  },
+  "independent_junit": {
+    "cases": 165,
+    "passed": 165,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "unique_case_identities": 165,
+    "module_counts": {
+      "test_publication_alias": 11,
+      "test_publication_fsync": 11,
+      "test_publication_cleanup": 14,
+      "test_job_integrity": 26,
+      "test_res12_publication_admission": 14,
+      "test_res05_publication_flush": 40,
+      "test_res05_receipt_guard": 26,
+      "test_publication": 23
+    },
+    "alias_cases": 11,
+    "alias_passed": 11
+  },
+  "process": {
+    "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+    "command": [
+      "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-ra",
+      "--tb=short",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "xfail_strict=true",
+      "--import-mode=importlib",
+      "--junitxml=/home/runner/work/_temp/publication-alias-evidence/publication.xml",
+      "tests/audio/test_publication_alias.py",
+      "tests/audio/test_publication_fsync.py",
+      "tests/audio/test_publication_cleanup.py",
+      "tests/audio/test_job_integrity.py",
+      "tests/audio/test_res12_publication_admission.py",
+      "tests/audio/test_res05_publication_flush.py",
+      "tests/audio/test_res05_receipt_guard.py",
+      "tests/audio/test_publication.py"
+    ],
+    "status": "EXITED",
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 48.517
+  },
+  "source": {
+    "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+    "product_tree": "0df9fd14380c0683968f7ebe3668a531397d9aeb",
+    "workflow_sha": "646322609d2186ac8b7de39fc7bb4a7e7bd914c0",
+    "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "scope": "source only"
+  },
+  "ffmpeg": {
+    "path": "/usr/bin/ffmpeg",
+    "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+    "version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\nbuilt with gcc 13 (Ubuntu 13.2.0-23ubuntu3)\nconfiguration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      58. 29.100 / 58. 29.100\nlibavcodec     60. 31.102 / 60. 31.102\nlibavformat    60. 16.100 / 60. 16.100\nlibavdevice    60.  3.100 / 60.  3.100\nlibavfilter     9. 12.100 /  9. 12.100\nlibswscale      7.  5.100 /  7.  5.100\nlibswresample   4. 12.100 /  4. 12.100\nlibpostproc    57.  3.100 / 57.  3.100\n",
+    "pinned_windows_archive": false
+  },
+  "path_fix_observation": "The completed pytest process uses /opt/hostedtoolcache/Python/3.11.18/x64/bin/python after the FFmpeg preparation step. All 165 selected cases ran. The previous Linux run failed before collection using /usr/bin/python without pytest.",
+  "evidence_blobs": {
+    "dependencies.json": "d43647ddaa19d860c59307b9c70eaca6d750a358",
+    "ffmpeg.json": "c5eed449c0a36017ab030aede33679ddc70e675a",
+    "imports.json": "166bd9acccd1f562f244cd8980ee53bf26075974",
+    "process.json": "6400a9ae27b2d183522372b615d72866a05f7f63",
+    "publication.log": "f424338522d2172c99287c6f904d460e8398f3b3",
+    "publication.xml": "f6ced2d00e83e17038c72efcf66bdf2536a714ef",
+    "requirements.txt": "abcaa38fecca6c2293a14de9ed8efb2e93aaa5af",
+    "source.json": "0ef0c8e3124a7dbc87c7e0b30e0a82a658c5fb25",
+    "test-selection.json": "843c798db72f646b9a2877d7010a21449b90c5cd",
+    "verdict.json": "050ff32d5f8d317290761e796f7c56bf4e626d3c",
+    "raw-job.log": "49ed2bffbf70903f9e5fc00db6043c1369186647"
+  },
+  "prior_failure": {
+    "run_id": 47004882162,
+    "job_id": 143907191385,
+    "conclusion": "failure",
+    "raw_job_blob": "e34fb81669a02c205fc343a3713dc448f7759c7e",
+    "preserved": true
+  },
+  "boundaries": {
+    "new_windows_job": 143940127573,
+    "windows_status_at_review": "IN_PROGRESS",
+    "no_whole_matrix_pass_claim": true,
+    "final_installed_product_acceptance": "Separate run47019807588; not established by this source cohort.",
+    "no_source_changes": true
+  }
+}
