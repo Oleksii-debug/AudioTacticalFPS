@@ -1,0 +1,1193 @@
+{
+  "schema": "res14-owner-129e-nvda-log-extraction/1",
+  "origin": "LOG_EXTRACTED_JSON",
+  "primary": {
+    "blob": "48413a92f6b9812e76793491d8616bb8bc869c36",
+    "bytes": 1117955,
+    "sha256": "2ff228792212d9b9ac42ed73aa3a697f17e164d4037290ad7eb30da700c7e244",
+    "run_id": 47181457424,
+    "job_id": 144521574647
+  },
+  "first_line": 6764,
+  "last_line": 6764,
+  "note": "Printed object omits module_identities; this is not original artifact result.json.",
+  "report": {
+    "schema": "resonance-actual-nvda/1",
+    "status": "PASS",
+    "commit": "129e52fc16df1382660f80e934ced8bdfb8f4670",
+    "ui_language": "en",
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "nvda_version": "2026.3.1",
+    "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+    "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+    "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+    "observer_sha256": "8621a548e2c6d17435f36c3f3e8c4f44e38fc0eebcb3a73fe3fd9c764b743e45",
+    "keyboard_input": "native wx.UIActionSimulator",
+    "observation": "NVDA pre_speechQueued and gainFocus events",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "braille": "NOT_RUN",
+    "application_installation": "PASS",
+    "checks": [
+      {
+        "name": "NVDA observes the initial search field",
+        "result": "PASS",
+        "focus": "Search words or phrase",
+        "first_sequence": 3,
+        "last_sequence": 7,
+        "expected_speech": [
+          "Search words or phrase"
+        ],
+        "observed_speech": [
+          "Resonance  ",
+          "tab control  ",
+          "Search words or phrase   edit   blank  "
+        ]
+      },
+      {
+        "name": "Tab reaches advanced-query button",
+        "result": "PASS",
+        "focus": "Build advanced query",
+        "first_sequence": 8,
+        "last_sequence": 9,
+        "expected_speech": [
+          "Build advanced query",
+          "button"
+        ],
+        "observed_speech": [
+          "Build advanced query   button   Alt plus   a"
+        ]
+      },
+      {
+        "name": "Shift+Tab returns to the search edit",
+        "result": "PASS",
+        "focus": "Search words or phrase",
+        "first_sequence": 10,
+        "last_sequence": 11,
+        "expected_speech": [
+          "Search words or phrase",
+          "edit"
+        ],
+        "observed_speech": [
+          "Search words or phrase   edit   blank  "
+        ]
+      },
+      {
+        "name": "F1 opens the main keyboard guide",
+        "result": "PASS",
+        "focus": "Keyboard guide",
+        "first_sequence": 12,
+        "last_sequence": 19,
+        "expected_speech": [
+          "Keyboard guide"
+        ],
+        "observed_speech": [
+          "Keyboard guide   dialog  ",
+          "Keyboard guide   edit   read only   multi line   Alt opens the native menus. Alt plus O opens Options. Tab and Shift plus Tab move between controls.  "
+        ]
+      },
+      {
+        "name": "Escape closes the main guide",
+        "result": "PASS",
+        "focus": "Search words or phrase",
+        "first_sequence": 20,
+        "last_sequence": 24,
+        "expected_speech": [],
+        "observed_speech": [
+          "Resonance  ",
+          "tab control  ",
+          "Search words or phrase   edit   blank  "
+        ]
+      },
+      {
+        "name": "Ctrl+R opens the real book chooser",
+        "result": "PASS",
+        "focus": "listBox",
+        "first_sequence": 25,
+        "last_sequence": 32,
+        "expected_speech": [
+          "Read a book",
+          "Resonance fixture"
+        ],
+        "observed_speech": [
+          "Read a book   dialog  ",
+          "Choose a book.   list  ",
+          "Resonance fixture; Synthetic acceptance; edition unknown; ID nvda-acceptance-01  "
+        ]
+      },
+      {
+        "name": "Enter opens the selected source reader",
+        "result": "PASS",
+        "focus": "Full source page or text segment",
+        "first_sequence": 33,
+        "last_sequence": 42,
+        "expected_speech": [
+          "Full source page or text segment",
+          "Resonance fixture text"
+        ],
+        "observed_speech": [
+          "Resonance   unavailable  ",
+          "edit   read only   Opening source reader; complete; 100 percent ; The operation returned its verified result dot  dot  ",
+          "Read book — Resonance fixture   dialog  ",
+          "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  "
+        ]
+      },
+      {
+        "name": "Ctrl+G opens reading position",
+        "result": "PASS",
+        "focus": "Position from 1 to 1 in source order. This is not an asserted printed page number.",
+        "first_sequence": 43,
+        "last_sequence": 51,
+        "expected_speech": [
+          "Go to reading position"
+        ],
+        "observed_speech": [
+          "Go to reading position   dialog  ",
+          "Position from 1 to 1 in source order. This is not an asserted printed page number.   edit   1  "
+        ]
+      },
+      {
+        "name": "Invalid reading position remains accessible",
+        "result": "PASS",
+        "focus": "Reading operation status",
+        "first_sequence": 52,
+        "last_sequence": 58,
+        "expected_speech": [
+          "Reading operation status"
+        ],
+        "observed_speech": [
+          "0  ",
+          "0",
+          "Read book — Resonance fixture   dialog  ",
+          "Reading operation status   edit   read only   multi line   Enter a reading position from 1 to 1.  "
+        ]
+      },
+      {
+        "name": "Ctrl+G can recover after validation",
+        "result": "PASS",
+        "focus": "Position from 1 to 1 in source order. This is not an asserted printed page number.",
+        "first_sequence": 59,
+        "last_sequence": 67,
+        "expected_speech": [
+          "Go to reading position"
+        ],
+        "observed_speech": [
+          "Go to reading position   dialog  ",
+          "Position from 1 to 1 in source order. This is not an asserted printed page number.   edit   1  "
+        ]
+      },
+      {
+        "name": "A valid position returns to original text",
+        "result": "PASS",
+        "focus": "Full source page or text segment",
+        "first_sequence": 68,
+        "last_sequence": 80,
+        "expected_speech": [
+          "Full source page or text segment",
+          "Resonance fixture text"
+        ],
+        "observed_speech": [
+          "1  ",
+          "1",
+          "Read book — Resonance fixture   dialog  ",
+          "Reading operation status   edit   read only   multi line   Source location loaded. Page-level resume saved. Use F 1 for reader shortcuts.  ",
+          "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  "
+        ]
+      },
+      {
+        "name": "Ctrl+B opens named bookmark",
+        "result": "PASS",
+        "focus": "Bookmark name. The bookmark saves this source page or text segment.",
+        "first_sequence": 81,
+        "last_sequence": 89,
+        "expected_speech": [
+          "Add page bookmark"
+        ],
+        "observed_speech": [
+          "Add page bookmark   dialog  ",
+          "Bookmark name. The bookmark saves this source page or text segment.   edit   Segment 1 (unpaginated)  "
+        ]
+      },
+      {
+        "name": "Bookmark saves through real keyboard input",
+        "result": "PASS",
+        "focus": "Reading operation status",
+        "first_sequence": 90,
+        "last_sequence": 120,
+        "expected_speech": [
+          "Page bookmark saved."
+        ],
+        "observed_speech": [
+          "N  ",
+          "N",
+          "V",
+          "D",
+          "A",
+          "space  ",
+          "k",
+          "e",
+          "y",
+          "b",
+          "o",
+          "a",
+          "r",
+          "d",
+          "space  ",
+          "b",
+          "o",
+          "o",
+          "k",
+          "m",
+          "a",
+          "r",
+          "k",
+          "Read book — Resonance fixture   dialog  ",
+          "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  ",
+          "Reading operation status   edit   read only   multi line   Page bookmark saved.  "
+        ]
+      },
+      {
+        "name": "Ctrl+Shift+B reads the saved bookmark",
+        "result": "PASS",
+        "focus": "listBox",
+        "first_sequence": 121,
+        "last_sequence": 128,
+        "expected_speech": [
+          "Page bookmarks",
+          "NVDA keyboard bookmark"
+        ],
+        "observed_speech": [
+          "Page bookmarks   dialog  ",
+          "Choose a bookmark.   list  ",
+          "NVDA keyboard bookmark; logical segment 1; source revision b 02952ff 99e 9  "
+        ]
+      },
+      {
+        "name": "Escape from bookmarks restores source focus",
+        "result": "PASS",
+        "focus": "Full source page or text segment",
+        "first_sequence": 129,
+        "last_sequence": 132,
+        "expected_speech": [
+          "Full source page or text segment"
+        ],
+        "observed_speech": [
+          "Read book — Resonance fixture   dialog  ",
+          "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  "
+        ]
+      },
+      {
+        "name": "F1 opens contextual reader keyboard guide",
+        "result": "PASS",
+        "focus": "Reader keyboard guide",
+        "first_sequence": 133,
+        "last_sequence": 139,
+        "expected_speech": [
+          "Reader keyboard guide"
+        ],
+        "observed_speech": [
+          "Reader keyboard guide   dialog  ",
+          "Reader keyboard guide   edit   read only   multi line   Tab and Shift plus Tab move among named native controls.  "
+        ]
+      },
+      {
+        "name": "Escape from reader guide restores source focus",
+        "result": "PASS",
+        "focus": "Full source page or text segment",
+        "first_sequence": 140,
+        "last_sequence": 143,
+        "expected_speech": [
+          "Full source page or text segment"
+        ],
+        "observed_speech": [
+          "Read book — Resonance fixture   dialog  ",
+          "Full source page or text segment   edit   read only   multi line   Resonance fixture text. Український оригінал збережено.  "
+        ]
+      },
+      {
+        "name": "Escape closes reader and returns to main desktop",
+        "result": "PASS",
+        "focus": "Books and editions",
+        "first_sequence": 144,
+        "last_sequence": 149,
+        "expected_speech": [],
+        "observed_speech": [
+          "Resonance  ",
+          "tab control  ",
+          "Books and editions   list  ",
+          "1. Resonance fixture; author Synthetic acceptance; language unknown; edition unknown; volume unknown   not selected  "
+        ]
+      },
+      {
+        "name": "NVDA names the actual Search Center query",
+        "result": "PASS",
+        "focus": "Search query (Enter starts search)",
+        "first_sequence": 150,
+        "last_sequence": 160,
+        "expected_speech": [
+          "Search query (Enter starts search)",
+          "Research Search Center"
+        ],
+        "observed_speech": [
+          "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+          "Search query (Enter starts search)   edit   blank  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Retrieval method",
+        "result": "PASS",
+        "focus": "Retrieval method",
+        "first_sequence": 161,
+        "last_sequence": 162,
+        "expected_speech": [
+          "Retrieval method"
+        ],
+        "observed_speech": [
+          "Retrieval method   combo box   Exact phrase   collapsed  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Result presentation",
+        "result": "PASS",
+        "focus": "Result presentation",
+        "first_sequence": 163,
+        "last_sequence": 164,
+        "expected_speech": [
+          "Result presentation"
+        ],
+        "observed_speech": [
+          "Result presentation   combo box   Short quotations   collapsed  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Maximum results per library",
+        "result": "PASS",
+        "focus": "Maximum results per library",
+        "first_sequence": 165,
+        "last_sequence": 166,
+        "expected_speech": [
+          "Maximum results per library"
+        ],
+        "observed_speech": [
+          "Maximum results per library   combo box   50   collapsed  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Author contains",
+        "result": "PASS",
+        "focus": "Author contains",
+        "first_sequence": 167,
+        "last_sequence": 168,
+        "expected_speech": [
+          "Author contains"
+        ],
+        "observed_speech": [
+          "Author contains   edit   blank  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Title contains",
+        "result": "PASS",
+        "focus": "Title contains",
+        "first_sequence": 169,
+        "last_sequence": 170,
+        "expected_speech": [
+          "Title contains"
+        ],
+        "observed_speech": [
+          "Title contains   edit   blank  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Language code (exact)",
+        "result": "PASS",
+        "focus": "Language code (exact)",
+        "first_sequence": 171,
+        "last_sequence": 172,
+        "expected_speech": [
+          "Language code (exact)"
+        ],
+        "observed_speech": [
+          "Language code (exact)   edit   blank  "
+        ]
+      },
+      {
+        "name": "NVDA names Search Center field: Edition (exact)",
+        "result": "PASS",
+        "focus": "Edition (exact)",
+        "first_sequence": 173,
+        "last_sequence": 174,
+        "expected_speech": [
+          "Edition (exact)"
+        ],
+        "observed_speech": [
+          "Edition (exact)   edit   blank  "
+        ]
+      },
+      {
+        "name": "Shift+Tab restores the spoken Search Center query",
+        "result": "PASS",
+        "focus": "Search query (Enter starts search)",
+        "first_sequence": 175,
+        "last_sequence": 176,
+        "expected_speech": [
+          "Search query (Enter starts search)"
+        ],
+        "observed_speech": [
+          "Search query (Enter starts search)   edit   blank  "
+        ]
+      },
+      {
+        "name": "Native Enter searches the selected library and announces its source",
+        "result": "PASS",
+        "focus": "Search results with library and verification status",
+        "first_sequence": 177,
+        "last_sequence": 202,
+        "expected_speech": [
+          "Resonance fixture"
+        ],
+        "observed_speech": [
+          "Re  ",
+          "R",
+          "e",
+          "s",
+          "o",
+          "n",
+          "a",
+          "n",
+          "c",
+          "e",
+          "space  ",
+          "f",
+          "i",
+          "x",
+          "t",
+          "u",
+          "r",
+          "e",
+          "Results — grouped by source library   list  ",
+          "1. NVDA keyboard acceptance   Resonance fixture   Synthetic acceptance   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+        ]
+      },
+      {
+        "name": "Escape closes Search Center and restores the desktop",
+        "result": "PASS",
+        "focus": "frame",
+        "first_sequence": 203,
+        "last_sequence": 204,
+        "expected_speech": [],
+        "observed_speech": [
+          "Resonance  "
+        ]
+      },
+      {
+        "name": "Ctrl+Alt+J opens the localized inert assistant",
+        "result": "PASS",
+        "focus": "Library scope",
+        "first_sequence": 205,
+        "last_sequence": 210,
+        "expected_speech": [
+          "Local assistant — review and run a bounded plan"
+        ],
+        "observed_speech": [
+          "unavailable  ",
+          "Local assistant — review and run a bounded plan   dialog  ",
+          "Library scope   combo box   NVDA keyboard acceptance   collapsed   Alt plus   l"
+        ]
+      },
+      {
+        "name": "Native Tab exposes the localized model action without proposing",
+        "result": "PASS",
+        "focus": "Propose with local model",
+        "first_sequence": 211,
+        "last_sequence": 509,
+        "expected_speech": [
+          "Propose with local model",
+          "button"
+        ],
+        "observed_speech": [
+          "Allowed input folder (optional; no other folders are readable)   edit   Alt plus   i blank  ",
+          "C",
+          "colon  ",
+          "backslash  ",
+          "U",
+          "s",
+          "e",
+          "r",
+          "s",
+          "backslash  ",
+          "R",
+          "U",
+          "N",
+          "N",
+          "E",
+          "R",
+          "tilda  ",
+          "1",
+          "backslash  ",
+          "A",
+          "p",
+          "p",
+          "D",
+          "a",
+          "t",
+          "a",
+          "backslash  ",
+          "L",
+          "o",
+          "c",
+          "a",
+          "l",
+          "backslash  ",
+          "T",
+          "e",
+          "m",
+          "p",
+          "backslash  ",
+          "r",
+          "e",
+          "s",
+          "o",
+          "n",
+          "a",
+          "n",
+          "c",
+          "e",
+          "dash  ",
+          "n",
+          "v",
+          "d",
+          "a",
+          "dash  ",
+          "5",
+          "z",
+          "0",
+          "2",
+          "w",
+          "a",
+          "h",
+          "o",
+          "backslash  ",
+          "a",
+          "s",
+          "s",
+          "i",
+          "s",
+          "t",
+          "a",
+          "n",
+          "t",
+          "dash  ",
+          "i",
+          "n",
+          "p",
+          "u",
+          "t",
+          "Chosen output folder (required for audio, extraction or backup)   edit   Alt plus   o blank  ",
+          "C",
+          "colon  ",
+          "backslash  ",
+          "U",
+          "s",
+          "e",
+          "r",
+          "s",
+          "backslash  ",
+          "R",
+          "U",
+          "N",
+          "N",
+          "E",
+          "R",
+          "tilda  ",
+          "1",
+          "backslash  ",
+          "A",
+          "p",
+          "p",
+          "D",
+          "a",
+          "t",
+          "a",
+          "backslash  ",
+          "L",
+          "o",
+          "c",
+          "a",
+          "l",
+          "backslash  ",
+          "T",
+          "e",
+          "m",
+          "p",
+          "backslash  ",
+          "r",
+          "e",
+          "s",
+          "o",
+          "n",
+          "a",
+          "n",
+          "c",
+          "e",
+          "dash  ",
+          "n",
+          "v",
+          "d",
+          "a",
+          "dash  ",
+          "5",
+          "z",
+          "0",
+          "2",
+          "w",
+          "a",
+          "h",
+          "o",
+          "backslash  ",
+          "a",
+          "s",
+          "s",
+          "i",
+          "s",
+          "t",
+          "a",
+          "n",
+          "t",
+          "dash  ",
+          "o",
+          "u",
+          "t",
+          "p",
+          "u",
+          "t",
+          "Choose input folder   button  ",
+          "Choose output folder   button  ",
+          "Allow a complete backup of all my libraries for this plan   check box   not checked  ",
+          "Per-operation output and audio working-disk budget (Mi B)   edit   selected 1024  ",
+          "Maximum files per operation   edit   selected 5000  ",
+          "Time budget for each run or resume (seconds)   edit   selected 3600  ",
+          "Goal — guided English slash Ukrainian commands or typed JSON plan   edit   multi line   Alt plus   g Покажи бібліотеки  ",
+          "K",
+          "e",
+          "e",
+          "p",
+          "space  ",
+          "quote  ",
+          "R",
+          "u",
+          "n",
+          "space  ",
+          "slash  ",
+          "space  ",
+          "r",
+          "e",
+          "s",
+          "u",
+          "m",
+          "e",
+          "quote  ",
+          "space  ",
+          "a",
+          "n",
+          "d",
+          "space  ",
+          "left brace  ",
+          "quote  ",
+          "l",
+          "o",
+          "c",
+          "a",
+          "l",
+          "space  ",
+          "m",
+          "o",
+          "d",
+          "e",
+          "l",
+          "quote  ",
+          "colon  ",
+          "space  ",
+          "f",
+          "a",
+          "l",
+          "s",
+          "e",
+          "right brace  ",
+          "space  ",
+          "u",
+          "n",
+          "c",
+          "h",
+          "a",
+          "n",
+          "g",
+          "e",
+          "d",
+          "semi  ",
+          "space  ",
+          "d",
+          "o",
+          "space  ",
+          "n",
+          "o",
+          "t",
+          "space  ",
+          "e",
+          "x",
+          "e",
+          "c",
+          "u",
+          "t",
+          "e",
+          "dot  ",
+          "Plan preview and actual results   edit   read only   multi line   Alt plus   p LOCAL ONLY. Nothing executes until you review the plan and choose Run.  ",
+          "Preview plan   button   Alt plus   p",
+          "Propose with local model   button   Alt plus   m"
+        ]
+      },
+      {
+        "name": "Native Shift+Tab exposes localized Preview without running it",
+        "result": "PASS",
+        "focus": "Preview plan",
+        "first_sequence": 510,
+        "last_sequence": 511,
+        "expected_speech": [
+          "Preview plan",
+          "button"
+        ],
+        "observed_speech": [
+          "Preview plan   button   Alt plus   p"
+        ]
+      },
+      {
+        "name": "Ordinary native Close leaves assistant authority and opaque inputs unchanged",
+        "result": "PASS",
+        "focus": "frame",
+        "first_sequence": 512,
+        "last_sequence": 521,
+        "expected_speech": [],
+        "observed_speech": [
+          "Propose with local model   button   Alt plus   m",
+          "Saved jobs   button   Alt plus   j",
+          "Help   button   Alt plus   h",
+          "Close   button   Alt plus   c",
+          "Resonance  "
+        ]
+      }
+    ],
+    "installed_binding": {
+      "bundle": "D:\\a\\_temp\\res14-owner-local-package\\owner-local-bundle",
+      "manifest_sha256": "669184081f802e971fec04b2a7e5981447ac02a04f096b0eab936e17b0d505d8",
+      "interpreter": "D:\\a\\_temp\\res14-owner-local-package\\owner-local-bundle\\.venv\\Scripts\\python.exe",
+      "package_root": "D:\\a\\_temp\\res14-owner-local-package\\owner-local-bundle\\.venv\\Lib\\site-packages\\carr_library",
+      "source_commit": "129e52fc16df1382660f80e934ced8bdfb8f4670"
+    },
+    "installed_qualification_sha256": "a34da313cba81989f226dd643d388e6b654f1bd09ff80a31da43dc7f7d77e05b",
+    "fixture": {
+      "workspace": "b0d9816e13fc46c787d4de0d5dc39248",
+      "primary_edition": "nvda-acceptance-01",
+      "chooser_order": [
+        "nvda-acceptance-01",
+        "nvda-acceptance-02"
+      ],
+      "selected_catalog_edition": null
+    },
+    "nvda_startup": {
+      "sequence": 2,
+      "kind": "startup_complete",
+      "nonce": "510085fd15fb4f9759c4ececdaade07744057d61c50b5894",
+      "monotonic": 1316.3964924,
+      "nvda_version": "2026.3.1",
+      "synthesizer": "oneCore",
+      "nvda_pid": 6784
+    },
+    "assistant_modal": {
+      "status": "PASS",
+      "actual_model_inference": "NOT_RUN",
+      "plan_submission": "NOT_RUN",
+      "input": "synthetic ordinary local folder",
+      "output": "synthetic ordinary local folder",
+      "control_count": 23,
+      "labels_and_accessible_names": {
+        "scope": {
+          "label": "&Library scope",
+          "name": "Library scope"
+        },
+        "input": {
+          "label": "Allowed &input folder (optional; no other folders are readable)",
+          "name": "Allowed input folder (optional; no other folders are readable)"
+        },
+        "output": {
+          "label": "Chosen &output folder (required for audio, extraction or backup)",
+          "name": "Chosen output folder (required for audio, extraction or backup)"
+        },
+        "budget": {
+          "label": "Per-operation output and audio working-disk budget (MiB)",
+          "name": "Per-operation output and audio working-disk budget (MiB)"
+        },
+        "file_budget": {
+          "label": "Maximum files per operation",
+          "name": "Maximum files per operation"
+        },
+        "deadline": {
+          "label": "Time budget for each run or resume (seconds)",
+          "name": "Time budget for each run or resume (seconds)"
+        },
+        "instruction": {
+          "label": "&Goal — guided English/Ukrainian commands or typed JSON plan",
+          "name": "Goal — guided English/Ukrainian commands or typed JSON plan"
+        },
+        "review": {
+          "label": "Plan &preview and actual results",
+          "name": "Plan preview and actual results"
+        },
+        "choose_input": {
+          "label": "Choose input folder",
+          "name": "Choose input folder"
+        },
+        "choose_output": {
+          "label": "Choose output folder",
+          "name": "Choose output folder"
+        },
+        "full_backup": {
+          "label": "Allow a complete backup of all my libraries for this plan",
+          "name": "Allow a complete backup of all libraries for this plan"
+        },
+        "preview": {
+          "label": "&Preview plan",
+          "name": "Preview plan"
+        },
+        "model": {
+          "label": "Propose with local &model",
+          "name": "Propose with local model"
+        },
+        "run": {
+          "label": "&Run / resume",
+          "name": "Run / resume"
+        },
+        "pause": {
+          "label": "&Pause",
+          "name": "Pause"
+        },
+        "jobs": {
+          "label": "Saved &jobs",
+          "name": "Saved jobs"
+        },
+        "help": {
+          "label": "&Help",
+          "name": "Help"
+        },
+        "close": {
+          "label": "&Close",
+          "name": "Close"
+        },
+        "schedule": {
+          "label": "Schedule reviewed plan...",
+          "name": "Schedule reviewed plan..."
+        },
+        "schedules": {
+          "label": "Local schedules...",
+          "name": "Local schedules..."
+        },
+        "disarm": {
+          "label": "Disarm this window",
+          "name": "Disarm this window"
+        },
+        "templates": {
+          "label": "Workflow templates...",
+          "name": "Workflow templates..."
+        },
+        "studio": {
+          "label": "Open result in Audio Studio...",
+          "name": "Open result in Audio Studio..."
+        }
+      },
+      "initial_run_and_pause_disabled": true,
+      "jobs_unchanged": true,
+      "profiles_unchanged": true,
+      "source_unchanged": true,
+      "chosen_output_empty": true,
+      "opaque_fields_unchanged": true,
+      "goal_sha256": "d03493d3885672597154e9a7cc7742b03f45ed0791faf91ae6eb1d1829f3a819",
+      "native_tab_counts": {
+        "model": 12,
+        "preview": 1,
+        "close": 4
+      },
+      "ordinary_close": true
+    },
+    "nvda_automated_speech_and_focus": "PASS",
+    "installed_module_record_and_source": "PASS",
+    "errors": [],
+    "foreground_input_checks": [
+      {
+        "window": 1638422,
+        "process_id": 1960
+      },
+      {
+        "window": 1638422,
+        "process_id": 1960
+      },
+      {
+        "window": 1638422,
+        "process_id": 1960
+      },
+      {
+        "window": 66332,
+        "process_id": 1960
+      },
+      {
+        "window": 1638422,
+        "process_id": 1960
+      },
+      {
+        "window": 131868,
+        "process_id": 1960
+      },
+      {
+        "window": 197404,
+        "process_id": 1960
+      },
+      {
+        "window": 66378,
+        "process_id": 1960
+      },
+      {
+        "window": 66378,
+        "process_id": 1960
+      },
+      {
+        "window": 66378,
+        "process_id": 1960
+      },
+      {
+        "window": 197404,
+        "process_id": 1960
+      },
+      {
+        "window": 131914,
+        "process_id": 1960
+      },
+      {
+        "window": 131914,
+        "process_id": 1960
+      },
+      {
+        "window": 131914,
+        "process_id": 1960
+      },
+      {
+        "window": 197404,
+        "process_id": 1960
+      },
+      {
+        "window": 197450,
+        "process_id": 1960
+      },
+      {
+        "window": 197450,
+        "process_id": 1960
+      },
+      {
+        "window": 197450,
+        "process_id": 1960
+      },
+      {
+        "window": 197404,
+        "process_id": 1960
+      },
+      {
+        "window": 262986,
+        "process_id": 1960
+      },
+      {
+        "window": 197404,
+        "process_id": 1960
+      },
+      {
+        "window": 328522,
+        "process_id": 1960
+      },
+      {
+        "window": 197404,
+        "process_id": 1960
+      },
+      {
+        "window": 1638422,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 262940,
+        "process_id": 1960
+      },
+      {
+        "window": 1638422,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      },
+      {
+        "window": 328476,
+        "process_id": 1960
+      }
+    ],
+    "observations_sha256": "49cfabfc42965f460720c2111e09ec54afa591540f19fa04110e7ef8e7029e5f"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "res14-owner-129e-nvda-failure/1",
+  "status": "FAILURE_RETAINED",
+  "source_commit": "129e52fc16df1382660f80e934ced8bdfb8f4670",
+  "source_tree": "1797bf011dbf84d268eeccc1d9af644f2f4d5f30",
+  "application_src_tree": "11898ea295ae4474a0d62bc48bdc0cdf183c7236",
+  "owner_branch": "qualification/owner-sapi4-final-20261203",
+  "workflow": ".github/workflows/res14-owner-sapi4-final.yml",
+  "primary": {
+    "blob": "48413a92f6b9812e76793491d8616bb8bc869c36",
+    "bytes": 1117955,
+    "sha256": "2ff228792212d9b9ac42ed73aa3a697f17e164d4037290ad7eb30da700c7e244",
+    "run_id": 47181457424,
+    "job_id": 144521574647
+  },
+  "failed_step": 14,
+  "failed_step_name": "Require actual NVDA speech and native keyboard input on the installed desktop in English and Ukrainian",
+  "suite_groups": [
+    {
+      "scope": "source",
+      "modules": 67,
+      "passed": 2434,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "numeric_loopback",
+      "modules": 4,
+      "passed": 173,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "installed_source",
+      "modules": 11,
+      "passed": 355,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "installed_audio",
+      "modules": 7,
+      "passed": 579,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "declared_python_file_inventory": {
+    "observed_count": 475,
+    "successful_guard_outputs": 18,
+    "not_a_plain_src_py_count": true
+  },
+  "completed_steps_before_failure": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "actual_handoff": {
+    "status": "PASS",
+    "source_host_focused_probe": "SEPARATE_PREVIOUS_81_PLUS_3_PASS",
+    "owner_installation_and_checked_shortcut": "PASS_IN_THIS_EXECUTION",
+    "original_67094_inner_failure_cause": "NOT_CONFIRMED"
+  },
+  "nvda": {
+    "en": {
+      "status": "PASS",
+      "checks": 33,
+      "assistant_controls": 23,
+      "assistant_modal": "PASS",
+      "opaque_fields_unchanged": true,
+      "jobs_unchanged": true,
+      "profiles_unchanged": true,
+      "ordinary_close": true
+    },
+    "uk": {
+      "status": "FAIL",
+      "completed_pass_checks": 30,
+      "expected_total_checks": 33,
+      "assistant_controls": 23,
+      "initial_labels_and_names_verified": true,
+      "initial_run_pause_disabled": true,
+      "failed_phase": "Native Tab exposes the localized model action without proposing",
+      "observed_wx_focus": "Запропонувати план локальною моделлю",
+      "required_speech": [
+        "Запропонувати план локальною моделлю",
+        "button"
+      ],
+      "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 610, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Native Tab exposes the localized model action without proposing: focus='Запропонувати план локальною моделлю'; required speech=('Запропонувати план локальною моделлю', 'button')\n",
+      "raw_event_cause": "PENDING_ORIGINAL_ARTIFACT_OBSERVATIONS"
+    }
+  },
+  "delivery": {
+    "owner_draft": "SKIPPED",
+    "transferable_core_artifact": "SKIPPED",
+    "evidence_artifact": "SUCCESS",
+    "artifact_id": 15763403599,
+    "bytes": 3513008,
+    "sha256": "019143b0c0c44076ea06335283abd8db44a927a5eddc71d70e16f50bda10f1e2",
+    "artifact_digest_scope": "API_DECLARED_AND_UPLOAD_LOG_MATCH; NOT_DOWNLOADED_IN_THIS_RECORD"
+  },
+  "boundaries": {
+    "failed_job_not_green": true,
+    "no_retry_or_source_change_by_this_evidence": true,
+    "no_new_OpenVoice_binding": true,
+    "source_and_installed_results_scoped_separately": true,
+    "physical_keyboard_audio_braille": "NOT_RUN",
+    "probe_failure_cause": "NOT_INFERRED_FROM_WX_FOCUS_ALONE"
+  },
+  "source_reviews": {
+    "commit": "9afc82314d3920ca5cca27d10b4c5f427034ab0c",
+    "path": "carr-library/docs/acceptance/setup-diagnostics-129e-20261203/",
+    "not_duplicated": true
+  },
+  "pending_raw_collector": {
+    "commit": "57612e376dbb4f83134c464f3cc1b7aacf210416",
+    "workflow_blob": "55db2da6dabe63ac2b24c8ca11b5b5ef75e7d162",
+    "run_id": 47186488443,
+    "status": "QUEUED_AT_RECORD_CREATION",
+    "application_execution": "NONE"
+  }
+}
