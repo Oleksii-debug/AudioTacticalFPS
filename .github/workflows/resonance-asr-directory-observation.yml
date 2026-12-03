@@ -1,0 +1,136 @@
+name: Observe repeated native ASR folder selection without packages or models
+
+on:
+  push:
+    branches: ['resonance/asr-directory-observation-f38-20261203']
+    paths:
+      - .github/workflows/resonance-asr-directory-observation.yml
+      - .github/scripts/asr_directory_observation.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asr-directory-observation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  native-repeated-directory-only:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SHA: f38e47e22c8c466191b6c65fb9b31af1aa31425d
+      PRODUCT_TREE: 6c1cc2871ce7447670463861e2893daf3db810ca
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Verify exact source and twelve observation contracts before dependency acquisition
+        env:
+          ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ACTUAL_RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Use a disposable ordinary hosted runner.' }
+          if ((git -C product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed source.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed tree.' }
+          if (@(git -C product status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Fixed source is dirty.' }
+          if ((git -C diagnostic rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected diagnostic source.' }
+          if ((git hash-object product/carr-library/scripts/windows_local_companion_gui_smoke.py).Trim() -cne '85d81be9a0252d1b973c823b15dc4f828940d822') { throw 'Native utility changed.' }
+          python -I -B -X utf8 -c "import pathlib,struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; p=pathlib.Path('diagnostic/.github/scripts/asr_directory_observation.py'); compile(p.read_bytes(),str(p),'exec')"
+          if ($LASTEXITCODE -ne 0) { throw 'Control host or diagnostic syntax failed.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/asr_directory_observation.py --selftest
+          if ($LASTEXITCODE -ne 0) { throw 'All twelve strict observation contracts are required.' }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-asr-directory-observation'
+          if (Test-Path -LiteralPath $work) { throw 'Use a fresh diagnostic workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $work 'wheelhouse') | Out-Null
+          "DIRECTORY_OBSERVATION_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Prepare only the original hash-pinned eighteen-wheel source dependency profile
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheels = Join-Path $env:DIRECTORY_OBSERVATION_WORK 'wheelhouse'
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source dependencies could not be acquired.' }
+          python -m pip --isolated install --no-index --find-links $wheels --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source dependencies could not be installed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency closure is inconsistent.' }
+
+      - name: Observe the original focus oracle and real selected directory on two native openings
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:DIRECTORY_OBSERVATION_WORK
+          $python = (Get-Command python).Source
+          $group = 'resonance-directory-observation-' + [Guid]::NewGuid().ToString('N')
+          try {
+            $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore)
+            if ($profiles.Count -ne 3 -or (@($profiles.Name | Sort-Object) -join ',') -cne 'Domain,Private,Public' -or @($profiles | Where-Object { -not $_.Enabled }).Count -ne 0) { throw 'All three actual firewall profiles must be enabled.' }
+            if ((Get-Service MpsSvc).Status -ne 'Running') { throw 'The real firewall service must be running.' }
+            New-NetFirewallRule -DisplayName $group -Group $group -Direction Outbound -Action Block -Program $python -Profile Any -Enabled True | Out-Null
+            $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Group $group)
+            if ($rules.Count -ne 1 -or $rules[0].Action -ne 'Block' -or $rules[0].Direction -ne 'Outbound' -or $rules[0].Enabled -ne 'True' -or $rules[0].Profile -ne 'Any') { throw 'The owned native observation egress rule is not active.' }
+            $filters = @($rules[0] | Get-NetFirewallApplicationFilter)
+            if ($filters.Count -ne 1 -or [IO.Path]::GetFullPath($filters[0].Program) -cne [IO.Path]::GetFullPath($python)) { throw 'The owned rule covers a different executable.' }
+            python -I -B -X utf8 diagnostic/.github/scripts/asr_directory_observation.py --product product/carr-library --utility product/carr-library/scripts/windows_local_companion_gui_smoke.py --work $work --output (Join-Path $work 'native-directory.json') 2>&1 | Tee-Object (Join-Path $work 'native-directory.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'Actual repeated directory observation did not return safely.' }
+          } finally {
+            Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Continue
+          }
+
+      - name: Retain bounded original folder-selection observations inline on every outcome
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $observe = @'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ.get('DIRECTORY_OBSERVATION_WORK',os.environ['RUNNER_TEMP']))
+          for name in ('native-directory.json','native-directory.txt'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}))
+                  continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or getattr(before,'st_file_attributes',0)&1024 or before.st_nlink!=1 or before.st_size>1048576:
+                  raise ValueError('Unexpected observation file identity or size.')
+              with path.open('rb') as stream:
+                  held=os.fstat(stream.fileno())
+                  if (held.st_dev,held.st_ino)!=(before.st_dev,before.st_ino):
+                      raise ValueError('Observation changed before its held read.')
+                  raw=stream.read(1048577)
+                  after=os.fstat(stream.fileno())
+              if len(raw)!=before.st_size or (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)!=(held.st_dev,held.st_ino,held.st_size,held.st_mtime_ns):
+                  raise ValueError('Observation changed during read.')
+              print(json.dumps({'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'content':raw.decode('utf-8',errors='replace')},ensure_ascii=True))
+          '@
+          $observe | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded original observation retention failed.' }
+          foreach ($repo in @('diagnostic','product')) {
+            if (Test-Path -LiteralPath $repo) {
+              if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'The diagnostic altered a source checkout.' }
+            }
+          }
