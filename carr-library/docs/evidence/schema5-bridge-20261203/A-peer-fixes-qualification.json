@@ -1,0 +1,83 @@
+{
+  "source_commit": "685d4ef7fbc8fc4f0f53e9c5eb027a0822bc6f98",
+  "source_tree": "450bbdd15350608a1fb766d7b1ca9b2f45ce7a1f",
+  "tested_base": "fd81073ab143dc236b3b6ea2e6bca3503ed32cbb",
+  "verification": "All five overlaid source/test files exactly match the recorded immutable commit blobs; other runtime source is unchanged.",
+  "modules": 3,
+  "passed": 68,
+  "failed": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "source_log_sha256": "ee0e113f8e62d1bc86f651dcbc029b184ebea279f10fb78587ff724832a719f9",
+  "source_log_bytes": 13804,
+  "changed_files": {
+    "carr-library/src/carr_library/security/schema_transition_data.py": {
+      "git_blob": "2e7709010e1cec1a57a6f67f14b4a128a5fd1b79",
+      "sha256": "a01ba2bb3dbc22c8f85150b9a0add095dbdb405d62ffc6752ac1e7ded0fb8d8d",
+      "bytes": 11874
+    },
+    "carr-library/src/carr_library/security/schema_transition_pairing.py": {
+      "git_blob": "2d528cab37bc1ad76e9d1630304b190be65860a4",
+      "sha256": "ace614815afcd66967e384011fe0429ed559bc11a6379fe503831ab3aedab77e",
+      "bytes": 6242
+    },
+    "carr-library/src/carr_library/security/schema_transition_managed.py": {
+      "git_blob": "70521ce4d0570face970a06258af952a9b503930",
+      "sha256": "19802f185fcfeb52617a7ec8f882bf4bf0040dbd8536069272e0eef70bef6d3a",
+      "bytes": 39527
+    },
+    "carr-library/tests/security/test_schema_transition_data.py": {
+      "git_blob": "c289ef7fe9a90370636023d6c05f1d4c4c455dc5",
+      "sha256": "0ebb416d4fedd9ff689dfd6492a4c08968391970bfd5830cacbaccd75cd42876",
+      "bytes": 9131
+    },
+    "carr-library/tests/security/test_schema_transition_managed.py": {
+      "git_blob": "755314943584c3aa24e170d6c9bc84a4a240bdf8",
+      "sha256": "d1c2e083cf731dd41fc4f03e06cb947736dc5a5528806b2da75aac5976a0ea5b",
+      "bytes": 27492
+    }
+  },
+  "suites": [
+    {
+      "verdict": "PASS",
+      "path": "tests/security/test_schema_transition_data.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 1.37
+    },
+    {
+      "verdict": "PASS",
+      "path": "tests/security/test_schema_transition_command.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 3.17
+    },
+    {
+      "verdict": "PASS",
+      "path": "tests/security/test_schema_transition_managed.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 10.95
+    }
+  ],
+  "prior_full_gate": {
+    "source_commit": "fd81073ab143dc236b3b6ea2e6bca3503ed32cbb",
+    "modules": 43,
+    "passed": 752,
+    "failed": 0,
+    "skipped": 0
+  },
+  "counts_overlap": true,
+  "windows_installed_transition": "NOT_RUN",
+  "diagnostic": {
+    "invocation": "Direct pytest omitted child PYTHONPATH",
+    "result": "1 child-import failure,67 passed",
+    "resolution": "Used the existing strict source runner, which supplies the project PYTHONPATH. No assertion or product source changed for this environment error."
+  }
+}

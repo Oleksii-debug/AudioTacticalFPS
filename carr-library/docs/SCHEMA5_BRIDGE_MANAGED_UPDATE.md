@@ -139,7 +139,9 @@ Other threads/processes still need their own native acquisition, and active
 operations prevent admission. A PID or manifest never replaces a native lock.
 
 Before B starts, A creates and verifies the complete genuine V5 backup and
-restores a new isolated staged-data directory. Immutable intent, preparation
+restores a new isolated staged-data directory. Full precommit verification and
+pairing observe the caller's cancellation signal; rollback itself remains
+noncancellable while it restores the retained consistent state. Immutable intent, preparation
 and pairing records bind one transaction token to the live root, program
 capture, wrapper identity, authenticated setup receipt, selected capacity and
 signed application/plan.
@@ -167,10 +169,12 @@ through private copies and can be restored byte-for-byte. B's private stage
 must be a standalone rollback-journal database. Newly present live WAL, SHM or
 journal sidecars refuse automatic replacement.
 
-After protected commit, recovery validates current canonical V6 and completes
-B. Later V6 edits are retained; they are never compared with old migration bytes
-or overwritten by the V5 backup. Recovery cannot infer an expanded profile from
-its records.
+After protected commit, recovery validates current canonical V6 through an
+exact private byte copy and completes B. A closed-WAL current catalog is
+accepted without normalizing or opening the live file with SQLite. Active
+sidecars still refuse observation. Later V6 edits are retained; they are never
+compared with old migration bytes or overwritten by the V5 backup. Recovery
+cannot infer an expanded profile from its records.
 
     & $BridgePython -I -B -X utf8 $BridgeEntry recover @BridgeCommon
 
@@ -202,3 +206,10 @@ fixtures. They do not qualify a built standard installer, installed
 cross-process B helper, physical Windows crash or protected Windows vault.
 Actual managed Windows update, failed-health rollback, commit and recovery
 remain a separate required gate before use on a real installation.
+
+The exact initial connected source passed 43 complete Linux modules / 752
+cases. A subsequent closed-WAL/cancellation review fix passed its three complete
+affected modules / 68 cases. These counts overlap; they are not additive.
+See [the retained complete gate](evidence/schema5-bridge-20261203/A-qualification.json)
+and [the reviewed follow-up gate](evidence/schema5-bridge-20261203/A-peer-fixes-qualification.json)
+for exact commits, source hashes and verification boundaries.

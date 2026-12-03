@@ -1,0 +1,123 @@
+RUN: required suite: tests/security/test_schema_transition_data.py
+RUN: required suite: tests/security/test_schema_transition_managed.py
+RUN: required suite: tests/security/test_schema_transition_command.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/security/test_schema_transition_data.py::test_real_v5_backup_and_independent_root_preserve_the_live_owner collected 38 items
+
+tests/security/test_schema_transition_managed.py::test_success_publishes_only_db_after_independent_health_and_commits_last collected 22 items
+
+tests/security/test_schema_transition_command.py::test_review_returns_exact_non_executable_values_without_writable_library PASSED [  4%]
+tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[plan_sha256] PASSED [  9%]
+tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[package_sha256] PASSED [ 12%]
+tests/security/test_schema_transition_data.py::test_missing_or_foreign_owner_cannot_prepare_data PASSED [ 25%]
+tests/security/test_schema_transition_data.py::test_changed_live_data_requires_a_new_review_before_preparation PASSED [ 37%]
+tests/security/test_schema_transition_data.py::test_existing_work_is_never_overwritten PASSED [ 13%]
+tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[library_sha256] PASSED [ 50%]
+tests/security/test_schema_transition_data.py::test_stop_before_preparation_keeps_data_and_destinations_unchanged PASSED [  2%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[bootstrap] PASSED [ 62%]
+tests/security/test_schema_transition_data.py::test_backup_refusal_retains_only_owned_incomplete_preparation PASSED [ 75%]
+tests/security/test_schema_transition_data.py::test_preparation_rejects_a_retargeted_review PASSED [ 18%]
+tests/security/test_schema_transition_command.py::test_command_runs_actual_paired_transition_with_real_resource_and_writer_owners PASSED [ 87%]
+tests/security/test_schema_transition_data.py::test_full_backup_verification_observes_cancellation_before_reading_the_archive PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2ty5pm13/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.32s call     tests/security/test_schema_transition_data.py::test_real_v5_backup_and_independent_root_preserve_the_live_owner
+0.03s setup    tests/security/test_schema_transition_data.py::test_real_v5_backup_and_independent_root_preserve_the_live_owner
+0.03s call     tests/security/test_schema_transition_data.py::test_full_backup_verification_observes_cancellation_before_reading_the_archive
+0.02s setup    tests/security/test_schema_transition_data.py::test_existing_work_is_never_overwritten
+0.02s setup    tests/security/test_schema_transition_data.py::test_changed_live_data_requires_a_new_review_before_preparation
+============================== 8 passed in 0.88s ===============================
+PASSED [  5%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[health] PASS: tests/security/test_schema_transition_data.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.37
+PASSED [ 22%]
+tests/security/test_schema_transition_command.py::test_real_live_reservation_refuses_apply_and_remains_owned PASSED [  7%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[wrapper] PASSED [ 27%]
+tests/security/test_schema_transition_command.py::test_recovery_preserves_postcommit_edits_without_any_v5_library_constructor PASSED [ 10%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[missing-wrapper] PASSED [ 31%]
+tests/security/test_schema_transition_command.py::test_wrong_installed_bridge_is_refused_before_plan_or_data_processing[review] PASSED [ 36%]
+tests/security/test_schema_transition_command.py::test_wrong_installed_bridge_is_refused_before_plan_or_data_processing[apply] PASSED [ 13%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[anchor] PASSED [ 40%]
+tests/security/test_schema_transition_command.py::test_missing_protected_anchor_never_provisions_or_starts_setup PASSED [ 45%]
+tests/security/test_schema_transition_command.py::test_recovery_refuses_new_replay_inputs_before_touching_roots[extra0] PASSED [ 50%]
+tests/security/test_schema_transition_command.py::test_recovery_refuses_new_replay_inputs_before_touching_roots[extra1] PASSED [ 54%]
+tests/security/test_schema_transition_command.py::test_recovery_refuses_new_replay_inputs_before_touching_roots[extra2] PASSED [ 59%]
+tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[large-source-v2] PASSED [ 15%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[changed-private-note] PASSED [ 63%]
+tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[LARGE-SOURCE-V1] PASSED [ 68%]
+tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[True] PASSED [ 72%]
+tests/security/test_schema_transition_command.py::test_cli_preserves_all_three_review_digests_and_explicit_profile PASSED [ 77%]
+tests/security/test_schema_transition_command.py::test_explicit_bounded_health_timeout_reaches_the_fixed_child_runner PASSED [ 18%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[changed-source] PASSED [ 81%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[0] PASSED [ 21%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-token] PASSED [ 86%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[1801] PASSED [ 90%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[True] PASSED [ 95%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[1.5] PASSED [100%]PASSED [ 23%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-stage] 
+
+------------- generated xml file: /tmp/carr-ci-c5wa9jcx/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.31s call     tests/security/test_schema_transition_command.py::test_recovery_preserves_postcommit_edits_without_any_v5_library_constructor
+0.27s call     tests/security/test_schema_transition_command.py::test_command_runs_actual_paired_transition_with_real_resource_and_writer_owners
+0.23s call     tests/security/test_schema_transition_command.py::test_explicit_bounded_health_timeout_reaches_the_fixed_child_runner
+0.11s setup    tests/security/test_schema_transition_command.py::test_review_returns_exact_non_executable_values_without_writable_library
+0.08s setup    tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[plan_sha256]
+============================== 22 passed in 2.77s ==============================
+PASS: tests/security/test_schema_transition_command.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.17
+PASSED [ 26%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-helper] PASSED [ 28%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-extra] PASSED [ 31%]
+tests/security/test_schema_transition_managed.py::test_cancellation_after_child_health_restores_a_and_preserves_live_bytes PASSED [ 34%]
+tests/security/test_schema_transition_managed.py::test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6[before-replace] PASSED [ 36%]
+tests/security/test_schema_transition_managed.py::test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6[after-replace] PASSED [ 39%]
+tests/security/test_schema_transition_managed.py::test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6[directory-sync] PASSED [ 42%]
+tests/security/test_schema_transition_managed.py::test_fresh_recovery_reads_pending_v6_without_constructing_old_library_app PASSED [ 44%]
+tests/security/test_schema_transition_managed.py::test_data_restore_precedes_any_program_or_wrapper_recovery PASSED [ 47%]
+tests/security/test_schema_transition_managed.py::test_committed_recovery_preserves_new_edition_and_private_note_edits PASSED [ 50%]
+tests/security/test_schema_transition_managed.py::test_unexpected_precommit_v6_edits_are_retained_for_review_not_overwritten PASSED [ 52%]
+tests/security/test_schema_transition_managed.py::test_reviewed_plan_is_refreshed_under_owners_and_revocation_prevents_staging PASSED [ 55%]
+tests/security/test_schema_transition_managed.py::test_mismatched_recovery_root_never_modifies_either_library PASSED [ 57%]
+tests/security/test_schema_transition_managed.py::test_recovery_history_cannot_silently_skip_a_publication_phase PASSED [ 60%]
+tests/security/test_schema_transition_managed.py::test_closed_wal_source_rolls_back_to_its_exact_genuine_v5_bytes PASSED [ 63%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-publication--wal] PASSED [ 65%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-publication--shm] PASSED [ 68%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-publication--journal] PASSED [ 71%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-rollback--wal] PASSED [ 73%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-rollback--shm] PASSED [ 76%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-rollback--journal] PASSED [ 78%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[program] PASSED [ 81%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[data-schema] PASSED [ 84%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[wrapper] PASSED [ 86%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[restore-marker] PASSED [ 89%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_validation_keeps_later_valid_v5_user_edits PASSED [ 92%]
+tests/security/test_schema_transition_managed.py::test_explicit_large_profile_is_bound_through_package_backup_pairing_and_recovery PASSED [ 94%]
+tests/security/test_schema_transition_managed.py::test_committed_recovery_accepts_closed_wal_v6_and_retains_every_current_byte PASSED [ 97%]
+tests/security/test_schema_transition_managed.py::test_pairing_verifier_observes_precommit_cancellation_before_finishing_full_archive PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-jwlzgg_j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.29s call     tests/security/test_schema_transition_managed.py::test_committed_recovery_accepts_closed_wal_v6_and_retains_every_current_byte
+0.27s call     tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[wrapper]
+0.27s call     tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-extra]
+0.27s call     tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[data-schema]
+0.25s call     tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_validation_keeps_later_valid_v5_user_edits
+============================= 38 passed in 10.56s ==============================
+PASS: tests/security/test_schema_transition_managed.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.95
+Required suites complete: 3; passed=3; failed=0

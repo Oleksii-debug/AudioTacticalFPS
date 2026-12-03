@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/tmp/res11-bridge-final-venv-20261203/bin/python",
+    "scripts/ci_check.py",
+    "--jobs",
+    "3",
+    "tests/security/test_schema_transition_data.py",
+    "tests/security/test_schema_transition_managed.py",
+    "tests/security/test_schema_transition_command.py"
+  ],
+  "exit_code": 0,
+  "seconds": 11.06,
+  "verdict": [
+    "PASS: tests/security/test_schema_transition_data.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.37",
+    "PASS: tests/security/test_schema_transition_command.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.17",
+    "PASS: tests/security/test_schema_transition_managed.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.95"
+  ]
+}

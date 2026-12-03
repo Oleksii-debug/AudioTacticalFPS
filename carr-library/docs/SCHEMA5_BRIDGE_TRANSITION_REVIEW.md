@@ -90,7 +90,13 @@ The clean exact connected source at
 modules: **752 passed, zero failures and zero skips**. The complete command,
 module inventory and per-module results are retained in
 [qualification evidence](evidence/schema5-bridge-20261203/A-qualification.json).
-Actual built/installed Windows transition and rollback remain NOT_RUN.
+The subsequent exact source follow-up at
+`685d4ef7fbc8fc4f0f53e9c5eb027a0822bc6f98` passed its three full affected
+modules / 68 cases, with zero failures/skips. It accepts closed-WAL committed
+V6 through an independent private copy and forwards cancellation into both
+precommit full archive verifiers. See
+[follow-up evidence](evidence/schema5-bridge-20261203/A-peer-fixes-qualification.json).
+These counts overlap with the earlier full gate. Actual built/installed Windows transition and rollback remain NOT_RUN.
 
 The earlier genuine-A reproduction and complete recoverable fixture bytes are
 preserved separately in unreferenced commit
