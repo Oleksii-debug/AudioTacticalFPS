@@ -7,6 +7,7 @@ if exist "%~dp0runtime\python.exe" if exist "%~dp0tools\native-setup\setup_local
     pause
     exit /b 1
   )
+  pause
   exit /b 0
 )
 if not exist "%~dp0.venv\Scripts\python.exe" (

@@ -417,7 +417,7 @@ def _shortcut(target, value, work):
     if not appdata or not windows:
         return None
     folder = _mkdir(Path(appdata) / 'Microsoft/Windows/Start Menu/Programs')
-    path = folder / ('Resonance (' + value['source_commit'][:12] + ').lnk')
+    path = folder / ('Резонанс — Resonance (' + value['source_commit'][:12] + ').lnk')
     if os.path.lexists(path):
         return None
     executable = target / ('ResearchLibrary.exe' if (target / 'ResearchLibrary.exe').is_file()
