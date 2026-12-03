@@ -55,8 +55,20 @@ instead of text: {"after":"exact unique prefix","before":"exact unique suffix"}.
 The application copies the original substring between those two anchors.
 Each anchor must occur exactly once in the instruction. Copy the anchors
 exactly, including any boundary spaces or newlines that are outside the passage.
-For an instruction containing [passage] followed by a newline, the passage,
-then a newline and [/passage], use this reference (example markers only):
+When markers occupy their own lines, after ENDS with the newline after the
+opening marker, and before STARTS with the newline before the closing marker.
+Both boundary newlines belong to the anchors, not to the selected passage.
+A bare marker may also appear in the prose instruction; that is not a unique
+anchor. Check occurrences across the ENTIRE instruction, including its prose.
+Literal input example (illustration only):
+Read exactly between [passage] and [/passage], excluding the marker lines.
+[passage]
+First line.
+Second line.
+[/passage]
+End literal input example.
+The two bare markers each occur twice above. Use the actual boundary newlines
+to select each marker exactly once and to exclude the surrounding newlines:
 Complete literal source reference example: {"schema":"carr-assistant-plan/1","summary":"Editable narration","steps":[{"tool":"audio.plan","arguments":{"text_source":{"after":"[passage]\\n","before":"\\n[/passage]"},"input_kind":"narration"}}]}
 Use the actual instruction's unique boundaries, never the example markers.
 Do not include text or script alongside text_source. No trimming or Unicode
@@ -134,6 +146,8 @@ The user must review the returned plan separately before execution.
 Before returning literal narration, check input_kind is exactly "narration"
 (not "text"). Prefer text_source with exact unique anchors for supplied text.
 The substring between those anchors must be precisely the selected passage.
+For standalone marker lines, after ends with a newline and before begins with
+a newline. A bare closing marker is not the complete before anchor.
 If ordinary text is necessary, its decoded value must equal that passage exactly.
 Return only the JSON object with all three keys: schema, summary, steps.
 USER INSTRUCTION JSON:

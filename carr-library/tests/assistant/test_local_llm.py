@@ -388,3 +388,24 @@ def test_reviewed_digest_binds_the_resolved_literal_text():
     assert first.digest != second.digest
     assert first.steps[0].arguments['text'] == 'one'
     assert second.steps[0].arguments['text'] == 'two'
+
+
+def test_literal_prompt_example_disambiguates_markers_mentioned_in_prose():
+    from carr_library.assistant.llm import SYSTEM
+    instruction = SYSTEM.split(
+        'Literal input example (illustration only):\n', 1)[1].split(
+        '\nEnd literal input example.', 1)[0]
+    line = next(line for line in SYSTEM.splitlines()
+                if line.startswith('Complete literal source reference example: '))
+    value = json.loads(line.split(': ', 1)[1])
+    reference = value['steps'][0]['arguments']['text_source']
+    assert instruction.count('[passage]') == 2
+    assert instruction.count('[/passage]') == 2
+    assert instruction.count(reference['after']) == instruction.count(reference['before']) == 1
+    assert reference['after'].endswith('\n') and reference['before'].startswith('\n')
+    plan = parse_local_proposal(json.dumps(value), Scope(), instruction=instruction)
+    assert plan.steps[0].arguments == {
+        'text': 'First line.\nSecond line.', 'input_kind': 'narration'}
+    reference['before'] = '[/passage]'
+    with pytest.raises(ValueError, match='one exact source position'):
+        parse_local_proposal(json.dumps(value), Scope(), instruction=instruction)
