@@ -339,7 +339,10 @@ def test_cpu_pack_registration_routes_exact_native_folder_and_keeps_legacy(enrol
         tmp_path / 'cpu-profile', name='Private profile name', languages=('ja', 'pl'),
         device='CPU', authorized=True)
     store = EngineProfileStore(tmp_path / 'library')
-    profile = store.register(prepared)
+    # The existing registry correctly requires distinct display names for distinct voices.
+    with pytest.raises(ValueError, match='distinct local profile name'):
+        store.register(prepared)
+    profile = store.register(prepared, name='CPU fixture')
     voice = 'local-' + profile.id + ':voice'
     assert voice != old_voice
     registry = configured_voice_registry(tmp_path / 'library')

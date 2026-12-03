@@ -211,3 +211,25 @@ def test_native_probe_refuses_profile_drift(runtime, native_probe, tmp_path, mon
             reference_sha=reference_sha, interpreter_sha=interpreter_sha)
     assert store.snapshot().profiles == ()
     assert (tmp_path / 'probe-profile' / 'manifest.json').is_file()
+
+
+@pytest.mark.parametrize('select_cpu', [False, True])
+def test_preflight_seals_the_selected_pack_even_with_both_installed(
+        runtime, native_probe, tmp_path, monkeypatch, select_cpu):
+    source, root, library = runtime
+    native = root / omni._CPU_NATIVE
+    native.mkdir(parents=True)
+    dll = native / 'libomnivoice.dll'
+    dll.write_bytes(b'CPU-specific synthetic fixture')
+    monkeypatch.setattr(omni, '_CPU_DLL_SHA256', sha256(dll.read_bytes()).hexdigest())
+    _, assets = omni._runtime_spec('CPU', root=root)
+    runtime_sha = omni.digest(assets if select_cpu else omni._ASSETS)
+    store = EngineProfileStore(library)
+    row = native_probe.register_preflight_profile(omni, store, source, 'Український референс.',
+        root, tmp_path / 'probe-pack', languages=('ja', 'pl'), device='CPU',
+        reference_sha=digest_file(source), interpreter_sha=digest_file(Path(sys.executable).resolve()),
+        runtime_sha=runtime_sha)
+    data = json.loads(Path(row.manifest_path).read_text(encoding='utf-8'))
+    assert data['settings']['runtime'] == runtime_sha
+    assert row.manifest_sha256 == digest_file(Path(row.manifest_path))
+    assert omni.OmniVoiceEngine(store, row).voices()[0].languages == ('ja', 'pl')
