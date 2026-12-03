@@ -147,3 +147,31 @@ def test_late_legacy_retirement_preserves_foreign_leaf(tmp_path, monkeypatch, ki
     observed = path.lstat()
     assert (observed.st_dev, observed.st_ino) == expected_identity
     assert path.read_bytes() == payload
+
+
+def test_legacy_probe_does_not_recreate_lock_removed_after_preflight(tmp_path, monkeypatch):
+    owner = _broker(tmp_path)
+    receipt, path = _retired_pair(owner)
+    before = receipt.read_bytes()
+    backend = (_locks._ExistingWindowsFileLock if os.name == 'nt'
+               else _locks._ExistingUnixFileLock)
+    original = backend._acquire
+    removed = False
+
+    def disappear(native):
+        nonlocal removed
+        if Path(native.lock_file) == path and not removed:
+            removed = True
+            path.unlink()
+        return original(native)
+
+    monkeypatch.setattr(backend, '_acquire', disappear)
+    with pytest.raises(ResourceStateError, match='disappeared during retirement'):
+        owner.snapshot()
+    assert removed
+    assert receipt.read_bytes() == before
+    assert not os.path.lexists(path)
+    with pytest.raises(ResourceStateError, match='Legacy resource receipt has no native lock'):
+        with owner.reserve(ResourceRequest(), operation_id='must-not-admit', timeout=0):
+            pytest.fail('A retry must not turn a missing lock into a new native owner.')
+    assert list(owner.leases_root.iterdir()) == [receipt]
