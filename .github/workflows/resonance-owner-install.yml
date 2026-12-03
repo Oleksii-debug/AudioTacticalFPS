@@ -169,6 +169,21 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
+      - name: Collect owned setup failure logs
+        if: always()
+        run: |
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'carr-library/owner-install-results'
+          New-Item -ItemType Directory -Force $destination | Out-Null
+          if ($env:RESONANCE_OWNER_WORK -and (Test-Path -LiteralPath $env:RESONANCE_OWNER_WORK -PathType Container)) {
+            $receipt = Join-Path $env:RESONANCE_OWNER_WORK 'local-install-receipt.json'
+            if (Test-Path -LiteralPath $receipt -PathType Leaf) { Copy-Item -LiteralPath $receipt -Destination (Join-Path $destination 'local-install-receipt.json') -Force }
+            $logs = Join-Path $env:RESONANCE_OWNER_WORK '.setup'
+            if (Test-Path -LiteralPath $logs -PathType Container) {
+              $saved = Join-Path $destination 'setup-logs'
+              New-Item -ItemType Directory -Force $saved | Out-Null
+              Get-ChildItem -LiteralPath $logs -File -Filter '*.log' | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $saved }
+            }
+          }
       - name: Retain exact-source owner-install evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
