@@ -112,3 +112,9 @@ python -B -m pytest -q tests/packaging/test_supplied_asr_companion.py
 ```
 
 Use the repository's ordinary source/installed test runner environment. The test module contains independent synthetic worker/model/Python/wheel fixtures and exercises the real PyPA installation code. It covers Windows dependency selection, transitive extras, relocation, reproducible sealing, changed or untrusted inputs, unsafe archives, and publication ownership. It contains no private worker or real model assets and does not count as real recognition or Windows runtime execution.
+
+## Optional public Windows runtime probe
+
+The separate `RES-07 public Windows ASR runtime probe` workflow acquires only public pinned Python, the exact approved Windows wheel closure and the pinned public Small model. It first executes real dependency imports in the acquired interpreter and records the actually loaded native DLLs, including any external Visual C++/OpenMP prerequisites. It then generates a harmless English SAPI recording and runs actual CPU/int8 inference with network requests blocked during execution.
+
+The artifact contains source/input identities, native-module observations, import/inference logs, generated audio and the actual transcript. Runtime binaries and model weights are excluded. This is component compatibility QA on the provisioned Windows runner. It does not execute the private supplied worker, create a product completion receipt, establish a self-contained offline installation, or establish whole-product acceptance. No Microsoft runtime installer or license-acceptance action is invoked.
