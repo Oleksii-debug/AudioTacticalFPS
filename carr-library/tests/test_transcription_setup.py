@@ -7,6 +7,8 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -314,6 +316,53 @@ def test_dependency_probe_rejects_incomplete_reply(tmp_path, monkeypatch):
     monkeypatch.setattr(engines, '_run', lambda *args, **kwargs: b'{}')
     with pytest.raises(ValueError):
         setup._probe(root, 'python.exe', lambda: False)
+
+
+@pytest.mark.parametrize('external', [False, True], ids=['missing-local-stdlib-zip', 'external-search-path'])
+def test_real_probe_execution_admits_missing_local_zip_but_rejects_external_path(tmp_path, external):
+    # Execute the actual probe in an isolated real Python process. Only its
+    # interpreter-location namespace and independent package metadata are
+    # fixtures; no completed JSON result or ASR package is substituted.
+    root = tmp_path / 'standalone'
+    library = root / 'Lib'
+    library.mkdir(parents=True)
+    executable = root / 'python.exe'
+    executable.write_bytes(b'Independent location fixture, not executed')
+    packages = {'faster_whisper': 'faster-whisper', 'ctranslate2': 'ctranslate2',
+        'av': 'av', 'onnxruntime': 'onnxruntime', 'numpy': 'numpy',
+        'tokenizers': 'tokenizers', 'huggingface_hub': 'huggingface-hub'}
+    for module, distribution in packages.items():
+        package = library / module
+        package.mkdir()
+        (package / '__init__.py').write_text(
+            "raise RuntimeError('Probe must not import model packages')\n", encoding='utf-8')
+        metadata = library / (module + '-1.0.dist-info')
+        metadata.mkdir()
+        (metadata / 'METADATA').write_text(
+            'Metadata-Version: 2.1\nName: ' + distribution + '\nVersion: 1.0\n', encoding='utf-8')
+    search = tmp_path / 'outside.zip' if external else root / 'python314.zip'
+    assert not search.exists()
+    wrapper = (
+        'import importlib.metadata, importlib.util, json, pathlib, sys\n'
+        'root = pathlib.Path(sys.argv[1])\n'
+        'sys.executable = str(root / "python.exe")\n'
+        'sys.prefix = sys.base_prefix = str(root)\n'
+        'sys.path = [sys.argv[2], str(root / "Lib")]\n'
+        'exec(compile(' + repr(setup._PROBE) + ', "<actual-setup-probe>", "exec"))\n'
+    )
+    result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', wrapper,
+        str(root), str(search)], capture_output=True, check=False, timeout=15)
+    if external:
+        assert result.returncode != 0
+        assert b'ValueError' in result.stderr
+        assert not result.stdout
+    else:
+        assert result.returncode == 0, result.stderr.decode('utf-8', errors='replace')
+        receipt = json.loads(result.stdout)
+        assert receipt['paths'] == ['python314.zip', 'Lib']
+        assert receipt['executable'] == 'python.exe'
+        assert set(receipt['packages']) == set(packages)
+        assert all(value['version'] == '1.0' for value in receipt['packages'].values())
 
 
 @pytest.mark.parametrize('name,value', [

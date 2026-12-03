@@ -205,11 +205,11 @@ def inspect_installation(source, installation, library_root, *, cancelled=lambda
 _PROBE = r'''
 import importlib.metadata, importlib.util, json, pathlib, sys
 root = pathlib.Path(sys.argv[1]).resolve(strict=True)
-def inside(value):
-    return pathlib.Path(value).resolve(strict=True).relative_to(root).as_posix()
+def inside(value, *, must_exist=True):
+    return pathlib.Path(value).resolve(strict=must_exist).relative_to(root).as_posix()
 result = dict(executable=inside(sys.executable), prefix=inside(sys.prefix),
               base_prefix=inside(sys.base_prefix), version=sys.version.split()[0],
-              paths=[inside(value) for value in sys.path if value], packages={})
+              paths=[inside(value, must_exist=False) for value in sys.path if value], packages={})
 for name, distribution in (('faster_whisper', 'faster-whisper'),
         ('ctranslate2', 'ctranslate2'), ('av', 'av'), ('onnxruntime', 'onnxruntime'),
         ('numpy', 'numpy'), ('tokenizers', 'tokenizers'), ('huggingface_hub', 'huggingface-hub')):
