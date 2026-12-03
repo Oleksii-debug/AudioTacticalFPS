@@ -167,6 +167,20 @@ def run(args):
 
     def scenario():
         nonlocal recorder_start
+        reader_labels = {
+            'Read a book': 'Вибір книжки для читання',
+            'Read book': 'Читання книжки',
+            'Full source page or text segment': 'Повна сторінка або фрагмент тексту джерела',
+            'Go to reading position': 'Перехід до місця читання',
+            'Reading operation status': 'Стан операції читання',
+            'Add page bookmark': 'Додавання закладки сторінки',
+            'Page bookmark saved': 'Закладку сторінки збережено',
+            'Page bookmarks': 'Закладки сторінок',
+            'Reader keyboard guide': 'Посібник з клавіатури читача',
+        }
+        def rd(value):
+            return reader_labels[value] if args.ui_language == "uk" else value
+
         query = frame.book.GetPage(0).query
         query.SetFocus()  # One initial focus, before all subsequent native input.
         # The startup check separately verifies the application's labelled edit.
@@ -183,38 +197,38 @@ def run(args):
         yield do("Escape closes the main guide", lambda: keys("ESC"),
                  lambda: modal(help_title) is None)
         yield do("Ctrl+R opens the real book chooser", lambda: keys("CTRL", "R"),
-                 lambda: modal("Read a book") is not None, ("Read a book", "Resonance fixture"))
+                 lambda: modal(rd("Read a book")) is not None, (rd("Read a book"), "Resonance fixture"))
         yield do("Enter opens the selected source reader", lambda: keys("ENTER"),
-                 lambda: modal("Read book") is not None and focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment", "Resonance fixture text"))
+                 lambda: modal(rd("Read book")) is not None and focus_name() == rd("Full source page or text segment"),
+                 (rd("Full source page or text segment"), "Resonance fixture text"))
         yield do("Ctrl+G opens reading position", lambda: keys("CTRL", "G"),
-                 lambda: modal("Go to reading position") is not None, ("Go to reading position",))
+                 lambda: modal(rd("Go to reading position")) is not None, (rd("Go to reading position"),))
         yield do("Invalid reading position remains accessible",
                  lambda: (keys("CTRL", "A"), write_text("0"), keys("ENTER")),
-                 lambda: focus_name() == "Reading operation status", ("Reading operation status",))
+                 lambda: focus_name() == rd("Reading operation status"), (rd("Reading operation status"),))
         yield do("Ctrl+G can recover after validation", lambda: keys("CTRL", "G"),
-                 lambda: modal("Go to reading position") is not None, ("Go to reading position",))
+                 lambda: modal(rd("Go to reading position")) is not None, (rd("Go to reading position"),))
         yield do("A valid position returns to original text",
                  lambda: (keys("CTRL", "A"), write_text("1"), keys("ENTER")),
-                 lambda: focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment", "Resonance fixture text"))
+                 lambda: focus_name() == rd("Full source page or text segment"),
+                 (rd("Full source page or text segment"), "Resonance fixture text"))
         yield do("Ctrl+B opens named bookmark", lambda: keys("CTRL", "B"),
-                 lambda: modal("Add page bookmark") is not None, ("Add page bookmark",))
+                 lambda: modal(rd("Add page bookmark")) is not None, (rd("Add page bookmark"),))
         yield do("Bookmark saves through real keyboard input",
                  lambda: (keys("CTRL", "A"), write_text("NVDA keyboard bookmark"), keys("ENTER")),
-                 lambda: focus_name() == "Reading operation status", ("Page bookmark saved",))
+                 lambda: focus_name() == rd("Reading operation status"), (rd("Page bookmark saved"),))
         yield do("Ctrl+Shift+B reads the saved bookmark", lambda: keys("CTRL", "SHIFT", "B"),
-                 lambda: modal("Page bookmarks") is not None, ("Page bookmarks", "NVDA keyboard bookmark"))
+                 lambda: modal(rd("Page bookmarks")) is not None, (rd("Page bookmarks"), "NVDA keyboard bookmark"))
         yield do("Escape from bookmarks restores source focus", lambda: keys("ESC"),
-                 lambda: modal("Page bookmarks") is None and focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment",))
+                 lambda: modal(rd("Page bookmarks")) is None and focus_name() == rd("Full source page or text segment"),
+                 (rd("Full source page or text segment"),))
         yield do("F1 opens contextual reader keyboard guide", lambda: keys("F1"),
-                 lambda: modal("Reader keyboard guide") is not None, ("Reader keyboard guide",))
+                 lambda: modal(rd("Reader keyboard guide")) is not None, (rd("Reader keyboard guide"),))
         yield do("Escape from reader guide restores source focus", lambda: keys("ESC"),
-                 lambda: modal("Reader keyboard guide") is None and focus_name() == "Full source page or text segment",
-                 ("Full source page or text segment",))
+                 lambda: modal(rd("Reader keyboard guide")) is None and focus_name() == rd("Full source page or text segment"),
+                 (rd("Full source page or text segment"),))
         yield do("Escape closes reader and returns to main desktop", lambda: keys("ESC"),
-                 lambda: modal("Read book") is None and frame.IsEnabled())
+                 lambda: modal(rd("Read book")) is None and frame.IsEnabled())
 
     def unwind():
         # Unwind only our test's modal stack, then stop the outer wx loop.
@@ -241,9 +255,12 @@ def run(args):
                         raise TimeoutError("Actual NVDA startup was not observed.")
                     timers.append(wx.CallLater(100, tick))
                     return
-                if ready[-1]["nvda_version"] != NVDA_VERSION:
-                    raise ValueError("Unexpected actual NVDA version.")
+                # Preserve actual identity even when a readiness check fails.
                 report["nvda_startup"] = ready[-1]
+                if ready[-1]["nvda_version"] != NVDA_VERSION:
+                    raise ValueError("Unexpected actual NVDA version: " + repr(ready[-1]))
+                if ready[-1].get("nvda_pid") != process.pid:
+                    raise ValueError("The observing NVDA process is not owned by this probe: " + repr(ready[-1]))
                 frame.Show()
                 frame.Raise()
                 native.SetForegroundWindow(frame.GetHandle())
@@ -282,8 +299,14 @@ def run(args):
             raise RuntimeError("Synthetic source import did not complete.")
         frame = DesktopFrame(library, ui_language=args.ui_language)
         simulator = wx.UIActionSimulator()
-        process = subprocess.Popen([str(executable), "--minimal", "--replace", "--config-path", str(profile),
-                                    "--log-file", str(output / "nvda.log"), "--debug-logging"], env=env)
+        running = subprocess.run([str(executable), "--check-running"], timeout=15,
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
+        if running.returncode != 1:
+            raise RuntimeError("An existing or unidentifiable NVDA instance owns this desktop.")
+        process = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
+                                    "--config-path", str(profile), "--log-file", str(output / "nvda.log"),
+                                    "--debug-logging"], env=env)
         started = time.monotonic()
         timers.append(wx.CallLater(150, tick))
         app.MainLoop()
