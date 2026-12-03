@@ -113,7 +113,7 @@ jobs:
           if ($app.Count -ne 1) { throw 'Require exactly one first-party application wheel.' }
           & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2 psutil==7.0.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B -X utf8 -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
