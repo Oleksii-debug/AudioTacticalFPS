@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from collections.abc import Mapping
 from pathlib import Path
 import re
@@ -239,12 +240,15 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
     if (not isinstance(identities, dict) or not required <= identities.keys()
             or not identities.keys() <= allowed):
         raise ValueError("incomplete or unexpected native launcher source inventory")
+    # Source admission never authorizes fetching absent partial-clone blobs.
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     for name, expected in identities.items():
         try:
             source = subprocess.check_output([
                 "git", "--no-replace-objects", "-C", str(HERE.parent.parent), "show",
                 f"{source_commit}:carr-library/packaging/native-launcher/{name}"],
-                stderr=subprocess.PIPE, timeout=30)
+                stderr=subprocess.PIPE, timeout=30, env=environment)
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             raise ValueError("native launcher source commit cannot be verified locally") from None
         if hashlib.sha256(source).hexdigest() != expected:
@@ -845,7 +849,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -857,6 +861,26 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # Ship the local native preparation tools as source only. The optional
+        # Microsoft DLLs are acquired by the account holder on their computer;
+        # neither those DLLs nor the temporary setup wheel enter this bundle.
+        shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
+        native_setup = staged / "tools" / "native-setup"
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native.py", "prepare_native_runtime.py", "add_native_runtime.py",
+                     "install_windows.py", "setup-dependencies.json"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_setup / "native-runtime" / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
+                        staged / "LOCAL_NATIVE_SETUP.txt")
+        voice_setup = staged / "tools" / "ukrainian-voices"
+        voice_setup.mkdir(parents=True)
+        for name in ("setup_ukrainian_voices.py", "prepare_piper_voice.py", "piper-windows.lock.json"):
+            shutil.copyfile(regular(HERE / name), voice_setup / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES.md"),
+                        staged / "UKRAINIAN_VOICES.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

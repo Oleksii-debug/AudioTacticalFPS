@@ -21,8 +21,14 @@ EXTRA = {
         PRODUCT + "docs/reference/kx47/unified_model.py",
         PRODUCT + "src/carr_library/audio/production.py",
         PRODUCT + "src/carr_library/ui/audio_studio.py",
+        PRODUCT + "src/carr_library/ui/kx47_omnivoice_dialog.py",
     },
-    "openvoice-pcm": {PRODUCT + "src/carr_library/ui/kx47_named_voice_dialog.py"},
+    "openvoice-pcm": {
+        PRODUCT + "src/carr_library/ui/kx47_named_voice_dialog.py",
+        PRODUCT + "src/carr_library/audio/voiceworkshop_review.py",
+        PRODUCT + "src/carr_library/audio/voiceworkshop_contour.py",
+        PRODUCT + "src/carr_library/progress.py",
+    },
 }
 
 
@@ -60,6 +66,16 @@ def test_reference_quality_matrix_is_selected():
         "test_voice_reference_pcm_quality", "test_voice_reference_admission",
         "test_openvoice_reference_container",
     )}
+    assert required <= paths & tests
+
+
+@pytest.mark.parametrize("name,modules", [
+    ("omnivoice-receiver", ("test_engine_registry_transaction", "test_engine_profiles")),
+    ("openvoice-pcm", ("test_voiceworkshop_complete_pcm", "test_voiceworkshop_contour_seal")),
+])
+def test_registry_and_optional_workshop_matrices_are_selected(name, modules):
+    _, paths, tests = workflow_paths(name)
+    required = {PRODUCT + "tests/audio/" + module + ".py" for module in modules}
     assert required <= paths & tests
 
 

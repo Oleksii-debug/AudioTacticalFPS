@@ -12,7 +12,10 @@ import threading
 import time
 
 import api
+import controlTypes
 import core
+import globalVars
+import textInfos
 import globalPluginHandler
 import synthDriverHandler
 import versionInfo
@@ -35,6 +38,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def _record(self, kind, **fields):
         with self._lock:
             self._sequence += 1
+            if self._sequence > 10000:
+                raise RuntimeError('The bounded NVDA acceptance transcript is full.')
             row = dict(sequence=self._sequence, kind=kind, nonce=self._nonce,
                        monotonic=time.monotonic(), **fields)
             with self._path.open("a", encoding="utf-8", newline="\n") as stream:
@@ -43,7 +48,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def _started(self):
         synth = synthDriverHandler.getSynth()
         self._record("startup_complete", nvda_version=versionInfo.version,
-                     synthesizer=getattr(synth, "name", None), nvda_pid=os.getpid())
+                     synthesizer=getattr(synth, "name", None), nvda_pid=os.getpid(),
+                     target_pid=self._pid, config_path=globalVars.appArgs.configPath,
+                     observer_path=str(Path(__file__).resolve()))
 
     def _object(self, obj):
         if obj is None or getattr(obj, "processID", None) != self._pid:
@@ -61,6 +68,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 result[name] = value
             except Exception as error:
                 result[name + "_error"] = type(error).__name__
+        try:
+            # NVDA EditBase deliberately has value=None. Read exact content
+            # from its native TextInfo provider, without moving the caret.
+            # This also observes the read-only edit used by the source reader.
+            if obj.role == controlTypes.Role.EDITABLETEXT:
+                value = obj.makeTextInfo(textInfos.POSITION_ALL).text
+                result["text_info"] = value[:12000]
+        except Exception as error:
+            result["text_info_error"] = type(error).__name__
         return result
 
     def _speech(self, speechSequence, priority=None):

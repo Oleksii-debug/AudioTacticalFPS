@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import os
+import shutil
 import importlib.util
 import json
 from pathlib import Path
@@ -124,6 +125,11 @@ class WindowsBundleTests(unittest.TestCase):
             "tools/audio-setup/prepare_ffmpeg_runtime.py": ROOT / "packaging" / "prepare_ffmpeg_runtime.py",
             "tools/audio-setup/audio-runtime/source-lock.json": ROOT / "packaging" / "audio-runtime" / "source-lock.json",
             "LOCAL_AUDIO_SETUP.txt": ROOT / "docs" / "LOCAL_AUDIO_SETUP.md",
+            "SetupUkrainianVoices.cmd": ROOT / "packaging" / "SetupUkrainianVoices.cmd",
+            "tools/ukrainian-voices/setup_ukrainian_voices.py": ROOT / "packaging" / "setup_ukrainian_voices.py",
+            "tools/ukrainian-voices/prepare_piper_voice.py": ROOT / "packaging" / "prepare_piper_voice.py",
+            "tools/ukrainian-voices/piper-windows.lock.json": ROOT / "packaging" / "piper-windows.lock.json",
+            "UKRAINIAN_VOICES.txt": ROOT / "docs" / "UKRAINIAN_VOICES.md",
         }
         for relative, source in expected.items():
             actual = (self.output / relative).read_bytes()
@@ -132,11 +138,74 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertIs(manifest["bundled_audio_runtime"], False)
         self.assertFalse(any(name.split("/", 1)[0].casefold() in ("audio", "audio-runtime")
                              for name in manifest["files"]))
+        self.assertFalse(any(name.lower().endswith((".onnx", ".onnx.json"))
+                             for name in manifest["files"]))
         module("create_delivery")._require_transferable_audio_inventory(manifest)
         installer.verify(self.output)
         (self.output / "tools/audio-setup/setup_local_audio.py").write_bytes(b"changed helper")
         with self.assertRaisesRegex(ValueError, "checksum"):
             installer.verify(self.output)
+
+    def test_core_ships_complete_native_setup_source_without_runtime_payload(self):
+        self.build()
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())
+        support = ["setup_local_native.py", "prepare_native_runtime.py", "add_native_runtime.py",
+                   "install_windows.py", "setup-dependencies.json"]
+        expected = {"tools/native-setup/" + name: ROOT / "packaging" / name for name in support}
+        expected.update({"tools/native-setup/native-runtime/" + name:
+                         ROOT / "packaging" / "native-runtime" / name
+                         for name in ("source-lock.json", "pe-compatibility.json", "README.txt")})
+        expected["SetupLocalNative.cmd"] = ROOT / "packaging" / "SetupLocalNative.cmd"
+        expected["LOCAL_NATIVE_SETUP.txt"] = ROOT / "docs" / "LOCAL_NATIVE_SETUP.md"
+        for name, source in expected.items():
+            self.assertEqual((self.output / name).read_bytes(), source.read_bytes())
+            self.assertEqual(manifest["files"][name], builder.sha256(source))
+        self.assertFalse(manifest.get("bundled_native_runtime", False))
+        self.assertFalse((self.output / "native-runtime").exists())
+        self.assertFalse(any(name.startswith("wheelhouse/zstandard-") for name in manifest["files"]))
+        module("create_delivery")._require_transferable_runtime_inventory(manifest)
+        installer.verify(self.output)
+
+    def test_missing_native_preparer_cannot_be_resealed_as_complete_setup(self):
+        self.build()
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        missing = "tools/native-setup/prepare_native_runtime.py"
+        del manifest["files"][missing]
+        (self.output / missing).unlink()
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "incomplete local native setup"):
+            installer.verify(self.output)
+
+    def test_native_setup_cannot_load_an_unlisted_support_file(self):
+        self.build()
+        (self.output / "tools/native-setup/unlisted.py").write_text("# synthetic fixture\n")
+        with self.assertRaisesRegex(ValueError, "unexpected local native setup"):
+            installer.verify(self.output)
+
+    def test_native_setup_and_normal_installation_use_the_same_verifier(self):
+        self.build()
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        helper = "tools/native-setup/install_windows.py"
+        (self.output / helper).write_text("# synthetic different verifier\n", encoding="utf-8")
+        manifest["files"][helper] = builder.sha256(self.output / helper)
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "same sealed installer"):
+            installer.verify(self.output)
+
+    def test_legacy_bundle_without_native_setup_stays_installable(self):
+        self.build()
+        path = self.output / "bundle-manifest.json"
+        manifest = json.loads(path.read_bytes())
+        for name in list(manifest["files"]):
+            if name in {"SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt"} or name.startswith("tools/native-setup/"):
+                del manifest["files"][name]
+        shutil.rmtree(self.output / "tools/native-setup")
+        (self.output / "SetupLocalNative.cmd").unlink()
+        (self.output / "LOCAL_NATIVE_SETUP.txt").unlink()
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        installer.verify(self.output)
 
     def sbom(self, version="1.0"):
         path = self.root / "input-sbom.json"
@@ -433,6 +502,7 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
                 self.assertEqual(len(graph), len(bom["dependencies"]))
                 self.assertLessEqual(set(graph), refs | {root})
                 self.assertTrue(all(targets <= refs for targets in graph.values()))
+                self.assertIn(components["comtypes"]["bom-ref"], graph[root])
                 crypto, cffi, parser = (components[name]["bom-ref"] for name in ("cryptography", "cffi", "pycparser"))
                 self.assertIn(crypto, graph[root])
                 self.assertIn(cffi, graph[crypto])

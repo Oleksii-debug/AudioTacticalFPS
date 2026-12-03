@@ -499,15 +499,19 @@ def test_core_update_target_contains_exact_compiled_bytes_without_publisher_clai
     assert managed.tx.apply(authenticated)['status'] == 'complete'
 
 
-@pytest.mark.parametrize('mode', ['flag', 'audio', 'audio-runtime', 'uppercase-namespace'])
+@pytest.mark.parametrize('mode', ['flag', 'audio', 'audio-runtime', 'uppercase-namespace',
+                                  'native-flag', 'native-runtime', 'native-uppercase'])
 def test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup(managed, tmp_path, mode):
     prepared = _compiled_fixture(managed)
     manifest = json.loads((prepared / 'payload/bundle-manifest.json').read_bytes())
     if mode == 'flag':
         manifest['bundled_audio'] = True
+    elif mode == 'native-flag':
+        manifest['bundled_native_runtime'] = True
     else:
         manifest['bundled_audio'] = False
-        folder = 'Audio-Runtime' if mode == 'uppercase-namespace' else mode
+        manifest['bundled_native_runtime'] = False
+        folder = {'uppercase-namespace': 'Audio-Runtime', 'native-uppercase': 'Native-Runtime'}.get(mode, mode)
         path = folder + '/synthetic-runtime.exe'
         (prepared / 'payload' / folder).mkdir()
         (prepared / 'payload' / path).write_bytes(b'SYNTHETIC unexecuted forbidden namespace')

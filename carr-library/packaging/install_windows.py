@@ -311,6 +311,40 @@ def _verify_spelling(root, files):
         raise ValueError("optional spelling differs from the sealed install lock")
 
 
+def _verify_native_setup(root, files):
+    """Admit the optional source-only bootstrap as one complete sealed tool.
+
+    Legacy bundles without it remain installable. A partial tool must never
+    look like a usable preparation route on a clean Windows installation.
+    """
+    directory = "tools/native-setup/"
+    support = {
+        "setup_local_native.py", "prepare_native_runtime.py", "add_native_runtime.py",
+        "install_windows.py", "setup-dependencies.json", "native-runtime/source-lock.json",
+        "native-runtime/pe-compatibility.json", "native-runtime/README.txt",
+    }
+    required = {"SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt"} | {
+        directory + name for name in support
+    }
+    folded_required = {name.casefold() for name in required}
+    selected = any(name.casefold() in folded_required or name.casefold().startswith(directory)
+                   for name in files)
+    if not selected:
+        if (os.path.lexists(root / "SetupLocalNative.cmd")
+                or os.path.lexists(root / "LOCAL_NATIVE_SETUP.txt")
+                or os.path.lexists(root / "tools" / "native-setup")):
+            raise ValueError("unannounced local native setup files")
+        return
+    if not required.issubset(files):
+        raise ValueError("incomplete local native setup inventory")
+    declared = {name for name in files if name.casefold().startswith(directory)}
+    expected = {directory + name for name in support}
+    if declared != expected or _tree_files(root, root / "tools" / "native-setup") != expected:
+        raise ValueError("unexpected local native setup file")
+    if files[directory + "install_windows.py"] != files["install_windows.py"]:
+        raise ValueError("local native setup requires the same sealed installer")
+
+
 def verify(root, *, manifest_bytes=None):
     # Packaging callers can bind verification to the exact snapshot they seal,
     # without reopening a manifest that another operation might replace.
@@ -342,6 +376,7 @@ def verify(root, *, manifest_bytes=None):
         actual = _file_digest(root, path)
         if actual != digest:
             raise ValueError(f"bundle checksum failed: {name}")
+    _verify_native_setup(root, files)
     _verify_spelling(root, files)
     actual_wheels = _tree_files(root, root / "wheelhouse")
     if (any(p.is_dir() for p in (root / "wheelhouse").iterdir())

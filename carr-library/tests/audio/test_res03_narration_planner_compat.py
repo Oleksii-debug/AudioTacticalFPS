@@ -19,7 +19,7 @@ from carr_library.audio.production import plan_narration
     'ма\u0301ма\r\n\fSlovak: ľščťžýáíé',
     'x' * 6999 + 'а\u0301' + 'y' * 7001 + '\fEnd',
     'x' * 6999 + '\r\n' + 'y' * 7001 + '\fEnd',
-    'a' * 21001 + '\f\f' + 'b' * 14001,
+    pytest.param('a' * 21001 + '\f\f' + 'b' * 14001, id='long-empty-chapter'),
     '\f'.join(['Chapter', '', ' \t', 'Глава'] * 250),
 ])
 def test_canonical_narration_preserves_each_source_segment(source):
