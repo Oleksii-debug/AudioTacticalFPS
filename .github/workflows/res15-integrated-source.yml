@@ -457,6 +457,11 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py 2>&1 | Tee-Object res15-source-results/publication-citation-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current OmniVoice runtime admission, language evidence and DAISY chapter export
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_kx47_omnivoice.py tests/audio/test_res01_omnivoice_final_admission.py tests/audio/test_res01_preflight_language_evidence.py tests/audio/test_res03_chapter_metadata.py 2>&1 | Tee-Object res15-source-results/voice-daisy-current.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Current voice/DAISY qualification failed.' }
+
       - name: Preserve source qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
