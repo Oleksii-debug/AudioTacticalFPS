@@ -91,6 +91,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Installed dependency closure failed.' }
           "QWEN_HOST_PYTHON=$((python -c 'import sys; print(sys.executable)').Trim())" |
             Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Parse the reviewed native probe and PowerShell before acquisition
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diagnostic = Join-Path $env:GITHUB_WORKSPACE 'diagnostic'
+          $script = Join-Path $diagnostic '.github/scripts/invoke-qwen-offline.ps1'
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if (@($parseErrors).Count -ne 0) {
+              $parseErrors | ForEach-Object { Write-Error $_.Message }
+              throw 'The actual PowerShell parser rejected the reviewed native gate.'
+          }
+          & $env:QWEN_HOST_PYTHON -I -B -X utf8 -c "import json,pathlib,sys; files=[pathlib.Path(name) for name in sys.argv[1:]]; [compile(path.read_bytes(),str(path),'exec') for path in files]; print(json.dumps({'status':'PARSE_PASS','python_files':len(files),'powershell_files':1,'source_executed':False}))" (Join-Path $diagnostic 'carr-library/scripts/qwen_companion.py') (Join-Path $diagnostic 'carr-library/scripts/windows_qwen_companion_smoke.py') |
+            Tee-Object (Join-Path $env:QWEN_REPORTS 'native-source-syntax.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual CPython parser rejected the reviewed native source.' }
       - name: Require all owner source contracts before model acquisition
         shell: pwsh
         working-directory: diagnostic/carr-library
