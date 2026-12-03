@@ -927,10 +927,16 @@ def test_native_probe_fixture_populates_a_real_library(tmp_path, monkeypatch):
 
 
 def test_native_probe_waits_for_second_phase_before_closing_owned_job(tmp_path, monkeypatch):
-    events = []
+    events, launches = [], []
+    inherited = {'PSModulePath': 'pwsh modules', 'psmodulepath': 'another casing',
+                 'PYTHONPATH': 'ambient Python', 'PIP_INDEX_URL': 'ambient index',
+                 'SystemRoot': 'kept Windows'}
+    before = dict(inherited)
+    monkeypatch.setattr(probe, 'os', SimpleNamespace(environ=inherited))
     counts = iter([1, 1, 0])
     child = SimpleNamespace(wait=lambda **_: events.append('parent exited') or 0)
-    monkeypatch.setattr(probe, 'JobProcess', lambda *a, **k: child)
+    monkeypatch.setattr(probe, 'JobProcess',
+                        lambda *a, **k: launches.append((a, k)) or child)
     monkeypatch.setattr(probe, 'stop_owned_process', lambda value: events.append('close whole owned job'))
     monkeypatch.setattr(probe, 'active_job_processes', lambda value: next(counts))
     monkeypatch.setattr(probe.time, 'sleep', lambda seconds: events.append('allow second-phase cleanup'))
@@ -938,6 +944,14 @@ def test_native_probe_waits_for_second_phase_before_closing_owned_job(tmp_path, 
                         log=tmp_path / 'process.log', timeout=5)
     assert events == ['parent exited', 'allow second-phase cleanup', 'allow second-phase cleanup',
                       'close whole owned job']
+    assert len(launches) == 1
+    arguments, options = launches[0]
+    assert arguments[0] == ['synthetic-not-executed.exe']
+    assert not any(key.upper() == 'PSMODULEPATH' for key in options['env'])
+    assert not {'PYTHONPATH', 'PIP_INDEX_URL'} & set(options['env'])
+    assert options['env']['SystemRoot'] == 'kept Windows'
+    assert options['env']['PIP_NO_INDEX'] == '1'
+    assert inherited == before
 
 
 def test_native_probe_stops_owned_tree_after_descendant_timeout(tmp_path, monkeypatch):

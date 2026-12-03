@@ -1,8 +1,12 @@
 """Synthetic receipt rejection checks, not actual NVDA execution."""
 import copy
 import importlib.util
+import json
+import sys
+from types import SimpleNamespace
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 PATH = Path(__file__).resolve().parents[1] / "nvda/receipt.py"
 SPEC = importlib.util.spec_from_file_location("nvda_receipt_admission", PATH)
@@ -148,6 +152,50 @@ class NvdaReceiptAdmission(unittest.TestCase):
         value = valid_report()
         value["cases"][0]["status"] = "FAIL"
         self.rejects(value)
+
+
+class NvdaServerProcessBoundary(unittest.TestCase):
+    def test_system_shell_does_not_inherit_pwsh_module_paths_or_mutate_parent(self):
+        spec = importlib.util.spec_from_file_location(
+            "nvda_server_process_boundary", PATH.with_name("ResonanceNvda.py"))
+        adapter = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"receipt": receipt}):
+            spec.loader.exec_module(adapter)
+        observed = dict(product_version="2026.3.2", pid=8000, address="127.0.0.1",
+                        port=8270, exe_sha256="b" * 64)
+        for key in ("PSModulePath", "PSMODULEPATH", "psmodulepath"):
+            with self.subTest(key=key):
+                inherited = {"SystemRoot": str(PATH.parent / "synthetic Windows"),
+                             "ProgramFiles": "synthetic ProgramFiles",
+                             key: "incompatible PowerShell 7 modules"}
+                before = dict(inherited)
+                calls = []
+                def checked_output(arguments, **options):
+                    calls.append((arguments, options))
+                    self.assertFalse(any(name.upper() == "PSMODULEPATH"
+                                         for name in options["env"]))
+                    self.assertEqual(options["env"]["ProgramFiles"], inherited["ProgramFiles"])
+                    return json.dumps(observed)
+                with patch.object(adapter, "os", SimpleNamespace(environ=inherited)), \
+                        patch.object(adapter.subprocess, "check_output", side_effect=checked_output):
+                    self.assertEqual(adapter.ResonanceNvda._server_identity(), observed)
+                self.assertEqual(inherited, before)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(calls[0][0][0], str(Path(inherited["SystemRoot"]) /
+                    "System32/WindowsPowerShell/v1.0/powershell.exe"))
+                self.assertEqual(calls[0][1]["timeout"], 30)
+
+    def test_wrong_native_nvda_version_still_fails(self):
+        spec = importlib.util.spec_from_file_location(
+            "nvda_server_version_boundary", PATH.with_name("ResonanceNvda.py"))
+        adapter = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"receipt": receipt}):
+            spec.loader.exec_module(adapter)
+        with patch.object(adapter, "os", SimpleNamespace(environ={"SystemRoot": "synthetic Windows"})), \
+                patch.object(adapter.subprocess, "check_output",
+                             return_value=json.dumps({"product_version": "2026.3.1"})):
+            with self.assertRaisesRegex(AssertionError, "unexpected product version"):
+                adapter.ResonanceNvda._server_identity()
 
 
 if __name__ == "__main__":

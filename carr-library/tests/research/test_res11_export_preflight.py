@@ -378,3 +378,62 @@ def test_stage_success_exact_unicode_and_no_temporary(tmp_path, existing):
     assert result.path == target and result.cleanup_warning is None
     assert target.read_bytes() == payload and original.read_bytes() == b'private source'
     assert not list(tmp_path.glob('.research-export-*'))
+
+
+@pytest.mark.parametrize('operation', ['capture', 'text', 'binary'])
+@pytest.mark.parametrize('suffix', ['/.', '\\.'])
+@pytest.mark.parametrize('existing', [False, True])
+def test_terminal_dot_never_selects_preceding_export_file(tmp_path, monkeypatch,
+                                                         operation, suffix, existing):
+    private = tmp_path / 'private'
+    private.mkdir()
+    original = private / 'source.txt'
+    original.write_bytes(b'private source')
+    destination = tmp_path / 'Дослідження.ris'
+    if existing:
+        destination.write_bytes(b'old export')
+    # Keep the raw spelling: constructing Path here would discard '/.'.
+    raw = str(destination) + suffix
+
+    def unexpected_io(*args, **kwargs):
+        pytest.fail('A terminal dot reached export destination inspection.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(export, '_destination', unexpected_io)
+        with pytest.raises(ValueError, match='not an empty path or folder'):
+            if operation == 'capture':
+                export.capture_export_destination(raw, private_root=private)
+            elif operation == 'text':
+                export.write_export(raw, 'new evidence', private_root=private)
+            else:
+                export.write_binary_export(raw, b'new document', private_root=private)
+    assert original.read_bytes() == b'private source'
+    assert destination.exists() is existing
+    if existing:
+        assert destination.read_bytes() == b'old export'
+    assert not list(tmp_path.glob('.research-export-*'))
+
+
+@pytest.mark.parametrize('binary', [False, True])
+@pytest.mark.parametrize('existing', [False, True])
+def test_terminal_dot_cannot_reuse_valid_destination_approval(tmp_path, binary, existing):
+    private = tmp_path / 'private'
+    private.mkdir()
+    destination = tmp_path / 'Докази.docx'
+    if existing:
+        destination.write_bytes(b'old export')
+    approval = export.capture_export_destination(destination, private_root=private)
+    writer = export.write_binary_export if binary else export.write_export
+    payload = b'new document' if binary else 'Ґрунт\r\nprameň'
+    with pytest.raises(ValueError, match='not an empty path or folder'):
+        writer(str(destination) + '/.', payload, private_root=private, approval=approval)
+    assert destination.exists() is existing
+    if existing:
+        assert destination.read_bytes() == b'old export'
+    assert not list(tmp_path.glob('.research-export-*'))
+
+    # The same approval is still usable with its original, valid filename.
+    receipt = writer(destination, payload, private_root=private, approval=approval)
+    assert receipt.path == destination and receipt.cleanup_warning is None
+    assert destination.read_bytes() == (payload if binary else payload.encode('utf-8'))
+    assert not list(tmp_path.glob('.research-export-*'))

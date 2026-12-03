@@ -59,12 +59,40 @@ def _standard_qualification(result, receipt, commit, manifest_sha256):
             or receipt["bundle_manifest_sha256"] != manifest_sha256
             or any(result.get(gate) is not True for gate in STANDARD_GATES)):
         raise ValueError("The complete native standard-installation lifecycle must qualify this exact core and setup.")
-    if (result.get("release_status") != "unsigned-private-candidate"
-            or result.get("authenticode_verified") is not False
+    signed = receipt.get("schema") == 2
+    expected_status = "authenticode-verified-candidate" if signed else "unsigned-private-candidate"
+    if (receipt.get("release_status") != expected_status
+            or receipt.get("authenticode_verified") is not signed
+            or result.get("release_status") != expected_status
+            or result.get("authenticode_verified") is not signed
             or result.get("nvda_verified") is not False
             or result.get("unprivileged_account_qualification") != "NOT_RUN"
             or result.get("native_network_trace") != "NOT_RUN"):
         raise ValueError("Standard setup evidence must preserve its actual qualification scope.")
+    if signed:
+        evidence = result.get("authenticode")
+        expected = receipt["authenticode"]
+        if (type(evidence) is not dict
+                or set(evidence) != {"profile", "setup", "cached_setup",
+                                     "installed_uninstaller", "repaired_uninstaller",
+                                     "installed_launcher", "repaired_launcher"}
+                or evidence["profile"] != expected["profile"]
+                or evidence["setup"] != expected["setup"]
+                or evidence["cached_setup"] != expected["setup"]
+                or evidence["installed_launcher"] != evidence["repaired_launcher"]):
+            raise ValueError("The signed setup and installed repair copy need exact native signature evidence.")
+        signing = load("owner_standard_authenticode", HERE / "windows_installer/authenticode.py")
+        for name in ("installed_uninstaller", "repaired_uninstaller",
+                     "installed_launcher", "repaired_launcher"):
+            value = evidence[name]
+            maximum = 2 * 1024**2 if name.endswith("launcher") else 32 * 1024**2
+            if (type(value) is not dict or set(value) != signing.SIGNATURE_FIELDS
+                    or type(value["bytes"]) is not int or not 0 < value["bytes"] <= maximum
+                    or value["certificate_sha256"] != expected["setup"]["certificate_sha256"]):
+                raise ValueError("The installed and repaired launch entry/uninstaller need the selected publisher signature.")
+            signing.validate_signature(
+                {key: item for key, item in value.items() if key not in ("sha256", "bytes")},
+                expected["profile"], checksum=value["sha256"], size=value["bytes"])
 
 
 def qualify_standard_setup(prepared, qualification, core, commit, output):
@@ -101,6 +129,10 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
         "   підтвердьте завантаження та дочекайтеся активації перевіреного FFmpeg.\n\n"
         "Цей комплект містить MiniLM, OCR, перевірку правопису та власний EXE-запускач.\n"
         "Приватні native DLL і FFmpeg до переданого інсталятора не включені.\n"
+    )
+    instructions += (
+        "Підписи інсталятора, файлу запуску програми та деінсталятора перевірено у Windows.\n"
+        if receipt["authenticode_verified"] else
         "Інсталятор не має підтвердженого Authenticode-підпису.\n"
     )
     with (output / "INSTALL_STANDARD_UK.txt").open("x", encoding="utf-8", newline="\n") as stream:
@@ -108,9 +140,11 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
     return report
 
 
-def assemble(work: Path, commit: str):
+def assemble(work: Path, commit: str, *, signing_profile=None):
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
+    if signing_profile is not None:
+        signing_profile = Path(signing_profile).absolute()
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()
@@ -156,13 +190,18 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     # archive before execution. Use Windows' existing archive extractor.
     tools = work / "launcher-tools"
     powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    env = dict(os.environ, RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
+    # pwsh -> Python -> Windows PowerShell otherwise inherits incompatible
+    # PowerShell 7 modules. Let the OS shell construct its own module path.
+    env = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
+    env.update(RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
     subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command",
                     "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:RESONANCE_ZIG_ARCHIVE -DestinationPath $env:RESONANCE_ZIG_OUTPUT"],
                    env=env, check=True, timeout=180)
+    launcher_signing = (() if signing_profile is None else
+                        ("--signing-profile", signing_profile))
     existing.tool("native-launcher/build_launcher.py", "--zig",
                   tools / "zig-x86_64-windows-0.14.1/zig.exe", "--toolchain-archive", archive,
-                  "--output-dir", launcher, "--build-probe")
+                  "--output-dir", launcher, "--build-probe", *launcher_signing)
     existing.tool("native-launcher/probe_windows.py", "--launcher", launcher / "ResearchLibrary.exe",
                   "--child", launcher / "windows_child_probe.exe", "--report", launcher / "windows-probe.json")
 
@@ -176,6 +215,9 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     repacker.repack(upstream, spelling_wheel)
 
     base = work / "transfer-base"
+    # Verify the selected signed launcher before the final core inventory seals it.
+    bundle_signing = (() if signing_profile is None else
+                      ("--launcher-signing-profile", signing_profile))
     existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
                   "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
                   "--sbom", HERE / "windows-semantic-sbom.cdx.json",
@@ -183,7 +225,7 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                   "--model-dir", model, "--model-manifest", model_manifest,
                   "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
                   "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
-                  "--source-commit", commit, "--output", base)
+                  "--source-commit", commit, "--output", base, *bundle_signing)
     _transfer_manifest(base, commit)
     # Capture the complete core's metadata, not the earlier OCR-only input
     # bundle's manifest. The same Windows bytes feed bind-core and deliver-core.
@@ -215,13 +257,17 @@ def main(argv=None):
     parser.add_argument("--core", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--signing-profile", type=Path,
+                        help="Explicit public profile for native launcher signing before --work core sealing.")
     args = parser.parse_args(argv)
     extra = (args.setup_result, args.core, args.output)
     if args.work:
         if any(value is not None for value in extra):
             parser.error("Standard setup evidence arguments require --prepared-setup.")
-        result = assemble(args.work, args.source_commit)
+        result = assemble(args.work, args.source_commit, signing_profile=args.signing_profile)
     else:
+        if args.signing_profile is not None:
+            parser.error("--signing-profile is only used with --work before core sealing.")
         if any(value is None for value in extra):
             parser.error("--prepared-setup requires --setup-result, --core and --output.")
         result = qualify_standard_setup(args.prepared_setup, args.setup_result, args.core,

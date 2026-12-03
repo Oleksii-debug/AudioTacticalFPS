@@ -204,7 +204,8 @@ def test_assembly_requires_windows_before_creating_output(tmp_path, monkeypatch)
     assert not output.exists()
 
 
-def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(complete, tmp_path, monkeypatch):
+@pytest.mark.parametrize('signing', [False, True])
+def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(complete, tmp_path, monkeypatch, signing):
     calls = []
     existing = SimpleNamespace(CORE_METADATA=('ocr/ocr-manifest.json', 'notices/wheels/SOURCES.json'))
     existing.source = lambda commit: calls.append(('source', commit))
@@ -239,10 +240,26 @@ def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(com
         else original_load(name, path)))
     monkeypatch.setattr(owner, 'sys', SimpleNamespace(platform='win32', executable='synthetic-python'))
     monkeypatch.setenv('SystemRoot', str(tmp_path / 'synthetic Windows'))
+    inherited_modules = r'C:\Program Files\PowerShell\7\Modules'
+    monkeypatch.setenv('PSModulePath', inherited_modules)
     monkeypatch.setattr(owner, 'subprocess', SimpleNamespace(run=lambda *args, **kwargs: calls.append(('process', args, kwargs))))
     work = tmp_path / 'new full assembly'
-    result = owner.assemble(work, complete.commit)
+    profile = None
+    if signing:
+        monkeypatch.chdir(tmp_path)
+        profile = Path('explicit public signing profile.json')
+        profile.write_bytes(b'PUBLIC NONEXECUTABLE PROFILE FIXTURE; NATIVE BUILDERS ARE CAPTURED')
+    result = owner.assemble(work, complete.commit, signing_profile=profile)
     assert result['status'] == 'ASSEMBLED_NOT_QUALIFIED'
+    shell_calls = [item for item in calls if item[0] == 'process'
+                   and item[1][0][0].endswith('powershell.exe')]
+    assert len(shell_calls) == 1
+    command, options = shell_calls[0][1][0], shell_calls[0][2]
+    assert command[0] == str(tmp_path / 'synthetic Windows/System32/WindowsPowerShell/v1.0/powershell.exe')
+    assert not any(key.upper() == 'PSMODULEPATH' for key in options['env'])
+    assert options['env']['RESONANCE_ZIG_ARCHIVE'] == str(work / 'zig-x86_64-windows-0.14.1.zip')
+    assert options['env']['RESONANCE_ZIG_OUTPUT'] == str(work / 'launcher-tools')
+    assert owner.os.environ['PSModulePath'] == inherited_modules
     assert result['local_native_runtime'] == result['local_audio_runtime'] == 'NOT_TRANSFERRED'
     assert not (work / 'inputs/native-runtime').exists()
     assert len([item for item in calls if item[0] == 'inputs']) == 1
@@ -253,7 +270,41 @@ def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(com
     assert args[args.index('--launcher-dir') + 1] == work / 'launcher'
     assert args[args.index('--spellcheck-wheel') + 1] == work / 'spelling/code-only-spelling.whl'
     assert args[args.index('--source-commit') + 1] == complete.commit
+    launcher_builds = [item for item in calls if item[:2] == ('tool', 'native-launcher/build_launcher.py')]
+    assert len(launcher_builds) == 1
+    launcher_args = launcher_builds[0][2]
+    assert calls.index(launcher_builds[0]) < calls.index(builds[0])
+    if signing:
+        assert launcher_args[launcher_args.index('--signing-profile') + 1] == profile.absolute()
+        assert args[args.index('--launcher-signing-profile') + 1] == profile.absolute()
+    else:
+        assert '--signing-profile' not in launcher_args
+        assert '--launcher-signing-profile' not in args
     observed = (work / 'public-evidence/bundle-manifest.json').read_bytes()
     assert observed == (work / 'transfer-base/bundle-manifest.json').read_bytes()
     assert json.loads(observed)['bundled_model'] is True
     assert (work / 'public-evidence/models/minilm-manifest.json').read_bytes() == (complete.core / 'models/minilm-manifest.json').read_bytes()
+
+
+def test_signing_profile_cli_only_enters_preseal_assembly(tmp_path, monkeypatch):
+    calls = []
+
+    def assembled(work, commit, *, signing_profile=None):
+        calls.append((work, commit, signing_profile))
+        return {'status': 'SOURCE_ARGUMENT_FIXTURE_NOT_NATIVE'}
+
+    monkeypatch.setattr(owner, 'assemble', assembled)
+    work, profile = tmp_path / 'work', tmp_path / 'public profile.json'
+    for selected in (None, profile):
+        arguments = ['--work', str(work), '--source-commit', 'a' * 40]
+        if selected is not None:
+            arguments += ['--signing-profile', str(selected)]
+        owner.main(arguments)
+        assert calls[-1] == (work, 'a' * 40, selected)
+    monkeypatch.setattr(owner, 'qualify_standard_setup',
+                        lambda *args: pytest.fail('The profile must not be ignored in qualification mode.'))
+    with pytest.raises(SystemExit) as error:
+        owner.main(['--prepared-setup', str(tmp_path / 'prepared'), '--setup-result', 'result.json',
+                    '--core', 'core', '--output', 'output', '--source-commit', 'a' * 40,
+                    '--signing-profile', str(profile)])
+    assert error.value.code == 2 and len(calls) == 2

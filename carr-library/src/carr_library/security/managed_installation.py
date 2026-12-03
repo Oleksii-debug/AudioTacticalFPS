@@ -54,6 +54,59 @@ def setup_receipt(stage, release):
         source_commit=release.source_commit, version=release.version)
 
 
+def _authenticode_contract(value):
+    """Validate signed receipt data only; TUF still authenticates package authority."""
+    if value['schema'] == 1:
+        return (value['release_status'] == 'unsigned-private-candidate'
+                and value['authenticode_verified'] is False)
+    evidence = value.get('authenticode')
+    if (value['release_status'] != 'authenticode-verified-candidate'
+            or value['authenticode_verified'] is not True
+            or type(evidence) is not dict
+            or set(evidence) != {'schema', 'profile', 'setup', 'uninstaller_signing'}
+            or type(evidence['schema']) is not int or evidence['schema'] != 1
+            or evidence['uninstaller_signing'] != 'INNO_SIGN_AND_VERIFY'):
+        return False
+    profile, signature = evidence['profile'], evidence['setup']
+    if (type(profile) is not dict
+            or set(profile) != {'schema', 'signtool_sha256', 'certificate_sha1',
+                                'certificate_store', 'timestamp_url'}
+            or type(profile['schema']) is not int or profile['schema'] != 1
+            or profile['certificate_store'] not in ('CurrentUser', 'LocalMachine')
+            or type(profile['timestamp_url']) is not str
+            or not 1 <= len(profile['timestamp_url']) <= 2048
+            or not profile['timestamp_url'].isascii()
+            or any(c.isspace() or c in '\x00"\\$' for c in profile['timestamp_url'])
+            or type(signature) is not dict
+            or set(signature) != {'status', 'signature_type', 'certificate_sha1',
+                'certificate_sha256', 'publisher_subject', 'timestamp_certificate_sha1',
+                'timestamp_certificate_sha256', 'timestamp_subject', 'sha256', 'bytes'}
+            or signature['status'] != 'Valid' or signature['signature_type'] != 'Authenticode'
+            or signature['certificate_sha1'] != profile['certificate_sha1']
+            or signature['sha256'] != value['setup_sha256']
+            or type(signature['bytes']) is not int or signature['bytes'] != value['setup_bytes']):
+        return False
+    from urllib.parse import urlsplit
+    try:
+        endpoint = urlsplit(profile['timestamp_url'])
+        if (endpoint.scheme not in ('http', 'https') or not endpoint.hostname
+                or endpoint.username is not None or endpoint.password is not None
+                or endpoint.port not in (None, 80, 443) or endpoint.query or endpoint.fragment):
+            return False
+    except ValueError:
+        return False
+    for checksum, length in ((profile['signtool_sha256'], 64),
+                             (profile['certificate_sha1'], 40),
+                             (signature['certificate_sha256'], 64),
+                             (signature['timestamp_certificate_sha1'], 40),
+                             (signature['timestamp_certificate_sha256'], 64)):
+        if type(checksum) is not str or not re.fullmatch('[0-9a-f]{' + str(length) + '}', checksum):
+            return False
+    return all(type(signature[name]) is str and 0 < len(signature[name]) <= 4096
+               and not any(ord(c) < 32 for c in signature[name])
+               for name in ('publisher_subject', 'timestamp_subject'))
+
+
 def validate_setup_receipt(setup, raw, *, source_commit, version):
     """Validate the fixed setup bytes and data-only build receipt, without execution."""
     setup = Path(setup)
@@ -62,15 +115,17 @@ def validate_setup_receipt(setup, raw, *, source_commit, version):
               'application_version', 'template_sha256', 'maintenance_sha256',
               'release_status', 'authenticode_verified', 'windows_installation_verified',
               'nvda_verified', 'setup_sha256', 'setup_bytes', 'toolchain', 'managed_upgrade_protocol'}
+    if type(value) is dict and value.get('schema') == 2:
+        fields.add('authenticode')
     helpers = {'maintenance.py', 'installation_lease.py', 'bundle_verifier.py',
                'windows_job.py', 'cleanup.py', 'capture_types.py', 'managed_installation.py'}
     if (type(value) is not dict or set(value) != fields
-            or type(value['schema']) is not int or value['schema'] != 1
+            or type(value['schema']) is not int or value['schema'] not in (1, 2)
             or value['status'] != 'BUILT_NOT_INSTALLED'
             or value['managed_upgrade_protocol'] != protocol.PROOF_SCHEMA
             or value['source_commit'] != source_commit
             or value['application_version'] != version
-            or value['release_status'] != 'unsigned-private-candidate'
+            or not _authenticode_contract(value)
             or any(type(value[key]) is not bool for key in
                    ('authenticode_verified', 'windows_installation_verified', 'nvda_verified'))
             or type(value['maintenance_sha256']) is not dict

@@ -61,6 +61,26 @@ def validate_child(row, arguments, bundle, parent_pid, *, runtime=False):
                 executable=row['ExecutablePath'], arguments=arguments)
 
 
+def _native_children(parent_pid):
+    """Observe the original bounded CIM inventory through the system shell."""
+    powershell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() != 'PSMODULEPATH'}
+    command = ("$ErrorActionPreference='Stop'; "
+        "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
+        f"@(Get-CimInstance Win32_Process -Filter \"ParentProcessId = {parent_pid} AND Name = 'python.exe'\" | "
+        "Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress")
+    raw = subprocess.check_output([str(powershell), '-NoProfile', '-NonInteractive',
+                                   '-Command', command], env=environment, timeout=10)
+    if len(raw) > 65536:
+        raise RuntimeError('The native child observation exceeds its fixed bound.')
+    rows = json.loads(raw.decode('utf-8-sig')) if raw.strip() else []
+    rows = [] if rows is None else rows if isinstance(rows, list) else [rows]
+    if len(rows) > 1:
+        raise RuntimeError('The native launcher has an unexpected child inventory.')
+    return rows
+
+
 def observe_ordinary_launch(bundle, *, language, environment, log):
     """Open the shipped EXE without switches and close only its own live window."""
     if os.name != 'nt' or language not in ('en', 'uk'):
@@ -111,26 +131,10 @@ def observe_ordinary_launch(bundle, *, language, environment, log):
     kernel.QueryFullProcessImageNameW.restype = wintypes.BOOL
     kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
     kernel.WaitForSingleObject.restype = wintypes.DWORD
-    powershell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
     title = 'Резонанс' if language == 'uk' else 'Resonance'
     library_label = 'Бібліотека' if language == 'uk' else 'Library'
     deadline = time.monotonic() + 75
     child_identity, runtime_identity, window = None, None, None
-
-    def children(parent_pid):
-        command = ("$ErrorActionPreference='Stop'; "
-            "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
-            f"@(Get-CimInstance Win32_Process -Filter \"ParentProcessId = {parent_pid} AND Name = 'python.exe'\" | "
-            "Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress")
-        raw = subprocess.check_output([str(powershell), '-NoProfile', '-NonInteractive',
-                                       '-Command', command], timeout=10)
-        if len(raw) > 65536:
-            raise RuntimeError('The native child observation exceeds its fixed bound.')
-        rows = json.loads(raw.decode('utf-8-sig')) if raw.strip() else []
-        rows = [] if rows is None else rows if isinstance(rows, list) else [rows]
-        if len(rows) > 1:
-            raise RuntimeError('The native launcher has an unexpected child inventory.')
-        return rows
 
     def close_handle(handle):
         if not kernel.CloseHandle(handle):
@@ -185,12 +189,12 @@ def observe_ordinary_launch(bundle, *, language, environment, log):
                 if process.poll() is not None:
                     raise RuntimeError('The ordinary native launcher exited before its desktop was observed.')
                 if child_identity is None:
-                    rows = children(process.pid)
+                    rows = _native_children(process.pid)
                     if rows:
                         child_identity = capture(rows[0], process.pid)
                 if child_identity is not None:
                     if runtime_identity is None:
-                        rows = children(child_identity['pid'])
+                        rows = _native_children(child_identity['pid'])
                         if rows:
                             runtime_identity = capture(rows[0], child_identity['pid'], runtime=True)
                     observed = []
