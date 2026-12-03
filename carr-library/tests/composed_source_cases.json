@@ -2,18 +2,18 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "457b7cc2ce1c2f7b4c19b149a7acbda2b604edb9",
-    "tree": "4cae621ab52422bb8bf690599152bb56f0d227a8",
-    "source_tree": "074eab0267df21367d12a45dea9591d047197cac",
+    "commit": "c7371ebf004449b1cd915dbc6f17ca791fcd345c",
+    "tree": "4bbc75394dfdaa0c9e96ae0deef2fbc1dcb77699",
+    "source_tree": "4360e55b320e576db7e7fa4208226dcdf6dd1da4",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
   },
   "counts": {
-    "unique_offline": 210,
-    "strict_unique_offline": 208,
-    "common": 197,
-    "linux_offline": 201,
-    "windows_offline": 208,
+    "unique_offline": 241,
+    "strict_unique_offline": 239,
+    "common": 213,
+    "linux_offline": 217,
+    "windows_offline": 239,
     "loopback": 3,
     "mixed": 2
   },
@@ -215,7 +215,23 @@
       "tests/reader/test_speech_normalization.py",
       "tests/test_res12_resource_metadata_close.py",
       "tests/ui/test_reader_appearance.py",
-      "tests/ui/test_res02_bookmark_modal.py"
+      "tests/ui/test_res02_bookmark_modal.py",
+      "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+      "tests/assistant/test_res09_literal_cancellation.py",
+      "tests/assistant/test_res09_qwen_control_preflight.py",
+      "tests/assistant/test_res09_qwen_receipt_json.py",
+      "tests/audio/test_bounded_seek.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/audio/test_player.py",
+      "tests/audio/test_res08_configuration_validation.py",
+      "tests/audio/test_res08_frame_navigation.py",
+      "tests/audio/test_res08_player_state_commit.py",
+      "tests/audio/test_res08_repeat_arming.py",
+      "tests/security/test_res14_anchor_primitives.py",
+      "tests/security/test_res14_envelope_bytes.py",
+      "tests/security/test_res14_policy_snapshot.py",
+      "tests/security/test_res14_refresh_clock.py",
+      "tests/security/test_res14_update_admission.py"
     ],
     "linux": [
       "tests/storage/test_res12_descriptor_close.py",
@@ -232,7 +248,22 @@
       "tests/audio/test_publication.py",
       "tests/audio/test_production_integrity.py",
       "tests/audio/test_res04_loudness_measurement.py",
-      "tests/audio/test_res04_positioned_ducking_native.py"
+      "tests/audio/test_res04_positioned_ducking_native.py",
+      "tests/audio/test_res08_adts_conversion_boundary.py",
+      "tests/audio/test_res08_adts_extent.py",
+      "tests/audio/test_res08_aiff_metadata.py",
+      "tests/audio/test_res08_asf_conversion_boundary.py",
+      "tests/audio/test_res08_asf_extent.py",
+      "tests/audio/test_res08_flac_crc.py",
+      "tests/audio/test_res08_mov_conversion_boundary.py",
+      "tests/audio/test_res08_mov_extent.py",
+      "tests/audio/test_res08_mov_video_extent.py",
+      "tests/audio/test_res08_ogg_extent.py",
+      "tests/audio/test_res08_stereo_stream_identity.py",
+      "tests/audio/test_res08_vorbis_pages.py",
+      "tests/test_res08_mp3_count_conversion.py",
+      "tests/test_res08_mp3_frame_count.py",
+      "tests/test_res08_ogg_continuation.py"
     ],
     "loopback": [
       "tests/packaging/test_local_model_setup.py",
@@ -267,7 +298,22 @@
         "tests/audio/test_publication.py",
         "tests/audio/test_production_integrity.py",
         "tests/audio/test_res04_loudness_measurement.py",
-        "tests/audio/test_res04_positioned_ducking_native.py"
+        "tests/audio/test_res04_positioned_ducking_native.py",
+        "tests/audio/test_res08_adts_conversion_boundary.py",
+        "tests/audio/test_res08_adts_extent.py",
+        "tests/audio/test_res08_aiff_metadata.py",
+        "tests/audio/test_res08_asf_conversion_boundary.py",
+        "tests/audio/test_res08_asf_extent.py",
+        "tests/audio/test_res08_flac_crc.py",
+        "tests/audio/test_res08_mov_conversion_boundary.py",
+        "tests/audio/test_res08_mov_extent.py",
+        "tests/audio/test_res08_mov_video_extent.py",
+        "tests/audio/test_res08_ogg_extent.py",
+        "tests/audio/test_res08_stereo_stream_identity.py",
+        "tests/audio/test_res08_vorbis_pages.py",
+        "tests/test_res08_mp3_count_conversion.py",
+        "tests/test_res08_mp3_frame_count.py",
+        "tests/test_res08_ogg_continuation.py"
       ],
       "reason": "Run against the product's reviewed pinned Windows FFmpeg runtime. This receiver has no reviewed Linux FFmpeg archive pin; these complete media modules are explicitly NOT_SCHEDULED on Linux."
     }
@@ -286,7 +332,9 @@
     "final_source_union_proposal_blob": "92838698d730224c0546dd5a94d936bc18f6226e",
     "native_validation_cleanup": "7df5f0b69d4d19f53dab67070d44e2bd42eaffcd",
     "translation_validation": "a83319e93b7801326faf7a6fda513d666849ee68",
-    "final_composition": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781"
+    "final_composition": "d4842a9bc8bd3c44fcd4ee7a55e527668dec9781",
+    "canonical_573": "57396d28491fc89779765e548462b137d140c676",
+    "final_c737": "c7371ebf004449b1cd915dbc6f17ca791fcd345c"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -298,10 +346,10 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 208,
-    "common": 197,
-    "linux_offline": 199,
-    "windows_offline": 206,
+    "unique_offline": 239,
+    "common": 213,
+    "linux_offline": 215,
+    "windows_offline": 237,
     "loopback": 3
   },
   "mixed_platform": {

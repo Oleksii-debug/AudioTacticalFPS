@@ -24,7 +24,7 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=197, linux=2, windows=2, windows_media=7, loopback=3, mixed=2)
+EXPECTED_GROUP_COUNTS = dict(common=213, linux=2, windows=2, windows_media=22, loopback=3, mixed=2)
 
 
 def stamp():
@@ -63,15 +63,15 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 208 or len(set(offline)) != 208
+    if (len(offline) != 239 or len(set(offline)) != 239
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=210, strict_unique_offline=208,
-                                  common=197, linux_offline=201,
-                                  windows_offline=208, loopback=3, mixed=2):
+    if manifest["counts"] != dict(unique_offline=241, strict_unique_offline=239,
+                                  common=213, linux_offline=217,
+                                  windows_offline=239, loopback=3, mixed=2):
         raise ValueError("The reviewed platform inventory counts changed.")
-    if manifest["strict_counts"] != dict(unique_offline=208, common=197, linux_offline=199,
-                                         windows_offline=206, loopback=3):
+    if manifest["strict_counts"] != dict(unique_offline=239, common=213, linux_offline=215,
+                                         windows_offline=237, loopback=3):
         raise ValueError("The strict zero-skip inventory counts changed.")
     if set(groups["mixed"]).intersection(offline + groups["loopback"]):
         raise ValueError("A mixed module duplicates a strict module.")

@@ -1,0 +1,145 @@
+{
+  "schema": "res11-canonical-regression-classification/1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "base": "5aae909f01e4ba90da4b10dceacdbae927fca935",
+  "canonical": "2514f18c06ade17b15d78ce02e6304cbdbb81fd4",
+  "canonical_commit": "57396d28491fc89779765e548462b137d140c676",
+  "product": {
+    "commit": "c7371ebf004449b1cd915dbc6f17ca791fcd345c",
+    "tree": "4bbc75394dfdaa0c9e96ae0deef2fbc1dcb77699",
+    "src": "4360e55b320e576db7e7fa4208226dcdf6dd1da4",
+    "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+  },
+  "old_groups": {
+    "common": 197,
+    "linux": 2,
+    "windows": 2,
+    "windows_media": 7,
+    "loopback": 3,
+    "mixed": 2
+  },
+  "append": {
+    "common": [
+      "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+      "tests/assistant/test_res09_literal_cancellation.py",
+      "tests/assistant/test_res09_qwen_control_preflight.py",
+      "tests/assistant/test_res09_qwen_receipt_json.py",
+      "tests/audio/test_bounded_seek.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/audio/test_player.py",
+      "tests/audio/test_res08_configuration_validation.py",
+      "tests/audio/test_res08_frame_navigation.py",
+      "tests/audio/test_res08_player_state_commit.py",
+      "tests/audio/test_res08_repeat_arming.py",
+      "tests/security/test_res14_anchor_primitives.py",
+      "tests/security/test_res14_envelope_bytes.py",
+      "tests/security/test_res14_policy_snapshot.py",
+      "tests/security/test_res14_refresh_clock.py",
+      "tests/security/test_res14_update_admission.py"
+    ],
+    "windows_media": [
+      "tests/audio/test_res08_adts_conversion_boundary.py",
+      "tests/audio/test_res08_adts_extent.py",
+      "tests/audio/test_res08_aiff_metadata.py",
+      "tests/audio/test_res08_asf_conversion_boundary.py",
+      "tests/audio/test_res08_asf_extent.py",
+      "tests/audio/test_res08_flac_crc.py",
+      "tests/audio/test_res08_mov_conversion_boundary.py",
+      "tests/audio/test_res08_mov_extent.py",
+      "tests/audio/test_res08_mov_video_extent.py",
+      "tests/audio/test_res08_ogg_extent.py",
+      "tests/audio/test_res08_stereo_stream_identity.py",
+      "tests/audio/test_res08_vorbis_pages.py",
+      "tests/test_res08_mp3_count_conversion.py",
+      "tests/test_res08_mp3_frame_count.py",
+      "tests/test_res08_ogg_continuation.py"
+    ],
+    "existing": [
+      "tests/ui/test_playback_controls.py",
+      "tests/ui/test_res08_selected_command.py"
+    ]
+  },
+  "counts": {
+    "changed_test_modules": 33,
+    "previously_admitted_changed_modules": 2,
+    "additional_common": 16,
+    "additional_windows_media": 15,
+    "common": 213,
+    "linux": 2,
+    "windows": 2,
+    "windows_media": 22,
+    "loopback": 3,
+    "mixed": 2,
+    "unique_offline": 241,
+    "strict_offline": 239,
+    "unique_all": 244,
+    "linux_total_including_loopback": 220,
+    "windows_total_including_loopback": 242
+  },
+  "requirements": {
+    "additional_packages": "None; pytest/cryptography already in exact locked closure.",
+    "native_audio_devices": "Not used by common tests; explicit native boundary fixtures only.",
+    "media": "Fifteen additional complete modules require real FFmpeg/FFprobe. Preserve existing pinned Windows runtime and complete-module strict no-skip policy; Linux records unscheduled media explicitly.",
+    "platform_skip_changes": "None; preserve all16 existing mixed node obligations.",
+    "group_deadlines": "Retain reviewed32-minute common,12-minute Windows-media,45-minute job pending actual evidence; no individual/diagnostic timeout changes."
+  },
+  "tree_review": {
+    "canonical_blob_count": 3510,
+    "final_blob_count": 3521,
+    "overlay_entries": 34,
+    "changed_existing": 24,
+    "new_entries": 11,
+    "missing": [],
+    "unexpected": [],
+    "canonical_workflows": 63,
+    "workflows_equal": true,
+    "overlay_exact": true,
+    "new_files": [
+      {
+        "path": "carr-library/docs/RES11_LITERAL_NATIVE_NAME.md",
+        "sha": "ec19b27e1d8158ce084f27080892ec6abc35be7d"
+      },
+      {
+        "path": "carr-library/docs/evidence/final-source-union-57396-20261203/merge-proof.json",
+        "sha": "5cba000e7d704684dcd9ba53d1a5affb33a7e1c1"
+      },
+      {
+        "path": "carr-library/docs/evidence/final-source-union-5aae90-20261203/merge-proof.json",
+        "sha": "7cd99b2b643fce07d451c689e7493b11c58a812c"
+      },
+      {
+        "path": "carr-library/docs/evidence/final-source-union-72a686-20261203/merge-proof.json",
+        "sha": "2f942864a89892dfdbc91147d1929d772b7092a3"
+      },
+      {
+        "path": "carr-library/docs/evidence/final-source-union-72a686-20261203/qualification-proposal.json",
+        "sha": "92838698d730224c0546dd5a94d936bc18f6226e"
+      },
+      {
+        "path": "carr-library/docs/evidence/final-source-union-7df5f0-20261203/merge-proof.json",
+        "sha": "447b79ccf7bc958e52a2c766ed164680314c8f5d"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/accessible_edit_name.py",
+        "sha": "02a4dd6874ed1389c64443606297ad1c609104ca"
+      },
+      {
+        "path": "carr-library/tests/audio/test_capture_startup_ownership.py",
+        "sha": "18c6fa2e0b12b21360f74e11c7ee4c662a48772b"
+      },
+      {
+        "path": "carr-library/tests/security/test_schema_transition_admission_snapshot.py",
+        "sha": "3e9af4623af237f8208a06b44200d56b2287a022"
+      },
+      {
+        "path": "carr-library/tests/security/test_schema_transition_snapshot_mutex.py",
+        "sha": "6a6e9ac0469a7aa6ef8795f4c38880587628b507"
+      },
+      {
+        "path": "carr-library/tests/ui/test_accessible_edit_name.py",
+        "sha": "e87adf5bbeb2384975fe6f92bfadc0368f2d5b3f"
+      }
+    ]
+  }
+}
