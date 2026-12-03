@@ -250,6 +250,77 @@ class BoundedText(io.StringIO):
             raise ValueError("CLI diagnostic allowance exceeded.")
         return super().write(text)
 
+def admitted_speech_fixture(args, work):
+    if (args.speech_fixture_manifest is None or args.speech_fixture_sha256 is None
+            or not re.fullmatch("[0-9a-f]{64}", args.speech_fixture_sha256)):
+        raise ValueError("Select both the reviewed public speech-fixture manifest and its SHA256.")
+    manifest_path = local_path(args.speech_fixture_manifest)
+    raw = snapshot(manifest_path, 4 * 1024**2)
+    if hashlib.sha256(raw).hexdigest() != args.speech_fixture_sha256:
+        raise ValueError("The selected public speech-fixture manifest differs.")
+    value = json.loads(raw)
+    archive_sha = "a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992"
+    executable_sha = "62434b91590bd22b7245a9838160d79d2b24339341a79d2ee52fd3692893ed3a"
+    library_sha = "a18ed1133dd1594f9d076ecdf8eec51c87d9138d879de0f1516417a2679d5ecf"
+    if (not isinstance(value,dict)
+            or set(value) != {"schema","source_archive_sha256","source_archive_bytes",
+                "native_file_count","native_bytes","executable","library","data_directory","files"}
+            or value.get("schema") != "res07-espeak-fixture-v1"
+            or value.get("source_archive_sha256") != archive_sha
+            or value.get("source_archive_bytes") != 26460462
+            or value.get("native_file_count") != 367 or value.get("native_bytes") != 72531467
+            or value.get("executable") != "espeak-ng"
+            or value.get("library") != "libespeak-ng.so.1"
+            or value.get("data_directory") != "espeak-ng-data"):
+        raise ValueError("The selected public fixture differs from the reviewed native release.")
+    base = local_path(manifest_path.parent)
+    native = local_path(base / "native")
+    archive = local_path(base / "downloads/piper_linux_x86_64.tar.gz")
+    actual, size = _digest_snapshot(archive, require_unlinked=True)
+    if actual != archive_sha or size != 26460462:
+        raise ValueError("The actual public fixture archive differs from the immutable release.")
+    files = value["files"]
+    if not isinstance(files,dict) or len(files) != 367:
+        raise ValueError("The public fixture inventory is incomplete.")
+    names = _complete_inventory(native, manifest_path, cancelled=lambda: False)
+    if names != set(files):
+        raise ValueError("The public fixture has additional or missing native files.")
+    total = 0
+    for name in sorted(names):
+        row = files[name]
+        if (not isinstance(row,dict) or set(row) != {"bytes","sha256"}
+                or type(row["bytes"]) is not int or row["bytes"] < 0
+                or not isinstance(row["sha256"],str)
+                or not re.fullmatch("[0-9a-f]{64}",row["sha256"])):
+            raise ValueError("Invalid public fixture inventory entry.")
+        actual, size = _digest_snapshot(native / name, require_unlinked=True)
+        if actual != row["sha256"] or size != row["bytes"]:
+            raise ValueError("The actual public speech-fixture bytes differ.")
+        total += size
+    executable = local_path(native / "espeak-ng")
+    library = local_path(native / "libespeak-ng.so.1")
+    data = local_path(native / "espeak-ng-data")
+    if (total != 72531467 or _digest_snapshot(executable,require_unlinked=True) != (executable_sha,32776)
+            or _digest_snapshot(library,require_unlinked=True) != (library_sha,580648)
+            or not os.access(executable,os.X_OK) or not data.is_dir()):
+        raise ValueError("The public speech-fixture executable, library or data directory differs.")
+    peak = current_size(work) + total + 26460462 + len(raw) + helper.RESERVE
+    if peak > helper.LIMIT:
+        raise ValueError("The joint ASR and public speech-fixture peak exceeds the unchanged allowance.")
+    # Scope native loader/data settings to this public fixture process only.
+    # The parent and the later private ASR worker keep the existing loader-variable scrub.
+    environment = dict(os.environ)
+    environment.update(LD_LIBRARY_PATH=str(native), ESPEAK_DATA_PATH=str(data))
+    receipt = dict(schema=value["schema"], manifest=str(manifest_path),
+        manifest_sha256=args.speech_fixture_sha256, source_archive_sha256=archive_sha,
+        source_archive_bytes=26460462, native_files=len(files), native_bytes=total,
+        inventory_sha256=hashlib.sha256(
+            json.dumps(files,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
+        executable=str(executable), executable_sha256=executable_sha,
+        library_sha256=library_sha, data_directory=str(data),
+        fixture_only_loader_environment=True, joint_peak_reserved_bytes=peak)
+    return executable, environment, receipt
+
 def run(args):
     work, companion = work_paths(args.work)
     pins = constants(args.repo)
@@ -324,13 +395,18 @@ def run(args):
         registered, _ = cli(["register-runtime","--manifest",str(manifest_path),
             "--reviewed-sha256",manifest.manifest_sha256,"--name","Private Linux same-worker qualification"])
         profile = registered["id"]
-        espeak = shutil.which("espeak")
-        if not espeak:
-            raise RuntimeError("Existing local eSpeak is required for the harmless public speech fixture.")
-        executable = local_path(Path(espeak).resolve(strict=True))
+        if args.speech_fixture_manifest is not None or args.speech_fixture_sha256 is not None:
+            executable, fixture_environment, fixture_receipt = admitted_speech_fixture(args, work)
+            report["speech_fixture"] = fixture_receipt
+        else:
+            espeak = shutil.which("espeak")
+            if not espeak:
+                raise RuntimeError("Existing local eSpeak is required for the harmless public speech fixture.")
+            executable = local_path(Path(espeak).resolve(strict=True))
+            fixture_environment = dict(os.environ)
         audio = evidence / "public-english-speech.wav"
         helper.run_checked([str(executable),"-v","en-us","-s","145","-w",str(audio),pins["PHRASE"]],
-                           dict(os.environ), evidence / "speech-generation.log")
+                           fixture_environment, evidence / "speech-generation.log")
         with wave.open(str(audio),"rb") as stream:
             channels, width, rate, frames = (stream.getnchannels(),stream.getsampwidth(),
                                             stream.getframerate(),stream.getnframes())
@@ -430,6 +506,8 @@ def main():
             command.add_argument("--application-sha256",required=True)
             command.add_argument("--application-source-commit",required=True)
             command.add_argument("--runtime-sha256",required=True)
+            command.add_argument("--speech-fixture-manifest",type=Path)
+            command.add_argument("--speech-fixture-sha256")
     args = parser.parse_args()
     return seal(args) if args.command == "seal" else run(args)
 
