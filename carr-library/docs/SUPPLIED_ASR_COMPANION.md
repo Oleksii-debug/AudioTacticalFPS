@@ -14,7 +14,7 @@ Keep every private input and the resulting companion outside the public checkout
 | Windows Python archive | Exact Windows x64 CPython 3.11.18 archive declared by `packaging/windows-python.json`. |
 | Private native supplement | Explicit `--native-runtime` directory admitted by the existing `verify_native_runtime`: exact eight-file inventory, inner manifest, pinned MSVCP DLLs, original Microsoft license files and reviewed source lock. |
 | Windows wheels | One compatible wheel per exact named requirement, all hashes admitted by the reviewed lock. |
-| Dependency lock | Exact reviewed SHA-256 supplied explicitly; root pins are faster-whisper 1.2.1, ctranslate2 4.8.0 and av 17.1.0. Shared packages retain the product's Windows lock versions. |
+| Dependency lock | Exact reviewed SHA-256 supplied explicitly; root pins are faster-whisper 1.2.1, ctranslate2 4.8.0 and av 17.1.0. Shared packages retain the exact versions in the existing complete Windows inference profile, `packaging/windows-semantic-cp311.lock`. |
 | Local model | Existing `LocalModelManifest` schema with a complete ordinary-file inventory, exact model revision, explicit review flags and exact manifest SHA-256. |
 | Optional acquisition receipts | Bounded local records copied into the final provenance inventory. They do not replace the input hash checks. |
 
@@ -33,6 +33,8 @@ av==17.1.0
 ```
 
 Resolve for Windows x64 and Python 3.11, even when building on Linux. For example, colorama is activated by a Windows dependency marker and can be missed by host-only resolution. The companion builder independently checks active Windows markers, transitive extras and `Requires-Python` before installation.
+
+The companion has its own interpreter and uses one complete product profile for shared inference dependencies: `windows-semantic-cp311.lock`. This is the existing ONNX/tokenizer/NumPy inference profile and contains all core package names. The core-only desktop profile is a separate alternative; currently it selects NumPy 2.4.6 while the inference profile selects 2.3.5. Requiring both versions in one interpreter is impossible. The companion therefore requires 2.3.5 and rejects a different version even if that version appears in the alternative core profile. No product pin is changed. The chosen profile and its SHA-256 are preserved in companion provenance alongside the separately reviewed, complete ASR lock.
 
 Keep the resolver log, approved wheel inventory and official acquisition receipt outside the checkout. Supply the receipt with `--provenance` when assembling the companion.
 

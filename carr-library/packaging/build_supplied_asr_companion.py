@@ -52,6 +52,7 @@ BUNDLE = _module("companion_windows_bundle", HERE / "build_windows_bundle.py")
 BRIDGE = PROJECT / "scripts/supplied_asr_v43_bridge.py"
 PYTHON_PIN = HERE / "windows-python.json"
 ASR_PINS = {"faster-whisper": "1.2.1", "ctranslate2": "4.8.0", "av": "17.1.0"}
+SHARED_PROFILE = "windows-semantic-cp311.lock"
 INSTALLER_VERSION = "0.7.0"
 MAX_INPUT_BYTES = 8 * 1024**3
 
@@ -127,11 +128,12 @@ def _stage_wheels(wheelhouse, lock, destination):
     for name, version in ASR_PINS.items():
         if name not in pins or pins[name][0] != version:
             raise ValueError("Use the pinned supplied-ASR dependency versions: " + name)
-    # Shared packages must retain the product's reviewed Windows versions.
-    for shared_path in (HERE / "windows-cp311.lock", HERE / "windows-semantic-cp311.lock"):
-        for name, (version, _hashes) in BUNDLE.read_lock(shared_path).items():
-            if name in pins and pins[name][0] != version:
-                raise ValueError("A shared Windows dependency differs from the product pin: " + name)
+    # This isolated ASR interpreter uses the existing complete inference profile.
+    # The core desktop profile is an alternative (including a different NumPy
+    # pin), not a second set of simultaneous requirements for one interpreter.
+    for name, (version, _hashes) in BUNDLE.read_lock(HERE / SHARED_PROFILE).items():
+        if name in pins and pins[name][0] != version:
+            raise ValueError("A shared Windows dependency differs from the inference profile: " + name)
     selected, inventory = {}, {}
     for source in sorted(local_path(wheelhouse).iterdir()):
         if source.suffix != ".whl":
@@ -340,6 +342,7 @@ def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_
     model = _model_input(model_manifest, reviewed_model_sha256)
     python_record = _snapshot(PYTHON_PIN, 1024**2)
     python_pin = json.loads(python_record)
+    shared_profile_record = _snapshot(HERE / SHARED_PROFILE, 1024**2)
     with tempfile.TemporaryDirectory(prefix="res07-private-", dir=output.parent) as temp:
         scratch = Path(temp)
         staged = scratch / "companion"
@@ -349,6 +352,9 @@ def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_
         frozen_lock = records / "windows-asr-cp311.lock"
         _copy(lock, frozen_lock, reviewed_lock_sha256, maximum=1024**2)
         selected, inventory = _stage_wheels(wheelhouse, frozen_lock, scratch / "wheels")
+        if _snapshot(HERE / SHARED_PROFILE, 1024**2) != shared_profile_record:
+            raise ValueError("The selected Windows inference profile changed during assembly.")
+        (records / SHARED_PROFILE).write_bytes(shared_profile_record)
         python_source = scratch / "python.tar.gz"
         _copy(python_archive, python_source, python_pin["download"]["sha256"], maximum=512 * 1024**2)
         runtime = _extract_python(python_source, scratch / "unpacked")
@@ -377,6 +383,8 @@ def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_
             "prepared_worker_sha256": PREPARER.PREPARED_SHA256,
             "bridge_sha256": hashlib.sha256(bridge).hexdigest(),
             "model_manifest_sha256": reviewed_model_sha256, "dependency_lock_sha256": reviewed_lock_sha256,
+            "shared_dependency_profile": SHARED_PROFILE,
+            "shared_dependency_profile_sha256": hashlib.sha256(shared_profile_record).hexdigest(),
             "python_archive_sha256": python_pin["download"]["sha256"],
             "wheel_installer": "PyPA installer " + INSTALLER_VERSION,
             "native_runtime": native_report,
@@ -386,13 +394,28 @@ def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_
         }
         _json(records / "preparation.json", preparation)
         (staged / "READ-ME.txt").write_text(
-            "Private supplied V4.3 ASR companion for Resonance.\n"
-            "Prepared local bytes; Windows execution and acoustic acceptance are NOT_RUN.\n"
-            "Keep this directory intact. Do not install packages or write outputs inside it.\n"
-            "Review runtime-manifest.json using Resonance inspect-runtime, then explicitly register its SHA256.\n"
-            "Use CPU / int8 and the model/languages declared in that manifest.\n"
-            "Owner-source and dependency/model provenance are in provenance/.\n"
-            "Preparation does not grant redistribution rights for private source or other assets.\n",
+            "Приватне локальне середовище розпізнавання для «Резонансу».\n"
+            "\n"
+            "Підключення у Windows\n"
+            "1. Збережіть усю папку разом. Не змінюйте її файли й не встановлюйте всередину додаткові пакети.\n"
+            "2. У вікні «Локальне розпізнавання мовлення» натисніть «Вибрати маніфест середовища» "
+            "та виберіть runtime-manifest.json із цієї папки.\n"
+            "3. Виберіть модель із маніфесту, пристрій CPU, обчислення INT8 і транскрипцію. "
+            "Мову виберіть серед зазначених у маніфесті або використайте автоматичне визначення (auto).\n"
+            "4. Додайте аудіо- або відеофайли, натисніть «Підготувати збережені джерела», "
+            "перевірте налаштування й натисніть «Запустити підготовлене завдання». "
+            "Зберігайте результати поза папкою цього середовища.\n"
+            "\n"
+            "Походження файлів\n"
+            "У provenance/ збережено оригінальний приватний код власника, дані перевірки моделі, "
+            "точні списки залежностей, квитанцію підготовки та оригінальні ліцензійні файли. "
+            "runtime-manifest.json охоплює весь склад папки.\n"
+            "\n"
+            "Межі підготовки\n"
+            "Статус PREPARED підтверджує складання та перевірку локальних файлів. "
+            "Саме складання не запускає розпізнавання і не підтверджує роботу у Windows: "
+            "ці перевірки в квитанції підготовки мають статус NOT_RUN та потребують окремих результатів. "
+            "Підготовка не надає дозволу на публічне поширення приватного коду чи інших матеріалів.\n",
             encoding="utf-8")
         manifest_path = staged / "runtime-manifest.json"
         names = _complete_inventory(staged, manifest_path, cancelled=lambda: False)
