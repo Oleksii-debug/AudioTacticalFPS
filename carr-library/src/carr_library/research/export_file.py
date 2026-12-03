@@ -236,8 +236,10 @@ class ExportDestination:
 
 def _export_paths(path, private_root):
     raw_path = os.fspath(path)
-    if (not isinstance(raw_path, str) or not raw_path or raw_path in ('.', '..')
-            or raw_path.endswith(('/', '\\'))):
+    # Path discards a terminal dot component, which can turn a directory
+    # spelling into authority to inspect or overwrite its preceding filename.
+    if (not isinstance(raw_path, str) or not raw_path
+            or raw_path.replace('\\', '/').rsplit('/', 1)[-1] in ('', '.', '..')):
         raise ValueError('Choose an export filename, not an empty path or folder.')
     requested = Path(raw_path).absolute()
     _filename(requested.name)
