@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "phase": "loopback",
+  "status": "PASS",
+  "started_at": "2026-12-03T21:42:44.584510+00:00",
+  "source_only": true,
+  "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+  "actual_model_qualification": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "native_uia_msaa_acceptance": "NOT_RUN",
+  "nvda_acceptance": "NOT_RUN",
+  "managed_windows_update": "NOT_RUN",
+  "identity_before": {
+    "product": {
+      "commit": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
+      "tree": "c2a1971d7df52724874d70d917ae74e271bf7bd4",
+      "source_tree": "21ece602c0e6d8d90312e8e389b4d1d37bb162e4",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+    },
+    "control_commit": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "control_tree": "ed9b6cc5ff46994b460c7c4e2af6e4d167bcffea",
+    "manifest_sha256": "b096ddc8d50954e7f015e26b6b764ae92a8a68eba67fb9dc3a4b75e08f0ce433",
+    "driver_sha256": "43fefcd959fb72c752e619a613631f579f5e23d5a919a916311706e958025269"
+  },
+  "required_suites": [
+    "tests/packaging/test_local_model_setup.py",
+    "tests/loopback/test_translation_qwen_adapter.py",
+    "tests/security/test_update_https.py",
+    "tests/loopback/test_translation_qwen3_adapter.py",
+    "tests/packaging/test_local_qwen3_setup.py"
+  ],
+  "command": [
+    "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "--allow-loopback",
+    "tests/packaging/test_local_model_setup.py",
+    "tests/loopback/test_translation_qwen_adapter.py",
+    "tests/security/test_update_https.py",
+    "tests/loopback/test_translation_qwen3_adapter.py",
+    "tests/packaging/test_local_qwen3_setup.py"
+  ],
+  "network_scope": "NUMERIC_LOOPBACK_FIXTURES_ONLY",
+  "exit_code": 0,
+  "log": {
+    "path": "loopback.log",
+    "bytes": 84359,
+    "sha256": "5ae1e5f3c0bee4f35006895d9bf341c1f0b1c87e6568e2a84878884d6f0e95e9"
+  },
+  "module_results": [
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_local_model_setup.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.53
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/security/test_update_https.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 17.91
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/loopback/test_translation_qwen_adapter.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 24.59
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_local_qwen3_setup.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.65
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/loopback/test_translation_qwen3_adapter.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 22.75
+    }
+  ],
+  "modules": 5,
+  "passed": 146,
+  "failed": 0,
+  "skipped": 0,
+  "identity_after": {
+    "product": {
+      "commit": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
+      "tree": "c2a1971d7df52724874d70d917ae74e271bf7bd4",
+      "source_tree": "21ece602c0e6d8d90312e8e389b4d1d37bb162e4",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+    },
+    "control_commit": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "control_tree": "ed9b6cc5ff46994b460c7c4e2af6e4d167bcffea",
+    "manifest_sha256": "b096ddc8d50954e7f015e26b6b764ae92a8a68eba67fb9dc3a4b75e08f0ce433",
+    "driver_sha256": "43fefcd959fb72c752e619a613631f579f5e23d5a919a916311706e958025269"
+  },
+  "finished_at": "2026-12-03T21:43:26.955201+00:00"
+}

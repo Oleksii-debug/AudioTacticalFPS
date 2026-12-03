@@ -1,0 +1,559 @@
+﻿2026-12-03T22:23:32.6994925Z Current runner version: '2.338.2'
+2026-12-03T22:23:32.7019702Z ##[group]Runner Image Provisioner
+2026-12-03T22:23:32.7020459Z Hosted Compute Agent
+2026-12-03T22:23:32.7020968Z Version: 20261111.635
+2026-12-03T22:23:32.7021518Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T22:23:32.7022175Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T22:23:32.7022778Z Worker ID: {85c35a13-667a-4ff8-adb0-944ba5d239fb}
+2026-12-03T22:23:32.7023383Z Region: westus3
+2026-12-03T22:23:32.7023837Z Cloud: Azure
+2026-12-03T22:23:32.7024286Z ##[endgroup]
+2026-12-03T22:23:32.7025575Z ##[group]Operating System
+2026-12-03T22:23:32.7026141Z Microsoft Windows Server 2022
+2026-12-03T22:23:32.7026671Z 10.0.20348
+2026-12-03T22:23:32.7027103Z Datacenter
+2026-12-03T22:23:32.7027572Z ##[endgroup]
+2026-12-03T22:23:32.7028043Z ##[group]Runner Image
+2026-12-03T22:23:32.7028534Z Image: windows-2022
+2026-12-03T22:23:32.7029017Z Version: 20261129.381.1
+2026-12-03T22:23:32.7030386Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T22:23:32.7031787Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T22:23:32.7032614Z ##[endgroup]
+2026-12-03T22:23:32.7033566Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T22:23:32.7035393Z Contents: read
+2026-12-03T22:23:32.7035887Z Metadata: read
+2026-12-03T22:23:32.7036360Z ##[endgroup]
+2026-12-03T22:23:32.7038340Z Secret source: Actions
+2026-12-03T22:23:32.7039105Z Cache mode: write
+2026-12-03T22:23:32.7039718Z Prepare workflow directory
+2026-12-03T22:23:32.7472897Z Prepare all required actions
+2026-12-03T22:23:32.7577301Z Getting action download info
+2026-12-03T22:23:33.2183694Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T22:23:33.3209604Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T22:23:33.4660999Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T22:23:33.6928477Z Complete job name: windows-2022 / complete 95 portable contracts
+2026-12-03T22:23:33.8606544Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T22:23:33.8607575Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T22:23:33.8625658Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T22:23:33.8626721Z env:
+2026-12-03T22:23:33.8627173Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:33.8627699Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:33.8628162Z   PYTHONUTF8: 1
+2026-12-03T22:23:33.8628612Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:33.8629078Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:33.8629523Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:33.8629981Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:33.8630461Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:33.8630921Z ##[endgroup]
+2026-12-03T22:23:34.8184442Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T22:23:34.8186004Z with:
+2026-12-03T22:23:34.8186886Z   ref: 9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295
+2026-12-03T22:23:34.8188004Z   path: verification
+2026-12-03T22:23:34.8188849Z   fetch-depth: 1
+2026-12-03T22:23:34.8189689Z   persist-credentials: false
+2026-12-03T22:23:34.8190730Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:34.8199275Z   token: ***
+2026-12-03T22:23:34.8200054Z   ssh-strict: true
+2026-12-03T22:23:34.8200846Z   ssh-user: git
+2026-12-03T22:23:34.8201606Z   clean: true
+2026-12-03T22:23:34.8202436Z   sparse-checkout-cone-mode: true
+2026-12-03T22:23:34.8203417Z   fetch-tags: false
+2026-12-03T22:23:34.8204246Z   show-progress: true
+2026-12-03T22:23:34.8205078Z   lfs: false
+2026-12-03T22:23:34.8205836Z   submodules: false
+2026-12-03T22:23:34.8206653Z   set-safe-directory: true
+2026-12-03T22:23:34.8207576Z   allow-unsafe-pr-checkout: false
+2026-12-03T22:23:34.8210608Z env:
+2026-12-03T22:23:34.8211396Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:34.8212300Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:34.8213127Z   PYTHONUTF8: 1
+2026-12-03T22:23:34.8213898Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:34.8214709Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:34.8215490Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:34.8216281Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:34.8217126Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:34.8217882Z ##[endgroup]
+2026-12-03T22:23:34.9694592Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:34.9697240Z ##[group]Getting Git version info
+2026-12-03T22:23:34.9698817Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\verification'
+2026-12-03T22:23:35.0514983Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:23:35.0880772Z git version 2.56.1.windows.1
+2026-12-03T22:23:35.0922658Z ##[endgroup]
+2026-12-03T22:23:35.0932448Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\86abbc7f-6b6e-4a9c-aa98-6b31941f064a\.gitconfig'
+2026-12-03T22:23:35.0953264Z Temporarily overriding HOME='D:\a\_temp\86abbc7f-6b6e-4a9c-aa98-6b31941f064a' before making global git config changes
+2026-12-03T22:23:35.0964228Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:23:35.0968621Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\verification
+2026-12-03T22:23:35.1270648Z ##[group]Determining repository object format
+2026-12-03T22:23:35.1272615Z ##[endgroup]
+2026-12-03T22:23:35.1274203Z ##[group]Initializing the repository
+2026-12-03T22:23:35.1282805Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\verification
+2026-12-03T22:23:35.2133641Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git/
+2026-12-03T22:23:35.2195393Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:35.2908557Z ##[endgroup]
+2026-12-03T22:23:35.2909050Z ##[group]Disabling automatic garbage collection
+2026-12-03T22:23:35.2922902Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T22:23:35.3237895Z ##[endgroup]
+2026-12-03T22:23:35.3238638Z ##[group]Setting up auth
+2026-12-03T22:23:35.3239216Z Removing SSH command configuration
+2026-12-03T22:23:35.3250708Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:23:35.3585777Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:23:36.4912305Z Removing HTTP extra header
+2026-12-03T22:23:36.4927622Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:23:36.5246169Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:23:37.0131707Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:23:37.0142849Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:23:37.0505138Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:23:37.6240278Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T22:23:37.6563096Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path D:\a\_temp\git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:37.6871832Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path D:\a\_temp\git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:37.7275267Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/verification/.git.path /github/runner_temp/git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:37.7604743Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/verification/.git/worktrees/*.path /github/runner_temp/git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:37.7943666Z ##[endgroup]
+2026-12-03T22:23:37.7944261Z ##[group]Fetching the repository
+2026-12-03T22:23:37.7956870Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295
+2026-12-03T22:23:40.7205712Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:40.7206619Z  * branch            9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295 -> FETCH_HEAD
+2026-12-03T22:23:40.7252752Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295^{object}
+2026-12-03T22:23:40.7584882Z 9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295
+2026-12-03T22:23:40.7617674Z ##[endgroup]
+2026-12-03T22:23:40.7618030Z ##[group]Determining the checkout info
+2026-12-03T22:23:40.7618784Z ##[endgroup]
+2026-12-03T22:23:40.7628285Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T22:23:40.8077833Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T22:23:40.8381063Z ##[group]Checking out the ref
+2026-12-03T22:23:40.8390081Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295
+2026-12-03T22:23:41.5474682Z Note: switching to '9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295'.
+2026-12-03T22:23:41.5475167Z 
+2026-12-03T22:23:41.5475447Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T22:23:41.5476114Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T22:23:41.5476619Z state without impacting any branches by switching back to a branch.
+2026-12-03T22:23:41.5476879Z 
+2026-12-03T22:23:41.5477080Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T22:23:41.5477986Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T22:23:41.5478228Z 
+2026-12-03T22:23:41.5478352Z   git switch -c <new-branch-name>
+2026-12-03T22:23:41.5478513Z 
+2026-12-03T22:23:41.5478612Z Or undo this operation with:
+2026-12-03T22:23:41.5478754Z 
+2026-12-03T22:23:41.5478842Z   git switch -
+2026-12-03T22:23:41.5478984Z 
+2026-12-03T22:23:41.5480029Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T22:23:41.5480337Z 
+2026-12-03T22:23:41.5480605Z HEAD is now at 9d5b6fd Prepare source-only 95-contract gate for owned process-loopback prototype
+2026-12-03T22:23:41.5599156Z ##[endgroup]
+2026-12-03T22:23:41.6029978Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T22:23:41.6426571Z 9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295
+2026-12-03T22:23:41.6464746Z ##[group]Removing auth
+2026-12-03T22:23:41.6465120Z Removing SSH command configuration
+2026-12-03T22:23:41.6473720Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:23:41.6795494Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:23:42.1628759Z Removing HTTP extra header
+2026-12-03T22:23:42.1637792Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:23:42.1961594Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:23:42.6919108Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:23:42.6927333Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:23:42.7203884Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path
+2026-12-03T22:23:42.7204829Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path
+2026-12-03T22:23:42.7205566Z includeif.gitdir:/github/workspace/verification/.git.path
+2026-12-03T22:23:42.7206246Z includeif.gitdir:/github/workspace/verification/.git/worktrees/*.path
+2026-12-03T22:23:42.7244601Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path
+2026-12-03T22:23:42.7522309Z D:\a\_temp\git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:42.7563926Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git.path D\:\\a\\_temp\\git\-credentials\-0a0c09f5\-6c84\-46ac\-a743\-ae717b36ba71\.config
+2026-12-03T22:23:42.7887961Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path
+2026-12-03T22:23:42.8160420Z D:\a\_temp\git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:42.8202081Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/verification/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-0a0c09f5\-6c84\-46ac\-a743\-ae717b36ba71\.config
+2026-12-03T22:23:42.8530507Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/verification/.git.path
+2026-12-03T22:23:42.8820113Z /github/runner_temp/git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:42.8857449Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/verification/.git.path \/github\/runner_temp\/git\-credentials\-0a0c09f5\-6c84\-46ac\-a743\-ae717b36ba71\.config
+2026-12-03T22:23:42.9167812Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/verification/.git/worktrees/*.path
+2026-12-03T22:23:42.9436363Z /github/runner_temp/git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config
+2026-12-03T22:23:42.9474350Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/verification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0a0c09f5\-6c84\-46ac\-a743\-ae717b36ba71\.config
+2026-12-03T22:23:42.9796840Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:23:43.4737092Z Removing credentials config 'D:\a\_temp\git-credentials-0a0c09f5-6c84-46ac-a743-ae717b36ba71.config'
+2026-12-03T22:23:43.4747519Z ##[endgroup]
+2026-12-03T22:23:43.5057214Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T22:23:43.5057668Z with:
+2026-12-03T22:23:43.5057882Z   ref: d23ed76dbab260f94828386edebd861ec39928d3
+2026-12-03T22:23:43.5058147Z   path: source
+2026-12-03T22:23:43.5058327Z   fetch-depth: 1
+2026-12-03T22:23:43.5058531Z   persist-credentials: false
+2026-12-03T22:23:43.5058780Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:43.5061600Z   token: ***
+2026-12-03T22:23:43.5061969Z   ssh-strict: true
+2026-12-03T22:23:43.5062153Z   ssh-user: git
+2026-12-03T22:23:43.5062327Z   clean: true
+2026-12-03T22:23:43.5062526Z   sparse-checkout-cone-mode: true
+2026-12-03T22:23:43.5062755Z   fetch-tags: false
+2026-12-03T22:23:43.5062942Z   show-progress: true
+2026-12-03T22:23:43.5063128Z   lfs: false
+2026-12-03T22:23:43.5063290Z   submodules: false
+2026-12-03T22:23:43.5063475Z   set-safe-directory: true
+2026-12-03T22:23:43.5063704Z   allow-unsafe-pr-checkout: false
+2026-12-03T22:23:43.5063972Z env:
+2026-12-03T22:23:43.5064157Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:43.5064377Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:43.5064568Z   PYTHONUTF8: 1
+2026-12-03T22:23:43.5064749Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:43.5064931Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:43.5065103Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:43.5065289Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:43.5065487Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:43.5065663Z ##[endgroup]
+2026-12-03T22:23:43.6159150Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:43.6166244Z ##[group]Getting Git version info
+2026-12-03T22:23:43.6166916Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\source'
+2026-12-03T22:23:43.6913401Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:23:43.7192100Z git version 2.56.1.windows.1
+2026-12-03T22:23:43.7230263Z ##[endgroup]
+2026-12-03T22:23:43.7237626Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\d88af26f-a9cc-4a2c-919a-025de3919e4f\.gitconfig'
+2026-12-03T22:23:43.7258835Z Temporarily overriding HOME='D:\a\_temp\d88af26f-a9cc-4a2c-919a-025de3919e4f' before making global git config changes
+2026-12-03T22:23:43.7259683Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:23:43.7269064Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\source
+2026-12-03T22:23:43.7567863Z ##[group]Determining repository object format
+2026-12-03T22:23:43.7570151Z ##[endgroup]
+2026-12-03T22:23:43.7570632Z ##[group]Initializing the repository
+2026-12-03T22:23:43.7579005Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\source
+2026-12-03T22:23:43.7905506Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/
+2026-12-03T22:23:43.7944853Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:43.8252736Z ##[endgroup]
+2026-12-03T22:23:43.8253127Z ##[group]Disabling automatic garbage collection
+2026-12-03T22:23:43.8263167Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T22:23:43.8577287Z ##[endgroup]
+2026-12-03T22:23:43.8577891Z ##[group]Setting up auth
+2026-12-03T22:23:43.8578336Z Removing SSH command configuration
+2026-12-03T22:23:43.8586308Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:23:43.8896562Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:23:44.3714339Z Removing HTTP extra header
+2026-12-03T22:23:44.3731162Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:23:44.4047455Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:23:44.8988731Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:23:44.8999391Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:23:44.9307024Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:23:45.4358006Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T22:23:45.4677293Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path D:\a\_temp\git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:45.4988172Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path D:\a\_temp\git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:45.5312486Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/source/.git.path /github/runner_temp/git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:45.5632691Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/source/.git/worktrees/*.path /github/runner_temp/git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:45.5942511Z ##[endgroup]
+2026-12-03T22:23:45.5942996Z ##[group]Fetching the repository
+2026-12-03T22:23:45.5954653Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d23ed76dbab260f94828386edebd861ec39928d3
+2026-12-03T22:23:47.9685151Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T22:23:47.9685608Z  * branch            d23ed76dbab260f94828386edebd861ec39928d3 -> FETCH_HEAD
+2026-12-03T22:23:47.9728985Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet d23ed76dbab260f94828386edebd861ec39928d3^{object}
+2026-12-03T22:23:48.0009459Z d23ed76dbab260f94828386edebd861ec39928d3
+2026-12-03T22:23:48.0054496Z ##[endgroup]
+2026-12-03T22:23:48.0054873Z ##[group]Determining the checkout info
+2026-12-03T22:23:48.0055281Z ##[endgroup]
+2026-12-03T22:23:48.0055568Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T22:23:48.0408130Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T22:23:48.0717498Z ##[group]Checking out the ref
+2026-12-03T22:23:48.0729833Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force d23ed76dbab260f94828386edebd861ec39928d3
+2026-12-03T22:23:48.8018521Z Note: switching to 'd23ed76dbab260f94828386edebd861ec39928d3'.
+2026-12-03T22:23:48.8019040Z 
+2026-12-03T22:23:48.8019492Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T22:23:48.8020168Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T22:23:48.8020887Z state without impacting any branches by switching back to a branch.
+2026-12-03T22:23:48.8021317Z 
+2026-12-03T22:23:48.8021600Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T22:23:48.8022304Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T22:23:48.8022717Z 
+2026-12-03T22:23:48.8022874Z   git switch -c <new-branch-name>
+2026-12-03T22:23:48.8023122Z 
+2026-12-03T22:23:48.8023265Z Or undo this operation with:
+2026-12-03T22:23:48.8023503Z 
+2026-12-03T22:23:48.8023618Z   git switch -
+2026-12-03T22:23:48.8023771Z 
+2026-12-03T22:23:48.8062748Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T22:23:48.8063771Z 
+2026-12-03T22:23:48.8064259Z HEAD is now at d23ed76 docs: scope process-loopback prototype and preserve native gesture/utterance limits
+2026-12-03T22:23:48.8134952Z ##[endgroup]
+2026-12-03T22:23:48.8467881Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T22:23:48.8751304Z d23ed76dbab260f94828386edebd861ec39928d3
+2026-12-03T22:23:48.8791446Z ##[group]Removing auth
+2026-12-03T22:23:48.8791860Z Removing SSH command configuration
+2026-12-03T22:23:48.8800694Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:23:48.9122911Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:23:49.4378267Z Removing HTTP extra header
+2026-12-03T22:23:49.4391387Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:23:49.4717772Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:23:50.0293757Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:23:50.0301273Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:23:50.0581407Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path
+2026-12-03T22:23:50.0582363Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path
+2026-12-03T22:23:50.0583053Z includeif.gitdir:/github/workspace/source/.git.path
+2026-12-03T22:23:50.0583583Z includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-03T22:23:50.0626021Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path
+2026-12-03T22:23:50.1002569Z D:\a\_temp\git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:50.1043505Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git.path D\:\\a\\_temp\\git\-credentials\-3c6d0440\-8b3e\-4c41\-90d6\-f513d8235350\.config
+2026-12-03T22:23:50.1357471Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path
+2026-12-03T22:23:50.1630523Z D:\a\_temp\git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:50.1672070Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/source/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-3c6d0440\-8b3e\-4c41\-90d6\-f513d8235350\.config
+2026-12-03T22:23:50.1989068Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/source/.git.path
+2026-12-03T22:23:50.2258350Z /github/runner_temp/git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:50.2298836Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/source/.git.path \/github\/runner_temp\/git\-credentials\-3c6d0440\-8b3e\-4c41\-90d6\-f513d8235350\.config
+2026-12-03T22:23:50.2613088Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-03T22:23:50.2897529Z /github/runner_temp/git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config
+2026-12-03T22:23:50.2937481Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3c6d0440\-8b3e\-4c41\-90d6\-f513d8235350\.config
+2026-12-03T22:23:50.3247197Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:23:50.8294720Z Removing credentials config 'D:\a\_temp\git-credentials-3c6d0440-8b3e-4c41-90d6-f513d8235350.config'
+2026-12-03T22:23:50.8305197Z ##[endgroup]
+2026-12-03T22:23:50.8624117Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T22:23:50.8624579Z with:
+2026-12-03T22:23:50.8624946Z   python-version: 3.11.9
+2026-12-03T22:23:50.8625152Z   architecture: x64
+2026-12-03T22:23:50.8625346Z   check-latest: false
+2026-12-03T22:23:50.8627903Z   token: ***
+2026-12-03T22:23:50.8628193Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T22:23:50.8628560Z   update-environment: true
+2026-12-03T22:23:50.8628786Z   allow-prereleases: false
+2026-12-03T22:23:50.8628989Z   freethreaded: false
+2026-12-03T22:23:50.8629176Z env:
+2026-12-03T22:23:50.8629359Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:50.8629579Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:50.8629760Z   PYTHONUTF8: 1
+2026-12-03T22:23:50.8629944Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:50.8630127Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:50.8630297Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:50.8630481Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:50.8630733Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:50.8630906Z ##[endgroup]
+2026-12-03T22:23:51.0185371Z ##[group]Installed versions
+2026-12-03T22:23:51.0233027Z Successfully set up CPython (3.11.9)
+2026-12-03T22:23:51.0233554Z ##[endgroup]
+2026-12-03T22:23:51.0454818Z ##[group]Run set -euo pipefail
+2026-12-03T22:23:51.0455174Z [36;1mset -euo pipefail[0m
+2026-12-03T22:23:51.0455412Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-03T22:23:51.0455667Z [36;1mimport os[0m
+2026-12-03T22:23:51.0455870Z [36;1mfrom pathlib import Path[0m
+2026-12-03T22:23:51.0456105Z [36;1mimport platform[0m
+2026-12-03T22:23:51.0456308Z [36;1mimport sys[0m
+2026-12-03T22:23:51.0456493Z [36;1mimport venv[0m
+2026-12-03T22:23:51.0456786Z [36;1mexpected = (3, 11, 9) if sys.platform == 'win32' else (3, 11, 18)[0m
+2026-12-03T22:23:51.0457147Z [36;1mif (sys.platform not in ('win32', 'linux')[0m
+2026-12-03T22:23:51.0457477Z [36;1m        or platform.python_implementation() != 'CPython'[0m
+2026-12-03T22:23:51.0457821Z [36;1m        or sys.version_info[:3] != expected[0m
+2026-12-03T22:23:51.0458097Z [36;1m        or sys.maxsize != 2**63 - 1[0m
+2026-12-03T22:23:51.0458478Z [36;1m        or platform.machine().lower() not in ('amd64', 'x86_64')):[0m
+2026-12-03T22:23:51.0458958Z [36;1m    raise SystemExit('The source interpreter differs from its explicit OS/x64 pin.')[0m
+2026-12-03T22:23:51.0459489Z [36;1mroot = Path(os.environ['RUNNER_TEMP']) / 'process-loopback-source-runtime'[0m
+2026-12-03T22:23:51.0459868Z [36;1mif root.exists():[0m
+2026-12-03T22:23:51.0460176Z [36;1m    raise SystemExit('The source runtime directory must be fresh.')[0m
+2026-12-03T22:23:51.0460639Z [36;1mvenv.EnvBuilder(with_pip=False, system_site_packages=False).create(root)[0m
+2026-12-03T22:23:51.0461167Z [36;1mexecutable = root / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')[0m
+2026-12-03T22:23:51.0461678Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:[0m
+2026-12-03T22:23:51.0462168Z [36;1m    stream.write('PROCESS_LOOPBACK_SOURCE_PYTHON=' + executable.as_posix() + '\n')[0m
+2026-12-03T22:23:51.0462547Z [36;1mPY[0m
+2026-12-03T22:23:51.0523144Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T22:23:51.0523506Z env:
+2026-12-03T22:23:51.0523704Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:51.0523926Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:51.0524124Z   PYTHONUTF8: 1
+2026-12-03T22:23:51.0524316Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:51.0524506Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:51.0524685Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:51.0524873Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:51.0525074Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:51.0525332Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:51.0525760Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:23:51.0526181Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:51.0526553Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:51.0526936Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:51.0527398Z ##[endgroup]
+2026-12-03T22:23:52.2463886Z ##[group]Run set -euo pipefail
+2026-12-03T22:23:52.2464238Z [36;1mset -euo pipefail[0m
+2026-12-03T22:23:52.2464506Z [36;1m"$PROCESS_LOOPBACK_SOURCE_PYTHON" -I -B -X utf8 \[0m
+2026-12-03T22:23:52.2464945Z [36;1m  verification/carr-library/scripts/qualify_process_loopback_source.py \[0m
+2026-12-03T22:23:52.2465369Z [36;1m  --source "$GITHUB_WORKSPACE/source" \[0m
+2026-12-03T22:23:52.2465754Z [36;1m  --evidence "$RUNNER_TEMP/process-loopback-source-evidence" \[0m
+2026-12-03T22:23:52.2466113Z [36;1m  --control-commit "$GITHUB_SHA"[0m
+2026-12-03T22:23:52.2478441Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T22:23:52.2478812Z env:
+2026-12-03T22:23:52.2479021Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:52.2479252Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:52.2479449Z   PYTHONUTF8: 1
+2026-12-03T22:23:52.2479627Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:52.2479837Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:52.2480051Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:52.2480244Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:52.2480442Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:52.2480690Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:52.2481106Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:23:52.2481520Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:52.2481906Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:52.2482281Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:52.2482756Z   PROCESS_LOOPBACK_SOURCE_PYTHON: D:/a/_temp/process-loopback-source-runtime/Scripts/python.exe
+2026-12-03T22:23:52.2483169Z ##[endgroup]
+2026-12-03T22:23:57.3221806Z test_actual_completion_vtable_and_free_threaded_marshaler_delegation (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_actual_completion_vtable_and_free_threaded_marshaler_delegation) ... ok
+2026-12-03T22:23:57.3224956Z test_callback_refuses_unknown_interface_and_retains_duplicate_completion_error (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_callback_refuses_unknown_interface_and_retains_duplicate_completion_error) ... ok
+2026-12-03T22:23:57.3226578Z test_caller_action_failure_retains_actual_worker_until_native_scope_closes (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_caller_action_failure_retains_actual_worker_until_native_scope_closes) ... ok
+2026-12-03T22:23:57.3227957Z test_changed_target_during_capture_refuses_and_finalizes_owned_wav (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_changed_target_during_capture_refuses_and_finalizes_owned_wav) ... ok
+2026-12-03T22:23:57.3229153Z test_exact_native_activation_and_format_layout (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_exact_native_activation_and_format_layout) ... ok
+2026-12-03T22:23:57.3230398Z test_external_com_reference_keeps_file_and_apartment_until_last_release (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_external_com_reference_keeps_file_and_apartment_until_last_release) ... ok
+2026-12-03T22:23:57.3232407Z test_late_real_callback_retains_outer_file_and_native_owners_past_deadline (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_late_real_callback_retains_outer_file_and_native_owners_past_deadline) ... ok
+2026-12-03T22:23:57.3234892Z test_malformed_packet_flags_lengths_limits_and_clocks_refuse_without_truncation (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_malformed_packet_flags_lengths_limits_and_clocks_refuse_without_truncation) ... ok
+2026-12-03T22:23:57.3237473Z test_native_activation_hresult_failure_keeps_original_and_closes_owned_handles (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_native_activation_hresult_failure_keeps_original_and_closes_owned_handles) ... ok
+2026-12-03T22:23:57.3243287Z test_native_owner_activates_only_include_tree_and_balances_all_interfaces (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_native_owner_activates_only_include_tree_and_balances_all_interfaces) ... ok
+2026-12-03T22:23:57.3244806Z test_no_arbitrary_pid_or_invalid_numeric_budget_can_start_native_work (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_no_arbitrary_pid_or_invalid_numeric_budget_can_start_native_work) ... ok
+2026-12-03T22:23:57.3246082Z test_owned_handle_identity_uses_duplicate_not_pid_lookup (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_owned_handle_identity_uses_duplicate_not_pid_lookup) ... ok
+2026-12-03T22:23:57.3247284Z test_owned_handle_refuses_dead_image_pid_and_creation_changes (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_owned_handle_refuses_dead_image_pid_and_creation_changes) ... ok
+2026-12-03T22:23:57.3248603Z test_readiness_action_runs_on_caller_once_without_mutating_native_identity (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_readiness_action_runs_on_caller_once_without_mutating_native_identity) ... ok
+2026-12-03T22:23:57.3249948Z test_real_wav_packets_keep_original_signal_hash_and_uint64_clocks (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_real_wav_packets_keep_original_signal_hash_and_uint64_clocks) ... ok
+2026-12-03T22:23:57.3251285Z test_retained_predicate_interrupts_do_not_replace_original_or_unwind_file (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_retained_predicate_interrupts_do_not_replace_original_or_unwind_file) ... ok
+2026-12-03T22:23:57.3252573Z test_zero_samples_remain_failure_even_without_silent_flag (_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_zero_samples_remain_failure_even_without_silent_flag) ... ok
+2026-12-03T22:23:57.3253832Z test_actual_walker_follows_topology_twice_and_frees_every_owned_result (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_actual_walker_follows_topology_twice_and_frees_every_owned_result) ... ok
+2026-12-03T22:23:57.3255206Z test_ambiguous_cli_keeps_original_failure_even_when_property_diagnostics_fail (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_ambiguous_cli_keeps_original_failure_even_when_property_diagnostics_fail) ... ok
+2026-12-03T22:23:57.3256991Z test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner) ... ok
+2026-12-03T22:23:57.3258252Z test_cleanup_only_failure_cannot_return_an_inventory (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_cleanup_only_failure_cannot_return_an_inventory) ... ok
+2026-12-03T22:23:57.3259477Z test_com_initialization_lifetime_is_exact_even_for_s_false_or_failure (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_com_initialization_lifetime_is_exact_even_for_s_false_or_failure) ... ok
+2026-12-03T22:23:57.3260801Z test_count_flow_state_property_and_topology_refusals_release_owned_com (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_count_flow_state_property_and_topology_refusals_release_owned_com) ... ok
+2026-12-03T22:23:57.3262123Z test_deadline_does_not_skip_cleanup_and_other_threads_cannot_use_owner (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_deadline_does_not_skip_cleanup_and_other_threads_cannot_use_owner) ... ok
+2026-12-03T22:23:57.3263391Z test_duplicate_opaque_endpoint_ids_are_not_silently_deduplicated (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_duplicate_opaque_endpoint_ids_are_not_silently_deduplicated) ... ok
+2026-12-03T22:23:57.3264691Z test_non_windows_cli_never_claims_native_success_or_overwrites_a_report (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_non_windows_cli_never_claims_native_success_or_overwrites_a_report) ... ok
+2026-12-03T22:23:57.3266630Z test_property_count_duplicate_and_changed_count_refuse_partial_diagnostics (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_count_duplicate_and_changed_count_refuse_partial_diagnostics) ... ok
+2026-12-03T22:23:57.3268165Z test_property_decoding_bounds_precede_pointer_access_and_do_not_invent_values (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_decoding_bounds_precede_pointer_access_and_do_not_invent_values) ... ok
+2026-12-03T22:23:57.3269946Z test_property_error_survives_cleanup_errors_and_all_releases_continue (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_error_survives_cleanup_errors_and_all_releases_continue) ... ok
+2026-12-03T22:23:57.3271606Z test_property_primary_error_survives_clear_failure_and_all_com_owners_release (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_primary_error_survives_clear_failure_and_all_com_owners_release) ... ok
+2026-12-03T22:23:57.3272975Z test_property_walker_retains_all_owned_keys_and_opaque_parts_twice (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_walker_retains_all_owned_keys_and_opaque_parts_twice) ... ok
+2026-12-03T22:23:57.3274293Z test_public_observer_owns_a_fresh_thread_and_preserves_worker_failure (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_public_observer_owns_a_fresh_thread_and_preserves_worker_failure) ... ok
+2026-12-03T22:23:57.3275659Z test_public_property_diagnostic_checks_exact_topology_and_settles_its_worker (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_public_property_diagnostic_checks_exact_topology_and_settles_its_worker) ... ok
+2026-12-03T22:23:57.3276878Z test_reviewed_native_abi_and_property_identity (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_reviewed_native_abi_and_property_identity) ... ok
+2026-12-03T22:23:57.3277971Z test_second_observation_rejects_changed_adapter_binding (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_second_observation_rejects_changed_adapter_binding) ... ok
+2026-12-03T22:23:57.3279129Z test_selection_requires_one_complete_literal_adapter_id (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_selection_requires_one_complete_literal_adapter_id) ... ok
+2026-12-03T22:23:57.3280407Z test_utf16_bounds_nulls_and_surrogates_are_checked_without_id_parsing (_process_loopback_portable_contracts_1.RenderEndpointContracts.test_utf16_bounds_nulls_and_surrogates_are_checked_without_id_parsing) ... ok
+2026-12-03T22:23:57.3281730Z test_changed_semantics_or_opaque_connector_between_passes_is_refused (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_changed_semantics_or_opaque_connector_between_passes_is_refused) ... ok
+2026-12-03T22:23:57.3283118Z test_explicit_cli_retains_native_policy_observations_and_default_stays_strict (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_explicit_cli_retains_native_policy_observations_and_default_stays_strict) ... ok
+2026-12-03T22:23:57.3284526Z test_public_remaining_budget_preserves_coarse_clock_cap_and_expiration (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_public_remaining_budget_preserves_coarse_clock_cap_and_expiration) ... ok
+2026-12-03T22:23:57.3285888Z test_real_walker_selects_typed_owned_speaker_without_names_or_order (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_real_walker_selects_typed_owned_speaker_without_names_or_order) ... ok
+2026-12-03T22:23:57.3287165Z test_unknown_or_untyped_policy_stops_before_any_native_library (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_unknown_or_untyped_policy_stops_before_any_native_library) ... ok
+2026-12-03T22:23:57.3288443Z test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select) ... ok
+2026-12-03T22:23:57.3289830Z test_zero_or_multiple_native_speaker_matches_remain_refused (_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_zero_or_multiple_native_speaker_matches_remain_refused) ... ok
+2026-12-03T22:23:57.3291172Z test_actual_packet_adapter_copies_then_releases_the_exact_frame_count (_process_loopback_portable_contracts_2.WasapiContracts.test_actual_packet_adapter_copies_then_releases_the_exact_frame_count) ... ok
+2026-12-03T22:23:57.3292387Z test_audio_diagnostics_do_not_turn_real_silence_into_signal (_process_loopback_portable_contracts_2.WasapiContracts.test_audio_diagnostics_do_not_turn_real_silence_into_signal) ... ok
+2026-12-03T22:23:57.3293500Z test_byte_exhaustion_fails_without_truncating_a_packet (_process_loopback_portable_contracts_2.WasapiContracts.test_byte_exhaustion_fails_without_truncating_a_packet) ... ok
+2026-12-03T22:23:57.3294667Z test_capture_writes_exact_payload_format_and_bounded_sample_evidence (_process_loopback_portable_contracts_2.WasapiContracts.test_capture_writes_exact_payload_format_and_bounded_sample_evidence) ... ok
+2026-12-03T22:23:57.3295899Z test_changed_endpoint_state_direction_and_format_are_all_refused (_process_loopback_portable_contracts_2.WasapiContracts.test_changed_endpoint_state_direction_and_format_are_all_refused) ... ok
+2026-12-03T22:23:57.3297073Z test_close_failure_cannot_publish_successful_sample_evidence (_process_loopback_portable_contracts_2.WasapiContracts.test_close_failure_cannot_publish_successful_sample_evidence) ... ok
+2026-12-03T22:23:57.3298221Z test_context_reports_a_real_worker_failure_after_readiness (_process_loopback_portable_contracts_2.WasapiContracts.test_context_reports_a_real_worker_failure_after_readiness) ... ok
+2026-12-03T22:23:57.3299299Z test_context_starts_and_stops_only_its_owned_worker (_process_loopback_portable_contracts_2.WasapiContracts.test_context_starts_and_stops_only_its_owned_worker) ... ok
+2026-12-03T22:23:57.3300463Z test_empty_native_buffer_is_not_released_and_release_error_is_not_hidden (_process_loopback_portable_contracts_2.WasapiContracts.test_empty_native_buffer_is_not_released_and_release_error_is_not_hidden) ... ok
+2026-12-03T22:23:57.3301661Z test_exact_extensible_pcm_and_float_metadata_is_preserved (_process_loopback_portable_contracts_2.WasapiContracts.test_exact_extensible_pcm_and_float_metadata_is_preserved) ... ok
+2026-12-03T22:23:57.3302736Z test_existing_output_is_never_overwritten_or_started (_process_loopback_portable_contracts_2.WasapiContracts.test_existing_output_is_never_overwritten_or_started) ... ok
+2026-12-03T22:23:57.3303763Z test_limits_reject_ambiguous_or_unbounded_requests (_process_loopback_portable_contracts_2.WasapiContracts.test_limits_reject_ambiguous_or_unbounded_requests) ... ok
+2026-12-03T22:23:57.3304837Z test_malformed_or_uninterpretable_negotiated_formats_fail (_process_loopback_portable_contracts_2.WasapiContracts.test_malformed_or_uninterpretable_negotiated_formats_fail) ... ok
+2026-12-03T22:23:57.3306030Z test_native_invalid_packet_is_released_without_reading_or_truncating (_process_loopback_portable_contracts_2.WasapiContracts.test_native_invalid_packet_is_released_without_reading_or_truncating) ... ok
+2026-12-03T22:23:57.3307219Z test_native_silent_flag_never_reads_undefined_pointer_bytes (_process_loopback_portable_contracts_2.WasapiContracts.test_native_silent_flag_never_reads_undefined_pointer_bytes) ... ok
+2026-12-03T22:23:57.3309116Z test_non_windows_cli_records_not_run_without_creating_audio (_process_loopback_portable_contracts_2.WasapiContracts.test_non_windows_cli_records_not_run_without_creating_audio) ... {"status": "NOT_RUN", "actual_native": "NOT_RUN", "physical_hearing": "NOT_RUN", "reason": "Windows WASAPI is unavailable on this platform."}
+2026-12-03T22:23:57.3310201Z ok
+2026-12-03T22:23:57.3310856Z test_owned_close_releases_every_reference_even_after_stop_failure (_process_loopback_portable_contracts_2.WasapiContracts.test_owned_close_releases_every_reference_even_after_stop_failure) ... ok
+2026-12-03T22:23:57.3312161Z test_packet_count_and_owner_duration_exhaustion_are_not_success (_process_loopback_portable_contracts_2.WasapiContracts.test_packet_count_and_owner_duration_exhaustion_are_not_success) ... ok
+2026-12-03T22:23:57.3313443Z test_pcm_valid_bit_padding_is_checked_without_converting_samples (_process_loopback_portable_contracts_2.WasapiContracts.test_pcm_valid_bit_padding_is_checked_without_converting_samples) ... ok
+2026-12-03T22:23:57.3314714Z test_readonly_audio_bounds_and_primary_failures_release_all_temporary_owners (_process_loopback_portable_contracts_2.WasapiContracts.test_readonly_audio_bounds_and_primary_failures_release_all_temporary_owners) ... ok
+2026-12-03T22:23:57.3316136Z test_readonly_audio_unavailable_meter_and_shared_session_are_explicit (_process_loopback_portable_contracts_2.WasapiContracts.test_readonly_audio_unavailable_meter_and_shared_session_are_explicit) ... ok
+2026-12-03T22:23:57.3317418Z test_readonly_native_audio_snapshot_keeps_only_the_requested_process (_process_loopback_portable_contracts_2.WasapiContracts.test_readonly_native_audio_snapshot_keeps_only_the_requested_process) ... ok
+2026-12-03T22:23:57.3318592Z test_silence_means_samples_not_nonzero_container_bytes (_process_loopback_portable_contracts_2.WasapiContracts.test_silence_means_samples_not_nonzero_container_bytes) ... ok
+2026-12-03T22:23:57.3319612Z test_silent_or_empty_capture_never_qualifies (_process_loopback_portable_contracts_2.WasapiContracts.test_silent_or_empty_capture_never_qualifies) ... ok
+2026-12-03T22:23:57.3320670Z test_wav_body_and_finalization_failures_survive_close_failure (_process_loopback_portable_contracts_2.WasapiContracts.test_wav_body_and_finalization_failures_survive_close_failure) ... ok
+2026-12-03T22:23:57.3321924Z test_wav_close_failure_alone_rejects_an_otherwise_complete_capture (_process_loopback_portable_contracts_2.WasapiContracts.test_wav_close_failure_alone_rejects_an_otherwise_complete_capture) ... ok
+2026-12-03T22:23:57.3323313Z test_wav_header_failure_survives_a_secondary_close_failure (_process_loopback_portable_contracts_2.WasapiContracts.test_wav_header_failure_survives_a_secondary_close_failure) ... ok
+2026-12-03T22:23:57.3324618Z test_actual_capture_protocol_preserves_capture_payload_format_and_closed_wav (_process_loopback_portable_contracts_3.PairedAudioContracts.test_actual_capture_protocol_preserves_capture_payload_format_and_closed_wav) ... ok
+2026-12-03T22:23:57.3326013Z test_actual_eall_walker_retains_both_flows_properties_and_all_owned_releases (_process_loopback_portable_contracts_3.PairedAudioContracts.test_actual_eall_walker_retains_both_flows_properties_and_all_owned_releases) ... ok
+2026-12-03T22:23:57.3327290Z test_actual_native_initialize_uses_loopback_only_for_render (_process_loopback_portable_contracts_3.PairedAudioContracts.test_actual_native_initialize_uses_loopback_only_for_render) ... ok
+2026-12-03T22:23:57.3328555Z test_all_zero_original_signal_failure_retains_actual_closed_bytes_and_hash (_process_loopback_portable_contracts_3.PairedAudioContracts.test_all_zero_original_signal_failure_retains_actual_closed_bytes_and_hash) ... ok
+2026-12-03T22:23:57.3329889Z test_arbitrary_source_loader_and_replaced_original_wave_are_refused (_process_loopback_portable_contracts_3.PairedAudioContracts.test_arbitrary_source_loader_and_replaced_original_wave_are_refused) ... ok
+2026-12-03T22:23:57.3331295Z test_both_real_worker_scopes_settle_and_keep_zero_render_separate_from_capture_signal (_process_loopback_portable_contracts_3.PairedAudioContracts.test_both_real_worker_scopes_settle_and_keep_zero_render_separate_from_capture_signal) ... ok
+2026-12-03T22:23:57.3332744Z test_capture_properties_connector_or_container_cannot_change_between_passes (_process_loopback_portable_contracts_3.PairedAudioContracts.test_capture_properties_connector_or_container_cannot_change_between_passes) ... ok
+2026-12-03T22:23:57.3334155Z test_cleanup_deadline_retains_enclosing_scope_until_real_capture_worker_settles (_process_loopback_portable_contracts_3.PairedAudioContracts.test_cleanup_deadline_retains_enclosing_scope_until_real_capture_worker_settles) ... ok
+2026-12-03T22:23:57.3337558Z test_container_type_zero_missing_and_other_value_remain_refused (_process_loopback_portable_contracts_3.PairedAudioContracts.test_container_type_zero_missing_and_other_value_remain_refused) ... ok
+2026-12-03T22:23:57.3338995Z test_explicit_render_observation_keeps_capture_access_denial_primary (_process_loopback_portable_contracts_3.PairedAudioContracts.test_explicit_render_observation_keeps_capture_access_denial_primary) ... ok
+2026-12-03T22:23:57.3340285Z test_failed_native_close_and_wav_close_cannot_be_observed_as_complete (_process_loopback_portable_contracts_3.PairedAudioContracts.test_failed_native_close_and_wav_close_cannot_be_observed_as_complete) ... ok
+2026-12-03T22:23:57.3341565Z test_hash_route_or_error_substitution_cannot_relabel_an_observation (_process_loopback_portable_contracts_3.PairedAudioContracts.test_hash_route_or_error_substitution_cannot_relabel_an_observation) ... ok
+2026-12-03T22:23:57.3342817Z test_interrupted_first_join_still_stops_and_attempts_both_owners (_process_loopback_portable_contracts_3.PairedAudioContracts.test_interrupted_first_join_still_stops_and_attempts_both_owners) ... ok
+2026-12-03T22:23:57.3344156Z test_missing_multiple_and_foreign_capture_are_refused_despite_shared_container (_process_loopback_portable_contracts_3.PairedAudioContracts.test_missing_multiple_and_foreign_capture_are_refused_despite_shared_container) ... ok
+2026-12-03T22:23:57.3345572Z test_paired_inventory_deadline_retains_scope_until_actual_com_worker_cleanup (_process_loopback_portable_contracts_3.PairedAudioContracts.test_paired_inventory_deadline_retains_scope_until_actual_com_worker_cleanup) ... ok
+2026-12-03T22:23:57.3346961Z test_partial_startup_native_error_stays_primary_and_other_owner_is_stopped (_process_loopback_portable_contracts_3.PairedAudioContracts.test_partial_startup_native_error_stays_primary_and_other_owner_is_stopped) ... ok
+2026-12-03T22:23:57.3348272Z test_prepared_speaker_full_identity_is_independent_of_new_capture (_process_loopback_portable_contracts_3.PairedAudioContracts.test_prepared_speaker_full_identity_is_independent_of_new_capture) ... ok
+2026-12-03T22:23:57.3349549Z test_private_profile_snapshots_preserve_exact_before_and_after_bytes (_process_loopback_portable_contracts_3.PairedAudioContracts.test_private_profile_snapshots_preserve_exact_before_and_after_bytes) ... ok
+2026-12-03T22:23:57.3350899Z test_public_pair_worker_owns_native_library_and_unknown_policy_never_loads_it (_process_loopback_portable_contracts_3.PairedAudioContracts.test_public_pair_worker_owns_native_library_and_unknown_policy_never_loads_it) ... ok
+2026-12-03T22:23:57.3352163Z test_queued_nonce_requires_fresh_full_owned_native_source (_process_loopback_portable_contracts_3.PairedAudioContracts.test_queued_nonce_requires_fresh_full_owned_native_source) ... ok
+2026-12-03T22:23:57.3353359Z test_render_followup_refuses_other_failures_and_unsettled_capture (_process_loopback_portable_contracts_3.PairedAudioContracts.test_render_followup_refuses_other_failures_and_unsettled_capture) ... ok
+2026-12-03T22:23:57.3354623Z test_render_overlap_keeps_failed_pair_and_existing_interval_bounds (_process_loopback_portable_contracts_3.PairedAudioContracts.test_render_overlap_keeps_failed_pair_and_existing_interval_bounds) ... ok
+2026-12-03T22:23:57.3355887Z test_speech_interval_must_overlap_both_complete_original_captures (_process_loopback_portable_contracts_3.PairedAudioContracts.test_speech_interval_must_overlap_both_complete_original_captures) ... ok
+2026-12-03T22:23:57.3357291Z test_wrong_flow_or_mid_capture_change_never_becomes_a_complete_observation (_process_loopback_portable_contracts_3.PairedAudioContracts.test_wrong_flow_or_mid_capture_change_never_becomes_a_complete_observation) ... ok
+2026-12-03T22:23:57.3358243Z 
+2026-12-03T22:23:57.3358410Z ----------------------------------------------------------------------
+2026-12-03T22:23:57.3359118Z Ran 95 tests in 2.313s
+2026-12-03T22:23:57.3359316Z 
+2026-12-03T22:23:57.3359413Z OK
+2026-12-03T22:23:57.3419495Z PROCESS_LOOPBACK_SOURCE_QUALIFICATION {"schema": "carr-process-loopback-portable-contracts/1", "status": "PASS", "started_at_utc": "2026-12-03T22:23:53.055896+00:00", "runtime": {"python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "executable": "D:\\a\\_temp\\process-loopback-source-runtime\\Scripts\\python.exe", "prefix": "D:\\a\\_temp\\process-loopback-source-runtime", "base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64", "machine": "AMD64", "isolated": 1, "dont_write_bytecode": true, "utf8_mode": 1}, "source_only": true, "application_build": "NOT_RUN", "application_install": "NOT_RUN", "native_audio": "NOT_RUN", "native_nvda": "NOT_RUN", "driver_preparation": "NOT_RUN", "keyboard_utterance_binding": "NOT_ESTABLISHED", "physical_hearing": "NOT_RUN", "required_methods": 95, "driver_sha256": "1ba082627b8df23e65c8ae1d5c7df90b7e0947b25b4844fd543c11cab674328f", "identity_before": {"control": {"commit": "9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295", "tree": "40683e59cc79620ec9fb784c3e7e5c4ab6256128", "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"}, "source": {"commit": "d23ed76dbab260f94828386edebd861ec39928d3", "tree": "a10dcbf82fa7ef99e06bca6540903604e6febaeb", "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"}}, "manifest": {"bytes": 11496, "sha256": "12cba05a3b5bb8db58ed61433e18edd220e5508e41cc710bb1647a887507aaf7", "git_blob_sha1": "f1e8b31b80889435613f2b4bfe3eebc47e6e6d1a"}, "compiled_source_files": {"carr-library/scripts/windows_process_loopback.py": {"bytes": 32012, "sha256": "199e96821d095aedb98b59eabb21453d40169b2bba636acae4ef6c0f2c5dc02b", "git_blob_sha1": "afa6b5a2dc7cf4d85cc23252ea4777adaf85381e"}, "carr-library/scripts/windows_render_endpoints.py": {"bytes": 48181, "sha256": "750d1cc914262030ec4d7f438c7ede105933273638c9f639da6f0d4750038624", "git_blob_sha1": "53fffef44caca7c03bfa88fec66dacea8bc58d78"}, "carr-library/scripts/windows_wasapi_capture.py": {"bytes": 43595, "sha256": "137ba7690830a348b2d1f5f4c9df16fe99e7ba5007350a0b4171c0bcaea4556e", "git_blob_sha1": "9f8a37310458c2b0846955a6af77548690075b71"}, "carr-library/scripts/windows_nvda_paired_audio.py": {"bytes": 36221, "sha256": "dd976a3eaec13e290f23e284eef63d0fb256cd90db50c6cf87af8923a4c5eac9", "git_blob_sha1": "220479abbab96b357eed114b1bc8c11e16dcdbd2"}, "carr-library/scripts/windows_nvda_reader_smoke.py": {"bytes": 47038, "sha256": "973d9a1f2a0988288d95615a05b24a478ba697a2f41489974b0d7918f91f910e", "git_blob_sha1": "8a5949903d458b98b57d4f3f405bdfb334b097e4"}, "carr-library/tests/ui/test_windows_process_loopback.py": {"bytes": 26648, "sha256": "de639697c3481b778c2ee25dff973538993d0938f7312eeb8ac81d8a0b1f3b14", "git_blob_sha1": "b0e66ce08fa8e77053a90b8ce961c57d6ad62d4d"}, "carr-library/tests/ui/test_windows_render_endpoints.py": {"bytes": 42682, "sha256": "912857ea915a107b2cecba9b2b55472a54cd05c4d0c3b0d3f3c6d71245befc38", "git_blob_sha1": "44f33ef7fceeba70243b0559dae8fdca4319c01f"}, "carr-library/tests/ui/test_windows_wasapi_capture.py": {"bytes": 30089, "sha256": "f52b559e65538221a04f287ceb9e67a6b058acedc0b4ea0b9135ccd73c70d80d", "git_blob_sha1": "116264e391e93a0eee0551bd065bbec67becf83f"}, "carr-library/tests/ui/test_nvda_paired_audio.py": {"bytes": 47589, "sha256": "c8c15993ba72dd1cd58a3a1cb48d254e01f78cbb2187719e85352f1f04fd2faf", "git_blob_sha1": "c56f695fc07d350d87181f9665b677ab4144bf61"}}, "module_inventories": [{"module": "carr-library/tests/ui/test_windows_process_loopback.py", "required_methods": 17, "test_methods": ["_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_actual_completion_vtable_and_free_threaded_marshaler_delegation", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_callback_refuses_unknown_interface_and_retains_duplicate_completion_error", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_caller_action_failure_retains_actual_worker_until_native_scope_closes", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_changed_target_during_capture_refuses_and_finalizes_owned_wav", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_exact_native_activation_and_format_layout", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_external_com_reference_keeps_file_and_apartment_until_last_release", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_late_real_callback_retains_outer_file_and_native_owners_past_deadline", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_malformed_packet_flags_lengths_limits_and_clocks_refuse_without_truncation", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_native_activation_hresult_failure_keeps_original_and_closes_owned_handles", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_native_owner_activates_only_include_tree_and_balances_all_interfaces", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_no_arbitrary_pid_or_invalid_numeric_budget_can_start_native_work", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_owned_handle_identity_uses_duplicate_not_pid_lookup", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_owned_handle_refuses_dead_image_pid_and_creation_changes", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_readiness_action_runs_on_caller_once_without_mutating_native_identity", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_real_wav_packets_keep_original_signal_hash_and_uint64_clocks", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_retained_predicate_interrupts_do_not_replace_original_or_unwind_file", "_process_loopback_portable_contracts_0.ProcessLoopbackContracts.test_zero_samples_remain_failure_even_without_silent_flag"]}, {"module": "carr-library/tests/ui/test_windows_render_endpoints.py", "required_methods": 27, "test_methods": ["_process_loopback_portable_contracts_1.RenderEndpointContracts.test_actual_walker_follows_topology_twice_and_frees_every_owned_result", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_ambiguous_cli_keeps_original_failure_even_when_property_diagnostics_fail", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_cleanup_only_failure_cannot_return_an_inventory", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_com_initialization_lifetime_is_exact_even_for_s_false_or_failure", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_count_flow_state_property_and_topology_refusals_release_owned_com", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_deadline_does_not_skip_cleanup_and_other_threads_cannot_use_owner", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_duplicate_opaque_endpoint_ids_are_not_silently_deduplicated", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_non_windows_cli_never_claims_native_success_or_overwrites_a_report", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_count_duplicate_and_changed_count_refuse_partial_diagnostics", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_decoding_bounds_precede_pointer_access_and_do_not_invent_values", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_error_survives_cleanup_errors_and_all_releases_continue", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_primary_error_survives_clear_failure_and_all_com_owners_release", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_property_walker_retains_all_owned_keys_and_opaque_parts_twice", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_public_observer_owns_a_fresh_thread_and_preserves_worker_failure", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_public_property_diagnostic_checks_exact_topology_and_settles_its_worker", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_reviewed_native_abi_and_property_identity", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_second_observation_rejects_changed_adapter_binding", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_selection_requires_one_complete_literal_adapter_id", "_process_loopback_portable_contracts_1.RenderEndpointContracts.test_utf16_bounds_nulls_and_surrogates_are_checked_without_id_parsing", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_changed_semantics_or_opaque_connector_between_passes_is_refused", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_explicit_cli_retains_native_policy_observations_and_default_stays_strict", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_public_remaining_budget_preserves_coarse_clock_cap_and_expiration", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_real_walker_selects_typed_owned_speaker_without_names_or_order", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_unknown_or_untyped_policy_stops_before_any_native_library", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select", "_process_loopback_portable_contracts_1.SpeakerSelectionContracts.test_zero_or_multiple_native_speaker_matches_remain_refused"]}, {"module": "carr-library/tests/ui/test_windows_wasapi_capture.py", "required_methods": 27, "test_methods": ["_process_loopback_portable_contracts_2.WasapiContracts.test_actual_packet_adapter_copies_then_releases_the_exact_frame_count", "_process_loopback_portable_contracts_2.WasapiContracts.test_audio_diagnostics_do_not_turn_real_silence_into_signal", "_process_loopback_portable_contracts_2.WasapiContracts.test_byte_exhaustion_fails_without_truncating_a_packet", "_process_loopback_portable_contracts_2.WasapiContracts.test_capture_writes_exact_payload_format_and_bounded_sample_evidence", "_process_loopback_portable_contracts_2.WasapiContracts.test_changed_endpoint_state_direction_and_format_are_all_refused", "_process_loopback_portable_contracts_2.WasapiContracts.test_close_failure_cannot_publish_successful_sample_evidence", "_process_loopback_portable_contracts_2.WasapiContracts.test_context_reports_a_real_worker_failure_after_readiness", "_process_loopback_portable_contracts_2.WasapiContracts.test_context_starts_and_stops_only_its_owned_worker", "_process_loopback_portable_contracts_2.WasapiContracts.test_empty_native_buffer_is_not_released_and_release_error_is_not_hidden", "_process_loopback_portable_contracts_2.WasapiContracts.test_exact_extensible_pcm_and_float_metadata_is_preserved", "_process_loopback_portable_contracts_2.WasapiContracts.test_existing_output_is_never_overwritten_or_started", "_process_loopback_portable_contracts_2.WasapiContracts.test_limits_reject_ambiguous_or_unbounded_requests", "_process_loopback_portable_contracts_2.WasapiContracts.test_malformed_or_uninterpretable_negotiated_formats_fail", "_process_loopback_portable_contracts_2.WasapiContracts.test_native_invalid_packet_is_released_without_reading_or_truncating", "_process_loopback_portable_contracts_2.WasapiContracts.test_native_silent_flag_never_reads_undefined_pointer_bytes", "_process_loopback_portable_contracts_2.WasapiContracts.test_non_windows_cli_records_not_run_without_creating_audio", "_process_loopback_portable_contracts_2.WasapiContracts.test_owned_close_releases_every_reference_even_after_stop_failure", "_process_loopback_portable_contracts_2.WasapiContracts.test_packet_count_and_owner_duration_exhaustion_are_not_success", "_process_loopback_portable_contracts_2.WasapiContracts.test_pcm_valid_bit_padding_is_checked_without_converting_samples", "_process_loopback_portable_contracts_2.WasapiContracts.test_readonly_audio_bounds_and_primary_failures_release_all_temporary_owners", "_process_loopback_portable_contracts_2.WasapiContracts.test_readonly_audio_unavailable_meter_and_shared_session_are_explicit", "_process_loopback_portable_contracts_2.WasapiContracts.test_readonly_native_audio_snapshot_keeps_only_the_requested_process", "_process_loopback_portable_contracts_2.WasapiContracts.test_silence_means_samples_not_nonzero_container_bytes", "_process_loopback_portable_contracts_2.WasapiContracts.test_silent_or_empty_capture_never_qualifies", "_process_loopback_portable_contracts_2.WasapiContracts.test_wav_body_and_finalization_failures_survive_close_failure", "_process_loopback_portable_contracts_2.WasapiContracts.test_wav_close_failure_alone_rejects_an_otherwise_complete_capture", "_process_loopback_portable_contracts_2.WasapiContracts.test_wav_header_failure_survives_a_secondary_close_failure"]}, {"module": "carr-library/tests/ui/test_nvda_paired_audio.py", "required_methods": 24, "test_methods": ["_process_loopback_portable_contracts_3.PairedAudioContracts.test_actual_capture_protocol_preserves_capture_payload_format_and_closed_wav", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_actual_eall_walker_retains_both_flows_properties_and_all_owned_releases", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_actual_native_initialize_uses_loopback_only_for_render", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_all_zero_original_signal_failure_retains_actual_closed_bytes_and_hash", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_arbitrary_source_loader_and_replaced_original_wave_are_refused", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_both_real_worker_scopes_settle_and_keep_zero_render_separate_from_capture_signal", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_capture_properties_connector_or_container_cannot_change_between_passes", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_cleanup_deadline_retains_enclosing_scope_until_real_capture_worker_settles", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_container_type_zero_missing_and_other_value_remain_refused", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_explicit_render_observation_keeps_capture_access_denial_primary", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_failed_native_close_and_wav_close_cannot_be_observed_as_complete", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_hash_route_or_error_substitution_cannot_relabel_an_observation", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_interrupted_first_join_still_stops_and_attempts_both_owners", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_missing_multiple_and_foreign_capture_are_refused_despite_shared_container", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_paired_inventory_deadline_retains_scope_until_actual_com_worker_cleanup", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_partial_startup_native_error_stays_primary_and_other_owner_is_stopped", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_prepared_speaker_full_identity_is_independent_of_new_capture", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_private_profile_snapshots_preserve_exact_before_and_after_bytes", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_public_pair_worker_owns_native_library_and_unknown_policy_never_loads_it", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_queued_nonce_requires_fresh_full_owned_native_source", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_render_followup_refuses_other_failures_and_unsettled_capture", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_render_overlap_keeps_failed_pair_and_existing_interval_bounds", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_speech_interval_must_overlap_both_complete_original_captures", "_process_loopback_portable_contracts_3.PairedAudioContracts.test_wrong_flow_or_mid_capture_change_never_becomes_a_complete_observation"]}], "tests": {"run": 95, "failures": 0, "errors": 0, "skipped": 0, "expected_failures": 0, "unexpected_successes": 0}, "identity_after": {"control": {"commit": "9d5b6fd253670e36eee3bdbd2f0f4dac4eb86295", "tree": "40683e59cc79620ec9fb784c3e7e5c4ab6256128", "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"}, "source": {"commit": "d23ed76dbab260f94828386edebd861ec39928d3", "tree": "a10dcbf82fa7ef99e06bca6540903604e6febaeb", "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"}}, "original_log": {"bytes": 19652, "sha256": "86d98047626e518cab77219f65d78bd8a2c8db732a65882efd13e05cc2a73396"}, "finished_at_utc": "2026-12-03T22:23:57.311527+00:00"}
+2026-12-03T22:23:57.3824663Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T22:23:57.3825140Z with:
+2026-12-03T22:23:57.3825413Z   name: process-loopback-source-windows-2022-47216784686-1
+2026-12-03T22:23:57.3825801Z   path: D:\a\_temp/process-loopback-source-evidence
+2026-12-03T22:23:57.3826085Z   if-no-files-found: error
+2026-12-03T22:23:57.3826294Z   retention-days: 14
+2026-12-03T22:23:57.3826481Z   compression-level: 6
+2026-12-03T22:23:57.3826677Z   overwrite: false
+2026-12-03T22:23:57.3826866Z   include-hidden-files: false
+2026-12-03T22:23:57.3827073Z   archive: true
+2026-12-03T22:23:57.3827235Z env:
+2026-12-03T22:23:57.3827409Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T22:23:57.3827632Z   PYTHONUNBUFFERED: 1
+2026-12-03T22:23:57.3827830Z   PYTHONUTF8: 1
+2026-12-03T22:23:57.3828004Z   PYTHONNOUSERSITE: 1
+2026-12-03T22:23:57.3828194Z   PIP_NO_INDEX: 1
+2026-12-03T22:23:57.3828374Z   HF_HUB_OFFLINE: 1
+2026-12-03T22:23:57.3828603Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T22:23:57.3828795Z   DO_NOT_TRACK: 1
+2026-12-03T22:23:57.3829052Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:57.3829470Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T22:23:57.3829902Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:57.3830286Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:57.3830673Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T22:23:57.3831154Z   PROCESS_LOOPBACK_SOURCE_PYTHON: D:/a/_temp/process-loopback-source-runtime/Scripts/python.exe
+2026-12-03T22:23:57.3831575Z ##[endgroup]
+2026-12-03T22:23:57.5678676Z With the provided path, there will be 2 files uploaded
+2026-12-03T22:23:57.5684508Z Artifact name is valid!
+2026-12-03T22:23:57.5685930Z Root directory input is valid!
+2026-12-03T22:23:57.9139803Z Uploading artifact: process-loopback-source-windows-2022-47216784686-1.zip
+2026-12-03T22:23:57.9177223Z Beginning upload of artifact content to blob storage
+2026-12-03T22:23:58.1625688Z Uploaded bytes 8146
+2026-12-03T22:23:58.2182284Z Finished uploading artifact content to blob storage!
+2026-12-03T22:23:58.2183212Z SHA256 digest of uploaded artifact is 49708973e5cf58fe3cc1f1043e1ab721d61daeda3f70a5e986fe52bbe7bb6656
+2026-12-03T22:23:58.2183952Z Finalizing artifact upload
+2026-12-03T22:23:58.7343759Z Artifact process-loopback-source-windows-2022-47216784686-1 successfully finalized. Artifact ID 15779774511
+2026-12-03T22:23:58.7344696Z Artifact process-loopback-source-windows-2022-47216784686-1 has been successfully uploaded! Final size is 8146 bytes. Artifact ID is 15779774511
+2026-12-03T22:23:58.7349826Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47216784686/artifacts/15779774511
+2026-12-03T22:23:58.7652668Z Post job cleanup.
+2026-12-03T22:23:58.9332795Z Post job cleanup.
+2026-12-03T22:23:59.1653371Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:23:59.1934830Z git version 2.56.1.windows.1
+2026-12-03T22:23:59.1989942Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\68ae9cb1-bb69-4019-b16c-4c3956a2a7b8\.gitconfig'
+2026-12-03T22:23:59.2011445Z Temporarily overriding HOME='D:\a\_temp\68ae9cb1-bb69-4019-b16c-4c3956a2a7b8' before making global git config changes
+2026-12-03T22:23:59.2012664Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:23:59.2022288Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\source
+2026-12-03T22:23:59.2329883Z Removing SSH command configuration
+2026-12-03T22:23:59.2341358Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:23:59.2656620Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:23:59.7356697Z Removing HTTP extra header
+2026-12-03T22:23:59.7367332Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:23:59.7740571Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:24:00.2853484Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:24:00.2864164Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:24:00.3177450Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:24:00.8162791Z Post job cleanup.
+2026-12-03T22:24:01.0027837Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T22:24:01.0311352Z git version 2.56.1.windows.1
+2026-12-03T22:24:01.0361688Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\6de14c3e-f541-4a3e-ae06-0b9385b807a0\.gitconfig'
+2026-12-03T22:24:01.0384548Z Temporarily overriding HOME='D:\a\_temp\6de14c3e-f541-4a3e-ae06-0b9385b807a0' before making global git config changes
+2026-12-03T22:24:01.0386433Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T22:24:01.0396319Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\verification
+2026-12-03T22:24:01.0738357Z Removing SSH command configuration
+2026-12-03T22:24:01.0750125Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T22:24:01.1086738Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T22:24:01.7560550Z Removing HTTP extra header
+2026-12-03T22:24:01.7572269Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T22:24:01.7891390Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T22:24:02.2730089Z Removing includeIf entries pointing to credentials config files
+2026-12-03T22:24:02.2741472Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T22:24:02.3057285Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T22:24:02.8544030Z Cleaning up orphan processes

@@ -1,0 +1,694 @@
+{
+  "schema": 1,
+  "phase": "mixed",
+  "status": "PASS",
+  "started_at": "2026-12-03T21:43:27.060045+00:00",
+  "source_only": true,
+  "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+  "actual_model_qualification": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "native_uia_msaa_acceptance": "NOT_RUN",
+  "nvda_acceptance": "NOT_RUN",
+  "managed_windows_update": "NOT_RUN",
+  "identity_before": {
+    "product": {
+      "commit": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
+      "tree": "c2a1971d7df52724874d70d917ae74e271bf7bd4",
+      "source_tree": "21ece602c0e6d8d90312e8e389b4d1d37bb162e4",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+    },
+    "control_commit": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "control_tree": "ed9b6cc5ff46994b460c7c4e2af6e4d167bcffea",
+    "manifest_sha256": "b096ddc8d50954e7f015e26b6b764ae92a8a68eba67fb9dc3a4b75e08f0ce433",
+    "driver_sha256": "43fefcd959fb72c752e619a613631f579f5e23d5a919a916311706e958025269"
+  },
+  "required_suites": [
+    "tests/storage/test_res12_restore_writer_close.py",
+    "tests/test_res12_persistent_admission_gate.py",
+    "tests/audio/test_res12_read_descriptor_adoption.py",
+    "tests/audio/test_music_adapters.py"
+  ],
+  "network_scope": "OFFLINE",
+  "module_results": [
+    {
+      "status": "PASS",
+      "suite": "tests/storage/test_res12_restore_writer_close.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 1,
+      "pytest_exit": 0,
+      "node_results": [
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[normal]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[write]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[write_close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[flush_close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[sync_close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[stop_close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[normal]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[sync]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[sync_close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[stop_close]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/storage/test_res12_restore_writer_close.py::test_windows_directory_sync_is_noop",
+          "status": "SKIPPED",
+          "skip_reason": "Windows has no Python directory fsync handle"
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/test_res12_persistent_admission_gate.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "node_results": [
+        {
+          "nodeid": "tests/test_res12_persistent_admission_gate.py::test_gate_reuses_one_empty_leaf",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/test_res12_persistent_admission_gate.py::test_late_gate_substitution_preserves_foreign_file",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/test_res12_persistent_admission_gate.py::test_early_gate_substitution_fails_closed",
+          "status": "PASSED",
+          "skip_reason": null
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/audio/test_res12_read_descriptor_adoption.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 3,
+      "pytest_exit": 0,
+      "node_results": [
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[stat]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[type]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[fdopen]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[cancel]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[none]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[fdopen-_open_json_file]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[fdopen-_open_payload_file]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[cancel-_open_json_file]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[cancel-_open_payload_file]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[none-_open_json_file]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[none-_open_payload_file]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[setup]",
+          "status": "SKIPPED",
+          "skip_reason": "Requires the actual Windows CreateFileW and CRT descriptor"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[cancel]",
+          "status": "SKIPPED",
+          "skip_reason": "Requires the actual Windows CreateFileW and CRT descriptor"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]",
+          "status": "SKIPPED",
+          "skip_reason": "Requires the actual Windows CreateFileW and CRT descriptor"
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/audio/test_music_adapters.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "node_results": [
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_actual_fluidsynth_renders_original_midi_and_resumes",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_actual_production_scene_selects_fluidsynth_and_rechecks_cached_assets",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_soundfont_profile_requires_review_before_starting_worker",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_requires_trusted_code_and_exact_reviewed_entrypoints",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_isolated_ace_step_contract_and_pcm_receipt_without_weights",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_isolated_ace_step_worker_blocks_egress_and_escaped_results[network]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_isolated_ace_step_worker_blocks_egress_and_escaped_results[outside]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_new_music_engines_are_typed_explicit_and_round_trip",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[outside.unlink()-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[(root / \"empty\").rmdir()-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[(root / \"new-dir\").mkdir()-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[outside.rename(stage / \"moved\")-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[scratch.write_bytes(b\"new\"); scratch.rename(root / \"new-name\")-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[scratch.write_bytes(b\"new\"); scratch.replace(outside)-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.truncate(outside, 1)-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.utime(outside, (1, 1))-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.chmod(outside, 0o400)-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.link(outside, stage / \"alias\")-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.symlink(outside, stage / \"alias\")-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[pathlib.Path(\"../outside.bin\").unlink()-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[outside.write_bytes(b\"new\")-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[assert outside.read_bytes() == b\"reviewed fixture\"-True]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[scratch.write_bytes(b\"new\"); scratch.rename(stage / \"renamed\"); (stage / \"renamed\").unlink()-True]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[(stage / \"child\").mkdir(); (stage / \"child\" / \"file\").write_bytes(b\"new\"); shutil.rmtree(stage / \"child\")-True]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[pathlib.Path(\"relative\").mkdir(); pathlib.Path(\"relative\").rmdir()-True]",
+          "status": "PASSED",
+          "skip_reason": null
+        },
+        {
+          "nodeid": "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[fd = os.open(root, os.O_RDONLY); os.unlink(\"outside.bin\", dir_fd=fd); os.close(fd)-False]",
+          "status": "PASSED",
+          "skip_reason": null
+        }
+      ]
+    }
+  ],
+  "workers": [
+    {
+      "suite": "tests/storage/test_res12_restore_writer_close.py",
+      "index": 0,
+      "status": "PASS",
+      "command": [
+        "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_composed_source.py",
+        "--phase",
+        "mixed-worker",
+        "--mixed-suite",
+        "0",
+        "--project",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library",
+        "--evidence",
+        "/home/runner/work/_temp/composed-source-evidence",
+        "--control-commit",
+        "644a7c12cf4d89c13f50ad63971ee98c8f333235"
+      ],
+      "exit_code": 0,
+      "log": {
+        "path": "mixed-0.log",
+        "bytes": 2712,
+        "sha256": "e4e01c84356d637e1cc386ad59791137fec6eae2cf487544c5c87290cb1e01f3"
+      },
+      "receipt": {
+        "path": "mixed-0-worker.json",
+        "sha256": "155a823984d4ebe8338aaec882c62a6f37e3f8ebc6dd6fa10ff30568de716076"
+      }
+    },
+    {
+      "suite": "tests/test_res12_persistent_admission_gate.py",
+      "index": 1,
+      "status": "PASS",
+      "command": [
+        "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_composed_source.py",
+        "--phase",
+        "mixed-worker",
+        "--mixed-suite",
+        "1",
+        "--project",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library",
+        "--evidence",
+        "/home/runner/work/_temp/composed-source-evidence",
+        "--control-commit",
+        "644a7c12cf4d89c13f50ad63971ee98c8f333235"
+      ],
+      "exit_code": 0,
+      "log": {
+        "path": "mixed-1.log",
+        "bytes": 1592,
+        "sha256": "a914a0e1f1f30577017a44c124203cf9feabd550e199ce4598e8e4df35ed3b59"
+      },
+      "receipt": {
+        "path": "mixed-1-worker.json",
+        "sha256": "8e784d5776f35c8d385474553e964ee39579acc39a4a0a11a715786964b9e0c0"
+      }
+    },
+    {
+      "suite": "tests/audio/test_res12_read_descriptor_adoption.py",
+      "index": 2,
+      "status": "PASS",
+      "command": [
+        "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_composed_source.py",
+        "--phase",
+        "mixed-worker",
+        "--mixed-suite",
+        "2",
+        "--project",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library",
+        "--evidence",
+        "/home/runner/work/_temp/composed-source-evidence",
+        "--control-commit",
+        "644a7c12cf4d89c13f50ad63971ee98c8f333235"
+      ],
+      "exit_code": 0,
+      "log": {
+        "path": "mixed-2.log",
+        "bytes": 3003,
+        "sha256": "cff91381993f653de7f54a032d5a123e40168c8022626efa1ba992f307c42ad6"
+      },
+      "receipt": {
+        "path": "mixed-2-worker.json",
+        "sha256": "48acecb337c29573531417b9684954aad5429374fa65b1dbaa089da0b7f4ccb0"
+      }
+    },
+    {
+      "suite": "tests/audio/test_music_adapters.py",
+      "index": 3,
+      "status": "PASS",
+      "command": [
+        "/home/runner/work/_temp/composed-source-runtime/environment/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_composed_source.py",
+        "--phase",
+        "mixed-worker",
+        "--mixed-suite",
+        "3",
+        "--project",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library",
+        "--evidence",
+        "/home/runner/work/_temp/composed-source-evidence",
+        "--control-commit",
+        "644a7c12cf4d89c13f50ad63971ee98c8f333235"
+      ],
+      "exit_code": 0,
+      "log": {
+        "path": "mixed-3.log",
+        "bytes": 4790,
+        "sha256": "6100cd908ef4e7db9567fd3641463dd4e2dd7036fdb8ed3c074076617ed38773"
+      },
+      "receipt": {
+        "path": "mixed-3-worker.json",
+        "sha256": "ea28549c7abbefce5050c8f419823b524f83ec9adeaf5c9fa0580e02bab17498"
+      },
+      "native_fixture_before": {
+        "kind": "OBSERVED_LINUX_DISTRIBUTION_FIXTURE",
+        "files": [
+          {
+            "requested": "/usr/bin/ffmpeg",
+            "path": "/usr/bin/ffmpeg",
+            "bytes": 342488,
+            "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+          },
+          {
+            "requested": "/usr/bin/ffprobe",
+            "path": "/usr/bin/ffprobe",
+            "bytes": 191888,
+            "sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+          },
+          {
+            "requested": "/usr/bin/fluidsynth",
+            "path": "/usr/bin/fluidsynth",
+            "bytes": 35944,
+            "sha256": "7a1c066c88e882fa885f2e6eda0eec033ef26d261a2a96a18b269fa974fd3e91"
+          },
+          {
+            "requested": "/usr/bin/tesseract",
+            "path": "/usr/bin/tesseract",
+            "bytes": 39320,
+            "sha256": "9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5"
+          },
+          {
+            "requested": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3",
+            "path": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.2.2",
+            "bytes": 559448,
+            "sha256": "7473582d1d09f2832ecf26599c4b6a27972d6c5ca26f2d6aa57e870673237e47"
+          },
+          {
+            "requested": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+            "path": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+            "bytes": 5969788,
+            "sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+          },
+          {
+            "requested": "/usr/share/doc/timgm6mb-soundfont/copyright",
+            "path": "/usr/share/doc/timgm6mb-soundfont/copyright",
+            "bytes": 2307,
+            "sha256": "6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9"
+          },
+          {
+            "requested": "/usr/share/doc/libfluidsynth3/copyright",
+            "path": "/usr/share/doc/libfluidsynth3/copyright",
+            "bytes": 25087,
+            "sha256": "0a46b5f6e1bebb093c950d1cfffe434ab163b7cf8b61809bd09e59cb3aed0610"
+          },
+          {
+            "requested": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "bytes": 759720,
+            "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+            "bytes": 10562727,
+            "sha256": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+            "bytes": 4113088,
+            "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+            "bytes": 3825102,
+            "sha256": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+            "bytes": 4427661,
+            "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+          }
+        ],
+        "version_output": {
+          "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\nbuilt with gcc 13 (Ubuntu 13.2.0-23ubuntu3)\nconfiguration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      58. 29.100 / 58. 29.100\nlibavcodec     60. 31.102 / 60. 31.102\nlibavformat    60. 16.100 / 60. 16.100\nlibavdevice    60.  3.100 / 60.  3.100\nlibavfilter     9. 12.100 /  9. 12.100\nlibswscale      7.  5.100 /  7.  5.100\nlibswresample   4. 12.100 /  4. 12.100\nlibpostproc    57.  3.100 / 57.  3.100\n",
+          "fluidsynth": "FluidSynth runtime version 2.3.4\nCopyright (C) 2000-2023 Peter Hanappe and others.\nDistributed under the LGPL license.\nSoundFont(R) is a registered trademark of Creative Technology Ltd.\n\nFluidSynth executable version 2.3.4\nSample type=double\n",
+          "tesseract": "tesseract 5.3.4\n leptonica-1.82.0\n  libgif 5.2.1 : libjpeg 8d (libjpeg-turbo 2.1.5) : libpng 1.6.43 : libtiff 4.5.1 : zlib 1.3 : libwebp 1.3.2 : libopenjp2 2.5.0\n Found AVX512BW\n Found AVX512F\n Found AVX512VNNI\n Found AVX2\n Found AVX\n Found FMA\n Found SSE4.1\n Found OpenMP 201511\n Found libarchive 3.7.2 zlib/1.3 liblzma/5.4.5 bz2lib/1.0.8 liblz4/1.9.4 libzstd/1.5.5\n Found libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\n"
+        },
+        "package_policy": "existing RES-05/RES-10 native fixture only",
+        "executable_runtime_admission": "NOT_GRANTED"
+      },
+      "native_fixture_after": {
+        "kind": "OBSERVED_LINUX_DISTRIBUTION_FIXTURE",
+        "files": [
+          {
+            "requested": "/usr/bin/ffmpeg",
+            "path": "/usr/bin/ffmpeg",
+            "bytes": 342488,
+            "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+          },
+          {
+            "requested": "/usr/bin/ffprobe",
+            "path": "/usr/bin/ffprobe",
+            "bytes": 191888,
+            "sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+          },
+          {
+            "requested": "/usr/bin/fluidsynth",
+            "path": "/usr/bin/fluidsynth",
+            "bytes": 35944,
+            "sha256": "7a1c066c88e882fa885f2e6eda0eec033ef26d261a2a96a18b269fa974fd3e91"
+          },
+          {
+            "requested": "/usr/bin/tesseract",
+            "path": "/usr/bin/tesseract",
+            "bytes": 39320,
+            "sha256": "9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5"
+          },
+          {
+            "requested": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3",
+            "path": "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.2.2",
+            "bytes": 559448,
+            "sha256": "7473582d1d09f2832ecf26599c4b6a27972d6c5ca26f2d6aa57e870673237e47"
+          },
+          {
+            "requested": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+            "path": "/usr/share/sounds/sf2/TimGM6mb.sf2",
+            "bytes": 5969788,
+            "sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+          },
+          {
+            "requested": "/usr/share/doc/timgm6mb-soundfont/copyright",
+            "path": "/usr/share/doc/timgm6mb-soundfont/copyright",
+            "bytes": 2307,
+            "sha256": "6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9"
+          },
+          {
+            "requested": "/usr/share/doc/libfluidsynth3/copyright",
+            "path": "/usr/share/doc/libfluidsynth3/copyright",
+            "bytes": 25087,
+            "sha256": "0a46b5f6e1bebb093c950d1cfffe434ab163b7cf8b61809bd09e59cb3aed0610"
+          },
+          {
+            "requested": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "bytes": 759720,
+            "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+            "bytes": 10562727,
+            "sha256": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+            "bytes": 4113088,
+            "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+            "bytes": 3825102,
+            "sha256": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"
+          },
+          {
+            "requested": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+            "path": "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+            "bytes": 4427661,
+            "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+          }
+        ],
+        "version_output": {
+          "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\nbuilt with gcc 13 (Ubuntu 13.2.0-23ubuntu3)\nconfiguration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      58. 29.100 / 58. 29.100\nlibavcodec     60. 31.102 / 60. 31.102\nlibavformat    60. 16.100 / 60. 16.100\nlibavdevice    60.  3.100 / 60.  3.100\nlibavfilter     9. 12.100 /  9. 12.100\nlibswscale      7.  5.100 /  7.  5.100\nlibswresample   4. 12.100 /  4. 12.100\nlibpostproc    57.  3.100 / 57.  3.100\n",
+          "fluidsynth": "FluidSynth runtime version 2.3.4\nCopyright (C) 2000-2023 Peter Hanappe and others.\nDistributed under the LGPL license.\nSoundFont(R) is a registered trademark of Creative Technology Ltd.\n\nFluidSynth executable version 2.3.4\nSample type=double\n",
+          "tesseract": "tesseract 5.3.4\n leptonica-1.82.0\n  libgif 5.2.1 : libjpeg 8d (libjpeg-turbo 2.1.5) : libpng 1.6.43 : libtiff 4.5.1 : zlib 1.3 : libwebp 1.3.2 : libopenjp2 2.5.0\n Found AVX512BW\n Found AVX512F\n Found AVX512VNNI\n Found AVX2\n Found AVX\n Found FMA\n Found SSE4.1\n Found OpenMP 201511\n Found libarchive 3.7.2 zlib/1.3 liblzma/5.4.5 bz2lib/1.0.8 liblz4/1.9.4 libzstd/1.5.5\n Found libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\n"
+        },
+        "package_policy": "existing RES-05/RES-10 native fixture only",
+        "executable_runtime_admission": "NOT_GRANTED"
+      }
+    }
+  ],
+  "modules": 4,
+  "passed": 52,
+  "failed": 0,
+  "skipped": 4,
+  "expected_skip_ids": [
+    "tests/storage/test_res12_restore_writer_close.py::test_windows_directory_sync_is_noop",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[setup]",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[cancel]",
+    "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]"
+  ],
+  "identity_after": {
+    "product": {
+      "commit": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
+      "tree": "c2a1971d7df52724874d70d917ae74e271bf7bd4",
+      "source_tree": "21ece602c0e6d8d90312e8e389b4d1d37bb162e4",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+    },
+    "control_commit": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "control_tree": "ed9b6cc5ff46994b460c7c4e2af6e4d167bcffea",
+    "manifest_sha256": "b096ddc8d50954e7f015e26b6b764ae92a8a68eba67fb9dc3a4b75e08f0ce433",
+    "driver_sha256": "43fefcd959fb72c752e619a613631f579f5e23d5a919a916311706e958025269"
+  },
+  "finished_at": "2026-12-03T21:43:33.348923+00:00"
+}
