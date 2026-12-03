@@ -416,7 +416,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')

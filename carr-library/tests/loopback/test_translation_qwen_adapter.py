@@ -245,3 +245,52 @@ def test_context_chunking_preserves_unicode_and_control_whitespace(text):
 def test_malformed_model_discovery_is_refused(raw):
     with pytest.raises((ValueError, UnicodeError)):
         qwen.response(raw, operation='languages')
+
+
+@pytest.mark.parametrize('change', ['metadata', 'workspace'])
+def test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database(local, tmp_path, change):
+    from carr_library.assistant.state import atomic_json
+    from carr_library.assistant.translation_structure import source_text
+    from carr_library.library_backup import create_backup
+    from tests.storage.test_translation_structure_backup import selection
+    app, workspace, book, document = selection(local.service)
+    identity = submit(local, source_text(document), structure=document)
+    job = deepcopy(local.service.jobs.load(identity))
+    context = job['structure']['documents'][0]['context']
+    if change == 'metadata':
+        context['source_metadata']['author'] = 'Invented source author'
+    else:
+        context['source_anchor']['workspace'] = 'missing-workspace'
+        for section in job['structure']['documents'][0]['sections']:
+            if section['origin'] is not None:
+                section['origin']['location']['workspace'] = 'missing-workspace'
+    validate_translation_job(job)
+    atomic_json(local.service.jobs.path(identity), job)
+    target = tmp_path / 'refused-backup'
+    with pytest.raises(ValueError, match='source|metadata'):
+        create_backup(app, target)
+    assert not target.exists() and len(local.state.calls) == 1
+
+
+def test_qwen_complete_backup_retains_history_and_exports_without_model(local, tmp_path):
+    from carr_library.assistant.translation_structure import source_text
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    from tests.storage.test_translation_structure_backup import selection
+    app, workspace, book, document = selection(local.service)
+    identity = submit(local, source_text(document), structure=document)
+    assert local.service.resume(identity)['status'] == 'complete'
+    app.update_metadata(workspace, book['edition'], title='New title after translation')
+    app.archive_workspace(workspace)
+    backup, restored_root = tmp_path / 'backup', tmp_path / 'restored'
+    checksum = create_backup(app, backup)
+    verify_backup(backup, checksum)
+    restore_backup(backup, restored_root, checksum)
+    assert not (restored_root / 'api-connections.json').exists()
+    assert not (restored_root / 'api-operations.sqlite').exists()
+    calls = len(local.state.calls)
+    restored = TranslationService(restored_root)
+    restored.export(identity, tmp_path / 'restored-export')
+    assert (tmp_path / 'restored-export/original.txt').read_bytes() == source_text(document).encode()
+    assert (tmp_path / 'restored-export/translated.txt').read_bytes() == source_text(document).encode()
+    assert restored.gateway.ledger.report(identity) == []
+    assert len(local.state.calls) == calls
