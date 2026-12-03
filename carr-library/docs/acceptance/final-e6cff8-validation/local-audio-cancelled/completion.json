@@ -1,0 +1,105 @@
+{
+  "schema": "resonance-cancelled-audio-source-completion/1",
+  "status": "CANCELLED_WITH_PARTIAL_EVIDENCE",
+  "original_run_green": false,
+  "application_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "fixture_controller_commit": "f830e918fd35f9161ceb8db529171049be232e6a",
+  "original_run": 47113372124,
+  "original_job": 144277746239,
+  "termination": {
+    "primary_annotation": "The job has exceeded the maximum execution time of 1h30m0s",
+    "last_end": {
+      "base64": "Q0FTRV9FTkQgMjAwNzQgMy4wNjNzDQo=",
+      "bytes": 23,
+      "sha256": "0ce6ca5d85d556cb1840ea0897854c48a37832b9620650409f2960928540263c",
+      "text": "CASE_END 20074 3.063s\r\n"
+    },
+    "last_start": {
+      "base64": "Q0FTRV9TVEFSVCAyMDA3NSB0ZXN0cy9hdWRpby90ZXN0X3JlczA4X2FhY19tb3ZfdGltZXNjYWxlLnB5Ojp0ZXN0X2FhY19tb3Zfc3RyZWFtaW5nX2xvbmdfcHJvZ3JhbW1lDQo=",
+      "bytes": 101,
+      "sha256": "04500f1e2bfb70bd4ba38af77354dad8c9bd952781dba7652c437c9181fc4a63",
+      "text": "CASE_START 20075 tests/audio/test_res08_aac_mov_timescale.py::test_aac_mov_streaming_long_programme\r\n"
+    },
+    "individual_hang": "NOT_INDICATED_BY_RECENT_PROGRESS",
+    "job_conclusion": "cancelled"
+  },
+  "extractor": {
+    "commit": "ed1b855a8ff1ea096851cdd1d88058b32e2ba50f",
+    "run": 47135525117,
+    "job": 144356441416,
+    "status": "SUCCESS",
+    "workflow_blob": "f7273babb5df065f2c4919dea944bce265a82e37",
+    "primary_log": {
+      "bytes": 288897,
+      "sha256": "777a7f8d7fbd90fc17996b741397a22c514b16febbf90176aa3a2dd66968e8f9"
+    },
+    "raw_report": {
+      "blob": "6ffe84ea78f4ec34e834a85137a0826e5d6f757b",
+      "bytes": 193476,
+      "sha256": "0d1e6c1cd0f1d8a0ac0ddc8f6ad400b5bc5fecc0333d4e1b32bdde175c88ea33"
+    }
+  },
+  "observed": {
+    "collected_broad_cases": 22804,
+    "unique_started": 20075,
+    "unique_ended": 20074,
+    "recognized_outcome_lines": {
+      "passed": 19589,
+      "failed": 118,
+      "skipped": 250
+    },
+    "unclassified_ended_cases": 117,
+    "skip_and_unclassified_cases_counted_pass": false,
+    "junit": "ABSENT_IN_CANCELLED_RUN"
+  },
+  "failed_modules": [
+    {
+      "path": "tests/assistant/test_res09_structured_export_cancellation.py",
+      "failed": 15,
+      "corrected_blob": "1c10c6dcd5146ef8cf7e89b2c12748f9164b7953",
+      "correction_scope": "Separate exact full21 actualPASS in47123209908; original failed run remains failed/cancelled"
+    },
+    {
+      "path": "tests/audio/test_res01_copy_enrollment.py",
+      "failed": 1,
+      "corrected_blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+      "after": "NOT_RUN"
+    },
+    {
+      "path": "tests/audio/test_res03_master_playback_preflight.py",
+      "failed": 84,
+      "corrected_blob": "7f091d379dc2335a1a340b61e4b792d5c51e9d02",
+      "after": "NOT_RUN"
+    },
+    {
+      "path": "tests/audio/test_res04_output_inventory.py",
+      "failed": 18,
+      "corrected_blob": "d6b17322703f3d1052a8ef3ff358532fb9c54c33",
+      "after": "NOT_RUN"
+    }
+  ],
+  "raw_artifact": {
+    "bytes": 79969,
+    "redirect_hosts": [
+      {
+        "host": "productionresultssa9.blob.core.windows.net",
+        "status": 302
+      }
+    ],
+    "sha256": "c6d6aa43ff777df8e6af293acbd60a20bfb21ad5e7ddff5cdcedc4f47964dd3e",
+    "status": "DOWNLOADED"
+  },
+  "original_log_observed_in_extractor": {
+    "bytes": 12559979,
+    "redirect_hosts": [
+      {
+        "host": "productionresultssa9.blob.core.windows.net",
+        "status": 302
+      }
+    ],
+    "sha256": "821861ce6222cb40a0bee58a89a7c61bd03a55d43a6eddc6bc1c03b0c14342a3",
+    "status": "DOWNLOADED"
+  },
+  "boundary": "The exact original ZIP and terminal job log were read by the isolated extractor. This evidence anchors the exact extractor log and its SHA-verified JSON report; it does not assert the original 12.6 MB job log is stored in this tree or that unended/skipped cases passed.",
+  "followup_mapping": "90 unfinished modules after subtracting9 accepted241-source overlaps, plus3 fixture-corrected fullmodules. Explicit POSIX/Windows partition is required; no broad rerun or timeout increase authorized by this record."
+}

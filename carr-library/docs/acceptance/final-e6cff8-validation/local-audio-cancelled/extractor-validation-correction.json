@@ -1,0 +1,32 @@
+{
+  "schema": "resonance-audio-terminal-evidence-controller-correction/1",
+  "failed_controller": {
+    "commit": "f079737a27cf52de3d88a718f90e5a781102e9c3",
+    "workflow_blob": "5848b4fb60f3cd6f458461dafc642c257a7a9eea",
+    "run_id": 47134177364,
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs": [],
+    "check_runs": [],
+    "platform_diagnostic_text": "NOT_AVAILABLE_THROUGH_READ_APIS"
+  },
+  "confirmed_source_defect": {
+    "path": ".github/workflows/carr-audio-f830-evidence.yml",
+    "line": 23,
+    "expression": "runner.temp",
+    "scope": "jobs.<job_id>.env",
+    "official_context_reference": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+    "source_analysis": "runner is unavailable in job env; it is available in steps env. This is a documented invalid context; no unseen platform error text is attributed."
+  },
+  "correction": {
+    "workflow_blob": "f7273babb5df065f2c4919dea944bce265a82e37",
+    "scope": "Relocate unchanged EVIDENCE_ROOT expression to each of the two step env mappings",
+    "reverse_to_preimage": "EXACT",
+    "embedded_python_blocks": "BYTE_IDENTICAL",
+    "artifact_bytes": 79969,
+    "artifact_sha256": "c6d6aa43ff777df8e6af293acbd60a20bfb21ad5e7ddff5cdcedc4f47964dd3e",
+    "application_changes": false,
+    "execution": "NOT_RUN"
+  },
+  "peer_review": "release_audit ACCEPT exact f7273babb5df065f2c4919dea944bce265a82e37"
+}
