@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from carr_library.audio import engines
+from carr_library.audio import engines, runtime
 from carr_library.ui import live_reading
 
 
@@ -13,6 +13,8 @@ from carr_library.ui import live_reading
 def system(tmp_path, monkeypatch):
     monkeypatch.setattr(engines, 'os', SimpleNamespace(name='nt', environ={'SystemRoot': str(tmp_path)}))
     monkeypatch.setattr(engines, 'shutil', SimpleNamespace(which=lambda _: None))
+    # Model an absent optional runtime independently of host PATH/user settings.
+    monkeypatch.setattr(runtime, 'resolve_ffmpeg', lambda explicit=None: None)
     monkeypatch.setattr(engines, 'struct', SimpleNamespace(calcsize=lambda _: 8))
     def sapi(path, *, engine_id, native_fallback):
         return SimpleNamespace(id=engine_id, path=path, native_fallback=native_fallback)
@@ -80,11 +82,13 @@ def test_non_windows_discloses_both_sapi5_routes(system, monkeypatch):
 class Choice:
     def __init__(self):
         self.items = []
-        self.selection = None
+        self.selection = -1
     def SetItems(self, items):
         self.items = list(items)
     def SetSelection(self, selection):
         self.selection = selection
+    def GetSelection(self):
+        return self.selection
 
 
 def refresh(voices, notices, registered):
@@ -94,7 +98,7 @@ def refresh(voices, notices, registered):
     reader = SimpleNamespace(registry=registry, cancelled=Event(), guard=lambda: None,
         _stopped=lambda: False, player=SimpleNamespace(native=None), voice=Choice(), device=Choice(),
         wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, closed=False, close_pending=False,
-        cleanup_pending=False, future=None, session=None)
+        cleanup_pending=False, future=None, session=None, voice_rows=[], language_voices=())
     reader._work = lambda action, done: done(action())
     live_reading.LiveReadingDialog.reload(reader)
     registry.voices.assert_called_once_with(refresh=True, cancelled=reader._stopped)
