@@ -120,6 +120,96 @@ def test_decoder_rejects_malformed_or_unbounded_import_directories(case):
         setup._decoder_imports(bytes(data))
 
 
+
+# Import-name tables independently inspected from the exact 506183-byte wheel,
+# SHA256 daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2.
+# The PE fixtures below reproduce these observed names only; no native bytes
+# are embedded or executed by this source suite.
+@pytest.mark.parametrize('member,python_dll,imports', [
+    (
+        'zstandard/_cffi.cp311-win_amd64.pyd', 'python3.dll',
+        ('python3.dll', 'KERNEL32.dll', 'VCRUNTIME140.dll',
+         'api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-time-l1-1-0.dll',
+         'api-ms-win-crt-stdio-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll',
+         'api-ms-win-crt-utility-l1-1-0.dll'),
+    ),
+    (
+        'zstandard/backend_c.cp311-win_amd64.pyd', 'python311.dll',
+        ('python311.dll', 'KERNEL32.dll', 'VCRUNTIME140.dll',
+         'api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-time-l1-1-0.dll',
+         'api-ms-win-crt-stdio-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll'),
+    ),
+])
+def test_observed_pinned_decoder_import_tables_keep_each_members_distinct_abi(
+        member, python_dll, imports):
+    assert setup.DECODER_PYTHON_DLLS[member] == python_dll
+    report = setup._decoder_imports(decoder_pe(imports), python_dll=python_dll)
+    assert report['python_runtime'] == python_dll
+    assert report['imports'] == sorted(name.lower() for name in imports)
+    assert report['delay_imports'] == []
+    assert report['msvcp_dependency'] is False
+
+
+def test_decoder_admits_the_cffi_stable_abi_without_changing_the_c_backend_contract():
+    raw = decoder_pe(('python3.dll', 'VCRUNTIME140.dll', 'KERNEL32.dll'),
+                     ('api-ms-win-crt-runtime-l1-1-0.dll',))
+    report = setup._decoder_imports(raw, python_dll='python3.dll')
+    assert report['python_runtime'] == 'python3.dll'
+    assert report['sha256'] == sha(raw)
+    assert report['imports'] == ['kernel32.dll', 'python3.dll', 'vcruntime140.dll']
+    assert report['delay_imports'] == ['api-ms-win-crt-runtime-l1-1-0.dll']
+    assert report['msvcp_dependency'] is False
+    with pytest.raises(ValueError, match='must import python311.dll'):
+        setup._decoder_imports(raw)
+
+
+@pytest.mark.parametrize('python_dll,imports,delayed', [
+    ('python3.dll', ('python311.dll',), ()),
+    ('python3.dll', ('python310.dll',), ()),
+    ('python311.dll', ('python3.dll',), ()),
+    ('python311.dll', (), ()),
+    ('python3.dll', ('python3.dll', 'python311.dll'), ()),
+    ('python311.dll', ('python311.dll',), ('python3.dll',)),
+    ('python3.dll', ('python3.dll',), ('MSVCP140.dll',)),
+    ('python3.dll', ('python3.dll',), ('foreign-helper.dll',)),
+])
+def test_decoder_rejects_swapped_mixed_and_unapproved_abi_imports(python_dll, imports, delayed):
+    with pytest.raises(ValueError):
+        setup._decoder_imports(decoder_pe(imports, delayed), python_dll=python_dll)
+
+
+@pytest.mark.parametrize('python_dll', ['python.dll', 'python312.dll', '../python3.dll'])
+def test_decoder_abi_selection_cannot_admit_another_python_dll(python_dll):
+    with pytest.raises(ValueError, match='unknown Python ABI contract'):
+        setup._decoder_imports(decoder_pe(), python_dll=python_dll)
+
+
+@pytest.mark.parametrize('wrong_member', [
+    'zstandard/backend_c.cp311-win_amd64.pyd',
+    'zstandard/_cffi.cp311-win_amd64.pyd',
+])
+def test_decoder_extraction_binds_each_native_member_to_its_python_abi(
+        tmp_path, monkeypatch, wrong_member):
+    wheel = tmp_path / 'decoder.whl'
+    expected = {
+        'zstandard/backend_c.cp311-win_amd64.pyd': 'python311.dll',
+        'zstandard/_cffi.cp311-win_amd64.pyd': 'python3.dll',
+    }
+    with ZipFile(wheel, 'w') as archive:
+        archive.writestr('zstandard/__init__.py', '# Nonexecuted synthetic fixture.\n')
+        for member, library in expected.items():
+            if member == wrong_member:
+                library = 'python3.dll' if library == 'python311.dll' else 'python311.dll'
+            archive.writestr(member, decoder_pe((library, 'KERNEL32.dll')))
+    monkeypatch.setattr(setup, 'DECODER', dict(
+        name=wheel.name, size=wheel.stat().st_size, sha256=sha(wheel.read_bytes())))
+    destination = tmp_path / 'decoder'
+    destination.mkdir()
+    with pytest.raises(ValueError, match=re.escape(wrong_member) + '.*must import'):
+        setup._extract_decoder(wheel, destination, verifier)
+    assert not (destination / wrong_member).exists()
+
+
 @pytest.fixture
 def core(tmp_path, monkeypatch):
     wheels = tmp_path / 'wheels'
@@ -330,7 +420,8 @@ def synthetic_native(core, monkeypatch):
     with ZipFile(decoder, 'w') as zip:
         zip.writestr('zstandard/__init__.py', '# public nonexecuted decoder fixture\n')
         zip.writestr('zstandard/backend_c.cp311-win_amd64.pyd', decoder_pe())
-        zip.writestr('zstandard/_cffi.cp311-win_amd64.pyd', decoder_pe())
+        zip.writestr('zstandard/_cffi.cp311-win_amd64.pyd',
+                     decoder_pe(('python3.dll', 'VCRUNTIME140.dll', 'KERNEL32.dll')))
         zip.writestr('zstandard-0.25.0.dist-info/licenses/LICENSE', 'Public synthetic license')
     monkeypatch.setattr(setup, 'DECODER', dict(name=decoder.name, url='https://files.pythonhosted.org/synthetic',
                                              size=decoder.stat().st_size, sha256=sha(decoder.read_bytes())))
@@ -380,7 +471,10 @@ def test_existing_prepare_attach_and_install_composition_preserves_source_and_da
     assert setup._installed(core.root, core.raw, core.value, verifier) == output
     assert json.loads(report.read_bytes())['original_bundle_unchanged'] is True
     assert json.loads(report.read_bytes())['nvda'] == 'NOT_RUN'
-    assert len(json.loads(report.read_bytes())['setup_decoder_pe']) == 2
+    decoder_report = json.loads(report.read_bytes())['setup_decoder_pe']
+    assert len(decoder_report) == 2
+    assert decoder_report['zstandard/backend_c.cp311-win_amd64.pyd']['python_runtime'] == 'python311.dll'
+    assert decoder_report['zstandard/_cffi.cp311-win_amd64.pyd']['python_runtime'] == 'python3.dll'
     assert json.loads(report.read_bytes())['shortcut_status'] == 'PASS'
     assert json.loads(report.read_bytes())['shortcut_created'] is True
     with pytest.raises(ValueError, match='distribution clearance'):

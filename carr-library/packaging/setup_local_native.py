@@ -42,6 +42,14 @@ DECODER = {
     'size': 506183,
     'sha256': 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2',
 }
+# The C backend uses CPython 3.11's versioned ABI. CFFI's generated wrapper
+# uses CPython's stable-ABI shim, shipped beside python311.dll in the pinned
+# embedded runtime. The archive member selects this contract; no wildcard
+# Python DLL or another interpreter version is admitted.
+DECODER_PYTHON_DLLS = {
+    'zstandard/backend_c.cp311-win_amd64.pyd': 'python311.dll',
+    'zstandard/_cffi.cp311-win_amd64.pyd': 'python3.dll',
+}
 DOWNLOAD_HOSTS = frozenset(('conda.anaconda.org', 'files.pythonhosted.org'))
 DOWNLOAD_SECONDS = 120
 SOCKET_SECONDS = 15
@@ -213,13 +221,15 @@ def _download(record, cache, verifier, *, cancelled=lambda: False):
     raise RuntimeError('The bounded download did not complete.')
 
 
-def _decoder_imports(data):
+def _decoder_imports(data, *, python_dll='python311.dll'):
     """Bounded PE32+ import inspection, adapted from the native launcher probe.
 
     This intentionally omits that probe's GUI/embedded-manifest requirements.
     Both eager and delay imports must resolve to bundled CPython/VCRUNTIME or
     Windows OS APIs; the setup decoder cannot depend on the missing MSVCP DLLs.
     """
+    if python_dll not in ('python311.dll', 'python3.dll'):
+        raise ValueError('The setup decoder has an unknown Python ABI contract.')
     if len(data) < 64 or len(data) > 8 * 1024 * 1024 or data[:2] != b'MZ':
         raise ValueError('The setup decoder is not a bounded Windows PE file.')
 
@@ -303,9 +313,10 @@ def _decoder_imports(data):
     eager = imports(1, 20)
     delayed = imports(13, 32, True)
     all_names = set(eager + delayed)
-    if 'python311.dll' not in all_names:
-        raise ValueError('The setup decoder must import the selected Python 3.11 runtime.')
-    approved = {'python311.dll', 'vcruntime140.dll', 'vcruntime140_1.dll',
+    if python_dll not in all_names:
+        raise ValueError('The setup decoder must import ' + python_dll
+                         + '; found: ' + (', '.join(sorted(all_names)) or '(none)'))
+    approved = {python_dll, 'vcruntime140.dll', 'vcruntime140_1.dll',
                 'kernel32.dll', 'kernelbase.dll', 'ntdll.dll', 'ucrtbase.dll',
                 'advapi32.dll', 'bcrypt.dll', 'bcryptprimitives.dll',
                 'ws2_32.dll', 'user32.dll', 'shell32.dll', 'ole32.dll', 'oleaut32.dll'}
@@ -316,6 +327,7 @@ def _decoder_imports(data):
                 not re.fullmatch(r'(?:api-ms-win-(?:core|crt)-|ext-ms-win-)[a-z0-9-]+\.dll', item)):
             raise ValueError('The setup decoder has an unapproved external dependency: ' + item)
     return dict(sha256=hashlib.sha256(data).hexdigest(), machine='x86_64',
+                python_runtime=python_dll,
                 imports=sorted(set(eager)), delay_imports=sorted(set(delayed)),
                 msvcp_dependency=False)
 
@@ -343,11 +355,16 @@ def _extract_decoder(path, destination, verifier):
             target.parent.mkdir(parents=True, exist_ok=True)
             payload = archive.read(item)
             if item.filename.lower().endswith(('.pyd', '.dll')):
-                native_reports[item.filename] = _decoder_imports(payload)
+                if item.filename not in DECODER_PYTHON_DLLS:
+                    raise ValueError('The setup decoder has an unexpected native member: ' + item.filename)
+                try:
+                    native_reports[item.filename] = _decoder_imports(
+                        payload, python_dll=DECODER_PYTHON_DLLS[item.filename])
+                except ValueError as error:
+                    raise ValueError('Setup decoder ' + item.filename + ': ' + str(error)) from error
             with target.open('xb') as output:
                 output.write(payload)
-    expected = {'zstandard/backend_c.cp311-win_amd64.pyd',
-                'zstandard/_cffi.cp311-win_amd64.pyd'}
+    expected = set(DECODER_PYTHON_DLLS)
     if not (destination / 'zstandard/__init__.py').is_file() or set(native_reports) != expected:
         raise ValueError('The setup decoder package is incomplete or has another native inventory.')
     return native_reports
