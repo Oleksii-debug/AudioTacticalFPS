@@ -1,0 +1,234 @@
+# Explicit inference-only Windows profile for the existing MusicGen worker.
+# No model/runtime/generated audio payload is uploaded by this qualification.
+name: CARR real MusicGen Windows CPU inference
+on:
+  push:
+    branches: [resonance/res05-musicgen-windows-20261203]
+    paths:
+      - carr-library/scripts/musicgen_qualification.py
+      - carr-library/scripts/prepare_musicgen_windows_runtime.py
+      - carr-library/scripts/musicgen-windows-build.json
+      - carr-library/scripts/repack_audiocraft_inference.py
+      - carr-library/scripts/check_audiocraft_inference_wheel.py
+      - carr-library/scripts/check_musicgen_*.py
+      - .github/workflows/carr-musicgen-windows-qualification.yml
+  workflow_dispatch:
+    inputs:
+      accept_nc_weights:
+        description: Acquire the exact MusicGen CC-BY-NC weights for this personal-use qualification
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: carr-musicgen-windows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows-cpu:
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/resonance/res05-musicgen-windows-20261203') || inputs.accept_nc_weights == true }}
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: pwsh
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source and exercise archive/download boundaries before acquisition
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Unexpected product source.' }
+          New-Item -ItemType Directory 'musicgen-windows-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'musicgen-windows-results/tested-commit.txt' -Encoding utf8
+          git rev-parse 'HEAD^{tree}' | Set-Content 'musicgen-windows-results/tested-tree.txt' -Encoding utf8
+          "PYTHONPATH=$env:GITHUB_WORKSPACE\carr-library\src;$env:GITHUB_WORKSPACE\carr-library\bootstrap" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -B -m unittest discover -s scripts -p check_musicgen_windows_runtime.py -v 2>&1 | Tee-Object 'musicgen-windows-results/preparer-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s scripts -p check_audiocraft_inference_wheel.py -v 2>&1 | Tee-Object 'musicgen-windows-results/inference-wheel-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare complete pinned Python and unchanged native dependency sources with MSVC
+        id: runtime
+        timeout-minutes: 35
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b %ERRORLEVEL%
+          python -X utf8 -B scripts\prepare_musicgen_windows_runtime.py --source-root "%GITHUB_WORKSPACE%\carr-library" --source-commit "%GITHUB_SHA%" --root "%RUNNER_TEMP%\carr-musicgen-inference" --work "%RUNNER_TEMP%\carr-musicgen-build" > musicgen-windows-results\runtime-prepare.txt 2>&1
+          set "MUSICGEN_PREPARE_EXIT=%ERRORLEVEL%"
+          type musicgen-windows-results\runtime-prepare.txt
+          exit /b %MUSICGEN_PREPARE_EXIT%
+      - name: Prepare the separately pinned product FFmpeg and exercise portable controller checks
+        id: controls
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code = @'
+          import importlib.util, json, os, pathlib, sys
+          root = pathlib.Path.cwd().resolve()
+          sys.path.insert(0, str(root / 'scripts'))
+          from prepare_musicgen_windows_runtime import download
+          from carr_library.audio import runtime
+          archive = pathlib.Path(os.environ['RUNNER_TEMP']) / 'musicgen-ffmpeg.zip'
+          observed = download({'url':runtime.FFMPEG_ARCHIVE_URL,
+              'sha256':runtime.FFMPEG_ARCHIVE_SHA256, 'size':runtime.FFMPEG_ARCHIVE_BYTES}, archive)
+          spec = importlib.util.spec_from_file_location('_qualified_ffmpeg',
+              root / 'packaging/prepare_ffmpeg_runtime.py')
+          module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+          destination = pathlib.Path(os.environ['RUNNER_TEMP']) / 'musicgen-ffmpeg'
+          result = module.prepare(archive, destination, verify_native=True)
+          (root / 'musicgen-windows-results/ffmpeg.json').write_text(
+              json.dumps({'input':observed,'manifest':result},indent=2)+'\n', encoding='utf-8')
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as path:
+              path.write(str(destination)+'\n')
+          print(json.dumps({'status':'PINNED_FFMPEG_PREPARED','version':runtime.FFMPEG_VERSION}))
+          '@
+          $code | python -B - 2>&1 | Tee-Object 'musicgen-windows-results/ffmpeg-prepare.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = (Join-Path $env:RUNNER_TEMP 'musicgen-ffmpeg') + ';' + $env:PATH
+          python -B -m unittest discover -s scripts -p 'check_musicgen_qualification_*.py' -v 2>&1 | Tee-Object 'musicgen-windows-results/controller-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe exact executable outbound policy before native framework import
+        id: firewall
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "CARR-MusicGen-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $before = @(Get-NetFirewallProfile -ErrorAction Stop | Sort-Object Name | ForEach-Object {
+            [ordered]@{Name=[string]$_.Name; Enabled=[string]$_.Enabled}
+          })
+          if ($before.Count -ne 3 -or @(Compare-Object @('Domain','Private','Public') @($before.Name)).Count -ne 0) { throw 'Complete firewall profile inventory required.' }
+          [ordered]@{profiles=$before} | ConvertTo-Json -Depth 5 | Set-Content 'musicgen-windows-results/firewall-before.json' -Encoding utf8
+          Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -ErrorAction Stop
+          $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+          if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All actual firewall profiles must be enabled.' }
+          $runtime = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference/runtime'
+          $ffmpeg = Join-Path $env:RUNNER_TEMP 'musicgen-ffmpeg'
+          $programs = @((Join-Path $runtime 'python.exe'), (Join-Path $runtime 'pythonw.exe'),
+            (Join-Path $ffmpeg 'ffmpeg.exe'), (Join-Path $ffmpeg 'ffprobe.exe'), (Join-Path $ffmpeg 'ffplay.exe'))
+          $observed = @()
+          for ($i=0; $i -lt $programs.Count; $i++) {
+            $program = [IO.Path]::GetFullPath($programs[$i])
+            if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'An exact qualification executable is missing.' }
+            $name = "$prefix-$i"
+            New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -RemoteAddress Any -Enabled True | Out-Null
+            $rule = Get-NetFirewallRule -PolicyStore ActiveStore -Name $name -ErrorAction Stop
+            $application = $rule | Get-NetFirewallApplicationFilter
+            $addresses = $rule | Get-NetFirewallAddressFilter
+            if ($rule.Enabled -ne 'True' -or $rule.Action -ne 'Block' -or $rule.Direction -ne 'Outbound' -or $application.Program -ne $program -or @($addresses.RemoteAddress).Count -ne 1 -or $addresses.RemoteAddress -ne 'Any') { throw 'Executable policy was not observed.' }
+            $observed += [ordered]@{name=$name; program=$program; enabled=$true}
+          }
+          [ordered]@{status='ACTIVE';profiles_enabled=$true;rules=$observed} | ConvertTo-Json -Depth 6 | Set-Content 'musicgen-windows-results/firewall-active.json' -Encoding utf8
+      - name: Verify the explicitly named inference profile and real unchanged worker before weights
+        id: imports
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference'
+          $python = Join-Path $root 'runtime/python.exe'
+          & $python -I -B -X utf8 scripts/prepare_musicgen_windows_runtime.py --audit-inference --source-root "$env:GITHUB_WORKSPACE/carr-library" --source-commit $env:GITHUB_SHA --root $root --work "$env:RUNNER_TEMP/carr-musicgen-build" 2>&1 | Tee-Object 'musicgen-windows-results/inference-profile.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/musicgen_qualification.py audit-import --source-root "$env:GITHUB_WORKSPACE/carr-library" --root $root 2>&1 | Tee-Object 'musicgen-windows-results/real-worker-import.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire only six accepted pinned model and tokenizer assets after real imports
+        id: assets
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference'
+          python -B scripts/musicgen_qualification.py prepare-assets --source-root "$env:GITHUB_WORKSPACE/carr-library" --root $root --accept-personal-noncommercial 2>&1 | Tee-Object 'musicgen-windows-results/assets.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $root 'runtime/python.exe') -I -B -X utf8 scripts/musicgen_qualification.py manifest --source-root "$env:GITHUB_WORKSPACE/carr-library" --root $root --accept-personal-noncommercial 2>&1 | Tee-Object 'musicgen-windows-results/manifest.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Render genuine fixed two-second audio through the ordinary MusicGen adapter
+        id: render
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference'
+          & (Join-Path $root 'runtime/python.exe') -I -B -X utf8 scripts/musicgen_qualification.py render --source-root "$env:GITHUB_WORKSPACE/carr-library" --root $root --output "$env:RUNNER_TEMP/musicgen-output/sample.wav" 2>&1 | Tee-Object 'musicgen-windows-results/render.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $reports = @(Get-Content 'musicgen-windows-results/render.txt' | ForEach-Object {
+            try { $row = $_ | ConvertFrom-Json -ErrorAction Stop; if ($row.status -eq 'PASS') { $row } } catch { }
+          })
+          if ($reports.Count -ne 1 -or $reports[0].actual_musicgen_inference -ne 'PASS' -or $reports[0].windows_inference -ne 'PASS' -or $reports[0].frames -ne 96000 -or $reports[0].sample_rate -ne 48000) { throw 'Genuine Windows adapter receipt is missing.' }
+          $reports[0] | ConvertTo-Json -Depth 20 | Set-Content 'musicgen-windows-results/actual-windows-inference.json' -Encoding utf8
+      - name: Read back exact policy and restore the runner's prior profiles
+        if: always()
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "CARR-MusicGen-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $failures = [System.Collections.Generic.List[string]]::new()
+          $observed = @()
+          if (Test-Path 'musicgen-windows-results/firewall-active.json') {
+            try {
+              $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+              if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'A qualification firewall profile became disabled.' }
+              $expected = (Get-Content 'musicgen-windows-results/firewall-active.json' -Raw | ConvertFrom-Json).rules
+              if ($expected.Count -ne 5) { throw 'Exact executable policy inventory differs.' }
+              foreach ($item in $expected) {
+                $rule = Get-NetFirewallRule -PolicyStore ActiveStore -Name $item.name -ErrorAction Stop
+                $application = $rule | Get-NetFirewallApplicationFilter
+                $addresses = $rule | Get-NetFirewallAddressFilter
+                if ($rule.Enabled -ne 'True' -or $rule.Action -ne 'Block' -or $rule.Direction -ne 'Outbound' -or $application.Program -ne $item.program -or @($addresses.RemoteAddress).Count -ne 1 -or $addresses.RemoteAddress -ne 'Any') { throw 'Exact executable policy changed.' }
+                $observed += $item
+              }
+            } catch { $failures.Add($_.Exception.Message) }
+          }
+          foreach ($rule in @(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue)) {
+            try { Remove-NetFirewallRule -Name $rule.Name -ErrorAction Stop } catch { $failures.Add($_.Exception.Message) }
+          }
+          if (@(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue).Count -ne 0) { $failures.Add('An owned firewall rule remains.') }
+          $restored = @()
+          if (Test-Path 'musicgen-windows-results/firewall-before.json') {
+            try {
+              $saved = (Get-Content 'musicgen-windows-results/firewall-before.json' -Raw | ConvertFrom-Json).profiles
+              if ($saved.Count -ne 3 -or @(Compare-Object @('Domain','Private','Public') @($saved.Name)).Count -ne 0) { throw 'Saved profile inventory differs.' }
+              foreach ($item in $saved) {
+                try {
+                  Set-NetFirewallProfile -Profile $item.Name -Enabled $item.Enabled -ErrorAction Stop
+                  $now = Get-NetFirewallProfile -Name $item.Name -ErrorAction Stop
+                  if ([string]$now.Enabled -ne $item.Enabled) { throw 'An original firewall profile was not restored.' }
+                  $restored += [ordered]@{Name=[string]$now.Name;Enabled=[string]$now.Enabled}
+                } catch { $failures.Add($_.Exception.Message) }
+              }
+            } catch { $failures.Add($_.Exception.Message) }
+          }
+          New-Item -ItemType Directory 'musicgen-windows-results' -Force | Out-Null
+          [ordered]@{status=$(if ($failures.Count -eq 0) {'PASS'} else {'FAIL'}); observed_after=$observed;restored=$restored;failures=$failures.ToArray()} | ConvertTo-Json -Depth 6 | Set-Content 'musicgen-windows-results/firewall-cleanup.json' -Encoding utf8
+          if ($failures.Count -ne 0) { throw 'Native policy or owned cleanup failed.' }
+      - name: Preserve bounded source and runtime receipts
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory 'musicgen-windows-results' -Force | Out-Null
+          $runtime = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference/windows-runtime-provenance.json'
+          if (Test-Path -LiteralPath $runtime) { Copy-Item -LiteralPath $runtime 'musicgen-windows-results/runtime-provenance.json' }
+          [ordered]@{source_commit=$env:GITHUB_SHA;source_workflow='carr-musicgen-windows-qualification.yml';scope='Explicit inference distribution, original MusicGen worker and model assets';installed_desktop='NOT_RUN';listening='NOT_RUN';long_form='NOT_RUN';runtime_distribution_clearance='NOT_RUN';binary_model_audio_uploads='NONE'} | ConvertTo-Json | Set-Content 'musicgen-windows-results/scope.json' -Encoding utf8
+      - name: Upload only text qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: musicgen-windows-${{ github.run_id }}
+          path: |
+            carr-library/musicgen-windows-results/*.json
+            carr-library/musicgen-windows-results/*.txt
+          if-no-files-found: error
+          retention-days: 14
+
