@@ -310,8 +310,10 @@ def test_actual_other_process_canonical_lock_refuses_backup_without_copying(tmp_
     ready = tmp_path / 'ready'
     script = ("from filelock import FileLock;from pathlib import Path;import sys,time;"
               "lock=FileLock(sys.argv[1]);lock.acquire();Path(sys.argv[2]).write_bytes(b'ready');time.sleep(20)")
-    child = subprocess.Popen([sys.executable, '-B', '-c', script, str(saved.job_root / '.run.lock'), str(ready)],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    child = start_owned_process(
+        [sys.executable, '-B', '-c', script, str(saved.job_root / '.run.lock'), str(ready)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         deadline = time.monotonic() + 8
         while not ready.exists():
@@ -323,10 +325,11 @@ def test_actual_other_process_canonical_lock_refuses_backup_without_copying(tmp_
             create_backup(app, tmp_path / 'refused')
         assert not (tmp_path / 'refused').exists()
     finally:
-        if child.poll() is None:
-            child.terminate()
-        child.wait(timeout=5)
-        child.stderr.close()
+        try:
+            stop_owned_process(child)
+        finally:
+            child.stderr.close()
+    assert child._carr_family_quiescent
     create_backup(app, tmp_path / 'allowed')
 
 

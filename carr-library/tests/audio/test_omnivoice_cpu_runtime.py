@@ -260,3 +260,91 @@ def test_cpu_profile_rechecks_extra_import_hook_before_any_owned_process(enrolle
     with pytest.raises((ValueError, RuntimeError)):
         registry.synthesize('Hello.', output, voice='local-' + profile.id + ':voice', language='en')
     assert not calls and not output.exists()
+
+
+def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enrolled, monkeypatch, tmp_path):
+    from contextlib import contextmanager
+
+    _, _, library, profile, calls = enrolled
+    registry = configured_voice_registry(library)
+    active, maximum = 0, 0
+    output_readers = {}
+    final_admissions = []
+    worker_finished = False
+    actual_runtime = cpu.verified_runtime
+    actual_reader = omni.verified_reader
+    owned_run = omni._run
+
+    @contextmanager
+    def finite_runtime(*args, **kwargs):
+        nonlocal active, maximum
+        if active:
+            raise OSError(24, 'A second complete runtime descriptor set must not be opened.')
+        active += 1
+        maximum = max(maximum, active)
+        try:
+            if worker_finished:
+                # The final real registry admission must retain both the original
+                # PCM and its adjusted result while it rechecks every runtime file.
+                assert {path.name for path in output_readers} == {'speech.wav', 'gain.wav'}
+                assert all(not stream.closed for stream in output_readers.values())
+                final_admissions.append('complete runtime rechecked with outputs held')
+            with actual_runtime(*args, **kwargs) as admitted:
+                yield admitted
+        finally:
+            active -= 1
+
+    @contextmanager
+    def retained_output(path, **kwargs):
+        path = Path(path)
+        selected = path.name in {'speech.wav', 'gain.wav'} and path.parent.name.startswith('.omnivoice-render-')
+        try:
+            with actual_reader(path, **kwargs) as stream:
+                if selected:
+                    output_readers[path] = stream
+                yield stream
+        finally:
+            if selected:
+                output_readers.pop(path, None)
+
+    def worker(command, **kwargs):
+        nonlocal worker_finished
+        assert active == 1, 'The ordinary child must remain inside one complete retained runtime.'
+        result = owned_run(command, **kwargs)
+        if command[6] == omni._WORKER:
+            worker_finished = True
+        return result
+
+    monkeypatch.setattr(cpu, 'verified_runtime', finite_runtime)
+    monkeypatch.setattr(omni, 'verified_reader', retained_output)
+    monkeypatch.setattr(omni, '_run', worker)
+    output = tmp_path / 'registered-result.wav'
+    registry.synthesize('The same registered CPU voice.', output,
+                        voice='local-' + profile.id + ':voice', language='en', volume=0.5)
+    assert output.is_file() and maximum == 1 and active == 0 and not output_readers
+    assert final_admissions == ['complete runtime rechecked with outputs held']
+    assert len([call for call in calls if call[0][6] == omni._WORKER]) == 1
+    with wave.open(str(output), 'rb') as stream:
+        assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (24000, 24000, 1)
+
+
+def test_registration_disabled_after_worker_still_refuses_output_publication(enrolled, monkeypatch, tmp_path):
+    _, _, library, profile, calls = enrolled
+    registry = configured_voice_registry(library)
+    owned_run = omni._run
+
+    def worker(command, **kwargs):
+        result = owned_run(command, **kwargs)
+        if command[6] == omni._WORKER:
+            EngineProfileStore(library).set_enabled(profile.id, False)
+        return result
+
+    monkeypatch.setattr(omni, '_run', worker)
+    output = tmp_path / 'must-not-publish.wav'
+    with pytest.raises(ModelManifestError, match='disabled'):
+        registry.synthesize('The profile will be disabled.', output,
+                            voice='local-' + profile.id + ':voice', language='en')
+    assert len([call for call in calls if call[0][6] == omni._WORKER]) == 1
+    assert not output.exists()
+    assert not EngineProfileStore(library).snapshot().profile(profile.id).enabled
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
