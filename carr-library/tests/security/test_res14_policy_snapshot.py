@@ -104,3 +104,41 @@ def test_explicit_replacement_preserves_old_policy_and_allows_key_rotation():
 def test_existing_identity_and_size_limits_remain(field, value):
     with pytest.raises(TrustError):
         policy(Ed25519PrivateKey.generate(), **{field: value})
+
+
+@pytest.mark.parametrize('field,value', [('policy_versions', 'policy1'), ('features', 'render')])
+def test_alphanumeric_string_is_not_an_authority_collection(field, value):
+    with pytest.raises(TrustError):
+        policy(Ed25519PrivateKey.generate(), **{field: value})
+
+
+def test_policy_version_membership_is_exact_after_snapshot():
+    owner = Ed25519PrivateKey.generate()
+    trusted = policy(owner, policy_versions=['policy1'])
+    with pytest.raises(TrustError, match='owner policy version'):
+        verify_envelope(signed(owner, policy_version='policy'), trusted, now=NOW)
+    assert verify_envelope(signed(owner, policy_version='policy1'), trusted, now=NOW).sequence == 1
+
+
+@pytest.mark.parametrize('kind', ['expired', 'tampered-signature', 'wrong-nonce', 'retired-key'])
+def test_snapshot_retains_signed_envelope_security_controls(kind):
+    import json
+    owner = Ed25519PrivateKey.generate()
+    trusted = policy(owner)
+    raw, options = signed(owner), {}
+    if kind == 'expired':
+        raw = signed(owner, profile='renewable', issued_at=NOW-100, not_before=NOW-100,
+                     expires_at=NOW-1, offline_until=NOW+100, refresh_interval=60)
+    elif kind == 'tampered-signature':
+        item = json.loads(raw)
+        signature = bytearray(base64.b64decode(item['signature']))
+        signature[0] ^= 1
+        item['signature'] = base64.b64encode(signature).decode('ascii')
+        raw = json_bytes(item)
+    elif kind == 'wrong-nonce':
+        raw = signed(owner, request_nonce='b'*32)
+        options['expected_nonce'] = 'c'*32
+    else:
+        trusted = replace(trusted, minimum_key_generation=2)
+    with pytest.raises(TrustError):
+        verify_envelope(raw, trusted, now=NOW, **options)
