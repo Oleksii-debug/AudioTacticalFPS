@@ -941,5 +941,118 @@ class InstalledIdentityTests(unittest.TestCase):
         self.assertEqual(cases, [])
 
 
+class PythonThreadDiagnosticTests(unittest.TestCase):
+    run_fixture = CIEntrypointTests.run_fixture
+
+    def _diagnostic_fixture(self, source, *, interval=.01, fail_dump=False):
+        conftest = '''import faulthandler
+import threading
+
+state = {'dumped': threading.Event(), 'entered': threading.Event(), 'calls': 0}
+real_dump = faulthandler.dump_traceback
+
+def pytest_configure(config):
+    plugins = [plugin for plugin in config.pluginmanager.get_plugins()
+               if type(plugin).__name__ == 'RequiredTestTracebacks']
+    assert len(plugins) == 1
+    state['plugin'] = plugins[0]
+    state['plugin'].interval = INTERVAL
+
+    def forbidden_timer(*args, **kwargs):
+        raise AssertionError('The asynchronous native timer must not be used')
+
+    def direct_dump(*, file, all_threads):
+        assert state['entered'].wait(5), 'The actual test body did not start'
+        assert faulthandler.is_enabled(), 'Fatal fault handling must remain active'
+        assert all_threads is True
+        assert threading.current_thread().name == 'required-test-traceback-watchdog'
+        assert threading.current_thread() is not threading.main_thread()
+        state['calls'] += 1
+        state['descriptor'] = file.fileno()
+        if FAIL_DUMP:
+            state['dumped'].set()
+            raise OSError('Synthetic diagnostic stream failure')
+        real_dump(file=file, all_threads=all_threads)
+        state['dumped'].set()
+
+    faulthandler.dump_traceback_later = forbidden_timer
+    faulthandler.dump_traceback = direct_dump
+'''.replace('INTERVAL', repr(interval)).replace('FAIL_DUMP', repr(fail_dump))
+        return self.run_fixture(source, 'test_sample.py', conftest=conftest)
+
+    def test_direct_dump_retains_stderr_fatal_handler_and_per_item_settlement(self):
+        source = '''import io
+import json
+import sys
+import time
+from conftest import state
+
+def test_slow_json(monkeypatch):
+    monkeypatch.setattr(sys, 'stderr', io.StringIO())
+    monkeypatch.setattr(sys, '__stderr__', io.StringIO())
+    state['entered'].set()
+    deadline = time.monotonic() + 5
+    payload = {'checkpoint': ['exact source'] * 4096}
+    while not state['dumped'].is_set():
+        assert time.monotonic() < deadline, 'The Python diagnostic did not run'
+        assert json.loads(json.dumps(payload)) == payload
+    assert state['calls'] == 1
+    assert state['descriptor'] not in (0, 1, 2)
+    state['previous'] = state['plugin'].thread
+    state['plugin'].interval = 120
+
+def test_next_item_has_no_previous_watcher():
+    assert not state['previous'].is_alive()
+    assert state['plugin'].thread is not state['previous']
+    assert state['calls'] == 1
+'''
+        result = self._diagnostic_fixture(source)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('junit_passed=2, failed=0, skipped=0', result.stdout)
+        self.assertEqual(result.stderr.count('Python-thread diagnostic begins'), 1)
+        self.assertEqual(result.stderr.count('Python-thread diagnostic complete'), 1)
+        self.assertIn('test_slow_json', result.stderr)
+        self.assertNotIn('asynchronous native timer must not be used', result.stdout + result.stderr)
+
+    def test_short_items_cancel_their_watchers_without_dumping(self):
+        source = '''from conftest import state
+def test_first():
+    state['previous'] = state['plugin'].thread
+def test_second():
+    assert not state['previous'].is_alive()
+    assert state['calls'] == 0
+'''
+        result = self._diagnostic_fixture(source, interval=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('junit_passed=2, failed=0, skipped=0', result.stdout)
+        self.assertNotIn('Python-thread diagnostic begins', result.stderr)
+
+    def test_diagnostic_error_is_not_a_passing_required_suite(self):
+        source = '''from conftest import state
+def test_wait_for_diagnostic_error():
+    state['entered'].set()
+    assert state['dumped'].wait(5), 'The failing diagnostic did not run'
+'''
+        result = self._diagnostic_fixture(source, fail_dump=True)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Required pytest traceback watcher failed: OSError: Synthetic diagnostic stream failure',
+                      result.stdout + result.stderr)
+        self.assertIn('failed=1', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
+
+    def test_timed_diagnostic_preserves_the_real_test_failure(self):
+        source = '''from conftest import state
+def test_failure_after_diagnostic():
+    state['entered'].set()
+    assert state['dumped'].wait(5), 'The Python diagnostic did not run'
+    raise AssertionError('Synthetic assertion after the actual diagnostic')
+'''
+        result = self._diagnostic_fixture(source)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('junit_passed=0, failed=1, skipped=0, pytest_exit=1', result.stdout)
+        self.assertIn('Synthetic assertion after the actual diagnostic', result.stdout)
+        self.assertIn('Python-thread diagnostic complete', result.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

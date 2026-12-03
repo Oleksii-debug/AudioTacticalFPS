@@ -495,14 +495,24 @@ class NativeControls:
                              "process_id": element.CurrentProcessId})
         trace_native_ui("native-value-complete", action=self.actions[-1])
 
-    def button(self, window, names):
-        trace_native_ui("native-button-begin", requested_names=list(names))
+    def matching_buttons(self, window, names):
         def caption(value):
             # Owned native button captions may expose the displayed mnemonic;
             # user profile names are never normalized by this routine.
             return re.sub(r" \([A-Za-zА-Яа-яІіЇїЄєҐґ]\)$", "", value.replace("&", ""))
-        rows = [row for row in self.controls(window, self.types.UIA_ButtonControlTypeId)
+        return [row for row in self.controls(window, self.types.UIA_ButtonControlTypeId)
                 if any(caption(row.CurrentName) == caption(name) for name in names)]
+
+    def ready_button(self, window, names, label):
+        rows = self.matching_buttons(window, names)
+        require(len(rows) == 1, "Expected exactly one " + label + "; observed " + repr(
+            [(row.CurrentName, row.CurrentAutomationId) for row in rows]))
+        control = self.owned(rows[0])
+        return control if control.CurrentIsEnabled else None
+
+    def button(self, window, names):
+        trace_native_ui("native-button-begin", requested_names=list(names))
+        rows = self.matching_buttons(window, names)
         require(len(rows) == 1, "Expected one owned native button for " + repr(names))
         control = self.owned(rows[0])
         require(control.CurrentIsEnabled, "The native button is disabled.")
@@ -853,7 +863,7 @@ def run_ui(args, report):
                     require(len(values) <= 1, "Setup published an unexpected extra profile.")
                     if values:
                         return values[0]
-                    starts = controls.controls(setup_window, controls.types.UIA_ButtonControlTypeId,
+                    starts = controls.matching_buttons(setup_window,
                         (accessible_caption(mt("Choose ZIP and &install...")),))
                     if len(starts) == 1 and starts[0].CurrentIsEnabled:
                         status = controls.pattern(controls.one(setup_window, controls.types.UIA_EditControlTypeId,
@@ -869,8 +879,8 @@ def run_ui(args, report):
                 root = Path(profile.manifest_path).parent
                 require(root.parent == model_parent and root.name.startswith("MusicGen-"),
                         "Setup did not use a new relocated model directory.")
-                controls.until(lambda: controls.one(setup_window, controls.types.UIA_ButtonControlTypeId,
-                    (accessible_caption(mt("Choose ZIP and &install...")),), "settled setup button").CurrentIsEnabled or None,
+                controls.until(lambda: controls.ready_button(setup_window,
+                    (accessible_caption(mt("Choose ZIP and &install...")),), "settled setup button"),
                     "settled actual setup worker", timeout=45)
                 report["profile"] = asdict(profile)
                 report["completed_setup_status"] = controls.pattern(controls.one(

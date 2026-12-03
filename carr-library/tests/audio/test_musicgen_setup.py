@@ -1301,3 +1301,76 @@ def test_periodic_traceback_retains_real_dump_error_and_fails_clean_shutdown(mon
     assert len(watcher.errors) == 1 and "OSError" in watcher.errors[0]
     assert [event for event, _values in traces] == [
         "traceback-watchdog-dump-begin", "traceback-watchdog-error"]
+
+
+def _musicgen_caption_controls(captions):
+    import os
+    _probe, controls, _, _, _, _ = _musicgen_window_probe([])
+    controls.types.UIA_ButtonControlTypeId = 50000
+    controls.types.UIA_EditControlTypeId = 50004
+    rows = [SimpleNamespace(CurrentName=name, CurrentAutomationId=str(index),
+        CurrentProcessId=os.getpid(), CurrentIsOffscreen=False, CurrentIsEnabled=True)
+        for index, name in enumerate(captions)]
+
+    def native_controls(_window, kind, names=None):
+        assert kind in (50000, 50004)
+        return [row for row in rows if names is None or row.CurrentName in names]
+
+    controls.controls = native_controls
+    return controls, rows
+
+
+@pytest.mark.parametrize("native_caption,requested_caption", [
+    ("Вибрати ZIP і встановити… (I)", "Вибрати ZIP і встановити…"),
+    ("Вибрати ZIP і встановити… (&I)", "Вибрати ZIP і встановити…"),
+    ("Choose ZIP and install... (I)", "Choose ZIP and &install..."),
+    ("Choose ZIP and install...", "Choose ZIP and &install..."),
+])
+def test_musicgen_setup_readiness_matches_native_button_mnemonic(native_caption, requested_caption):
+    controls, rows = _musicgen_caption_controls([native_caption])
+    window = object()
+    assert controls.matching_buttons(window, (requested_caption,)) == rows
+    assert controls.ready_button(window, (requested_caption,), "settled setup button") is rows[0]
+    assert rows[0].CurrentName == native_caption
+    assert controls.actions == []  # Readiness never activates the install action again.
+
+
+def test_musicgen_setup_readiness_waits_for_enabled_native_button():
+    controls, rows = _musicgen_caption_controls(["Вибрати ZIP і встановити… (I)"])
+    rows[0].CurrentIsEnabled = False
+    names = ("Вибрати ZIP і встановити…",)
+    assert controls.ready_button(object(), names, "settled setup button") is None
+    rows[0].CurrentIsEnabled = True
+    assert controls.ready_button(object(), names, "settled setup button") is rows[0]
+    assert controls.actions == []
+
+
+@pytest.mark.parametrize("captions", [[], ["Choose ZIP and install...", "Choose ZIP and install... (I)"]])
+def test_musicgen_setup_readiness_rejects_missing_or_ambiguous_button(captions):
+    controls, _rows = _musicgen_caption_controls(captions)
+    with pytest.raises(AssertionError, match="Expected exactly one settled setup button"):
+        controls.ready_button(object(), ("Choose ZIP and install...",), "settled setup button")
+    assert controls.actions == []
+
+
+@pytest.mark.parametrize("boundary", ["foreign-process", "offscreen"])
+def test_musicgen_setup_readiness_keeps_owned_visible_control_guards(boundary):
+    controls, rows = _musicgen_caption_controls(["Choose ZIP and install... (I)"])
+    if boundary == "foreign-process":
+        rows[0].CurrentProcessId += 1
+        message = "outside the owned application"
+    else:
+        rows[0].CurrentIsOffscreen = True
+        message = "not visible"
+    with pytest.raises(AssertionError, match=message):
+        controls.ready_button(object(), ("Choose ZIP and install...",), "settled setup button")
+    assert controls.actions == []
+
+
+def test_musicgen_native_button_matching_never_normalizes_profile_field_names():
+    controls, rows = _musicgen_caption_controls(["Music (I)"])
+    with pytest.raises(AssertionError, match="Expected exactly one profile name"):
+        controls.one(object(), controls.types.UIA_EditControlTypeId, ("Music",), "profile name")
+    assert controls.one(object(), controls.types.UIA_EditControlTypeId,
+                        ("Music (I)",), "profile name") is rows[0]
+    assert rows[0].CurrentName == "Music (I)" and controls.actions == []

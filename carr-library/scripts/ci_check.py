@@ -307,6 +307,70 @@ else:
     onnxruntime.disable_telemetry_events()
 
 import pytest
+import faulthandler
+import os
+import threading
+
+class RequiredTestTracebacks:
+    # Keep per-test diagnostics on an ordinary Python thread holding the GIL.
+    interval = 120
+
+    def __init__(self):
+        # Retain the original stderr across pytest capture and test-side patches.
+        # The fatal faulthandler plugin keeps its separate, unchanged descriptor.
+        self.output = os.fdopen(os.dup(sys.__stderr__.fileno()), 'w',
+                                encoding='utf-8', errors='backslashreplace')
+        self.thread, self.stop_event, self.errors = None, None, []
+
+    def _dump(self, stop_event):
+        if stop_event.wait(self.interval):
+            return
+        try:
+            print('Required pytest traceback: Python-thread diagnostic begins',
+                  file=self.output, flush=True)
+            faulthandler.dump_traceback(file=self.output, all_threads=True)
+            print('Required pytest traceback: Python-thread diagnostic complete',
+                  file=self.output, flush=True)
+        except BaseException as exc:
+            self.errors.append(type(exc).__name__ + ': ' + str(exc))
+
+    def _settle(self):
+        if self.thread is not None:
+            self.stop_event.set()
+            if self.thread.ident is not None:
+                self.thread.join(timeout=10)
+            if self.thread.is_alive():
+                raise RuntimeError('Required pytest traceback watcher did not stop.')
+            self.thread, self.stop_event = None, None
+        if self.errors:
+            raise RuntimeError('Required pytest traceback watcher failed: ' + '; '.join(self.errors))
+
+    @pytest.hookimpl(wrapper=True, trylast=True)
+    def pytest_runtest_protocol(self, item):
+        self.stop_event = threading.Event()
+        self.thread = threading.Thread(target=self._dump, args=(self.stop_event,),
+                                       name='required-test-traceback-watchdog', daemon=True)
+        try:
+            self.thread.start()
+            return (yield)
+        finally:
+            self._settle()
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_enter_pdb(self):
+        self._settle()
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_exception_interact(self):
+        self._settle()
+
+    def close(self):
+        try:
+            self._settle()
+        finally:
+            # Do not close a descriptor still used by an unsettled watcher.
+            if self.thread is None:
+                self.output.close()
 
 class RejectExpectedFailures:
     seen = False
@@ -320,7 +384,11 @@ class RejectExpectedFailures:
             self.seen = True
 
 policy = RejectExpectedFailures()
-status = pytest.main(sys.argv[1:], plugins=[policy])
+diagnostics = RequiredTestTracebacks()
+try:
+    status = pytest.main(sys.argv[1:], plugins=[policy, diagnostics])
+finally:
+    diagnostics.close()
 if policy.seen:
     print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)
     if status == pytest.ExitCode.OK:
@@ -365,7 +433,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
                 '-o', 'tmp_path_retention_policy=failed',
-                '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', str(report),
+                '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=0', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', str(path),
             ], env=env)
