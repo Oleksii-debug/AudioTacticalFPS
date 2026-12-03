@@ -2,12 +2,12 @@
   "schema": "carr-process-script-binding-source-receiver-audit/1",
   "audited_at_utc": "2026-12-03T23:40:08Z",
   "source": {
-    "commit": "e327f99f420f69f38123230a105a6fd94e975614",
-    "tree": "39043cc798c69ff0c9b2a7dfb5b5742565061c7f",
+    "commit": "efbd142c416006a77b68c1d00272035d01b27442",
+    "tree": "0eac7b6f3e12835e24712041139e5dfd8f363e1d",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "control_parent": "e327f99f420f69f38123230a105a6fd94e975614",
+  "control_parent": "0e49e72879601e11a8a9f2f5833fdf93c5617075",
   "proposed_branch": "verification/res02-process-script-binding-source-20261203",
   "branch_lookup": {
     "matching_refs": [],
@@ -99,7 +99,7 @@
     "actual_execution": "NOT_RUN",
     "existing_unexecuted_binding_methods": 32,
     "new_job_owner_methods": 13,
-    "original_127_test_modules": "Exact path/blob/method preservation checked against source127 control82b5 and e327 tree",
+    "original_127_test_modules": "All140 method identities preserved; original four95-module blobs unchanged; only two invalid fixture modules corrected after actual0e49 failure.",
     "primary_evidence": "Complete unchanged unittest log plus PROCESS_SCRIPT_BINDING_SOURCE_QUALIFICATION JSON frame are required primary output",
     "artifact_retention": {
       "optional": true,
@@ -128,7 +128,7 @@
     },
     {
       "path": "carr-library/tests/ui/test_nvda_process_loopback_binding.py",
-      "git_blob_sha1": "0842b1b8139489344ca17883ed04cee654e4f1ea"
+      "git_blob_sha1": "e7b6412d95b50832500a77081109c8db39dc0322"
     },
     {
       "path": "carr-library/docs/NVDA_PROCESS_SCRIPT_BINDING.md",
@@ -144,7 +144,7 @@
     },
     {
       "path": "carr-library/tests/ui/test_nvda_process_job_ownership.py",
-      "git_blob_sha1": "c40681009eec836c474d0ceb60f2cc9a15cc81dc"
+      "git_blob_sha1": "18a07bd3b8462b9c20ec8673a488210c9b32191b"
     }
   ],
   "nvda_primary_source": {
@@ -214,17 +214,17 @@
     {
       "path": "carr-library/scripts/qualify_process_script_binding_source.py",
       "bytes": 15066,
-      "sha256": "d6d7ab3f53737145e4641923d5bb51b313f1fdd1fa5052289d1090e5063ec663"
+      "sha256": "4f48b91d6ffa7e1486c961e4c247f707bcbaaf7c4d90809953a8f00146da67c3"
     },
     {
       "path": "carr-library/tests/res02_process_script_binding_source_cases.json",
       "bytes": 17387,
-      "sha256": "fc90c4208fa3900ca746d2cd40b64660a23bfa17697d583be8c534418237240d"
+      "sha256": "40d5d848dc4a868747311317dce7454cad12928d874b679400f2ac97a021c964"
     },
     {
       "path": ".github/workflows/res02-process-script-binding-source.yml",
       "bytes": 4417,
-      "sha256": "ddf5b4078b1ad6b5250d4bea3e0b4f9b3db28ba13abbd48f522327245344d433"
+      "sha256": "ff309e3d7232510d0c8fc6d88cafb4d429c3fba998bd8764146265c14f448ee3"
     }
   ],
   "inherited_workflow_count": 63,
@@ -1358,5 +1358,16 @@
     "checkout_primary_api": "https://api.github.com/repos/actions/checkout/git/commits/3d3c42e5aac5ba805825da76410c181273ba90b1",
     "source_tests": "NOT_RUN",
     "native": "NOT_RUN"
+  },
+  "fixture_followup": {
+    "source": "efbd142c416006a77b68c1d00272035d01b27442",
+    "source_tree": "0eac7b6f3e12835e24712041139e5dfd8f363e1d",
+    "parent_source": "e327f99f420f69f38123230a105a6fd94e975614",
+    "original_control": "0e49e72879601e11a8a9f2f5833fdf93c5617075",
+    "original_run": 47230536746,
+    "original_docs_proof": "db80e65811a3303bb8bc4cd07eadeb99ad2c3f4c",
+    "production_changes": "NONE",
+    "method_identities": "ALL140_PRESERVED",
+    "corrected_execution": "NOT_RUN"
   }
 }
