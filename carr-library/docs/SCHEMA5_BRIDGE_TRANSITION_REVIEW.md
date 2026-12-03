@@ -118,13 +118,51 @@ This token is cooperative local coordination, not a hostile-filesystem lock,
 durable authority or protected update state. The later coordinator must keep
 its context alive and recheck ownership before each mutation.
 
+## Independent data-root preparation
+
+`prepare_transition_data` now takes the actual V5 app, an explicit prior
+review, a fresh owned same-parent work directory and the retained live-root
+writer owner. It re-observes exact live V5 bytes under that owner, refuses stale
+review/data identity, creates and verifies the complete V5 backup through A,
+then uses the existing no-overwrite restore API to create a separate V5 data
+root. It does not invoke B or migrate anything.
+
+The work directory contains an immutable preparation intent and a completed
+`PREPARED_V5_ONLY` record binding the original byte identity, plan/B identity,
+backup-manifest digest and restored V5 database. These bounded records use
+complete no-replace publication; failure keeps only newly owned staging files
+and never marks preparation complete. A later journal must independently bind
+their expected digests. The returned data preparation value grants no publisher,
+program activation or live database replacement authority.
+
+A child health process can use its ordinary writer guard on the separate
+staged root while the live-root owner stays held in A. No in-process token is
+serialized or handed to the child. Later B must receive only the authenticated
+staged data root; it may perform its normal V5 → V6 upgrade there.
+
+The new source tests exercise a real V5 backup/restore and a normal independent
+child application reading the staged root while admission to the live root
+remains blocked. They also cover stale review, owner/root mismatch, existing
+work preservation, cancellation and incomplete-source backup refusal.
+**Execution remains NOT_RUN** during the outage; neither a B health process nor
+V6 migration is claimed by these tests.
+
 ## Next production layer
 
-Add a separate managed program/data journal using the existing wrapper capture
-and maintenance marker. Start with the genuine V5 application and take its
-checked pre-migration backup under the new owner before any B constructor.
-Stage V6 on a copy; keep ordinary startup blocked through B health, live database
-publication and protected-anchor commit. Before commit, owned failure recovery
-must restore both prior program and genuine V5 data. After commit, automatic
-downgrade must never discard later V6 edits. That coordinator, its persistent
-ownership/recovery proof and a built bridge release are not implemented here.
+The minimal remaining sequence is to authenticate B's staged-root maintenance
+helper and add a separate managed program/data journal around the existing
+wrapper transaction. B may be activated with its managed marker still pending,
+but health must open only the prepared staging root and use its normal data
+guard. A waits for that process to exit before verifying the complete V6 result.
+
+Publication must replace only `library.sqlite` under the retained live-root
+writer owner. Never swap the live directory or its inside-root lock file.
+Retain the exact old V5 database on the same filesystem before publishing V6.
+The durable journal must bind both program/wrapper and database phases, reject
+foreign changes, and restore V5 data before restoring A on precommit failure.
+
+Protected-anchor commit occurs only after B and live V6 are both healthy.
+After commit, recovery finishes B and never discards later V6 edits. A must
+not construct its old LibraryApp on live V6 during recovery. This coordinator,
+the authenticated B helper, actual V6 staging/commit and a built bridge release
+are still not implemented by this source candidate.
