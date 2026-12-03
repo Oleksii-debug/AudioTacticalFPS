@@ -78,28 +78,61 @@ def _review_binding(review, root):
         application=asdict(review.application))
 
 
+def _record_failure(primary, stage, error):
+    if primary is None:
+        return error
+    if error is not primary:
+        primary.add_note(f'Additionally, {stage} failed: {type(error).__name__}: {error}')
+    return primary
+
+
 def _publish_record(root, name, value):
-    """Publish a bounded, complete new record without replacing a foreign path."""
+    """Publish a new record; every write, cleanup and durability failure fails.
+
+    A visible record left by a failed attempt is retained recovery input, never
+    a completed preparation receipt. Preserve the first exception and append
+    cleanup failures as notes instead of replacing its cause.
+    """
     raw = json_bytes(value)
     if len(raw) > 16 * 1024:
         raise TrustError('Transition preparation record exceeds its byte budget.')
     target = root / name
-    stream = NamedTemporaryFile(prefix='.record-', dir=root, delete=False)
-    temporary = Path(stream.name)
+    stream = temporary = None
+    primary = None
     try:
-        with stream:
-            stream.write(raw)
-            stream.flush()
-            os.fsync(stream.fileno())
-        # This is the same atomic no-replace primitive used by the V5 backup.
-        # A crash before temporary cleanup remains an incomplete linked record,
-        # never permission to activate an update.
-        os.link(temporary, target)
-    finally:
-        # Close before unlink, including a Windows write/flush failure.
-        stream.close()
-        temporary.unlink(missing_ok=True)
-    sync_directory(root)
+        stream = NamedTemporaryFile(prefix='.record-', dir=root, delete=False)
+        temporary = Path(stream.name)
+        if stream.write(raw) != len(raw):
+            raise OSError('Incomplete transition record write.')
+        stream.flush()
+        os.fsync(stream.fileno())
+    except BaseException as error:
+        primary = error
+    if stream is not None:
+        try:
+            # Close before linking or unlinking, including on Windows.
+            stream.close()
+        except BaseException as error:
+            primary = _record_failure(primary, 'closing the record stream', error)
+    if primary is None:
+        try:
+            # Atomic no-replace publication; never overwrite an existing record.
+            os.link(temporary, target)
+        except BaseException as error:
+            primary = error
+    if temporary is not None:
+        try:
+            temporary.unlink(missing_ok=True)
+        except BaseException as error:
+            primary = _record_failure(primary, 'removing the record temporary', error)
+        try:
+            # Attempt directory durability even after unlink/link failure: a
+            # completed link or retained temporary may already be visible.
+            sync_directory(root)
+        except BaseException as error:
+            primary = _record_failure(primary, 'syncing the record directory', error)
+    if primary is not None:
+        raise primary
     return sha256(raw).hexdigest()
 
 
