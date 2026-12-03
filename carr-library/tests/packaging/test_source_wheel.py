@@ -340,8 +340,8 @@ def test_development_version_matches_package_and_build_metadata():
 
 
 @pytest.mark.parametrize('prefix,count,reviewed_blob', [
-    ('windows', 18, 'f9ca8c72355bc8ee300f7ddb0bdb5588ad9476e8'),
-    ('windows-semantic', 55, '07abc2893d0bfde98c4b1cac90fccdcb68bcaf25'),
+    ('windows', 18, '9999ae35146cc13ffc070e9407829e795eb4df5f'),
+    ('windows-semantic', 55, 'a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415'),
 ], ids=['base-18', 'semantic-55'])
 def test_development_sbom_matches_reviewed_inventory_and_root_revision(
         prefix, count, reviewed_blob):
@@ -351,15 +351,15 @@ def test_development_sbom_matches_reviewed_inventory_and_root_revision(
     raw = path.read_bytes()
     document = json.loads(raw)
     root = document['metadata']['component']
-    assert document['version'] == 4
+    assert document['version'] == 6
     assert root['version'] == carr_library.__version__
     assert root['bom-ref'] == 'universal-research-library-runtime-1@' + carr_library.__version__
     assert len(document['components']) == count
     assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
     assert raw.count(carr_library.__version__.encode()) == 3
-    # These exact reviewed snapshots include the accepted comtypes component
-    # and root edges, plus py3langid in the semantic profile. The historical
-    # 17/53-component development-version fixture predates those additions.
+    # These exact reviewed snapshots preserve the accepted 18/55 inventories
+    # and dependency graph while binding the selected-wheel hashes and declared
+    # license provenance added by the reviewed RES-14 metadata updates.
     # Pin the complete inventory, hashes, licenses and graph; no lock rebuild
     # or distribution-rights decision is performed by this test.
     assert _git_blob_identity(raw) == reviewed_blob
