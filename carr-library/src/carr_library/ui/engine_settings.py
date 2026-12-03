@@ -214,7 +214,12 @@ class EngineSettingsDialog:
         def saved(profile):
             self.reviewed = None
             self.refresh()
-            self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
+            if profile.engine in MUSIC_ENGINES:
+                self.report(self._text(
+                    'Registered {name}. To generate music, open Audio Studio > Production > Generate local audio, choose Music and the matching engine, then select this manifest: {path}',
+                    name=profile.name, path=profile.manifest_path))
+            else:
+                self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
         self.session.submit(self._text('Saving reviewed local engine registration'),
             lambda: self.store.register(reviewed.manifest.path, name=name,
                 expected_sha256=reviewed.manifest.manifest_sha256, cancelled=self.session.stopped),

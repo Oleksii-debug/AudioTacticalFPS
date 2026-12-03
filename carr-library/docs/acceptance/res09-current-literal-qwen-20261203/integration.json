@@ -1,0 +1,146 @@
+{
+  "schema": "resonance.res09-current-donor-integration/1",
+  "qualified_source": "297ad2ab571d7774318e7d99d71f638be3ce8d3e",
+  "canonical_merge": "a3e683926603e4c547cdfaf55823e6cbb097a88a",
+  "reviewed_paths": [
+    {
+      "path": ".github/workflows/res09-quality-receiver.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9c8149e065334c1f7db121c4b7d513b63667fee"
+    },
+    {
+      "path": ".github/workflows/res09-qwen-admission.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "478d02519697a2f3cb0078e9875eba1f3a466ca3"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7660459bed43f87887fa943c085593459d0babb8"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ac6f4246ef9d76b69e996081132c2c942dcae8e"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_identifier_punctuation_boundary.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddaded6b6abd9baa50825bcc9411cd76caecbdf3"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_literal_cancellation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed8d1d536e9f5d85fe5393280eee10b3878ea630"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_qwen_control_preflight.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b7f08cdf41ca189926fbb87691f64775dacb562"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_qwen_receipt_json.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a236e2299dc640822db671716178fd2aaed52d0"
+    }
+  ],
+  "root_preimages": {
+    "carr-library/src/carr_library/assistant/translation_literals.py": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+    "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    ".github/workflows/res09-quality-receiver.yml": "9cd2c7bd43e968bacbd73d5d4f96e14bb1c1bd25"
+  },
+  "source_review": {
+    "status": "PASS",
+    "literal_change": "Only complete standalone identifier boundaries; interruptible whitespace, punctuation and line-break scans; original source bytes preserved.",
+    "qwen_change": "Linear equivalent reserved-token grammar, complete translatable preflight before segmentation, all JSON metadata UTF-8/finite validation and strict tokenizer enum type.",
+    "tests": "All four full regression modules read; original large payloads retained with bounded receipt-test IDs.",
+    "memo_validation": "Root translation_state.py 60ff34cb0714b37a1ca7723959768bb970853408 unchanged."
+  },
+  "actual_donor": {
+    "status": "PASS",
+    "windows_python": "3.11.9",
+    "linux_python": "3.11.18",
+    "new_modules": [
+      {
+        "path": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+        "passed": 48
+      },
+      {
+        "path": "tests/assistant/test_res09_literal_cancellation.py",
+        "passed": 29
+      },
+      {
+        "path": "tests/assistant/test_res09_qwen_control_preflight.py",
+        "passed": 29
+      },
+      {
+        "path": "tests/assistant/test_res09_qwen_receipt_json.py",
+        "passed": 31
+      }
+    ],
+    "new_cases_per_os": 137,
+    "unchanged_qwen_loopback_per_os": 38,
+    "failed": 0,
+    "skipped": 0,
+    "notes": "Additional source suites are retained in complete original logs but not summed with overlapping executions. Scoped installed evidence is not final application installation."
+  },
+  "original_logs": [
+    {
+      "job_id": 144285463227,
+      "git_blob": "83f239eb5c871cf4c16704df4c285b928729e1ce",
+      "bytes": 265034,
+      "sha256": "3bce0e7c9da8d264a61ac20db4015fd356854ac61d07be0229412598a811086d",
+      "path": "carr-library/docs/acceptance/res09-current-literal-qwen-20261203/job-144285463227.log"
+    },
+    {
+      "job_id": 144285463967,
+      "git_blob": "a6c86d542a2da06bd2c8a4ecc7ba6e2503ec1736",
+      "bytes": 267145,
+      "sha256": "f1ce8365b20d6e169187b13504a6c81b4989c921566b38a397c57ecb999ded47",
+      "path": "carr-library/docs/acceptance/res09-current-literal-qwen-20261203/job-144285463967.log"
+    },
+    {
+      "job_id": 144285463492,
+      "git_blob": "17163ce119668fc7a0e6ade066fe7a9dc24f98e4",
+      "bytes": 131620,
+      "sha256": "d9007e6b872919a3e56d922971c6dfe367fcfeb40c311b3c82414671222ab05c",
+      "path": "carr-library/docs/acceptance/res09-current-literal-qwen-20261203/job-144285463492.log"
+    },
+    {
+      "job_id": 144285463960,
+      "git_blob": "e80707717799e8b84fc646b08b2c322b87420d26",
+      "bytes": 133421,
+      "sha256": "792fb57b68f4d3fde2925cc64c9241d513e0083b529ca24d57fdbf63b9b7feb8",
+      "path": "carr-library/docs/acceptance/res09-current-literal-qwen-20261203/job-144285463960.log"
+    },
+    {
+      "job_id": 144285462987,
+      "git_blob": "4668366ad82649eebe0039a7e585c73d990d8084",
+      "bytes": 351337,
+      "sha256": "441c94beafe94aafadde67ab9eb84cb83eeaf9b435bb0a5764b07dd80cb0b28d",
+      "path": "carr-library/docs/acceptance/res09-current-literal-qwen-20261203/job-144285462987.log"
+    },
+    {
+      "job_id": 144285463627,
+      "git_blob": "1e1cb5885dd1567b0ea2b769aec6bdfed9219100",
+      "bytes": 343674,
+      "sha256": "c88cb9a9da97d9fb1e64b3a1d8299a73005d8d585597fa0f0ed58b29623d0ffb",
+      "path": "carr-library/docs/acceptance/res09-current-literal-qwen-20261203/job-144285463627.log"
+    }
+  ],
+  "boundaries": {
+    "current_full_composition": "NOT_RUN",
+    "current_installed": "NOT_RUN",
+    "models": "NOT_RUN_BY_THESE_SOURCE_GATES",
+    "qwen_linguistic_quality": "PRIOR_FAILURE_NOT_PROMOTED",
+    "nvda": "NOT_RUN"
+  }
+}

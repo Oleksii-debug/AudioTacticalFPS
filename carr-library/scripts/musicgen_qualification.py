@@ -167,7 +167,7 @@ def measure_inventory(root, manifest_module):
 
 def distribution_record_counts(root):
     """Report public package counts, never individual installed machine paths."""
-    prefix = root / "runtime"
+    prefix = (root / "runtime").resolve()
     site = runtime_site_packages(root)
     counts = {}
     total_rows = 0

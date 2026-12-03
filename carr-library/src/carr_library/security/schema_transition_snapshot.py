@@ -115,9 +115,12 @@ def payload_snapshot(root, check, *, capacity_profile=None):
                 continue
             # A Windows native byte-range lock covers byte zero even when
             # its file is empty, so reading EOF from that byte is forbidden.
-            # Observe only the two established empty mutexes without a byte
-            # read, retaining the same plain-file/open-handle identity checks.
-            if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock'):
+            # The paired transition retains both the root writer and the
+            # ResourceBroker maintenance admission owner while observing live
+            # data. Observe only these exact established empty mutex paths
+            # without a byte read, retaining all file/open identity checks.
+            if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock',
+                            'runtime/resources/.admission.lock'):
                 before = file_info(child)
                 if before.st_size == 0:
                     with snapshot_reader(child, before):

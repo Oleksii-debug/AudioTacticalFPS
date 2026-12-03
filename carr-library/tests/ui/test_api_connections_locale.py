@@ -149,6 +149,7 @@ def settings(tmp_path, monkeypatch):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('provider,index,endpoint,model,extra_choices,extra_answers', [
     ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),
+    ('libretranslate-local', 6, 'http://127.0.0.1:18090', 'hplt-v2-opus-en-uk-ct2-float32-1', [], []),
     ('libretranslate-local', 4, 'http://127.0.0.1:5000', MODEL, [], [MODEL]),
     ('openai-compatible', 0, 'http://127.0.0.1:8080/v1', MODEL, [0], [MODEL, '']),
 ])
@@ -165,6 +166,16 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
         expected_capability = 'llm' if provider == 'openai-compatible' else 'translation'
         assert saved.capabilities == (expected_capability,)
         assert not view.transport.calls and not view.questions and not view.frame.jobs
+        if index == 6:
+            text_forms = [row for row in view.forms if row[0] == 'text']
+            assert len(text_forms) == 2
+            assert text_forms[0][3] == (
+                'Local English/Ukrainian translator (HPLT)' if language == 'en'
+                else 'Локальний перекладач англійської та української (HPLT)')
+            assert text_forms[1][3] == 'http://127.0.0.1:18090'
+            assert text_forms[1][2] == (
+                'Address shown by your local translator' if language == 'en'
+                else 'Адреса у вікні локального перекладача')
         assert NAME in view.find('Saved provider accounts' if language == 'en'
                                  else 'Збережені підключення до постачальників').items[0]
         status = view.find('Connection status' if language == 'en' else 'Стан підключення').value

@@ -489,15 +489,13 @@ class ManagedUpdateTransaction(UpdateTransaction):
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
             _cancel(cancelled)
             existing = self._record() if os.path.lexists(self.journal) else None
-            before, now = self.anchor.load(), int(self.clock())
+            before = self.anchor.load()
             _cancel(cancelled)
             if existing is not None:
                 if self._terminal_phase(*existing, before) is None:
                     raise TrustError('Recover the pending managed update before preparing another.')
-            if now + 300 < before.max_utc:
-                raise TrustError('The system clock moved backwards; update approval requires review.')
-            if release.build <= max(before.sequence, self.policy.current_build):
-                raise TrustError('Protected update state refuses a rollback or replay.')
+            replacement = self._plan_anchor(before, release)
+            _cancel(cancelled)
             if existing is not None:
                 if existing[0]['version'] == 2:
                     self._terminal_migration(*existing)
@@ -557,7 +555,6 @@ class ManagedUpdateTransaction(UpdateTransaction):
                             self._require_migration_graph(record, 6, check_graph)
                         self._write(record, 'health-checked')
                         _cancel(cancelled)
-                        replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
                         def commit_guard():
                             _cancel(cancelled)
                             if record['version'] == 2:

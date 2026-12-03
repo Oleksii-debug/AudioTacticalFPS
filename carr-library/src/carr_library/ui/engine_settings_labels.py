@@ -42,6 +42,7 @@ _UK = {
     'JSON manifest (*.json)|*.json': 'Маніфест JSON (*.json)|*.json',
     'Verifying installed local engine files': 'Перевірка файлів встановленого локального рушія',
     'Registered {name}. Reload Studio voices or choose this saved transcription runtime.': 'Зареєстровано {name}. Оновіть голоси студії або виберіть цей збережений рушій транскрипції.',
+    'Registered {name}. To generate music, open Audio Studio > Production > Generate local audio, choose Music and the matching engine, then select this manifest: {path}': 'Зареєстровано {name}. Для генерації музики відкрийте «Аудіостудія» > «Виробництво» > «Згенерувати локальне аудіо», виберіть «Музика» й відповідний рушій, потім виберіть цей маніфест: {path}',
     'Saving reviewed local engine registration': 'Збереження перевіреної реєстрації локального рушія',
     'Choose a saved local engine profile.': 'Виберіть збережений профіль локального рушія.',
     'Rechecking selected engine assets': 'Повторна перевірка файлів вибраного рушія',

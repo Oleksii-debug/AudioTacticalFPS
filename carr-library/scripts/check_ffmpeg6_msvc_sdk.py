@@ -30,7 +30,8 @@ def configuration():
     values.update(CONFIG_SHARED=1, CONFIG_STATIC=0, CONFIG_GPL=0,
         CONFIG_NONFREE=0, CONFIG_VERSION3=0, CONFIG_NETWORK=0,
         CONFIG_POSTPROC=0, CONFIG_FFMPEG=0, CONFIG_FFPROBE=0, CONFIG_FFPLAY=0,
-        CONFIG_DOC=0, CONFIG_AUTODETECT=0, HAVE_X86ASM=0, HAVE_INLINE_ASM=0, ARCH_X86_64=1)
+        CONFIG_DOC=0, CONFIG_AUTODETECT=0, HAVE_X86ASM=0, HAVE_INLINE_ASM=0,
+        ARCH_X86=0, ARCH_X86_32=0, ARCH_X86_64=0)
     values.update({"CONFIG_" + name.upper(): 0 for name in sdk.external_names(CONFIGURE)})
     return "\n".join(f"#define {key} {value}" for key, value in values.items()) + "\n"
 
@@ -98,7 +99,8 @@ class CoreSdkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sdk.validate_configuration(good + "#define CONFIG_LIBX264 1\n", "CC=cl.exe\n", CONFIGURE)
         for key in ("CONFIG_GPL", "CONFIG_VERSION3", "CONFIG_NONFREE", "CONFIG_NETWORK",
-                    "CONFIG_LIBX264", "CONFIG_CUDA", "CONFIG_ZLIB", "HAVE_X86ASM"):
+                    "CONFIG_LIBX264", "CONFIG_CUDA", "CONFIG_ZLIB", "HAVE_X86ASM",
+                    "ARCH_X86", "ARCH_X86_32", "ARCH_X86_64"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 sdk.validate_configuration(good.replace(f"{key} 0", f"{key} 1"), "CC=cl.exe\n", CONFIGURE)
         with self.assertRaises(ValueError):
@@ -183,6 +185,30 @@ class CoreSdkTests(unittest.TestCase):
         self.assertEqual(sdk.verify_sdk(root, expected_manifest_sha256=sdk.digest(root / sdk.MANIFEST)), (root, report))
         with self.assertRaises(ValueError):
             sdk.verify_sdk(root, expected_manifest_sha256="0" * 64)
+
+    def test_plain_c_architecture_flags_do_not_admit_a_resealed_x86_sdk(self):
+        # n6.0 configure line 7364 disables ARCH_LIST for --disable-asm.
+        # This checks the complete consumer boundary, not just a mirrored flag.
+        self.assertIn("--disable-asm", sdk.CONFIGURE_FLAGS)
+        self.assertIn("--arch=x86_64", sdk.CONFIGURE_FLAGS)
+        root, report = self.make_sdk()
+        config = (root / "provenance/config.h").read_text(encoding="utf-8")
+        for name in ("ARCH_X86", "ARCH_X86_32", "ARCH_X86_64"):
+            self.assertIn(f"#define {name} 0\n", config)
+        self.assertEqual(sdk.verify_sdk(root), (root, report))
+
+        # Reseal both the full inventory and the per-library digest so rejection
+        # must still come from the actual x64 DLL shape, not stale file hashes.
+        dll = root / "bin/avcodec-60.dll"
+        changed = bytearray(dll.read_bytes())
+        struct.pack_into("<H", changed, 132, 0x14C)
+        struct.pack_into("<H", changed, 152, 0x10B)
+        dll.write_bytes(changed)
+        report["libraries"]["avcodec"]["sha256"] = sdk.digest(dll)
+        report["inventory"] = sdk.inventory(root)
+        (root / sdk.MANIFEST).write_text(json.dumps(report), encoding="utf-8", newline="\n")
+        with self.assertRaisesRegex(ValueError, r"native x64 PE32\+ DLLs"):
+            sdk.verify_sdk(root)
 
     def test_changed_and_extra_payload_refused_before_consumer_use(self):
         root, report = self.make_sdk()

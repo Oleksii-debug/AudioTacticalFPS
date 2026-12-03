@@ -902,6 +902,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
+        shutil.copyfile(regular(HERE.parent / "docs" / "START_MUSICGEN_UK.md"),
+                        staged / "START_MUSICGEN_UK.txt")
         if spelling is not None:
             (staged / "spelling-component.json").write_bytes(spelling["manifest"])
             spelling_notice = staged / "notices" / "spelling"

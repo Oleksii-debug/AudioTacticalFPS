@@ -380,7 +380,7 @@ def _start_here(application_name, source_name, reused, *, setup=False):
     launcher = 'Setup.cmd' if setup else 'Install.cmd'
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
-    return ("Universal Research Library — встановлення у Windows x64\n\n"
+    return ("Резонанс — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
@@ -395,6 +395,8 @@ def _start_here(application_name, source_name, reused, *, setup=False):
             +
             "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
+            "5. Початок роботи з програмою описано в START_UK.txt. Для додаткового комплекту "
+            "MusicGen-CPU відкрийте START_MUSICGEN_UK.txt у спільній папці програми.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
 

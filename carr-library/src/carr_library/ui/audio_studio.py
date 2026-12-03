@@ -5,6 +5,7 @@ mixing to the reviewed local production service, never execute script text,
 and preserve original text separately from explicit performance edits.
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from dataclasses import asdict, is_dataclass, replace
 import hashlib
 from itertools import chain
@@ -2165,47 +2166,53 @@ class AudioStudioDialog:
             if self._content_request is request:
                 self._content_request = None
 
-    def _with_quiet_output(self, action):
-        self._cancel_content_request()
-        progress = getattr(self, 'operation_progress', None)
-        if progress is None:
-            action()
-            return
-        controller = self.controller
-        result = controller.result
-        token = self._content_token = object()
-        request = None
-
-        def current():
-            return (self._content_token is token and not self.closed
-                    and self.controller is controller and controller.result is result
-                    and self.operation_progress is progress
-                    and not getattr(progress, 'closed', False)
-                    and getattr(progress, 'scope_current', True))
-
-        def invoke():
-            if not current() or request is not None and request.closed:
+    def _with_quiet_output(self, action, *, retained=None):
+        with ExitStack() as pending:
+            if retained is not None:
+                pending.callback(retained.close)
+            self._cancel_content_request()
+            progress = getattr(self, 'operation_progress', None)
+            if progress is None:
+                action()
                 return
-            self._content_token = None
-            self._content_request = None
-            action()
+            controller = self.controller
+            result = controller.result
+            token = self._content_token = object()
+            request = None
 
-        def failed(exc):
-            if self._content_token is token:
+            def current():
+                return (self._content_token is token and not self.closed
+                        and self.controller is controller and controller.result is result
+                        and self.operation_progress is progress
+                        and not getattr(progress, 'closed', False)
+                        and getattr(progress, 'scope_current', True))
+
+            def invoke():
+                if not current() or request is not None and request.closed:
+                    return
                 self._content_token = None
                 self._content_request = None
-            self._error(exc)
+                action()
 
-        request = progress.media_action(invoke, alive=current, failed=failed)
-        if self._content_token is token:
-            if request is not None and not request.closed:
-                self._content_request = request
-            else:
-                self._content_token = None
-        elif request is not None:
-            # An immediate action may have scheduled a newer request. Never
-            # overwrite that request with this already-consumed one.
-            request.close()
+            def failed(exc):
+                if self._content_token is token:
+                    self._content_token = None
+                    self._content_request = None
+                self._error(exc)
+
+            options = {} if retained is None else {'on_close': retained.close}
+            request = progress.media_action(invoke, alive=current, failed=failed, **options)
+            if self._content_token is token:
+                if request is not None and not request.closed:
+                    self._content_request = request
+                else:
+                    self._content_token = None
+            elif request is not None:
+                # An immediate action may have scheduled a newer request. Never
+                # overwrite that request with this already-consumed one.
+                request.close()
+            if request is not None:
+                pending.pop_all()  # The request owns the retained source now.
 
     def play(self, event=None):
         self._with_quiet_output(lambda: self._play_after_progress(event))
@@ -2492,8 +2499,12 @@ class AudioStudioDialog:
         finally:
             dialog.Destroy()
 
-    def _playback_action(self, action):
-        self._with_quiet_output(lambda: self._playback_action_after_progress(action))
+    def _playback_action(self, action, *, retained=None):
+        invoke = lambda: self._playback_action_after_progress(action)
+        if retained is None:
+            self._with_quiet_output(invoke)
+        else:
+            self._with_quiet_output(invoke, retained=retained)
 
     def _playback_action_after_progress(self, action):
         try:
@@ -2561,7 +2572,11 @@ class AudioStudioDialog:
                     raise ValueError('Playback changed while this command was waiting. Choose the command again.')
                 return player.play_index(index, device_id=device)
 
-            self._playback_action(play)
+            # Keep the exact selected PCM source read-only on Windows while
+            # progress audio releases its device. Metadata alone may miss a
+            # same-size write with a deferred filesystem timestamp.
+            retained = player.retain_playlist_recording(index)
+            self._playback_action(play, retained=retained)
         except Exception as exc:
             self._cancel_content_request()
             self._error(exc)

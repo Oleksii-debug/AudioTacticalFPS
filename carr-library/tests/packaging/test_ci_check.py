@@ -61,6 +61,103 @@ class CIEntrypointTests(unittest.TestCase):
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
                                   cwd=root, env=env, capture_output=True, text=True, timeout=60)
 
+    def test_explicit_function_runs_all_parameters_without_collecting_other_functions(self):
+        source = '''import pytest
+@pytest.mark.parametrize('value', [0, 1, 2])
+def test_selected(value): assert value in (0, 1, 2)
+def test_unselected_failure(): assert False
+@pytest.mark.skip(reason='another platform')
+def test_unselected_skip(): pass
+'''
+        result = self.run_fixture(source, 'test_sample.py::test_selected')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('junit_passed=3, failed=0, skipped=0, pytest_exit=0', result.stdout)
+        passed = [line for line in result.stdout.splitlines()
+                  if '::test_selected[' in line and ' PASSED' in line]
+        self.assertEqual(len(passed), 3, result.stdout)
+        self.assertNotIn('test_unselected_failure', result.stdout)
+        self.assertNotIn('test_unselected_skip', result.stdout)
+
+    def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
+        result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('junit_passed=0', result.stdout)
+        self.assertIn('pytest_exit=4', result.stdout)
+        self.assertNotIn('test_other PASSED', result.stdout)
+
+    def test_selected_adverse_outcomes_remain_failed_required_suites(self):
+        variants = (
+            "@pytest.mark.skip(reason='unfinished')\ndef test_selected(): pass\n",
+            "@pytest.mark.xfail(reason='unfinished')\ndef test_selected(): assert False\n",
+            "@pytest.mark.xfail(reason='unfinished', strict=False)\ndef test_selected(): pass\n",
+            "def test_selected(): assert False\n",
+        )
+        for variant in variants:
+            with self.subTest(variant=variant):
+                result = self.run_fixture('import pytest\n' + variant,
+                                          'test_sample.py::test_selected')
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('FAIL: test_sample.py::test_selected:', result.stdout)
+                self.assertNotIn('PASS: test_sample.py::test_selected:', result.stdout)
+
+    def test_selected_function_cannot_hide_one_of_its_parameter_variants(self):
+        source = ("import pytest\n@pytest.mark.parametrize('value', [0, 1, 2])\n"
+                  "def test_selected(value): pass\n")
+        hook = """def pytest_collection_modifyitems(config, items):
+    hidden = [item for item in items if item.name == 'test_selected[2]']
+    items[:] = [item for item in items if item not in hidden]
+    config.hook.pytest_deselected(items=hidden)
+"""
+        result = self.run_fixture(source, 'test_sample.py::test_selected', conftest=hook)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('unexpected deselection', result.stdout)
+
+    def test_non_function_selector_syntax_is_rejected_before_launch(self):
+        spec = importlib.util.spec_from_file_location('selector_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory(prefix='CARR selector syntax ') as temporary:
+            root = Path(temporary).resolve()
+            (root / 'test_sample.py').write_text('def test_ok(): pass\n', encoding='utf-8')
+            with mock.patch.object(runner, 'ROOT', root), \
+                    mock.patch.object(runner, '_run_test_process') as child, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                for suffix in ('', 'TestGroup::test_ok', 'test_ok::test_other',
+                               'test_ok[0]', 'test_ok or test_other', 'test_ok --collect-only',
+                               'test_ok\n', 'test_ok\x00', 'helper', 'test_'):
+                    with self.subTest(suffix=suffix):
+                        self.assertFalse(runner.run_suite('test_sample.py::' + suffix))
+                child.assert_not_called()
+
+    def test_function_selector_retains_existing_path_boundary_and_requires_python_file(self):
+        spec = importlib.util.spec_from_file_location('selector_path_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory(prefix='CARR selector paths ') as temporary:
+            parent = Path(temporary).resolve()
+            root = parent / 'checkout'
+            root.mkdir()
+            (root / 'directory.py').mkdir()
+            (root / 'sample.txt').write_text('def test_ok(): pass\n', encoding='utf-8')
+            outside = parent / 'outside.py'
+            outside.write_text('def test_ok(): pass\n', encoding='utf-8')
+            with mock.patch.object(runner, 'ROOT', root), \
+                    mock.patch.object(runner, '_run_test_process') as child, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                for relative in ('', 'missing.py', 'directory.py', 'sample.txt',
+                                 '../outside.py', str(outside)):
+                    with self.subTest(relative=relative):
+                        self.assertFalse(runner.run_suite(relative + '::test_ok'))
+                child.assert_not_called()
+
+    def test_function_selector_does_not_expand_numeric_loopback_allowlist(self):
+        relative = 'tests/assistant/test_res06_durable_review_handoff.py'
+        result = self.run_fixture('def test_ok(): pass\n', '--allow-loopback',
+                                  relative + '::test_ok', fixture_path=relative)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('numeric loopback is limited to explicit synthetic local HTTP fixtures',
+                      result.stdout)
+
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

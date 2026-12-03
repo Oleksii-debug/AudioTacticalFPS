@@ -98,14 +98,21 @@ class RecordingDevice:
 def parse_devices(raw):
     if not isinstance(raw, bytes) or len(raw) > 512 * 1024:
         raise ValueError('Microphone discovery exceeded its diagnostic allowance.')
-    found, selected, section = {}, None, None
+    found, selected, section, context = {}, None, None, None
     for line in raw.decode('utf-8', errors='strict').splitlines():
-        if 'DirectShow audio devices' in line:
-            section = 'audio'
-        elif 'DirectShow video devices' in line:
-            section = 'video'
+        # Only the DirectShow listing can authorize a microphone identity.
+        owner = re.fullmatch(r'\[dshow @ ([^\]\r\n]+)\]\s*(.*)', line)
+        if owner is None:
+            continue
+        if owner[1] != context:
+            context, selected, section = owner[1], None, None
+        line = owner[2]
+        if line.startswith(('DirectShow audio devices', 'DirectShow video devices')):
+            section = 'audio' if line.startswith('DirectShow audio') else 'video'
+            selected = None
+            continue
         match = re.search(r'"([^"\r\n]+)"\s*\((audio|video)\)\s*$', line)
-        legacy = re.search(r'\]\s+"([^"\r\n]+)"\s*$', line)
+        legacy = re.fullmatch(r'"([^"\r\n]+)"\s*', line)
         if match is not None:
             selected = match[1] if match[2] == 'audio' else None
         elif 'Alternative name' in line:

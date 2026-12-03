@@ -188,12 +188,28 @@ def validate_translation_job(value, *, identity=None):
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
         raise ValueError('Basic v2 does not support an Advanced glossary.')
-    requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)
-                for part, remote in zip(parts, mask) if remote]
+    # Reuse only pure request identities inside this fresh validation call.
+    # Every ordered part and receipt is still checked, including duplicates.
+    # Do not use caller-defined hashing/equality before typed request admission.
+    request_hashes_by_text, part_request_hashes = {}, []
+    for part, remote in zip(parts, mask):
+        if not remote:
+            part_request_hashes.append(None)
+            continue
+        if type(part) is str and part in request_hashes_by_text:
+            fingerprint = request_hashes_by_text[part]
+        else:
+            request = translation_request(profile, part, value['source_language'],
+                                          value['target_language'], glossary=glossary)
+            fingerprint = request.fingerprint(profile)
+            if type(part) is str:
+                request_hashes_by_text[part] = fingerprint
+        part_request_hashes.append(fingerprint)
+    request_hashes = tuple(digest for digest in part_request_hashes if digest is not None)
     approval = approval_from_dict(value['approval'])
     if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
-            or approval.request_hashes != tuple(request.fingerprint(profile) for request in requests)
-            or approval.max_calls != len(requests) or approval.currency != 'USD'
+            or approval.request_hashes != request_hashes
+            or approval.max_calls != len(request_hashes) or approval.currency != 'USD'
             or approval.mode != ('LOCAL_ONLY' if local else 'APPROVED_REMOTE')
             or approval.allow_loopback is not local or local and approval.budget_micros != 0):
         raise ValueError('Translation approval does not match the exact profile, source, languages and call count.')
@@ -220,10 +236,8 @@ def validate_translation_job(value, *, identity=None):
         if output_size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
         if mask[index]:
-            expected = translation_request(profile, parts[index], value['source_language'],
-                                           value['target_language'], glossary=glossary)
             if (not translated.strip() or row['operation_id'] != value['id'] + '_' + str(index)
-                    or row['request_hash'] != expected.fingerprint(profile)):
+                    or row['request_hash'] != part_request_hashes[index]):
                 raise ValueError('A translation receipt does not match its approved request.')
             _hash(row['response_sha256'])
             language_pattern = _ADVANCED_LANGUAGE if advanced or local else _LANGUAGE

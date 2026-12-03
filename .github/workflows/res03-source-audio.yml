@@ -25,11 +25,16 @@ on:
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
+      - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/res03-source-audio.yml'
   pull_request:
@@ -50,11 +55,16 @@ on:
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
+      - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
@@ -137,6 +147,50 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/ui/test_res03_dialogue_cursor_boundaries.py --junitxml=res03-source-results/cursor.xml 2>&1 | tee res03-source-results/cursor.txt
+      - name: Stop final measured dialogue lookup
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_range_cancel.py --junitxml=res03-source-results/dialogue-range.xml 2>&1 | tee res03-source-results/dialogue-range.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-range.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 18, suites
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Stop selected dialogue before destination and project lock
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_admission.py --junitxml=res03-source-results/dialogue-admission.xml 2>&1 | tee res03-source-results/dialogue-admission.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-admission.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 8, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Bind dialogue PCM bytes to exact master receipt
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_pcm_binding.py --junitxml=res03-source-results/dialogue-pcm-binding.xml 2>&1 | tee res03-source-results/dialogue-pcm-binding.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-pcm-binding.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 34, suites
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Exact publication timeline offsets and cancellation
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_timeline.py --junitxml=res03-source-results/publication-timeline.xml 2>&1 | tee res03-source-results/publication-timeline.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-timeline.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 67, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
       - name: Native render cancellation preserves accepted book exports
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
@@ -207,6 +261,17 @@ jobs:
           suites = list(ET.parse('res03-source-results/role-stems.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) >= 35, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites)
+          PY
+      - name: Publication verification receipt and cancellation boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_verify_boundary.py --junitxml=res03-source-results/publication-verify-boundary.xml 2>&1 | tee res03-source-results/publication-verify-boundary.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Two-chapter selective render
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
