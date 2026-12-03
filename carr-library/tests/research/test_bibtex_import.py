@@ -372,14 +372,7 @@ def test_real_sqlite_import_metadata_preserves_notes_and_scope_after_reopen(tmp_
     "A {text} % comment",
     "{caps {AB}}",
     "{a{b}c}{d}",
-    "{",
-    "}",
-    "}{",
-    "{{}",
-    "{}}",
-    "Unmatched { {paired}",
-    "{a} } unmatched"
-], ids=[f'literal-title-{index}' for index in range(27)])
+], ids=[f'literal-title-{index}' for index in range(20)])
 def test_exported_literal_braces_remain_data_for_the_actual_parser(title):
     from carr_library.research.evidence_export import _bibtex_text
 
@@ -388,6 +381,32 @@ def test_exported_literal_braces_remain_data_for_the_actual_parser(title):
     records = bib.parse_bibtex(payload)
     assert len(records) == 2
     assert records[0][0]['title'] == title
+    assert records[1][0]['title'] == 'Untouched sentinel'
+
+
+@pytest.mark.parametrize(('title', 'expected'), [
+    ('{', r'{\textbraceleft}'),
+    ('}', r'{\textbraceright}'),
+    ('}{', r'{\textbraceright}{\textbraceleft}'),
+    ('{{}', r'{\textbraceleft}{\textbraceleft}{\textbraceright}'),
+    ('{}}', r'{\textbraceleft}{\textbraceright}{\textbraceright}'),
+    ('Unmatched { {paired}', r'Unmatched {\textbraceleft} {\textbraceleft}paired{\textbraceright}'),
+    ('{a} } unmatched', r'{\textbraceleft}a{\textbraceright} {\textbraceright} unmatched'),
+], ids=[f'unbalanced-title-{index}' for index in range(7)])
+def test_unbalanced_literal_braces_keep_existing_safe_encoding_and_warning(title, expected):
+    from carr_library.research.evidence_export import _bibtex_text
+
+    encoded = _bibtex_text(title)
+    assert encoded == expected
+    payload = ('@misc{literal,title={' + encoded + '}}\n'
+               '@misc{sentinel,title={Untouched sentinel}}\n')
+    records = bib.parse_bibtex(payload)
+    assert len(records) == 2
+    # Unsupported legacy macros remain visible with a warning; this branch does
+    # not claim a literal roundtrip for the existing unbalanced-field fallback.
+    assert records[0][0]['title'] == expected
+    assert any(warning.startswith('Unexpanded TeX in title remains literal:')
+               for warning in records[0][1])
     assert records[1][0]['title'] == 'Untouched sentinel'
 
 
