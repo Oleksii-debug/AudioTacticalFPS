@@ -1,0 +1,66 @@
+name: Inspect original dev4 native failure privately
+on:
+  push:
+    branches: [resonance/inspect-dev4-first-native-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-inspect-dev4-first-native.yml
+      - carr-library/scripts/inspect_dev4_native_failure.py
+permissions:
+  contents: read
+concurrency:
+  group: resonance-inspect-dev4-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inspect-private-failure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Exact data-only reader and existing complete private-boundary contracts
+        shell: bash
+        run: |
+          python -I -B - <<'PY'
+          import ast,importlib.util,os,pathlib,subprocess,sys,unittest
+          root = pathlib.Path.cwd().resolve(strict=True)
+          commit = os.environ['GITHUB_SHA']
+          assert subprocess.check_output(['git','--no-replace-objects','rev-parse','HEAD'],text=True).strip() == commit
+          subprocess.check_call(['git','--no-replace-objects','diff','--exit-code','HEAD','--'])
+          for name in ('scripts/inspect_dev4_native_failure.py','scripts/materialize_supplied_asr_inputs.py',
+                       'scripts/publish_owner_draft.py','scripts/inspect_dev4_owner_metadata.py',
+                       'tests/packaging/test_owner_draft_delivery.py','tests/packaging/test_supplied_asr_owner_inputs.py',
+                       'tests/packaging/test_dev4_metadata_inspection.py'):
+              path = root/'carr-library'/name
+              raw = path.read_bytes()
+              assert raw == subprocess.check_output(['git','--no-replace-objects','show',commit+':carr-library/'+name])
+              ast.parse(raw,filename=name,feature_version=(3,11))
+              compile(raw,name,'exec',dont_inherit=True)
+          for index,(name,count) in enumerate((
+                  ('test_owner_draft_delivery.py',13),('test_supplied_asr_owner_inputs.py',8),
+                  ('test_dev4_metadata_inspection.py',8))):
+              path = root/'carr-library/tests/packaging'/name
+              spec = importlib.util.spec_from_file_location('dev4_failure_boundary_'+str(index),path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases() == count
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and not result.skipped and result.testsRun == count
+          print('PASS: exact reader and all29 private-boundary contracts before access.')
+          PY
+      - name: Verify original diagnostic archive and retain selected records only in a private body
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B carr-library/scripts/inspect_dev4_native_failure.py --qualification-root "$GITHUB_WORKSPACE" --qualification-commit "$GITHUB_SHA"
