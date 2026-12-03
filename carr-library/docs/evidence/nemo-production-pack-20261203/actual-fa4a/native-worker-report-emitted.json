@@ -1,0 +1,1131 @@
+{
+  "application_build_install": "NOT_RUN",
+  "cases": [
+    {
+      "asr_inference": "NOT_RUN",
+      "duration_ms": 30000,
+      "elapsed_seconds": 3.0319999999999823,
+      "export_files": 6,
+      "functional_execution": "PASS",
+      "input_project_unchanged": true,
+      "intervals": 15,
+      "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+      "media_unchanged": true,
+      "name": "ami-public",
+      "native_observation_sha256": "332f1af759273c809e7c936f18dd22a5cb8c05ad7e7fb5f7867730701f66c84e",
+      "project_sha256": "338839b91f6d4216241daf21f622aecdc5251d7877c6d643af4007525d5a5623",
+      "runtime": {
+        "decoded_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+        "engine": "nemo-diarization",
+        "executable_sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30",
+        "manifest_sha256": "a27b263ecbf74cbeba510cc464d404dca4152b7c4a5de57da1ed4e12a9033a38",
+        "model_id": "nvidia/Nemotron-3-Diarization",
+        "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+        "protocol": "nemo-speech-diarize/1",
+        "rttm_sha256": "cbcbc789c80d88a9bb13d9dade59a3d5df64ee75fa66ce5b7a4fa0ad1a58c244"
+      },
+      "save_reopen_export": "PASS",
+      "silence_control": false,
+      "silence_no_intervals": null,
+      "speakers": [
+        "speaker_1",
+        "speaker_2",
+        "speaker_3"
+      ],
+      "status": "PASS",
+      "synthetic_timed_text": true
+    },
+    {
+      "asr_inference": "NOT_RUN",
+      "duration_ms": 5000,
+      "elapsed_seconds": 1.7340000000000373,
+      "export_files": 6,
+      "functional_execution": "PASS",
+      "input_project_unchanged": true,
+      "intervals": 0,
+      "media_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+      "media_unchanged": true,
+      "name": "silence-control",
+      "native_observation_sha256": "c78962e6fb7ebb44ebf97772e4ffad6863abdb5034fc5f56428c07282e619d3e",
+      "project_sha256": "c2db50abea3c97a803eee6b601732773ddab03333f98c7cf27c4cbf89dc489d2",
+      "runtime": {
+        "decoded_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+        "engine": "nemo-diarization",
+        "executable_sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30",
+        "manifest_sha256": "a27b263ecbf74cbeba510cc464d404dca4152b7c4a5de57da1ed4e12a9033a38",
+        "model_id": "nvidia/Nemotron-3-Diarization",
+        "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+        "protocol": "nemo-speech-diarize/1",
+        "rttm_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "save_reopen_export": "PASS",
+      "silence_control": true,
+      "silence_no_intervals": true,
+      "speakers": [],
+      "status": "PASS",
+      "synthetic_timed_text": true
+    }
+  ],
+  "cpu_preflight": {
+    "api": "Kernel32.IsProcessorFeaturePresent",
+    "features": {
+      "39": true,
+      "40": true
+    },
+    "full_x86_64_v3_validation": "NOT_PERFORMED",
+    "verified": "AVX_AND_AVX2_AVAILABLE"
+  },
+  "diagnostic": {
+    "process": {
+      "command": [
+        "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+        "diarize",
+        "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Публічний-запис-😀\\fixture\\ami_en2002d_2162_5.wav",
+        "--model",
+        "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀\\model\\Nemotron-3-Diarization.q8_0.gguf",
+        "--backend",
+        "cpu",
+        "--preset",
+        "v3-offline",
+        "--no-batching",
+        "--format",
+        "rttm",
+        "--recording-id",
+        "ami_en2002d_2162_5"
+      ],
+      "elapsed_seconds": 1.656000000000006,
+      "exit_code": 0,
+      "owned_family_settled": true,
+      "stderr": {
+        "bytes": 79,
+        "path": "derived-native-stderr.log",
+        "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a"
+      },
+      "stdout": {
+        "bytes": 1091,
+        "path": "derived-native-stdout.log",
+        "sha256": "de5cacf945eb6b5e7c4bc5fca021829e3eb80509fdb45d7bcaf678d3ac734f17"
+      }
+    },
+    "quality_gate": "NOT_DEFINED",
+    "runtime_identity": "ACTUAL_PRODUCTION_PREPARED_UTF8_PACK",
+    "score": {
+      "acceptance": "NOT_CERTIFIED",
+      "duration_ms": 30000,
+      "hypothesis_origin": "observed_output",
+      "hypothesis_sha256": "65a2e9e368bfd93c47ac2446a830b314afebcccd3c21bf7089a4f80439aa1e05",
+      "inference": "NOT_RUN",
+      "listening": "NOT_RUN",
+      "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+      "metrics": {
+        "cue_timing": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        },
+        "der": {
+          "result": {
+            "collar_ms": 0,
+            "confusion_speaker_ms": 2880,
+            "correct_speaker_ms": 20002,
+            "der": 0.33704445334401284,
+            "duration_ms": 30000,
+            "error_speaker_ms": 8416,
+            "false_alarm_speaker_ms": 3448,
+            "hypothesis_speaker_ms": 26330,
+            "hypothesis_speakers": 3,
+            "hypothesis_to_reference": {
+              "speaker_1": "FEO070",
+              "speaker_2": "MEE073",
+              "speaker_3": "MEE071"
+            },
+            "missed_speaker_ms": 2088,
+            "overlap_scored": true,
+            "reference_overlap_ms": 1210,
+            "reference_speaker_ms": 24970,
+            "reference_speakers": 3
+          },
+          "status": "MEASURED"
+        },
+        "wer": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        }
+      },
+      "native_accessibility": "NOT_RUN",
+      "pcm_verification": {
+        "acceptance": "NOT_CERTIFIED",
+        "bits_per_sample": 16,
+        "channels": 1,
+        "duration_ms": 30000,
+        "frames": 480000,
+        "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+        "sample_rate_hz": 16000,
+        "schema": "res07-pcm-observation-v1",
+        "verification": "PCM_STRUCTURE_HASH_DURATION"
+      },
+      "reference_origin": "independent_review",
+      "reference_sha256": "9de1764d77b06cb396271ff481ecb517a384ef5543e68d5daa1c2dec5f752f74",
+      "schema": "res07-score-v1"
+    },
+    "source_code_modified": false
+  },
+  "firewall_after": {
+    "enforced": false,
+    "observed": {
+      "profiles_enabled": [
+        true,
+        true,
+        true
+      ],
+      "program": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\??????????-??????????-??\\?????-??????-??\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+      "rule_active": true,
+      "service_running": true
+    },
+    "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"
+  },
+  "firewall_before": {
+    "enforced": false,
+    "observed": {
+      "profiles_enabled": [
+        true,
+        true,
+        true
+      ],
+      "program": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\??????????-??????????-??\\?????-??????-??\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+      "rule_active": true,
+      "service_running": true
+    },
+    "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"
+  },
+  "firewall_cleanup": {
+    "observed": {
+      "absent": true,
+      "name": "RES07-Native-b98fb207803f49c4949d17fce382927d"
+    },
+    "process": {
+      "command": [
+        "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$ErrorActionPreference='Stop';[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false);$all=@(Get-NetFirewallRule -PolicyStore PersistentStore -ErrorAction Stop);if($all.Count -gt 10000){throw 'Firewall inventory exceeds the task bound'};$rows=@($all|Where-Object {$_.Name -ceq $env:NEMO_UTF8_RULE});if($rows.Count -gt 1){throw 'Ambiguous exact task firewall name'};foreach($r in $rows){$p=$r|Get-NetFirewallApplicationFilter;$same=[string]::Equals([IO.Path]::GetFullPath([string]$p.Program),[IO.Path]::GetFullPath($env:NEMO_UTF8_EXE),[StringComparison]::OrdinalIgnoreCase);if(!$same -or [string]$r.Direction -ne 'Outbound' -or [string]$r.Action -ne 'Block'){throw 'Exact task firewall ownership differs'};Remove-NetFirewallRule -Name $env:NEMO_UTF8_RULE -ErrorAction Stop};$after=@(Get-NetFirewallRule -PolicyStore PersistentStore -ErrorAction Stop);if($after.Count -gt 10000){throw 'Firewall inventory exceeds the task bound'};$left=@($after|Where-Object {$_.Name -ceq $env:NEMO_UTF8_RULE});if($left.Count -ne 0){throw 'Exact task firewall rule remains'};@{absent=$true;name=$env:NEMO_UTF8_RULE}|ConvertTo-Json -Compress"
+      ],
+      "elapsed_seconds": 1.4219999999999686,
+      "exit_code": 0,
+      "owned_family_settled": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "firewall-remove-stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 72,
+        "path": "firewall-remove-stdout.log",
+        "sha256": "f81f0ec220fe15353b4c7957462a92a4c8af864e3320932746a9fe94b9f37f2a"
+      },
+      "system_executable": {
+        "authority": "GetSystemDirectoryW",
+        "file_after": {
+          "bytes": 450560,
+          "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+        },
+        "file_before": {
+          "bytes": 450560,
+          "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+        },
+        "module_search_environment": {
+          "parent_environment_changed": false,
+          "passed_to_child": false,
+          "removed": [
+            {
+              "bytes": 359,
+              "name": "PSMODULEPATH",
+              "sha256": "fd4d6623b1d2dd83d73c5c7d52bb5ec06cb61fd63ad5f1e4d174e19a4d6391d5",
+              "value": "C:\\Users\\runneradmin\\Documents\\PowerShell\\Modules;C:\\Program Files\\PowerShell\\Modules;c:\\program files\\powershell\\7\\Modules;C:\\\\Modules\\az_15.6.1;C:\\Users\\packer\\Documents\\WindowsPowerShell\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules;C:\\Program Files\\Microsoft SQL Server\\130\\Tools\\PowerShell\\Modules\\"
+            }
+          ],
+          "rule": "REMOVE_CASE_INSENSITIVE_PSMODULEPATH_FROM_CHILD_ONLY"
+        },
+        "observed_after": {
+          "bytes": 450560,
+          "ctime_ns": 1792922310181340400,
+          "device": 2695480082,
+          "file_attributes": 32,
+          "general_owned_input_admissible": false,
+          "inode": 281474976769205,
+          "links": 2,
+          "mode": 33279,
+          "mtime_ns": 1792922310181340400,
+          "regular": true
+        },
+        "observed_before": {
+          "bytes": 450560,
+          "ctime_ns": 1792922310181340400,
+          "device": 2695480082,
+          "file_attributes": 32,
+          "general_owned_input_admissible": false,
+          "inode": 281474976769205,
+          "links": 2,
+          "mode": 33279,
+          "mtime_ns": 1792922310181340400,
+          "regular": true
+        },
+        "path": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "schema": 1,
+        "scope": "FIXED_WINDOWS_SYSTEM_POWERSHELL_ONLY",
+        "status": "PASS"
+      }
+    }
+  },
+  "firewall_create": {
+    "absence_process": {
+      "command": [
+        "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$ErrorActionPreference='Stop';[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false);$all=@(Get-NetFirewallRule -PolicyStore PersistentStore -ErrorAction Stop);if($all.Count -gt 10000){throw 'Firewall inventory exceeds the task bound'};$rows=@($all|Where-Object {$_.Name -ceq $env:NEMO_UTF8_RULE});if($rows.Count -ne 0){throw 'The exact new firewall name already exists'};@{absent=$true;name=$env:NEMO_UTF8_RULE}|ConvertTo-Json -Compress"
+      ],
+      "elapsed_seconds": 2.2040000000000077,
+      "exit_code": 0,
+      "owned_family_settled": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "firewall-absence-stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 72,
+        "path": "firewall-absence-stdout.log",
+        "sha256": "f81f0ec220fe15353b4c7957462a92a4c8af864e3320932746a9fe94b9f37f2a"
+      },
+      "system_executable": {
+        "authority": "GetSystemDirectoryW",
+        "file_after": {
+          "bytes": 450560,
+          "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+        },
+        "file_before": {
+          "bytes": 450560,
+          "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+        },
+        "module_search_environment": {
+          "parent_environment_changed": false,
+          "passed_to_child": false,
+          "removed": [
+            {
+              "bytes": 359,
+              "name": "PSMODULEPATH",
+              "sha256": "fd4d6623b1d2dd83d73c5c7d52bb5ec06cb61fd63ad5f1e4d174e19a4d6391d5",
+              "value": "C:\\Users\\runneradmin\\Documents\\PowerShell\\Modules;C:\\Program Files\\PowerShell\\Modules;c:\\program files\\powershell\\7\\Modules;C:\\\\Modules\\az_15.6.1;C:\\Users\\packer\\Documents\\WindowsPowerShell\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules;C:\\Program Files\\Microsoft SQL Server\\130\\Tools\\PowerShell\\Modules\\"
+            }
+          ],
+          "rule": "REMOVE_CASE_INSENSITIVE_PSMODULEPATH_FROM_CHILD_ONLY"
+        },
+        "observed_after": {
+          "bytes": 450560,
+          "ctime_ns": 1792922310181340400,
+          "device": 2695480082,
+          "file_attributes": 32,
+          "general_owned_input_admissible": false,
+          "inode": 281474976769205,
+          "links": 2,
+          "mode": 33279,
+          "mtime_ns": 1792922310181340400,
+          "regular": true
+        },
+        "observed_before": {
+          "bytes": 450560,
+          "ctime_ns": 1792922310181340400,
+          "device": 2695480082,
+          "file_attributes": 32,
+          "general_owned_input_admissible": false,
+          "inode": 281474976769205,
+          "links": 2,
+          "mode": 33279,
+          "mtime_ns": 1792922310181340400,
+          "regular": true
+        },
+        "path": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "schema": 1,
+        "scope": "FIXED_WINDOWS_SYSTEM_POWERSHELL_ONLY",
+        "status": "PASS"
+      }
+    },
+    "available": true,
+    "creation_attempted": true,
+    "process": {
+      "command": [
+        "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$ErrorActionPreference='Stop';[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false);New-NetFirewallRule -Name $env:NEMO_UTF8_RULE -DisplayName $env:NEMO_UTF8_RULE -Direction Outbound -Action Block -Program $env:NEMO_UTF8_EXE -Profile Any -Enabled True -ErrorAction Stop|Out-Null;@{created=$true;name=$env:NEMO_UTF8_RULE;program=$env:NEMO_UTF8_EXE}|ConvertTo-Json -Compress"
+      ],
+      "elapsed_seconds": 0.9370000000000118,
+      "exit_code": 0,
+      "owned_family_settled": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "firewall-create-stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 284,
+        "path": "firewall-create-stdout.log",
+        "sha256": "add8e24ca857feed62e048186006cea9e11582a93c6c1b6f76697dea14c36907"
+      },
+      "system_executable": {
+        "authority": "GetSystemDirectoryW",
+        "file_after": {
+          "bytes": 450560,
+          "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+        },
+        "file_before": {
+          "bytes": 450560,
+          "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+        },
+        "module_search_environment": {
+          "parent_environment_changed": false,
+          "passed_to_child": false,
+          "removed": [
+            {
+              "bytes": 359,
+              "name": "PSMODULEPATH",
+              "sha256": "fd4d6623b1d2dd83d73c5c7d52bb5ec06cb61fd63ad5f1e4d174e19a4d6391d5",
+              "value": "C:\\Users\\runneradmin\\Documents\\PowerShell\\Modules;C:\\Program Files\\PowerShell\\Modules;c:\\program files\\powershell\\7\\Modules;C:\\\\Modules\\az_15.6.1;C:\\Users\\packer\\Documents\\WindowsPowerShell\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules;C:\\Program Files\\Microsoft SQL Server\\130\\Tools\\PowerShell\\Modules\\"
+            }
+          ],
+          "rule": "REMOVE_CASE_INSENSITIVE_PSMODULEPATH_FROM_CHILD_ONLY"
+        },
+        "observed_after": {
+          "bytes": 450560,
+          "ctime_ns": 1792922310181340400,
+          "device": 2695480082,
+          "file_attributes": 32,
+          "general_owned_input_admissible": false,
+          "inode": 281474976769205,
+          "links": 2,
+          "mode": 33279,
+          "mtime_ns": 1792922310181340400,
+          "regular": true
+        },
+        "observed_before": {
+          "bytes": 450560,
+          "ctime_ns": 1792922310181340400,
+          "device": 2695480082,
+          "file_attributes": 32,
+          "general_owned_input_admissible": false,
+          "inode": 281474976769205,
+          "links": 2,
+          "mode": 33279,
+          "mtime_ns": 1792922310181340400,
+          "regular": true
+        },
+        "path": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "schema": 1,
+        "scope": "FIXED_WINDOWS_SYSTEM_POWERSHELL_ONLY",
+        "status": "PASS"
+      }
+    }
+  },
+  "general_quality": "NOT_CERTIFIED",
+  "kind": "nemo-production-pack-native-qualification",
+  "listening": "NOT_RUN",
+  "native_inference": "ACTUAL_PRODUCTION_PACK_MODEL",
+  "original_public_pack_unchanged": true,
+  "os_network_isolation": false,
+  "os_network_isolation_scope": "EXACT_PRIMARY_PREPARED_EXECUTABLE_ONLY",
+  "paths": {
+    "library": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Бібліотека-😀",
+    "media": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Публічний-запис-😀\\fixture\\ami_en2002d_2162_5.wav",
+    "model": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀\\model\\Nemotron-3-Diarization.q8_0.gguf",
+    "pack": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀"
+  },
+  "phase": "complete",
+  "prior_public_observation": {
+    "evidence": "8d10ee40cbb8e0addc9dd8b74e1420cc653a7108",
+    "job": 144514654969,
+    "run": 47179551152,
+    "scope": "PRIOR_PUBLIC_ASSET_IDENTITY_ONLY; NOT_CURRENT_PRODUCT_QUALIFICATION",
+    "source": "277df095556bb301d578a1277a1205df15087159"
+  },
+  "private_recording_input": false,
+  "product_source": {
+    "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+    "driver_sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb",
+    "mode": "source",
+    "modules": {
+      "carr-library/src/carr_library/audio/capture_process.py": {
+        "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+        "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+      },
+      "carr-library/src/carr_library/audio/media_worker.py": {
+        "git_blob": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+        "sha256": "24e1c28b2325a0224d0fb06ca9b2d6b22c052d9aab2e8e320a35e3ad577eba53"
+      },
+      "carr-library/src/carr_library/audio/model_manifest.py": {
+        "git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc",
+        "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+      },
+      "carr-library/src/carr_library/transcription_diarization.py": {
+        "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+        "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3"
+      },
+      "carr-library/src/carr_library/transcription_subtitles.py": {
+        "git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+        "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b"
+      }
+    }
+  },
+  "production_pack_unchanged": true,
+  "production_preparation": {
+    "actual_api": "packaging.prepare_nemo_diarization.prepare",
+    "complete_manifest_sha256": "a27b263ecbf74cbeba510cc464d404dca4152b7c4a5de57da1ed4e12a9033a38",
+    "derivation": {
+      "derived": {
+        "bytes": 1867264,
+        "sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30"
+      },
+      "derived_pe": {
+        "embedded_certificate_directory": [
+          0,
+          0
+        ],
+        "entry_point": 1379188,
+        "imports": [
+          {
+            "bytes": 480,
+            "directory": 1,
+            "rva": 1752212,
+            "sha256": "89c858d33df82d6682c7bf7920ffd7f1777722478184e7fa87b9afdbbb6c7405"
+          },
+          {
+            "bytes": 0,
+            "directory": 13,
+            "rva": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "machine": "AMD64",
+        "non_resource_sections": [
+          {
+            "bytes": 1433088,
+            "name": ".text",
+            "rva": 4096,
+            "sha256": "9ad1c66dcc03889da228ff9a551d8868fcb9037998420b0776f39a35c46380db",
+            "virtual_bytes": 1432635
+          },
+          {
+            "bytes": 335872,
+            "name": ".rdata",
+            "rva": 1437696,
+            "sha256": "08c13d6e88838bc09370afb5e564d3b14418d3e9944a7319addafe574e77b479",
+            "virtual_bytes": 335710
+          },
+          {
+            "bytes": 46080,
+            "name": ".data",
+            "rva": 1773568,
+            "sha256": "6540f9f8d0b318048cc284fc78c57e3a443b844f4eb6f0aaba8afd9665fa2793",
+            "virtual_bytes": 48392
+          },
+          {
+            "bytes": 45568,
+            "name": ".pdata",
+            "rva": 1822720,
+            "sha256": "f4fac0716306f9eb68b2e5fc1858f97ae1df5220434c73c6e7ba203084e71f63",
+            "virtual_bytes": 45336
+          },
+          {
+            "bytes": 4608,
+            "name": ".reloc",
+            "rva": 1875968,
+            "sha256": "1a9252784a22ee358c7275e51aed68e9b7a79e66abc558fe9e29a88d54ad370d",
+            "virtual_bytes": 4384
+          }
+        ],
+        "resources": [
+          {
+            "bytes": 587,
+            "codepage": 1252,
+            "language": 1033,
+            "name": 1,
+            "sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4",
+            "type": 24
+          }
+        ]
+      },
+      "kind": "nemo-utf8-pack-derivation",
+      "manifest": {
+        "codepage": {
+          "derived": 1252,
+          "native_after": 1252,
+          "native_before": 1252,
+          "original": 0
+        },
+        "derived_bytes": 587,
+        "derived_sha256": "cd160e25588bfd145f18b844c70e4f63bf58ae97893b1f66300e8e1abd2e05d4",
+        "derived_utf8": "<?xml version='1.0' encoding='utf-8'?>\n<ns0:assembly xmlns:ns0=\"urn:schemas-microsoft-com:asm.v1\" xmlns:ns1=\"urn:schemas-microsoft-com:asm.v3\" xmlns:ns2=\"http://schemas.microsoft.com/SMI/2019/WindowsSettings\" manifestVersion=\"1.0\">\n  <ns1:trustInfo>\n    <ns1:security>\n      <ns1:requestedPrivileges>\n        <ns1:requestedExecutionLevel level=\"asInvoker\" uiAccess=\"false\" />\n      </ns1:requestedPrivileges>\n    </ns1:security>\n  </ns1:trustInfo>\n<ns1:application><ns1:windowsSettings><ns2:activeCodePage>UTF-8</ns2:activeCodePage></ns1:windowsSettings></ns1:application></ns0:assembly>",
+        "language": 1033,
+        "name": 1,
+        "original_base64": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnIHN0YW5kYWxvbmU9J3llcyc/Pg0KPGFzc2VtYmx5IHhtbG5zPSd1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOmFzbS52MScgbWFuaWZlc3RWZXJzaW9uPScxLjAnPg0KICA8dHJ1c3RJbmZvIHhtbG5zPSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOmFzbS52MyI+DQogICAgPHNlY3VyaXR5Pg0KICAgICAgPHJlcXVlc3RlZFByaXZpbGVnZXM+DQogICAgICAgIDxyZXF1ZXN0ZWRFeGVjdXRpb25MZXZlbCBsZXZlbD0nYXNJbnZva2VyJyB1aUFjY2Vzcz0nZmFsc2UnIC8+DQogICAgICA8L3JlcXVlc3RlZFByaXZpbGVnZXM+DQogICAgPC9zZWN1cml0eT4NCiAgPC90cnVzdEluZm8+DQo8L2Fzc2VtYmx5Pg0K",
+        "original_bytes": 381,
+        "original_sha256": "4bb79dcea0a901f7d9eac5aa05728ae92acb42e0cb22e5dd14134f4421a3d8df",
+        "type": 24
+      },
+      "native_execution": "NOT_RUN",
+      "original": {
+        "bytes": 1866752,
+        "sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e"
+      },
+      "original_pe": {
+        "embedded_certificate_directory": [
+          0,
+          0
+        ],
+        "entry_point": 1379188,
+        "imports": [
+          {
+            "bytes": 480,
+            "directory": 1,
+            "rva": 1752212,
+            "sha256": "89c858d33df82d6682c7bf7920ffd7f1777722478184e7fa87b9afdbbb6c7405"
+          },
+          {
+            "bytes": 0,
+            "directory": 13,
+            "rva": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "machine": "AMD64",
+        "non_resource_sections": [
+          {
+            "bytes": 1433088,
+            "name": ".text",
+            "rva": 4096,
+            "sha256": "9ad1c66dcc03889da228ff9a551d8868fcb9037998420b0776f39a35c46380db",
+            "virtual_bytes": 1432635
+          },
+          {
+            "bytes": 335872,
+            "name": ".rdata",
+            "rva": 1437696,
+            "sha256": "08c13d6e88838bc09370afb5e564d3b14418d3e9944a7319addafe574e77b479",
+            "virtual_bytes": 335710
+          },
+          {
+            "bytes": 46080,
+            "name": ".data",
+            "rva": 1773568,
+            "sha256": "6540f9f8d0b318048cc284fc78c57e3a443b844f4eb6f0aaba8afd9665fa2793",
+            "virtual_bytes": 48392
+          },
+          {
+            "bytes": 45568,
+            "name": ".pdata",
+            "rva": 1822720,
+            "sha256": "f4fac0716306f9eb68b2e5fc1858f97ae1df5220434c73c6e7ba203084e71f63",
+            "virtual_bytes": 45336
+          },
+          {
+            "bytes": 4608,
+            "name": ".reloc",
+            "rva": 1875968,
+            "sha256": "1a9252784a22ee358c7275e51aed68e9b7a79e66abc558fe9e29a88d54ad370d",
+            "virtual_bytes": 4384
+          }
+        ],
+        "resources": [
+          {
+            "bytes": 381,
+            "codepage": 0,
+            "language": 1033,
+            "name": 1,
+            "sha256": "4bb79dcea0a901f7d9eac5aa05728ae92acb42e0cb22e5dd14134f4421a3d8df",
+            "type": 24
+          }
+        ]
+      },
+      "preservation": "EXACT_NON_RESOURCE_SECTIONS_AND_OTHER_RESOURCES",
+      "schema": 1,
+      "signatures": {
+        "first": {
+          "signature_type": "None",
+          "signer_present": false,
+          "status": "NotSigned",
+          "timestamp_present": false
+        },
+        "observer": {
+          "authority": "NATIVE_SYSTEM_POWERSHELL_AUTHENTICODE",
+          "executable": {
+            "bytes": 450560,
+            "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+          }
+        },
+        "original": {
+          "signature_type": "None",
+          "signer_present": false,
+          "status": "NotSigned",
+          "timestamp_present": false
+        },
+        "second": {
+          "signature_type": "None",
+          "signer_present": false,
+          "status": "NotSigned",
+          "timestamp_present": false
+        }
+      },
+      "sources": {
+        "manifest_helper_sha256": "5d12ee2d0792a820b743200885e41f6f7ed6ab4eb3868468115c384f700a1001",
+        "recipe_sha256": "2119af7a30f8782de52b3c9a5127321d6d51b9ce4aabd4c18998473c21c35632"
+      },
+      "status": "DERIVED_ONLY",
+      "two_independent_copies_equal": true,
+      "unicode_model_path": "NOT_RUN"
+    },
+    "elapsed_seconds": 10.343000000000018,
+    "native_execution_by_preparer": "NOT_RUN",
+    "preparer_source": {
+      "bytes": 20165,
+      "git_blob": "bc3e69d40a380801d14dbb470006a7570abcd03a",
+      "path": "carr-library/packaging/prepare_nemo_diarization.py",
+      "sha256": "996de2013d698bdce011189e569a4bf86c262b3400f444fd63e1b15f649a49eb"
+    },
+    "result": {
+      "bytes": 140192017,
+      "files": 88,
+      "manifest_sha256": "a27b263ecbf74cbeba510cc464d404dca4152b7c4a5de57da1ed4e12a9033a38",
+      "native_execution_by_preparer": "NOT_RUN",
+      "native_execution_scope": "NEMO_ENGINE_ONLY",
+      "native_resource_update": "TWO_MATCHING_COPIES_VERIFIED",
+      "native_signature_observation": "ORIGINAL_AND_TWO_COPIES_NOT_SIGNED",
+      "output": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀",
+      "product_adapter_execution": "NOT_RUN",
+      "runtime_derivation": {
+        "derived": {
+          "bytes": 1867264,
+          "sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30"
+        },
+        "original": {
+          "bytes": 1866752,
+          "sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e"
+        },
+        "receipt": "provenance/nemo-utf8-derivation.json",
+        "sha256": "182ce0055dfea2554de1afb63e211c05c4c50573e5ea730e71c4ec01e44824f2"
+      },
+      "runtime_variant": "windows-utf8-manifest-v1",
+      "status": "PREPARED"
+    },
+    "runtime": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Пакет-моделі-😀",
+    "source_stage": "D:\\a\\_temp\\res07-nemo-production-pack-owned-work\\Українська-бібліотека-😀\\Вхідні-активи-😀",
+    "stage_unchanged": true,
+    "unchanged_non_executable_payloads": true
+  },
+  "production_runtime_admission": "NOT_GRANTED",
+  "public_media_unchanged": true,
+  "schema": 1,
+  "source_after": {
+    "identity": {
+      "application_build_install": "NOT_RUN",
+      "control": {
+        "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "commit": "fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3",
+        "source": "ed9db0759057b591854331c88e13ac1c802b4c69",
+        "tree": "410f16d2561004e1bbfeeb0cb89b611cedbc774a"
+      },
+      "helpers": {
+        "carr-library/scripts/qualify_nemo_production_pack.py": {
+          "bytes": 51425,
+          "git_blob": "129f436c054218735220d4e905d5c9128957d4de",
+          "path": "carr-library/scripts/qualify_nemo_production_pack.py",
+          "sha256": "8f89b756c3dc0fb7771652cd7f95a0fe57150971d7e1a081f514ddd6857f1c42"
+        }
+      },
+      "platform": "win32",
+      "product": {
+        "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+        "source": "ed9db0759057b591854331c88e13ac1c802b4c69",
+        "tree": "6e7af253bee6346a615c36d643c7455089bfd428"
+      },
+      "product_files": {
+        "carr-library/packaging/nemo_utf8_pack.py": {
+          "bytes": 27777,
+          "git_blob": "31f6411febbe01eb2f2aa2740e4f3ec2e998fe89",
+          "path": "carr-library/packaging/nemo_utf8_pack.py",
+          "sha256": "2119af7a30f8782de52b3c9a5127321d6d51b9ce4aabd4c18998473c21c35632"
+        },
+        "carr-library/packaging/prepare_nemo_diarization.py": {
+          "bytes": 20165,
+          "git_blob": "bc3e69d40a380801d14dbb470006a7570abcd03a",
+          "path": "carr-library/packaging/prepare_nemo_diarization.py",
+          "sha256": "996de2013d698bdce011189e569a4bf86c262b3400f444fd63e1b15f649a49eb"
+        },
+        "carr-library/scripts/ci_check.py": {
+          "bytes": 20804,
+          "git_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81",
+          "path": "carr-library/scripts/ci_check.py",
+          "sha256": "3db69a3e5709ee20ad8104aa5979e6cdcdd15d2856df261065ba2695e70681f3"
+        },
+        "carr-library/scripts/nemo_utf8_manifest.py": {
+          "bytes": 29947,
+          "git_blob": "74c323150e3b8f044308236d175037866dd924b4",
+          "path": "carr-library/scripts/nemo_utf8_manifest.py",
+          "sha256": "5d12ee2d0792a820b743200885e41f6f7ed6ab4eb3868468115c384f700a1001"
+        },
+        "carr-library/scripts/qualification/res07/native_diarization_probe.py": {
+          "bytes": 31465,
+          "git_blob": "fea0a8354f881c96510dd3f14ef1973eaee27b9e",
+          "path": "carr-library/scripts/qualification/res07/native_diarization_probe.py",
+          "sha256": "11aa11e27d74949fbf570480c0040f284a101577914686dab5a592139f499db0"
+        },
+        "carr-library/scripts/qualification/res07/product_diarization_probe.py": {
+          "bytes": 15743,
+          "git_blob": "f5e57c69cdbbb23ebafd1ae90382f59d8ea343e4",
+          "path": "carr-library/scripts/qualification/res07/product_diarization_probe.py",
+          "sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb"
+        },
+        "carr-library/src/carr_library/transcription_diarization.py": {
+          "bytes": 21568,
+          "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+          "path": "carr-library/src/carr_library/transcription_diarization.py",
+          "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3"
+        },
+        "carr-library/tests/packaging/test_nemo_diarization_package.py": {
+          "bytes": 15493,
+          "git_blob": "53f5c3103f1444788e34f93a5fafc576480cc6b1",
+          "path": "carr-library/tests/packaging/test_nemo_diarization_package.py",
+          "sha256": "472e47963bc096e4f77d3303e1be9afc44893b6983dd1d8bdb9943fb0a91eb5c"
+        },
+        "carr-library/tests/packaging/test_nemo_utf8_manifest.py": {
+          "bytes": 30491,
+          "git_blob": "b930f0c681afa76d07435475c5689536bcc8fa47",
+          "path": "carr-library/tests/packaging/test_nemo_utf8_manifest.py",
+          "sha256": "89a38296f57ef42f11d3fdca637806b3ca6ee733c0cbbf64bae33747ae98d12f"
+        },
+        "carr-library/tests/packaging/test_nemo_utf8_pack.py": {
+          "bytes": 24224,
+          "git_blob": "21f06965857c0d607234bb11d94461b31099d06b",
+          "path": "carr-library/tests/packaging/test_nemo_utf8_pack.py",
+          "sha256": "7a1dfb66444acbaab16ed4d9bfed93f9b0ea72053013bd33b809dd905ded2baf"
+        }
+      },
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]"
+    },
+    "loaded_origins": {
+      "carr_library": {
+        "bytes": 181,
+        "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "path": "carr-library/src/carr_library/__init__.py",
+        "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+      },
+      "carr_library.audio": {
+        "bytes": 83,
+        "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+        "path": "carr-library/src/carr_library/audio/__init__.py",
+        "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+      },
+      "carr_library.audio.capture_process": {
+        "bytes": 19714,
+        "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+      },
+      "carr_library.audio.capture_types": {
+        "bytes": 3069,
+        "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+      },
+      "carr_library.audio.ffmpeg": {
+        "bytes": 37970,
+        "git_blob": "2895e13568f04be6b6627eb71205c50ca9066729",
+        "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+        "sha256": "d6f6447d77e2745422139f9006fdd90feb003607e7f2e6424afdc9e4752ff76e"
+      },
+      "carr_library.audio.jobs": {
+        "bytes": 49058,
+        "git_blob": "55d95a73fd31b79a9c348b0430f0b5ae9538d146",
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "sha256": "bb443225af155f4f763a1e5e52c0c5391e8fb0b7673ad85240fc2dfd2744297c"
+      },
+      "carr_library.audio.loudness_measurement": {
+        "bytes": 1414,
+        "git_blob": "3b73aab21800ce27c802c4c2dfebda3e41bee632",
+        "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+        "sha256": "6e7a673ba46b85549e6a919aad7db756ebfbd64d4c6fef406038d5f210393aad"
+      },
+      "carr_library.audio.media_types": {
+        "bytes": 17878,
+        "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+        "path": "carr-library/src/carr_library/audio/media_types.py",
+        "sha256": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9"
+      },
+      "carr_library.audio.media_worker": {
+        "bytes": 43998,
+        "git_blob": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+        "path": "carr-library/src/carr_library/audio/media_worker.py",
+        "sha256": "24e1c28b2325a0224d0fb06ca9b2d6b22c052d9aab2e8e320a35e3ad577eba53"
+      },
+      "carr_library.audio.model_manifest": {
+        "bytes": 18424,
+        "git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc",
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+      },
+      "carr_library.audio.models": {
+        "bytes": 33801,
+        "git_blob": "2dc03547d827c82df53f18cd834151bd111c6d8e",
+        "path": "carr-library/src/carr_library/audio/models.py",
+        "sha256": "3f5a1e97969241a2ae9818329550a3e4c0412140895b43ced81d3222f0ad05ac"
+      },
+      "carr_library.audio.mp3_gapless": {
+        "bytes": 7654,
+        "git_blob": "cacbc88cbcccc913c8ac70152fea51d514176b12",
+        "path": "carr-library/src/carr_library/audio/mp3_gapless.py",
+        "sha256": "06fc807c9de3b3d66c60a594d43a7060972e7bbdf1a187b0a8e15a1913185f11"
+      },
+      "carr_library.audio.paths": {
+        "bytes": 1191,
+        "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "path": "carr-library/src/carr_library/audio/paths.py",
+        "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+      },
+      "carr_library.audio.runtime": {
+        "bytes": 13703,
+        "git_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+        "path": "carr-library/src/carr_library/audio/runtime.py",
+        "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9"
+      },
+      "carr_library.audio.windows_job": {
+        "bytes": 22256,
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+      },
+      "carr_library.backup_files": {
+        "bytes": 4419,
+        "git_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+        "path": "carr-library/src/carr_library/backup_files.py",
+        "sha256": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0"
+      },
+      "carr_library.file_publication": {
+        "bytes": 2514,
+        "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+        "path": "carr-library/src/carr_library/file_publication.py",
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+      },
+      "carr_library.ingest": {
+        "namespace": "carr-library/src/carr_library/ingest"
+      },
+      "carr_library.ingest.writer_guard": {
+        "bytes": 6676,
+        "git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+      },
+      "carr_library.native_file_metadata": {
+        "bytes": 2292,
+        "git_blob": "148a20112a70b0543d14782061c83a9426246a18",
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+      },
+      "carr_library.offline_policy": {
+        "bytes": 1534,
+        "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+        "path": "carr-library/src/carr_library/offline_policy.py",
+        "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+      },
+      "carr_library.operations": {
+        "bytes": 659,
+        "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+        "path": "carr-library/src/carr_library/operations/__init__.py",
+        "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7"
+      },
+      "carr_library.operations._locks": {
+        "bytes": 9479,
+        "git_blob": "b6960770dea40749cb301c7dbad27337cc6e3c19",
+        "path": "carr-library/src/carr_library/operations/_locks.py",
+        "sha256": "3f5ac79d7369f2748ec55e66ede221e6369ddd782988112dd61fa065a64421cf"
+      },
+      "carr_library.operations._state": {
+        "bytes": 6364,
+        "git_blob": "1d836de88c84e2cbb9ef74f4a4eab8b0280f4e99",
+        "path": "carr-library/src/carr_library/operations/_state.py",
+        "sha256": "05c3242883f6cdac129174ba9b141a720f7132ec0d189319e7fe31e37b65d967"
+      },
+      "carr_library.operations.broker": {
+        "bytes": 29490,
+        "git_blob": "e947330c8a21ed7b25fd7e72510954da79545eb8",
+        "path": "carr-library/src/carr_library/operations/broker.py",
+        "sha256": "4322a977113b64d5afb636a6be1040732ea216a91c339ff5f5f631fef60a1185"
+      },
+      "carr_library.operations.facade": {
+        "bytes": 22706,
+        "git_blob": "5558d7e280505788ac100d1a406e92aa5126430b",
+        "path": "carr-library/src/carr_library/operations/facade.py",
+        "sha256": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893"
+      },
+      "carr_library.operations.models": {
+        "bytes": 7463,
+        "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+        "path": "carr-library/src/carr_library/operations/models.py",
+        "sha256": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6"
+      },
+      "carr_library.progress": {
+        "bytes": 23211,
+        "git_blob": "f48403b4a62bce74a0d2b8419b3069b97de5a7d6",
+        "path": "carr-library/src/carr_library/progress.py",
+        "sha256": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4"
+      },
+      "carr_library.research": {
+        "namespace": "carr-library/src/carr_library/research"
+      },
+      "carr_library.research.export_file": {
+        "bytes": 19624,
+        "git_blob": "ece5950892142fdf48bb383ee0de0119d9ba72b3",
+        "path": "carr-library/src/carr_library/research/export_file.py",
+        "sha256": "4e7a66ffe77261d82c7a85f1cb8af1109c2ef341bc5c39dd440da3940398334f"
+      },
+      "carr_library.transcription_diarization": {
+        "bytes": 21568,
+        "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+        "path": "carr-library/src/carr_library/transcription_diarization.py",
+        "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3"
+      },
+      "carr_library.transcription_quality": {
+        "bytes": 7072,
+        "git_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3",
+        "path": "carr-library/src/carr_library/transcription_quality.py",
+        "sha256": "66bba45a5c754a67f490ce9eca960958d38f0bab951c4e0836fe93e925ee8884"
+      },
+      "carr_library.transcription_receipt": {
+        "bytes": 26630,
+        "git_blob": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+        "path": "carr-library/src/carr_library/transcription_receipt.py",
+        "sha256": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e"
+      },
+      "carr_library.transcription_state": {
+        "bytes": 11510,
+        "git_blob": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45",
+        "path": "carr-library/src/carr_library/transcription_state.py",
+        "sha256": "70bc0414cacb5f3d213dde8939cedc625be2c31ee381add41525698276c18e3e"
+      },
+      "carr_library.transcription_subtitles": {
+        "bytes": 29385,
+        "git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+        "path": "carr-library/src/carr_library/transcription_subtitles.py",
+        "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b"
+      },
+      "carr_library.transcription_timing": {
+        "bytes": 7622,
+        "git_blob": "7737f50fef61948a851975988ed2e57c23439b47",
+        "path": "carr-library/src/carr_library/transcription_timing.py",
+        "sha256": "6f2e9ba1b0e5678898bc88b1358b4cbd7c385f81127afd6be1cd6a24ae54ffcd"
+      }
+    }
+  },
+  "source_before": {
+    "application_build_install": "NOT_RUN",
+    "control": {
+      "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "commit": "fa4a06f6a7fb52847c94a1abebf0d6f0e9eef4b3",
+      "source": "ed9db0759057b591854331c88e13ac1c802b4c69",
+      "tree": "410f16d2561004e1bbfeeb0cb89b611cedbc774a"
+    },
+    "helpers": {
+      "carr-library/scripts/qualify_nemo_production_pack.py": {
+        "bytes": 51425,
+        "git_blob": "129f436c054218735220d4e905d5c9128957d4de",
+        "path": "carr-library/scripts/qualify_nemo_production_pack.py",
+        "sha256": "8f89b756c3dc0fb7771652cd7f95a0fe57150971d7e1a081f514ddd6857f1c42"
+      }
+    },
+    "platform": "win32",
+    "product": {
+      "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "commit": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
+      "source": "ed9db0759057b591854331c88e13ac1c802b4c69",
+      "tree": "6e7af253bee6346a615c36d643c7455089bfd428"
+    },
+    "product_files": {
+      "carr-library/packaging/nemo_utf8_pack.py": {
+        "bytes": 27777,
+        "git_blob": "31f6411febbe01eb2f2aa2740e4f3ec2e998fe89",
+        "path": "carr-library/packaging/nemo_utf8_pack.py",
+        "sha256": "2119af7a30f8782de52b3c9a5127321d6d51b9ce4aabd4c18998473c21c35632"
+      },
+      "carr-library/packaging/prepare_nemo_diarization.py": {
+        "bytes": 20165,
+        "git_blob": "bc3e69d40a380801d14dbb470006a7570abcd03a",
+        "path": "carr-library/packaging/prepare_nemo_diarization.py",
+        "sha256": "996de2013d698bdce011189e569a4bf86c262b3400f444fd63e1b15f649a49eb"
+      },
+      "carr-library/scripts/ci_check.py": {
+        "bytes": 20804,
+        "git_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81",
+        "path": "carr-library/scripts/ci_check.py",
+        "sha256": "3db69a3e5709ee20ad8104aa5979e6cdcdd15d2856df261065ba2695e70681f3"
+      },
+      "carr-library/scripts/nemo_utf8_manifest.py": {
+        "bytes": 29947,
+        "git_blob": "74c323150e3b8f044308236d175037866dd924b4",
+        "path": "carr-library/scripts/nemo_utf8_manifest.py",
+        "sha256": "5d12ee2d0792a820b743200885e41f6f7ed6ab4eb3868468115c384f700a1001"
+      },
+      "carr-library/scripts/qualification/res07/native_diarization_probe.py": {
+        "bytes": 31465,
+        "git_blob": "fea0a8354f881c96510dd3f14ef1973eaee27b9e",
+        "path": "carr-library/scripts/qualification/res07/native_diarization_probe.py",
+        "sha256": "11aa11e27d74949fbf570480c0040f284a101577914686dab5a592139f499db0"
+      },
+      "carr-library/scripts/qualification/res07/product_diarization_probe.py": {
+        "bytes": 15743,
+        "git_blob": "f5e57c69cdbbb23ebafd1ae90382f59d8ea343e4",
+        "path": "carr-library/scripts/qualification/res07/product_diarization_probe.py",
+        "sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb"
+      },
+      "carr-library/src/carr_library/transcription_diarization.py": {
+        "bytes": 21568,
+        "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+        "path": "carr-library/src/carr_library/transcription_diarization.py",
+        "sha256": "7dd13e7fc47d9d715828709e06871e9a065ac0a33f258bdc202c90e6630af4e3"
+      },
+      "carr-library/tests/packaging/test_nemo_diarization_package.py": {
+        "bytes": 15493,
+        "git_blob": "53f5c3103f1444788e34f93a5fafc576480cc6b1",
+        "path": "carr-library/tests/packaging/test_nemo_diarization_package.py",
+        "sha256": "472e47963bc096e4f77d3303e1be9afc44893b6983dd1d8bdb9943fb0a91eb5c"
+      },
+      "carr-library/tests/packaging/test_nemo_utf8_manifest.py": {
+        "bytes": 30491,
+        "git_blob": "b930f0c681afa76d07435475c5689536bcc8fa47",
+        "path": "carr-library/tests/packaging/test_nemo_utf8_manifest.py",
+        "sha256": "89a38296f57ef42f11d3fdca637806b3ca6ee733c0cbbf64bae33747ae98d12f"
+      },
+      "carr-library/tests/packaging/test_nemo_utf8_pack.py": {
+        "bytes": 24224,
+        "git_blob": "21f06965857c0d607234bb11d94461b31099d06b",
+        "path": "carr-library/tests/packaging/test_nemo_utf8_pack.py",
+        "sha256": "7a1dfb66444acbaab16ed4d9bfed93f9b0ea72053013bd33b809dd905ded2baf"
+      }
+    },
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "source_gate": {
+    "bytes": 20046,
+    "path": "D:\\a\\_temp\\res07-nemo-production-pack-evidence\\source\\source-report.json",
+    "sha256": "572df2323fab081b1d80ee88a5cc5996d15ee1726e74057ed0f9f740121909e1"
+  },
+  "source_stage_unchanged": true,
+  "status": "PASS",
+  "synthetic_timed_text": true,
+  "unicode_model_media_library_paths": "OBSERVED"
+}
