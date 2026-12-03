@@ -442,7 +442,7 @@ jobs:
             if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The future component interpreter must already be blocked.' }
             @{ program=$program; policy_store='ActiveStore'; action='Block'; direction='Outbound'; enabled=$true } |
               ConvertTo-Json -Compress | Set-Content -LiteralPath "$work/evidence/preparation-wfp.json" -Encoding utf8
-            & "$work/seed/python/python.exe" -I -B carr-library/scripts/qualify_musicgen_transformers.py prepare --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$work/component" --native-runtime "$work/native-runtime" --evidence "$work/evidence" --accept-personal-noncommercial
+            & "$work/seed/python/python.exe" -I -B -X utf8 carr-library/scripts/qualify_musicgen_transformers.py prepare --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$work/component" --native-runtime "$work/native-runtime" --evidence "$work/evidence" --accept-personal-noncommercial
             if ($LASTEXITCODE -ne 0) { throw 'Actual owner preparation, native imports or model sealing failed.' }
           } finally {
             Remove-NetFirewallRule -Name $name -ErrorAction Continue
@@ -470,7 +470,7 @@ jobs:
               $records += @{ program=$program; policy_store='ActiveStore'; action='Block'; direction='Outbound'; enabled=$true }
             }
             ConvertTo-Json -InputObject $records -Depth 5 -Compress | Set-Content -LiteralPath "$work/evidence/render-wfp.json" -Encoding utf8
-            & "$work/component/runtime/python.exe" -I -B carr-library/scripts/qualify_musicgen_transformers.py render --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$work/component" --evidence "$work/evidence" --output "$work/audio" --ffmpeg "$work/ffmpeg/ffmpeg.exe"
+            & "$work/component/runtime/python.exe" -I -B -X utf8 carr-library/scripts/qualify_musicgen_transformers.py render --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$work/component" --evidence "$work/evidence" --output "$work/audio" --ffmpeg "$work/ffmpeg/ffmpeg.exe"
             if ($LASTEXITCODE -ne 0) { throw 'Actual registered MusicGen generation or continuation failed.' }
           } finally {
             foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
