@@ -507,3 +507,116 @@ def test_research_failure_stops_timers_before_a_main_loop_exists():
     gui = SimpleNamespace(GetMainLoop=lambda: None)
     _research_failure_cleanup()(wx, gui, [timer])
     assert timer.stopped
+
+
+def _live_reader_probe_window(*, saved=True):
+    """Model native lifecycle states; no voice or Windows execution is claimed."""
+    from dataclasses import asdict
+    from carr_library.audio.engines import Voice
+    from carr_library.audio.playback_processing import PlaybackControls
+    from carr_library.reader.live_speech import SpeechSettings
+
+    speech = SpeechSettings('sapi5:retained', 'en-US', rate=0, volume=.8)
+    playback = PlaybackControls(speed=1.5, pitch_semitones=3, volume=.6, pan=-.25)
+    values = {'selection': 0 if saved else -1, 'intrinsic': True, 'effective': True,
+              'speech': speech, 'playback': playback}
+    button = SimpleNamespace(IsThisEnabled=lambda: values['intrinsic'],
+                             IsEnabled=lambda: values['effective'])
+    window = SimpleNamespace(
+        future=None, closed=False, close_pending=False, session=None, playing=False,
+        controls={'voices': button}, player=SimpleNamespace(path=None),
+        voice=SimpleNamespace(GetSelection=lambda: values['selection']),
+        voice_rows=[Voice('sapi5:retained', 'Retained voice', ('en-US',), 'sapi5',
+                          controls=('rate', 'volume'))],
+        _saved_choice=({'speech': asdict(speech), 'playback': asdict(playback)} if saved else None),
+        _settings=lambda: values['speech'], _playback_settings=lambda: (values['playback'], object()),
+    )
+    return _probe('windows_live_reading_smoke.py'), window, values
+
+
+def test_live_reader_probe_waits_for_saved_choice_worker_before_testing_buttons():
+    probe, window, values = _live_reader_probe_window()
+    window.future = object()
+    values.update(intrinsic=False, effective=False)
+    assert probe._ready_for_initial_refresh(window) is False
+    window.future = None
+    values.update(intrinsic=True, effective=True)
+    assert probe._ready_for_initial_refresh(window) is True
+    assert probe._voice_choice_state(window, -1) == 'restored'
+
+
+def test_live_reader_probe_rejects_an_intrinsically_disabled_idle_button():
+    probe, window, values = _live_reader_probe_window()
+    values.update(intrinsic=False, effective=False)
+    with pytest.raises(AssertionError, match='intrinsically disabled'):
+        probe._ready_for_initial_refresh(window)
+
+
+def test_live_reader_probe_waits_for_effective_native_enablement_without_changing_it():
+    probe, window, values = _live_reader_probe_window()
+    values['effective'] = False
+    assert probe._ready_for_initial_refresh(window) is False
+    assert values['intrinsic'] is True and values['effective'] is False
+    values['effective'] = True
+    assert probe._ready_for_initial_refresh(window) is True
+
+
+@pytest.mark.parametrize('field', ['closed', 'close_pending', 'session', 'playing'])
+def test_live_reader_probe_rejects_nonidle_startup_after_worker_settles(field):
+    probe, window, _ = _live_reader_probe_window()
+    setattr(window, field, object() if field == 'session' else True)
+    with pytest.raises(AssertionError, match='idle startup'):
+        probe._ready_for_initial_refresh(window)
+
+
+def test_live_reader_probe_keeps_fresh_catalogue_unselected():
+    probe, window, values = _live_reader_probe_window(saved=False)
+    assert probe._voice_choice_state(window, -1) == 'fresh'
+    values['selection'] = 0
+    with pytest.raises(AssertionError, match='implicit voice'):
+        probe._voice_choice_state(window, -1)
+
+
+@pytest.mark.parametrize('field', ['voice', 'language', 'speed'])
+def test_live_reader_probe_rejects_changed_saved_voice_or_playback_settings(field):
+    from dataclasses import replace
+    probe, window, values = _live_reader_probe_window()
+    assert probe._voice_choice_state(window, -1) == 'restored'
+    if field == 'speed':
+        values['playback'] = replace(values['playback'], speed=1.25)
+    else:
+        values['speech'] = replace(values['speech'],
+                                   **{field: 'sapi5:other' if field == 'voice' else 'en-GB'})
+    with pytest.raises(AssertionError, match='prior explicit settings'):
+        probe._voice_choice_state(window, -1)
+
+
+def test_live_reader_probe_rejects_a_substitute_for_an_unavailable_saved_voice():
+    probe, window, values = _live_reader_probe_window()
+    window._saved_choice['speech']['voice'] = 'sapi5:missing'
+    values['selection'] = -1
+    assert probe._voice_choice_state(window, -1) == 'unavailable'
+    values['selection'] = 0
+    with pytest.raises(AssertionError, match='replaced implicitly'):
+        probe._voice_choice_state(window, -1)
+
+
+def test_live_reader_probe_rejects_implicit_selection_when_saved_capabilities_changed():
+    probe, window, values = _live_reader_probe_window()
+    window._saved_choice['speech']['language'] = 'uk-UA'
+    values['selection'] = -1
+    assert probe._voice_choice_state(window, -1) == 'unavailable'
+    values['selection'] = 0
+    with pytest.raises(AssertionError, match='replaced implicitly'):
+        probe._voice_choice_state(window, -1)
+
+
+@pytest.mark.parametrize('field', ['session', 'playing', 'player'])
+def test_live_reader_probe_rejects_implicit_speech_during_discovery(field):
+    probe, window, _ = _live_reader_probe_window()
+    if field == 'player':
+        window.player.path = Path('unexpected.wav')
+    else:
+        setattr(window, field, object() if field == 'session' else True)
+    with pytest.raises(AssertionError, match='implicit speech or playback'):
+        probe._voice_choice_state(window, -1)
