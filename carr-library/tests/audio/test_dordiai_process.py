@@ -30,11 +30,15 @@ int main(int argc, char **argv) {
 CS_SOURCE = r'''
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 public class NativePipeFixture {
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    private static extern uint GetFileAttributesW(string path);
     public static int Main(string[] args) {
         if (args.Length != 5 || args[0] != "serve-pipe" ||
             args[1] != "--config" || args[3] != "--profiles") return 3;
-        if (!File.Exists(args[2]) || !Directory.Exists(args[4])) return 4;
+        uint file = GetFileAttributesW(args[2]), directory = GetFileAttributesW(args[4]);
+        if (file == 0xffffffff || directory == 0xffffffff || (directory & 16) == 0) return 4;
         Console.WriteLine("NATIVE_PIPE_FIXTURE_OK");
         return 0;
     }
@@ -110,12 +114,25 @@ command = [str(model / 'pocket-ru.exe'), 'serve-pipe', '--config',
 def test_exact_reviewed_pipe_command_executes_actual_native_child(native_installation):
     root = native_installation
     (root / 'nvda_worker.py').write_text(WORKER_PREFIX + r'''
-result = subprocess.run(command, cwd=model, capture_output=True, check=True, timeout=5)
-assert result.stdout.strip() == b'NATIVE_PIPE_FIXTURE_OK'
-print('ACTUAL_NATIVE_CHILD_PASS', flush=True)
+commands = [(command, str(model))]
+if os.name == 'nt':
+    # Exercise the exact spelling emitted by the supplied dev13 worker.
+    extended = list(command)
+    for index in (0, 3, 5):
+        extended[index] = '\\\\?\\' + extended[index]
+    commands.append((extended, '\\\\?\\' + str(model)))
+    # A package resolver may return the same selected prompt in normal form.
+    mixed = list(extended)
+    mixed[5] = command[5]
+    commands.append((mixed, '\\\\?\\' + str(model)))
+for arguments, directory in commands:
+    result = subprocess.run(arguments, cwd=directory, capture_output=True, check=True, timeout=5)
+    assert result.stdout.strip() == b'NATIVE_PIPE_FIXTURE_OK'
+print('ACTUAL_NATIVE_CHILD_PASS', len(commands), flush=True)
 ''', encoding='utf-8')
     policy = native_russian_policy(seal(root), root, 'ru')
-    assert launch(root, policy).strip() == b'ACTUAL_NATIVE_CHILD_PASS'
+    expected = b'ACTUAL_NATIVE_CHILD_PASS 3' if os.name == 'nt' else b'ACTUAL_NATIVE_CHILD_PASS 1'
+    assert launch(root, policy).strip() == expected
 
 
 def test_native_child_is_still_denied_without_manifest_policy(native_installation):
@@ -143,6 +160,9 @@ attempts = [
     ([sys.executable, '-c', 'raise SystemExit(0)'], model, None),
     (command, root, None),
     (command, model, dict(os.environ)),
+    ([str(model/'..'/'ru'/'pocket-ru.exe'), *command[1:]], model, None),
+    ([command[0], *command[1:3], str(model/'..'/'ru'/'config.yaml'), *command[4:]], model, None),
+    (command, model/'..'/'ru', None),
 ]
 for arguments, working_directory, environment in attempts:
     try:
@@ -156,10 +176,10 @@ except PermissionError:
     pass
 else:
     raise AssertionError('Shell execution was admitted.')
-print('EIGHT_VARIATIONS_DENIED', flush=True)
+print('ELEVEN_VARIATIONS_DENIED', flush=True)
 ''', encoding='utf-8')
     policy = native_russian_policy(seal(root), root, 'ru')
-    assert launch(root, policy).strip() == b'EIGHT_VARIATIONS_DENIED'
+    assert launch(root, policy).strip() == b'ELEVEN_VARIATIONS_DENIED'
 
 
 def test_native_permission_does_not_open_python_network_access(native_installation):

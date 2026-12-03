@@ -45,7 +45,8 @@ def native_russian_policy(manifest, runtime, language, *, profile_asset=None):
 
 
 # The installed dordiai interpreter does not import the host application. Pass
-# this fixed source with -I -B; the only optional input is two manifest hashes.
+# this fixed source with -I -B; optional data are manifest hashes and the
+# selected voice-resource path. The child command itself is never supplied.
 # Worker/model/profile paths and the child argument vector are derived here,
 # never supplied by a book, transcript, voice name, scene or model response.
 OFFLINE_BOOTSTRAP = r'''
@@ -80,7 +81,19 @@ config = model / 'config.yaml'
 profile_asset = (runtime.joinpath(*native['profile_asset'].split('/'))
                  if native is not None and 'profile_asset' in native else None)
 profiles = profile_asset.parent if profile_asset is not None else runtime / 'models/voices/native_profiles'
-command = [str(executable), 'serve-pipe', '--config', str(config), '--profiles', str(profiles)]
+def spellings(path):
+    value = str(path)
+    # The supplied Windows worker uses native extended-length spelling.
+    # These two explicit names identify the same already checked local path.
+    # Do not normalize an arbitrary supplied command, parent traversal or UNC.
+    if os.name == 'nt' and re.fullmatch(r'[A-Za-z]:\\.*', value):
+        return (value, '\\\\?\\' + value)
+    return (value,)
+commands = [[binary, 'serve-pipe', '--config', configuration, '--profiles', voices]
+            for binary in spellings(executable)
+            for configuration in spellings(config)
+            for voices in spellings(profiles)]
+working_directories = spellings(model)
 
 def identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
@@ -126,14 +139,15 @@ def allow_native(args):
     if native is None or len(args) != 4:
         return False
     selected, arguments, cwd, environment = args
-    if selected not in (None, str(executable)) or environment is not None:
-        return False
-    if cwd is None or os.fspath(cwd) != str(model):
+    if environment is not None or cwd is None or os.fspath(cwd) not in working_directories:
         return False
     if os.name == 'nt':
-        if type(arguments) is not str or arguments != subprocess.list2cmdline(command):
+        if type(arguments) is not str or not any(
+                selected in (None, command[0]) and arguments == subprocess.list2cmdline(command)
+                for command in commands):
             return False
-    elif type(arguments) not in (list, tuple) or list(arguments) != command:
+    elif (type(arguments) not in (list, tuple) or list(arguments) != commands[0]
+            or selected not in (None, commands[0][0])):
         return False
     ordinary(model, directory=True)
     ordinary(profiles, directory=True)
