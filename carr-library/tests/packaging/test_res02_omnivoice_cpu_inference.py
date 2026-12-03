@@ -241,7 +241,15 @@ class ZipTests(TempCase):
         path = self.root / ('archive-' + str(len(list(self.root.iterdir()))) + '.zip')
         with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_STORED) as output:
             for name, data in entries:
-                output.writestr(name, data)
+                if isinstance(name, str):
+                    # Bypass ZipInfo's host separator/NUL normalization in
+                    # this deliberately hostile fixture. The actual writer
+                    # emits this raw spelling in both ZIP name records.
+                    member = zipfile.ZipInfo('raw-fixture-entry')
+                    member.filename = member.orig_filename = name
+                else:
+                    member = name
+                output.writestr(member, data)
         return path, probe.file_row(path, probe.MAX_ZIP)
 
     def expected(self):
@@ -276,10 +284,14 @@ class ZipTests(TempCase):
         linked.external_attr = (stat.S_IFLNK | 0o777) << 16
         variants = [
             [('../escape', b'bad')], [('/absolute', b'bad')], [('a\\b', b'bad')],
-            [('CON.txt', b'bad')], [(linked, b'../outside')],
+            [('CON.txt', b'bad')], [('bad\0name', b'bad')], [(linked, b'../outside')],
             [(probe.PREFIX + 'QUALIFICATION.JSON', b'case collision')]]
         for index, extra in enumerate(variants):
             path, row = self.archive(self.expected() + extra)
+            if isinstance(extra[0][0], str):
+                with zipfile.ZipFile(path) as original:
+                    self.assertIn(extra[0][0], [item.orig_filename for item in original.infolist()])
+                self.assertEqual(path.read_bytes().count(extra[0][0].encode('utf-8')), 2)
             with self.subTest(index=index), self.assertRaises(ValueError):
                 probe.extract_artifact(path, self.root / ('selected-' + str(index)), row, admitted=self.admitted)
         self.assertFalse((self.root / 'escape').exists())

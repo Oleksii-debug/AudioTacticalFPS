@@ -289,8 +289,12 @@ def _extract_members(stream, destination, check):
         require(1 <= len(entries) <= 4096, 'The original artifact has too many entries.')
         for item in entries:
             check()
-            require(len(item.filename) <= 512, 'An artifact member name is oversized.')
-            name = producer.member_name(item.filename).as_posix()
+            # ZipInfo normalizes Windows separators and truncates NULs.
+            # Admit the original central-directory spelling before using any
+            # normalized member identity or reading its local header/payload.
+            require(item.orig_filename == item.filename and len(item.orig_filename) <= 512,
+                    'The original artifact has normalized or oversized member spelling.')
+            name = producer.member_name(item.orig_filename).as_posix()
             require(len(name.split('/')) <= 12, 'An artifact member is too deeply nested.')
             key = name.casefold()
             mode = (item.external_attr >> 16) & 0xffff
