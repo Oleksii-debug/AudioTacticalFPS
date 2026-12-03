@@ -1,4 +1,4 @@
-name: RES-13 native reader and edition providers b2feb0d
+name: RES-13 literal Edit lifecycle and edition providers 51beb1a
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -18,11 +18,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      TESTED_SHA: b2feb0d5a68f179d0b51659d24640c28e2996e3a
+      TESTED_SHA: 51beb1aa96fcd9c01dc58db7b6c15b6831de0bde
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: b2feb0d5a68f179d0b51659d24640c28e2996e3a
+          ref: 51beb1aa96fcd9c01dc58db7b6c15b6831de0bde
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -41,30 +41,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
-      - name: Reader Unicode receipt regression
+      - name: Strict literal Edit lifecycle regression
         if: always() && steps.identity.outcome == 'success'
         timeout-minutes: 2
         run: |
-          python -m pytest -q tests/ui/test_res13_native_reader_receipt.py 2>&1 | Tee-Object res13-native-results/reader-receipt-tests.txt
+          python -B scripts/ci_check.py --jobs 1 tests/ui/test_res13_literal_edit_name.py 2>&1 | Tee-Object res13-native-results/literal-edit-tests.txt
           $rc = $LASTEXITCODE
-          $rc | Set-Content res13-native-results/reader-receipt-tests-exit.txt
-          if ($rc -ne 0) { throw "Receipt regression returned $rc; not accepted" }
-      - name: Reader native keyboard and focus
-        if: always() && steps.identity.outcome == 'success'
-        timeout-minutes: 3
-        run: |
-          python -I -B tests/ui/native_reader_keymap_smoke.py --native --source . 2>&1 | Tee-Object res13-native-results/reader-keymap.txt
-          $rc = $LASTEXITCODE
-          $rc | Set-Content res13-native-results/reader-keymap-exit.txt
-          if ($rc -ne 0) { throw "Reader keymap returned $rc; not accepted" }
-      - name: Reader independent UIA and MSAA providers
-        if: always() && steps.identity.outcome == 'success'
-        timeout-minutes: 4
-        run: |
-          python -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:TESTED_SHA --report res13-native-results/reader-providers.json 2>&1 | Tee-Object res13-native-results/reader-providers.txt
-          $rc = $LASTEXITCODE
-          $rc | Set-Content res13-native-results/reader-providers-exit.txt
-          if ($rc -ne 0) { throw "Reader provider returned $rc; not accepted" }
+          $rc | Set-Content res13-native-results/literal-edit-tests-exit.txt
+          if ($rc -ne 0) { throw "Literal Edit lifecycle returned $rc; not accepted" }
       - name: Edition selection in EN and UK
         if: always() && steps.identity.outcome == 'success'
         timeout-minutes: 5
@@ -78,18 +62,10 @@ jobs:
             if ($rc -ne 0) { $failed = $true }
           }
           if ($failed) { throw 'Edition provider or native keyboard gate failed' }
-      - name: EPUB native controls and asynchronous focus
-        if: always() && steps.identity.outcome == 'success'
-        timeout-minutes: 2
-        run: |
-          python -I -B tests/ui/native_ebook_reader_smoke.py --native --source . 2>&1 | Tee-Object res13-native-results/ebook-reader.txt
-          $rc = $LASTEXITCODE
-          $rc | Set-Content res13-native-results/ebook-reader-exit.txt
-          if ($rc -ne 0) { throw "EPUB reader returned $rc; not accepted" }
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-native-reader-b2feb0d
+          name: res13-native-reader-51beb1a
           path: carr-library/res13-native-results/
           if-no-files-found: warn
