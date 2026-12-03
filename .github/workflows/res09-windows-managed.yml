@@ -1,0 +1,300 @@
+name: RES-09 actual managed Windows MADLAD
+on:
+  push:
+    branches: [qualification/res09-windows-managed-20261203-0f16]
+    paths: ['carr-library/**', '.github/workflows/res09-windows-managed.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res09-windows-managed-0f16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-managed-translation:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: '315532800'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      DO_NOT_TRACK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '2'
+      SSLKEYLOGFILE: ''
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the exact managed runtime and install the 55-pin controller
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP "res09-windows-managed-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $work) { throw 'A fresh owned qualification directory is required.' }
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "RES09_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES09_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $code = @'
+          import ast, hashlib, json, os, pathlib, re, subprocess, sys
+          root = pathlib.Path.cwd()
+          pinned = {
+              'scripts/qualify_windows_managed_translation.py': 'ce8c4f978d98dee91dfd9d700f6e5d12b62a24c3',
+              'scripts/res09_local_runtime_probe.py': '48dfc841f65baae52cedc31f51641d00eeddbe2f',
+              'scripts/res09_quality_cases.py': '38e65befbed5872258cb8a0da12fa882f98d9a25',
+              'src/carr_library/assistant/translation_setup.py': '89e216f2cf470f157b5d885435e3977d5901d9a1',
+              'src/carr_library/assistant/translation_runtime.py': 'd6ce02c96e3bcf8969e06050ce9254c6df8e9941',
+              'src/carr_library/assistant/translation_assets.py': 'f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9',
+              'src/carr_library/assistant/translation_worker.py': '87e354e48cddb4175afdcbabc270a6852160ff6a',
+              'src/carr_library/assistant/madlad_core.py': '7858ef53320287bd767b1f146a7f1ab4fd1ce036',
+              'tests/loopback/test_managed_translation.py': '7da5d3710b9109de3e11eeaf096b7e93f8d21469'}
+          files = list(pinned) + [
+              'src/carr_library/application.py', 'src/carr_library/providers.py',
+              'src/carr_library/runtime_settings.py', 'src/carr_library/native_runtime.py',
+              'src/carr_library/native_file_metadata.py', 'src/carr_library/audio/model_manifest.py',
+              'src/carr_library/audio/capture_process.py', 'src/carr_library/audio/windows_job.py',
+              'src/carr_library/assistant/translation.py', 'src/carr_library/assistant/translation_local.py',
+              'src/carr_library/assistant/translation_state.py', 'src/carr_library/assistant/translation_structure.py',
+              'src/carr_library/assistant/translation_literals.py', 'scripts/ci_check.py']
+          for name in files:
+              raw = (root/name).read_bytes()
+              compile(raw, name, 'exec')
+              ast.parse(raw, filename=name, feature_version=(3,11))
+              if name in pinned:
+                  assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == pinned[name], name
+          lock='packaging/windows-semantic-cp311.lock'
+          lock_raw=(root/lock).read_bytes()
+          assert hashlib.sha1(b'blob '+str(len(lock_raw)).encode()+b'\0'+lock_raw).hexdigest()=='1179b719c5e61dd8098ffe353d3160ddc5599b8e'
+          assert len(re.findall(r'^[A-Za-z0-9][A-Za-z0-9_.-]*==[^\s]+',lock_raw.decode('utf-8'),re.MULTILINE))==55
+          files.append(lock)
+          commit = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          proof = {'schema':'res09-windows-managed-source/1','compile':'PASS',
+              'source_commit':commit,
+              'source_tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),
+              'files':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
+              'required_source_cases':57,'locked_dependencies':55,'full_quality_cases':64,'derivative_exports':12,
+              'fixed_probe_git_blob':pinned['scripts/res09_local_runtime_probe.py'],
+              'model_execution':'NOT_RUN','standard_exe_installed_product':'NOT_RUN'}
+          pathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 - (Join-Path $evidence 'source.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $controller = Join-Path $work 'controller'
+          $wheels = Join-Path $work 'wheels'
+          $built = Join-Path $work 'application'
+          New-Item -ItemType Directory -Path $wheels, $built | Out-Null
+          python -I -B -X utf8 -m venv --copies $controller
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $controller 'Scripts/python.exe'
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Require one exact first-party application wheel.' }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES09_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require the whole installed managed setup and lifecycle module
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:RES09_APP_PYTHON -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback --jobs 1 tests/loopback/test_managed_translation.py 2>&1 | Tee-Object (Join-Path $env:RES09_EVIDENCE 'source-tests.log')
+          $testExit = $LASTEXITCODE
+          "$testExit" | Set-Content -Encoding ascii (Join-Path $env:RES09_EVIDENCE 'source-tests.exit')
+          if ($testExit -ne 0) { exit $testExit }
+          $log = Get-Content -LiteralPath (Join-Path $env:RES09_EVIDENCE 'source-tests.log') -Raw
+          if ($log -notmatch 'PASS: tests/loopback/test_managed_translation.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0' -or
+              $log -notmatch 'Required suites complete: 1; passed=1; failed=0') { throw 'The complete 57-case source module did not pass strictly.' }
+
+      - name: Download and register the exact model through the product setup
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:RES09_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_managed_translation.py setup --library-root (Join-Path $env:RES09_WORK 'library') --runtime-root (Join-Path $env:RES09_WORK 'model') --output $env:RES09_EVIDENCE --source-sha $env:GITHUB_SHA --source-root $PWD --allow-download 2>&1 | Tee-Object (Join-Path $env:RES09_EVIDENCE 'setup.log')
+          $setupExit = $LASTEXITCODE
+          "$setupExit" | Set-Content -Encoding ascii (Join-Path $env:RES09_EVIDENCE 'setup.exit')
+          if ($setupExit -ne 0) { exit $setupExit }
+
+      - name: Exercise the real owned Windows model and unchanged full application probe
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prepared = Get-Content -LiteralPath (Join-Path $env:RES09_EVIDENCE 'managed-setup.json') -Raw | ConvertFrom-Json
+          $programs = @($prepared.installed_admission.python, $prepared.installed_admission.worker_interpreter) | Sort-Object -Unique
+          if ($programs.Count -ne 2) { throw 'Require the exact controller and its distinct base worker.' }
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All firewall profiles must remain enabled.' }
+          $negative = @'
+          import json, pathlib, socket, sys
+          connection=socket.socket()
+          connection.settimeout(3)
+          try:
+              connection.connect(('1.1.1.1',443))
+          except OSError as error:
+              print(json.dumps({'status':'DENIED','python':str(pathlib.Path(sys.executable).resolve()),
+                                'error':type(error).__name__,'errno':error.errno,'winerror':getattr(error,'winerror',None)}))
+          else:
+              print(json.dumps({'status':'CONNECTED','python':str(pathlib.Path(sys.executable).resolve())}))
+              raise SystemExit(1)
+          finally:
+              connection.close()
+          '@
+          $names = @()
+          $rules = @()
+          $probes = @()
+          try {
+            for ($index = 0; $index -lt $programs.Count; $index++) {
+              $program = (Resolve-Path -LiteralPath $programs[$index]).Path
+              $name = "Res09-Managed-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filters.Count -ne 1 -or $active[0].Enabled -ne 'True' -or
+                  $active[0].Action -ne 'Block' -or $active[0].Direction -ne 'Outbound' -or
+                  $filters[0].Program -ine $program) { throw 'The exact program outbound rule is not active.' }
+              $rules += @{name=$name;program=$program;enabled=$true;direction='Outbound';action='Block'}
+              $raw = @(& $program -I -B -X utf8 -c $negative 2>&1)
+              $probeExit = $LASTEXITCODE
+              ($raw -join "`n") | Set-Content -Encoding utf8 (Join-Path $env:RES09_EVIDENCE "egress-probe-$index.log")
+              if ($probeExit -ne 0) { throw 'The native Python outbound probe failed its deny contract.' }
+              $observed = ($raw -join "`n") | ConvertFrom-Json
+              if ($observed.status -cne 'DENIED' -or $observed.python -ine $program) { throw 'Require actual denied egress from this exact interpreter.' }
+              $probes += @{program=$program;status='DENIED';exit_code=$probeExit;observed=$observed}
+            }
+            @{schema='res09-windows-program-egress/1';status='ENFORCED';rules=$rules;negative_probes=$probes;
+              scope='Two exact executable rules; not a machine-wide network sandbox'} |
+              ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 (Join-Path $env:RES09_EVIDENCE 'egress.json')
+            & $env:RES09_APP_PYTHON -I -B -X utf8 scripts/qualify_windows_managed_translation.py run --library-root (Join-Path $env:RES09_WORK 'library') --output $env:RES09_EVIDENCE --source-root $PWD --egress (Join-Path $env:RES09_EVIDENCE 'egress.json') --allow-loopback 2>&1 | Tee-Object (Join-Path $env:RES09_EVIDENCE 'actual.log')
+            $actualExit = $LASTEXITCODE
+            "$actualExit" | Set-Content -Encoding ascii (Join-Path $env:RES09_EVIDENCE 'actual.exit')
+            if ($actualExit -ne 0) { throw 'The actual Windows managed translator did not finish cleanly.' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }
+            foreach ($name in $names) {
+              if (@(Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue).Count -ne 0) { throw 'An owned outbound rule remains active.' }
+            }
+            @{schema='res09-owned-egress-cleanup/1';status='PASS';removed=$names} |
+              ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $env:RES09_EVIDENCE 'egress-cleanup.json')
+          }
+
+      - name: Bind actual model, complete fixture, restart and cleanup receipts
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib
+          root=pathlib.Path(os.environ['RES09_EVIDENCE'])
+          def read(name):
+              return json.loads((root/name).read_text(encoding='utf-8-sig'))
+          def sha(path):
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream,'sha256').hexdigest()
+          source,setup,result,restart,fixture,egress,cleanup=map(read,(
+              'source.json','managed-setup.json','managed-runtime.json','managed-restart-job.json',
+              'probe/runtime-evidence.json','egress.json','egress-cleanup.json'))
+          for name in ('source-tests','setup','actual'):
+              assert int((root/(name+'.exit')).read_text(encoding='ascii'))==0, name
+          assert source['compile']=='PASS' and source['required_source_cases']==57 and source['locked_dependencies']==55
+          assert source['source_commit']==setup['source_commit']==result['source_commit']==os.environ['GITHUB_SHA']
+          assert source['source_tree']==result['installed_admission']['source_tree']
+          assert result['schema']=='res09-windows-managed-runtime/1' and result['status']=='MANAGED_RUNTIME_PASS'
+          assert setup['status']=='SETUP_PASS' and result['actual_windows_model']=='PASS'
+          assert result['installed_admission']==setup['installed_admission']
+          assert result['installed_admission']['status']=='PASS' and result['installed_admission']['verified_installed_python_files']>0
+          assert result['runtime_manifest_sha256']==setup['manifest_sha256']
+          assert result['resource_policy_sha256']==setup['resource_policy_sha256']
+          assert setup['approved_plan']['memory_allowance_bytes']==6*1024**3 and setup['resource_policy']['memory_bytes']==8*1024**3
+          assert setup['approved_plan']['wheel_profile']=='windows-cp311'
+          assert read('runtime-manifest-before.json')==read('runtime-manifest-after.json')
+          assert result['full_fixture']=='probe/runtime-evidence.json'
+          assert result['full_fixture_sha256']==sha(root/'probe/runtime-evidence.json')
+          assert fixture['status']=='APPLICATION_PATH_PASS' and [r['direction'] for r in fixture['directions']]==['en-uk','uk-en']
+          assert result['full_quality_cases']==64 and result['derivative_exports']==12
+          for direction in fixture['directions']:
+              assert len(direction['files'])==6 and direction['quality_review']['cases']==32
+              for name,digest in direction['files'].items():
+                  assert sha(root/'probe'/direction['direction']/name)==digest
+              quality=read('probe/'+direction['quality_review']['path'])
+              assert len(quality['cases'])==32
+              assert sha(root/'probe'/direction['quality_review']['path'])==direction['quality_review']['sha256']
+          assert result['restart_job']=='managed-restart-job.json'
+          assert result['restart_job_sha256']==sha(root/'managed-restart-job.json')
+          assert restart['status']=='RESTART_RESUME_PASS' and restart['calls']==['GET','POST','POST']
+          assert len(restart['operations'])==2 and all(row['state']=='complete' for row in restart['operations'])
+          for stopped in (restart['stopped'],restart['final_stop']):
+              assert stopped['status']=='STOPPED' and stopped['native_family_quiescent'] is True
+              assert stopped['port_closed'] is True and stopped['leases_released'] is True
+              assert type(stopped['exit_code']) is int
+          for started in (result['first_start'],restart['restarted']):
+              assert started['native_runtime']['status']=='PASS'
+              assert started['native_runtime']['pid']==started['pid']==started['identity']['pid']
+              assert started['identity']['manifest_sha256']==result['runtime_manifest_sha256']
+              assert started['resources']['usage']['memory_bytes']==6*1024**3
+              assert set(started['native_runtime']['extensions'])=={'ctranslate2','sentencepiece'}
+          assert result['first_start']['identity']['nonce']!=restart['restarted']['identity']['nonce']
+          assert egress['status']=='ENFORCED' and len(egress['rules'])==len(egress['negative_probes'])==2
+          assert all(row['status']=='DENIED' and row['exit_code']==0 for row in egress['negative_probes'])
+          assert result['native_program_egress']['sha256']==sha(root/'egress.json')
+          assert cleanup['status']=='PASS' and len(cleanup['removed'])==2
+          assert result['known_professional_quality']=='FAIL' and result['nvda']=='NOT_RUN'
+          assert result['standard_exe_installed_product']=='NOT_RUN'
+          for name,digest in source['files'].items():
+              assert sha(pathlib.Path(name))==digest, name
+          observations=('source.json','source-tests.log','managed-setup.json','runtime-manifest-before.json',
+              'runtime-manifest-after.json','managed-runtime.json','managed-restart-job.json',
+              'probe/runtime-evidence.json','egress.json','egress-cleanup.json','actual.log')
+          proof={'schema':'res09-windows-managed-qualification/1','status':'WINDOWS_MANAGED_ENGINE_PASS',
+              'source_commit':source['source_commit'],'source_tree':source['source_tree'],
+              'runtime_manifest_sha256':result['runtime_manifest_sha256'],'source_cases':57,
+              'complete_bilingual_cases':64,'derivative_exports':12,'separate_restart_posts':2,
+              'owned_native_lifecycle':'PASS','application_source_and_receipt_preservation':'PASS',
+              'unchanged_full_fixture':'APPLICATION_PATH_PASS','native_program_rules':2,'denied_probes':2,
+              'application_origin':'installed-wheel','standard_exe_installed_product':'NOT_RUN',
+              'professional_quality':'KNOWN_FAIL','human_review':'NOT_RUN','nvda':'NOT_RUN',
+              'distribution':'OWNER_LOCAL_NOT_CLEARED','payload_uploads':'NONE',
+              'observations':{name:sha(root/name) for name in observations}}
+          (root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve authored outputs and actual receipts on every outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-managed-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/res09-windows-managed-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: error
+          retention-days: 14
