@@ -62,6 +62,10 @@ jobs:
           python verify_native_pdfium_notices.py pdfium-win-x64.tgz core-wheel-evidence.json --wheel "$wheel" | tee native-core.json
           python verify_native_pdfium_notices.py pdfium-win-x64.tgz semantic-wheel-evidence.json --wheel "$wheel" | tee native-semantic.json
           cmp native-core.json native-semantic.json
+      - name: Verify the exact upstream signed provenance and reject modified subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash verify_native_pdfium_attestation.sh
       - name: Retain exact public license corpus for independent SPDX review
         run: |
           set -euo pipefail
@@ -158,5 +162,7 @@ jobs:
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-build-args.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-release-identity.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-verification.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-negative.log
           if-no-files-found: error
           retention-days: 7

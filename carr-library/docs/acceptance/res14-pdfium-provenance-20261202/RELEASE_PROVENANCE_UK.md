@@ -11,3 +11,7 @@
 ## Відтворювана перевірка
 
 Новий verify_native_pdfium_release.py читає лише обмежені JSON та байти сценарію; не виконує upstream code. Локальний unittest: 14 PASS, 0 FAIL. Окремий CLI-прогін на проєкціях фактичних відповідей GitHub API (усі поля, які використовує перевірка) і повному звіреному Git blob collector: MATCH за release, jobs і collector. Повторний повний API replay додано до чинного provenance workflow, CI ще NOT_RUN на момент підготовки. Пакети не встановлювалися, фінальний застосунок не компілювався.
+
+## Окремий криптографічний крок (кандидат)
+
+Виявлено окремий підписаний bundle release asset 509828926 (18 458 байтів), SHA-256 26a1807dac3c62759f6bb71cf3add45d931ae9c22ae15fe7ccbf3fdd735fe1a4. Точний upstream workflow build-all.yml використовує actions/attest-build-provenance з subject-path pdfium-*.tgz. Додано незалежну перевірку gh attestation verify із точним repo, signer workflow, source і signer digest, SLSA v1 та забороною self-hosted runner; після позитивної перевірки перевіряється відмова для копії архіву зі зміненими байтами. Не використовується власна криптографія. [Офіційний контракт CLI](https://cli.github.com/manual/gh_attestation_verify). Shell syntax PASS; фактична криптографічна перевірка NOT_RUN до CI. Metadata-only JSON зберігає signed_attestation=NOT_RUN, окремі JSON/log фіксують реальний verifier. Навіть PASS атестації не доводить повний native dependency graph або права поставки.
