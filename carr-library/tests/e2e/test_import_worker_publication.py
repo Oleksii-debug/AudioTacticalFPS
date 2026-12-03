@@ -10,6 +10,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -42,8 +43,12 @@ def _metadata(collections=()):
                 work_id='source-work', edition_id='source-edition')
 
 
-def _barrier(monkeypatch, marker, *, boundary, exit_after=False):
+def _barrier(monkeypatch, marker, *, boundary, exit_after=False,
+             timeout_after_boundary=False):
     """Pause the real child before/after commit, without replacing its result."""
+    assert not timeout_after_boundary or (boundary == 'after' and not exit_after)
+    timeout_armed = marker.with_name(marker.name + '-timeout-armed')
+    timeout_observations = []
     popen = capture_process.start_owned_process
     code = f'''
 import os, time
@@ -54,6 +59,12 @@ def _pause():
     Path({str(marker)!r}).write_text('observed', encoding='utf-8')
     if {exit_after!r}:
         os._exit(7)
+    if {timeout_after_boundary!r}:
+        arm_deadline = time.monotonic() + 30.0
+        while not Path({str(timeout_armed)!r}).is_file():
+            if time.monotonic() >= arm_deadline:
+                raise RuntimeError('The supervisor did not arm the timeout barrier.')
+            time.sleep(0.01)
     time.sleep(20)
 '''
     if boundary == 'without-candidate':
@@ -111,6 +122,55 @@ LibraryApp._import_file = _replay
 
     monkeypatch.setattr(capture_process, 'start_owned_process', launch)
 
+    if timeout_after_boundary:
+        invoke = worker._invoke
+
+        def invoke_after_boundary(message, *, timeout, cancelled=lambda: False, on_started=None):
+            # This scenario expires a real deadline after durable publication.
+            # Cold child startup has its own finite allowance; it must not
+            # consume the 15-second interval meant to test that later boundary.
+            assert timeout == 15.0
+            startup_started = time.monotonic()
+            startup_deadline = startup_started + 30.0
+            armed_at = None
+
+            def started():
+                nonlocal armed_at
+                if on_started is not None:
+                    on_started()
+                # _invoke has already registered its actual native owner with
+                # ExitStack. Missing/late markers therefore fail under the
+                # unchanged full-family cleanup, with streams still retained.
+                while (not marker.is_file()
+                       or marker.read_text(encoding='utf-8') != 'observed'):
+                    if time.monotonic() >= startup_deadline:
+                        raise AssertionError('The real child did not reach the commit boundary within 30 seconds.')
+                    time.sleep(0.01)
+                observed_at = time.monotonic()
+                assert observed_at < startup_deadline, 'The real child exceeded its cold-start allowance.'
+                assert marker.read_text(encoding='utf-8') == 'observed'
+                with timeout_armed.open('x', encoding='ascii') as gate:
+                    gate.write('armed')
+                armed_at = time.monotonic()
+                timeout_observations.append({
+                    'startup_seconds': observed_at - startup_started,
+                    'supervisor_timeout': timeout,
+                })
+
+            result = invoke(message, timeout=timeout, cancelled=cancelled, on_started=started)
+            # Inspect the real supervisor result before run_request can turn a
+            # stopped worker into a verified recovered publication.
+            assert armed_at is not None and len(timeout_observations) == 1
+            assert result['state'] == 'timed_out', result
+            elapsed = time.monotonic() - armed_at
+            assert elapsed >= timeout, 'The supervisor did not wait for its real deadline.'
+            timeout_observations[0].update(worker_state=result['state'],
+                                           elapsed_after_armed=elapsed)
+            return result
+
+        monkeypatch.setattr(worker, '_invoke', invoke_after_boundary)
+    return timeout_observations
+
 
 @pytest.mark.parametrize('arguments, expected', [
     (['-V'], 'Python '),
@@ -140,16 +200,30 @@ def test_stopped_child_reports_verified_fresh_commit(tmp_path, monkeypatch, kind
     source = _source(tmp_path, kind)
     original = source.read_bytes()
     marker = tmp_path / 'after-commit'
-    _barrier(monkeypatch, marker, boundary='after', exit_after=termination == 'crash')
-    # The bundled Windows PDF worker needs more than three seconds to reach
-    # publication. The 20-second barrier still forces an actual supervisor
-    # timeout within this bounded allowance, after the boundary is observed.
+    timeout_observations = _barrier(
+        monkeypatch, marker, boundary='after', exit_after=termination == 'crash',
+        timeout_after_boundary=termination == 'timeout')
+    # Arm the real 15-second timeout only after the selected durable commit.
+    # The child then holds for the original 20 seconds; no clock or timeout
+    # implementation is replaced. Cold startup has a separate 30-second bound.
     result = worker.run_request(app.root, workspace, source, _metadata((collection,)), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
         timeout=15.0)
     assert marker.exists(), result
     assert result['state'] == 'complete', result
     assert result['publication_recovered'] is True
+    assert result['worker_state'] == {
+        'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out',
+    }[termination]
+    if termination == 'timeout':
+        assert len(timeout_observations) == 1
+        timing = timeout_observations[0]
+        assert 0 <= timing['startup_seconds'] < 30.0
+        assert timing['supervisor_timeout'] == 15.0
+        assert timing['elapsed_after_armed'] >= 15.0
+        assert timing['worker_state'] == 'timed_out'
+    else:
+        assert timeout_observations == []
     assert result['verified'] is (kind == 'txt')
     record = worker.load_request(app.root, result['request_id'])
     assert record['state'] == 'complete' and record['result'] == result

@@ -11,6 +11,23 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+
+## 3 грудня 2026 — прийняті складові зведеного source f57
+
+Усі записи нижче стосуються точного `f57c6d330053e3bddc8c6c2f5fab196874185533`, tree `47ce537dc1344641849642aa6f4bb43d4f296427`. [Зведена квитанція](acceptance/product-finish-20261203/current-f57-completed-scopes.json) зберігає повні модульні підсумки, первинні native reports і точні artifact identities. Прочитано фактичні повні logs; окремий byte-audit ZIP у цьому записі не заявлено.
+
+| Статус | Виконаний обсяг | Прямий доказ | Межі |
+|---|---|---|---|
+| `DONE` | Windows OCR, імпорт і відновлення: 16 source-модулів / 1 390 PASS, 12 installed-модулів / 483 PASS; справжні native OCR controls — 28 і 26 checks. | [Run 47031485618](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031485618), job `143997139211`. | 0 FAIL/SKIP. Ручне NVDA та OCR accuracy qualification залишаються `NOT_RUN`. |
+| `DONE` | Бібліографія: усі 27 обов'язкових модулів / 1 082 PASS; 108 native checks для стилю, експорту, клавіатури та clipboard. | [Run 47031485644](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031485644), job `143997138700`. | Файловий вибір у контрольованих шляхах; native file pickers, manual keyboard, NVDA та installer `NOT_RUN`. |
+| `DONE` | Контракти V3 на Windows і Linux: на кожній ОС 23 source-модулі / 524 PASS, 22 installed-модулі / 473 PASS, 2 numeric-loopback модулі / 57 PASS. | [Run 47031485687](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031485687), jobs `143997139376` та `143997139786`. | 0 FAIL/SKIP у всіх названих повних модулях. Повторені контексти; не приймання якості перекладу. |
+| `DONE` | Три EPUB через справжній EPUBCheck 5.3.0 та три DAISY через локальні DTD; invalid EPUB/XHTML відхилено. По 13 source та installed boundary cases PASS. | [Run 47031485712](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031485712), job `143997139291`. | Синтетичний PCM і справжній FFmpeg. Слухове приймання, зовнішні читачі, NVDA та full DAISY rules `NOT_RUN`. |
+| `DONE` | Windows contextual commands, draft recovery та source/installed native flows: 10 повних модулів / 302 PASS, усі 14 первинних native reports PASS. | [Run 47031485645](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031485645), саме job `143997139804`. | Синтетичні provider/inference сценарії позначено в оригінальних reports. Інший integrated-desktop job цього run завершився FAIL; його результат не переноситься на цей обсяг. |
+| `DONE` | Windows signed-client contracts та доступний Help/status/import: 11 source-модулів / 225 PASS, один exact installed-origin PASS, 10 справжніх native checks. | [Run 47031485588](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031485588), job `143997138956`. | Production authority `NOT_CONFIGURED`; NVDA та production installer upgrade `NOT_RUN`. Це не Authenticode-приймання. |
+
+Source/installed/OS-контексти перекриваються; їх не додано як нові функції. Повна поставка лишається `IN_PROGRESS`: owner run `47031485661` зупинився на неприйнятій model receipt до acquisition, а Windows owner job був пропущений; actual NVDA та завершений переклад мають власні відкриті gates. Окремий Windows integrated-desktop job `143997139707` виявив ранній timeout у post-commit PDF fixture і вичерпав 12-хвилинний aggregate source budget. Наявність успішних складових не змінює цих FAIL/NOT_RUN.
+
+
 ## 3 грудня 2026 — виконане встановлення, оновлення та відновлення Windows
 
 | Статус | Робота | Ревізія та приймання | Відкрита пов'язана дія |

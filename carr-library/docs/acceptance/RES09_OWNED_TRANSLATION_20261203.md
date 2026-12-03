@@ -168,8 +168,12 @@ required before this route may be delivered as ready.
   This is an incomplete application experiment, not a linguistic verdict.
   Its original logs are preserved in artifact `15682644385` (411,013 bytes,
   SHA-256 `8e49859239a3c69bb4556d133f62d654212fcd116e01d680c86a948122dbc59e`).
-  The artifact-only reader `47032422146` is pending; no inferred failure cause
-  or inference-code change is claimed here.
+  The read-only slim artifact reader `47042164198` completed successfully
+  and exposed 11 completed EN-to-UK requests followed by a pre-native
+  `ValueError`. The server was alive before harness cleanup. The exact
+  failing token is not identified by that log; the completed-reader section
+  below records the preserved bytes and the separate tokenizer diagnostic.
+  No inference-code change or linguistic verdict follows from this evidence.
 - The workflow-only alternative remains run `47029565614`, source
   `ecbc12873332cf7e85e74fb38abcb243533bb2f5`, with the exact original
   carr-library tree `89ee219ea711cf413b1962a7e5f2f4af00c688bc`.
@@ -264,4 +268,20 @@ The reviewed test-only correction in `tests/packaging/test_local_translation_set
 
 Із 21 очікуваного файла отримано 16 provenance-файлів загальним розміром 55 942 байти; `runtime-evidence.json`, обидва quality-review і обидва structured-translation мають явний `NOT_PRODUCED`. Кожний raw_base64 packet незалежно декодовано та звірено за строгим UTF-8, точним розміром, SHA-256 і надрукованим payload. Source-before/after та converted-before/after для кожного напряму побайтово збігаються. [Самодостатній запис із точними UTF-8 байтами всіх 16 файлів](product-finish-20261203/opus-ecbc-incomplete-evidence.json) зберігає ці дані та межі висновку.
 
-Оригінальний artifact `15689762190`: 410 982 байти, SHA-256 `0e94e66aa90ce301b164e9bc123ec2b7503a1b5d5bb2e8432fd921f70afc14f5`. Це прочитана metadata GitHub; окремий byte-audit усього ZIP не заявлено. Квитанція якості залишається `NOT_REVIEWED`. Результат не дозволяє включити моделі як кваліфікований перекладач, послабити перевірки або видати фінальний пакет. Наступна дія — прочитати збережений server log і перевірити точне кодування всього незмінного корпусу без підміни inference.
+Оригінальний artifact `15689762190`: 410 982 байти, SHA-256 `0e94e66aa90ce301b164e9bc123ec2b7503a1b5d5bb2e8432fd921f70afc14f5`. Це прочитана metadata GitHub; окремий byte-audit усього ZIP не заявлено. Квитанція якості залишається `NOT_REVIEWED`. Результат не дозволяє включити моделі як кваліфікований перекладач, послабити перевірки або видати фінальний пакет. Збережений server log оригінального прогону вже прочитано окремим read-only reader; результати та наступну перевірку точного кодування незмінного корпусу наведено нижче.
+
+## Прочитано оригінальний server log: відмова перед наступним native segment
+
+Read-only [run 47042164198](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47042164198/job/144032949138), commit `a86409ea55ae9652b23e16e80df9185914af25ca`, завершився успішно. Його фактичний журнал починається о 06:04:24 UTC; metadata завершеного run оновлено о 06:04:35 UTC 2026-12-03. Він прочитав саме artifact `15682644385` оригінального `b3bfffc2c986236ce2e5ed9a577e509666df6ea0`; acquisition, conversion та inference цей reader не запускав.
+
+[Окремий запис точних байтів і меж діагнозу](product-finish-20261203/opus-original-rejection-evidence.json) містить дев'ять невеликих файлів, разом 11 094 байти. Для кожного незалежно звірено розмір та SHA-256. Текстові payload збережено точно; для двох JSON відновлено серіалізацію та підтверджено відповідність оригінальному хешу: direct-smoke має 509 байтів із кінцевим LF, live-languages — 110 байтів без кінцевого LF. Download action також надрукував SHA-256 оригінального ZIP, що збігається з metadata; окремий незалежний byte-audit усього ZIP не заявлено.
+
+Server log має 45 рядків: по 11 `request_ready`, `segment_start`, `segment_complete` і `request_complete`, а потім один `inference_rejected` із класом `ValueError`. Усі завершені запити — EN→UK. Послідовність довжин джерела дорівнює `[13, 58, 82, 64, 51, 40, 42, 42, 41, 43, 42]`, а вхідних токенів — `[4, 17, 23, 18, 15, 13, 12, 10, 11, 10, 10]`. Це узгоджується з трьома частинами початкової нотатки та Q001–Q008 незмінного probe. Після помилки немає наступного `request_ready` або `segment_start`: за точним frozen worker відмова відбулася під час перевірки/кодування джерела, allowance або підготовки повних source spans, до наступного native inference.
+
+Наступний очікуваний елемент послідовності — Q009, “The temperature fell from −3 to −12 degrees Celsius.”, 52 символи, SHA-256 `5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df`. Це висновок зі frozen порядку та завершених запитів. Журнал не містить хешу відхиленого запиту, тексту винятку чи конкретного проблемного токена, тому сам знак мінуса ще не оголошено доведеною причиною.
+
+Процес сервера був живим перед cleanup: `client_exit_status=1`, `alive_before_cleanup=true`, `server_wait_status=143`. Код 143 належить завершенню harness під час cleanup; він не доводить самовільний crash або нестачу пам'яті. Два direct smoke мають реальні короткі переклади EN→UK та UK→EN, але не замінюють повних 64 випадків, обох нотаток і довгих документів.
+
+Усі 16 provenance-файлів оригінального reader мають ті самі розміри, SHA-256 і decoded payload, що й уже збережені точні байти ecbc record. Новий запис посилається на них без повторного копіювання 55 942 байтів. П'ять повних runtime/quality/structured outputs залишаються `NOT_PRODUCED`; мовне приймання — `NOT_REVIEWED`.
+
+Для локалізації відмови опубліковано окремий tokenizer-only [run 47048006112](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47048006112), commit `421bdb28c61bb6aabb2434982d35774c99f6b0e7`. Стан на 06:22 UTC: `queued`. Він захоплює всю незмінну послідовність запитів із явно синтетичними identity responses та перевіряє справжні pinned SentencePiece assets і словники; реконструйований CT2 vocabulary визнається точним лише при збігу з фактичним converted inventory. Це `NO_INFERENCE` / `NOT_PERFORMED` для мовного review. Жодної виробничої зміни, послаблення захисту, DONE для широкого RES-09 чи дозволу на фінальний модельний пакет цей запис не створює.

@@ -115,7 +115,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
-        timeout-minutes: 12
+        # Actual f57 run 47031485645 completed 100 of 115 suites before the
+        # 12-minute aggregate watchdog. Keep all suites, three workers, each
+        # 600-second suite limit, strict verdicts and the 150-minute job limit.
+        timeout-minutes: 20
         run: |
           $suites = @(
             'tests/operations/test_resources.py',
