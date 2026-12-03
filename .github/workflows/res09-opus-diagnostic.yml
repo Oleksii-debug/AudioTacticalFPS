@@ -1,0 +1,168 @@
+name: RES-09 OPUS real CPU quality candidate
+
+on:
+  push:
+    branches: [res09/opus-real-quality-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res09-opus-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire pinned public models and isolated CPU dependencies
+        run: |
+          set -euo pipefail
+          umask 077
+          stage="$RUNNER_TEMP/res09-opus"
+          evidence="$GITHUB_WORKSPACE/res09-opus-evidence"
+          mkdir -p "$stage/models" "$stage/home" "$evidence"
+          echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
+          echo "RES09_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          git -C product rev-parse HEAD > "$evidence/product-commit.txt"
+          git -C product rev-parse HEAD:carr-library > "$evidence/product-tree.txt"
+          git -C product hash-object carr-library/src/carr_library/assistant/translation_worker.py > "$evidence/worker-blob.txt"
+          python product/carr-library/scripts/res09_opus_inputs.py acquire --stage "$stage/models" --evidence "$evidence"
+          python -m venv "$stage/converter"
+          python -m venv "$stage/server"
+          python -m venv "$stage/client"
+          "$stage/converter/bin/python" -m pip install --no-cache-dir --report "$evidence/converter-install.json" --extra-index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu ctranslate2==4.9.1 sentencepiece==0.2.3 transformers==4.57.3 safetensors==0.5.3 numpy==2.3.5
+          "$stage/server/bin/python" -m pip install --no-cache-dir --report "$evidence/server-install.json" ctranslate2==4.9.1 sentencepiece==0.2.3 numpy==2.3.5
+          "$stage/converter/bin/python" -m pip check
+          "$stage/server/bin/python" -m pip check
+          "$stage/converter/bin/python" -m pip list --format=json > "$evidence/converter-packages.json"
+          "$stage/server/bin/python" -m pip list --format=json > "$evidence/server-packages.json"
+          python - "$evidence/client-requirements.txt" <<'PY'
+          import sys, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('product/carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path(sys.argv[1]).write_text('\n'.join(dict.fromkeys(reqs))+'\n')
+          PY
+          "$stage/client/bin/python" -m pip install --no-cache-dir -r "$evidence/client-requirements.txt" --report "$evidence/client-install.json"
+          "$stage/client/bin/python" -m pip check
+          "$stage/client/bin/python" -m pip list --format=json > "$evidence/client-packages.json"
+      - name: Convert exact local safetensors with no remote model code
+        run: |
+          set -euo pipefail
+          HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 "$RES09_STAGE/converter/bin/python" product/carr-library/scripts/res09_opus_inputs.py convert --stage "$RES09_STAGE/models" --evidence "$RES09_EVIDENCE" 2>&1 | tee "$RES09_EVIDENCE/conversion.log"
+      - name: Required literal and unchanged-corpus component checks
+        run: |
+          set -euo pipefail
+          cd product/carr-library
+          "$RES09_STAGE/client/bin/python" scripts/ci_check.py --jobs 2 tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_quality_cases.py tests/assistant/test_res09_quality_capture.py tests/assistant/test_translation_worker.py | tee "$RES09_EVIDENCE/component-tests.log"
+      - name: Actual CPU inference through the retained application loopback adapter
+        run: |
+          set -euo pipefail
+          stage="$RES09_STAGE"
+          evidence="$RES09_EVIDENCE"
+          cat > "$stage/inside.sh" <<'SH'
+          set -euo pipefail
+          ip -br addr
+          ip route
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+          "$STAGE/server/bin/python" - "$PRODUCT" "$STAGE/models" "$EVIDENCE/direct-smoke.json" <<'PY'
+          import gc, json, runpy, sys
+          from pathlib import Path
+          from time import monotonic
+          product, models, report = map(Path, sys.argv[1:])
+          worker = runpy.run_path(str(product/'carr-library/src/carr_library/assistant/translation_worker.py'))
+          worker['restrict_worker']()
+          results = []
+          for source, target, text in [('en', 'uk', 'This is a local translation test.'),
+                                       ('uk', 'en', 'Це перевірка локального перекладу.')]:
+              started = monotonic()
+              runtime = worker['MarianDirection'](models/(source+'-'+target)/'ct2', source, target)
+              output, input_tokens, output_tokens = worker['infer'](runtime, text)
+              results.append(dict(source=source, target=target, text=text, output=output,
+                                  input_tokens=input_tokens, output_tokens=output_tokens,
+                                  elapsed_seconds=round(monotonic()-started, 3)))
+              del runtime
+              gc.collect()
+          report.write_text(json.dumps(results, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+          PY
+          "$STAGE/server/bin/python" "$PRODUCT/carr-library/src/carr_library/assistant/translation_worker.py" --en-uk "$STAGE/models/en-uk/ct2" --uk-en "$STAGE/models/uk-en/ct2" --port 5000 > "$EVIDENCE/server.log" 2>&1 &
+          server=$!
+          cleanup() {
+            client_status=$?
+            trap - EXIT
+            printf 'client_exit_status=%s\n' "$client_status" > "$EVIDENCE/server-process-exit.txt"
+            ps -p "$server" -o pid=,etime=,time=,%cpu=,rss=,stat= > "$EVIDENCE/server-process-state.txt" || true
+            if kill -0 "$server" 2>/dev/null; then
+              printf 'alive_before_cleanup=true\n' >> "$EVIDENCE/server-process-exit.txt"
+              kill "$server" 2>/dev/null || true
+            else
+              printf 'alive_before_cleanup=false\n' >> "$EVIDENCE/server-process-exit.txt"
+            fi
+            if wait "$server"; then server_status=0; else server_status=$?; fi
+            printf 'server_wait_status=%s\n' "$server_status" >> "$EVIDENCE/server-process-exit.txt"
+            exit "$client_status"
+          }
+          trap cleanup EXIT
+          for i in $(seq 1 300); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:5000/languages > "$EVIDENCE/live-languages.json"; then break; fi
+            kill -0 "$server"
+            sleep 1
+          done
+          test -s "$EVIDENCE/live-languages.json"
+          cd "$PRODUCT/carr-library"
+          "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label opus-mt-tc-big-en-zle-zle-en-pinned-cpu-int8 --output "$EVIDENCE/probe" --allow-loopback --quality-review
+          SH
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
+      - name: Expose complete synthetic review texts for independent review
+        if: always()
+        run: |
+          set -euo pipefail
+          python - "$RES09_EVIDENCE/probe" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          for name in ('quality-review-en-uk.json', 'quality-review-uk-en.json',
+                       'en-uk/structured-translation.json', 'uk-en/structured-translation.json'):
+              path = root / name
+              if not path.is_file():
+                  print(json.dumps(dict(review_file=name, status='NOT_PRODUCED')))
+                  continue
+              raw = path.read_bytes()
+              if len(raw) > 1024 * 1024:
+                  raise ValueError('synthetic review exceeds its bounded allowance')
+              value = json.loads(raw)
+              print('RES09_REVIEW ' + json.dumps(dict(file=name, size=len(raw),
+                    sha256=hashlib.sha256(raw).hexdigest(), payload=value), ensure_ascii=False))
+          PY
+      - name: Verify exact converted files after inference
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -n "$RES09_STAGE" && test -f "$RES09_EVIDENCE/uk-en-converted-before.json"; then
+            python product/carr-library/scripts/res09_opus_inputs.py verify --stage "$RES09_STAGE/models" --evidence "$RES09_EVIDENCE"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-opus-evidence-${{ github.sha }}
+          path: res09-opus-evidence/
+          if-no-files-found: warn
+          retention-days: 7
