@@ -108,10 +108,41 @@ short sequence for the owner is:
 5. Select a verified JSON result and open Редагувати субтитри з часовими мітками.
    Use Розрізнити мовців, Вибрати модель, then Перевірити модель to admit the
    Nemotron manifest. Select the same original recording and only then use
-   Почати розрізнення. Review labels in the editor and save the project or
-   export edited formats outside all three installation roots.
+   Почати розрізнення. For compressed recordings or video, select the local
+   FFmpeg executable described below before starting. Review labels in the
+   editor and save the project or export edited formats outside all three
+   installation roots.
 
 The generated Ukrainian READ-ME.txt names these exact existing speaker controls,
 including the mandatory review before Start. It uses keyboard actions and text
 status rather than location, colour, or a screenshot. This instruction review
 does not claim a manual NVDA or target-Windows product execution result.
+
+## Local FFmpeg without a developer command
+
+The Application ZIP includes SetupLocalAudio.cmd and its existing source-only
+preparer. It keeps FFmpeg outside the application, ASR, and Nemotron roots.
+After Setup.cmd has successfully installed the app, the owner opens
+SetupLocalAudio.cmd with Enter, reviews the fixed archive plan, and types YES
+to authorize that exact local acquisition and preparation. The helper prints
+the admitted runtime\ffmpeg.exe and runtime\ffprobe.exe paths.
+
+With its default output, the keyboard route is Win+R, then
+%LOCALAPPDATA%\Resonance\runtimes, then Enter. Open the newly created
+ffmpeg-full-<UTC timestamp>-<8 hex> directory and its runtime subdirectory.
+Retain the entire directory, including FFprobe and all original notices.
+
+In Розрізнення мовців (Detect speakers), use Вибрати FFmpeg... (Choose FFmpeg...)
+and select that ffmpeg.exe. The field is Виконуваний файл FFmpeg (необов’язково)
+in Ukrainian and FFmpeg executable (optional) in English. This is an explicit
+per-run selection; it does not change a global setting or register the runtime.
+Supported PCM WAV needs no conversion. Compressed recordings, video, and WAV
+requiring conversion need an admitted local decoder. An empty field preserves
+the existing resolver's discovery; it does not promise that a fresh Windows
+machine already has FFmpeg.
+
+The former Audio Studio selection belongs to that studio's controller and is
+not a shared setting for the speaker dialog. Keep its original setup message;
+the helper now also names the new Detect speakers picker. No PATH or environment
+variable edit, developer shell command, extra runtime download mechanism, or
+transfer-guard exception is introduced.

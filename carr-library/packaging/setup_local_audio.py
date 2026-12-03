@@ -302,6 +302,7 @@ def main(argv=None):
         print(report['ffmpeg'])
         print('Keep the entire runtime folder. FFprobe is beside FFmpeg:')
         print(report['ffprobe'])
+        print('In Detect speakers, use Choose FFmpeg... to select the same ffmpeg.exe.')
         return 0
     except EOFError:
         print('Cancelled: no confirmation was received.')
