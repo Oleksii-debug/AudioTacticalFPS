@@ -31,23 +31,58 @@ or relabel those outcomes. Artifact digests quoted in those observations are
 API/upload-reported metadata unless an independent download is explicitly
 recorded.
 
+## Actual A48 result and the nested admission boundary
+
+Run 47084060045 used unchanged control
+`7f44c620af2583d1321f393d377007ac3146e3f6` and exact source
+`86444b62b6fcbece9c836be0f68c2a75dcf7d96f`.
+
+| Actual A48 source job | Runtime | Original result |
+| --- | --- | --- |
+| Ubuntu, 144175281424 | CPython 3.11.18 | 48 full modules; 838 passed, 0 failed, 0 skipped |
+| Windows, 144175281970 | CPython 3.11.9 | 48 full modules; 835 passed, 3 failed, 0 skipped |
+
+The three final Windows failures were all in the complete transition command
+module. Its real resource-maintenance owner retains the exact empty nested
+admission file while the byte observer runs. The old observer tried to read
+byte zero of that locked file. The new two-file source delta admits only that
+known empty file under the same real handle/path/regular-file checks and both
+cancellation checks. It does not release the resource owner or change any
+ordinary update, schema, backup or migration authority.
+
+The new complete eight-case module uses the actual resource-maintenance and
+writer owners together. It checks the live native challenger before/after
+observation, cancellation with both owners retained, nonempty payload,
+similarly named paths and hardlink refusal. The original forty-eight test
+modules are byte-identical to A864.
+
+Separate run 47094845597 actually reproduced the old PermissionError with
+the exact native witness and original exception. Both A091 and B708 fixed
+strict processes ran 8+11 passing cases and exited zero; that receiver's
+overall result remains **FAIL** because its parser omitted the existing
+elapsed-seconds suffix. The verification-only parser repeat is separate.
+None of those results substitutes for this exact A091 full Linux/Windows gate.
+Original A48 and retained-admission logs/receipts are preserved unchanged in
+evidence commit `36b0a28987f9061d91ba383ff1a87c99d674d7f1`.
+
 ## Corrected immutable A
 
-- Commit: 86444b62b6fcbece9c836be0f68c2a75dcf7d96f.
-- Full tree: e756486cf7c81db38cf0375faff328a426d312f0.
-- Application source tree: d381bbcd701684cfc287d2328245109f2c7318fa.
+- Commit: 091a38bcb776c616e1f734a9064315ec19b1dd8d.
+- Full tree: dbdca6b4d9a465778f9aa43f446783ce6f3eb760.
+- Application source tree: b4e5abbcb8ec9475c9dcfef2916989211406c3c4.
 - Canonical SQLite schema remains 5, fingerprint
   c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220.
 - This is a child of the genuine-A b49f26d console correction. No schema-6
   reader/writer, current product history, ordinary-update schema relaxation,
   or unverified package authority is imported.
 
-Only the two existing exact root mutex names may take the empty-file path.
+Only the two existing exact root mutex names and the exact nested
+`runtime/resources/.admission.lock` may take the empty-file path.
 The observer still opens the real file and applies the existing identity,
 replacement, regular-file and reparse checks; it avoids reading the locked byte.
 It checks cancellation inside that scope and again after final identity
-validation and handle closure. Every nonempty, nested or unknown file remains
-fully hashed. The retained native owner is never released to make observation
+validation and handle closure. Every nonempty file, every other nested file
+and every unknown file remains fully hashed. The retained native owner is never released to make observation
 succeed.
 
 The new full snapshot test module contains eleven cases, including real retained
@@ -94,7 +129,11 @@ these four full companion modules:
 - tests/audio/test_owned_audio_processes.py.
 - tests/audio/test_subprocess_environment.py.
 
-The driver checks all 48 full-module verdicts, positive case counts, zero failures/skips and an
+The final manifest also preserves those complete forty-eight modules in their
+original order and appends only
+`tests/security/test_schema_transition_admission_snapshot.py` (eight cases).
+The driver is unchanged. It now checks all 49 full-module verdicts, positive case
+counts, zero failures/skips and an
 unchanged exact source checkout before success. It records original logs,
 runtime and dependency identities and an explicit completed result; a partial
 run cannot become PASS.
@@ -124,7 +163,10 @@ installation or repeated large-handoff job.
 
 ## Status
 
-The empty-mutex correction has completed independent source review. The capture
-backport and updated receiver are ready for independent review. Python/YAML parsing
-and the new Linux/Windows runs remain NOT_RUN while the executor is unavailable.
-The old A31 and B254 observed results do not qualify the corrected A commit.
+The exact A091 nested-empty-lock correction has completed independent source
+review. The unchanged full forty-eight modules and the additional eight-case
+module are selected for this new forty-nine-module qualification. Both exact
+A091 platform runs and parsing of this receiver follow-up are **NOT_RUN** at
+preparation time. The original A31, A864 and B254 outcomes keep their own exact
+source scope; no success is transferred to this corrected source. This change
+does not run any build, installation, B matrix or heavy cross-version case.

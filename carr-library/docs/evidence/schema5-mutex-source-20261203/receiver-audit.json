@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "kind": "carr-schema5-native-ownership-source-receiver-audit",
-  "control_parent": "89f664d9bdea7dc03ac9930dfd038f4cabaff0c1",
-  "control_parent_tree": "913ac72c88143584c0e7df48f59c921da06fc605",
+  "control_parent": "7f44c620af2583d1321f393d377007ac3146e3f6",
+  "control_parent_tree": "f66837bba17fbc0d0f925463d197c2b5b75505ef",
   "proposed_branch": "verification/res11-schema5-native-mutex-20261203",
   "source": {
-    "commit": "86444b62b6fcbece9c836be0f68c2a75dcf7d96f",
-    "tree": "e756486cf7c81db38cf0375faff328a426d312f0",
-    "source_tree": "d381bbcd701684cfc287d2328245109f2c7318fa",
+    "commit": "091a38bcb776c616e1f734a9064315ec19b1dd8d",
+    "tree": "dbdca6b4d9a465778f9aa43f446783ce6f3eb760",
+    "source_tree": "b4e5abbcb8ec9475c9dcfef2916989211406c3c4",
     "schema": 5,
-    "module_count": 48
+    "module_count": 49
   },
   "inherited_workflow_count": 52,
   "inherited_workflows": [
@@ -764,5 +764,45 @@
     ],
     "dependencies": "Existing stdlib/filelock/pytest closure; synthetic actual Python children, no model, driver or native FFmpeg requirement.",
     "boundary": "Installer and staged-health calls must retain the child family from the first post-launch operation."
+  },
+  "retained_admission_correction": {
+    "previous_control": "7f44c620af2583d1321f393d377007ac3146e3f6",
+    "previous_source": "86444b62b6fcbece9c836be0f68c2a75dcf7d96f",
+    "previous_run": 47084060045,
+    "original_linux": {
+      "modules": 48,
+      "passed": 838,
+      "failed": 0,
+      "skipped": 0,
+      "python": "3.11.18"
+    },
+    "original_windows": {
+      "modules": 48,
+      "passed": 835,
+      "failed": 3,
+      "skipped": 0,
+      "python": "3.11.9"
+    },
+    "failing_module": "tests/security/test_schema_transition_command.py",
+    "cause": "The retained native resource-maintenance gate locks byte zero of runtime/resources/.admission.lock.",
+    "production_blob": "7745ab621d563ad4f57b1b53c150cc337bdf18b8",
+    "new_test_blob": "3e9af4623af237f8208a06b44200d56b2287a022",
+    "added_full_module": "tests/security/test_schema_transition_admission_snapshot.py",
+    "added_cases": 8,
+    "existing_48_modules": "Byte-identical at A091; all remain selected in their original order.",
+    "driver": "Byte-identical 1f176043d1a80e6c7c36947ae7558458b8e6cdab.",
+    "preserved": [
+      "schema5 fingerprint",
+      "strict ordinary updater equality",
+      "all native owners",
+      "bounded dependencies",
+      "source-only installation absence",
+      "all existing trigger definitions"
+    ],
+    "original_evidence_commit": "36b0a28987f9061d91ba383ff1a87c99d674d7f1",
+    "paired_run": 47094845597,
+    "paired_result": "Original overallFAIL retained; corrected receiver repeat is separate.",
+    "source_verdict_transfer": "NONE",
+    "followup_platform_runs": "NOT_RUN"
   }
 }

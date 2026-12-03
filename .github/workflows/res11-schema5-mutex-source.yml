@@ -28,7 +28,7 @@ env:
 
 jobs:
   source:
-    name: Genuine A5 / ${{ matrix.os }} / all 48 modules
+    name: Genuine A5 / ${{ matrix.os }} / all 49 modules
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -55,7 +55,7 @@ jobs:
       - name: Check out the exact corrected genuine A5 lineage
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 86444b62b6fcbece9c836be0f68c2a75dcf7d96f
+          ref: 091a38bcb776c616e1f734a9064315ec19b1dd8d
           path: source
           fetch-depth: 1
           persist-credentials: false
@@ -94,7 +94,7 @@ jobs:
             -r verification/carr-library/packaging/schema-source-test-requirements.txt
           "$SOURCE_PYTHON" -m pip check
           "$SOURCE_PYTHON" -m pip list --format=json > schema5-mutex-artifacts/dependencies/installed.json
-      - name: Require all 48 complete genuine A5 modules with zero skips
+      - name: Require all 49 complete genuine A5 modules with zero skips
         run: |
           set -euo pipefail
           "$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_schema5_mutex_source.py \
