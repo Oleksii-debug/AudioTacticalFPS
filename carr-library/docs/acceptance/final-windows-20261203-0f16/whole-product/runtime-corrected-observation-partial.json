@@ -1,0 +1,228 @@
+{
+  "schema": "resonance-runtime-composition-observation/1",
+  "evidence_kind": "transcribed from terminal tool output; partial observation receipt, not a preserved full raw log",
+  "base_source": "c9b76d35560e9ca1154dc3a12f7c6235bf41497d",
+  "source_map_blob": "0c5186aeeb36952de536576c9c2769d7367663d5",
+  "scope": "17 owned changes plus exact shared ci_check overlay 1c4d58eef51811b5b4ce63e24146d3f9d198a357",
+  "runtime_fixes": {
+    "jobs": "0f837dcf54b2385e7042ea7602f13b78006ecbec",
+    "production": "792a8898b1612cb5a10dca48d7b123d9e318aa67",
+    "uncertain_receipt_test": "6a10876da8376ef0b6ed622e9a6d93ffe95f0d44"
+  },
+  "execution": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "executable": "/resonance-work-0f16/qualification-venv/bin/python",
+    "cwd": "/resonance-work-0f16/runtime-integration/carr-library",
+    "started_utc": "2026-12-03T06:16:26Z",
+    "terminal_stdout_observed": true,
+    "source_tuple_unchanged": true,
+    "source_tuple_files": 18,
+    "package_versions_full_local_receipt": "captured locally, not recovered as a remote full receipt before executor outage",
+    "network": "existing ci_check offline Python audit/socket policy; numeric-loopback only for exact HTTPS allowlist; kernel-level denial NOT_RUN"
+  },
+  "offline": {
+    "command_prefix": [
+      "/resonance-work-0f16/qualification-venv/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "1"
+    ],
+    "exit_code": 1,
+    "elapsed_seconds": 646.53,
+    "selected_modules": 14,
+    "completed_pass_modules": 13,
+    "completed_pass_cases": 405,
+    "pass_modules": [
+      {
+        "path": "tests/audio/test_res03_receipt_provenance.py",
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.83
+      },
+      {
+        "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.32
+      },
+      {
+        "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "path": "tests/audio/test_res12_manifest_close.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "path": "tests/storage/test_res12_backup_writer_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.67
+      },
+      {
+        "path": "tests/research/test_res11_export_preflight.py",
+        "passed": 78,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.33
+      },
+      {
+        "path": "tests/audio/test_res12_chunk_admission.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "path": "tests/audio/test_res12_chunk_recovery.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.33
+      },
+      {
+        "path": "tests/audio/test_res12_uncertain_receipt.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.32
+      },
+      {
+        "path": "tests/audio/test_publication.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 17.69
+      },
+      {
+        "path": "tests/audio/test_production.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 18.82
+      },
+      {
+        "path": "tests/storage/test_library_backup.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.19
+      },
+      {
+        "path": "tests/security/test_updates.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.72
+      }
+    ],
+    "remaining_module": {
+      "path": "tests/storage/test_pending_backup.py",
+      "status": "TIMEOUT",
+      "suite_timeout_seconds": 600,
+      "collected_cases": 50,
+      "partial_observations": {
+        "passed_markers": 27,
+        "failed_markers": 8,
+        "terminal_junit_verdict": "NOT_PRODUCED"
+      },
+      "no_qualification_pass": true
+    }
+  },
+  "https": {
+    "command": [
+      "/resonance-work-0f16/qualification-venv/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "1",
+      "--allow-loopback",
+      "tests/security/test_update_https.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 16.937,
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "scope": "actual synthetic numeric-loopback TLS/TUF transfer; no production endpoint or install"
+  },
+  "baseline_failures_preserved": {
+    "raw_blob": "20381799e306827e50192a8359e2cbdb5516ba11",
+    "receipt_blob": "bf1dd30b317982dcb9cdd73c1dff3df30aca2602",
+    "resolved": [
+      "unchanged conflicting typed-plan publication assertion now passes",
+      "uncertain receipt fixture now forwards real ownership receipt"
+    ],
+    "later_environment_failure": "shared interpreter and filelock metadata disappeared during first attempt"
+  },
+  "raw_evidence_availability": {
+    "corrected_offline_log": "local only at /resonance-work-0f16/runtime-composition-evidence/corrected-offline.log; remote preservation NOT_COMPLETED",
+    "corrected_https_log": "local only at /resonance-work-0f16/runtime-composition-evidence/corrected-https.log; remote preservation NOT_COMPLETED",
+    "corrected_full_receipt": "local only at /resonance-work-0f16/runtime-composition-evidence/corrected-composition-receipt.json; remote preservation NOT_COMPLETED",
+    "excerpt_description": "selected observed lines transcribed below; omitted contextlib and pytest stack frames; stdout/stderr spools may not preserve interleaving",
+    "excerpt": "RUN: required suite: tests/storage/test_pending_backup.py\nplatform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /resonance-work-0f16/qualification-venv/bin/python\ncollecting ... collected 50 items\nTimeout (0:02:00)!\nThread 0x00007f4d71260740 (most recent call first):\n  File \"/resonance-work-0f16/runtime-integration/carr-library/src/carr_library/operations/broker.py\", line 391 in reserve\n  File \"/resonance-work-0f16/runtime-integration/carr-library/src/carr_library/ingest/worker.py\", line 708 in _run_request\n  File \"/resonance-work-0f16/runtime-integration/carr-library/src/carr_library/ingest/worker.py\", line 642 in run_request\n  File \"/resonance-work-0f16/runtime-integration/carr-library/src/carr_library/application.py\", line 577 in resume_import\n  File \"/resonance-work-0f16/runtime-integration/carr-library/src/carr_library/ingest/batches.py\", line 574 in run\n  File \"/resonance-work-0f16/runtime-integration/carr-library/src/carr_library/application.py\", line 631 in run_import_batch\n  File \"/resonance-work-0f16/runtime-integration/carr-library/tests/storage/test_pending_backup.py\", line 175 in test_planned_batch_without_requests_captures_external_bytes_and_duplicates\nRequired suites complete: 14; passed=13; failed=1\n"
+  },
+  "resource_diagnosis": {
+    "classification": "source-supported likely disk-reserve wait; actual free-space/cgroup snapshot was not obtained before executor outage",
+    "identical_resource_sources_c9_and_036": {
+      "operations/broker.py": "7e490f51850d38a0dcca2aaa727fd2eeac73067b",
+      "operations/models.py": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+      "operations/admission.py": "821b046791e2d247acfce68d283be61119a7e380",
+      "ingest/worker.py": "e39d6514b6f99b1503472391bc1d833491985e2c"
+    },
+    "fixture": "fresh LibraryApp per tmp_path; no explicit resource policy override or shared/global coordinator fixture",
+    "policy": {
+      "cpu_slots": "max(1,min(4,os.cpu_count()-1))",
+      "memory_bytes": 4294967296,
+      "disk_bytes": 17179869184,
+      "min_free_disk_bytes": 268435456
+    },
+    "ordinary_document_request": {
+      "cpu_slots": "selected policy.cpu_slots",
+      "memory_bytes": 3221225472,
+      "library_disk_bytes": 1073741824,
+      "scratch_disk_bytes": 536870912,
+      "minimum_actual_free_when_same_volume": 1879048192
+    },
+    "physical_ram_or_cgroup_read_in_admission": false,
+    "admission_timeout_seconds": 60,
+    "cancellation_checked_each_poll": true,
+    "suite_timeout_increased": false,
+    "product_policy_changed": false,
+    "next_check": "On executor restoration measure real st_dev, disk_usage and broker reason. If sufficient real space is available, use owned TMPDIR=/resonance-work-0f16/qualification-tmp and rerun the unchanged complete 50-case module; retain original timeout."
+  },
+  "additional_budget_fixture": {
+    "blob": "27342e4843877001848fc3d7488d1274a0f4d45b",
+    "review": "APPROVED_SOURCE_ONLY; exact receipt-forwarding delta and unchanged assertions",
+    "execution": "NOT_RUN",
+    "local_application": "not confirmed after executor transport interruption; verify before action"
+  },
+  "overall_composition_qualification": "NOT_PASS; unresolved complete pending-backup module and unexecuted budget fixture remain visible",
+  "refs_changed": false
+}

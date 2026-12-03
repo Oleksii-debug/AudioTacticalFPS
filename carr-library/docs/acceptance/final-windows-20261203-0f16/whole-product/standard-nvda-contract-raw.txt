@@ -1,0 +1,165 @@
+RUN: required suite: tests/packaging/test_standard_installer.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /resonance-work-0f16/qualification-venv/bin/python
+cachedir: /resonance-work-0f16/root-nvda-evidence/tmp/tox/.pytest_cache
+rootdir: /resonance-work-0f16/product-integration/carr-library
+configfile: pyproject.toml
+collecting ... collected 117 items
+
+tests/packaging/test_standard_installer.py::test_install_records_exact_runtime_files_and_independent_receipt PASSED [  0%]
+tests/packaging/test_standard_installer.py::test_repair_retains_changed_and_foreign_files_then_rebuilds PASSED [  1%]
+tests/packaging/test_standard_installer.py::test_failed_repair_restores_previous_complete_application_and_receipts PASSED [  2%]
+tests/packaging/test_standard_installer.py::test_prebootstrap_repair_failure_restores_previous_without_allocating_receipts[move-previous] PASSED [  3%]
+tests/packaging/test_standard_installer.py::test_prebootstrap_repair_failure_restores_previous_without_allocating_receipts[copy-owner] PASSED [  4%]
+tests/packaging/test_standard_installer.py::test_prebootstrap_repair_failure_restores_previous_without_allocating_receipts[copy-marker] PASSED [  5%]
+tests/packaging/test_standard_installer.py::test_prebootstrap_repair_failure_restores_previous_without_allocating_receipts[publish-stage] PASSED [  5%]
+tests/packaging/test_standard_installer.py::test_receipt_copy_failure_keeps_original_app_at_its_path[owned-files.json] PASSED [  6%]
+tests/packaging/test_standard_installer.py::test_receipt_copy_failure_keeps_original_app_at_its_path[managed-install.ini] PASSED [  7%]
+tests/packaging/test_standard_installer.py::test_uninstall_refuses_changed_or_foreign_inventory_before_deleting_anything[modified] PASSED [  8%]
+tests/packaging/test_standard_installer.py::test_uninstall_refuses_changed_or_foreign_inventory_before_deleting_anything[added] PASSED [  9%]
+tests/packaging/test_standard_installer.py::test_uninstall_refuses_changed_or_foreign_inventory_before_deleting_anything[missing] PASSED [ 10%]
+tests/packaging/test_standard_installer.py::test_uninstall_removes_only_owned_program_and_leaves_external_data PASSED [ 11%]
+tests/packaging/test_standard_installer.py::test_unknown_install_folder_is_not_claimed_or_changed PASSED [ 11%]
+tests/packaging/test_standard_installer.py::test_data_directory_cannot_be_selected_as_install_target PASSED [ 12%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[../escape] PASSED [ 13%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[/absolute] PASSED [ 14%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[a\\b] PASSED [ 15%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[a//b] PASSED [ 16%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[./a] PASSED [ 17%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[C:drive] PASSED [ 17%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[a\x00b] PASSED [ 18%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[NUL.txt] PASSED [ 19%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[COM9.log] PASSED [ 20%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[a/../b] PASSED [ 21%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[name.] PASSED [ 22%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[name ] PASSED [ 23%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[a?b] PASSED [ 23%]
+tests/packaging/test_standard_installer.py::test_owned_paths_reject_cross_platform_aliases[a"b] PASSED [ 24%]
+tests/packaging/test_standard_installer.py::test_owned_manifest_tampering_fails_before_uninstall PASSED [ 25%]
+tests/packaging/test_standard_installer.py::test_cached_setup_tampering_is_not_overwritten_by_repair PASSED [ 26%]
+tests/packaging/test_standard_installer.py::test_shared_app_leases_exclude_maintenance_and_release_after_exception PASSED [ 27%]
+tests/packaging/test_standard_installer.py::test_actual_application_entry_holds_shared_lease_for_the_whole_operation PASSED [ 28%]
+tests/packaging/test_standard_installer.py::test_incomplete_bootstrap_allows_only_existing_isolated_self_test PASSED [ 29%]
+tests/packaging/test_standard_installer.py::test_portable_prefix_does_not_create_installation_metadata PASSED [ 29%]
+tests/packaging/test_standard_installer.py::test_reparse_parent_refused_even_when_not_a_python_symlink PASSED [ 30%]
+tests/packaging/test_standard_installer.py::test_existing_hardlinked_lease_is_rejected_without_changing_target PASSED [ 31%]
+tests/packaging/test_standard_installer.py::test_template_uses_exact_manifest_no_recursive_uninstall_and_standard_per_user_entries PASSED [ 32%]
+tests/packaging/test_standard_installer.py::test_payload_copy_preserves_real_timestamp_pyc_and_still_rejects_rewrite[native-supplement] PASSED [ 33%]
+tests/packaging/test_standard_installer.py::test_payload_copy_preserves_real_timestamp_pyc_and_still_rejects_rewrite[standard-payload] PASSED [ 34%]
+tests/packaging/test_standard_installer.py::test_bundle_extra_file_not_packaged PASSED [ 35%]
+tests/packaging/test_standard_installer.py::test_wrong_selected_bundle_identity_fails_before_output PASSED [ 35%]
+tests/packaging/test_standard_installer.py::test_binary_output_inside_git_is_refused PASSED [ 36%]
+tests/packaging/test_standard_installer.py::test_wrong_compiler_receipt_cannot_execute_any_program PASSED [ 37%]
+tests/packaging/test_standard_installer.py::test_fresh_install_caches_exact_original_setup_and_reviewed_helpers PASSED [ 38%]
+tests/packaging/test_standard_installer.py::test_wrong_setup_source_is_rejected_before_any_cache_or_app_copy PASSED [ 39%]
+tests/packaging/test_standard_installer.py::test_source_cache_never_overwrites_retained_foreign_helper PASSED [ 40%]
+tests/packaging/test_standard_installer.py::test_existing_venv_is_excluded_only_by_explicit_installed_bundle_capture PASSED [ 41%]
+tests/packaging/test_standard_installer.py::test_installed_bundle_capture_still_refuses_private_files_outside_venv PASSED [ 41%]
+tests/packaging/test_standard_installer.py::test_native_install_success_is_gated_before_inno_registration PASSED [ 42%]
+tests/packaging/test_standard_installer.py::test_bootstrap_uses_captured_owned_process_and_closes_it_on_all_exits[success] PASSED [ 43%]
+tests/packaging/test_standard_installer.py::test_bootstrap_uses_captured_owned_process_and_closes_it_on_all_exits[nonzero] PASSED [ 44%]
+tests/packaging/test_standard_installer.py::test_bootstrap_uses_captured_owned_process_and_closes_it_on_all_exits[timeout] PASSED [ 45%]
+tests/packaging/test_standard_installer.py::test_captured_native_helpers_load_as_one_private_package_without_installed_app PASSED [ 46%]
+tests/packaging/test_standard_installer.py::test_native_cleanup_keeps_repair_tree_and_exclusive_lease_until_confirmed[constructor] PASSED [ 47%]
+tests/packaging/test_standard_installer.py::test_native_cleanup_keeps_repair_tree_and_exclusive_lease_until_confirmed[wait] PASSED [ 47%]
+tests/packaging/test_standard_installer.py::test_interrupt_during_native_cleanup_is_delivered_only_after_quiescence PASSED [ 48%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_retains_exact_unicode_and_real_target_identity PASSED [ 49%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_refuses_an_existing_foreign_target[application] PASSED [ 50%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_refuses_an_existing_foreign_target[repair] PASSED [ 51%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_refuses_an_existing_foreign_target[uninstall] PASSED [ 52%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_does_not_repair_or_guess_a_target[lossy-ansi] PASSED [ 52%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_does_not_repair_or_guess_a_target[missing] PASSED [ 53%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_does_not_repair_or_guess_a_target[directory] PASSED [ 54%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_does_not_repair_or_guess_a_target[relative] PASSED [ 55%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[list] PASSED [ 56%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[missing-key] PASSED [ 57%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[extra-key] PASSED [ 58%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[empty] PASSED [ 58%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[null] PASSED [ 59%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[nul] PASSED [ 60%]
+tests/packaging/test_standard_installer.py::test_shortcut_inspection_requires_the_complete_typed_inventory[long] PASSED [ 61%]
+tests/packaging/test_standard_installer.py::test_native_shortcut_probe_keeps_unicode_report_from_owned_inspection PASSED [ 62%]
+tests/packaging/test_standard_installer.py::test_native_probe_fixture_populates_a_real_library PASSED [ 63%]
+tests/packaging/test_standard_installer.py::test_native_probe_waits_for_second_phase_before_closing_owned_job PASSED [ 64%]
+tests/packaging/test_standard_installer.py::test_native_probe_stops_owned_tree_after_descendant_timeout PASSED [ 64%]
+tests/packaging/test_standard_installer.py::test_native_probe_never_queries_an_ambient_or_missing_job PASSED [ 65%]
+tests/packaging/test_standard_installer.py::test_uninstall_failure_diagnostics_are_bounded_metadata_only[ordinary-root] PASSED [ 66%]
+tests/packaging/test_standard_installer.py::test_uninstall_failure_diagnostics_are_bounded_metadata_only[reparse-root] PASSED [ 67%]
+tests/packaging/test_standard_installer.py::test_nested_application_commands_share_one_actual_lease PASSED [ 68%]
+tests/packaging/test_standard_installer.py::test_concurrent_application_jobs_keep_lease_until_the_last_finishes PASSED [ 69%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[desktop-main] PASSED [ 70%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[ocr-models] PASSED [ 70%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[trust] PASSED [ 71%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[bibliography] PASSED [ 72%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[assistant] PASSED [ 73%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[operations] PASSED [ 74%]
+tests/packaging/test_standard_installer.py::test_every_supported_cli_refuses_work_during_maintenance[sync] PASSED [ 75%]
+tests/packaging/test_standard_installer.py::test_shared_entrypoint_preserves_generator_arguments_and_operation_errors PASSED [ 76%]
+tests/packaging/test_standard_installer.py::test_native_probe_does_not_treat_incomplete_registry_as_an_empty_account[absent-key] PASSED [ 76%]
+tests/packaging/test_standard_installer.py::test_native_probe_does_not_treat_incomplete_registry_as_an_empty_account[incomplete-key] PASSED [ 77%]
+tests/packaging/test_standard_installer.py::test_native_probe_does_not_treat_incomplete_registry_as_an_empty_account[complete-key] PASSED [ 78%]
+tests/packaging/test_standard_installer.py::test_generated_standard_setup_registration_matches_strict_update_health[generated-contract] PASSED [ 79%]
+tests/packaging/test_standard_installer.py::test_generated_standard_setup_registration_matches_strict_update_health[implicit-versioned-name] PASSED [ 80%]
+tests/packaging/test_standard_installer.py::test_generated_standard_setup_registration_matches_strict_update_health[wrong-version] PASSED [ 81%]
+tests/packaging/test_standard_installer.py::test_generated_standard_setup_registration_matches_strict_update_health[foreign-repair-path] PASSED [ 82%]
+tests/packaging/test_standard_installer.py::test_generated_standard_setup_registration_matches_strict_update_health[uninstall-extra-argument] PASSED [ 82%]
+tests/packaging/test_standard_installer.py::test_generated_standard_setup_registration_matches_strict_update_health[missing-shortcut] PASSED [ 83%]
+tests/packaging/test_standard_installer.py::test_bootstrap_diagnostic_reaches_error_output_only_after_job_cleanup[nonzero] PASSED [ 84%]
+tests/packaging/test_standard_installer.py::test_bootstrap_diagnostic_reaches_error_output_only_after_job_cleanup[timeout] PASSED [ 85%]
+tests/packaging/test_standard_installer.py::test_bootstrap_diagnostic_reaches_error_output_only_after_job_cleanup[success] PASSED [ 86%]
+tests/packaging/test_standard_installer.py::test_diagnostic_failure_keeps_original_bootstrap_failure[read] PASSED [ 87%]
+tests/packaging/test_standard_installer.py::test_diagnostic_failure_keeps_original_bootstrap_failure[print] PASSED [ 88%]
+tests/packaging/test_standard_installer.py::test_generated_setup_passes_bounded_diagnostics_to_visible_failure_paths PASSED [ 88%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisite_failure_is_read_only_and_same_setup_can_retry PASSED [ 89%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_verify_payload_and_plan_before_system_loading[manifest-identity] PASSED [ 90%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_verify_payload_and_plan_before_system_loading[wheel-bytes] PASSED [ 91%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_verify_payload_and_plan_before_system_loading[lock-option] PASSED [ 92%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_verify_payload_and_plan_before_system_loading[lock-wheel-mismatch] PASSED [ 93%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_use_only_exact_payload_dependencies[packages0-expected_dlls0] PASSED [ 94%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_use_only_exact_payload_dependencies[packages1-expected_dlls1] PASSED [ 94%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_use_only_exact_payload_dependencies[packages2-expected_dlls2] PASSED [ 95%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_use_only_exact_payload_dependencies[packages3-expected_dlls3] PASSED [ 96%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisites_preserve_verified_private_native_route PASSED [ 97%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisite_refusal_leaves_existing_installation_unchanged PASSED [ 98%]
+tests/packaging/test_standard_installer.py::test_standard_prerequisite_cli_requires_captured_payload PASSED [ 99%]
+tests/packaging/test_standard_installer.py::test_generated_setup_checks_prerequisites_before_program_mutation PASSED [100%]
+
+- generated xml file: /resonance-work-0f16/root-nvda-evidence/tmp/carr-ci-kq_rwq49/junit.xml -
+============================= slowest 5 durations ==============================
+0.27s call     tests/packaging/test_standard_installer.py::test_native_cleanup_keeps_repair_tree_and_exclusive_lease_until_confirmed[constructor]
+0.27s call     tests/packaging/test_standard_installer.py::test_native_cleanup_keeps_repair_tree_and_exclusive_lease_until_confirmed[wait]
+0.17s call     tests/packaging/test_standard_installer.py::test_native_probe_fixture_populates_a_real_library
+0.09s call     tests/packaging/test_standard_installer.py::test_payload_copy_preserves_real_timestamp_pyc_and_still_rejects_rewrite[native-supplement]
+0.07s call     tests/packaging/test_standard_installer.py::test_payload_copy_preserves_real_timestamp_pyc_and_still_rejects_rewrite[standard-payload]
+============================= 117 passed in 2.59s ==============================
+PASS: tests/packaging/test_standard_installer.py: junit_passed=117, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.86
+RUN: required suite: tests/ui/test_nvda_observation_contract.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /resonance-work-0f16/qualification-venv/bin/python
+cachedir: /resonance-work-0f16/root-nvda-evidence/tmp/tox/.pytest_cache
+rootdir: /resonance-work-0f16/product-integration/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/ui/test_nvda_observation_contract.py::ObservationTests::test_absence_or_partial_record_is_never_complete_evidence PASSED [ 12%]
+tests/ui/test_nvda_observation_contract.py::ObservationTests::test_live_reader_ignores_only_the_incomplete_tail PASSED [ 25%]
+tests/ui/test_nvda_observation_contract.py::ObservationTests::test_malformed_complete_record_and_oversized_transcript_fail PASSED [ 37%]
+tests/ui/test_nvda_observation_contract.py::ObservationTests::test_session_identity_and_contiguous_sequence_are_required 
+tests/ui/test_nvda_observation_contract.py::ObservationTests::test_session_identity_and_contiguous_sequence_are_required PASSED [ 50%]
+tests/ui/test_nvda_observation_contract.py::SpeechAndTextInfoTests::test_line_end_normalization_does_not_change_other_source_characters PASSED [ 62%]
+tests/ui/test_nvda_observation_contract.py::SpeechAndTextInfoTests::test_only_fresh_owned_real_speech_records_qualify PASSED [ 75%]
+tests/ui/test_nvda_observation_contract.py::SpeechAndTextInfoTests::test_textinfo_requires_exact_control_process_sequence_and_content 
+tests/ui/test_nvda_observation_contract.py::SpeechAndTextInfoTests::test_textinfo_requires_exact_control_process_sequence_and_content PASSED [ 87%]
+tests/ui/test_nvda_observation_contract.py::StartupIdentityTests::test_actual_identity_and_isolated_paths_are_required 
+tests/ui/test_nvda_observation_contract.py::StartupIdentityTests::test_actual_identity_and_isolated_paths_are_required PASSED [100%]
+
+- generated xml file: /resonance-work-0f16/root-nvda-evidence/tmp/carr-ci-zxfe_4rf/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_nvda_observation_contract.py::ObservationTests::test_malformed_complete_record_and_oversized_transcript_fail
+0.00s call     tests/ui/test_nvda_observation_contract.py::ObservationTests::test_session_identity_and_contiguous_sequence_are_required
+0.00s call     tests/ui/test_nvda_observation_contract.py::StartupIdentityTests::test_actual_identity_and_isolated_paths_are_required
+0.00s call     tests/ui/test_nvda_observation_contract.py::SpeechAndTextInfoTests::test_textinfo_requires_exact_control_process_sequence_and_content
+0.00s call     tests/ui/test_nvda_observation_contract.py::ObservationTests::test_live_reader_ignores_only_the_incomplete_tail
+==================== 8 passed, 18 subtests passed in 0.07s =====================
+PASS: tests/ui/test_nvda_observation_contract.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25
+Required suites complete: 2; passed=2; failed=0

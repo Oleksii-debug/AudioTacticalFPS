@@ -1,0 +1,347 @@
+{
+  "schema": "res11-independent-root-ui-and-suite-delta-review-v1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "observed_at_utc": "2026-12-03 06:34:19 UTC",
+  "checkpoint": "529e61f332099ec4ac52152be857ac38752dcad0",
+  "source_base": "c9b76d35560e9ca1154dc3a12f7c6235bf41497d",
+  "reviewed": {
+    "workflow": {
+      "prior": "a81d54ce0feef6b53cc9e5402b03cf7bdd3eff53",
+      "candidate": "19dbfe1bc7c9c076a3b6eec7ea5f7f1fc1c86ab5",
+      "added_lines": 56,
+      "removed_lines": 0,
+      "reversing_insertions_reproduces_prior_byte_exact": true
+    },
+    "desktop": {
+      "prior": "09ac7c869de638d2d43239ae9f41eaa506779436",
+      "candidate": "17bc10e52dedaa74ad09b82058a75a5926d46f28",
+      "added_lines": 22,
+      "removed_lines": 5
+    },
+    "federated": {
+      "prior": "ad5b00339823153124674f832712bac809bc16cd",
+      "candidate": "e038ccd5a328068eac563b070fc899e8e314e62d",
+      "added_lines": 1,
+      "removed_lines": 1
+    }
+  },
+  "findings": [
+    "Workflow delta contains exactly15 source,21 installed and20 Linux module additions. All existing assertions, required names, timeout/resource/skip policies, acceptance steps and payload gates remain byte-identical.",
+    "Every module path in all three resulting selections exists in immutable checkpoint529e61, including the supplied runtime/translator overlays and corrected chunk-cache wrapper.",
+    "No added module duplicates an existing module in its selection. Two pre-existing duplicate module names in installed contents_suites remain unchanged; selection has209 entries/206 unique modules, not209 unique suites.",
+    "Desktop delta only associates labels with scope controls and realigns nonfocusable labels after existing deliberate control-order moves. All five inherited field_labels keys exist in unchanged c9 SearchPanel. Existing focusable-control move statements and later product features are unchanged.",
+    "Desktop constructor-local scope_labels list does not shadow any scope_labels function call within that constructor; the module-level function remains used in a separate method.",
+    "Federated delta changes only the visible preceding label to exactly match the existing localized details SetName. Search logic, details state and existing assertions are untouched.",
+    "No deterministic source blocker found in this bounded review. Existing pending-backup timeout is outside this delta and remains unresolved by this approval."
+  ],
+  "selections": [
+    {
+      "group": "source",
+      "before": 249,
+      "beforeUnique": 249,
+      "after": 264,
+      "unique": 264,
+      "added": [
+        "tests/audio/test_res03_receipt_provenance.py",
+        "tests/audio/test_res12_chunk_rollback_owner.py",
+        "tests/audio/test_res12_chunk_rollback_primary.py",
+        "tests/audio/test_res12_manifest_close.py",
+        "tests/storage/test_res12_backup_writer_close.py",
+        "tests/research/test_res11_export_preflight.py",
+        "tests/audio/test_res12_chunk_recovery.py",
+        "tests/audio/test_res12_uncertain_receipt.py",
+        "tests/security/test_updates.py",
+        "tests/audio/test_chunk_cache_budget.py",
+        "tests/audio/test_res12_owned_stage_cleanup.py",
+        "tests/audio/test_res12_owned_stage_stream.py",
+        "tests/audio/test_res12_stage_close.py",
+        "tests/ui/test_res13_desktop_search_locale.py",
+        "tests/ui/test_nvda_observation_contract.py"
+      ],
+      "removed": [],
+      "duplicatesBefore": [],
+      "duplicatesAfter": []
+    },
+    {
+      "group": "installed",
+      "before": 188,
+      "beforeUnique": 185,
+      "after": 209,
+      "unique": 206,
+      "added": [
+        "tests/audio/test_res03_receipt_provenance.py",
+        "tests/audio/test_res12_chunk_rollback_owner.py",
+        "tests/audio/test_res12_chunk_rollback_primary.py",
+        "tests/audio/test_res12_manifest_close.py",
+        "tests/storage/test_res12_backup_writer_close.py",
+        "tests/research/test_res11_export_preflight.py",
+        "tests/audio/test_res12_chunk_recovery.py",
+        "tests/audio/test_res12_uncertain_receipt.py",
+        "tests/audio/test_publication.py",
+        "tests/audio/test_production.py",
+        "tests/storage/test_library_backup.py",
+        "tests/security/test_updates.py",
+        "tests/audio/test_chunk_cache_budget.py",
+        "tests/audio/test_res12_owned_stage_cleanup.py",
+        "tests/audio/test_res12_owned_stage_stream.py",
+        "tests/audio/test_res12_stage_close.py",
+        "tests/ui/test_translation_setup.py",
+        "tests/ui/test_res13_desktop_search_locale.py",
+        "tests/ui/test_nvda_observation_contract.py",
+        "tests/ui/test_federated_search.py",
+        "tests/ui/test_desktop_handlers.py"
+      ],
+      "removed": [],
+      "duplicatesBefore": [
+        "tests/extract/test_ocr_runtime.py",
+        "tests/conversion/test_selected_adapters_native.py"
+      ],
+      "duplicatesAfter": [
+        "tests/extract/test_ocr_runtime.py",
+        "tests/conversion/test_selected_adapters_native.py"
+      ]
+    },
+    {
+      "group": "linux",
+      "before": 213,
+      "beforeUnique": 213,
+      "after": 233,
+      "unique": 233,
+      "added": [
+        "tests/audio/test_res03_receipt_provenance.py",
+        "tests/audio/test_res12_chunk_rollback_owner.py",
+        "tests/audio/test_res12_chunk_rollback_primary.py",
+        "tests/audio/test_res12_manifest_close.py",
+        "tests/storage/test_res12_backup_writer_close.py",
+        "tests/research/test_res11_export_preflight.py",
+        "tests/audio/test_res12_chunk_recovery.py",
+        "tests/audio/test_res12_uncertain_receipt.py",
+        "tests/audio/test_production.py",
+        "tests/storage/test_library_backup.py",
+        "tests/storage/test_pending_backup.py",
+        "tests/security/test_updates.py",
+        "tests/audio/test_chunk_cache_budget.py",
+        "tests/audio/test_res12_owned_stage_cleanup.py",
+        "tests/audio/test_res12_owned_stage_stream.py",
+        "tests/audio/test_res12_stage_close.py",
+        "tests/ui/test_translation_setup.py",
+        "tests/ui/test_res13_desktop_search_locale.py",
+        "tests/ui/test_nvda_observation_contract.py",
+        "tests/ui/test_federated_search.py"
+      ],
+      "removed": [],
+      "duplicatesBefore": [],
+      "duplicatesAfter": []
+    }
+  ],
+  "checkpoint_path_validation": [
+    {
+      "group": "source",
+      "missing": []
+    },
+    {
+      "group": "installed",
+      "missing": []
+    },
+    {
+      "group": "linux",
+      "missing": []
+    }
+  ],
+  "overlay_bindings": {
+    "runtime_map": "0c5186aeeb36952de536576c9c2769d7367663d5",
+    "translator_map": "75e3fa7c52e2daf052f1dfb553f2501dead1cada",
+    "budget_fixture": "27342e4843877001848fc3d7488d1274a0f4d45b"
+  },
+  "ui_diff": {
+    "desktop": [
+      {
+        "op": "+",
+        "line": "        scope_labels = []",
+        "old": 132,
+        "new": 133
+      },
+      {
+        "op": "+",
+        "line": "        form.Add(collection_label)",
+        "old": 134,
+        "new": 136
+      },
+      {
+        "op": "-",
+        "line": "        form.Add(collection_label)",
+        "old": 141,
+        "new": 142
+      },
+      {
+        "op": "+",
+        "line": "        scope_labels.append((collection_label, self.collection))",
+        "old": 142,
+        "new": 144
+      },
+      {
+        "op": "-",
+        "line": "            field_label = wx.StaticText(self, label=caption(label))",
+        "old": 145,
+        "new": 146
+      },
+      {
+        "op": "+",
+        "line": "            static_label = wx.StaticText(self, label=caption(label))",
+        "old": 145,
+        "new": 147
+      },
+      {
+        "op": "+",
+        "line": "            form.Add(static_label)",
+        "old": 145,
+        "new": 148
+      },
+      {
+        "op": "-",
+        "line": "            form.Add(field_label)",
+        "old": 149,
+        "new": 151
+      },
+      {
+        "op": "-",
+        "line": "        form.Add(wx.StaticText(self, label=caption('Selected edition for search')))",
+        "old": 151,
+        "new": 152
+      },
+      {
+        "op": "+",
+        "line": "            scope_labels.append((static_label, control))",
+        "old": 151,
+        "new": 153
+      },
+      {
+        "op": "+",
+        "line": "        edition_label = wx.StaticText(self, label=caption('Selected edition for search'))",
+        "old": 151,
+        "new": 154
+      },
+      {
+        "op": "+",
+        "line": "        form.Add(edition_label)",
+        "old": 151,
+        "new": 155
+      },
+      {
+        "op": "-",
+        "line": "        form.Add(wx.StaticText(self, label=caption('Edition search filter')))",
+        "old": 156,
+        "new": 159
+      },
+      {
+        "op": "+",
+        "line": "        scope_labels.append((edition_label, self.edition_scope))",
+        "old": 156,
+        "new": 160
+      },
+      {
+        "op": "+",
+        "line": "        edition_filter_label = wx.StaticText(self, label=caption('Edition search filter'))",
+        "old": 156,
+        "new": 161
+      },
+      {
+        "op": "+",
+        "line": "        form.Add(edition_filter_label)",
+        "old": 156,
+        "new": 162
+      },
+      {
+        "op": "+",
+        "line": "        scope_labels.append((edition_filter_label, self.clear_edition))",
+        "old": 160,
+        "new": 167
+      },
+      {
+        "op": "+",
+        "line": "        # MSAA follows native sibling order. Keep the associated labels next",
+        "old": 176,
+        "new": 184
+      },
+      {
+        "op": "+",
+        "line": "        # to fields after the deliberate keyboard-order moves above. Labels",
+        "old": 176,
+        "new": 185
+      },
+      {
+        "op": "+",
+        "line": "        # are not focusable, so this preserves the existing control sequence.",
+        "old": 176,
+        "new": 186
+      },
+      {
+        "op": "+",
+        "line": "        for static_label, control in (*scope_labels,",
+        "old": 176,
+        "new": 187
+      },
+      {
+        "op": "+",
+        "line": "                (self.field_labels['Search words or phrase'], self.query),",
+        "old": 176,
+        "new": 188
+      },
+      {
+        "op": "+",
+        "line": "                (self.field_labels['Search mode'], self.retrieval),",
+        "old": 176,
+        "new": 189
+      },
+      {
+        "op": "+",
+        "line": "                (self.field_labels['Result mode'], self.result_mode),",
+        "old": 176,
+        "new": 190
+      },
+      {
+        "op": "+",
+        "line": "                (self.field_labels['Selected result details'], self.details),",
+        "old": 176,
+        "new": 191
+      },
+      {
+        "op": "+",
+        "line": "                (self.field_labels['Search status'], self.status)):",
+        "old": 176,
+        "new": 192
+      },
+      {
+        "op": "+",
+        "line": "            static_label.MoveBeforeInTabOrder(control)",
+        "old": 176,
+        "new": 193
+      }
+    ],
+    "federated": [
+      {
+        "op": "-",
+        "line": "        layout.Add(wx.StaticText(self.window, label=caption('Selected source details')), 0, wx.LEFT | wx.RIGHT, 8)",
+        "old": 569,
+        "new": 568
+      },
+      {
+        "op": "+",
+        "line": "        layout.Add(wx.StaticText(self.window, label=caption('Selected source details, excerpt and verification status')), 0, wx.LEFT | wx.RIGHT, 8)",
+        "old": 569,
+        "new": 569
+      }
+    ]
+  },
+  "validation": {
+    "review_method": "Immutable GitHub blobs, exact text diff/reconstruction, direct checkpoint tree path validation and unchanged base class source read.",
+    "independent_local_compile": "NOT_RUN: first readonly executor access failed transport recovery and explicit environment became unavailable.",
+    "native_execution": "NOT_RUN",
+    "tests": "NOT_RUN"
+  },
+  "writes": {
+    "source_edits": false,
+    "refs": false,
+    "workflow_runs": false
+  }
+}

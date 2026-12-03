@@ -1,0 +1,78 @@
+{
+  "schema": "resonance-whole-product-native-run-bindings/1",
+  "source_commit": "a9ac3106cfb20fe130545d522ad857b287d2c498",
+  "source_tree": "5dd14d039d51d27cc4c39c05a7d404bb88ac6ae4",
+  "reviewed_code_commit": "529e61f332099ec4ac52152be857ac38752dcad0",
+  "code_identity": "All application, packaging, test and workflow bytes are unchanged from the reviewed 529 composition. The only later change is its bounded source completion record.",
+  "runs": [
+    {
+      "id": 47051864780,
+      "name": "Windows installed acceptance / resonance/res02-complete-integrated-20261203-0f16 / a9ac3106cfb20fe130545d522ad857b287d2c498",
+      "path": ".github/workflows/carr-windows.yml",
+      "head_sha": "a9ac3106cfb20fe130545d522ad857b287d2c498",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T06:40:41Z",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47051864780"
+    },
+    {
+      "id": 47051864914,
+      "name": "RES-02 installed Ukrainian voice setup",
+      "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+      "head_sha": "a9ac3106cfb20fe130545d522ad857b287d2c498",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-03T06:40:41Z",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47051864914"
+    },
+    {
+      "id": 47051864895,
+      "name": "RES-02 actual NVDA keyboard and speech acceptance",
+      "path": ".github/workflows/res02-actual-nvda.yml",
+      "head_sha": "a9ac3106cfb20fe130545d522ad857b287d2c498",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T06:40:41Z",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47051864895"
+    },
+    {
+      "id": 47051864857,
+      "name": "RES-11 bibliographic edition native Windows",
+      "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+      "head_sha": "a9ac3106cfb20fe130545d522ad857b287d2c498",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-03T06:40:41Z",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47051864857"
+    }
+  ],
+  "create_ref_only_attempt": {
+    "source": "529e61f332099ec4ac52152be857ac38752dcad0",
+    "registered": [
+      47051146557,
+      47051146709
+    ],
+    "result": "CANCELLED before steps by existing same-branch concurrency after a normal path-matching push",
+    "missing": [
+      "CARR Windows integrated desktop",
+      "RES-11 bibliographic edition native Windows"
+    ],
+    "cause": "Path-filter create-ref event behavior inferred; no validation/render error was observed."
+  },
+  "final_handoff_rule": "Require the overall CARR workflow SUCCESS, both actual external NVDA jobs SUCCESS, installed Ukrainian voices SUCCESS, and edition SUCCESS on this exact source. A successful upload job by itself is insufficient. Standard-installed EN/UK NVDA and complete pending-backup must pass within these source-bound gates. Private ASR, owner cloning setup and quality/signing limits remain separate and explicit.",
+  "product_artifact_files": [
+    "ResonanceSetup.exe",
+    "START_HERE_UK.txt",
+    "setup-build.json",
+    "standard-installer-qualification.json",
+    "standard-ukrainian-voice-qualification.json",
+    "standard-nvda-qualification.json",
+    "core-installation-qualification.json",
+    "standard-delivery-verification.json"
+  ],
+  "status": "PENDING"
+}
