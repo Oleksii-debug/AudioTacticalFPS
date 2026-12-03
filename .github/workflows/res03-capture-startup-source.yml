@@ -1,0 +1,169 @@
+name: Capture startup ownership source regression
+
+on:
+  push:
+    branches: ['verification/res03-capture-startup-20261203']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capture-startup-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / paired child ownership
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact source bytes on both platforms
+        run: git config --global core.autocrlf false
+      - name: Check out the source-only verification control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: verification
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable test-only baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ca6cc9382aaafe630a05f4c709e84d1d72983cc9
+          path: baseline
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable product fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+          path: fixed
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Create an isolated third-party-only test runtime
+        run: |
+          set -euo pipefail
+          mkdir -p capture-startup-results/dependencies
+          test "$(git -C verification rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C verification rev-parse HEAD > capture-startup-results/control-commit.txt
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import venv
+          for relative in ('pyproject.toml', 'packaging/trusted-client.lock',
+                           'packaging/windows-sync-test-cp311.lock',
+                           'scripts/ci_check.py', 'tests/audio/test_capture_startup_ownership.py',
+                           'src/carr_library/audio/capture_types.py',
+                           'src/carr_library/audio/cleanup.py',
+                           'src/carr_library/audio/windows_job.py'):
+              before = Path('baseline/carr-library') / relative
+              after = Path('fixed/carr-library') / relative
+              if before.read_bytes() != after.read_bytes():
+                  raise SystemExit('Paired source input differs unexpectedly: ' + relative)
+          root = Path(os.environ['RUNNER_TEMP']) / 'capture-startup-third-party'
+          venv.EnvBuilder(with_pip=True).create(root)
+          executable = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('SOURCE_PYTHON=' + str(executable) + '\n')
+          PY
+      - name: Install only pinned third-party source dependencies
+        id: dependencies
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -m pip install --only-binary=:all: --no-deps --require-hashes \
+            -r fixed/carr-library/packaging/windows-sync-test-cp311.lock \
+            -r fixed/carr-library/packaging/trusted-client.lock
+          "$SOURCE_PYTHON" -m pip install --only-binary=:all: --no-deps \
+            -r verification/carr-library/packaging/capture-startup-source-test-requirements.txt
+          "$SOURCE_PYTHON" -m pip check
+          "$SOURCE_PYTHON" -m pip list --format=json > capture-startup-results/dependencies/installed.json
+      - name: Require the source receiver observation and rejection contracts
+        id: contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B -X utf8 - <<'PY' 2>&1 | tee capture-startup-results/receiver-contracts.log
+          import json
+          from pathlib import Path
+          import unittest
+          suite = unittest.defaultTestLoader.discover(
+              'verification/carr-library/tests/audio', pattern='test_capture_startup_receiver.py')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          record = dict(tests=result.testsRun, failures=len(result.failures),
+                        errors=len(result.errors), skipped=len(result.skipped),
+                        unexpected_successes=len(result.unexpectedSuccesses),
+                        expected_failures=len(result.expectedFailures))
+          Path('capture-startup-results/receiver-contracts.json').write_text(
+              json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          if (result.testsRun != 4 or not result.wasSuccessful() or result.skipped
+                  or result.expectedFailures or result.unexpectedSuccesses):
+              raise SystemExit('The exact receiver contracts did not all pass.')
+          PY
+      - name: Reproduce only the two exact live-child startup failures
+        id: baseline
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_capture_startup.py \
+            --phase baseline --project baseline/carr-library \
+            --evidence capture-startup-results/baseline --control-commit "$GITHUB_SHA" \
+            2>&1 | tee capture-startup-results/baseline.log
+      - name: Require every case in all four complete fixed modules
+        id: fixed
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_capture_startup.py \
+            --phase fixed --project fixed/carr-library \
+            --evidence capture-startup-results/fixed --control-commit "$GITHUB_SHA" \
+            2>&1 | tee capture-startup-results/fixed.log
+      - name: Require both actual source verdicts
+        if: always()
+        env:
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+          FIXED_OUTCOME: ${{ steps.fixed.outcome }}
+        run: |
+          set -euo pipefail
+          test "$CONTRACTS_OUTCOME" = success
+          test "$BASELINE_OUTCOME" = success
+          test "$FIXED_OUTCOME" = success
+      - name: Retain source verdicts, exact cleanup observations and original logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: capture-startup-source-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            capture-startup-results/*.txt
+            capture-startup-results/*.log
+            capture-startup-results/*.json
+            capture-startup-results/dependencies/*.json
+            capture-startup-results/baseline/*.json
+            capture-startup-results/baseline/*.xml
+            capture-startup-results/fixed/*.json
+          if-no-files-found: error
+          retention-days: 14
