@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-final-observed-failure-corrections/1",
+  "status": "REVIEWED_CORRECTIONS_PENDING_EXECUTION",
+  "base_commit": "57feab9e1e78955c53b49cbb626f9d591ee885de",
+  "base_tree": "4d4564cf8578f8362c742ac99be7ec98e81121c2",
+  "historical_source": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+  "changes": [
+    {
+      "path": ".github/workflows/res14-owner-local-package.yml",
+      "before": "a96c80154e6d8804db1237312a4baacb8b7c86a6",
+      "after": "60075e518fec364604404507ab17f22749e487c0"
+    },
+    {
+      "path": ".github/workflows/res14-composed-setup-source.yml",
+      "before": "e24aebf80f487ef74ee31acd768fc572899b484f",
+      "after": "feb09b7dde31a551624385cb121d0541bf3d441f"
+    },
+    {
+      "path": ".github/workflows/res06-real-piper-director.yml",
+      "before": "f4984cc041f5036a72022c88fc02839c33155c15",
+      "after": "fcad591cdad82e508838e43ff9d0ae0238f8c980"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "before": "d3c9cdfc3829b07e0309852476f89a27c00025fc",
+      "after": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_managed_translation.py",
+      "before": "7c75f747752e3b21f2f2dfc762a2524864edf9c5",
+      "after": "a4cafda3c5a759078597f880ba290ec4e0e53096"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "before": "10a2209c4081fa18da9b3f9e0b6de623b4a58e0a",
+      "after": "ecdb39d26d5456d93f8be525e1c466fdbe8a0915"
+    },
+    {
+      "path": "carr-library/tests/audio/test_legacy_playlist.py",
+      "before": "482510e974f83995c0b207a6c131591358896a5c",
+      "after": "60b852ebc23afece697edd87cbb5413ab14fadf2"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "before": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551",
+      "after": "e0964c95feae6458a80645e031ef10525d70b5eb"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+      "before": "556770178c4f9928abb7afffcfd4b654846047ab",
+      "after": "92efda6894c954e95ef51bfd83b05562e075a99c"
+    }
+  ],
+  "independent_review": "ACCEPT for all nine changed paths; exact preimages checked",
+  "execution_after": "NOT_RUN at checkpoint creation; local and final Windows gates remain required",
+  "primary_failures": [
+    {
+      "run": 47046897502,
+      "job": 144048785587,
+      "evidence_commit": "7bd740040aefdba7045709094b6faf321c142ee6",
+      "scope": "43 offline suites1356PASS; loopback171PASS1FAIL. Raw ZIP name normalized in Windows before old fixture/admission checks. Assembly and installed delivery NOT_RUN."
+    },
+    {
+      "run": 47046897506,
+      "jobs": [
+        144048786727,
+        144048787944
+      ],
+      "scope": "Windows2 and Linux3 failed complete modules: current DB6 mislabeled as5, nonhistorical DB6 relabeled as old queue archive, and Linux explicit conflicting-plan resume silently regenerated."
+    },
+    {
+      "run": 47046897559,
+      "job": 144048786056,
+      "scope": "80/81 source modules passed; same historical queue fixture failure."
+    },
+    {
+      "run": 47046897524,
+      "job": 144048786078,
+      "scope": "Exact-source preflight rejected stale qualifier pin before dependencies/runtime; corrected only to existing reviewed8326e17b qualifier."
+    }
+  ],
+  "preserved": [
+    "All original archive-path rejection cases, no outside writes and no staging on rejection",
+    "Archive format5 and current DB schema6 are distinct; no schema/format widening",
+    "Historical queue fixture uses genuine supported DB5 and exact fingerprint; current restore runs after fixture patch ends",
+    "Read-only completion inspection still returns null for conflicting provenance",
+    "Explicit render resume refuses conflicting typed-plan before quarantine; cancellation retains priority",
+    "All original owner58/Linux57 constituent suites plus unchanged4 loopback suites; installed full publication module runs after pinned FFmpeg under existing WFP",
+    "No model/runtime pins, native acceptance controls or installed dependency count changed"
+  ],
+  "expected_new_module_cases": {
+    "managed_translation": 48,
+    "publication_config_compatibility": 14,
+    "legacy_playlist": 21,
+    "receipt_provenance": 141,
+    "actual_publication": 23
+  },
+  "musicgen": {
+    "source_and_native_qualification": "NOT_RUN at this checkpoint",
+    "original_support_inputs": "NOT_PRESENT",
+    "owner_delivery": "NOT_READY"
+  },
+  "historical_success": {
+    "evidence_commit": "7e3b13d316bb3060b3c2de18c81047469a303f50",
+    "qwen_evidence_commit": "c86c53c9bb7e6988a4c8f5540d9624e72a128965",
+    "transfer_of_pass_to_changed_bytes": false
+  }
+}

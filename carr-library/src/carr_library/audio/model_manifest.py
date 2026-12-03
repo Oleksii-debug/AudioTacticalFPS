@@ -313,9 +313,16 @@ class LocalModelManifest:
                 raise ModelManifestError('MusicGen weights require the personal noncommercial profile.')
             if not self.trusted_weights:
                 raise ModelManifestError('Review the exact trusted MusicGen checkpoint before execution.')
-            for name in ('state_dict.bin', 'compression_state_dict.bin'):
-                if name not in dict(self.files):
-                    raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
+            backend = self.settings.get('backend', 'audiocraft')
+            if backend == 'transformers':
+                from .musicgen_transformers import validate_profile
+                validate_profile(self)
+            elif backend == 'audiocraft':
+                for name in ('state_dict.bin', 'compression_state_dict.bin'):
+                    if name not in dict(self.files):
+                        raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
+            else:
+                raise ModelManifestError('Choose the AudioCraft or Transformers MusicGen backend explicitly.')
         if type(max_asset_bytes) is not int or max_asset_bytes < 1:
             raise ModelManifestError('Invalid local asset verification budget.')
         if type(require_unlinked) is not bool:

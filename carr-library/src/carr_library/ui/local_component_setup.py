@@ -32,6 +32,12 @@ _COMPONENTS = {
         'tools/audio-setup/prepare_ffmpeg_runtime.py',
         'tools/audio-setup/audio-runtime/source-lock.json',
     ),
+    'musicgen': (
+        'tools/musicgen-setup/setup_local_musicgen.py',
+        'tools/musicgen-setup/source-lock.json',
+        'tools/musicgen-setup/TRANSFORMERS_LICENSE.txt',
+        'tools/musicgen-setup/MUSICGEN_MODEL_CARD.md',
+    ),
     'ukrainian_voices': (
         'tools/ukrainian-voices/setup_ukrainian_voices.py',
         'tools/ukrainian-voices/prepare_piper_voice.py',
@@ -73,9 +79,11 @@ def launch_component_setup(component, *, library_root=None):
     """Open one fixed setup program in a readable console without a shell."""
     if component not in _COMPONENTS:
         raise ValueError('Choose a supported local component.')
-    if component == 'ukrainian_voices':
+    if component in ('ukrainian_voices', 'musicgen'):
         if library_root is None:
-            raise ValueError('Open the library that will receive the Ukrainian voices.')
+            raise ValueError('Open the library that will receive the Ukrainian voices.'
+                             if component == 'ukrainian_voices' else
+                             'Open the library that will receive the MusicGen profile.')
         library = Path(library_root)
         if (not library.is_absolute() or '..' in library.parts
                 or str(library).startswith(('\\\\', '//'))):
@@ -91,7 +99,7 @@ def launch_component_setup(component, *, library_root=None):
     command = [str(executable), '-I', '-B', '-X', 'utf8', str(helpers[0]), action]
     if component == 'audio':
         command.append('--activate')
-    elif component == 'ukrainian_voices':
+    elif component in ('ukrainian_voices', 'musicgen'):
         command.extend(('--library', str(library)))
     command.append('--pause')
     return subprocess.Popen(

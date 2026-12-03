@@ -14,23 +14,26 @@ requires the applicable Microsoft redistribution grant.
 ## Windows offline package
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+own Python runtime. Extract the complete package into a new folder. If it has
+**SetupLocalNative.cmd** and no `native-runtime` folder, follow the setup steps
+below. If `native-runtime` is already included, open **Install.cmd**.
+The offline installer creates a local environment and uses only included,
+hash-checked wheels. It does not contact a package index and does not require
+administrator access. The smaller wheel-only variant requires CPython 3.11
+through the Windows `py` launcher. Its manifest identifies whether Python is included.
 
-When a transferable package includes **SetupLocalNative.cmd** and has no
-`native-runtime` folder, run that command before **Install.cmd**. It uses the
-included Python, explains the two small pinned downloads and asks for **YES**.
-It prepares a complete local copy in a new folder and prints that folder's
-**Install.cmd** path. Continue installation from the new copy. The extracted
-source package and existing research data remain unchanged. The setup command
-also accepts exact previously downloaded inputs; see
-[local native setup](LOCAL_NATIVE_SETUP.md).
+Open **SetupLocalNative.cmd** when the transferred package has no `native-runtime`
+folder. It uses the included Python, explains the two small pinned downloads and
+asks for **YES**. After confirmation it prepares a complete local copy in a new
+folder, runs the offline installer and creates the checked Start-menu shortcut.
+Wait for **Installation complete**, press the Windows key, search for **Resonance**
+(or **Резонанс** in Ukrainian) and open the shortcut. The extracted package and
+existing research data remain unchanged. No separate **Install.cmd** step is needed
+for this setup route. The setup command also accepts exact previously downloaded
+inputs; see **LOCAL_NATIVE_SETUP.txt** in the package.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
+For a package installed directly with **Install.cmd**, open `ResearchLibrary.cmd`
+in that installed folder. The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.

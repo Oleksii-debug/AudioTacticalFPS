@@ -1,0 +1,58 @@
+{
+  "schema": "res05-isolated-qualification-utf8-launch/1",
+  "status": "SOURCE_CONFIRMED_RISK_CORRECTION",
+  "base_commit": "29e913f87ed6b089b41fc7ae37b89776a18b6752",
+  "previous_run": {
+    "run_id": 47083549976,
+    "job_id": 144173486588,
+    "observed_status": "queued",
+    "observed_conclusion": null,
+    "observed_steps": [],
+    "cancelled_by_this_change": false
+  },
+  "source_evidence": {
+    "helper_blob": "c88b4109fd98c77653a9f8bf2c344de68950bc6e",
+    "function": "prepare_assets",
+    "statement": "print('Model / Модель: ' + name, flush=True)",
+    "ordering": "Runs before each model asset acquisition.",
+    "earlier_function": "prepare_runtime",
+    "earlier_statement": "print('Package / Пакет: ' + row['name'] + ' ' + row['version'], flush=True)",
+    "earlier_ordering": "Runs before each wheel package acquisition, preceding all model acquisition."
+  },
+  "mechanism": "CPython isolated mode ignores PYTHONUTF8 from the environment. Redirected stdout with a Windows encoding such as cp1252 cannot encode the helper's Ukrainian progress label; an explicit interpreter UTF-8 mode avoids that launch-dependent failure.",
+  "correction": {
+    "workflow": ".github/workflows/res05-musicgen-transformers-windows.yml",
+    "before_blob": "6ae662d366015296898b9d6d9419ff65216fcf19",
+    "after_blob": "d4a1b387c2a558adbf698dd1d6196db821868d08",
+    "changes": [
+      "Add -X utf8 to the isolated standalone seed prepare command",
+      "Add -X utf8 to the isolated component render command"
+    ],
+    "retained_flags": [
+      "-I",
+      "-B"
+    ],
+    "reverse_two_edits_restore_original_bytes": true
+  },
+  "unchanged": {
+    "qualifier_blob": "2cf8deec7e42eda79b4bec1d8d122983106c155f",
+    "helper_blob": "c88b4109fd98c77653a9f8bf2c344de68950bc6e",
+    "actual_standalone_python": "3.11.18",
+    "standalone_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "hosted_controller_python": "3.11.9",
+    "source_case_requirement": 320,
+    "source_model_wheel_pins": true,
+    "native_import_ownership": true,
+    "wfp_guards": true,
+    "actual_generation_and_continuation": true,
+    "complete_inventory_guards": true,
+    "windows_qualified": false
+  },
+  "qualifier_source_root_changed": false,
+  "production_source_changed": false,
+  "new_local_execution": "NOT_RUN_ENVIRONMENT_UNAVAILABLE",
+  "new_windows_execution": "NOT_RUN",
+  "actual_previous_run_unicode_failure": "NOT_OBSERVED",
+  "native_acceptance": "NOT_RUN",
+  "independent_workflow_review": "ACCEPT: exactly two -X utf8 additions reverse to 6ae662d366015296898b9d6d9419ff65216fcf19."
+}

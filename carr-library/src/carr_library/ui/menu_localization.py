@@ -103,6 +103,7 @@ _ACTION_UK = {
     'Local engine profiles...': 'Профілі локальних рушіїв...',
     'Set up local audio...': 'Налаштувати локальне аудіо...',
     'Set up Ukrainian voices...': 'Налаштувати українські голоси...',
+    'Set up MusicGen...': 'Налаштувати MusicGen...',
     'Set up local model...': 'Налаштувати локальну модель...',
     'Start local model...': 'Запустити локальну модель...',
     'Tasks and resources...': 'Завдання й ресурси...',

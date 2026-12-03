@@ -1,0 +1,420 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+RUN: required suite: tests/test_transcription_stdio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-exact/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] FAILED [ 50%]
+tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] _____
+
+prepared_environment = <function prepared_environment.<locals>.make at 0x7fb63a51aca0>
+real_protocol_child = ['b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895', 'b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb63a5fb620>
+tmp_path = PosixPath('/tmp/carr-ci-3n2oplzs/pytest/test_isolated_worker_can_log_u0')
+ambient_utf8 = '0'
+
+    @pytest.mark.parametrize('ambient_utf8', ['0', '1'])
+    def test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding(
+            prepared_environment, real_protocol_child, monkeypatch, tmp_path, ambient_utf8):
+        # The real Windows 3.11 redirected stream can use a legacy code page.
+        # Explicit UTF-8 mode must work independently of inherited PYTHON* values.
+        # C.UTF-8 also makes the pre-fix missing-mode failure reproducible on Linux.
+        monkeypatch.setenv('LC_ALL', 'C.UTF-8')
+        monkeypatch.setenv('PYTHONUTF8', ambient_utf8)
+        monkeypatch.setenv('PYTHONIOENCODING', 'cp1252:strict')
+        foreign = tmp_path / 'foreign-python'
+        foreign.mkdir()
+        (foreign / 'sitecustomize.py').write_text(
+            'import sys\nsys.stdout.reconfigure(encoding="cp1252", errors="strict")\n',
+            encoding='utf-8')
+        monkeypatch.setenv('PYTHONPATH', str(foreign))
+        prelude = r'''
+    import json, sys
+    from pathlib import Path
+    job = Path(sys.argv[sys.argv.index('--job-dir') + 1])
+    observation = dict(utf8_mode=sys.flags.utf8_mode, isolated=sys.flags.isolated,
+                      ignore_environment=sys.flags.ignore_environment,
+                      no_user_site=sys.flags.no_user_site,
+                      dont_write_bytecode=sys.flags.dont_write_bytecode,
+                      stdout=sys.stdout.encoding, stderr=sys.stderr.encoding,
+                      search_path=list(sys.path))
+    (job / 'stdio-observation.json').write_text(json.dumps(observation), encoding='utf-8')
+    assert observation['utf8_mode'] == 1, 'The isolated worker did not enable UTF-8 mode'
+    assert all(observation[key] == 1 for key in
+               ('isolated', 'ignore_environment', 'no_user_site', 'dont_write_bytecode'))
+    print('Завантажую локальну модель: Україна — 日本語 🎧', flush=True)
+    print('Діагностика: український текст — 日本語 🎧', file=sys.stderr, flush=True)
+    '''
+        monkeypatch.setattr(protocol, 'CHILD', prelude + protocol.CHILD)
+        original_file = service.tempfile.TemporaryFile
+        retained = []
+    
+        @contextmanager
+        def observe_output(*args, **kwargs):
+            with original_file(*args, **kwargs) as output:
+                try:
+                    yield output
+                finally:
+                    output.seek(0)
+                    retained.append(output.read(4097))
+    
+        monkeypatch.setattr(service.tempfile, 'TemporaryFile', observe_output)
+        app, manifest, source, settings = prepared_environment()
+        identity = app.prepare([source], manifest, settings, title='Unicode worker logging')
+>       completed = app.run(identity, manifest, timeout=10)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_transcription_stdio.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.transcription_service.TranscriptionService object at 0x7fb63a5fb560>
+identity = 'bac92739402641adb4c5f129670ca406'
+runtime_manifest = PosixPath('/tmp/carr-ci-3n2oplzs/pytest/test_isolated_worker_can_log_u0/runtime-success/manifest.json')
+
+    def run(self, identity, runtime_manifest, *, cancelled=lambda: False, progress=None, timeout=24 * 3600,
+            expected_definition_sha256=None):
+        if expected_definition_sha256 is not None:
+            content_hash(expected_definition_sha256)
+        if type(timeout) not in (int, float) or not 1 <= timeout <= 7 * 24 * 3600:
+            raise ValueError('Choose a transcription deadline between one second and seven days.')
+        job = self._job(identity)
+        with project_lock(self.root), project_lock(job), ExitStack() as preparation:
+            # A separately launched supplied worker does not hold our render
+            # locks. Protect its controls and execution records before any
+            # preparation/admission mutation, using its existing byte-zero lock.
+            logs = checked_directory(job / 'logs', create=True)
+            preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
+            with self._admission(identity, cancelled=cancelled):
+                def run_cancelled():
+                    requested = cancelled()
+                    if type(requested) is not bool:
+                        raise ValueError('The transcription cancellation state must be boolean.')
+                    if requested:
+                        return True
+                    marker = job / 'stop.flag'
+                    if os.path.lexists(marker):
+                        if regular(marker).st_size != 0:
+                            raise ValueError('The transcription stop control is invalid.')
+                        return True
+                    return False
+    
+                check_cancelled(run_cancelled)
+                definition = read_definition(job, cancelled=run_cancelled)
+                if (expected_definition_sha256 is not None and
+                        hashlib.sha256(canonical(definition).encode('utf-8')).hexdigest() != expected_definition_sha256):
+                    raise ValueError('The prepared transcription definition differs from its reviewed workflow.')
+                runtime = review_runtime(runtime_manifest, definition['settings'],
+                                         expected_sha256=definition['runtime_manifest_sha256'], cancelled=run_cancelled)
+                if runtime.model_sha256 != definition['model_sha256']:
+                    raise ValueError('The selected transcription model no longer matches the job.')
+                check_cancelled(run_cancelled)
+                if shutil.disk_usage(job).free < sum(sorted((row['bytes'] for row in definition['inputs']), reverse=True)[:definition['settings']['parallel_files']]) + 32 * 1024**2:
+                    raise OSError('Not enough space for the worker to capture the selected concurrent inputs and their results.')
+                check_cancelled(run_cancelled)
+                self._archive_execution(job)
+                run_id = uuid4().hex
+                phase, reason = 'prelaunch', None
+                exit_code, exit_observation = None, 'unavailable'
+                try:
+                    self._state(job, 'verifying', run_id)
+                    inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
+                              for row in definition['inputs']]
+                    results = checked_directory(job / 'results', create=True)
+                    checked_directory(job / 'logs', create=True)
+                    config = dict(run_id=run_id, job_name=definition['title'],
+                                  folders=list(dict.fromkeys(row['root'] for row in inputs)), inputs=inputs,
+                                  source_provenance=definition['source_provenance'], settings=definition['settings'],
+                                  results_root=str(results), models_dir=str(runtime.models),
+                                  runtime_manifest=str(runtime.manifest.path),
+                                  runtime_manifest_sha256=runtime.manifest.manifest_sha256)
+                    atomic_json(job / 'job_config.json', config)
+                    config_sha = digest_file(job / 'job_config.json', max_bytes=MAX_JSON_BYTES)
+                    check_cancelled(run_cancelled)
+                    environment = offline_environment()
+                    for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONINSPECT'):
+                        environment.pop(name, None)
+                    from .audio.capture_process import start_owned_process, stop_owned_process
+                    process, started, last_status = None, time.monotonic(), None
+                    check_cancelled(run_cancelled)
+                    self._state(job, 'running', run_id)
+                except BaseException as error:
+                    self._record_failed_run(job, run_id, error)
+                    raise
+                with ExitStack() as execution:
+                    try:
+                        output = execution.enter_context(tempfile.TemporaryFile())
+                        check_cancelled(run_cancelled)
+                        # Preparation and the supplied worker share its exact native lock.
+                        # Release only at the launch boundary; the child owns execution.
+                        preparation.close()
+                        check_cancelled(run_cancelled)
+                        phase = 'launch'
+                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
+                                                       '--job-dir', str(job)], stdout=output, stderr=output,
+                                                      cwd=job, env=environment)
+                        execution.callback(stop_owned_process, process)
+                        phase = 'running'
+                        while True:
+                            check_cancelled(cancelled)
+                            if time.monotonic() - started >= timeout:
+                                reason = 'deadline_exceeded'
+                                raise TimeoutError('The local transcription exceeded its selected time budget.')
+                            if os.fstat(output.fileno()).st_size > MAX_LOG_BYTES:
+                                reason = 'diagnostic_limit'
+                                raise RuntimeError('The transcription worker exceeded its diagnostic byte budget.')
+                            status_path = job / 'job_status.json'
+                            if status_path.exists():
+                                # Progress is observational. An atomic status replacement
+                                # can race its snapshot; the final completion read below
+                                # remains strict and must validate the complete receipt.
+                                try:
+                                    status, _ = _read_json_snapshot(status_path, max_bytes=1024 * 1024)
+                                except (OSError, ValueError):
+                                    status = None
+                                if (type(status) is dict and status.get('run_id') == run_id
+                                        and status.get('protocol') == PROTOCOL):
+                                    pair = status.get('done'), status.get('total'), status.get('state')
+                                    if (pair != last_status and type(pair[0]) is int and type(pair[1]) is int
+                                            and 0 <= pair[0] <= pair[1] == len(inputs)):
+                                        if progress is not None:
+                                            try:
+                                                progress(pair[0], pair[1], str(pair[2])[:100])
+                                            except Exception:
+                                                # Observers cannot revoke accepted output.
+                                                # Cancellation has its separate checked signal.
+                                                pass
+                                        last_status = pair
+                            exit_code = process.poll()
+                            if exit_code is not None:
+                                exit_observation = 'before_cleanup'
+                                break
+                            time.sleep(.05)
+                        if exit_code != 0:
+                            reason = 'worker_exit'
+                        # Finish the entire owned family before accepting a receipt.
+                        stop_owned_process(process)
+                        if exit_code == 130 and (job / 'stop.flag').exists():
+                            if regular(job / 'stop.flag').st_size == 0:
+                                reason = 'worker_stopped'
+                                raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
+                        if exit_code != 0:
+>                           raise RuntimeError('The supplied transcription worker failed with exit code ' + str(exit_code) + '.')
+E                           RuntimeError: The supplied transcription worker failed with exit code 1.
+
+src/carr_library/transcription_service.py:441: RuntimeError
+____ test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] _____
+
+prepared_environment = <function prepared_environment.<locals>.make at 0x7fb63a51ab60>
+real_protocol_child = ['b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895', 'b13be079712b509ab564fde62ea9a85a99064d2d4b0153ab5e763057e8df1895']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb63a5fb860>
+tmp_path = PosixPath('/tmp/carr-ci-3n2oplzs/pytest/test_isolated_worker_can_log_u1')
+ambient_utf8 = '1'
+
+    @pytest.mark.parametrize('ambient_utf8', ['0', '1'])
+    def test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding(
+            prepared_environment, real_protocol_child, monkeypatch, tmp_path, ambient_utf8):
+        # The real Windows 3.11 redirected stream can use a legacy code page.
+        # Explicit UTF-8 mode must work independently of inherited PYTHON* values.
+        # C.UTF-8 also makes the pre-fix missing-mode failure reproducible on Linux.
+        monkeypatch.setenv('LC_ALL', 'C.UTF-8')
+        monkeypatch.setenv('PYTHONUTF8', ambient_utf8)
+        monkeypatch.setenv('PYTHONIOENCODING', 'cp1252:strict')
+        foreign = tmp_path / 'foreign-python'
+        foreign.mkdir()
+        (foreign / 'sitecustomize.py').write_text(
+            'import sys\nsys.stdout.reconfigure(encoding="cp1252", errors="strict")\n',
+            encoding='utf-8')
+        monkeypatch.setenv('PYTHONPATH', str(foreign))
+        prelude = r'''
+    import json, sys
+    from pathlib import Path
+    job = Path(sys.argv[sys.argv.index('--job-dir') + 1])
+    observation = dict(utf8_mode=sys.flags.utf8_mode, isolated=sys.flags.isolated,
+                      ignore_environment=sys.flags.ignore_environment,
+                      no_user_site=sys.flags.no_user_site,
+                      dont_write_bytecode=sys.flags.dont_write_bytecode,
+                      stdout=sys.stdout.encoding, stderr=sys.stderr.encoding,
+                      search_path=list(sys.path))
+    (job / 'stdio-observation.json').write_text(json.dumps(observation), encoding='utf-8')
+    assert observation['utf8_mode'] == 1, 'The isolated worker did not enable UTF-8 mode'
+    assert all(observation[key] == 1 for key in
+               ('isolated', 'ignore_environment', 'no_user_site', 'dont_write_bytecode'))
+    print('Завантажую локальну модель: Україна — 日本語 🎧', flush=True)
+    print('Діагностика: український текст — 日本語 🎧', file=sys.stderr, flush=True)
+    '''
+        monkeypatch.setattr(protocol, 'CHILD', prelude + protocol.CHILD)
+        original_file = service.tempfile.TemporaryFile
+        retained = []
+    
+        @contextmanager
+        def observe_output(*args, **kwargs):
+            with original_file(*args, **kwargs) as output:
+                try:
+                    yield output
+                finally:
+                    output.seek(0)
+                    retained.append(output.read(4097))
+    
+        monkeypatch.setattr(service.tempfile, 'TemporaryFile', observe_output)
+        app, manifest, source, settings = prepared_environment()
+        identity = app.prepare([source], manifest, settings, title='Unicode worker logging')
+>       completed = app.run(identity, manifest, timeout=10)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_transcription_stdio.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.transcription_service.TranscriptionService object at 0x7fb63a2ee000>
+identity = 'a242691770ba44dab5e8321ed3db422d'
+runtime_manifest = PosixPath('/tmp/carr-ci-3n2oplzs/pytest/test_isolated_worker_can_log_u1/runtime-success/manifest.json')
+
+    def run(self, identity, runtime_manifest, *, cancelled=lambda: False, progress=None, timeout=24 * 3600,
+            expected_definition_sha256=None):
+        if expected_definition_sha256 is not None:
+            content_hash(expected_definition_sha256)
+        if type(timeout) not in (int, float) or not 1 <= timeout <= 7 * 24 * 3600:
+            raise ValueError('Choose a transcription deadline between one second and seven days.')
+        job = self._job(identity)
+        with project_lock(self.root), project_lock(job), ExitStack() as preparation:
+            # A separately launched supplied worker does not hold our render
+            # locks. Protect its controls and execution records before any
+            # preparation/admission mutation, using its existing byte-zero lock.
+            logs = checked_directory(job / 'logs', create=True)
+            preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
+            with self._admission(identity, cancelled=cancelled):
+                def run_cancelled():
+                    requested = cancelled()
+                    if type(requested) is not bool:
+                        raise ValueError('The transcription cancellation state must be boolean.')
+                    if requested:
+                        return True
+                    marker = job / 'stop.flag'
+                    if os.path.lexists(marker):
+                        if regular(marker).st_size != 0:
+                            raise ValueError('The transcription stop control is invalid.')
+                        return True
+                    return False
+    
+                check_cancelled(run_cancelled)
+                definition = read_definition(job, cancelled=run_cancelled)
+                if (expected_definition_sha256 is not None and
+                        hashlib.sha256(canonical(definition).encode('utf-8')).hexdigest() != expected_definition_sha256):
+                    raise ValueError('The prepared transcription definition differs from its reviewed workflow.')
+                runtime = review_runtime(runtime_manifest, definition['settings'],
+                                         expected_sha256=definition['runtime_manifest_sha256'], cancelled=run_cancelled)
+                if runtime.model_sha256 != definition['model_sha256']:
+                    raise ValueError('The selected transcription model no longer matches the job.')
+                check_cancelled(run_cancelled)
+                if shutil.disk_usage(job).free < sum(sorted((row['bytes'] for row in definition['inputs']), reverse=True)[:definition['settings']['parallel_files']]) + 32 * 1024**2:
+                    raise OSError('Not enough space for the worker to capture the selected concurrent inputs and their results.')
+                check_cancelled(run_cancelled)
+                self._archive_execution(job)
+                run_id = uuid4().hex
+                phase, reason = 'prelaunch', None
+                exit_code, exit_observation = None, 'unavailable'
+                try:
+                    self._state(job, 'verifying', run_id)
+                    inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
+                              for row in definition['inputs']]
+                    results = checked_directory(job / 'results', create=True)
+                    checked_directory(job / 'logs', create=True)
+                    config = dict(run_id=run_id, job_name=definition['title'],
+                                  folders=list(dict.fromkeys(row['root'] for row in inputs)), inputs=inputs,
+                                  source_provenance=definition['source_provenance'], settings=definition['settings'],
+                                  results_root=str(results), models_dir=str(runtime.models),
+                                  runtime_manifest=str(runtime.manifest.path),
+                                  runtime_manifest_sha256=runtime.manifest.manifest_sha256)
+                    atomic_json(job / 'job_config.json', config)
+                    config_sha = digest_file(job / 'job_config.json', max_bytes=MAX_JSON_BYTES)
+                    check_cancelled(run_cancelled)
+                    environment = offline_environment()
+                    for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONINSPECT'):
+                        environment.pop(name, None)
+                    from .audio.capture_process import start_owned_process, stop_owned_process
+                    process, started, last_status = None, time.monotonic(), None
+                    check_cancelled(run_cancelled)
+                    self._state(job, 'running', run_id)
+                except BaseException as error:
+                    self._record_failed_run(job, run_id, error)
+                    raise
+                with ExitStack() as execution:
+                    try:
+                        output = execution.enter_context(tempfile.TemporaryFile())
+                        check_cancelled(run_cancelled)
+                        # Preparation and the supplied worker share its exact native lock.
+                        # Release only at the launch boundary; the child owns execution.
+                        preparation.close()
+                        check_cancelled(run_cancelled)
+                        phase = 'launch'
+                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
+                                                       '--job-dir', str(job)], stdout=output, stderr=output,
+                                                      cwd=job, env=environment)
+                        execution.callback(stop_owned_process, process)
+                        phase = 'running'
+                        while True:
+                            check_cancelled(cancelled)
+                            if time.monotonic() - started >= timeout:
+                                reason = 'deadline_exceeded'
+                                raise TimeoutError('The local transcription exceeded its selected time budget.')
+                            if os.fstat(output.fileno()).st_size > MAX_LOG_BYTES:
+                                reason = 'diagnostic_limit'
+                                raise RuntimeError('The transcription worker exceeded its diagnostic byte budget.')
+                            status_path = job / 'job_status.json'
+                            if status_path.exists():
+                                # Progress is observational. An atomic status replacement
+                                # can race its snapshot; the final completion read below
+                                # remains strict and must validate the complete receipt.
+                                try:
+                                    status, _ = _read_json_snapshot(status_path, max_bytes=1024 * 1024)
+                                except (OSError, ValueError):
+                                    status = None
+                                if (type(status) is dict and status.get('run_id') == run_id
+                                        and status.get('protocol') == PROTOCOL):
+                                    pair = status.get('done'), status.get('total'), status.get('state')
+                                    if (pair != last_status and type(pair[0]) is int and type(pair[1]) is int
+                                            and 0 <= pair[0] <= pair[1] == len(inputs)):
+                                        if progress is not None:
+                                            try:
+                                                progress(pair[0], pair[1], str(pair[2])[:100])
+                                            except Exception:
+                                                # Observers cannot revoke accepted output.
+                                                # Cancellation has its separate checked signal.
+                                                pass
+                                        last_status = pair
+                            exit_code = process.poll()
+                            if exit_code is not None:
+                                exit_observation = 'before_cleanup'
+                                break
+                            time.sleep(.05)
+                        if exit_code != 0:
+                            reason = 'worker_exit'
+                        # Finish the entire owned family before accepting a receipt.
+                        stop_owned_process(process)
+                        if exit_code == 130 and (job / 'stop.flag').exists():
+                            if regular(job / 'stop.flag').st_size == 0:
+                                reason = 'worker_stopped'
+                                raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
+                        if exit_code != 0:
+>                           raise RuntimeError('The supplied transcription worker failed with exit code ' + str(exit_code) + '.')
+E                           RuntimeError: The supplied transcription worker failed with exit code 1.
+
+src/carr_library/transcription_service.py:441: RuntimeError
+------------- generated xml file: /tmp/carr-ci-3n2oplzs/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s call     tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0]
+0.09s call     tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+0.00s setup    tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0]
+0.00s setup    tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+0.00s teardown tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1]
+=========================== short test summary info ============================
+FAILED tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[0] - RuntimeError: The supplied transcription worker failed with exit code 1.
+FAILED tests/test_transcription_stdio.py::test_isolated_worker_can_log_unicode_with_hostile_ambient_encoding[1] - RuntimeError: The supplied transcription worker failed with exit code 1.
+============================== 2 failed in 0.41s ===============================
+FAIL: tests/test_transcription_stdio.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.70
+Required suites complete: 1; passed=0; failed=1

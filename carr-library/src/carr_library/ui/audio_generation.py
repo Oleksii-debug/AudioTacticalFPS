@@ -8,6 +8,7 @@ from ..audio.music import MOODS, SOUND_CUES, render_music, render_sound_cue
 from ..audio.runtime import resolve_ffmpeg
 from ..operations.admission import generation_request
 from ..progress import report_progress
+from ..runtime_settings import EngineProfileStore
 from .research_actions import NativeDialogs
 from .studio_labels import studio_text, studio_number
 
@@ -45,6 +46,7 @@ def show_generation(studio):
         return
     wx, parent, controller = studio.wx, studio.dialog, studio.controller
     configured_ffmpeg = controller.ffmpeg
+    configured_library = controller.private_root
     job_token = getattr(studio, '_job_token', None)
     intent = studio._generation_intent = object()
 
@@ -60,7 +62,8 @@ def show_generation(studio):
     def current():
         return (alive() and not studio.busy and studio._generation_intent is intent
                 and getattr(studio, '_job_token', None) is job_token
-                and controller.ffmpeg == configured_ffmpeg)
+                and controller.ffmpeg == configured_ffmpeg
+                and controller.private_root == configured_library)
     language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
 
     def text(message, **values):
@@ -85,6 +88,7 @@ def show_generation(studio):
         if not current() or mode is None:
             return
         sound = mode == 1
+        profile_store = profile = None
         if sound:
             selection = choose('Procedural sound cue', 'Choose a cue.', SOUND_CUES)
             if not current() or selection is None:
@@ -111,10 +115,26 @@ def show_generation(studio):
                 fields += (('description', 'Description of the instrumental music', '', True),)
             manifest_path = None
             if engine != 'procedural':
-                manifest_path = choose_file('Choose an already reviewed local music asset manifest',
-                    'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-                if not current() or manifest_path is None:
-                    return
+                profile_store = EngineProfileStore(configured_library)
+                profiles = tuple(row for row in profile_store.snapshot().profiles
+                                 if row.enabled and row.engine == engine)
+                if profiles:
+                    selected = dialogs.choose(parent, text('Local music profile'),
+                        text('Choose a saved local music profile.'),
+                        tuple(row.name for row in profiles) +
+                        (text('Choose another reviewed installation...'),))
+                    if not current() or selected is None:
+                        return
+                    if type(selected) is not int or not 0 <= selected <= len(profiles):
+                        raise ValueError(text('Choose a saved local music profile.'))
+                    if selected < len(profiles):
+                        profile = profiles[selected]
+                        manifest_path = Path(profile.manifest_path)
+                if profile is None:
+                    manifest_path = choose_file('Choose an already reviewed local music asset manifest',
+                        'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+                    if not current() or manifest_path is None:
+                        return
         values = dialogs.fields(parent, text(title), tuple(
             (key, text(label), value, multiline) for key, label, value, multiline in fields))
         if not current() or values is None:
@@ -142,12 +162,36 @@ def show_generation(studio):
 
         stopped = studio.cancelled.is_set
 
+        def check_profile():
+            message = text('The library or selected music profile changed. Choose the music profile again.')
+            if controller.private_root != configured_library:
+                raise ValueError(message)
+            if profile is not None:
+                try:
+                    observed = profile_store.snapshot().profile(profile.id)
+                except ValueError as exc:
+                    raise ValueError(message) from exc
+                if observed != profile:
+                    raise ValueError(message)
+
         def work():
-            manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
+            check_profile()
+            if profile is not None:
+                manifest = LocalModelManifest.load(manifest_path, engine=engine,
+                                                    expected_sha256=profile.manifest_sha256)
+            else:
+                manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
             broker = controller._resource_broker(cancelled=stopped)
             request = generation_request(duration, target.parent, broker.limits, music_device=device)
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
+                check_profile()
+                if profile is not None:
+                    manifest = profile_store.admit(profile.id, engine=engine,
+                                                   cancelled=lease.cancelled).manifest
+                    check_profile()
+                    if manifest.manifest_sha256 != profile.manifest_sha256:
+                        raise ValueError(text('The library or selected music profile changed. Choose the music profile again.'))
                 if sound:
                     return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled, **settings)
                 return render_music(target, ffmpeg=binary, cancelled=lease.cancelled, manifest=manifest,

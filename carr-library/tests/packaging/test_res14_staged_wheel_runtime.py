@@ -19,7 +19,7 @@ def layout(tmp_path, monkeypatch):
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
-                   here / 'native-runtime', here / 'qwen-setup', docs):
+                   here / 'native-runtime', here / 'qwen-setup', here / 'musicgen-setup', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
@@ -29,13 +29,16 @@ def layout(tmp_path, monkeypatch):
                  'add_native_runtime.py', 'setup-dependencies.json',
                  'SetupUkrainianVoices.cmd', 'setup_ukrainian_voices.py',
                  'prepare_piper_voice.py', 'piper-windows.lock.json',
-                 'SetupLocalModel.cmd', 'StartLocalModel.cmd', 'setup_local_model.py'):
+                 'SetupLocalModel.cmd', 'StartLocalModel.cmd', 'setup_local_model.py',
+                 'SetupLocalMusicGen.cmd', 'setup_local_musicgen.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
                  'QWEN_LICENSE.txt', 'QWEN_MODEL_CARD.md'):
         (here / 'qwen-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'TRANSFORMERS_LICENSE.txt', 'MUSICGEN_MODEL_CARD.md'):
+        (here / 'musicgen-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_TRANSLATION_SETUP_UK.md',
                  'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt',
                  'LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES.md',

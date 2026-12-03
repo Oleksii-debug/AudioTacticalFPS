@@ -1,0 +1,30 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "-B",
+    "scripts/verify_offline.py",
+    "--ci",
+    "--jobs",
+    "2",
+    "tests/test_transcription_stdio.py",
+    "tests/test_transcription_service.py",
+    "tests/test_transcription_terminal_diagnostics.py",
+    "tests/test_res07_runtime_finalization.py",
+    "tests/test_transcription_cli.py"
+  ],
+  "modules": [
+    "tests/test_transcription_stdio.py",
+    "tests/test_transcription_service.py",
+    "tests/test_transcription_terminal_diagnostics.py",
+    "tests/test_res07_runtime_finalization.py",
+    "tests/test_transcription_cli.py"
+  ],
+  "exit_code": 1,
+  "seconds": 6.945,
+  "log_bytes": 30451,
+  "log_sha256": "c157867dc29d17189d36472fa2b21f8765ed3c72fb7bf33b36633c1a623bdd07",
+  "scope": "Exact pending UTF8 launch delta and two new actual synthetic worker cases; existing full service/terminal/finalization/CLI contracts retained"
+}

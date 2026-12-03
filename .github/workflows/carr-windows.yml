@@ -121,7 +121,7 @@ jobs:
       - name: Require supplied-worker supervision, receipt, recovery and UI contracts
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/test_transcription_stdio.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
@@ -1230,6 +1230,7 @@ jobs:
           contents_suites = ['tests/reader/test_ebook_contents.py',
                             'tests/test_transcription_receipt.py',
                             'tests/test_transcription_service.py',
+                            'tests/test_transcription_stdio.py',
                             'tests/test_transcription_cli.py',
                             'tests/test_transcription_exports.py',
                             'tests/storage/test_transcription_backup.py',
@@ -1702,6 +1703,7 @@ jobs:
           python scripts/ci_check.py --jobs 3 \
             tests/test_transcription_receipt.py \
             tests/test_transcription_service.py \
+            tests/test_transcription_stdio.py \
             tests/test_transcription_cli.py \
             tests/test_transcription_exports.py \
             tests/storage/test_transcription_backup.py \

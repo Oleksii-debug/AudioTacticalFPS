@@ -110,6 +110,33 @@ class WindowsBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 
+    def test_musicgen_setup_seals_only_the_controller_lock_and_original_notices(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())
+        expected = {
+            "SetupLocalMusicGen.cmd": ROOT / "packaging/SetupLocalMusicGen.cmd",
+            "tools/musicgen-setup/setup_local_musicgen.py": ROOT / "packaging/setup_local_musicgen.py",
+        }
+        for name in ("source-lock.json", "TRANSFORMERS_LICENSE.txt", "MUSICGEN_MODEL_CARD.md"):
+            expected["tools/musicgen-setup/" + name] = ROOT / "packaging/musicgen-setup" / name
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest["files"][name], name)
+        self.assertEqual({name for name in manifest["files"] if name.startswith("tools/musicgen-setup/")},
+                         {name for name in expected if name.startswith("tools/musicgen-setup/")})
+        self.assertFalse(any(name.endswith((".safetensors", ".gguf")) for name in manifest["files"]))
+        self.assertFalse(manifest.get("bundled_native_runtime", False))
+        self.assertFalse(manifest.get("bundled_audio_runtime", False))
+        delivery = module("create_delivery")
+        delivery._require_transferable_runtime_inventory(manifest)
+        delivery._require_transferable_audio_inventory(manifest)
+        helper = self.output / "tools/musicgen-setup/source-lock.json"
+        helper.write_bytes(helper.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
         # Build and verify the real bundle format with public synthetic wheels.
         # Only extension loading is substituted; the manifest is never filtered,

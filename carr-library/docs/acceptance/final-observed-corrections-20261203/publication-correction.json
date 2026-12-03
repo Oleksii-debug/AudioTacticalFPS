@@ -1,0 +1,56 @@
+{
+  "schema": "res03-explicit-plan-conflict-regression/1",
+  "baseline": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+    "run": 47046897506,
+    "job": 144048787944,
+    "suite": "tests/audio/test_publication.py",
+    "test": "test_conflicting_complete_plan_binding_is_never_silently_repaired",
+    "passed": 22,
+    "failed": 1,
+    "skipped": 0,
+    "failure": "DID NOT RAISE ValueError matching different typed-plan",
+    "original_test_blob": "49f87048069e89d612b607db3b37760fe7cb7d4a",
+    "full_primary_log": {
+      "bytes": 1223846,
+      "sha256": "d64a442ad73fb22e1b577efd69234212f9f30ab82e9c8a282d2980c6dba0d69f",
+      "storage": "Original GitHub job log; only the exact bounded failure excerpt is copied here."
+    },
+    "exact_failure_excerpt": {
+      "blob": "dfc669a77204230e774703828324b767a2f01de5",
+      "bytes": 2967,
+      "sha256": "bb7902dd21b95391dfa28c6e70bad4b3759bb8c433f0e5e2ae22c05f6aa27e1a"
+    }
+  },
+  "comparison": {
+    "final_commit": "57feab9e1e78955c53b49cbb626f9d591ee885de",
+    "production_blob": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551",
+    "test_unchanged": true,
+    "already_fixed_by_prior16_paths": false
+  },
+  "cause": "The inspector returned None for a conflicting plan_sha256 before render's old refusal branch could run. Render then treated the output as corrupt and quarantined/regenerated it.",
+  "candidate": {
+    "paths": [
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "preimage": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551",
+        "sha": "e0964c95feae6458a80645e031ef10525d70b5eb"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+        "preimage": "556770178c4f9928abb7afffcfd4b654846047ab",
+        "sha": "92efda6894c954e95ef51bfd83b05562e075a99c"
+      }
+    ],
+    "independent_read_only_review": "ACCEPT",
+    "new_source_execution": "NOT_RUN_HOST_UNAVAILABLE",
+    "receipt_suite_cases_static": {
+      "old": 130,
+      "new": 11,
+      "total": 141
+    },
+    "actual_ffmpeg_suite": "UNCHANGED; rerun required on the candidate",
+    "behavior": "Read-only verification default still refuses with None. Only explicit render resume opts into a conflicting-plan ValueError before quarantine, journal rewrite or new synthesis. Stop remains higher priority. Legacy absence remains admissible only after full existing verification."
+  }
+}

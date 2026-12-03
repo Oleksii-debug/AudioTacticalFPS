@@ -76,7 +76,7 @@ def route(monkeypatch, tmp_path, language, *, choices=(), fields=(), files=(), f
     frame = SimpleNamespace() if language is None else SimpleNamespace(ui_language=language)
     studio = SimpleNamespace(parent=frame, dialog=object(), busy=busy, closed=closed,
         wx=SimpleNamespace(FileDialog=Picker, ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_SAVE=8),
-        cancelled=threading.Event(), controller=SimpleNamespace(ffmpeg=None, _resource_broker=lambda **kw: broker),
+        cancelled=threading.Event(), controller=SimpleNamespace(ffmpeg=None, private_root=tmp_path, _resource_broker=lambda **kw: broker),
         _message=lambda text, **kw: messages.append((text, kw)), _error=errors.append, _run=run)
     generation.show_generation(studio)
     return SimpleNamespace(dialogs=dialogs, files=file_calls, messages=messages, errors=errors,

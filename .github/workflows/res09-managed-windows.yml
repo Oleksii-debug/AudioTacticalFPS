@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
+      - name: Verify exact numeric firewall boundaries (18 source cases)
+        run: |
+          python -I -B -X utf8 scripts/test_windows_loopback_boundary.py
+          if ($LASTEXITCODE -ne 0) { throw 'Numeric firewall boundary source checks failed.' }
+
       - name: Prepare the pinned interpreter and native supplement fixture
         run: |
           $ErrorActionPreference = 'Stop'
@@ -169,7 +174,16 @@ jobs:
             if (@(Compare-Object ($programs | Sort-Object) ($observedPrograms | Sort-Object)).Count -ne 0) { throw 'Outbound rules cover different executables.' }
             foreach ($rule in $active) {
               $filter = $rule | Get-NetFirewallAddressFilter -ErrorAction Stop
-              if (@(Compare-Object ($addresses | Sort-Object) (@($filter.RemoteAddress) | Sort-Object)).Count -ne 0) { throw 'The outbound address boundary differs.' }
+              $observedAddresses = @($filter.RemoteAddress)
+              if ($observedAddresses.Count -lt 1 -or $observedAddresses.Count -gt 64 -or
+                  @($observedAddresses | Where-Object { $_ -isnot [string] -or $_.Length -gt 128 }).Count -ne 0) {
+                Write-Host ('RES09_FIREWALL_ADDRESS_READBACK ' + (@{status='REFUSED'; rule=$rule.Name; observed_count=$observedAddresses.Count; reason='address observation exceeds its bound'} | ConvertTo-Json -Compress))
+                throw 'The outbound address observation exceeds its bound.'
+              }
+              $comparison = @{ expected=$addresses; observed=$observedAddresses } | ConvertTo-Json -Depth 4 -Compress
+              Write-Host ('RES09_FIREWALL_ADDRESS_READBACK ' + $comparison)
+              $comparison | & $python -I -B -X utf8 (Join-Path (Get-Location).Path 'scripts/verify_windows_loopback_boundary.py')
+              if ($LASTEXITCODE -ne 0) { throw 'The outbound numeric address boundary differs.' }
             }
             @{ status='PASS'; profiles_enabled=@($profiles.Name); owned_rule_names=$rules; programs=$observedPrograms; blocked_remote_addresses=$addresses; allowed_inference_origin='http://127.0.0.1:5091'; scope='owned Python interpreters on disposable hosted Windows' } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $path
           }

@@ -1,0 +1,134 @@
+{
+  "schema": "res05-transformers-source-checks/1",
+  "source_base_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+  "source_base_tree": "743514d3a83848af4dd4194a655facd8772a24a3",
+  "status": "DONE",
+  "scope": "Source-only Linux validation of the exact reviewed changes on this base; actual Windows installation and model inference are separate pending gates.",
+  "environment": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "kernel_network_denial": true,
+    "ffmpeg": "/usr/bin/ffmpeg",
+    "model_weights_downloaded": false
+  },
+  "counts": {
+    "passed": 313,
+    "failed": 0,
+    "skipped": 0,
+    "modules": 7
+  },
+  "modules": [
+    {
+      "path": "carr-library/tests/audio/test_musicgen_transformers.py",
+      "passed": 77
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_musicgen_strict_receipt.py",
+      "passed": 23
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_musicgen_context.py",
+      "passed": 84
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_receipt.py",
+      "passed": 19
+    },
+    {
+      "path": "carr-library/tests/audio/test_music.py",
+      "passed": 25
+    },
+    {
+      "path": "carr-library/tests/audio/test_model_manifest.py",
+      "passed": 24
+    },
+    {
+      "path": "carr-library/tests/packaging/test_setup_local_musicgen.py",
+      "passed": 61
+    }
+  ],
+  "reviewed_blobs": [
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "sha": "948ae9ecaa454b895c927b5c576bba9b645b5c8f",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "sha": "ceb3b7b29f7d4df4c93b6461eaaa892bbc15c032",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/musicgen_transformers.py",
+      "sha": "ae1289547e66330db50716f317087cc7cf3bac3d",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_transformers.py",
+      "sha": "438b2e36d79ee05bec51f1ed367438806876daf1",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_musicgen.py",
+      "sha": "64105f0a308108ba8875de9e80ee37a2c6e18a9c",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_setup_local_musicgen.py",
+      "sha": "a1bd4ed06f9594d3f5f7135fdd1039c768e28be2",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/qualify_musicgen_transformers.py",
+      "sha": "2cf8deec7e42eda79b4bec1d8d122983106c155f",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": ".github/workflows/res05-musicgen-transformers-windows.yml",
+      "sha": "1dc4ab7177ccc732ede065922bc1a695c33abaa8",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "source_sha256": {
+    "carr-library/src/carr_library/audio/musicgen_transformers.py": "85a4e206dc08e0e9df4e5671e9ad1e5866042d076683c5f502e328219309fbd7",
+    "carr-library/tests/audio/test_musicgen_transformers.py": "9d873fc349b8a4a3a52fbc5d6efb55c29d675db86d7025db3856d46041fa3e61",
+    "carr-library/packaging/setup_local_musicgen.py": "b9aa0f6bd2312670236accfd1d4059e73758757f63c83f6fb103e078b81b4d84",
+    "carr-library/tests/packaging/test_setup_local_musicgen.py": "3453eba1645e87d5f0130ecd4b5fdc2b28a70c26c68dfe080e0451125d55c145"
+  },
+  "recorded_backend_logs": [
+    {
+      "name": "backend-source-final.log",
+      "bytes": 1022,
+      "sha256": "99ad6583f6db818f004bac13cb62ca4c33de0f167a78f6ff7c232ccf24fc8b0c"
+    },
+    {
+      "name": "backend-source-final.xml",
+      "bytes": 42509,
+      "sha256": "557f1291d052aae6e914578ddf0cc097fd12c28099ef7b9d5ef22cc2110dd47c"
+    }
+  ],
+  "download_ownership_regression": {
+    "before": "3 FAIL against previous helper; 58 deselected",
+    "after": "3 PASS in full 61 PASS setup module",
+    "cases": [
+      "Foreign file created before exclusive open must survive.",
+      "Replacement of opened output must survive.",
+      "Replacement of parent directory must preserve replacement file."
+    ]
+  },
+  "pending": {
+    "actual_windows_native_imports": "NOT_RUN",
+    "actual_windows_model_inference": "NOT_RUN",
+    "actual_25s_continuation": "NOT_RUN",
+    "final_installed_core_owner_setup": "NOT_RUN"
+  },
+  "note": "This compact record preserves previously observed source results. The source-test log/XML hashes recorded above were calculated before the executor outage; the setup-module log was not re-read after the outage. No model-inference or native-Windows success is inferred from these tests."
+}

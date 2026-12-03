@@ -389,7 +389,9 @@ class TranscriptionService:
                         preparation.close()
                         check_cancelled(run_cancelled)
                         phase = 'launch'
-                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
+                        # Isolated Python ignores PYTHONUTF8. Select UTF-8 on the
+                        # command line so redirected Windows logs accept Unicode.
+                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
                                                       cwd=job, env=environment)
                         execution.callback(stop_owned_process, process)

@@ -2,6 +2,8 @@
 from .studio_dialog_language import dialog_translator
 
 _UK = {
+    "Opening MusicGen setup for the current library. Review the noncommercial model terms and confirm in its window.": "Відкриваємо налаштування MusicGen для поточної бібліотеки. Перегляньте умови некомерційного використання моделі й підтвердьте дію в тому вікні.",
+    "Open the library that will receive the MusicGen profile.": "Відкрийте бібліотеку, у якій потрібно зберегти профіль MusicGen.",
     "Opening local audio setup. Review and confirm in its window; close it after setup finishes.": "Відкриваємо налаштування локального аудіо. Перегляньте й підтвердьте дію в тому вікні; закрийте його після завершення.",
     "Opening Ukrainian voice setup for the current library. Confirm in its window, then refresh voices in the reader.": "Відкриваємо налаштування українських голосів для поточної бібліотеки. Підтвердьте дію в тому вікні, а потім оновіть голоси у вікні читання.",
     "Opening local model setup. Review the licenses and confirm the download in its window.": "Відкриваємо налаштування локальної моделі. Перегляньте ліцензії та підтвердьте завантаження в тому вікні.",

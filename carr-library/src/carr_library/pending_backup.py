@@ -31,7 +31,7 @@ from .ingest.retained_assets import SUFFIXES
 from .ingest.source_profiles import (profile_from_value, profile_from_config,
                                     inspect_source, is_large, PdfProfile, MAX_TEXT_FRAGMENTS)
 from .backup_capacity import capacity, pending_capacity, LARGE_SOURCE_PROFILE
-from .audio.jobs import verified_reader, file_identity
+from .audio.jobs import verified_reader, file_identity, _close_stage_resource
 from .native_file_metadata import identity_timestamp_ns
 from .ingest.worker import FIELDS, MAX_REQUEST, MAX_REVIEWS
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
@@ -138,7 +138,7 @@ def _write(path, raw, *, cancelled=lambda: False):
     _check(cancelled)
     path = local_path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with path.open('xb') as stream:
+    with _close_stage_resource(path.open('xb'), label='Pending record stage') as stream:
         stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
@@ -163,7 +163,7 @@ def _copy(source, target, entry, cancelled):
         _check(cancelled)
         target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         _check(cancelled)
-        with target.open('xb') as write:
+        with _close_stage_resource(target.open('xb'), label='Pending copy stage') as write:
             while True:
                 _check(cancelled)
                 block = read.read(min(1024 * 1024, entry['size_bytes'] - size + 1))

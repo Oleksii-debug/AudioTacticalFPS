@@ -615,6 +615,8 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
 
     Copy in bounded blocks to a private writable stage. Exporting a cache chunk
     must not leave a shared inode that an editor can modify through the export.
+    Return the staging object's owner and parent identity for an optional
+    later ownership-checked rollback. A failed publication returns no receipt.
     """
     check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
@@ -688,6 +690,7 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
         raise
     finally:
         _finish_owned_stage(stage, owner, parent_identity, primary)
+    return owner, parent_identity
 
 
 def storage_bytes(root, *, cancelled=lambda: False):
@@ -978,15 +981,16 @@ class ChunkCache:
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
-                publish_new(path, self.root / name, cancelled=self.cancelled, expected_identity=identity)
-                published.append(self.root / name)
+                destination = self.root / name
+                ownership = publish_new(path, destination, cancelled=self.cancelled, expected_identity=identity)
+                published.append((destination, ownership))
             check_cancelled(self.cancelled)
-            publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
-            published.append(target)
+            ownership = publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
+            published.append((target, ownership))
             check_cancelled(self.cancelled)
             receipt_started = True
             atomic_json(receipt, metadata)
-        except Exception:
+        except Exception as primary:
             # A directory-sync or identity error can follow the receipt rename.
             # Never destroy the payload of a possibly published receipt. The
             # next get() verifies all bytes; this call still reports failure.
@@ -1001,10 +1005,25 @@ class ChunkCache:
                 else:
                     retain = True
             if not retain:
-                for path in published:
-                    path.unlink()
-            # Accounting must finish even when the original error was Stop.
-            self.used = storage_bytes(self.budget_root)
+                for path, ownership in published:
+                    # Do not infer ownership by stat'ing the destination after
+                    # publication: it may already be a replacement. Reuse the
+                    # original staging owner and its admitted parent instead.
+                    if ownership is None:
+                        continue
+                    owner, parent_identity = ownership
+                    if owner is None or not owner[1] or not parent_identity[1]:
+                        continue
+                    try:
+                        _discard_owned_stage(path, owner, parent_identity)
+                    except OSError as cleanup:
+                        primary.add_note(f'Audio chunk rollback also failed (errno={cleanup.errno}); an uncommitted component may remain.')
+            # Attempt accounting even when the original error was Stop or
+            # rollback failed. The next reserve() measures storage again.
+            try:
+                self.used = storage_bytes(self.budget_root)
+            except Exception as accounting:
+                primary.add_note('Audio chunk storage accounting also failed: ' + type(accounting).__name__)
             raise
         self.used = storage_bytes(self.budget_root)
         return target, metadata

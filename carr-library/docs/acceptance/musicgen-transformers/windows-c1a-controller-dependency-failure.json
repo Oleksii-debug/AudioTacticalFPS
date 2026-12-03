@@ -1,0 +1,151 @@
+{
+  "schema": "res05-windows-controller-dependency-correction/1",
+  "status": "FAILURE_PRESERVED_CORRECTION_NOT_YET_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "c1a0da75209b5d24f35355ed1f30ba86a87ef70d",
+    "tree": "ac39d0658584f10255a4d008ad8420447dcb8541",
+    "branch": "resonance/res05-musicgen-transformers-windows-20261203"
+  },
+  "primary": {
+    "run_id": 47089539205,
+    "job_id": 144194488012,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47089539205/job/144194488012",
+    "status": "completed",
+    "conclusion": "failure",
+    "log": {
+      "path": "windows-c1a-controller-dependency-failure.log",
+      "git_blob": "1217906bef34d867794fcbdef54de0518fef4010",
+      "bytes": 269921,
+      "sha256": "ea4da3276952e11daa7895baba88b207136aa38ebdb5c73b7eb998c56f33df51",
+      "representation": "Complete decoded primary job-log text returned by the GitHub connector, retained as UTF-8 without edits; not a downloaded compressed log archive."
+    }
+  },
+  "source_test_result": {
+    "full_modules": 7,
+    "passed": 288,
+    "failed": 8,
+    "errors": 24,
+    "skipped": 0,
+    "collected_cases": 320,
+    "pytest_exit": 1,
+    "elapsed_seconds_reported": 34.3,
+    "summary_line": 1121,
+    "failures_and_errors": [
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-8000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-22050] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-48000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[auto-96000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-8000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-22050] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-48000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "FAILED tests/audio/test_res05_musicgen_context.py::test_native_ffmpeg_context_is_portable_and_exact[always-96000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[door] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[click] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[chime] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_procedural_cues_publish_exact_frames_and_local_receipts[noise] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_procedural_score_is_exact_reproducible_audio_with_midi - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_changed_seed_changes_composition - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_cancel_resume_reuses_verified_chunk_and_recovers_corruption - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_more_than_ten_minutes_has_no_total_duration_ceiling - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_output_and_companions_cannot_be_overwritten - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_resume_recovers_already_published_identical_companions - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_changed_checkpoint_settings_need_new_destination - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[duration-nan] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[duration-0] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[tempo-0] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[gain--1] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[seed-True] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[sample_rate-12345] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_untrusted_scene_settings_cannot_become_filters[mood-sine;amovie=https://invalid.test] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_models_and_disk_budgets_fail_before_generation - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_actual_graph_file_handles_unicode_and_spaces_without_leaving_temporary_input - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[91-8000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[137-16000] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_rounded_final_music_boundary_never_creates_empty_chunk[173-22050] - ModuleNotFoundError: No module named 'platformdirs'",
+      "ERROR tests/audio/test_music.py::test_cancel_during_checkpoint_digest_preserves_accepted_audio - ModuleNotFoundError: No module named 'platformdirs'"
+    ]
+  },
+  "diagnosis": {
+    "type": "MISSING_CONTROLLER_SOURCE_TEST_DEPENDENCY",
+    "error": "ModuleNotFoundError: No module named 'platformdirs'",
+    "common_call_chain": [
+      "tests/audio/test_music.py or tests/audio/test_res05_musicgen_context.py",
+      "audio.runtime.resolve_ffmpeg() without explicit executable",
+      "Windows preferences.selected_audio_runtime()",
+      "preferences.preference_file()",
+      "from platformdirs import user_config_path"
+    ],
+    "first_trace_lines": [
+      665,
+      677
+    ],
+    "all_32_cases_have_identical_missing_dependency": true,
+    "existing_product_pin": {
+      "path": "carr-library/pyproject.toml",
+      "blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "requirement": "platformdirs==4.10.0"
+    }
+  },
+  "completed_prerequisites": [
+    "hosted controller CPython 3.11.9",
+    "original public input acquisition and admission",
+    "source-test tools declared by the old workflow",
+    "pinned standalone CPython 3.11.18, native supplement and FFmpeg preparation"
+  ],
+  "verified_input_bytes": [
+    {
+      "bytes": 12721,
+      "git_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+      "name": "source-lock.json",
+      "sha256": "81af1ee32d98657d3d9b0f78c6eb7ec923e974f36a79764e1dc0ce26f1e38fea",
+      "line": 430,
+      "exact_base64_matches_committed_bytes": true,
+      "independent_sha256": "81af1ee32d98657d3d9b0f78c6eb7ec923e974f36a79764e1dc0ce26f1e38fea",
+      "independent_bytes": 12721
+    },
+    {
+      "bytes": 12309,
+      "git_blob": "39a8aedec12016f9d880ff296fd473f6119d621f",
+      "name": "MUSICGEN_MODEL_CARD.md",
+      "sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d",
+      "line": 431,
+      "exact_base64_matches_committed_bytes": true,
+      "independent_sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d",
+      "independent_bytes": 12309
+    }
+  ],
+  "correction": {
+    "path": ".github/workflows/res05-musicgen-transformers-windows.yml",
+    "preimage": "3c99a378769f792a9306f37f2a24d270ab25af08",
+    "replacement": "ddb6c43ef7b362293b0f668d953b134f548b599c",
+    "exact_delta": "Append platformdirs==4.10.0 to the existing controller source-test pip install command. No other workflow line changes.",
+    "source_cases_changed": false,
+    "production_changed": false,
+    "component_wheel_count": 29,
+    "component_lock_changed": false,
+    "model_pins_changed": false,
+    "egress_guards_changed": false,
+    "actual_inference_gates_changed": false
+  },
+  "component_dependency_review": {
+    "scope": "Read-only exact c1a source inspection; not native execution.",
+    "qualifier_blob": "2cf8deec7e42eda79b4bec1d8d122983106c155f",
+    "runtime_settings_blob": "0f64740ffcc4ecc11ec89d77360f81413de0c4b0",
+    "audio_runtime_blob": "31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+    "music_blob": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+    "music_binary_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+    "finding": "The unchanged actual qualifier provides an explicit absolute FFmpeg path to both render_music and _render_musicgen_chunk. resolve_ffmpeg returns an explicit selection before its Windows preference lookup. EngineProfileStore receives an explicit library root, and its MusicGen registration path imports no platformdirs; filelock is already in the component lock. This failure provides no evidence requiring a change to the frozen 29-wheel component closure."
+  },
+  "boundaries": {
+    "complete_windows_source_suite": "FAILED",
+    "actual_component_preparation": "NOT_RUN",
+    "torch_native_imports": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "registered_neural_synthesis": "NOT_RUN",
+    "continuation": "NOT_RUN",
+    "final_owner_component": "NOT_QUALIFIED",
+    "windows_qualified": false,
+    "correction_execution": "NOT_RUN"
+  }
+}
