@@ -136,7 +136,7 @@ def run_child(app, scope, batch, phase, expected):
             'seconds': round(time.monotonic()-started, 3)}
 
 
-def verify_scope(app, scope, cols, final, authority):
+def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False):
     valid = len(authority)
     rows = [r for r in final['rows'] if r['state'] == 'complete']
     assert len(rows) == valid
@@ -182,7 +182,10 @@ def verify_scope(app, scope, cols, final, authority):
         assert digest(app.assets.resolve(h)) == h
         metadata = app.edition_metadata(scope, row['edition_id'])
         assert metadata.title == row['title']
-        hit, = app.search(scope, marker, collection=cols[0])
+        # Large libraries intentionally require a bounded search scope. The
+        # exact edition comes from the independently checked publication row.
+        filters = {'edition_id': row['edition_id']} if edition_scoped else {}
+        hit, = app.search(scope, marker, collection=cols[0], **filters)
         assert hit.edition_id == row['edition_id']
         assert hit.revision == row['result']['id']
         assert hit.quote == marker

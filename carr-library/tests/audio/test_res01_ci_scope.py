@@ -151,6 +151,7 @@ def test_physical_receipt_gate(tmp_path, fault):
 
 @pytest.mark.parametrize("module", [
     "test_omnivoice_worker_admission",
+    "test_res01_omnivoice_final_admission",
     "test_res01_omnivoice_reference_runtime_matrix",
     "test_res01_source_provenance",
     "test_res01_preflight_language_evidence",

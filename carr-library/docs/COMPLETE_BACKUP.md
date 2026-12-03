@@ -172,6 +172,35 @@ bytes, not authorization to resume another runtime or a new codec qualification.
 read-only verification, bookmark/source binding, nested reader history, pending
 import resumption, inactive old profiles, budgets, mutation and cancellation.
 
+## Offline recovery when a native resource reservation is ambiguous
+
+A missing or replaced native reservation lock is not evidence that the old
+worker stopped. Do not delete the receipt, manufacture a replacement lock,
+or restart the old operation to clear the coordinator. Keep the original data
+folder and its runtime evidence unchanged.
+
+1. Stop every old Resonance process and native worker using that data folder.
+   If their shutdown cannot be verified, do not switch to a new coordinator
+   or resume the affected jobs.
+2. With the old processes stopped, use the existing complete Backup and
+   Restore-to-a-new-folder workflow (or a verified protected checkpoint).
+   If a fresh backup is refused, retain the original data folder and use a
+   previously verified checkpoint only after reviewing its age and contents.
+   Never overwrite the original data folder.
+3. Review the restored library, original assets, durable job checkpoints and
+   verified output receipts before resuming. Portable resource allowances
+   are restored, but the runtime lock namespace is not. A new coordinator
+   therefore cannot revive old native ownership. This does not certify
+   unacknowledged external effects or renew provider/assistant approvals.
+4. Keep the old folder offline while using the restored library. Preserve
+   the old evidence and compare any uncertain work with the verified outputs
+   before deciding whether to rerun it. Never run both copies of the same
+   pending job concurrently.
+
+The same boundaries apply to V1 UUID reservations and V2 retained slots.
+This is a non-destructive recovery route, not an automatic unlock or a
+guarantee that an interrupted external action can be repeated.
+
 ## Boundaries
 
 The backup does not copy arbitrary neighboring files, API credentials, runtime

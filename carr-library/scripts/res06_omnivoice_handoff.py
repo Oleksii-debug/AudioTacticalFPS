@@ -37,13 +37,14 @@ def validate_exact_fixture(reviewed, scope, original, voice, languages):
     return reviewed
 
 
-def validate_fixture_plan(plan, voice, languages, *, edited=False):
+def validate_fixture_plan(plan, voice, languages, *, expected_title, edited=False):
     """Independently bind the parsed draft to the authorized dry fixture."""
     from carr_library.audio.models import Line
 
     require(plan.original_script == script_for(voice, languages, edited=edited)
             and plan.input_kind == 'script' and plan.output_format == 'mp3'
-            and plan.sample_rate == 24000 and plan.export_stems is True,
+            and plan.sample_rate == 24000 and plan.export_stems is True
+            and plan.title == expected_title and plan.disk_budget_bytes == BUDGET,
             'Typed plan changed the fixture source or output settings.')
     require(len(plan.roles) == 1 and len(plan.scenes) == 2,
             'Typed plan changed the fixture roles or scenes.')
@@ -53,14 +54,14 @@ def validate_fixture_plan(plan, voice, languages, *, edited=False):
             and not role.effects and not plan.master_effects and plan.master_mix == 1
             and not plan.markers, 'Typed plan changed the fixture voice or processing.')
     expected = (CASES[languages[0]][0], CASES[languages[1]][int(edited)])
-    for scene, language, spoken, title in zip(plan.scenes, languages, expected,
-            ('First chapter', 'Second chapter')):
+    for scene, language, spoken, title in zip(plan.scenes, (None, languages[1]), expected,
+            ('First chapter', 'Second chapter'), strict=True):
         require(scene.title == title and len(scene.events) == 1 and not scene.clips
                 and scene.music is None and scene.minimum_duration == 0,
                 'Typed plan changed the dry fixture scene.')
         line = scene.events[0]
         require(isinstance(line, Line) and line.role == role.name and line.text == spoken
-                and (line.language or role.language) == language and not line.literal
+                and line.language == language and not line.literal
                 and line.selected_take is None and line.delivery is None,
                 'Typed plan changed the fixture dialogue, language or delivery.')
     return plan
@@ -155,7 +156,10 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     row = current_studio_result(service, studio_results(service.get(job)), 0)
     require(row['rendered'] is False and not list(agent.iterdir())
             and not list(manual.iterdir()), 'Plan handoff rendered audio.')
-    plan = validate_fixture_plan(ProductionPlan.from_dict(row['production_plan']), voice, languages)
+    # Bind metadata to the reviewed operation, not the returned production plan.
+    expected_title = reviewed.steps[0].arguments.get('title', 'Assistant narration')
+    plan = validate_fixture_plan(ProductionPlan.from_dict(row['production_plan']), voice, languages,
+                                 expected_title=expected_title)
     studio = StudioController.from_production_plan(
         app.root, plan, studio_defaults=row.get('studio_defaults'))
     require(studio.plan() == plan and studio.script == original, 'Studio changed the reviewed plan.')
@@ -164,7 +168,8 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     saved = studio.save(output / 'project.json')
     saved_sha = sha(saved)
     reopened = StudioController(private_root=app.root, registry=registry, ffmpeg=ffmpeg).open(saved)
-    edited_plan = validate_fixture_plan(reopened.plan(), voice, languages, edited=True)
+    edited_plan = validate_fixture_plan(reopened.plan(), voice, languages,
+                                        expected_title=expected_title, edited=True)
     require(edited_plan == studio.plan() and reopened.result is None, 'Reopen changed the edited plan.')
     require(edited_plan.original_script == edited and sha(source) == source_sha,
             'Edited or original source changed.')
@@ -173,11 +178,41 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     return reopened, service, scope, job, row, source, source_sha, saved, saved_sha
 
 
+def verify_direct_receipt(actual, scope, plan):
+    """Independently bind the assistant journal to the shared renderer receipt."""
+    from carr_library.audio.jobs import verified_reader
+    from carr_library.audio.models import digest
+
+    raw = Path(actual['output'])
+    master = raw.resolve(strict=True)
+    require(not raw.is_symlink() and raw == master
+            and master.is_relative_to(scope.output_root.resolve(strict=True))
+            and master.name == 'master.mp3',
+            'Direct output escaped its approved destination or changed format.')
+    with verified_reader(master.parent / 'complete.json') as stream:
+        manifest = json.load(stream)
+    require(manifest['status'] == 'complete' and manifest['output_name'] == master.name
+            and actual['run_key'] == manifest['run_key']
+            and actual['input_kind'] == manifest['input_kind'] == plan.input_kind
+            and actual['source_sha256'] == manifest['source_sha256'] == plan.source_sha256
+            and manifest['plan_sha256'] == digest(plan.to_dict())
+            and actual['duration_seconds'] == manifest['duration_seconds'],
+            'Direct job and shared renderer disagree on reviewed plan or output identity.')
+    expected = {(str(master.parent / item['name']), item['size'], item['sha256'])
+                for item in manifest['files']}
+    observed = {(item['path'], item['size'], item['sha256']) for item in actual['artifacts']}
+    require(expected == observed and len(expected) == len(actual['artifacts']) == len(manifest['files']),
+            'Direct job did not retain the complete renderer receipt.')
+    return {**manifest, 'output': str(master)}
+
+
 def render_checked(handoff, voice, languages):
     from carr_library.assistant import Plan, Step
     from carr_library.assistant.studio_handoff import current_studio_result, studio_results
     studio, service, scope, job, row, source, source_sha, saved, saved_sha = handoff
-    plan = validate_fixture_plan(studio.plan(), voice, languages, edited=True)
+    # The retained result was already independently bound to the reviewed title.
+    plan = validate_fixture_plan(studio.plan(), voice, languages,
+                                 expected_title=row['production_plan']['title'], edited=True)
     require(studio.output_dir is not None and not list(studio.output_dir.iterdir())
             and not list(scope.output_root.iterdir()), 'Render destinations are not empty.')
     try:
@@ -197,19 +232,26 @@ def render_checked(handoff, voice, languages):
     verify_render(result, expected, stem_label=stem_label)
     verify_requested_timeline(result, plan)
     require(result['engines']['Narrator']['voice'] == voice, 'Studio rendered a different profile.')
+    before = service.store.identities()
     direct = service.review(Plan(scope, (Step('audio.produce', {'script': plan.to_dict()}),)))
-    require(not list(scope.output_root.iterdir()), 'Direct review rendered audio.')
-    direct_report = service.run(service.submit(direct))
-    require(direct_report.status == 'complete', direct_report.message)
+    typed = service.production.plan(dict(direct.steps[0].arguments), max_bytes=scope.max_bytes)
+    require(typed == plan and service.store.identities() == before
+            and not list(scope.output_root.iterdir()), 'Direct review changed or executed the typed plan.')
+    direct_job = service.submit(direct)
+    require(not list(scope.output_root.iterdir()), 'Direct submission rendered audio.')
+    direct_report = service.run(direct_job)
+    require(direct_report.status == 'complete' and direct_report.completed == direct_report.total == 1
+            and len(direct_report.results) == 1, 'Direct production failed: ' + direct_report.message)
     actual = direct_report.results[0]
-    master = Path(actual['output'])
-    manifest = json.loads((master.parent / 'complete.json').read_text(encoding='utf-8'))
-    direct_result = {**manifest, 'output': str(master)}
+    direct_result = verify_direct_receipt(actual, scope, plan)
     verify_render(direct_result, expected, stem_label=stem_label)
     verify_requested_timeline(direct_result, plan)
+    persisted = service.get(direct_job)
+    require(persisted.status == 'complete' and persisted.results == direct_report.results,
+            'Direct completed receipt did not survive reopen.')
     require(actual['source_sha256'] == result['source_sha256'] == plan.source_sha256,
             'Typed and manual production source identities differ.')
-    require(manifest['engines']['Narrator'] == result['engines']['Narrator'],
+    require(direct_result['engines']['Narrator'] == result['engines']['Narrator'],
             'Typed and manual production selected different profile identities.')
     require(sha(source) == source_sha and sha(saved) == saved_sha
             and current_studio_result(service, studio_results(service.get(job)), 0) == row,
@@ -218,7 +260,8 @@ def render_checked(handoff, voice, languages):
     return {'handoff': 'PASS', 'cancelled_render': 'PASS', 'manual_render': 'PASS',
             'direct_render': 'PASS', 'profile_identity_parity': 'PASS',
             'source_identity_parity': 'PASS', 'manual_frames': result['frames'],
-            'direct_frames': manifest['frames'], 'waveform_parity': 'NOT_REQUIRED'}
+            'direct_frames': direct_result['frames'], 'journal_receipt_parity': 'PASS',
+            'waveform_parity': 'NOT_REQUIRED'}
 
 
 def main():

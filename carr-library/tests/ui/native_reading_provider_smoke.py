@@ -294,7 +294,8 @@ def main():
             report.update(status='FAIL', error=traceback.format_exc())
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(report, ensure_ascii=False), flush=True)
+    # Keep console JSON lossless on legacy Windows code pages; the file remains UTF-8.
+    print(json.dumps(report, ensure_ascii=True), flush=True)
     return 0 if report['status'] == 'PASS' else 77 if report['status'] == 'NOT_RUN' else 1
 
 

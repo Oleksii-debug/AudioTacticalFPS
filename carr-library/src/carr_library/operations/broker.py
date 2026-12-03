@@ -367,8 +367,14 @@ class ResourceBroker:
                 _check_stop(cancelled)
                 if value['lock_identity'] != before:
                     raise ResourceStateError('A retained reservation slot was replaced.')
-            probe = NativeLock(slot_path, retain_path=True)
-            if probe.acquire():
+            # Recovery observes an existing slot; creating a new inode here
+            # would destroy the evidence that the observed slot disappeared.
+            probe = NativeLock(slot_path, retain_path=True, existing_only=True)
+            try:
+                acquired = probe.acquire()
+            except FileNotFoundError as exc:
+                raise ResourceStateError('A retained resource slot disappeared during recovery.') from exc
+            if acquired:
                 with _close_stage_resource(probe, label='Stale retained resource lock',
                                            close=lambda item: item.release()):
                     _check_stop(cancelled)

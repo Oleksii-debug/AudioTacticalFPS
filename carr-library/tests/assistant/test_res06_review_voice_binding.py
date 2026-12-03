@@ -106,9 +106,25 @@ def test_direct_production_rejects_missing_unavailable_or_ambiguous_voice(tmp_pa
 
 @pytest.mark.parametrize('languages', [(), 'uk', None])
 def test_no_invented_language_for_explicit_voice(tmp_path, monkeypatch, languages):
-    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice(languages=languages)])
+    adapter, engine, registry, output, calls = setup(
+        tmp_path, monkeypatch, [voice(languages=languages)])
+    # The canonical registry now rejects a malformed available voice before
+    # assistant review can interpret its advertised language list.
+    assert registry.voices() == ()
+    with pytest.raises(ValueError, match='available, unambiguous local voice'):
+        review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert engine.reads == 2 and not calls and not list(output.iterdir())
+
+
+@pytest.mark.parametrize('languages', [(), 'uk', None])
+def test_legacy_catalogue_cannot_invent_language_for_explicit_voice(tmp_path, monkeypatch, languages):
+    adapter, _, _, output, calls = setup(tmp_path, monkeypatch, [])
+    # Retain independent coverage of the lower-level review guard for custom
+    # catalogues that do not pass through the canonical inventory validator.
+    monkeypatch.setattr(adapter, 'voices', lambda **kwargs: (voice(languages=languages),))
     with pytest.raises(ValueError, match='explicit language'):
         review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert not calls and not list(output.iterdir())
 
 
 def test_detached_explicit_plan_can_be_edited_without_installed_voice(tmp_path, monkeypatch):
