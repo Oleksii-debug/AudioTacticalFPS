@@ -50,10 +50,27 @@ The Python Piper runtime and individual model assets have independent license
 and distribution requirements. [Python Piper](https://github.com/OHF-Voice/piper1-gpl)
 
 For Ukrainian with the Python Piper interface, put a combining acute accent
-directly after the intended vowel in the performance copy. The worker moves
-the stress marker in the installed eSpeak phoneme sequence before synthesis.
-The project retains the spelling and the marked vowel. If the worker cannot
-map the chosen vowel unambiguously, it reports that word preparation failed.
+directly after the intended vowel in the performance copy. For an eSpeak
+model (including older configurations with no phoneme_type), the worker moves
+the stress marker in the eSpeak phoneme sequence before synthesis. A text
+model with a declared combining acute token receives the original marked
+Ukrainian spelling instead of IPA. A missing stress token, unsupported front
+end or ambiguous marked vowel fails preparation rather than silently dropping
+the mark. These are input contracts, not acoustic stress qualification.
+Standalone eSpeak Piper has no qualified explicit-stress transformation: the
+engine rejects marked Ukrainian words before launching that process, and offers
+the reviewed Python-module route. A text model with the declared stress token
+remains admissible with either interface. Invalid or unsupported marked input
+fails before a child process or a WAV publication. The standalone Ukrainian
+cache adapter revision is advanced so earlier unqualified stress output is not
+reused. The project retains the source spelling separately from the performance
+copy.
+
+Example upstream configurations: [Ukrainian TTS medium (text, acute token
+45)](https://huggingface.co/rhasspy/piper-voices/blob/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json)
+and [Lada x-low (legacy eSpeak)](https://huggingface.co/rhasspy/piper-voices/blob/3475057b92be4689f5c41951c4eb91570a5f8268/uk/uk_UA/lada/x_low/uk_UA-lada-x_low.onnx.json).
+Neither configuration review nor a synthetic subprocess test establishes
+real ONNX inference, listening quality, or redistribution clearance.
 
 ## dordiai-voices
 
@@ -193,3 +210,19 @@ Ukrainian/Slovak neural pronunciation and NVDA acceptance remain separate gates.
 - [Pinned AudioCraft MusicGen interface](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/models/musicgen.py)
 - [Pinned AudioCraft local model loading](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/models/loaders.py)
 - [Pinned AudioCraft weight license](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/LICENSE_weights)
+
+### Explicit local Piper multi-speaker profiles
+
+For an already reviewed multi-speaker ONNX/config pair, set manifest
+`settings.speaker_ids` to an ordered array of distinct numeric IDs, e.g.
+`[0, 1, 2]`. The existing registry enumerates each selected voice separately,
+using the hash-pinned configuration's speaker names where available, and binds
+the chosen numeric ID to both the local CLI's `--speaker` flag and cache identity.
+The reviewed Ukrainian TTS medium configuration at revision
+`0f820d155f56c1eff931a0089e248431b2194181` maps 0 to lada, 1 to mykyta,
+and 2 to tetiana. Existing manifests without this optional field retain their
+original single-voice identifier and command. Enabling the field changes the
+manifest identity; explicitly reselect the desired voice in saved reading or
+narration settings. Invalid IDs/configuration are rejected, with no silent
+speaker substitution. Actual acoustic separation, model license and installed
+runtime qualification remain separate from this source contract.

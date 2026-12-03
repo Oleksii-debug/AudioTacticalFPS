@@ -29,6 +29,10 @@ class _Control:
         self._alive()
         self.value = value
 
+    def GetLastPosition(self):
+        self._alive()
+        return len(self.value)
+
     def SetInsertionPoint(self, value):
         self._alive()
 
@@ -137,7 +141,8 @@ def _deliver(reader):
     lambda reader: reader.add_bookmark(),
     lambda reader: reader.manage_bookmarks(),
     lambda reader: reader.help(),
-], ids=['next', 'first', 'back', 'go-to', 'where', 'add-bookmark', 'manage-bookmarks', 'help'])
+    lambda reader: reader.read_aloud(),
+], ids=['next', 'first', 'back', 'go-to', 'where', 'add-bookmark', 'manage-bookmarks', 'help', 'read-aloud'])
 def test_busy_command_cannot_overlap_work_or_undo_pending_cancellation(reader, command):
     reader.navigate(1)
     assert reader.busy and len(reader.executor.jobs) == 1
@@ -223,8 +228,10 @@ def test_closed_reader_cannot_submit_another_navigation(reader):
     reader.history(-1)
     reader.where()
     reader.manage_bookmarks()
+    reader.read_aloud()
 
     assert reader.executor.jobs == []
+    assert reader.cancelled.is_set()
     _assert_first_page_unchanged(reader)
 
 
@@ -247,4 +254,33 @@ def test_submission_failure_restores_controls_without_false_navigation(reader):
     assert not reader.busy and not reader.cancel.enabled
     assert all(button.enabled for button in reader.buttons)
     assert 'executor unavailable' in reader.status.value
+    _assert_first_page_unchanged(reader)
+
+
+def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(reader, monkeypatch):
+    from carr_library.ui import live_reading
+    reader.navigate(1)
+    reader.executor.complete()
+    reader.cancelled.set()
+    _deliver(reader)
+    assert not reader.busy and reader.cancelled.is_set()
+    _assert_first_page_unchanged(reader)
+    reader.text.GetValue = lambda: reader.text.value
+    reader.text.GetSelection = lambda: (0, 0)
+    reader.text.GetInsertionPoint = lambda: 0
+    reader.text.GetLastPosition = lambda: len(reader.text.value)
+    reader.text.GetRange = lambda first, last: reader.text.value[first:last]
+    opened = []
+    def show(parent, root, source, **options):
+        options['guard']()
+        page = options['source_loader'](1, lambda: False)
+        assert page.raw_text == source == reader.source.raw.split('\f')[0]
+        assert options['location'] == page.location
+        opened.append(source)
+        return ''
+    monkeypatch.setattr(live_reading, 'show_live_reader', show)
+    reader.read_aloud()
+
+    assert opened == [reader.source.raw.split('\f')[0]], reader.status.value
+    assert not reader.cancelled.is_set() and reader.text.focused
     _assert_first_page_unchanged(reader)

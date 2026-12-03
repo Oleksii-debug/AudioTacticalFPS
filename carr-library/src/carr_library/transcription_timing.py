@@ -28,7 +28,8 @@ def _intervals(rows, key, duration, cancelled):
             raise ValueError('An evaluation interval has missing or unknown fields.')
         label, start, end = row[key], row['start_ms'], row['end_ms']
         if (type(label) is not str or not label.strip() or len(label) > 128
-                or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in label)):
+                or any(ord(c) < 32 or 127 <= ord(c) < 160
+                       or 0xD800 <= ord(c) <= 0xDFFF for c in label)):
             raise ValueError('An evaluation interval has an invalid label.')
         if type(start) is not int or type(end) is not int or not 0 <= start < end <= duration:
             raise ValueError('An evaluation interval lies outside the recording or is empty.')

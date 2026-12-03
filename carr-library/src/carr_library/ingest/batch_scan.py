@@ -220,7 +220,7 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
             else:
                 seen_digests[digest] = str(path)
                 rows.append(_row(path, root, 'queued', 'Ready to import.', manifest))
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, ValueError) as exc:
             reject(path, root, str(exc))

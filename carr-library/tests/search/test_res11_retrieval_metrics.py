@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
+from _res11_source_fixture import bound_source
 
 script = Path(__file__).resolve().parents[2] / 'scripts/evaluate_retrieval.py'
 spec = importlib.util.spec_from_file_location('evaluate_retrieval', script)
@@ -66,41 +67,58 @@ def test_direct_evaluation_validates_before_import_or_model(k):
         evaluation.evaluate(b'', 'unused', k)
 
 
+def source_pair():
+    hit, page = bound_source('selected', 'edition', 'revision', 'a', 'quoted fragment', 0, 6)
+    hit.ref = 'ref'
+    return hit, page
+
+
 def hit(**changes):
-    fields = dict(edition_id='edition', workspace='selected', verified=True,
-                  quote='quoted', ref='ref', revision='revision')
-    fields.update(changes)
-    return SimpleNamespace(**fields)
+    result, _ = source_pair()
+    vars(result).update(changes)
+    return result
 
 
 @pytest.mark.parametrize('changes', [dict(edition_id='foreign'), dict(workspace='foreign'),
                                      dict(verified=False), dict(quote=''), dict(quote='fabricated')])
 def test_source_failure_before_copy(changes):
     def forbidden(*args):
-        pytest.fail('Invalid hit must not be copied')
+        pytest.fail('Invalid hit must not be copied or reopened')
     with pytest.raises(RuntimeError, match='original-source verification'):
-        evaluation.verify_hit_sources(SimpleNamespace(copy=forbidden), 'selected',
+        evaluation.verify_hit_sources(SimpleNamespace(copy=forbidden, context=forbidden), 'selected',
                                       {'a': 'quoted fragment'}, {'edition': 'a'}, [hit(**changes)])
 
 
 def test_source_copy_must_match():
-    app = SimpleNamespace(copy=lambda *args: 'different')
-    with pytest.raises(RuntimeError, match='original-source verification'):
-        evaluation.verify_hit_sources(app, 'selected', {'a': 'quoted fragment'},
-                                      {'edition': 'a'}, [hit()])
-
-
-def test_all_hits_verified_even_duplicate_editions():
+    result, page = source_pair()
     calls = []
     def copy(*args):
         calls.append(args)
+        return 'different'
+    app = SimpleNamespace(copy=copy, context=lambda *args: SimpleNamespace(pages=(page,)))
+    with pytest.raises(RuntimeError, match='original-source verification'):
+        evaluation.verify_hit_sources(app, 'selected', {'a': 'quoted fragment'},
+                                      {'edition': 'a'}, [result])
+    assert calls == [('selected', 'ref', 'revision', 'quote')]
+
+
+def test_all_hits_verified_even_duplicate_editions():
+    result, page = source_pair()
+    calls = []
+    reopened = []
+    def copy(*args):
+        calls.append(args)
         return 'quoted'
-    result = evaluation.verify_hit_sources(SimpleNamespace(copy=copy), 'selected',
-                                          {'a': 'quoted fragment'}, {'edition': 'a'}, [hit(), hit()])
-    assert result == ['a', 'a']
+    def context(*args):
+        reopened.append(args)
+        return SimpleNamespace(pages=(page,))
+    ranked = evaluation.verify_hit_sources(SimpleNamespace(copy=copy, context=context), 'selected',
+                                          {'a': 'quoted fragment'}, {'edition': 'a'}, [result, result])
+    assert ranked == ['a', 'a']
     assert calls == [('selected', 'ref', 'revision', 'quote')] * 2
-    assert evaluation.score(result, {'a'}, 5)['precision'] == .2
-    assert evaluation.source_summary([{'source_verified_hits': len(result)}]) == {
+    assert reopened == [('selected', 'ref', 'revision')] * 2
+    assert evaluation.score(ranked, {'a'}, 5)['precision'] == .2
+    assert evaluation.source_summary([{'source_verified_hits': len(ranked)}]) == {
         'status': 'PASS', 'verified_hits': 2, 'cases_with_hits': 1}
 
 

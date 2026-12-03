@@ -1,0 +1,132 @@
+{
+  "schema": "resonance-literal-control-source-qualification/1",
+  "base": "d023ac447c58496088404b4a4f791eadbdd774e4",
+  "donor": "13ec7dab861af091c102befb8df6959cb0bf297f",
+  "paths": [
+    "carr-library/src/carr_library/search/literal.py",
+    "carr-library/tests/search/test_res11_literal_control_signals.py"
+  ],
+  "qualification": "10 full canonical source modules; actual SQLite; original same exception objects, zero callback reentry, scoped Unicode offsets, cleanup and successful retry",
+  "evidence": [
+    {
+      "log": "readiness-literal-baseline.log",
+      "sha256": "01d8d97b803bf96e9b7f588011d594f263b390bd4b6f7c975a9c96f7a5f269b7",
+      "suites": [
+        {
+          "verdict": "FAIL",
+          "suite": "tests/search/test_res11_literal_control_signals.py",
+          "passed": 8,
+          "failed": 33,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.4
+        }
+      ]
+    },
+    {
+      "log": "readiness-literal-final.log",
+      "sha256": "68b80ba2aa5fa90a815b35139d9b1f77de80cd46fa56f2fae41f89d7f4cf3636",
+      "suites": [
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_res11_literal_control_signals.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.79
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_res11_literal_admission.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.64
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_catalog_api.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.64
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_filter.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.44
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_integrity.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.51
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_readonly.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.45
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_scoped.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.55
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_v2_composition.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.48
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_long_source.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.53
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/search/test_literal_unicode_memory.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.91
+        }
+      ]
+    }
+  ],
+  "no_models_or_native_ui": true,
+  "windows": "NOT_RUN",
+  "source_commit": "bf08c90c4f617e7dff50de7af7ee95c93236ca1a",
+  "source_tree": "b3201864074d6c5468fc91da84dbcac8850a9dd4",
+  "canonical_command": "env PYTHONPATH=src:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 <existing-pinned-checkout>/.venv/bin/python -B scripts/ci_check.py --jobs 1 tests/search/test_res11_literal_control_signals.py tests/search/test_res11_literal_admission.py tests/search/test_literal_catalog_api.py tests/search/test_literal_filter.py tests/search/test_literal_integrity.py tests/search/test_literal_readonly.py tests/search/test_literal_scoped.py tests/search/test_literal_v2_composition.py tests/search/test_literal_long_source.py tests/search/test_literal_unicode_memory.py",
+  "environment": "{\"python\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\", \"sqlite\": \"3.53.1\"}",
+  "passed_distinct": 141,
+  "baseline_exit": 1,
+  "final_exit": 0
+}

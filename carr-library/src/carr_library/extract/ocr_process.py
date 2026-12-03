@@ -7,6 +7,7 @@ stable inputs/models to a private temporary directory. No short-name, shell,
 global cwd/environment, executable replacement, or model fallback is used.
 """
 from hashlib import sha256
+import math
 import os
 from pathlib import Path
 import re
@@ -15,6 +16,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 from ..audio.jobs import file_identity
 from ..native_file_metadata import stream_change_time
@@ -47,7 +49,16 @@ def _directory(path):
     return path.resolve(strict=True)
 
 
-def _copy(source, target, limit, remaining, expected=None):
+def _remove_owned(path, key):
+    # Identity fencing is not an atomic compare-and-unlink guarantee.
+    try:
+        if file_identity(path.lstat())[:2] == key:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _copy(source, target, limit, remaining, expected=None, *, owned=None):
     """Stream stable bytes, then read back the private copy before native use."""
     remaining()
     _directory(source.parent)
@@ -108,16 +119,13 @@ def _copy(source, target, limit, remaining, expected=None):
                     or file_identity(_regular(target)) != target_identity
                     or saved.hexdigest() != value):
                 raise OcrRuntimeError('OCR staging copy could not be verified.')
+        if owned is not None:
+            owned.append((target, target_identity, target_native))
         return count
 
     except BaseException:
-        # Do not intentionally remove a different object installed at this path.
         if created_key is not None:
-            try:
-                if file_identity(target.lstat())[:2] == created_key:
-                    target.unlink(missing_ok=True)
-            except OSError:
-                pass
+            _remove_owned(target, created_key)
         raise
 
 
@@ -170,10 +178,64 @@ def _ascii_path(path, cwd):
 
 
 def _execute(command, cwd, remaining):
-    return subprocess.run(command, check=True, capture_output=True,
-                          timeout=remaining(), cwd=cwd,
-                          creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    """Keep native diagnostics out of unbounded in-memory pipe captures."""
+    def budget():
+        value = remaining()
+        try:
+            valid = type(value) in (int, float) and math.isfinite(value) and value > 0
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise OcrRuntimeError('Invalid OCR execution time budget.')
+        return value
 
+    initial = budget()
+    deadline = time.monotonic() + initial
+
+    def seconds_left():
+        seconds = min(budget(), deadline - time.monotonic())
+        if seconds <= 0:
+            raise subprocess.TimeoutExpired(command, initial)
+        return seconds
+
+    def check_output(streams):
+        if any(os.fstat(stream.fileno()).st_size > _MAX_OUTPUT for stream in streams):
+            raise OcrRuntimeError('The OCR engine exceeded its output limit.')
+
+    # Like the language-inventory probe, use file-backed stdout and stderr.
+    # Poll both sizes before and after the child exits; read only bounded bytes.
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+        streams = (output, errors)
+        seconds_left()
+        with subprocess.Popen(command, stdout=output, stderr=errors, cwd=cwd,
+                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as process:
+            try:
+                while True:
+                    seconds = seconds_left()
+                    check_output(streams)
+                    try:
+                        code = process.wait(timeout=min(seconds, 0.05))
+                    except subprocess.TimeoutExpired:
+                        continue
+                    break
+                seconds_left()
+                check_output(streams)
+                captured = []
+                for stream in streams:
+                    stream.seek(0)
+                    data = stream.read(_MAX_OUTPUT + 1)
+                    if len(data) > _MAX_OUTPUT:
+                        raise OcrRuntimeError('The OCR engine exceeded its output limit.')
+                    captured.append(data)
+                seconds_left()
+                result = subprocess.CompletedProcess(command, code, *captured)
+                result.check_returncode()
+                return result
+            except BaseException:
+                if process.poll() is None:
+                    process.kill()
+                process.wait()
+                raise
 
 def normalize_ocr_query_output(data, directory):
     """Map only the real engine's validated relative header to its source."""
@@ -319,11 +381,23 @@ def run_ocr(runtime, argv, *, remaining):
                 for product in products:
                     target = Path(str(destination) + product.suffix)
                     _directory(target.parent)
-                    _copy(product, target, _MAX_OUTPUT, remaining)
-                    copied.append(target)
+                    _copy(product, target, _MAX_OUTPUT, remaining, owned=copied)
+                # Earlier products must still be the verified objects when the
+                # final cancellation/admission boundary is reached.
+                for target, identity, native in copied:
+                    remaining()
+                    if file_identity(_regular(target)) != identity:
+                        raise OcrRuntimeError('OCR output changed before admission.')
+                    with target.open('rb') as stream:
+                        if (file_identity(os.fstat(stream.fileno())) != identity
+                                or stream_change_time(stream) != native
+                                or file_identity(_regular(target)) != identity):
+                            raise OcrRuntimeError('OCR output changed before admission.')
+                remaining()
             except BaseException:
-                for target in copied:
-                    target.unlink(missing_ok=True)
+                for target, identity, _ in copied:
+                    _remove_owned(target, identity[:2])
                 raise
-        remaining()
+        else:
+            remaining()
         return result

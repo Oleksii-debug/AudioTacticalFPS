@@ -38,6 +38,7 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
         control.SetName(label)
         fields[name] = control
         layout.Add(control, 0, wx.EXPAND | wx.ALL, 5)
+    layout.Add(wx.StaticText(dialog, label=tr('Audiobook export scope and validation status')), 0, wx.ALL, 5)
     status = wx.TextCtrl(dialog, value=tr(
         'Speech is synchronized at measured line boundaries, without word alignment. '
         'Audio between lines remains explicitly untranscribed. The exact source and provenance '

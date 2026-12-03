@@ -300,6 +300,8 @@ class LiveReadingDialog:
             self.status.ChangeValue(str(message))
 
     def _error(self, error):
+        if self.session is None and self.future is None:
+            self.playing = self.through_book = self.auto_advance = self.pause_requested = False
         self._say(str(error))
         self._enable()
 
@@ -312,12 +314,16 @@ class LiveReadingDialog:
         self.guard()
         return self.cancelled.is_set() or self.closed
 
-    def _source_guard(self):
+    def _source_guard(self, *, allow_stopped=False):
         self.guard()
         if self.source_loader is not None:
-            page = self.source_loader(self.ordinal, self._stopped)
+            def stopped():
+                self.guard()
+                return self.closed or (self.cancelled.is_set() and not allow_stopped)
+            page = self.source_loader(self.ordinal, stopped)
             if page.location != self.location or page.raw_text != self.source:
                 raise ValueError('The source changed during live reading. Reopen it explicitly.')
+        self.guard()
 
     def _enable(self):
         if self.closed:
@@ -331,7 +337,10 @@ class LiveReadingDialog:
             self.controls[key].Enable(idle)
         ready = self.session is not None and self.session.current is not None and self.future is None
         self.controls['play'].Enable(ready and not self.playing and not self.close_pending)
-        self.controls['pause'].Enable(self.playing and self.player.native is not None)
+        active = self.session is not None or self.through_book and self.future is not None
+        pausable = active and (self.playing or self.auto_advance or self.through_book or self.pause_requested)
+        self.controls['pause'].Enable(pausable and self.player.native is not None
+                                      and not self.close_pending and not self.cleanup_pending)
         self.controls['seek'].Enable(ready and self.player.native is not None and self.player.path is not None)
         self.controls['stop'].Enable(self.session is not None or self.future is not None)
         if idle:
@@ -383,8 +392,21 @@ class LiveReadingDialog:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
+            usable = tuple(voice for voice in voices if voice.available)
+            available_engines = {voice.engine for voice in usable}
+            notes = {}
+            for row in getattr(self.registry, 'notices', ()):
+                identity = row['engine']
+                if row.get('available') is False and identity not in available_engines:
+                    notes.setdefault(identity, row['reason'])
+            for identity in getattr(self.registry, 'engines', {}):
+                if identity not in available_engines:
+                    notes.setdefault(identity, 'No usable installed voices were enumerated.')
+            for voice in voices:
+                if not voice.available:
+                    notes.setdefault(voice.id, voice.reason or 'Voice unavailable.')
             devices = output_devices() if self.player.native is not None else ()
-            return voices, devices
+            return usable, devices, tuple(notes.items())
         def discovered(result):
             if (self.closed or self.close_pending or self.cleanup_pending
                     or self.cancelled.is_set()):
@@ -396,8 +418,16 @@ class LiveReadingDialog:
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems(['System default output'] + [device.name for device in result[1]])
             self.device.SetSelection(0)
-            self._say(f'{len(self.voice_rows)} local voices found. Choose one explicitly. '
-                      'Voice controls are independent of playback speed and pitch.')
+            if self.voice_rows:
+                message = (f'{len(self.voice_rows)} usable local voices found. Choose one explicitly. '
+                           'Voice controls are independent of playback speed and pitch.')
+            else:
+                message = ('No usable local voices found. Install or configure a local voice, then refresh. '
+                           'No substitute was used.')
+            if result[2]:
+                message += '\nUnavailable local routes:\n' + '\n'.join(
+                    f'{identity}: {reason}' for identity, reason in result[2])
+            self._say(message)
         self._work(discover, discovered)
 
     def _settings(self):
@@ -420,8 +450,7 @@ class LiveReadingDialog:
             return
         wx = self.wx
         dialog = wx.MultiChoiceDialog(self.dialog,
-            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. '
-            'A clearly detected unassigned language stops reading. '
+            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
             'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.',
             'Automatic language voices', [label for _, _, label in rows])
         dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
@@ -477,6 +506,7 @@ class LiveReadingDialog:
             first, last = selected_source_offsets(self.text, self.source)
             cursor = source_offset(self.source, _native_prefix(self.text, self.text.GetInsertionPoint()))
             self.cancelled.clear()
+            self.pause_requested = False
             self.through_book = mode == 'book' and play
             if mode == 'book':
                 self._load_page(1, settings, play)
@@ -492,6 +522,7 @@ class LiveReadingDialog:
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
+                                     checkpoint_source=lambda: self._source_guard(allow_stopped=True),
                                      playback_controls=controls, playback_budget=budget,
                                      language_voices=language_voices)
         self.auto_advance = play
@@ -507,7 +538,7 @@ class LiveReadingDialog:
                 if self.through_book and ordinal < self.total:
                     self._load_page(ordinal + 1, settings, play)
                 else:
-                    self.through_book = self.auto_advance = False
+                    self.playing = self.through_book = self.auto_advance = self.pause_requested = False
                     self._say('The selected source location has no text to speak.')
                 return
             self._new_session(settings, SpeechSelection(0, len(self.source)), play)
@@ -528,8 +559,10 @@ class LiveReadingDialog:
             language = f'Local voice language {result.language}. ' if session.language_voices else ''
             self._say(f'Prepared characters {result.selection.start}–{result.selection.end}. '
                       f'{result.frames / result.sample_rate:.2f} measured seconds. '
-                      + language + 'Highlight covers this utterance; word timings are unavailable.')
-            if play:
+                      + language + 'Highlight covers this utterance; word timings are unavailable.'
+                      + (' Reading is paused. Choose Pause / resume or Play prepared excerpt to continue.'
+                         if self.pause_requested else ''))
+            if play and not self.pause_requested:
                 self.play()
         self._work(session.render_next, prepared)
 
@@ -545,7 +578,7 @@ class LiveReadingDialog:
             if self.through_book and following <= self.total:
                 self._load_page(following, settings, True)
             else:
-                self.through_book = self.auto_advance = False
+                self.playing = self.through_book = self.auto_advance = self.pause_requested = False
                 self._say('Selected reading completed. The exact completed text cursor was saved.')
         self._work(finish, finished)
 
@@ -554,53 +587,102 @@ class LiveReadingDialog:
                 or self.closed or self.close_pending or self.cleanup_pending
                 or self.cancelled.is_set() or self.playing):
             return
+        self._play_intent = None
+        index = self.device.GetSelection()
+        devices = tuple(self.device_ids)
+        if not 0 <= index < len(devices):
+            self._error(ValueError('Choose an available audio output device.'))
+            return
+        self.pause_requested = False
         session, excerpt = self.session, self.session.current
+        player, native, device = self.player, self.player.native, self.device
+        progress = self.progress
+        intent = self._play_intent = object()
         def alive():
             return (not self.closed and not self.close_pending and not self.cleanup_pending
-                    and not self.cancelled.is_set() and not self.playing
-                    and self.future is None and self.session is session and session.current is excerpt)
+                    and not self.cancelled.is_set() and not self.playing and not self.pause_requested
+                    and self.future is None and self.session is session and session.current is excerpt
+                    and self._play_intent is intent and self.player is player and player.native is native
+                    and self.progress is progress and self.device is device
+                    and tuple(self.device_ids) == devices and device.GetSelection() == index)
+        def failed(exc):
+            if alive():
+                self._play_intent = None
+                self._error(exc)
         def begin():
             if not alive():
                 return
             try:
                 session.check_playback()
-                index = self.device.GetSelection()
-                if not 0 <= index < len(self.device_ids):
-                    raise ValueError('Choose an available audio output device.')
-                self.player.play(session.playback_path, device_id=self.device_ids[index])
+                if not alive():
+                    return
+                self._play_intent = None  # Consume before the device boundary.
+                player.play(session.playback_path, device_id=devices[index])
                 self.playing = True
                 self.pause_requested = False
                 self._enable()
             except Exception as exc:
+                if self._play_intent is intent:
+                    self._play_intent = None
                 self._error(exc)
         def pinned(result):
             if result is not excerpt or not alive():
                 return
             if self.media_request is not None:
                 self.media_request.close()
-            if self.progress is None:
+            if progress is None:
                 begin()
             else:
-                self.media_request = self.progress.media_action(begin,
-                    alive=alive,
-                    failed=self._error)
+                self.media_request = progress.media_action(begin, alive=alive, failed=failed)
         self._say('Verifying the prepared utterance before audio playback…')
         self._work(session.pin_playback, pinned)
 
     def pause(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.session is None and not (self.through_book and self.future is not None)):
+            return
         try:
-            if self.player.status().state == 'paused':
+            if self.player.native is None:
+                raise ValueError('Pause and resume require native Windows playback.')
+            self._play_intent = None
+            status = self.player.status()
+            if self.pause_requested or status.state == 'paused':
                 self.guard()
-                if self.session is None:
-                    raise ValueError('The paused reader no longer owns its prepared utterance.')
-                self.session.check_playback()
-                self.player.resume()
-                self.pause_requested = False
-                self._say('Reading resumed.')
+                if status.state == 'paused':
+                    if self.session is None:
+                        raise ValueError('The paused reader no longer owns its prepared utterance.')
+                    self.pause_requested = True
+                    self.session.check_playback()
+                    if not self.player.resume():
+                        raise RuntimeError('The audio player did not accept Resume. Reading remains paused.')
+                    self.pause_requested = False
+                    self._say('Reading resumed.')
+                elif self.playing and status.state in ('starting', 'playing'):
+                    self._say('Reading has not paused yet. Use Stop to end playback or wait for the utterance boundary.')
+                else:
+                    self.pause_requested = False
+                    if (not self.playing and self.future is None and self.session is not None
+                            and self.session.current is not None):
+                        self.play()
+                    else:
+                        self._say('Reading will continue when the next utterance is ready.')
             else:
-                self.player.pause()
+                # This is the user's sequence-level intent even if the native
+                # command is refused while the current output is settling.
                 self.pause_requested = True
-                self._say('Reading paused. The current utterance and source range are retained.')
+                try:
+                    paused = self.player.pause() if self.playing else False
+                except Exception as exc:
+                    # Completion may close the native command queue after its
+                    # state was read. Keep Pause as the next excerpt's intent.
+                    if self.player.status().state != 'completed':
+                        raise RuntimeError(str(exc) + ' The next utterance will wait; use Stop to end playback.') from exc
+                    paused = False
+                if paused:
+                    self._say('Reading paused. The current utterance and source range are retained.')
+                else:
+                    self._say('Reading paused between utterances. No further excerpt will play until resumed.')
+            self._enable()
         except Exception as exc:
             self._error(exc)
 
@@ -670,16 +752,22 @@ class LiveReadingDialog:
             if status.state == 'completed':
                 self.player.stop()
                 self.playing = False
-                self.session.release(completed=True)
                 session = self.session
+                def complete():
+                    # Source validation may read retained files and SQLite.
+                    # Keep completion and its checkpoint on the existing worker
+                    # so Stop/Close remain responsive during that validation.
+                    session.release(completed=True)
+                    return session.checkpoint()
                 def remembered(_):
-                    if self.cleanup_pending:
+                    if (self.session is not session or self.cleanup_pending
+                            or self.close_pending or self.cancelled.is_set()):
                         return
                     if self.auto_advance:
                         self._prepare(True)
                     else:
                         self.stop()
-                self._work(session.checkpoint, remembered)
+                self._work(complete, remembered)
             elif status.state in ('error', 'unavailable'):
                 self.player.stop()
                 self.playing = False
@@ -688,7 +776,8 @@ class LiveReadingDialog:
             self._error(exc)
 
     def stop(self, event=None):
-        self.playing = self.through_book = self.auto_advance = False
+        self._play_intent = None
+        self.playing = self.through_book = self.auto_advance = self.pause_requested = False
         self.cancelled.set()
         if self.session is not None:
             self.session.cancel.set()

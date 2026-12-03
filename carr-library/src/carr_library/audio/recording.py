@@ -698,13 +698,18 @@ class RecordingService:
             # bytes before acknowledging a receipt, even if an outside writer
             # touched the stage around that boundary. A late user cancellation
             # cannot erase this already-published original.
-            if self._audio(output, options, lambda: False) != audio:
-                raise ValueError('The recorded original changed during publication.')
-            verify_recording_segments(output, value)
-            self._validate_root()
-            atomic_json(receipt, value)
+            with verified_reader(output):
+                if self._audio(output, options, lambda: False) != audio:
+                    raise ValueError('The recorded original changed during publication.')
+                verify_recording_segments(output, value)
+                self._validate_root()
+                atomic_json(receipt, value)
+                with verified_reader(receipt):
+                    if self._receipt(identity) != value:
+                        raise ValueError('The recording receipt changed during publication.')
+                    self._validate_root()
         except (OSError, ValueError, RuntimeError) as exc:
-            raise AudioError('The recorded WAV was retained, but its receipt could not be saved. The saved-input recovery list and complete backup preserve its original bytes.') from exc
+            raise AudioError('The recorded WAV was retained, but its receipt could not be saved or verified. Review the retained files before reuse; a missing receipt is listed for saved-input recovery.') from exc
         return {**value, 'path': str(output)}
 
     def _command(self, device, staged, options, budget, seconds, *, streaming=False):
@@ -873,21 +878,30 @@ class RecordingService:
             check()
             # Count zero-frame pauses without claiming an original. Nonempty
             # segments additionally pass the strict complete RIFF/RF64 validator.
-            with verified_reader(segment_path) as stream, wave.open(stream, 'rb') as reader:
-                count = reader.getnframes()
-                if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
-                        or reader.getframerate() != options.sample_rate
-                        or reader.getnchannels() != options.channels or count > remaining):
-                    raise ValueError('A recording segment differs from the selected PCM frame allowance.')
-            ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
-                        else 'paused' if pause_seen else 'device-ended')
+            # Keep the same immutable segment through header admission and the
+            # full PCM/hash validation. Otherwise a replacement can be accepted
+            # under the previous frame count and advance the capture timeline.
+            with verified_reader(segment_path) as stream:
+                with wave.open(stream, 'rb') as reader:
+                    count = reader.getnframes()
+                    if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
+                            or reader.getframerate() != options.sample_rate
+                            or reader.getnchannels() != options.channels or count > remaining):
+                        raise ValueError('A recording segment differs from the selected PCM frame allowance.')
+                check()
+                ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
+                            else 'paused' if pause_seen else 'device-ended')
+                if count:
+                    audio = self._audio(segment_path, options, cancelled)
+                    if audio['frames'] != count:
+                        raise ValueError('A recording segment changed its admitted frame count.')
+                elif regular(segment_path).st_size > 4096:
+                    raise ValueError('An empty recording segment exceeds its header allowance.')
+            check()
             if count:
-                audio = self._audio(segment_path, options, cancelled)
                 parts.append((segment_path, audio, ended_by))
                 frames += count
             else:
-                if regular(segment_path).st_size > 4096:
-                    raise ValueError('An empty recording segment exceeds its header allowance.')
                 segment_path.unlink()
             if monitoring['submitted_frames'] + monitoring['dropped_frames'] > frames:
                 raise ValueError('Monitoring observed frames outside the finalized recording.')
@@ -978,12 +992,24 @@ class RecordingService:
 
     def get(self, identity, *, cancelled=lambda: False):
         self._validate_root()
-        value = self._receipt(identity)
-        options = RecordingOptions(**value['limits'])
-        output = self.root / value['filename']
-        if self._audio(output, options, cancelled) != value['audio']:
-            raise ValueError('The retained recording differs from its verified receipt.')
-        verify_recording_segments(output, value, cancelled=cancelled)
+        if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
+            raise ValueError('Invalid recording identity.')
+        if cancelled():
+            raise AudioCancelled('Recording verification cancelled.')
+        # The immutable receipt and original are one verified pair. Retain
+        # both until every PCM range and the final cancellation/root checks
+        # have settled, including the legacy receipt without segment hashes.
+        with verified_reader(self.root / (identity + '.json')):
+            value = self._receipt(identity)
+            options = RecordingOptions(**value['limits'])
+            output = self.root / value['filename']
+            with verified_reader(output):
+                if self._audio(output, options, cancelled) != value['audio']:
+                    raise ValueError('The retained recording differs from its verified receipt.')
+                verify_recording_segments(output, value, cancelled=cancelled)
+                if cancelled():
+                    raise AudioCancelled('Recording verification cancelled.')
+                self._validate_root()
         return {**value, 'path': str(output)}
 
     def list(self, *, cancelled=lambda: False):

@@ -1,0 +1,150 @@
+name: RES-14 native PDFium notice provenance
+
+on:
+  pull_request:
+    paths:
+      - 'carr-library/docs/acceptance/res14-pdfium-provenance-20261202/**'
+      - '.github/workflows/res14-native-pdfium-provenance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native-notices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library/docs/acceptance/res14-pdfium-provenance-20261202
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch previously reviewed evidence (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15575155224/zip" > evidence.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("evidence.zip") as archive:
+              for name in ("core-wheel-evidence.json", "semantic-wheel-evidence.json"):
+                  info = archive.getinfo(name)
+                  if not 0 < info.file_size <= 4 * 1024 * 1024:
+                      raise ValueError("unexpected evidence size")
+                  Path(name).write_bytes(archive.read(info))
+          PY
+      - name: Verify the exact public native archive without installing it
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 --max-filesize 8388608 \
+            'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7999/pdfium-win-x64.tgz' \
+            --output pdfium-win-x64.tgz
+          printf '%s\n' 'pypdfium2==5.13.0 --hash=sha256:47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb' > native-wheel.lock
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes -r native-wheel.lock -d .
+          wheel=pypdfium2-5.13.0-py3-none-win_amd64.whl
+          python verify_native_pdfium_notices.py pdfium-win-x64.tgz core-wheel-evidence.json --wheel "$wheel" | tee native-core.json
+          python verify_native_pdfium_notices.py pdfium-win-x64.tgz semantic-wheel-evidence.json --wheel "$wheel" | tee native-semantic.json
+          cmp native-core.json native-semantic.json
+      - name: Retain exact public license corpus for independent SPDX review
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+          from verify_native_pdfium_notices import (
+              MAX_ARCHIVE, MAX_EVIDENCE, MAX_MEMBER, WHEEL_SHA256,
+              compare_wheel_notices, read_wheel_inventory,
+          )
+          with Path("core-wheel-evidence.json").open("rb") as stream:
+              expected = read_wheel_inventory(stream.read(MAX_EVIDENCE + 1))
+          with Path("semantic-wheel-evidence.json").open("rb") as stream:
+              if expected != read_wheel_inventory(stream.read(MAX_EVIDENCE + 1)):
+                  raise ValueError("profile notice inventory differs")
+          with Path("pypdfium2-5.13.0-py3-none-win_amd64.whl").open("rb") as stream:
+              raw = stream.read(MAX_ARCHIVE + 1)
+          report = compare_wheel_notices(raw, expected)
+          if not all(row["exact"] for row in report.values()):
+              raise ValueError("notice verification failed")
+          from io import BytesIO
+          rows = []
+          with ZipFile(BytesIO(raw)) as archive:
+              for path, (size, digest) in sorted(expected.items()):
+                  with archive.open(path) as stream:
+                      notice = stream.read(MAX_MEMBER + 1)
+                  if len(notice) != size or sha256(notice).hexdigest() != digest:
+                      raise ValueError("notice bytes differ")
+                  rows.append({"path": path, "bytes": size, "sha256": digest,
+                               "base64": base64.b64encode(notice).decode("ascii")})
+          corpus = {"wheel_sha256": WHEEL_SHA256, "redistribution_clearance": "NOT_ESTABLISHED",
+                    "notices": rows}
+          Path("pdfium-verified-public-notices.json").write_text(
+              json.dumps(corpus, indent=2) + "\n", encoding="utf-8")
+          print("Exact public notices retained:", len(rows))
+          PY
+      - name: Retain the exact selected native build configuration
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          import tarfile
+          from verify_native_pdfium_notices import ARCHIVE_SHA256, MAX_ARCHIVE, MAX_MEMBERS
+
+          with Path("pdfium-win-x64.tgz").open("rb") as stream:
+              raw = stream.read(MAX_ARCHIVE + 1)
+          if len(raw) > MAX_ARCHIVE or sha256(raw).hexdigest() != ARCHIVE_SHA256:
+              raise ValueError("native archive identity differs")
+          found = None
+          with tarfile.open(fileobj=BytesIO(raw), mode="r:gz") as archive:
+              for index, member in enumerate(archive):
+                  if index >= MAX_MEMBERS:
+                      raise ValueError("too many native archive members")
+                  if member.name.removeprefix("./") != "args.gn":
+                      continue
+                  if found is not None or not member.isfile() or not 0 < member.size <= 16384:
+                      raise ValueError("invalid or duplicate native build configuration")
+                  with archive.extractfile(member) as stream:
+                      found = stream.read(16385)
+                  if len(found) != member.size:
+                      raise ValueError("incomplete native build configuration")
+          if found is None:
+              raise ValueError("missing native build configuration")
+          text = found.decode("utf-8", errors="strict")
+          # The pinned upstream generator emits one assignment per line.
+          # Check only the relevant expected values, never execute GN text.
+          expected = {"target_os": '"win"', "target_cpu": '"x64"',
+                      "pdf_enable_v8": "false", "pdf_enable_xfa": "false",
+                      "is_component_build": "false", "is_debug": "false"}
+          for key, value in expected.items():
+              rows = [line.split("=", 1)[1].strip()
+                      for line in text.splitlines()
+                      if "=" in line and line.split("=", 1)[0].strip() == key]
+              if rows != [value]:
+                  raise ValueError("unexpected build configuration: " + key)
+          report = {"archive_sha256": ARCHIVE_SHA256,
+                    "args_sha256": sha256(found).hexdigest(),
+                    "args_bytes": len(found), "args": text, "checked": expected,
+                    "redistribution_clearance": "NOT_ESTABLISHED"}
+          Path("pdfium-build-args.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-pdfium-public-notices
+          path: |
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-build-args.json
+          if-no-files-found: error
+          retention-days: 7

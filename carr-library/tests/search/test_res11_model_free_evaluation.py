@@ -9,6 +9,7 @@ from types import ModuleType, SimpleNamespace
 import pytest
 import carr_library
 from carr_library.search.thematic import Passage, search
+from _res11_source_fixture import bound_source
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/evaluate_retrieval.py'
 SPEC = importlib.util.spec_from_file_location('evaluate_retrieval', SCRIPT)
@@ -39,7 +40,7 @@ def app_adapter(monkeypatch, tmp_path):
             return 'selected'
         def add_text(self, workspace, title, text):
             self.docs[title] = text
-            return {'edition': title}
+            return {'edition': title, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
         def search(self, workspace, query, *, mode, limit, on_status):
             assert mode == 'thematic'
             calls.append(query)
@@ -48,13 +49,25 @@ def app_adapter(monkeypatch, tmp_path):
             passages = [Passage(workspace, key, key, 'r1', key, 1, 0, len(text),
                                 text, sha256(text.encode()).hexdigest())
                         for key, text in self.docs.items()]
-            return [SimpleNamespace(edition_id=h['edition_id'], workspace=workspace,
-                                    verified=True, quote=h['raw_quote'],
-                                    ref=h['edition_id'], revision='r1')
-                    for h in search(workspace, passages, query, limit)]
+            results = []
+            self.contexts = {}
+            for h in search(workspace, passages, query, limit):
+                edition = h['edition_id']
+                hit, page = bound_source(workspace, edition, 'r1', edition,
+                                         self.docs[edition], h['start'], h['end'])
+                hit.ref = f"{edition}:{h['start']}:{h['end']}"
+                assert hit.quote == h['raw_quote']
+                self.contexts[hit.ref] = page
+                results.append(hit)
+            return results
+
+        def context(self, workspace, ref, revision):
+            assert revision == 'r1'
+            return SimpleNamespace(pages=(self.contexts[ref],))
+
         def copy(self, workspace, ref, revision, field):
             assert revision == 'r1' and field == 'quote'
-            return self.docs[ref]
+            return self.contexts[ref].anchor.quote
 
     module.LibraryApp = LibraryApp
     monkeypatch.setitem(sys.modules, module.__name__, module)
@@ -213,3 +226,32 @@ def test_cli_rejects_invalid_diagnostic_threshold(monkeypatch, args):
     with pytest.raises(SystemExit) as exc:
         evaluation.main()
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize('field,value', [('id', None), ('id', ''), ('asset', '0' * 64)])
+def test_gold_import_identity_must_be_sealed(app_adapter, monkeypatch, field, value):
+    module, _ = app_adapter
+    original = module.LibraryApp.add_text
+    def modified(self, *args, **kwargs):
+        record = original(self, *args, **kwargs)
+        record[field] = value
+        return record
+    monkeypatch.setattr(module.LibraryApp, 'add_text', modified)
+    with pytest.raises(RuntimeError, match='Gold import did not preserve'):
+        evaluation.evaluate(gold(), None, 5, thematic_only=True)
+
+
+def test_returned_revision_must_be_original_import(app_adapter, monkeypatch):
+    module, _ = app_adapter
+    original = module.LibraryApp.search
+    def modified(self, *args, **kwargs):
+        hits = original(self, *args, **kwargs)
+        for hit in hits:
+            hit.revision = 'different-revision'
+        return hits
+    monkeypatch.setattr(module.LibraryApp, 'search', modified)
+    def forbidden(*args, **kwargs):
+        pytest.fail('Wrong revision must be rejected before context resolution')
+    monkeypatch.setattr(module.LibraryApp, 'context', forbidden)
+    with pytest.raises(RuntimeError, match='wrong imported revision'):
+        evaluation.evaluate(gold(), None, 5, thematic_only=True)

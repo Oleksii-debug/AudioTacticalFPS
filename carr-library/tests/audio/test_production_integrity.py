@@ -1,5 +1,6 @@
 """Real production failure/recovery tests, using explicitly synthetic audio."""
 from dataclasses import replace
+import errno
 import json
 import os
 from pathlib import Path
@@ -84,20 +85,104 @@ def test_changed_source_after_preflight_does_not_seal_wrong_cache_key(tmp_path, 
 
 def test_mutation_during_real_ffmpeg_processing_is_not_published(tmp_path, monkeypatch):
     source = audio.silence(tmp_path / 'source.wav', 800, sample_rate=8000)
+    before = source.read_bytes()
+    before_hash = jobs.sha256_file(source)
+    identity = jobs.file_identity(source.stat())
+    offset = audio.wav_info(source).data_offset
+    replacement = b'\x01\x00' * 1600
+    # The fixture is writable before admission; only the retained native read
+    # interval may prevent the deliberate mutation below.
+    with source.open('r+b') as stream:
+        assert stream.read() == before
     original = audio.run_ffmpeg
+    attempts, writes, blocked = [], [], []
 
     def change_after_read(*args, **kwargs):
         result = original(*args, **kwargs)
+        attempts.append(source)
+        try:
+            with source.open('r+b') as stream:
+                stream.seek(offset)
+                assert stream.write(replacement) == len(replacement)
+        except PermissionError as error:
+            blocked.append(error)
+            raise
+        writes.append(source)
+        return result
+
+    monkeypatch.setattr(audio, 'run_ffmpeg', change_after_read)
+    if os.name == 'nt':
+        # The real Windows lease refuses the write handle before any byte can
+        # change. Require this exact callback error, not an unrelated denial.
+        with pytest.raises(PermissionError) as error:
+            audio.process_voice(source, tmp_path / 'output.wav', ffmpeg=FFMPEG,
+                                sample_rate=8000, expected_identity=identity)
+        assert len(blocked) == 1 and error.value is blocked[0]
+        assert error.value.errno == errno.EACCES
+        assert getattr(error.value, 'winerror', None) in (None, 32)
+        assert Path(error.value.filename) == source
+        assert writes == []
+        assert source.read_bytes() == before and jobs.sha256_file(source) == before_hash
+        assert jobs.file_identity(source.stat()) == identity
+        # An exceptional return must release the owned lease as well.
+        with source.open('r+b') as stream:
+            assert stream.read() == before
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            audio.process_voice(source, tmp_path / 'output.wav', ffmpeg=FFMPEG,
+                                sample_rate=8000, expected_identity=identity)
+        assert blocked == [] and writes == [source]
+        assert source.read_bytes() == before[:offset] + replacement + before[offset + len(replacement):]
+        assert jobs.sha256_file(source) != before_hash
+    assert attempts == [source]
+    assert not (tmp_path / 'output.wav').exists()
+    assert not list(tmp_path.glob('.process-*'))
+    assert not (tmp_path / 'cache').exists()
+    assert set(tmp_path.iterdir()) == {source}
+
+
+def test_caught_mutation_during_real_ffmpeg_can_only_publish_unchanged_source(tmp_path, monkeypatch):
+    source = audio.silence(tmp_path / 'source.wav', 800, sample_rate=8000)
+    original = audio.run_ffmpeg
+    before = source.read_bytes()
+    output = tmp_path / 'output.wav'
+    attempted = []
+
+    def mutate():
         offset = audio.wav_info(source).data_offset
         with source.open('r+b') as stream:
             stream.seek(offset)
             stream.write(b'\x01\x00' * 1600)
+
+    def change_after_read(*args, **kwargs):
+        result = original(*args, **kwargs)
+        attempted.append(True)
+        if os.name == 'nt':
+            # The native payload lease denies writers, including after the
+            # external decoder exits but before the derivative is published.
+            with pytest.raises(PermissionError):
+                mutate()
+            assert source.read_bytes() == before
+        else:
+            mutate()
         return result
 
     monkeypatch.setattr(audio, 'run_ffmpeg', change_after_read)
-    with pytest.raises(RuntimeError, match='changed'):
-        audio.process_voice(source, tmp_path / 'output.wav', ffmpeg=FFMPEG, sample_rate=8000)
-    assert not (tmp_path / 'output.wav').exists()
+    if os.name == 'nt':
+        assert audio.process_voice(source, output, ffmpeg=FFMPEG, sample_rate=8000) == output
+        info = audio.wav_info(output)
+        assert (info.frames, info.rate, info.channels) == (800, 8000, 2)
+        assert source.read_bytes() == before
+        # The same write must work after the lease is released: a permanent
+        # filesystem permission failure cannot satisfy the admission test.
+        mutate()
+        assert source.read_bytes() != before
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            audio.process_voice(source, output, ffmpeg=FFMPEG, sample_rate=8000)
+        assert not output.exists()
+        assert source.read_bytes() != before
+    assert attempted == [True]
 
 
 def test_existing_project_storage_is_counted_before_render(tmp_path):

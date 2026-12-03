@@ -14,7 +14,7 @@ from time import monotonic
 
 from .ffmpeg import wav_info
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
-                   publish_noreplace, regular_file, verified_reader, replace_json_file, _sync_directory)
+                   publish_noreplace, regular_file, verified_reader, replace_json_file, _sync_directory, read_json_bytes)
 from .managed import ManagedProjects
 from .playback_processing import PlaybackControls
 from ..reader.narration_text import decode_json
@@ -320,10 +320,24 @@ class PlaylistStore:
                               for item in state.items)
                         if expected_pins is None else expected_pins)
                 candidate = QueueReview(self, state, checksum, pins)
-                def before_commit():
+                def before_commit(*, replacing=False):
                     check_cancelled(cancelled)
                     self._validate_review(review)
-                    _check_stage(stage, parent_identity, staged_identity)
+                    if replacing:
+                        # The native JSON publisher can hold a DELETE handle on
+                        # this stage. Its shared JSON reader is compatible with
+                        # that handle; the immutable payload reader is not.
+                        def check_identity():
+                            info = regular_file(stage)
+                            if (info.st_nlink != 1 or file_identity(info) != staged_identity[:5]
+                                    or _directory_identity(self.audio) != parent_identity):
+                                raise ValueError('The owned playback staging file changed.')
+                        check_identity()
+                        if read_json_bytes(stage, limit=MAX_STATE_BYTES) != data:
+                            raise ValueError('The owned playback staging bytes changed.')
+                        check_identity()
+                    else:
+                        _check_stage(stage, parent_identity, staged_identity)
                     if tuple((item.asset, _stamp(self.audio / 'assets' / item.asset))
                              for item in candidate.state.items) != candidate.pins:
                         raise ValueError('A retained playlist recording changed before queue publication.')
@@ -332,7 +346,7 @@ class PlaylistStore:
                     publish_noreplace(stage, self.path, cancelled=before_commit)
                 else:
                     before_commit()
-                    replace_json_file(stage, self.path)
+                    replace_json_file(stage, self.path, guard=lambda: before_commit(replacing=True))
                     published = candidate
                     _sync_directory(self.audio)
                 published = candidate

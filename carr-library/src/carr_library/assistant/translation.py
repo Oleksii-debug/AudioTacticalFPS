@@ -246,15 +246,21 @@ class TranslationService:
     def _verify_structure_sources(self, structure, *, cancelled=lambda: False):
         if structure is None:
             return
-        validate_structure(structure)
+        validate_structure(structure, cancelled=cancelled)
+        if cancelled():
+            raise InterruptedError('Translation source validation cancelled.')
         if any(item['context'] is not None for item in structure['documents']):
             # Never create a new empty source library merely to resume a
             # historical remote approval. Existing source identity is required.
             regular(self.root / 'library.sqlite')
+            if cancelled():
+                raise InterruptedError('Translation source validation cancelled.')
             from ..application import open_existing_library
             from .translation_structure import validate_current_sources
-            validate_current_sources(open_existing_library(self.root, cancelled=cancelled),
-                                     structure, cancelled=cancelled)
+            library = open_existing_library(self.root, cancelled=cancelled)
+            if cancelled():
+                raise InterruptedError('Translation source validation cancelled.')
+            validate_current_sources(library, structure, cancelled=cancelled)
 
     def _binding(self, job):
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
@@ -354,8 +360,23 @@ class TranslationService:
                         or row['estimate_micros'] != job['allocations'][index]):
                     raise ProviderError('A previous translation request is unresolved or its paid output is missing. Review the charge; it was not retried.')
             if profile.provider == LOCAL_TRANSLATION_PROVIDER:
-                rows = self._local_catalog(job, profile)
-                self._check_local_receipt_directions(job, rows)
+                try:
+                    rows = self._local_catalog(job, profile)
+                    self._check_local_receipt_directions(job, rows)
+                except (ValueError, PermissionError) as exc:
+                    # Normal preflight rejection is read-only. If Stop arrived
+                    # concurrently, record attention rather than presenting the
+                    # invalid reviewed inventory as an ordinary pause. Binding
+                    # and ledger admission have already succeeded.
+                    if cancelled() and job['status'] != 'attention':
+                        job['status'] = 'attention'
+                        try:
+                            self.jobs.save(job)
+                        except Exception as settlement_error:
+                            # Keep the original admission rejection observable; a
+                            # full disk must not disguise the invalid reviewed inventory.
+                            exc.add_note('Could not persist translation attention state: ' + type(settlement_error).__name__)
+                    raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
             job['status'] = 'running'
@@ -412,24 +433,30 @@ class TranslationService:
                 job['status'] = 'complete'
                 self.jobs.save(job)
             except BaseException as exc:
-                pending = job['pending']
-                # Source validation precedes request intent. Cancellation at
-                # that boundary has no uncertain remote work to reconcile.
-                unsent = pending is None
-                if pending is not None and self._ledger_identity() == job['ledger_identity']:
-                    row = self._operations(job).get(pending['operation_id'])
-                    unsent = row is None or row['state'] == 'cancelled_before_send'
-                    if row is None:
-                        job['pending'] = None
-                # A concurrent stop signal must not hide a changed source,
-                # invalid inventory or failed checkpoint write. The gateway
-                # reports known-unsent cancellation as ProviderError.
-                stopped = (isinstance(exc, InterruptedError)
-                           or pending is not None and isinstance(exc, ProviderError))
-                job['status'] = 'paused' if stopped and cancelled() and unsent else 'attention'
-                self.jobs.save(job)
-                if job['status'] == 'paused':
-                    return self._summary(job)
+                try:
+                    pending = job['pending']
+                    # Source validation precedes request intent. Cancellation at
+                    # that boundary has no uncertain remote work to reconcile.
+                    unsent = pending is None
+                    if pending is not None and self._ledger_identity() == job['ledger_identity']:
+                        row = self._operations(job).get(pending['operation_id'])
+                        unsent = row is None or row['state'] == 'cancelled_before_send'
+                        if row is None:
+                            job['pending'] = None
+                    # A concurrent stop signal must not hide a changed source,
+                    # invalid inventory or failed checkpoint write. The gateway
+                    # reports known-unsent cancellation as ProviderError.
+                    stopped = (isinstance(exc, InterruptedError)
+                               or pending is not None and isinstance(exc, ProviderError))
+                    job['status'] = 'paused' if stopped and cancelled() and unsent else 'attention'
+                    self.jobs.save(job)
+                except Exception as settlement_error:
+                    # A second filesystem/ledger failure must not mask the first.
+                    # Keep the last durable intent/receipts; do not retry a request.
+                    exc.add_note('Could not settle translation checkpoint: ' + type(settlement_error).__name__)
+                else:
+                    if job['status'] == 'paused':
+                        return self._summary(job)
                 raise
             return self._summary(job)
 
@@ -464,7 +491,7 @@ class TranslationService:
             payloads = {'translation.narration.json': canonical(draft.to_dict()) + '\n',
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
-                payloads.update(export_structure(job['structure'], job['receipts']))
+                payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled))
             hashes = {}
             for name, value in payloads.items():
                 if cancelled():

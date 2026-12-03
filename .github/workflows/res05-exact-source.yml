@@ -1,0 +1,248 @@
+name: RES-05 exact source qualification
+on:
+  push:
+    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8', 'resonance/res05-wire-matrix-3cf38d7']
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths:
+      - '.github/workflows/res05-exact-source.yml'
+      - 'carr-library/src/carr_library/audio/**'
+      - 'carr-library/src/carr_library/ui/audio_generation.py'
+      - 'carr-library/src/carr_library/ui/studio_labels.py'
+      - 'carr-library/tests/audio/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RES05_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: res05-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows-source:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-wire-period-0772eb8')
+    name: Windows / pinned FFmpeg / music source and recovery
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare source dependencies and record the exact input revision
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res05-windows-results | Out-Null
+          git rev-parse HEAD | Set-Content res05-windows-results/tested-commit.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res05-windows-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res05-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res05-windows-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res05-windows-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res05-windows-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the nine exact donor suites
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | Tee-Object res05-windows-results/donor.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify existing recovery, publication, and neural transport contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/recovery.xml tests/audio/test_music.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_res05_cue_crash_recovery.py tests/audio/test_res05_chunk_flush_boundary.py tests/audio/test_res05_music_runtime_flush.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_composed_pipeline.py tests/audio/test_res05_composed_render_final.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_cue_receipt_boundary.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_music_adapters.py tests/audio/test_model_manifest.py tests/audio/test_master_loudness.py tests/audio/test_master_cache_loudness.py tests/audio/test_res05_encoded_production.py 2>&1 | Tee-Object res05-windows-results/recovery.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-windows-source-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/res05-windows-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  linux-source:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-wire-period-0772eb8')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare declared source-test dependencies and record actual FFmpeg
+        id: dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res05-linux-results
+          git rev-parse HEAD > res05-linux-results/tested-commit.txt
+          python - <<'PY'
+          import sys, subprocess, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res05-linux-results/dependencies.json
+          if ! command -v ffmpeg; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version > res05-linux-results/ffmpeg-version.txt
+          sha256sum "$(command -v ffmpeg)" > res05-linux-results/ffmpeg-sha256.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$PWD/src:$PWD" >> "$GITHUB_ENV"
+      - name: Bind actual source modules to the candidate commit
+        id: source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, importlib, importlib.metadata, json, os, subprocess
+          from pathlib import Path
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == os.environ['RES05_TESTED_SHA']
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          result={}
+          for module in ('carr_library.audio.music','carr_library.ui.audio_generation','carr_library.audio.jobs','carr_library.audio.ffmpeg'):
+              path=Path(importlib.import_module(module).__file__).resolve()
+              rel=path.relative_to(Path.cwd().resolve()).as_posix()
+              assert rel.startswith('src/')
+              data=path.read_bytes()
+              assert data==subprocess.check_output(['git','show',os.environ['RES05_TESTED_SHA']+':carr-library/'+rel])
+              result[module]={'path':rel,'sha256':hashlib.sha256(data).hexdigest()}
+          Path('res05-linux-results/source-identity.json').write_text(json.dumps(result,indent=2))
+          PY
+      - name: Verify the nine donor suites against actual package imports
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | tee res05-linux-results/donor.txt
+      - name: Verify existing recovery, publication, and neural transport contracts
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/recovery.xml tests/audio/test_music.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_res05_cue_crash_recovery.py tests/audio/test_res05_chunk_flush_boundary.py tests/audio/test_res05_music_runtime_flush.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_composed_pipeline.py tests/audio/test_res05_composed_render_final.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_cue_receipt_boundary.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_music_adapters.py tests/audio/test_model_manifest.py tests/audio/test_master_loudness.py tests/audio/test_master_cache_loudness.py tests/audio/test_res05_encoded_production.py 2>&1 | tee res05-linux-results/recovery.txt
+      - name: Preserve exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-linux-source-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/res05-linux-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  linux-native-fluidsynth:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-wire-period-0772eb8')
+    name: Linux / real offline FluidSynth CLI and library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare explicit synthetic test fixtures and record package identities
+        run: |
+          set -euo pipefail
+          mkdir -p res05-native-results
+          git rev-parse HEAD > res05-native-results/tested-commit.txt
+          python - <<'PY'
+          import sys, subprocess, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          PY
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends fluidsynth timgm6mb-soundfont ffmpeg
+          dpkg-query -W fluidsynth libfluidsynth3 timgm6mb-soundfont ffmpeg > res05-native-results/packages.txt
+          fluidsynth --version > res05-native-results/fluidsynth-version.txt 2>&1
+          ffmpeg -version > res05-native-results/ffmpeg-version.txt
+          sha256sum "$(command -v fluidsynth)" "$(readlink -f /usr/lib/x86_64-linux-gnu/libfluidsynth.so.3)" /usr/share/sounds/sf2/TimGM6mb.sf2 "$(command -v ffmpeg)" > res05-native-results/assets-sha256.txt
+          cp /usr/share/doc/timgm6mb-soundfont/copyright res05-native-results/soundfont-license.txt
+          cp /usr/share/doc/libfluidsynth3/copyright res05-native-results/runtime-license.txt
+      - name: Execute actual source qualification in a fresh network namespace
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" PYTHONPATH="$PWD/src:$PWD" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 RES05_NATIVE_FIXTURES=1 CARR_FFMPEG="$(command -v ffmpeg)" "$(command -v python)" -B -m pytest -q -ra -s --import-mode=importlib --junitxml=res05-native-results/native.xml tests/audio/test_res05_native_fluidsynth_profile.py 2>&1 | tee res05-native-results/native.txt
+      - name: Preserve text evidence only, not runtime or SoundFont assets
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-native-fluidsynth-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/res05-native-results/
+          if-no-files-found: warn
+          retention-days: 7

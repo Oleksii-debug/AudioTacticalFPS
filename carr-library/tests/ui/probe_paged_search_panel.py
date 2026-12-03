@@ -1,6 +1,7 @@
 """Explicit candidate probe: actual panel classes; native wx/reader are test doubles."""
 import ast
 from dataclasses import dataclass, replace
+from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -22,7 +23,7 @@ class Hit:
 
 
 def load_class(filename, classname, env):
-    path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui' / filename
+    path = Path(find_spec('carr_library.ui.' + filename.removesuffix('.py')).origin)
     tree = ast.parse(path.read_text(encoding='utf-8'))
     cls = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == classname)
     exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), 'exec'), env)
@@ -94,18 +95,27 @@ def test_search_invalidates_modal_even_with_same_hit(panel):
     p.grid.focus_row.assert_not_called()
 
 
-def test_modal_error_reports_retry_without_focus_restore(panel):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_modal_error_reports_retry_without_focus_restore(panel, language):
     p, show, _ = panel
+    p.frame = SimpleNamespace(ui_language=language)
     show.side_effect = RuntimeError('missing dependency')
     p.on_more(None)
-    assert 'Context unavailable' in p.status.ChangeValue.call_args.args[0]
+    assert p.status.ChangeValue.call_args.args[0] == (
+        'Контекст недоступний. Повторіть пошук або відкрийте джерело знову.' if language == 'uk'
+        else 'Context unavailable. Search again or reopen the source.')
+    show.assert_called_once()
     p.status.SetFocus.assert_called_once()
     p.grid.focus_row.assert_not_called()
 
 
-def test_out_of_scope_selection_never_opens_dialog(panel):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_out_of_scope_selection_never_opens_dialog(panel, language):
     p, show, _ = panel
+    p.frame = SimpleNamespace(ui_language=language)
     p.model.workspace = 'B'
     p.on_more(None)
     show.assert_not_called()
     p.grid.focus_row.assert_not_called()
+    p.status.ChangeValue.assert_called_once_with('Виберіть один результат в активній бібліотеці'
+        if language == 'uk' else 'Select one result in the active library')

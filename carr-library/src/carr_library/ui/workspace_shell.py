@@ -118,6 +118,9 @@ class WorkspaceFrame(wx.Frame):
                 for page, canonical in self._shell_pages:
                     if current is page:
                         self.book.SetPageText(index, tr(canonical))
+                        apply_language = getattr(current, 'apply_catalog_language', None)
+                        if callable(apply_language):
+                            apply_language()
                         break
         # A service or the desktop controller may have replaced our status.
         # Do not translate or overwrite an unrelated message or source text.

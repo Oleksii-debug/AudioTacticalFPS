@@ -1,0 +1,208 @@
+{
+  "schema": "resonance-upstream-integrated-windows-failure-review/1",
+  "verdict": "FAILED_RUN_PRESERVED_AND_TRIAGED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "584b65e5bbdd666c9808b3f79961002c6d0f7961",
+  "run_id": 46794231807,
+  "job_id": 143164197602,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46794231807",
+  "job_conclusion": "failure",
+  "failed_step": {
+    "number": 42,
+    "name": "Run required integrated source workflows"
+  },
+  "preceding_steps": "Steps1-41 completed successfully on their own recorded scopes, including installed-wheel and native checks; they do not establish the skipped later bundle/release gates.",
+  "later_skipped_steps": "Steps43-46 were skipped after the failed integrated source step; final model/launcher/offline full-bundle/standard-installer scope not established by this run.",
+  "source_selection": {
+    "declared_unique_selections": 239,
+    "explicit_python_files": 237,
+    "directory_selections": [
+      "tests/assistant",
+      "tests/language_qualification"
+    ],
+    "completed_selection_summaries": 238,
+    "reported_junit_passed": 5867,
+    "reported_junit_failed": 19,
+    "reported_junit_skipped": 0,
+    "count_boundary": "Reported canonical JUnit counts; interrupted directory observations and repeated unittest/subtest progress are not added."
+  },
+  "failed_files": [
+    {
+      "verdict": "FAIL",
+      "suite": "tests/audio/test_playback.py",
+      "passed": 35,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 2.62
+    },
+    {
+      "verdict": "FAIL",
+      "suite": "tests/e2e/test_provider_transport_contract.py",
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 1.03
+    },
+    {
+      "verdict": "FAIL",
+      "suite": "tests/audio/test_production_integrity.py",
+      "passed": 8,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 14.42
+    },
+    {
+      "verdict": "FAIL",
+      "suite": "tests/e2e/test_provider_transport_boundaries.py",
+      "passed": 9,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 2.44
+    },
+    {
+      "verdict": "FAIL",
+      "suite": "tests/packaging/test_install_bytecode.py",
+      "passed": 3,
+      "failed": 9,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 2.25
+    },
+    {
+      "verdict": "FAIL",
+      "suite": "tests/packaging/test_source_wheel.py",
+      "passed": 28,
+      "failed": 4,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 45.75
+    },
+    {
+      "verdict": "FAIL",
+      "suite": "tests/storage/test_backup_content_revalidation.py",
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 3.88
+    }
+  ],
+  "failure_summary_lines": [
+    "FAILED tests/audio/test_playback.py::test_mutated_source_stops_and_cleans_up_without_rewriting_it - PermissionError: [Errno 13] Permission denied: '<WINDOWS_RUNNER_PATH>'",
+    "FAILED tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_tls_keylog_environment_is_ignored_without_disabling_verification - carr_library.providers.ProviderError: Provider request failed; its charge status may be uncertain.",
+    "FAILED tests/audio/test_production_integrity.py::test_mutation_during_real_ffmpeg_processing_is_not_published - PermissionError: [Errno 13] Permission denied: '<WINDOWS_RUNNER_PATH>'",
+    "FAILED tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever - AssertionError: Regex pattern did not match.",
+    "FAILED tests/e2e/test_provider_transport_boundaries.py::test_connection_cleanup_exception_cannot_expose_headers - carr_library.providers.ProviderError: Provider request failed; its charge status may be uncertain.",
+    "FAILED tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_direct_installer_disables_bytecode_before_importing_venv - AssertionError: 1 != 0 : Installation could not finish: installation lock is not the generated exact pin format",
+    "SUBFAILED(flags=['-I', '-B', '-X', 'utf8']) tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime - AssertionError: 1 != 0 : Installation could not finish: installation lock is not the generated exact pin format",
+    "SUBFAILED(flags=['-I', '-B', '-X', 'utf8']) tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime - AssertionError: 1 != 0 : Installation could not finish: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_native_dependency_failure_prevents_application_and_success_message - FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_RUNNER_PATH>'",
+    "FAILED tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy - AssertionError: 1 != 0 : Installation could not finish: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[None] - ValueError: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[ensurepip] - ValueError: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[pip] - ValueError: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[carr_library.native_checks] - ValueError: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[carr_library] - ValueError: installation lock is not the generated exact pin format",
+    "FAILED tests/packaging/test_source_wheel.py::test_development_sbom_relabels_only_root_identity_and_document_revision[base-17] - assert 18 == 17",
+    "FAILED tests/packaging/test_source_wheel.py::test_development_sbom_relabels_only_root_identity_and_document_revision[semantic-53] - assert 55 == 53",
+    "FAILED tests/packaging/test_source_wheel.py::test_development_version_preserves_exact_runtime_input_pins[base-17-lock] - AssertionError: assert '70203838a49053d37fb3f3edc79bcdf223a40f4b' == '5e906b9500636d4e580609b50af7c486de8058a0'",
+    "FAILED tests/packaging/test_source_wheel.py::test_development_version_preserves_exact_runtime_input_pins[semantic-53-lock] - AssertionError: assert '1179b719c5e61dd8098ffe353d3160ddc5599b8e' == '3d2103dff105fd1acbfba5459aaa87225c2c53e1'",
+    "FAILED tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup - PermissionError: [Errno 13] Permission denied: '<WINDOWS_RUNNER_PATH>'"
+  ],
+  "cause_review": [
+    {
+      "paths": [
+        "tests/e2e/test_provider_transport_contract.py",
+        "tests/e2e/test_provider_transport_boundaries.py"
+      ],
+      "observed": "Three local-provider transport cases receive the intentionally redacted generic ProviderError before expected body/deadline/cleanup behavior.",
+      "supported_inference": "Both response mocks lack a real headers container. Production now calls response.headers.get_all and len for local HTTP framing; unconfigured Mock returns another Mock and len raises TypeError. The original suppressed exception is not visible in traceback, so this cause is static-supported until corrected canonical execution confirms it.",
+      "candidate_commit": "c7a9e2dcf00954b7f5fd020667a3e69454ce29de",
+      "production_change": false
+    },
+    {
+      "paths": [
+        "tests/audio/test_playback.py",
+        "tests/storage/test_backup_content_revalidation.py"
+      ],
+      "observed": "The deliberate source-write operation raises PermissionError at the original callback/open while the production Windows retained read handle is active.",
+      "candidate": "Test-only platform branches require exact errno/filename, unchanged bytes, actual write refusal and released handle; original POSIX mutation/rejection assertions remain.",
+      "candidate_commit": "c7a9e2dcf00954b7f5fd020667a3e69454ce29de",
+      "production_change": false
+    },
+    {
+      "paths": [
+        "tests/audio/test_production_integrity.py"
+      ],
+      "observed": "Same Windows retained source handle refuses deliberate mutation.",
+      "resolution": "Already corrected test fixture at d023 and observed9PASS in exact global run46799049061; fullfile retained in the new composition selector."
+    },
+    {
+      "paths": [
+        "tests/packaging/test_install_bytecode.py"
+      ],
+      "observed": "Old synthetic install.lock does not satisfy the existing generated exact-pin format. Expected process-stage fixtures also omit required pip check and Windows os.devnull mock attribute.",
+      "candidate_commit": "b4c75a1f189626bf9934ce0e3ccc017764f1d554",
+      "production_change": false,
+      "independent_review_blob": "84f739e99a00f1189f5b54fbf2759e470ba5bd80"
+    },
+    {
+      "paths": [
+        "tests/packaging/test_source_wheel.py"
+      ],
+      "observed": "Historical17/53 SBOM count and lock blobs are stale against accepted18/55 actual inventory.",
+      "expected_actual": [
+        {
+          "profile": "base",
+          "expected_components": 17,
+          "actual_components": 18,
+          "expected_lock_blob": "5e906b9500636d4e580609b50af7c486de8058a0",
+          "actual_lock_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+        },
+        {
+          "profile": "semantic",
+          "expected_components": 53,
+          "actual_components": 55,
+          "expected_lock_blob": "3d2103dff105fd1acbfba5459aaa87225c2c53e1",
+          "actual_lock_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+        }
+      ],
+      "candidate_commit": "b4c75a1f189626bf9934ce0e3ccc017764f1d554",
+      "runtime_locks_changed_by_fix": false
+    }
+  ],
+  "interrupted_selection": {
+    "suite": "tests/assistant",
+    "classification": "NOT_COMPLETED",
+    "canonical_selection_timeout_seconds": 600,
+    "distinct_partial_passed_nodeids": 3697,
+    "partial_passes_counted_as_completed_acceptance": false,
+    "last_completed_observation": "tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early]",
+    "next_observation_without_result": "tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret]",
+    "causal_limit": "The directory contains thousands of cases sharing a single selection budget. The last printed node does not by itself prove an individual hang.",
+    "followup": "Expand only the existing canonical full test-file leaves at one exact Git SHA, preserving all selected cases and unchanged per-file600s budgets; no blind old-baseline rerun."
+  },
+  "retained_assets_boundary": "tests/ingest/test_retained_assets_recovery.py was not selected by this failed step; its separate POSIX fixture correction is not asserted as a cause here.",
+  "raw_log": {
+    "local_basename": "readiness-922-143164197602-failed-job.log",
+    "utf8_bytes": 3738933,
+    "decoded_text_sha256": "ea5c0c220f721c41b8344ed0a2c2a3f95780ba4b1fe6e110ee9ec25d8242c925",
+    "included_in_public_summary": false
+  },
+  "artifact": {
+    "id": 15566094339,
+    "api_reported_bytes": 340824,
+    "api_reported_sha256": "81ee2a26db9d36fbc0649fec7a77bced91329da05135e22a410b75a59354d8f8",
+    "independent_zip_byte_audit": "PENDING separate addendum"
+  },
+  "new_composed_qualification": {
+    "source_commit": "50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91",
+    "run_id": 46803599425,
+    "status_at_report": "IN_PROGRESS; no PASS transfer from earlier sources"
+  },
+  "reviewer_actions": "Read-only log/source triage and test-fixture correction preparation; no baseline test rerun."
+}

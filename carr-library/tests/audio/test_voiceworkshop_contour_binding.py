@@ -1,6 +1,7 @@
 """Bind pitch shaping to reviewed PCM, independent of optional Praat inference."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import wave
@@ -108,8 +109,14 @@ def test_staged_wav_changed_after_dispatch_is_rejected(case, monkeypatch):
             calls[-1].write_bytes(replacement)
 
     monkeypatch.setattr(contour, '_run_workshop', replace_stage)
-    with pytest.raises(ValueError, match='verified line timing and identity'):
-        render()
+    # Windows denies writes while the verified reader owns the file;
+    # POSIX detects the changed bytes before publication.
+    if os.name == 'nt':
+        with pytest.raises(PermissionError):
+            render()
+    else:
+        with pytest.raises(ValueError, match='verified line timing and identity'):
+            render()
     assert len(calls) == 1 and not destination.exists()
     assert not list(source.parent.glob('.voice-contour-*'))
 

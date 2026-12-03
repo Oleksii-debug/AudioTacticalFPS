@@ -57,3 +57,39 @@ def test_plain_mode():
     marker = chr(96) * 3
     value = marker + 'python\nOrdinary text.\n' + marker
     assert selected(value, markdown=False)[1] == [value]
+
+
+@pytest.mark.parametrize('ending', ['\n', '\r', '\r\n'])
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('tail', ['', '  ', '\t'])
+def test_terminal_line_ending_is_literal_in_new_paragraph_capture(ending, markdown, tail):
+    value = 'Olena 17.' + tail + ending + ending + 'Олена 17.' + ending
+    rows, outgoing = selected(value, markdown=markdown)
+    assert outgoing == ['Olena 17.' + tail, 'Олена 17.']
+    assert ''.join(row['text'] for row in rows if row['kind'] == 'literal') == ending * 3
+
+
+@pytest.mark.parametrize('ending', ['\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029'])
+def test_plain_unicode_terminal_line_ending_is_literal(ending):
+    value = 'Olena 17.' + ending
+    rows, outgoing = selected(value, markdown=False)
+    assert outgoing == ['Olena 17.']
+    assert rows[-1]['kind'] == 'literal' and rows[-1]['text'] == ending
+
+
+@pytest.mark.parametrize('ending', ['\n', '\r', '\r\n'])
+def test_legacy_persisted_structure_keeps_its_original_chunk_numbering(ending):
+    from carr_library.assistant.translation_structure import source_text, section_results
+    from carr_library.assistant.translation_state import text_hash
+    # A pre-fix saved structure may include the newline within its
+    # paragraph. Its accepted receipts are never split or rewritten.
+    source = 'Olena 17.' + ending
+    old = capture_text('Olena 17.')
+    old['documents'][0]['sections'][0]['text'] = source
+    assert source_text(old) == source
+    assert parts_and_mask(source, old) == ((source,), (True,))
+    translated = 'Олена 17.' + ending
+    receipt = dict(index=0, source_sha256=text_hash(source), text=translated,
+                   translation_sha256=text_hash(translated), detected_source=None,
+                   operation_id='legacy_0', request_hash='1'*64, response_sha256='2'*64)
+    assert section_results(old, [receipt])[0]['sections'][0]['translated'] == translated

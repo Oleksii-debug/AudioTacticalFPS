@@ -5,7 +5,9 @@ manifest. Its sibling supplied_v43.py is prepared privately from the reviewed
 source. The worker owns recognition and output formatting.
 """
 from argparse import ArgumentParser
+from contextlib import contextmanager
 from hashlib import sha256
+from itertools import zip_longest
 import json
 import math
 import os
@@ -14,6 +16,7 @@ import re
 import stat
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from threading import RLock
 from time import sleep
 from types import ModuleType
 
@@ -23,6 +26,7 @@ PREPARED_SHA256 = '992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 OUTPUT_FIELDS = ('output_mode', 'include_headers', *('output_' + name for name in FORMATS))
 MAX_RESULT_BYTES = 16 * 1024**2
+_CHECKPOINT_LOCK = RLock()
 
 
 def canonical(value):
@@ -49,37 +53,104 @@ def unchanged(path, before, stream, opened):
             and before.st_ctime_ns == after.st_ctime_ns and opened.st_ctime_ns == current.st_ctime_ns)
 
 
+@contextmanager
+def admitted_reader(path, before):
+    # The standalone bridge cannot import the product package. Match its
+    # descriptor-first admission: a substituted FIFO must not block opening
+    # on POSIX, and no bytes may be read from a mismatched descriptor.
+    def opener(name, flags):
+        return os.open(name, flags | getattr(os, 'O_NONBLOCK', 0)
+                       | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0))
+
+    with open(path, 'rb', opener=opener) as stream:
+        opened = os.fstat(stream.fileno())
+        if (file_identity(opened) != file_identity(before)
+                or getattr(opened, 'st_file_attributes', 0) & 0x400):
+            raise ValueError('A transcription input changed before reading.')
+        yield stream, opened
+
+
 def bounded_bytes(path, maximum):
     before = regular(path)
     if before.st_size > maximum:
         raise ValueError('A transcription record exceeds its byte allowance.')
-    with path.open('rb') as stream:
-        opened = os.fstat(stream.fileno())
+    with admitted_reader(path, before) as (stream, opened):
         raw = stream.read(maximum + 1)
         if len(raw) != before.st_size or not unchanged(path, before, stream, opened):
             raise ValueError('A transcription record changed while being read.')
     return raw
 
 
+def _checkpoint_parent(path):
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400
+            or path.resolve(strict=True) != path.absolute()):
+        raise ValueError('A transcription checkpoint needs its ordinary local parent.')
+    return info.st_dev, info.st_ino
+
+
+def _checkpoint_binding(path):
+    try:
+        info = regular(path)
+    except FileNotFoundError:
+        return None
+    return file_identity(info), info.st_ctime_ns
+
+
+def _checkpoint_target(path):
+    # Windows timestamps can remain unchanged across equal-length writes.
+    # Bind the original destination's bytes as well as its file metadata.
+    before = _checkpoint_binding(path)
+    if before is None:
+        return None
+    digest = sha256(bounded_bytes(path, MAX_RESULT_BYTES)).hexdigest()
+    if _checkpoint_binding(path) != before:
+        raise ValueError('A transcription checkpoint changed while capturing its destination.')
+    return before, digest
+
+
 def publish_json(path, value):
+    # Parallel supplied-worker callbacks must not race each other while a
+    # previous status is waiting for a Windows reader to release it.
+    with _CHECKPOINT_LOCK:
+        return _publish_json(path, value)
+
+
+def _publish_json(path, value):
     encoded = canonical(value)
-    with NamedTemporaryFile(dir=path.parent, prefix='.checkpoint-', delete=False) as stream:
-        stage = Path(stream.name)
-        try:
+    parent = _checkpoint_parent(path.parent)
+    previous = _checkpoint_target(path)
+    stage = None
+    owned = None
+    published = False
+    try:
+        with NamedTemporaryFile(dir=path.parent, prefix='.checkpoint-', delete=False) as stream:
+            stage = Path(stream.name)
+            created = os.fstat(stream.fileno())
+            # Retain the identity of our own stage even if writing fails.
+            owned = created.st_dev, created.st_ino
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        except BaseException:
-            stream.close()
-            stage.unlink()
-            raise
-    try:
+            written = os.fstat(stream.fileno())
+        captured = _checkpoint_binding(stage)
+        if captured is None or captured[0] != file_identity(written):
+            raise ValueError('The staged transcription checkpoint changed after writing.')
         # A concurrent Windows progress reader can briefly hold the old file.
-        # Keep its snapshot intact and retry the same atomic replacement.
+        # Retry only while the original parent, stage and destination remain
+        # bound. Never overwrite another writer's checkpoint on a later retry.
         delays = iter((0.01, 0.02, 0.04, 0.08, 0.16, 0.32))
         while True:
+            if (_checkpoint_parent(path.parent) != parent
+                    or _checkpoint_binding(stage) != captured
+                    or bounded_bytes(stage, len(encoded)) != encoded
+                    or _checkpoint_binding(stage) != captured
+                    or _checkpoint_target(path) != previous
+                    or _checkpoint_parent(path.parent) != parent):
+                raise ValueError('A transcription checkpoint changed before publication.')
             try:
                 os.replace(stage, path)
+                published = True
                 break
             except PermissionError as exc:
                 delay = next(delays, None)
@@ -87,7 +158,16 @@ def publish_json(path, value):
                     raise
                 sleep(delay)
     finally:
-        stage.unlink(missing_ok=True)
+        # Do not unlink a replacement stage or a path in a replaced parent.
+        # An abandoned foreign file is safer than deleting someone else's data.
+        if not published and stage is not None and owned is not None:
+            try:
+                if _checkpoint_parent(path.parent) == parent:
+                    info = regular(stage)
+                    if (info.st_dev, info.st_ino) == owned:
+                        stage.unlink()
+            except (OSError, ValueError):
+                pass
     return sha256(encoded).hexdigest()
 
 
@@ -107,6 +187,7 @@ def ensure_active(job):
 
 
 def verify_input(row, job):
+    ensure_active(job)
     target, root = Path(row['path']), Path(row['root'])
     relative = Path(row['relative'])
     if (relative.is_absolute() or '..' in relative.parts or target != root / relative
@@ -116,10 +197,14 @@ def verify_input(row, job):
     if before.st_size != row['bytes'] or not 0 < before.st_size <= 32 * 1024**3:
         raise ValueError('A retained input differs from its selection.')
     checksum, count = sha256(), 0
-    with target.open('rb') as stream:
-        opened = os.fstat(stream.fileno())
-        while block := stream.read(1024**2):
+    ensure_active(job)
+    with admitted_reader(target, before) as (stream, opened):
+        ensure_active(job)
+        while True:
+            block = stream.read(1024**2)
             ensure_active(job)
+            if not block:
+                break
             count += len(block)
             if count > before.st_size:
                 raise ValueError('A retained input grew during verification.')
@@ -128,6 +213,16 @@ def verify_input(row, job):
             raise ValueError('A retained input changed while being checked.')
     if checksum.hexdigest() != row['sha256']:
         raise ValueError('A retained input does not match its selected bytes.')
+    ensure_active(job)
+    return before
+
+
+def verify_snapshot(path, before):
+    # These are lstat snapshots, not a cross-API comparison of Windows ctime.
+    after = regular(path)
+    if (path.resolve(strict=True) != path or file_identity(before) != file_identity(after)
+            or before.st_ctime_ns != after.st_ctime_ns):
+        raise ValueError('A verified transcription artifact changed before completion.')
 
 
 def attach_local_boundary(job, stage):
@@ -136,9 +231,31 @@ def attach_local_boundary(job, stage):
         HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1', OMP_NUM_THREADS='1',
         OMP_THREAD_LIMIT='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
 
+    def guard_direct_mutation(value, dir_fd=None, *, namespace=False):
+        # CPython audit events are a best-effort guard, not a filesystem sandbox.
+        # A relative name with an explicit directory descriptor cannot be
+        # resolved portably here (including shutil.rmtree's private cleanup).
+        if not isinstance(value, (str, bytes)):
+            return
+        path = Path(os.fsdecode(value))
+        if dir_fd not in (None, -1) and not path.is_absolute():
+            return
+        # Namespace operations change the final directory entry, not a
+        # symlink's target. Resolve the parent but permit private link cleanup.
+        if namespace and path.name not in ('', '..'):
+            path = path.parent.resolve() / path.name
+        else:
+            path = path.resolve()
+        if not path.is_relative_to(stage) and not path.is_relative_to(job):
+            raise PermissionError('Local transcription writes only to its private job.')
+        if (path == job or path.is_relative_to(job / 'inputs')
+                or path in (job / 'job.json', job / 'job_config.json')):
+            raise PermissionError('A transcription worker cannot change a retained source or job definition.')
+
     def audit(event, args):
         if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
-                     'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
+                     'socket.sendto', 'socket.gethostbyname', 'socket.gethostbyaddr',
+                     'socket.getnameinfo', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
             raise PermissionError('Local transcription denies network and child commands.')
         if event == 'open' and args and isinstance(args[0], (str, bytes)):
             mode, flags = args[1:3]
@@ -150,6 +267,26 @@ def attach_local_boundary(job, stage):
                     raise PermissionError('Local transcription writes only to its private job.')
                 if path.is_relative_to(job / 'inputs') or path in (job / 'job.json', job / 'job_config.json'):
                     raise PermissionError('A transcription worker cannot change a retained source or job definition.')
+        elif event in ('os.remove', 'os.rmdir'):
+            guard_direct_mutation(args[0], args[1], namespace=True)
+        elif event == 'os.mkdir':
+            guard_direct_mutation(args[0], args[2], namespace=True)
+        elif event == 'os.rename':
+            guard_direct_mutation(args[0], args[2], namespace=True)
+            guard_direct_mutation(args[1], args[3], namespace=True)
+        elif event == 'os.link':
+            # A hard link can expose retained bytes through an otherwise
+            # writable path; check the source as well as the new entry.
+            guard_direct_mutation(args[0], args[2])
+            guard_direct_mutation(args[1], args[3], namespace=True)
+        elif event == 'os.symlink':
+            guard_direct_mutation(args[1], args[2], namespace=True)
+        elif event == 'os.truncate':
+            guard_direct_mutation(args[0])
+        elif event == 'os.chmod':
+            guard_direct_mutation(args[0], args[2])
+        elif event == 'os.utime':
+            guard_direct_mutation(args[0], args[3])
     sys.addaudithook(audit)
 
 
@@ -210,6 +347,29 @@ def verified_segments(meta, settings, *, check_active=None):
     return segments
 
 
+def verify_segment_text(text, segments, check_active):
+    """Apply the same whitespace-only identity as independent qualification.
+
+    Compare token streams without materializing another whole transcript or
+    retaining a batch of normalized text. Punctuation, case and order remain
+    exact; an empty recognition cannot hide nonempty timed segments.
+    """
+    def segment_tokens():
+        for segment in segments:
+            check_active()
+            for match in re.finditer(r'\S+', segment['text']):
+                yield match.group()
+
+    reference = (match.group() for match in re.finditer(r'\S+', text))
+    check_active()
+    for index, (expected, observed) in enumerate(zip_longest(reference, segment_tokens())):
+        if index % 64 == 0:
+            check_active()
+        if expected != observed:
+            raise ValueError('The supplied transcript text differs from its ordered segments.')
+    check_active()
+
+
 def execute_verified_source(source, data):
     # Match runpy.run_path's temporary module and argv context without reopening
     # the script after its bytes have passed the manifest hash check.
@@ -258,6 +418,7 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                 or not isinstance(meta.get('segments'), list) or not isinstance(meta.get('text'), str)):
             raise ValueError('The supplied transcript does not match its original input and selected settings.')
         segments = verified_segments(meta, settings, check_active=lambda: ensure_active(job))
+        verify_segment_text(meta['text'], segments, lambda: ensure_active(job))
         text = supplied['normalize_text'](meta['text'])
         if whole is not None:
             whole.add(text, item, settings, whole=True)
@@ -350,7 +511,7 @@ class _GroupedTextExpectation:
 def run(job):
     config_path = job / 'job_config.json'
     raw = bounded_bytes(config_path, MAX_RESULT_BYTES)
-    config = json.loads(raw)
+    config = strict_worker_json(raw)
     run_id = config['run_id']
     if not re.fullmatch('[0-9a-f]{32}', run_id):
         raise ValueError('The transcription run ID is invalid.')
@@ -367,14 +528,15 @@ def run(job):
     manifest_bytes = bounded_bytes(Path(config['runtime_manifest']), 16 * 1024**2)
     if sha256(manifest_bytes).hexdigest() != config['runtime_manifest_sha256']:
         raise ValueError('The reviewed transcription runtime changed.')
-    manifest = json.loads(manifest_bytes)
+    manifest = strict_worker_json(manifest_bytes)
     prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
     model_files = {name[len(prefix):]: value for name, value in manifest['files'].items() if name.startswith(prefix)}
     model_digest = sha256(canonical(model_files)).hexdigest()
 
     group_labels, groups, items = {}, {}, []
+    input_snapshots = []
     for index, row in enumerate(inputs):
-        verify_input(row, job)
+        input_snapshots.append((Path(row['path']), verify_input(row, job)))
         label = group_labels.setdefault(row['root'], f'input-{len(group_labels) + 1:04d}')
         groups.setdefault(label, []).append(index)
         items.append(dict(path=row['path'], root=row['root'], group=label, relative=row['relative']))
@@ -399,19 +561,25 @@ def run(job):
         worker.status = status
         worker.run()
         ensure_active(job)
-        final = json.loads(bounded_bytes(worker.status_file, 1024**2))
-        if (final.get('state') != 'завершено' or final.get('done') != len(items)
-                or final.get('total') != len(items) or final.get('failed') != 0 or final.get('active_count') != 0):
+        final = strict_worker_json(bounded_bytes(worker.status_file, 1024**2))
+        counts = {'done': len(items), 'total': len(items), 'failed': 0, 'active_count': 0}
+        if (final.get('state') != 'завершено'
+                or any(type(final.get(name)) is not int or final[name] != value
+                       for name, value in counts.items())):
             raise RuntimeError('The supplied worker did not complete every requested input.')
         selected = selected_outputs(worker, supplied, items, settings, groups, job)
-        for row in inputs:
-            verify_input(row, job)
+        for path, before in input_snapshots:
+            ensure_active(job)
+            verify_snapshot(path, before)
         if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
             raise ValueError('The transcription selection changed during the current run.')
+        if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
+            raise ValueError('The reviewed transcription runtime changed during the current run.')
+        ensure_active(job)
 
         published = result_root / run_id
         published.mkdir(mode=0o700)
-        records = []
+        records, output_snapshots = [], []
         for path, (indices, checksum) in sorted(selected.items()):
             ensure_active(job)
             relative = path.relative_to(worker.results_dir)
@@ -422,13 +590,32 @@ def run(job):
                 stream.write(data)
                 stream.flush()
                 os.fsync(stream.fileno())
+            output_snapshots.append((target, regular(target)))
             records.append(dict(path=relative.as_posix(), format=target.suffix[1:],
                                 source_indexes=indices, bytes=len(data), sha256=sha256(data).hexdigest()))
+        # Keep the second full source verification after copying outputs, not
+        # before it. This closes the copy window without a third large-audio scan.
+        for row, (path, before) in zip(inputs, input_snapshots):
+            verify_input(row, job)
+            verify_snapshot(path, before)
+        for record, (target, before) in zip(records, output_snapshots):
+            ensure_active(job)
+            checked_output_bytes(target, record['sha256'])
+            verify_snapshot(target, before)
         payload = dict(run_id=run_id, job_root=str(job), job_config_sha256=sha256(raw).hexdigest(),
             results_root=str(published), output_settings={name: settings[name] for name in OUTPUT_FIELDS},
             inputs=[dict(row, effective_settings=settings, model_sha256=model_digest,
                          runtime_sha256=config['runtime_manifest_sha256']) for row in inputs],
             outputs=records)
+        ensure_active(job)
+        if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
+            raise ValueError('The reviewed transcription runtime changed before completion publication.')
+        ensure_active(job)
+        if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
+            raise ValueError('The transcription selection changed before completion publication.')
+        for path, before in (*input_snapshots, *output_snapshots):
+            ensure_active(job)
+            verify_snapshot(path, before)
         ensure_active(job)
         checksum = publish_json(job / 'logs/completion-v1.json', {
             'schema': PROTOCOL, 'payload': payload, 'sha256': sha256(canonical(payload)).hexdigest()})

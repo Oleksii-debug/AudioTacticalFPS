@@ -18,6 +18,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     alive, busy, plan, job_id = True, False, None, None
     busy_kind, revision, approved_inputs = None, 0, None
     studio_results = ()
+    model_goal = None  # Session-only source; never added to execution scope or persisted.
     progress = getattr(frame, 'operation_progress', None)
     progress_token = None
     bound_library = frame.library
@@ -259,13 +260,16 @@ def show_assistant(frame, *, production=None, on_ready=None):
                      max_seconds=float(deadline.GetValue()))
 
     def preview(event=None):
-        nonlocal plan, job_id, approved_inputs
+        nonlocal plan, job_id, approved_inputs, model_goal
         if busy:
             return
         invalidate()
         try:
             scope = selected_scope()
             goal = instruction.GetValue()
+            if not goal.lstrip().startswith('{'):
+                model_goal = None  # A new guided/manual command is not a model draft.
+            source_goal = model_goal
             selected_inputs, selected_revision = input_identity(), revision
             cancel.clear()
             change_busy('preview')
@@ -275,7 +279,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     raise InterruptedError('Plan preview cancelled.')
                 # Audio plan validation may discover a cold local runtime. Keep
                 # that existing service and voice path off the event thread.
-                candidate = service.preview(goal, scope)
+                candidate = service.preview(goal, scope, cancelled=stopped)
+                if stopped():
+                    raise InterruptedError('Plan preview cancelled.')
                 voices = None
                 if any(step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
                        and 'script' not in step.arguments for step in candidate.steps):
@@ -322,10 +328,24 @@ def show_assistant(frame, *, production=None, on_ready=None):
                             choice.Destroy()
                         if not 0 <= selected < len(voices):
                             raise ValueError('Choose an available local voice before narration.')
-                        steps = tuple(Step(step.tool, {**step.arguments, 'voice_ids': [voices[selected].id]})
-                                      if step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
-                                      and 'script' not in step.arguments
-                                      else step for step in candidate.steps)
+                        selected_voice = voices[selected]
+
+                        def bind_selected(step):
+                            if (step.tool != 'audio.produce' or step.arguments.get('voice_ids')
+                                    or 'script' in step.arguments):
+                                return step
+                            args = {**step.arguments, 'voice_ids': [selected_voice.id]}
+                            if 'language' not in args:
+                                # Bind the first language from the catalogue the
+                                # user actually saw. A fresh worker review may
+                                # reject it, but must never silently select a
+                                # different language after the choice dialog.
+                                if not selected_voice.languages:
+                                    raise ValueError('Select an explicit language for the reviewed voice.')
+                                args['language'] = selected_voice.languages[0]
+                            return Step(step.tool, args)
+
+                        steps = tuple(bind_selected(step) for step in candidate.steps)
                         candidate = Plan(scope, steps, candidate.summary)
                         def validate_selected():
                             if stopped():
@@ -342,13 +362,23 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     if (stopped() or selected_revision != revision
                             or selected_inputs != input_identity()):
                         raise ValueError('The goal or selected scope changed. Preview the current inputs again.')
+                    document = candidate.to_dict()
+                    if source_goal is not None:
+                        from ..assistant.proposal_review import format_model_proposal_review
+                        _, review_text = format_model_proposal_review(
+                            source_goal, document, language=getattr(frame, 'ui_language', 'en'), reviewed=True)
+                    else:
+                        review_text = ('LOCAL ONLY — no remote services or charges.\n\n' +
+                                       json.dumps(document, ensure_ascii=False, indent=2) +
+                                       '\n\nChoose Run to authorize these operations inside these directories.')
+                    # Do not expose Run or Schedule before the exact final review is displayed.
+                    report(review_text)
+                    if (stopped() or selected_revision != revision
+                            or selected_inputs != input_identity()):
+                        raise ValueError('The goal or selected scope changed. Preview the current inputs again.')
                     plan, job_id = candidate, None
                     approved_inputs = selected_inputs, selected_revision
                     change_busy(None)
-                    report('LOCAL ONLY — no remote services or charges.\n\n' +
-                           json.dumps(plan.to_dict(), ensure_ascii=False, indent=2) +
-                           '\n\nChoose Run to authorize these operations inside these directories.')
-                    buttons['run'].Enable()
                 except Exception as exc:
                     change_busy(None)
                     invalidate()
@@ -358,6 +388,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         future.add_done_callback(finish)
 
     def propose(event=None):
+        nonlocal model_goal
         if busy:
             return
         from uuid import uuid4
@@ -403,6 +434,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             approval = JobApproval(uuid4().hex, profile.fingerprint,
                 (request.fingerprint(profile),), allow_loopback=True)
             invalidate()
+            model_goal = None
             selected_revision = revision
             cancel.clear()
             change_busy('model')
@@ -423,6 +455,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
         def finish(done):
             def apply():
+                nonlocal model_goal
                 if not alive:
                     return
                 change_busy(None)
@@ -435,11 +468,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 try:
                     candidate = done.result()
                     draft = {key: value for key, value in candidate.to_dict().items() if key != 'scope'}
-                    instruction.ChangeValue(json.dumps(draft, ensure_ascii=False, indent=2))
-                    report('Local model proposal received and structurally checked. Nothing has run.\n\n'
-                           + json.dumps(draft, ensure_ascii=False, indent=2)
-                           + '\n\nReview or edit the goal, then choose Preview plan to bind your current permissions. '
-                             'Run remains disabled until that separate preview succeeds.')
+                    from ..assistant.proposal_review import format_model_proposal_review
+                    editable, review_text = format_model_proposal_review(
+                        goal, draft, language=getattr(frame, 'ui_language', 'en'))
+                    instruction.ChangeValue(editable)
+                    report(review_text)
+                    model_goal = goal
                 except Exception as exc:
                     report(str(exc))
                 review.SetFocus()
@@ -690,7 +724,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                'inspect its saved checkpoint before ordinary Resume.')
 
     def jobs(event=None):
-        nonlocal job_id, plan, approved_inputs, studio_results
+        nonlocal job_id, plan, approved_inputs, studio_results, model_goal
         if busy or not alive:
             return
         try:
@@ -721,6 +755,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 # Selection is not authority: the modal event loop and other
                 # local workers may have changed the owner or saved job.
                 invalidate()
+                model_goal = None
                 row = rows[selected]
                 try:
                     record = service.store.load(row.id)
@@ -763,6 +798,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             choice.Destroy()
 
     def templates(event=None):
+        nonlocal model_goal
         if busy or not alive:
             return
         selected_plan, selected_job = plan, job_id
@@ -790,6 +826,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if not current() or selected_inputs != input_identity():
                     raise ValueError('The workflow owner changed before its draft was accepted.')
                 invalidate()
+                model_goal = None
                 instruction.ChangeValue(draft)
                 report('Workflow draft loaded. Saved scope, schedule and execution permission were not copied. '
                        'Choose current library and folders, edit literal paths if needed, then Preview and Run.')

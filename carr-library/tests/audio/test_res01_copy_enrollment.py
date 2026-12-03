@@ -6,7 +6,6 @@ import shutil
 import sys
 from threading import Event
 import wave
-from zipfile import ZipFile
 
 import pytest
 
@@ -121,9 +120,9 @@ def test_enrollment_counts_distinct_reference_bytes(model_pair, tmp_path, monkey
 
     def fake_child(*args, output, **kwargs):
         calls.append(output)
-        with ZipFile(output, 'w') as archive:
-            archive.writestr('version.npy', b'fixture version')
-            archive.writestr('speaker.npy', b'fixture speaker')
+        # Use the same valid NPY payload as the direct-admission regressions.
+        from test_openvoice_direct_semantics import profile
+        profile(output)
 
     monkeypatch.setattr(module, 'run_engine', fake_child)
     if kind != 'distinct':

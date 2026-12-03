@@ -48,6 +48,7 @@ def validate_languages(rows):
     if type(rows) is not list or not 1 <= len(rows) <= 1000:
         raise ValueError('The local language inventory is invalid.')
     seen = set()
+    folded_codes = set()
     for row in rows:
         if type(row) is not dict or set(row) != {'language', 'name', 'targets'}:
             raise ValueError('A local language declaration needs its exact target pairs.')
@@ -58,10 +59,13 @@ def validate_languages(rows):
             raise ValueError('The local translation pair inventory is invalid.')
         for target in targets:
             language(target)
-        if len(set(targets)) != len(targets):
+        if len({target.casefold() for target in targets}) != len(targets):
             raise ValueError('Duplicate local translation target.')
-        if code in seen:
+        # Case variants identify the same language tag. Reject ambiguous inventories
+        # without rewriting the exact wire tags or weakening their receipt binding.
+        if code.casefold() in folded_codes:
             raise ValueError('Duplicate local translation language.')
+        folded_codes.add(code.casefold())
         seen.add(code)
     if any(target not in seen for row in rows for target in row['targets']):
         raise ValueError('The local server declared a target missing from its language inventory.')
@@ -84,8 +88,11 @@ def response(raw, operation, body, *, maximum):
     # does when given bytes. A UTF-8 BOM is tolerated for interoperability.
     if type(raw) is not bytes:
         raise ValueError('The local translation response must be UTF-8 bytes.')
-    value = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
-        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite local translation response.')))
+    try:
+        value = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
+            parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite local translation response.')))
+    except RecursionError as exc:
+        raise ValueError('Excessive nesting in the local translation response.') from exc
     if operation == 'translation.languages':
         if type(value) is not list:
             raise ValueError('The local language response is invalid.')

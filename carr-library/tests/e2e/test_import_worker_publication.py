@@ -128,9 +128,12 @@ def test_stopped_child_reports_verified_fresh_commit(tmp_path, monkeypatch, kind
     original = source.read_bytes()
     marker = tmp_path / 'after-commit'
     _barrier(monkeypatch, marker, boundary='after', exit_after=termination == 'crash')
+    # The bundled Windows PDF worker needs more than three seconds to reach
+    # publication. The 20-second barrier still forces an actual supervisor
+    # timeout within this bounded allowance, after the boundary is observed.
     result = worker.run_request(app.root, workspace, source, _metadata((collection,)), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=3.0 if termination == 'timeout' else 15.0)
+        timeout=15.0)
     assert marker.exists(), result
     assert result['state'] == 'complete', result
     assert result['publication_recovered'] is True
@@ -165,7 +168,7 @@ def test_stopped_child_before_commit_never_reports_completion(tmp_path, monkeypa
     _barrier(monkeypatch, marker, boundary='before', exit_after=termination == 'crash')
     result = worker.run_request(app.root, workspace, source, _metadata(), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=3.0 if termination == 'timeout' else 15.0)
+        timeout=15.0)
     assert marker.exists(), result
     assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
     assert app.browse(workspace) == ()

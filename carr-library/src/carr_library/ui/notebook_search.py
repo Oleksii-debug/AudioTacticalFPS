@@ -10,10 +10,86 @@ from time import monotonic
 import wx
 
 from ..citations.anchors import format_citation
+from .studio_dialog_language import dialog_translator
+
+
+_NOTEBOOK_LABELS = {
+    "Search saved research": "Пошук збережених досліджень",
+    "Search saved quotations and your research notes across topics in the current library. Original book searches remain in Search.": "Шукайте збережені цитати та дослідницькі нотатки в темах поточної бібліотеки. Пошук в оригінальних книжках залишається в розділі «Пошук».",
+    "Search words": "Слова пошуку",
+    "Search in": "Шукати в",
+    "Exact tag (optional)": "Точна мітка (необов'язково)",
+    "Quotations and notes": "Цитати й нотатки",
+    "Quotations only": "Лише цитати",
+    "Notes only": "Лише нотатки",
+    "Include archived topics (read only)": "Включити архівні теми (лише читання)",
+    "&Search saved research": "Шукати збережені дослідження (&S)",
+    "Cancel current operation": "Скасувати поточну операцію",
+    "Saved research results: topic, source, match field and archived state": "Результати досліджень: тема, джерело, поле збігу та стан архівування",
+    "Selected quotation source page or segment": "Сторінка або сегмент джерела вибраної цитати",
+    "Exact source quotation (read only)": "Точна цитата з джерела (лише читання)",
+    "Source citation (read only)": "Посилання на джерело (лише читання)",
+    "Saved research note (read only)": "Збережена дослідницька нотатка (лише читання)",
+    "Saved research search status": "Стан пошуку збережених досліджень",
+    "Copy quotations and citations": "Копіювати цитати й посилання",
+    "Open topic and evidence": "Відкрити тему та доказ",
+    "&Close": "Закрити (&C)",
+    "Enter search words, an exact tag, or both. Archived topics are excluded by default.": "Введіть слова пошуку, точну мітку або обидва параметри. Архівні теми за замовчуванням виключено.",
+    "Choose quotations, notes, or both.": "Виберіть цитати, нотатки або обидва типи.",
+    "Search options changed. Choose Search saved research.": "Параметри пошуку змінено. Виберіть «Шукати збережені дослідження».",
+    "The current library changed. Close this search and open it again.": "Поточна бібліотека змінилася. Закрийте пошук і відкрийте його знову.",
+    "An operation is running. Cancel it or close this search.": "Виконується операція. Скасуйте її або закрийте пошук.",
+    "{title}… Cancel current operation and Close remain available.": "{title}… Скасування поточної операції та закриття залишаються доступними.",
+    "Could not start: {error}": "Не вдалося розпочати: {error}",
+    "The current library changed. Previous results were cleared.": "Поточна бібліотека змінилася. Попередні результати очищено.",
+    "Operation cancelled. No result was copied or opened. Search again to reload saved research.": "Операцію скасовано. Жодного результату не скопійовано й не відкрито. Повторіть пошук.",
+    "Saved research unavailable: {error}": "Збережені дослідження недоступні: {error}",
+    "Enter search words or an exact tag.": "Введіть слова пошуку або точну мітку.",
+    "Searching saved research": "Пошук збережених досліджень",
+    "Duplicate saved research identity.": "Повторний ідентифікатор збереженого дослідження.",
+    "Archived results were not requested.": "Архівні результати не були запитані.",
+    "Showing {shown} of {total} matching saved evidence items. ": "Показано {shown} із {total} відповідних збережених доказів. ",
+    "No matching saved research. ": "Відповідних збережених досліджень немає. ",
+    "Scanned {items} saved items in {topics} topics.": "Переглянуто {items} збережених записів у {topics} темах.",
+    " The result limit was reached. Refine the search words or exact tag.": " Досягнуто ліміту результатів. Уточніть слова пошуку або точну мітку.",
+    "Source part {number} of {total}; {locator}": "Частина джерела {number} з {total}; {locator}",
+    "Select one saved research result first.": "Спочатку виберіть один результат пошуку.",
+    "Choose Copy quotations and citations or Open topic and evidence.": "Виберіть копіювання цитат і посилань або відкриття теми та доказу.",
+    "This archived topic is read only. Its quotations and note remain readable here. Restore the topic explicitly before opening it for editing.": "Ця архівна тема доступна лише для читання. Її цитати й нотатка залишаються доступними тут. Явно відновіть тему, перш ніж відкривати її для редагування.",
+    "Saved research or its selection changed. Search again before copying or opening.": "Збережене дослідження або його вибір змінилися. Повторіть пошук перед копіюванням чи відкриттям.",
+    "The topic is archived. Restore it explicitly before opening for editing.": "Тему архівовано. Явно відновіть її перед відкриттям для редагування.",
+    "Clipboard is busy. Nothing copied.": "Буфер обміну зайнятий. Нічого не скопійовано.",
+    "Clipboard rejected the quotations. Nothing copied.": "Буфер обміну відхилив цитати. Нічого не скопійовано.",
+    "Verified quotations and citations copied.": "Перевірені цитати й посилання скопійовано.",
+    "Verified quotations and citations copied. Paste before closing; availability after exit is not confirmed.": "Перевірені цитати й посилання скопійовано. Вставте їх до закриття; доступність після виходу не підтверджено.",
+    "Verifying selected saved research": "Перевірка вибраного збереженого дослідження",
+    "Cancellation requested. You can close this search immediately.": "Запитано скасування. Можна негайно закрити пошук.",
+    "The current library changed or an operation is running. Open saved research search again.": "Поточна бібліотека змінилася або виконується операція. Знову відкрийте пошук збережених досліджень.",
+    "Archived research is read only. Restore the topic explicitly before opening it for editing.": "Архівне дослідження доступне лише для читання. Явно відновіть тему перед відкриттям для редагування.",
+    "The selected evidence could not be reopened. Search saved research again.": "Не вдалося повторно відкрити вибраний доказ. Повторіть пошук.",
+    "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Дочекайтеся завершення або виберіть скасування поточної операції.",
+    "Open a library before searching saved research.": "Відкрийте бібліотеку перед пошуком збережених досліджень.",
+    "Saved research was not opened: {error}": "Збережене дослідження не відкрито: {error}",
+    "Saved research does not belong to the current library.": "Збережене дослідження не належить поточній бібліотеці.",
+    "quotation": "цитата",
+    "note": "нотатка",
+    " and ": " і ",
+    "Matched {fields}": "Збіг: {fields}",
+    "Exact tag match": "Точний збіг мітки",
+    "Archived topic, read only": "Архівна тема, лише читання",
+    "Active topic": "Активна тема",
+    "{number}. Topic: {topic}. Source: {source}. {match}. {state}.": "{number}. Тема: {topic}. Джерело: {source}. {match}. {state}."
+}
 
 
 FIELDS = ('both', 'quote', 'note')
 
+
+def _native_button_name(label):
+    # Windows UIA/MSAA remove the mnemonic marker but retain the visible
+    # Ukrainian shortcut suffix, e.g. (S). Match the native name without
+    # changing either the displayed label or the existing Alt command.
+    return label.replace('&', '')
 
 def evidence_key(hit):
     return hit.evidence.topic_id, hit.evidence.evidence_id
@@ -27,14 +103,16 @@ def validate_hit(hit, workspace):
     return hit
 
 
-def hit_label(hit, number):
-    fields = ' and '.join('quotation' if field == 'quote' else 'note'
-                          for field in hit.matched_fields)
-    match = 'Matched ' + fields if fields else 'Exact tag match'
+def hit_label(hit, number, tr=None):
+    tr = tr or dialog_translator(None, _NOTEBOOK_LABELS)
+    fields = tr(' and ').join(tr('quotation' if field == 'quote' else 'note')
+                              for field in hit.matched_fields)
+    match = tr('Matched {fields}', fields=fields) if fields else tr('Exact tag match')
     source = ' '.join(format_citation(hit.evidence.anchors[0]).split())
     topic = ' / '.join(' '.join(name.split()) for name in hit.topic_path)
-    state = 'Archived topic, read only' if hit.archived else 'Active topic'
-    return f'{number}. Topic: {topic}. Source: {source}. {match}. {state}.'
+    state = tr('Archived topic, read only' if hit.archived else 'Active topic')
+    return tr('{number}. Topic: {topic}. Source: {source}. {match}. {state}.',
+              number=number, topic=topic, source=source, match=match, state=state)
 
 
 def quotation_payload(hit):
@@ -54,7 +132,8 @@ def same_saved_hit(before, fresh):
 
 class NotebookSearchDialog(wx.Dialog):
     def __init__(self, frame, workspace):
-        super().__init__(frame, title='Search saved research', size=(940, 860),
+        tr = dialog_translator(frame, _NOTEBOOK_LABELS)
+        super().__init__(frame, title=tr('Search saved research'), size=(940, 860),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.frame, self.library, self.workspace = frame, frame.library, workspace
         self.hits = ()
@@ -65,55 +144,64 @@ class NotebookSearchDialog(wx.Dialog):
         self._future = None
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='notebook-search')
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self, label='Search saved quotations and your research notes '
-            'across topics in the current library. Original book searches remain in Search.')
+        explanation = wx.StaticText(self, label=tr('Search saved quotations and your research notes '
+            'across topics in the current library. Original book searches remain in Search.'))
         explanation.Wrap(880)
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
         form.AddGrowableCol(1)
-        self.query = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
-        self.field = wx.Choice(self, choices=['Quotations and notes', 'Quotations only', 'Notes only'])
-        self.field.SetSelection(0)
-        self.tag = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
-        for label, control in [('Search words', self.query), ('Search in', self.field),
-                               ('Exact tag (optional)', self.tag)]:
-            form.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
-            control.SetName(label)
+        def form_field(label, factory, **kwargs):
+            caption = tr(label)
+            form.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
+            control = factory(self, **kwargs)
+            control.SetName(caption)
             form.Add(control, 1, wx.EXPAND)
+            return control
+
+        self.query = form_field('Search words', wx.TextCtrl, style=wx.TE_PROCESS_ENTER)
+        self.field = form_field('Search in', wx.Choice, choices=[
+            tr('Quotations and notes'), tr('Quotations only'), tr('Notes only')])
+        self.field.SetSelection(0)
+        self.tag = form_field('Exact tag (optional)', wx.TextCtrl, style=wx.TE_PROCESS_ENTER)
         layout.Add(form, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.archived = wx.CheckBox(self, label='Include archived topics (read only)')
+        self.archived = wx.CheckBox(self, label=tr('Include archived topics (read only)'))
+        self.archived.SetName(tr('Include archived topics (read only)'))
         layout.Add(self.archived, 0, wx.ALL, 8)
         commands = wx.BoxSizer(wx.HORIZONTAL)
-        self.search = wx.Button(self, label='&Search saved research')
-        self.cancel = wx.Button(self, label='Cancel current operation')
+        self.search = wx.Button(self, label=tr('&Search saved research'))
+        self.search.SetName(_native_button_name(tr('&Search saved research')))
+        self.cancel = wx.Button(self, label=tr('Cancel current operation'))
+        self.cancel.SetName(_native_button_name(tr('Cancel current operation')))
         commands.Add(self.search, 0, wx.RIGHT, 8)
         commands.Add(self.cancel)
         layout.Add(commands, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.items = wx.ListBox(self, style=wx.LB_SINGLE)
-        self.items.SetName('Saved research results: topic, source, match field and archived state')
-        layout.Add(wx.StaticText(self, label='Saved research results'), 0, wx.LEFT | wx.RIGHT, 8)
-        layout.Add(self.items, 2, wx.EXPAND | wx.ALL, 8)
-        self.parts = wx.Choice(self)
-        self.parts.SetName('Selected quotation source page or segment')
-        layout.Add(wx.StaticText(self, label='Source page or segment'), 0, wx.LEFT | wx.RIGHT, 8)
-        layout.Add(self.parts, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.quote = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.citation = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.note = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        for label, control in [('Exact source quotation (read only)', self.quote),
-                               ('Source citation (read only)', self.citation),
-                               ('Saved research note (read only)', self.note)]:
-            control.SetName(label)
-            layout.Add(wx.StaticText(self, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            layout.Add(control, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('Saved research search status')
+        def labelled(label, factory, proportion=0, **kwargs):
+            caption = tr(label)
+            layout.Add(wx.StaticText(self, label=caption), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            control = factory(self, **kwargs)
+            control.SetName(caption)
+            layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+            return control
+
+        self.items = labelled('Saved research results: topic, source, match field and archived state',
+                              wx.ListBox, 2, style=wx.LB_SINGLE)
+        self.parts = labelled('Selected quotation source page or segment', wx.Choice)
+        self.quote = labelled('Exact source quotation (read only)', wx.TextCtrl, 1,
+                              style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.citation = labelled('Source citation (read only)', wx.TextCtrl, 1,
+                                 style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.note = labelled('Saved research note (read only)', wx.TextCtrl, 1,
+                             style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.status = labelled('Saved research search status', wx.TextCtrl,
+                               style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetMinSize((-1, 55))
-        layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         actions = wx.BoxSizer(wx.HORIZONTAL)
-        self.copy = wx.Button(self, label='Copy quotations and citations')
-        self.open = wx.Button(self, label='Open topic and evidence')
-        self.close = wx.Button(self, wx.ID_CANCEL, '&Close')
+        self.copy = wx.Button(self, label=tr('Copy quotations and citations'))
+        self.copy.SetName(_native_button_name(tr('Copy quotations and citations')))
+        self.open = wx.Button(self, label=tr('Open topic and evidence'))
+        self.open.SetName(_native_button_name(tr('Open topic and evidence')))
+        self.close = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
+        self.close.SetName(_native_button_name(tr('&Close')))
         for control in (self.copy, self.open, self.close):
             actions.Add(control, 0, wx.RIGHT, 8)
         layout.Add(actions, 0, wx.ALL, 8)
@@ -137,8 +225,11 @@ class NotebookSearchDialog(wx.Dialog):
             control.Bind(event, self.on_options)
         self.clear_results()
         self.set_busy(False)
-        self.status.SetValue('Enter search words, an exact tag, or both. Archived topics are excluded by default.')
+        self.status.SetValue(tr('Enter search words, an exact tag, or both. Archived topics are excluded by default.'))
         self.query.SetFocus()
+
+    def text(self, message, **values):
+        return dialog_translator(self.frame, _NOTEBOOK_LABELS)(message, **values)
 
     def same_library(self):
         return (not self._closed and not getattr(self.frame, '_closing', False)
@@ -181,14 +272,14 @@ class NotebookSearchDialog(wx.Dialog):
 
     def fail(self, message):
         self.clear_results()
-        self.status.SetValue(message)
+        self.status.SetValue(self.text(message))
         self.status.SetFocus()
 
     def on_options(self, event=None):
         if self._busy:
             self._cancel.set()
         self.clear_results()
-        self.status.SetValue('Search options changed. Choose Search saved research.')
+        self.status.SetValue(self.text('Search options changed. Choose Search saved research.'))
         if event is not None:
             event.Skip()
 
@@ -197,20 +288,21 @@ class NotebookSearchDialog(wx.Dialog):
             self.fail('The current library changed. Close this search and open it again.')
             return False
         if self._busy:
-            self.status.SetValue('An operation is running. Cancel it or close this search.')
+            self.status.SetValue(self.text('An operation is running. Cancel it or close this search.'))
             self.status.SetFocus()
             return False
         self._epoch += 1
         epoch = self._epoch
         self._cancel = cancellation = Event()
         self.set_busy(True)
-        self.status.SetValue(title + '… Cancel current operation and Close remain available.')
+        self.status.SetValue(self.text('{title}… Cancel current operation and Close remain available.',
+                                       title=self.text(title)))
         self.status.SetFocus()
         try:
             self._future = self._executor.submit(operation, cancellation.is_set)
         except Exception as exc:
             self.set_busy(False)
-            self.fail(f'Could not start: {exc}')
+            self.fail(self.text('Could not start: {error}', error=self.text(str(exc))))
             return False
 
         def completed(future):
@@ -232,7 +324,7 @@ class NotebookSearchDialog(wx.Dialog):
         try:
             done(future.result())
         except Exception as exc:
-            self.fail(f'Saved research unavailable: {exc}')
+            self.fail(self.text('Saved research unavailable: {error}', error=self.text(str(exc))))
 
     def on_search(self, event=None):
         if self._busy:
@@ -259,15 +351,17 @@ class NotebookSearchDialog(wx.Dialog):
         self.clear_results()
         self.hits = hits
         for number, hit in enumerate(hits, 1):
-            self.items.Append(hit_label(hit, number))
+            self.items.Append(hit_label(hit, number, self.text))
         if hits:
             self.items.SetSelection(0)
             self.on_selection()
-        message = (f'Showing {len(hits)} of {result.total_matches} matching saved evidence items. '
-                   if hits else 'No matching saved research. ')
-        message += f'Scanned {result.evidence_scanned} saved items in {result.topics_scanned} topics.'
+        message = (self.text('Showing {shown} of {total} matching saved evidence items. ',
+                             shown=len(hits), total=result.total_matches)
+                   if hits else self.text('No matching saved research. '))
+        message += self.text('Scanned {items} saved items in {topics} topics.',
+                             items=result.evidence_scanned, topics=result.topics_scanned)
         if result.truncated:
-            message += ' The result limit was reached. Refine the search words or exact tag.'
+            message += self.text(' The result limit was reached. Refine the search words or exact tag.')
         self.status.SetValue(message)
         self.status.SetFocus()
 
@@ -277,7 +371,8 @@ class NotebookSearchDialog(wx.Dialog):
         if hit is None:
             return
         for number, anchor in enumerate(hit.evidence.anchors, 1):
-            self.parts.Append(f'Source part {number} of {len(hit.evidence.anchors)}; {anchor.locator.display()}')
+            self.parts.Append(self.text('Source part {number} of {total}; {locator}',
+                                        number=number, total=len(hit.evidence.anchors), locator=anchor.locator.display()))
         self.parts.SetSelection(0)
         self.note.SetValue(hit.evidence.note)
         self.show_part()
@@ -304,8 +399,8 @@ class NotebookSearchDialog(wx.Dialog):
             self.fail('Choose Copy quotations and citations or Open topic and evidence.')
             return
         if action == 'open' and hit.archived:
-            self.status.SetValue('This archived topic is read only. Its quotations and note remain readable here. '
-                                 'Restore the topic explicitly before opening it for editing.')
+            self.status.SetValue(self.text('This archived topic is read only. Its quotations and note remain readable here. '
+                                          'Restore the topic explicitly before opening it for editing.'))
             self.status.SetFocus()
             return
         key, part = evidence_key(hit), self.parts.GetSelection()
@@ -332,8 +427,8 @@ class NotebookSearchDialog(wx.Dialog):
                 persisted = wx.TheClipboard.Flush()
             finally:
                 wx.TheClipboard.Close()
-            self.status.SetValue('Verified quotations and citations copied.' if persisted else
-                'Verified quotations and citations copied. Paste before closing; availability after exit is not confirmed.')
+            self.status.SetValue(self.text('Verified quotations and citations copied.' if persisted else
+                'Verified quotations and citations copied. Paste before closing; availability after exit is not confirmed.'))
             self.status.SetFocus()
 
         self.start('Verifying selected saved research', lambda cancelled: library.get_notebook_hit(
@@ -343,7 +438,7 @@ class NotebookSearchDialog(wx.Dialog):
         self._cancel.set()
         if self._future is not None:
             self._future.cancel()
-        self.status.SetValue('Cancellation requested. You can close this search immediately.')
+        self.status.SetValue(self.text('Cancellation requested. You can close this search immediately.'))
         self.status.SetFocus()
 
     def shutdown(self):
@@ -371,12 +466,13 @@ class NotebookSearchDialog(wx.Dialog):
 
 def open_notebook_hit(frame, library, workspace, hit, part=0):
     """Use the existing discard confirmation and asynchronous evidence loader."""
+    tr = dialog_translator(frame, _NOTEBOOK_LABELS)
     if (getattr(frame, '_closing', False) or frame.working or frame.library is not library
             or frame.active is None or frame.active[0] != workspace):
-        frame.report('The current library changed or an operation is running. Open saved research search again.')
+        frame.report(tr('The current library changed or an operation is running. Open saved research search again.'))
         return False
     if hit.archived:
-        frame.report('Archived research is read only. Restore the topic explicitly before opening it for editing.')
+        frame.report(tr('Archived research is read only. Restore the topic explicitly before opening it for editing.'))
         return False
     validate_hit(hit, workspace)
     topic, identity = evidence_key(hit)
@@ -404,7 +500,7 @@ def open_notebook_hit(frame, library, workspace, hit, part=0):
         row = panel.displayed
         if row is None or (row.topic_id, row.evidence_id) != (topic, identity):
             panel._clear_source()
-            frame.report('The selected evidence could not be reopened. Search saved research again.')
+            frame.report(tr('The selected evidence could not be reopened. Search saved research again.'))
             return
         for index in range(frame.book.GetPageCount()):
             if frame.book.GetPage(index) is panel:
@@ -418,11 +514,12 @@ def open_notebook_hit(frame, library, workspace, hit, part=0):
 
 
 def search_saved_research(frame, event=None):
+    tr = dialog_translator(frame, _NOTEBOOK_LABELS)
     if frame.working or getattr(frame, 'busy', False):
-        frame.report('An operation is already running. Wait or choose Cancel current operation.')
+        frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
         return
     if getattr(frame, '_closing', False) or frame.active is None:
-        frame.report('Open a library before searching saved research.')
+        frame.report(tr('Open a library before searching saved research.'))
         return
     library, workspace = frame.library, frame.active[0]
     dialog = NotebookSearchDialog(frame, workspace)
@@ -436,5 +533,5 @@ def search_saved_research(frame, event=None):
         try:
             open_notebook_hit(frame, library, workspace, *target)
         except Exception as exc:
-            frame.report(f'Saved research was not opened: {exc}')
+            frame.report(tr('Saved research was not opened: {error}', error=tr(str(exc))))
 

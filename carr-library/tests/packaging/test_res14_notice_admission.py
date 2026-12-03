@@ -19,7 +19,7 @@ def notice_fixture(tmp_path):
     staged = tmp_path / 'stage'
     staged.mkdir()
     body = 'Fixture license: дозвіл'.encode()
-    record = {'component': 'fixture', 'file': 'fixture-LICENSE.txt',
+    record = {'component': 'fixture', 'version': '1.0', 'file': 'fixture-LICENSE.txt',
               'sha256': hashlib.sha256(body).hexdigest(),
               'commit': 'a' * 40, 'source': 'https://example.invalid/repo/blob/' + 'a' * 40 + '/LICENSE'}
     (source / record['file']).write_bytes(body)
@@ -28,7 +28,7 @@ def notice_fixture(tmp_path):
 
 def run(source, staged, records, selected=('fixture',)):
     (source / 'SOURCES.json').write_text(json.dumps(records), encoding='utf-8')
-    builder.copy_wheel_notices(source, selected, staged)
+    builder.copy_wheel_notices(source, {name: "1.0" for name in selected}, staged)
 
 
 def test_exact_notice_and_selection(notice_fixture):
@@ -131,7 +131,7 @@ def test_duplicate_json_notice_fields(notice_fixture, field):
     duplicate=json.dumps(record)[:-1]+', '+json.dumps(field)+': '+json.dumps(record[field])+'}'
     (source/'SOURCES.json').write_text('['+duplicate+']', encoding='utf-8')
     with pytest.raises(ValueError, match='duplicate'):
-        builder.copy_wheel_notices(source, ['fixture'], staged)
+        builder.copy_wheel_notices(source, {'fixture': '1.0'}, staged)
     assert not (staged / 'notices').exists()
 
 

@@ -200,3 +200,78 @@ def test_cancel_during_literal_overlap(monkeypatch):
     def cancel(a,b,cancelled):return original(a,b,lambda:True)
     monkeypatch.setattr(module,'_literal_overlap',cancel)
     with pytest.raises(InterruptedError):compare([row('A',0,1000)],[row('A',0,1000)])
+
+
+@pytest.mark.parametrize('suffix', ['mov', 'mp4'])
+def test_real_video_repeatability(tmp_path, suffix):
+    import shutil
+    import subprocess
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    if not ffmpeg or not ffprobe:
+        pytest.skip('Independent local decoder required')
+    media = tmp_path / ('clip.' + suffix)
+    codec = 'pcm_s16le' if suffix == 'mov' else 'aac'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-f', 'lavfi', '-i',
+                    'color=c=black:s=32x32:r=25:d=1', '-f', 'lavfi', '-i',
+                    'sine=frequency=440:sample_rate=16000:duration=1', '-c:v', 'mpeg4',
+                    '-c:a', codec, '-shortest', str(media)], check=True, timeout=20)
+    paths = []
+    for i, labels in enumerate(('AB', 'XY')):
+        path = tmp_path / f'{i}.json'
+        path.write_text(json.dumps(dict(schema='res07-observation-v1', role='hypothesis',
+                        origin='synthetic_control', media_sha256=digest(media), duration_ms=1000,
+                        text=None, cues=None, speakers=[row(labels[0],0,800),row(labels[1],400,1000)])),
+                        encoding='utf-8')
+        paths.append(path)
+    options = dict(expected_media_sha256=digest(media), expected_first_sha256=digest(paths[0]),
+                   expected_second_sha256=digest(paths[1]), ffprobe=ffprobe, ffmpeg=ffmpeg)
+    result = score_repeatability(media, *paths, **options)
+    assert result['comparison']['aligned_disagreement'] == 0
+    assert result['comparison']['literal_disagreement'] == 1
+    assert result['comparison']['first_speaker_ms'] == 1400
+    assert result['video_verification']['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
+    assert result['accuracy'] == 'NOT_MEASURED' and result['independent_runs'] == 'NOT_VERIFIED'
+    assert 'pcm_verification' not in result
+    # Both original annotations must match the actual media timeline.
+    for path in paths:
+        data = json.loads(path.read_text()); data['duration_ms'] = 1001
+        path.write_text(json.dumps(data), encoding='utf-8')
+    options.update(expected_first_sha256=digest(paths[0]), expected_second_sha256=digest(paths[1]))
+    with pytest.raises(ValueError, match='duration'):
+        score_repeatability(media, *paths, **options)
+
+
+@pytest.mark.parametrize('options', [{}, {'ffprobe':'ffprobe'}, {'ffmpeg':'ffmpeg'}])
+def test_video_requires_both_decoders(case, options):
+    media,a,b,_,_ = case
+    video = media.with_suffix('.mp4'); media.rename(video)
+    with pytest.raises(ValueError, match='FFprobe and FFmpeg'):
+        score_repeatability(video,a,b,expected_media_sha256=digest(video),
+                            expected_first_sha256=digest(a),expected_second_sha256=digest(b),**options)
+
+
+def test_video_bad_media_pin_does_not_decode(case, monkeypatch):
+    media,a,b,_,_ = case
+    video = media.with_suffix('.mov'); media.rename(video)
+    # Bind annotation declarations to a wrong pin to exercise actual media validation.
+    for path in (a,b):
+        data = json.loads(path.read_text()); data['media_sha256'] = '0'*64
+        path.write_text(json.dumps(data),encoding='utf-8')
+    monkeypatch.setattr(module,'probe_snapshot',lambda *a,**kw: pytest.fail('Unpinned video decoded'))
+    with pytest.raises(ValueError,match='SHA-256'):
+        score_repeatability(video,a,b,expected_media_sha256='0'*64,
+                            expected_first_sha256=digest(a),expected_second_sha256=digest(b),
+                            ffprobe='ffprobe',ffmpeg='ffmpeg')
+
+
+def test_video_corrupt_bytes_rejected(case):
+    import shutil
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    if not ffmpeg or not ffprobe:
+        pytest.skip('Independent local decoder required')
+    media,a,b,_,_ = case
+    video = media.with_suffix('.mov'); media.rename(video)
+    with pytest.raises(ValueError):
+        score_repeatability(video,a,b,expected_media_sha256=digest(video),
+                            expected_first_sha256=digest(a),expected_second_sha256=digest(b),
+                            ffprobe=ffprobe,ffmpeg=ffmpeg)

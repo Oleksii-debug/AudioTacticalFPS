@@ -133,6 +133,9 @@ def test_installed_voice_review_uses_composed_registry_base_and_explicit_languag
     store, original, saved = prepared(tmp_path)
     view, finish, pump = view_fixture(tmp_path, store=store)
     selected_profile(view, saved)
+    view.selected()
+    finish()
+    assert view.review.sha256 == saved['profile']['versions'][0]['reference']['sha256']
     engine = InstalledEngine()
     engine.languages = (*engine.languages, 'ja')
     base = VoiceRegistry((engine,))

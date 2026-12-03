@@ -1,7 +1,7 @@
-"""Atomic directory publication shared by local artifact producers.
+"""Atomic no-replace publication shared by local artifact producers.
 
 Callers validate their own paths and finish writing the private staging tree.
-This primitive only performs the no-replace rename. Returning marks the commit
+These primitives only perform the no-replace rename. Returning marks the commit
 point; callers record that fact before attempting directory fsync or callbacks.
 """
 import ctypes
@@ -45,3 +45,11 @@ def publish_directory_no_replace(stage, destination):
             raise FileExistsError('The destination already exists.')
         raise OSError(code, 'Atomic directory publication failed.')
 
+
+def publish_file_no_replace(stage, destination):
+    """Publish a complete staged file with the same exclusive rename primitive.
+
+    Callers must stage on the destination filesystem and validate their paths.
+    Returning is the commit point, as for directory publication.
+    """
+    return publish_directory_no_replace(stage, destination)

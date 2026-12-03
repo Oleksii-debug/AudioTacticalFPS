@@ -23,7 +23,7 @@ else:
 def reader():
     r = object.__new__(ui.LiveReadingDialog)
     r.closed = r.close_pending = r.cleanup_pending = False
-    r.playing = r.through_book = r.auto_advance = False
+    r.playing = r.through_book = r.auto_advance = r.pause_requested = False
     r.future = r.session = r.media_request = None
     r.cancelled = threading.Event()
     r.source, r.location, r.ordinal, r.total = 'Український текст. English.', None, 1, 2
@@ -156,7 +156,7 @@ def setup_play(reader):
     return args[0], kwargs['alive']
 
 
-@pytest.mark.parametrize('state', ['cancelled', 'close_pending', 'cleanup_pending', 'closed', 'playing', 'excerpt', 'session', 'future'])
+@pytest.mark.parametrize('state', ['cancelled', 'close_pending', 'cleanup_pending', 'closed', 'playing', 'excerpt', 'session', 'future', 'pause_requested'])
 def test_deferred_playback_rejects_stale_owner(reader, state):
     begin, alive = setup_play(reader)
     if state == 'cancelled':
@@ -189,3 +189,22 @@ def test_current_whole_book_advances(reader):
     reader._finish_source(settings, 2)
     reader._work.call_args.args[1](None)
     reader._load_page.assert_called_once_with(2, settings, True)
+
+
+def test_pause_before_pin_callback_cannot_schedule_media(reader):
+    reader.session = Mock()
+    reader.session.current = object()
+    reader.play()
+    _, pinned = reader._work.call_args.args
+    reader.pause_requested = True
+    pinned(reader.session.current)
+    reader.progress.media_action.assert_not_called()
+    reader.player.play.assert_not_called()
+
+
+def test_explicit_play_clears_pause_intent(reader):
+    reader.pause_requested = True
+    begin, alive = setup_play(reader)
+    assert not reader.pause_requested and alive()
+    begin()
+    reader.player.play.assert_called_once_with('synthetic.wav', device_id=None)

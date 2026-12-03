@@ -100,8 +100,9 @@ def test_no_overwrite(corpus):
 
 def test_unavailable_voice(tmp_path):
     root = tmp_path / "missing"
-    with pytest.raises(subprocess.CalledProcessError):
+    with pytest.raises(ValueError, match="not declared for uk: res07-no-such-voice"):
         generate(root, "espeak", "ffmpeg", "en-us+m3", "en-gb+f3", "res07-no-such-voice")
+    assert not root.exists()
     assert not (root / "manifest.json").exists()
     assert not list(root.glob("*.wav"))
 

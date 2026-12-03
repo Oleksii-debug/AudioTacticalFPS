@@ -8,7 +8,6 @@ not install a second progress handler on this connection.
 """
 from contextlib import contextmanager
 import json
-import math
 import sqlite3
 from time import monotonic
 
@@ -34,7 +33,7 @@ _SCOPE = '''WITH scoped AS (
 
 _STATES = _SCOPE + ''', page_counts AS (
     SELECT s.id,a.revision,count(p.id) AS pages,
-        coalesce(sum(length(trim(p.raw,:whitespace))>0),0) AS text_pages,
+        coalesce(sum(trim(p.raw,:whitespace)<>'' COLLATE BINARY),0) AS text_pages,
         coalesce(sum(i.id IS NOT NULL AND i.raw=p.raw COLLATE BINARY),0) AS indexed_pages,
         coalesce(sum(p.verified=1),0) AS printed_pages,
         coalesce(sum(v.active=1 AND v.raw_sha256=p.digest),0) AS reviewed_pages,
@@ -76,9 +75,9 @@ class _Budget:
         if cancelled is not None and not callable(cancelled):
             raise ValueError('cancelled must be a callable or None')
         if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))
-                or not math.isfinite(timeout) or not 0 < timeout <= 60):
+                or not 0 < timeout <= 60):
             raise ValueError('report timeout must be greater than zero and at most 60 seconds')
-        self.cancelled = cancelled or (lambda: False)
+        self.cancelled = cancelled if cancelled is not None else (lambda: False)
         self.deadline = monotonic() + timeout
         self.reason = None
         self.callback_error = None

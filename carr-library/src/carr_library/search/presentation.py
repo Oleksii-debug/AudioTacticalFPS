@@ -5,13 +5,14 @@ module only selects a contiguous slice of the same already-authorized page.
 Quotes, saved evidence and clipboard operations must use the returned offsets,
 never a separately shortened display string.
 """
+from bisect import bisect_left
 from heapq import merge
 from hashlib import sha256
 import re
 import sqlite3
 from unicodedata import category, normalize
 
-from .literal import _CompactOffsets, _mapped
+from .literal import _AsciiOffsets, _CompactOffsets, _mapped
 from .thematic import _groups, _quote
 
 
@@ -38,8 +39,25 @@ def _cluster_end(raw, position):
     return position
 
 
+class _ReverseAsciiOffsets:
+    """Invert sparse ASCII boundaries on demand, without a per-character map."""
+
+    def __init__(self, offsets):
+        self.offsets = offsets
+
+    def __getitem__(self, position):
+        offsets = self.offsets
+        index = bisect_left(range(offsets.length + 1), position, key=offsets.__getitem__)
+        if index > offsets.length or offsets[index] != position:
+            raise KeyError(position)
+        return index
+
+
 def _reverse_offsets(offsets, length, check):
     """Invert cluster boundaries without recreating long-source dictionaries."""
+    if isinstance(offsets, _AsciiOffsets):
+        check()
+        return _ReverseAsciiOffsets(offsets)
     if not isinstance(offsets, _CompactOffsets):
         return {original: folded for folded, original in offsets.items()}
     result = _CompactOffsets(length)
@@ -77,7 +95,21 @@ def _lexical_focus(raw, start, end, query, budget, check):
         marker += '-'
     opening, closing = marker + '-OPEN\x1f', marker + '-CLOSE\x1f'
     index = sqlite3.connect(':memory:')
+    interrupted = None
+
+    def progress():
+        nonlocal interrupted
+        if interrupted is not None:
+            return 1
+        try:
+            check()
+        except BaseException as exc:
+            interrupted = exc
+            return 1
+        return 0
+
     try:
+        index.set_progress_handler(progress, 32)
         # Use the ranker's exact NFC/unicode61/phrase semantics. Native highlight
         # yields actual phrase occurrences, preserving order, adjacency and
         # repeated tokens; an unordered bag of query words is not sufficient.
@@ -138,6 +170,10 @@ def _lexical_focus(raw, start, end, query, budget, check):
             # are not joined into a fabricated short quotation.
             return (best[1], best[2]) if best[0] <= budget else best_single
         return first
+    except sqlite3.DatabaseError as exc:
+        if interrupted is not None:
+            raise interrupted from exc
+        raise
     finally:
         index.close()
 

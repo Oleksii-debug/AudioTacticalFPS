@@ -8,7 +8,7 @@ from carr_library.audio import ffmpeg as audio
 from carr_library.audio.clip_audio import mix_tracks
 from carr_library.audio.player import WavePlayer
 from carr_library.ui.audio_studio import AudioStudioDialog
-from test_res04_scene_native import tone
+from tests.audio.test_res04_scene_native import tone
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='POSIX dummy sink; native WinMM requires separate acceptance')

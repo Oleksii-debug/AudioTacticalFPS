@@ -72,13 +72,7 @@ class MetadataDialog(wx.Dialog):
     def __init__(self, parent, current, *, save, executor):
         tr = dialog_translator(parent, _UK)
         super().__init__(parent, title=tr('Edit book metadata'), size=(620, 650))
-        self.tr = tr
-        self.save = save
-        self.executor = executor
-        self.pending = False
-        self._save_token = None
-        self._closing = False
-        self.fields = {}
+        self._initialize_metadata_state(parent, save=save, executor=executor)
         layout = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(self, label=self.tr(
             'Title and authors apply to every edition of this work.\n'
@@ -101,6 +95,8 @@ class MetadataDialog(wx.Dialog):
                 control.SetMinSize((-1, 110))
             self.fields[key] = control
             layout.Add(control, 1 if multiline else 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        # Windows associates native edit controls with their preceding static label.
+        layout.Add(wx.StaticText(self, label=self.tr('Metadata save status')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName(self.tr('Metadata save status'))
         self.status.SetMinSize((-1, 64))
@@ -119,6 +115,16 @@ class MetadataDialog(wx.Dialog):
         self.SetMinSize((520, 590))
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.fields['title'].SetFocus()
+
+    def _initialize_metadata_state(self, parent, *, save, executor):
+        """Share save ownership with dialogs that build their own metadata form."""
+        self.tr = dialog_translator(parent, _UK)
+        self.save = save
+        self.executor = executor
+        self.pending = False
+        self._save_token = None
+        self._closing = False
+        self.fields = {}
 
     def _enabled(self, enabled):
         for control in (*self.fields.values(), self.save_button, self.cancel_button):
@@ -206,15 +212,26 @@ def edit_selected_book(frame):
         if identity is None:
             raise ValueError('Select a book in Books and Collections first.')
         current = library.edition_metadata(workspace, identity)
+        tab_selection = getattr(book, 'GetSelection', None)
+        opened_tab = tab_selection() if callable(tab_selection) else None
 
         def save(**values):
             return library.update_metadata(workspace, identity,
                 expected_metadata=current, **values)
 
         def current_view():
-            return (frame.library is library and frame.book is book and
-                    panel.workspace == workspace and panel.ready and
-                    frame._workspace() == workspace)
+            # Modal event loops and delayed callbacks can change the active view.
+            # Keep the committed write bound to its original edition, but never
+            # refresh or focus a different selection on return from the dialog.
+            try:
+                return (not getattr(frame, '_closing', False) and
+                        frame.library is library and frame.book is book and
+                        book.GetPage(1) is panel and panel.workspace == workspace and
+                        panel.ready and frame._workspace() == workspace and
+                        panel._selection() == selection and
+                        (opened_tab is None or tab_selection() == opened_tab))
+            except (RuntimeError, ValueError, IndexError):
+                return False
 
         dialog = MetadataDialog(frame, current, save=save, executor=frame.executor)
         if dialog.ShowModal() == wx.ID_OK:

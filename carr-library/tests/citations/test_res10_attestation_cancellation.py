@@ -36,7 +36,7 @@ def label(identity, locator):
 
 @pytest.mark.parametrize('route', ['lookup', 'asset', 'renderer', 'label',
                                     'label-text', 'unverified-text', 'nested-pdf'])
-@pytest.mark.parametrize('error', [InterruptedError, OSError])
+@pytest.mark.parametrize('error', [InterruptedError, TimeoutError, OSError])
 def test_review_callback_failure_kind(route, error):
     data = b'synthetic callback input, not a PDF'
     identity = Identity('a', 'e', sha256(data).hexdigest(), 'r')
@@ -52,8 +52,8 @@ def test_review_callback_failure_kind(route, error):
             locator = Locator('physical_page', 1)
         pdf = printed_label_guard('a', failure if route in ('label-text', 'unverified-text') else pdf,
                                   failure if route == 'label' else lambda *_: label(identity, locator))
-    if error is InterruptedError:
-        with pytest.raises(InterruptedError, match='synthetic interruption'):
+    if error in (InterruptedError, TimeoutError):
+        with pytest.raises(error, match='synthetic interruption'):
             pdf(identity, locator, raw_digest)
     else:
         assert pdf(identity, locator, raw_digest) is False
@@ -156,7 +156,7 @@ def test_text_source_binding_matrix(text_corpus, key, index, check):
             assert anchor.quote == raw[:-1]
 
 
-@pytest.mark.parametrize('error', [InterruptedError, OSError])
+@pytest.mark.parametrize('error', [InterruptedError, TimeoutError, OSError])
 @pytest.mark.parametrize('wrapped', [False, True])
 def test_text_resolver_failure_kind(text_corpus, error, wrapped):
     db, sources = text_corpus
@@ -166,8 +166,8 @@ def test_text_resolver_failure_kind(text_corpus, error, wrapped):
     if wrapped:
         attest = printed_label_guard(identity.workspace, attest, lambda *_: pytest.fail('not paginated'))
     load = historical_loader(db, identity.workspace, attest)
-    if error is InterruptedError:
-        with pytest.raises(InterruptedError):
+    if error in (InterruptedError, TimeoutError):
+        with pytest.raises(error):
             load(identity, locator)
     else:
         with pytest.raises(ValueError, match='unverified extraction'):

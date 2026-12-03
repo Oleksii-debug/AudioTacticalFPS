@@ -18,6 +18,7 @@ from .jobs import (ChunkCache, check_cancelled, checked_directory, file_identity
                    project_lock, publish_new, regular_file, sha256_file, verified_reader, _sync_directory)
 from .models import Clip, digest, number, MAX_CLIP_SECONDS
 from .production import PIPELINE_VERSION, parse_script
+from .studio_document import validate_output_settings
 
 
 MAX_SOURCE_BYTES = 8 * 1024 ** 3
@@ -43,9 +44,15 @@ class ClipClipboard:
             raise ValueError('Choose a clip copied in this project session.')
 
 
-def script_fingerprint(script, *, title, voice, language, input_kind, project_dir):
-    return digest({'script': script, 'title': title, 'voice': voice,
-                   'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())})
+def script_fingerprint(script, *, title, voice, language, input_kind, project_dir,
+                       scope=None, output_settings=None):
+    value = {'script': script, 'title': title, 'voice': voice,
+             'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())}
+    if scope is not None:
+        value['scope'] = scope
+    if output_settings:
+        value['output_settings'] = output_settings
+    return digest(value)
 
 
 def clip_directive(clip):
@@ -116,19 +123,23 @@ def _line_ending(line):
 
 class ClipEditor:
     def __init__(self, script, project_dir, *, title='Audio project', voice='sapi5:default',
-                 language='en', input_kind='script'):
+                 language='en', input_kind='script', scope=None, output_settings=None):
         if input_kind != 'script':
             raise ValueError('Choose Structured production script explicitly before editing clips.')
         self.root = checked_directory(project_dir)
         self.original = script
         self.title, self.voice, self.language, self.input_kind = title, voice, language, input_kind
+        self.output_settings = validate_output_settings({} if output_settings is None else output_settings)
         self.fingerprint = script_fingerprint(script, title=title, voice=voice,
-                                             language=language, input_kind=input_kind, project_dir=self.root)
+            language=language, input_kind=input_kind, project_dir=self.root,
+            scope=scope, output_settings=self.output_settings)
         # A deliberately blank structured project can begin as a clip chapter.
         self.script = script if script.strip() else '[duration 1]\n'
         self.ranges = []
         self.plan = parse_script(self.script, title=title, voice=voice, language=language,
                                  _ranges=self.ranges)
+        if self.output_settings:
+            self.plan = replace(self.plan, **self.output_settings)
         self.lines = self.script.splitlines(keepends=True)
         self.newline = next((_line_ending(line) for line in self.lines if _line_ending(line)), '\n')
 
@@ -168,7 +179,9 @@ class ClipEditor:
         for start, end, replacement in sorted(edits, reverse=True):
             lines[start:end] = replacement
         result = ''.join(lines)
-        parse_script(result, title=self.title, voice=self.voice, language=self.language)
+        plan = parse_script(result, title=self.title, voice=self.voice, language=self.language)
+        if self.output_settings:
+            replace(plan, **self.output_settings)
         return result
 
     def _append(self, scene_index, directive):

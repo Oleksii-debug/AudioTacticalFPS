@@ -24,13 +24,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE_TIMEOUT_SECONDS = 600
 # Explicitly reviewed synthetic TCP fixtures; do not authorize a directory or arbitrary host.
 LOOPBACK_SUITES = frozenset((
-    'tests/loopback/test_local_planning.py',
-    'tests/loopback/test_translation_local_adapter.py',
+    'tests/assistant/test_res06_durable_review_handoff.py',
+    'tests/assistant/test_res06_local_budget_review_handoff.py',
+    'tests/assistant/test_res06_local_wire_budget.py',
+    'tests/assistant/test_res06_music_profile_admission.py',
     'tests/assistant/test_res06_proposal_authority.py',
     'tests/assistant/test_res06_real_loopback_review.py',
+    'tests/assistant/test_res06_real_studio_production.py',
     'tests/assistant/test_res06_review_voice_loopback.py',
+    'tests/assistant/test_res06_script_disk_budget.py',
     'tests/assistant/test_res09_gateway_loopback.py',
     'tests/assistant/test_res09_runtime_probe_wire.py',
+    'tests/loopback/test_local_planning.py',
+    'tests/loopback/test_translation_local_adapter.py',
 ))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
 # per stream. Overshoot between polls is refused, never accepted as a pass.
@@ -303,10 +309,14 @@ class RejectExpectedFailures:
         if hasattr(report, 'wasxfail'):
             self.seen = True
 
+    def pytest_deselected(self, items):
+        if items and globals().get('REQUIRE_ALL_COLLECTED', False):
+            self.seen = True
+
 policy = RejectExpectedFailures()
 status = pytest.main(sys.argv[1:], plugins=[policy])
 if policy.seen:
-    print('FAIL: pytest reported XFAIL or XPASS', flush=True)
+    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)
     if status == pytest.ExitCode.OK:
         status = pytest.ExitCode.TESTS_FAILED
 raise SystemExit(status)
@@ -326,7 +336,10 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         env.pop(key, None)
     env['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
     if not installed:
-        env['PYTHONPATH'] = str(ROOT / 'src')
+        # Both declared source package roots must also be visible to child
+        # scripts launched outside the checkout (for example recovery probes).
+        # Installed acceptance remains isolated and never uses these paths.
+        env['PYTHONPATH'] = os.pathsep.join((str(ROOT / 'src'), str(ROOT)))
     # Native ONNX initialization can precede Python socket mocks or API opt-outs.
     # Apply the documented opt-out before starting any test interpreter.
     env.update(ORT_DISABLE_TELEMETRY='1', HF_HUB_DISABLE_TELEMETRY='1',
@@ -340,12 +353,12 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         with _report_directory(suite) as tmp:
             report = Path(tmp) / 'junit.xml'
             returncode = _run_test_process([
-                sys.executable, *(['-I', '-B'] if installed else []), '-c', PYTEST_CHILD,
+                sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD,
                 'numeric-loopback' if allow_loopback else 'offline',
                 'installed' if installed else 'source', str(ROOT),
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
-                '-o', 'xfail_strict=true', '-vv', '--durations=5', '--junitxml', str(report),
+                '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', str(path),
             ], env=env)

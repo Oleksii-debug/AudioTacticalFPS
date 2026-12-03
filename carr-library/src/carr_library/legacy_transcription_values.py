@@ -68,7 +68,9 @@ def settings(value=None):
 
 
 def _seconds(value):
-    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 30 * 86400:
+    # Check the numeric range before converting arbitrary JSON integers to float.
+    # Huge integers are invalid timestamps, not unhandled OverflowError cases.
+    if type(value) not in (int, float) or not 0 <= value <= 30 * 86400 or not math.isfinite(value):
         raise ValueError('The transcription worker returned an invalid timestamp.')
     return float(value)
 

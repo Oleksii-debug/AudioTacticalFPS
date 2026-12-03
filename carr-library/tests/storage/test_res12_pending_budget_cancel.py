@@ -88,7 +88,7 @@ def test_real_sqlite_plus_sidecars_budget(monkeypatch, tmp_path):
 ])
 def test_record_stop(monkeypatch, tmp_path, names, stop_after, expected_reads):
     reads = []
-    def read(path, maximum):
+    def read(path, maximum, *, cancelled):
         reads.append(path.name)
         return {'value': path.name}
     monkeypatch.setattr(pending, '_read', read, raising=False)
@@ -101,8 +101,58 @@ def test_record_stop(monkeypatch, tmp_path, names, stop_after, expected_reads):
 
 
 def test_records_backward_compatible(monkeypatch, tmp_path):
-    monkeypatch.setattr(pending, '_read', lambda path, max_bytes: path.name, raising=False)
+    monkeypatch.setattr(pending, '_read', lambda path, max_bytes, **kw: path.name, raising=False)
     monkeypatch.setattr(pending, '_decode', lambda x: x, raising=False)
     monkeypatch.setattr(pending, '_batch', lambda *a: None, raising=False)
     monkeypatch.setattr(pending, '_request', lambda *a: None, raising=False)
     assert pending._records(tmp_path, str(tmp_path), None, ['import-batches/a.json', 'import-requests/b.json', 'import-requests/reviews/c.json', 'imports.sqlite']) == ({'b': 'b.json'}, {'a': 'a.json'}, {'c': 'c.json'})
+
+
+
+@pytest.mark.parametrize('name', ['import-requests/a.json', 'import-batches/a.json', 'import-requests/reviews/a.json'])
+@pytest.mark.parametrize('mode', ['matching', 'same-size-different', 'length-different', 'stop-in-read', 'stop-before-decode'])
+def test_record_parse_bound_to_exact_manifest_bytes_and_live_stop(monkeypatch, tmp_path, name, mode):
+    from hashlib import sha256
+    path = tmp_path / name
+    path.parent.mkdir(parents=True)
+    original = b'{"value":"old"}\n'
+    replacement = {'same-size-different': b'{"value":"new"}\n',
+                   'length-different': b'{"value":"longer"}\n'}.get(mode, original)
+    path.write_bytes(replacement)
+    entry = {'filename': name, 'size_bytes': len(original), 'sha256': sha256(original).hexdigest()}
+    read = pending._read
+    decoded = []
+    stopping = False
+
+    def stop():
+        return stopping
+
+    def observed_read(path, maximum, *, cancelled):
+        nonlocal stopping
+        assert cancelled is stop
+        if mode == 'stop-in-read':
+            stopping = True
+        raw = read(path, maximum, cancelled=cancelled)
+        if mode == 'stop-before-decode':
+            stopping = True
+        return raw
+
+    decode = pending._decode
+    def observed_decode(raw):
+        decoded.append(raw)
+        return decode(raw)
+
+    monkeypatch.setattr(pending, '_read', observed_read)
+    monkeypatch.setattr(pending, '_decode', observed_decode)
+    monkeypatch.setattr(pending, '_request', lambda *args: None)
+    monkeypatch.setattr(pending, '_batch', lambda *args: None)
+    if mode == 'matching':
+        result = pending._records(tmp_path, str(tmp_path), None, [name], cancelled=stop, expected_files={name: entry})
+        assert sum(len(items) for items in result) == 1
+        assert decoded == [original]
+    else:
+        expected = InterruptedError if mode.startswith('stop') else ValueError
+        with pytest.raises(expected, match='cancelled' if mode.startswith('stop') else 'checksum mismatch'):
+            pending._records(tmp_path, str(tmp_path), None, [name], cancelled=stop, expected_files={name: entry})
+        assert not decoded
+    assert path.read_bytes() == replacement

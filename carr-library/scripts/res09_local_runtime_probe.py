@@ -107,12 +107,33 @@ def _observed_json(raw):
                       parse_constant=reject_constant)
 
 
+def _wire_json(raw):
+    if type(raw) is not bytes or not 0 < len(raw) <= 1024 * 1024:
+        raise ValueError('Observed response exceeds its wire budget.')
+    return _observed_json(raw)
+
+
+def _wire_text(value, maximum, *, empty=False):
+    if (type(value) is not str or len(value) > maximum or '\x00' in value
+            or (not empty and not value.strip())):
+        raise ValueError('Invalid observed text.')
+    return value.encode('utf-8', errors='strict')
+
+
+def _wire_language(value):
+    if (type(value) is not str or value.casefold() == 'auto'
+            or not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}', value)):
+        raise ValueError('Invalid observed language declaration.')
+    return value
+
+
 def response_evidence(raw):
-    """Observe hashes without changing the gateway's response or error handling."""
+    """Observe hashes for the probe's explicit pair, never auto-detection."""
     try:
-        value = _observed_json(raw)
-        translated = value['translatedText']
-        text_hash = digest(translated.encode('utf-8')) if type(translated) is str else None
+        value = _wire_json(raw)
+        if type(value) is not dict or set(value) != {'translatedText'}:
+            raise ValueError('Invalid explicit-pair response shape.')
+        text_hash = digest(_wire_text(value['translatedText'], 200000))
     except (UnicodeError, ValueError, TypeError, KeyError, RecursionError):
         text_hash = None
     return digest(raw), text_hash
@@ -124,14 +145,30 @@ def catalog_digest(rows):
 
 
 def discovery_evidence(raw):
-    """Independently normalize the observed wire catalog, retaining hashes only."""
+    """Independently validate the bounded wire catalog, retaining hashes only."""
     try:
-        value = _observed_json(raw)
-        if type(value) is not list or any(type(row) is not dict or set(row) != {'code', 'name', 'targets'}
-                                           for row in value):
+        value = _wire_json(raw)
+        if type(value) is not list or not 1 <= len(value) <= 1000:
             raise ValueError('Invalid discovery shape.')
-        catalog_hash = catalog_digest([{'language': row['code'], 'name': row['name'], 'targets': row['targets']}
-                                       for row in value])
+        rows, codes, folded_codes, targets_seen = [], set(), set(), set()
+        for row in value:
+            if type(row) is not dict or set(row) != {'code', 'name', 'targets'}:
+                raise ValueError('Invalid discovery row.')
+            code = _wire_language(row['code'])
+            _wire_text(row['name'], 512, empty=True)
+            targets = row['targets']
+            if type(targets) is not list or len(targets) > 1000:
+                raise ValueError('Invalid target inventory.')
+            checked = [_wire_language(target) for target in targets]
+            if code.casefold() in folded_codes or len({target.casefold() for target in checked}) != len(checked):
+                raise ValueError('Duplicate language or target.')
+            codes.add(code)
+            folded_codes.add(code.casefold())
+            targets_seen.update(checked)
+            rows.append({'language': code, 'name': row['name'], 'targets': checked})
+        if not targets_seen <= codes:
+            raise ValueError('Undeclared target language.')
+        catalog_hash = catalog_digest(rows)
     except (UnicodeError, ValueError, TypeError, RecursionError):
         catalog_hash = None
     return digest(raw), catalog_hash
@@ -303,8 +340,10 @@ def verify_export_details(folder, job, parts, section_parts):
             'Structured HTML derivative changed.')
 
 
-def run(origin_url, model_label, output):
+def run(origin_url, model_label, output, *, quality_review=False):
     origin(origin_url)
+    if quality_review:
+        import res09_quality_cases as quality
     from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_state import job_parts
@@ -313,9 +352,13 @@ def run(origin_url, model_label, output):
     from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
 
     from carr_library import providers
-    from carr_library.assistant import translation, translation_state, translation_structure, translation_local
+    from carr_library.assistant import (translation, translation_state, translation_structure,
+                                        translation_local, translation_literals)
     module_hashes = {module.__name__: digest(Path(module.__file__).read_bytes()) for module in
-                     (providers, translation, translation_state, translation_structure, translation_local)}
+                     (providers, translation, translation_state, translation_structure, translation_local, translation_literals)}
+    module_hashes['res09_local_runtime_probe'] = digest(Path(__file__).read_bytes())
+    if quality_review:
+        module_hashes[quality.__name__] = digest(Path(quality.__file__).read_bytes())
     output = output.absolute()
     output.mkdir(mode=0o700)  # Never overwrite prior evidence.
     results = []
@@ -341,7 +384,10 @@ def run(origin_url, model_label, output):
             started = monotonic()
             workspace = source_app.create_workspace('Synthetic RES09 ' + source)
             sources, selection = [], []
-            for title, text in zip(('Synthetic note', 'Synthetic long document'), FIXTURES[source]):
+            texts = FIXTURES[source]
+            if quality_review:
+                texts = (texts[0] + '\n' + quality.render_cases(source), texts[1])
+            for title, text in zip(('Synthetic note', 'Synthetic long document'), texts):
                 book = source_app.add_text(workspace, title, text)
                 sources.append((book, source_app.assets.resolve(book['asset']), text.encode('utf-8')))
                 selection.append(dict(workspace=workspace, edition=book['edition'], first=1, last=None, kind='document'))
@@ -411,12 +457,23 @@ def run(origin_url, model_label, output):
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
             files = verify_export(folder, job)
             verify_export_details(folder, job, parts, section_parts)
+            quality_file = None
+            if quality_review:
+                payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
+                review = quality.collect_review(payload['documents'][0]['sections'], source)
+                path = output / ('quality-review-' + source + '-' + target + '.json')
+                with path.open('x', encoding='utf-8') as stream:
+                    json.dump(review, stream, ensure_ascii=False, indent=2, allow_nan=False)
+                    stream.write('\n')
+                quality_file = dict(path=path.name, sha256=digest(path.read_bytes()), cases=len(review['cases']))
             results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
                                 observed_response_sha256=[raw for raw, _ in transport.translation_responses[response_baseline:]],
                                 retained_sources=retained,
                                 negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
                                 files=files, elapsed_seconds=round(monotonic()-started, 3)))
+            if quality_file is not None:
+                results[-1]['quality_review'] = quality_file
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
     report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
                   directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,
@@ -436,8 +493,11 @@ def main(argv=None):
     parser.add_argument('--model-label', required=True, help='Operator label, NOT weight attestation.')
     parser.add_argument('--output', required=True, type=Path, help='New evidence directory; must not exist.')
     parser.add_argument('--allow-loopback', action='store_true', required=True, help='Send only the embedded synthetic fixtures.')
+    parser.add_argument('--quality-review', action='store_true',
+                        help='Include frozen bilingual synthetic cases; emit review sheets, not a quality verdict.')
     args = parser.parse_args(argv)
-    print(json.dumps(run(args.origin, args.model_label, args.output), ensure_ascii=False, indent=2))
+    print(json.dumps(run(args.origin, args.model_label, args.output, quality_review=args.quality_review),
+                     ensure_ascii=False, indent=2))
     return 0
 
 

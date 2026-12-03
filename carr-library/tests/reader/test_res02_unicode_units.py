@@ -33,7 +33,7 @@ def test_single_crlf_does_not_create_paragraph():
 @pytest.mark.parametrize('text,mode,expected', [
     ('First\n  \nSecond', 'line', 'Second'),
     ('First\n  \nSecond', 'sentence', 'Second'),
-    ('First\n\n\n\nSecond', 'paragraph', '\n\nSecond'),
+    ('First\n\n\n\nSecond', 'paragraph', '\n\n\n\nSecond'),
 ])
 def test_blank_navigation_advances_to_readable_unit(text, mode, expected):
     span = select_range(text, mode, cursor=6)

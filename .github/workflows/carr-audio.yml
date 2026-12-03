@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-audio.yml
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']
     paths:
       - carr-library/**
       - .github/workflows/carr-audio.yml
@@ -25,8 +25,13 @@ concurrency:
 jobs:
   windows-audio:
     name: Windows / actual SAPI / FFmpeg / native Studio
+    # This additional source-only event has its own focused job below. Every
+    # previously supported push, pull request and dispatch keeps the full job.
+    if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/resonance/res02-controls-')) }}
     runs-on: windows-2022
-    timeout-minutes: 40
+    # The complete native audio selection outgrew the former 40-minute job.
+    # Retain every test and each per-process timeout; budget the complete run.
+    timeout-minutes: 90
     defaults:
       run:
         shell: pwsh
@@ -73,6 +78,12 @@ jobs:
           git rev-parse HEAD
           & $binary -version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require native MP3 decoded boundaries before the full audio selection
+        timeout-minutes: 15
+        run: |
+          python scripts/ci_check.py --jobs 3 tests/audio/test_res04_mp3_gapless.py tests/audio/test_res04_mp3_boundary.py tests/audio/test_res03_chapter_metadata.py 2>&1 | Tee-Object audio-ci-results/native-mp3-boundaries.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Verify real offline SAPI output, native controls and OS credential vault
         run: |
           python -I scripts/windows_audio_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audio.txt
@@ -110,7 +121,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require recording state and native-control contracts without skips
-        timeout-minutes: 10
+        # 584b65e5 completed 80/81 suites before the old aggregate step cap.
+        # Individual required-suite deadlines and zero-skip policy stay intact.
+        timeout-minutes: 20
         run: |
           python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/audio/test_capture_ownership.py tests/audio/test_owned_audio_processes.py tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/ui/test_recording_dialog.py tests/ui/test_operation_progress.py tests/ui/test_audio_clips.py tests/ui/test_audio_publication.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_publication_fsync.py tests/audio/test_clips.py tests/audio/test_effect_editing.py tests/ui/test_audio_effect_editing.py tests/audio/test_master_effects.py tests/reader/test_live_speech.py tests/ui/test_live_reading.py tests/storage/test_live_reading_backup.py tests/storage/test_optional_backup_roots.py tests/reader/test_media_overlay.py tests/reader/test_publication_state.py tests/ui/test_media_overlay.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/reader/test_pacing.py tests/ui/test_paced_reading.py tests/ui/test_paced_reader_hooks.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/reader/test_speech_normalization.py tests/ui/test_speech_preparation.py tests/ui/test_speech_preparation_hooks.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_plans.py tests/storage/test_book_audio_backup.py tests/ui/test_book_batch_dialog.py tests/conversion/test_calibre_selection.py tests/conversion/test_calibre_process_ownership.py tests/assistant/test_typed_local_tools.py tests/assistant/test_scheduling.py tests/assistant/test_scheduling_cli.py tests/assistant/test_scheduling_handlers.py tests/storage/test_scoped_locator_capacity.py tests/packaging/test_library_corpus_benchmark.py tests/audio/test_book_batch.py tests/assistant/test_translation_structure.py tests/ui/test_translation_structure.py tests/test_translation_cli.py tests/storage/test_translation_structure_backup.py tests/test_open_existing_library.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object audio-ci-results/strict-recording-controls.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -152,7 +165,15 @@ jobs:
 
       - name: Run provider safety, source integrity and audio recovery regressions
         run: |
-          python scripts/ci_audio_check.py -vv -rs --durations=20 --tb=short -o faulthandler_timeout=90 --junitxml=audio-ci-results/audio-source.xml tests/assistant tests/audio tests/reader/test_narration_text.py tests/ui/test_audio_studio.py tests/ui/test_audio_playback_controls.py tests/ui/test_api_connections.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_audio_cli.py --import-mode=importlib
+          python scripts/ci_audio_check.py -vv -rs --durations=20 --tb=short -o faulthandler_timeout=90 --junitxml=audio-ci-results/audio-source.xml tests/assistant tests/audio tests/reader/test_narration_text.py tests/ui/test_audio_studio.py tests/ui/test_audio_playback_controls.py tests/ui/test_api_connections.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_audio_cli.py --import-mode=importlib 2>&1 | ForEach-Object {
+            $line = [string]$_
+            if ($line.StartsWith('CASE_START ')) {
+              $line.Substring(0, [Math]::Min(512, $line.Length)) | Set-Content -LiteralPath audio-ci-results/audio-source-last-start.txt -Encoding utf8
+            } elseif ($line.StartsWith('CASE_END ')) {
+              $line.Substring(0, [Math]::Min(512, $line.Length)) | Set-Content -LiteralPath audio-ci-results/audio-source-last-end.txt -Encoding utf8
+            }
+            $_
+          }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the installed library still works
         run: |
@@ -165,5 +186,93 @@ jobs:
         with:
           name: carr-audio-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: carr-library/audio-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  windows-reader-source:
+    name: Windows / reader controls / actual SAPI / exact source
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/resonance/res02-controls-') }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact reader event source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record source identity and install test dependencies only
+        id: reader-runtime
+        timeout-minutes: 6
+        run: |
+          New-Item -ItemType Directory -Force reader-ci-results | Out-Null
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '${{ github.sha }}') { throw 'Reader checkout differs from the event source.' }
+          $actual | Set-Content reader-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content reader-ci-results/product-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pathlib,subprocess,sys,tomllib; project=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],'pytest==9.0.2','wxPython==4.2.4','comtypes==1.5.0'])" 2>&1 | Tee-Object reader-ci-results/dependency-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check 2>&1 | Tee-Object reader-ci-results/dependency-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content reader-ci-results/packages.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,os,pathlib,platform,sqlite3,struct,sys,wx,carr_library,bootstrap; source=pathlib.Path('src').resolve(); actual=pathlib.Path(carr_library.__file__).resolve(); bootstrap_source=pathlib.Path('bootstrap').resolve(); bootstrap_actual=pathlib.Path(bootstrap.__file__).resolve(); assert os.name=='nt' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); assert actual.is_relative_to(source), actual; assert bootstrap_actual.is_relative_to(bootstrap_source), bootstrap_actual; print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version(),package=str(actual),bootstrap=str(bootstrap_actual),mode='source',product_installed=False)))" | Tee-Object reader-ci-results/native-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the existing pinned FFmpeg test runtime
+        id: reader-audio
+        timeout-minutes: 6
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-reader-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin | ConvertTo-Json | Set-Content reader-ci-results/ffmpeg-pin.json
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object reader-ci-results/ffmpeg-verification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Require reader, cursor, command and actual SAPI source regressions
+        if: ${{ !cancelled() && steps.reader-audio.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py 2>&1 | Tee-Object reader-ci-results/reader-source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise the actual Windows reader and SAPI from this source
+        if: ${{ !cancelled() && steps.reader-audio.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object reader-ci-results/native-live-reading.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve reader evidence without audio or runtime payloads
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-reader-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/reader-ci-results/
           if-no-files-found: warn
           retention-days: 7

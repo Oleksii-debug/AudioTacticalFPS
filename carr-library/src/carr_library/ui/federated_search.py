@@ -49,24 +49,68 @@ def default_libraries(libraries, active):
     return tuple(row.id for row in libraries if row.id == current)
 
 
-def result_label(hit, library_label=None):
+def result_label(hit, library_label=None, language='en'):
     from .search_result_notices import edition_display
     row = hit.result
-    status = 'Verified source' if row.verified is True else 'Unverified extraction'
+    status = search_caption('Verified source' if row.verified is True else 'Unverified extraction', language)
     # Native list rows stay one line; the details preserve the complete values.
     return ' | '.join(' '.join(str(value).split()) for value in
                       (hit.library_name if library_label is None else library_label,
-                       row.title, row.author, edition_display(row.edition), row.page, status))
+                       row.title, row.author, edition_display(row.edition, language), row.page, status))
 
 
 def result_details(hit, language='en'):
     from .search_result_notices import edition_display, factual_support_notice, source_verification_notice
+
+    def caption(text):
+        return search_caption(text, language)
+
     row = hit.result
     status = source_verification_notice(row.verified is True, language)
-    return '\n\n'.join((f'Library: {hit.library_name}\nLibrary identifier: {row.workspace}',
-        status, factual_support_notice(language), f'Title: {row.title}\nAuthor: {row.author}\nEdition: {edition_display(row.edition, language)}'
-        f'\nSource location: {row.page}', 'Source excerpt:\n' + row.quote,
-        'Citation:\n' + row.citation, 'Retrieval information:\n' + (row.reason or 'Source match')))
+    return '\n\n'.join((f'{caption("Library")}: {hit.library_name}\n{caption("Library identifier")}: {row.workspace}',
+        status, factual_support_notice(language),
+        f'{caption("Title")}: {row.title}\n{caption("Author")}: {row.author}\n{caption("Edition")}: {edition_display(row.edition, language)}'
+        f'\n{caption("Source location")}: {row.page}', caption('Source excerpt') + ':\n' + row.quote,
+        caption('Citation') + ':\n' + row.citation,
+        caption('Retrieval information') + ':\n' + (row.reason or caption('Source match'))))
+
+
+def result_summary(session, names, limit, page, notices, language='en'):
+    """Localize only presentation templates, never source names or service notices."""
+    def label(text):
+        return search_caption(text, language)
+    counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}' for group in session.groups)
+    text = label('{total} results. {counts}. Up to {limit} results per library. '
+                 'Results are grouped by selected library, not ranked across libraries.').format(
+                     total=len(session.hits), counts=counts, limit=limit)
+    if page is not None:
+        text += label(' This request inspected {segments} segments in {scanned} of {selected} selected libraries. '
+                      'Relevance is local to each bounded source window. ').format(
+                          segments=page.scanned_segments, scanned=page.scanned_libraries,
+                          selected=page.selected_libraries)
+        text += label('Choose Next source page to continue; an empty page is not exhaustion.'
+                      if page.next_cursor else 'All selected source windows have been searched.')
+    if any(hit.result.verified is not True for hit in session.hits):
+        text += label(' Unverified extraction is labelled and cannot be saved as a quotation.')
+    if notices:
+        text += '\n' + '\n'.join(dict.fromkeys(notices))
+    return text
+
+
+def context_presentation(hit, value, verified, language='en'):
+    """Keep every original page and unverified preview intact, with localized labels."""
+    from .search_result_notices import source_verification_notice
+    def label(text):
+        return search_caption(text, language)
+    header = f"{label('Library')}: {hit.library_name}\n{label('Library identifier')}: {hit.result.workspace}\n\n"
+    if verified:
+        # Each original page stays a distinct labelled section;
+        # source text is never stitched into a synthetic quotation.
+        sections = [label('Original context page {number}').format(number=number) +
+                    f'\n{page.citation}\n\n{page.raw_text}' for number, page in enumerate(value.pages, 1)]
+        return label('Verified original source context'), header + '\n\n'.join(sections)
+    return (label('Unverified extracted source text'),
+            header + source_verification_notice(False, language) + '\n\n' + value)
 
 
 def _topic_labels(topics, workspace):
@@ -294,24 +338,11 @@ class SearchCenter:
                 labels = scope_labels((group.workspace, None, group.library_name)
                                       for group in session.groups)
                 names = dict(zip(session.workspaces, labels))
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
                 self.view.show_results(tuple(
-                    f'{number}. {result_label(hit, names[hit.workspace])}'
+                    f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
-                counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}'
-                                   for group in session.groups)
-                text = (f'{len(self.rows)} results. {counts}. '
-                        f'Up to {options.limit_per_library} results per library. '
-                        'Results are grouped by selected library, not ranked across libraries.')
-                if page is not None:
-                    text += (f' This request inspected {page.scanned_segments} segments in '
-                             f'{page.scanned_libraries} of {page.selected_libraries} selected libraries. '
-                             'Relevance is local to each bounded source window. ')
-                    text += ('Choose Next source page to continue; an empty page is not exhaustion.'
-                             if page.next_cursor else 'All selected source windows have been searched.')
-                if any(hit.result.verified is not True for hit in self.rows):
-                    text += ' Unverified extraction is labelled and cannot be saved as a quotation.'
-                if notices:
-                    text += '\n' + '\n'.join(dict.fromkeys(notices))
+                text = result_summary(session, names, options.limit_per_library, page, notices, language)
                 self.view.report(text, focus=not self.rows)
                 if self.rows:
                     self.view.select(0)
@@ -340,18 +371,8 @@ class SearchCenter:
                 return method(hit, cancelled=self._cancelled)
 
             def done(value):
-                header = f'Library: {hit.library_name}\nLibrary identifier: {hit.result.workspace}\n\n'
-                if verified:
-                    # Each original page stays a distinct labelled section;
-                    # source text is never stitched into a synthetic quotation.
-                    sections = [f'Original context page {number}\n{page.citation}\n\n{page.raw_text}'
-                                for number, page in enumerate(value.pages, 1)]
-                    text = header + '\n\n'.join(sections)
-                    title = 'Verified original source context'
-                else:
-                    title = 'Unverified extracted source text'
-                    text = (header + 'UNVERIFIED EXTRACTION — independent review required. '
-                            'Verified quotation copying and saving are unavailable.\n\n' + value)
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
+                title, text = context_presentation(hit, value, verified, language)
                 self.dialogs.show(self.view.parent, title, text)
                 if self._same_result(hit, epoch):
                     self.view.focus_results()
@@ -362,6 +383,9 @@ class SearchCenter:
         except Exception as exc:
             self._report_error(exc)
 
+    def _action_caption(self, text, **values):
+        return search_caption(text, getattr(self.frame, 'ui_language', 'en')).format(**values)
+
     def copy(self, field):
         try:
             if field not in ('quote', 'citation'):
@@ -371,8 +395,9 @@ class SearchCenter:
 
             def done(text):
                 persisted = self.view.copy_text(text)
-                suffix = '' if persisted else ' Keep the application open while pasting.'
-                self.view.report(f'{field.capitalize()} copied from {hit.library_name}.' + suffix)
+                suffix = '' if persisted else self._action_caption(' Keep the application open while pasting.')
+                template = 'Quote copied from {library}.' if field == 'quote' else 'Citation copied from {library}.'
+                self.view.report(self._action_caption(template, library=hit.library_name) + suffix)
                 self.view.focus_results()
 
             self._job('Verifying selected ' + field, lambda: self.service.copy(
@@ -387,13 +412,14 @@ class SearchCenter:
 
             def choose(topics):
                 if not topics:
-                    self.view.report(f'No active topics in {hit.library_name}. '
-                                     'Create a topic in that library before saving.', focus=True)
+                    self.view.report(self._action_caption('No active topics in {library}. '
+                                     'Create a topic in that library before saving.', library=hit.library_name), focus=True)
                     return
-                index = self.dialogs.choose(self.view.parent, 'Save quotation to a topic',
-                    f'Choose a topic in the source library: {hit.library_name}', _topic_labels(topics, hit.workspace))
+                index = self.dialogs.choose(self.view.parent, self._action_caption('Save quotation to a topic'),
+                    self._action_caption('Choose a topic in the source library: {library}', library=hit.library_name),
+                    _topic_labels(topics, hit.workspace))
                 if index is None:
-                    self.view.report('Saving the quotation was cancelled.')
+                    self.view.report(self._action_caption('Saving the quotation was cancelled.'))
                     self.view.focus_results()
                     return
                 if not self._same_result(hit, epoch):
@@ -401,10 +427,11 @@ class SearchCenter:
                 if type(index) is not int or not 0 <= index < len(topics):
                     raise ValueError('Choose a topic from the source library')
                 topic = topics[index]
-                note = self.dialogs.text(self.view.parent, 'Quotation note',
-                    f'Optional research note for {hit.library_name} / {topic.name}', multiline=True)
+                note = self.dialogs.text(self.view.parent, self._action_caption('Quotation note'),
+                    self._action_caption('Optional research note for {library} / {topic}',
+                                         library=hit.library_name, topic=topic.name), multiline=True)
                 if note is None:
-                    self.view.report('Saving the quotation was cancelled.')
+                    self.view.report(self._action_caption('Saving the quotation was cancelled.'))
                     self.view.focus_results()
                     return
                 if not self._same_result(hit, epoch):
@@ -418,10 +445,11 @@ class SearchCenter:
                                                  cancelled=self._cancelled)
 
                 def saved(_):
-                    text = f'Quotation saved to {hit.library_name} / {topic.name}.'
+                    text = self._action_caption('Quotation saved to {library} / {topic}.',
+                                                library=hit.library_name, topic=topic.name)
                     if self.frame.cancel_event.is_set():
-                        text += ' Cancellation arrived after saving finished.'
-                    self.view.report(text + ' Open or refresh that topic to view it.')
+                        text += self._action_caption(' Cancellation arrived after saving finished.')
+                    self.view.report(text + self._action_caption(' Open or refresh that topic to view it.'))
                     self.view.focus_results()
 
                 self._job('Saving verified quotation', write, saved, epoch=epoch, hit=hit, saved=True)

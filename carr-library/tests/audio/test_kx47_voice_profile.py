@@ -1,6 +1,7 @@
 """Actual child and publication tests with a synthetic KX-47 protocol peer."""
 
 from hashlib import sha256
+from pathlib import Path
 from struct import pack
 import shutil
 import subprocess
@@ -12,6 +13,11 @@ from zipfile import ZipFile
 import pytest
 
 from carr_library.audio import kx47_voice_profile as module
+
+
+def _reviewed_python():
+    # The CI interpreter may be a symlink; production rejects linked runtime assets.
+    return str(Path(sys.executable).resolve(strict=True))
 
 
 TOOLKIT = """
@@ -29,17 +35,6 @@ def npy(dtype, shape, raw):
 RATE = 22050
 assert os.environ['OMP_NUM_THREADS'] == os.environ['OMP_THREAD_LIMIT'] == '1'
 
-class Signal:
-    def __mul__(self, value):
-        return self
-    def round(self):
-        return self
-    def astype(self, dtype):
-        assert dtype == '<i2'
-        return self
-    def tobytes(self):
-        return b'\\x10\\x01' * 44100
-
 class CrossLanguageVoice:
     def __init__(self, threads):
         assert threads == 1
@@ -53,7 +48,8 @@ class CrossLanguageVoice:
         app = self.engine.models / 'OpenVoiceV2'
         assert (app / 'tone_converter.deterministic.onnx').read_bytes() == b'test converter'
         assert not (app / 'tone_converter.fp32.onnx').exists()
-        return Signal()
+        import numpy as np
+        return np.full(44100, 272 / 32767, dtype=np.float32)
 
 def decode_audio(path, seconds):
     assert seconds == 600
@@ -93,13 +89,13 @@ def test_local_child_enrolls_and_applies_exact_saved_profile(input_data):
     root, recording, profile = input_data
     input_before = recording.read_bytes()
     phases = []
-    enrolled = module.create_voice_profile(root, [recording], profile, python=sys.executable,
+    enrolled = module.create_voice_profile(root, [recording], profile, python=_reviewed_python(),
                                            progress=phases.append)
     assert enrolled['inputs_sha256'] == [sha256(input_before).hexdigest()]
     assert enrolled['sha256'] == sha256(profile.read_bytes()).hexdigest()
     assert len(phases) == 2 and 'OpenVoice' in phases[-1]
     output = profile.with_suffix('.wav')
-    transferred = module.transfer_voice_profile(root, recording, profile, output, python=sys.executable)
+    transferred = module.transfer_voice_profile(root, recording, profile, output, python=_reviewed_python())
     assert transferred['inputs_sha256'] == [enrolled['inputs_sha256'][0], enrolled['sha256']]
     assert transferred['sha256'] == sha256(output.read_bytes()).hexdigest()
     assert transferred['runtime_model']['weights'] == {
@@ -123,10 +119,10 @@ def test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile(input
     root, recording, embedding = input_data
     from_recordings = len(extra_languages) > 16
     if not from_recordings:
-        module.create_voice_profile(root, [recording], embedding, python=sys.executable)
+        module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
     original_paths = module._runtime_files
     monkeypatch.setattr(module, '_runtime_files',
-                        lambda selected, python, cancelled: original_paths(selected, sys.executable, cancelled))
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
 
     spoken = []
 
@@ -203,18 +199,18 @@ def test_modified_toolkit_cannot_start(input_data, monkeypatch):
     (root / 'Інструменти' / 'перенести_голос.py').write_text('invalid replacement')
     monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unreviewed launch'))
     with pytest.raises(ValueError, match='reviewed OpenVoice script'):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable)
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python())
     assert not profile.exists()
 
 
 def test_enrollment_rejects_an_encoder_changed_since_review(input_data, monkeypatch):
     root, recording, profile = input_data
-    expected = module.openvoice_transfer_identity(root, python=sys.executable)
+    expected = module.openvoice_transfer_identity(root, python=_reviewed_python())
     expected['weights'] = {module._ENCODER: expected['weights'][module._ENCODER]}
     (root / 'Моделі' / 'OpenVoiceV2' / module._ENCODER).write_bytes(b'changed encoder')
     monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unreviewed enrollment'))
     with pytest.raises(ValueError, match='runtime changed'):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable, expected_runtime=expected)
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python(), expected_runtime=expected)
     assert not profile.exists()
 
 
@@ -225,13 +221,13 @@ def test_rejects_a_reference_the_toolkit_would_truncate_and_unbounded_profile(in
         stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
         stream.writeframes(b'\x10\x01' * (8000 * 61))
     with pytest.raises(ValueError, match='up to 60 seconds'):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable)
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python())
     with ZipFile(profile, 'w') as archive:
         archive.writestr('version.npy', b'version')
         archive.writestr('speaker.npy', b'X' * 4097)
     with pytest.raises(ValueError, match='bounded KX-47'):
         module.transfer_voice_profile(root, recording, profile, recording.with_name('output.wav'),
-                                      python=sys.executable)
+                                      python=_reviewed_python())
 
 
 @pytest.mark.parametrize('stop', [False, True])
@@ -250,7 +246,7 @@ def test_stop_and_competing_publication_preserve_selected_files(input_data, monk
 
     monkeypatch.setattr(module, 'run_engine', run_then_change)
     with pytest.raises(InterruptedError if stop else FileExistsError):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable,
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python(),
                                     cancelled=stopped.is_set)
     if stop:
         assert not profile.exists()
@@ -315,3 +311,51 @@ def test_worker_rejects_unverified_or_oversized_script(input_data, oversized):
     assert result.returncode != 0
     assert 'reviewed KX-47 script changed' in result.stderr
     assert not profile.exists()
+
+
+def _silent_pcm(path, width, channels):
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((channels, width, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes((b'\x80' if width == 1 else b'\x00' * width) * channels * 16000)
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_silent_recording_cannot_reach_model_copy(input_data, monkeypatch, action, width, channels):
+    root, recording, profile = input_data
+    python = _reviewed_python()
+    if action == 'transfer':
+        module.create_voice_profile(root, [recording], profile, python=python)
+    _silent_pcm(recording, width, channels)
+    original = recording.read_bytes()
+    output = profile.with_name('rejected.npz' if action == 'enroll' else 'rejected.wav')
+    monkeypatch.setattr(module, '_capture_models', lambda *a, **k: pytest.fail('Silent reference reached model copy'))
+    with pytest.raises(ValueError, match='silent'):
+        if action == 'enroll':
+            module.create_voice_profile(root, [recording], output, python=python)
+        else:
+            module.transfer_voice_profile(root, recording, profile, output, python=python,
+                expected_profile_sha256=sha256(profile.read_bytes()).hexdigest())
+    assert recording.read_bytes() == original
+    assert not output.exists() and not list(recording.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_silent_staged_transfer_output_is_not_published(input_data, monkeypatch, width, channels):
+    root, recording, profile = input_data
+    python = _reviewed_python()
+    module.create_voice_profile(root, [recording], profile, python=python)
+    source_before, profile_before = recording.read_bytes(), profile.read_bytes()
+    output = profile.with_suffix('.wav')
+
+    def silent_worker(*args, output, **kwargs):
+        _silent_pcm(output, width, channels)
+
+    monkeypatch.setattr(module, 'run_engine', silent_worker)
+    with pytest.raises(ValueError, match='silent'):
+        module.transfer_voice_profile(root, recording, profile, output, python=python,
+            expected_profile_sha256=sha256(profile_before).hexdigest())
+    assert recording.read_bytes() == source_before and profile.read_bytes() == profile_before
+    assert not output.exists() and not list(recording.parent.glob('.kx47-*'))

@@ -255,3 +255,87 @@ def test_busy_or_closed_host_cannot_start_check(module, problem):
     module.open_catalog_quality(frame)
     assert not frame.jobs
     assert frame.reports or problem == 'closing'
+
+
+@pytest.mark.parametrize('language, summary, filter_name, empty', [
+    ('uk', 'Видань джерел: 2', 'Фільтр проблем каталогу', 'Немає видань'),
+    ('en', '2 source editions', 'Catalog issue filter', 'No editions match'),
+])
+def test_catalog_quality_dialog_localizes_without_changing_identity(module, snapshot, language, summary, filter_name, empty):
+    parent = SimpleNamespace(ui_language=language)
+    dialog = module.CatalogQualityDialog(parent, snapshot, can_edit=True)
+    assert summary in dialog.summary.value
+    assert dialog.filter.name == filter_name
+    assert 'Same title' in dialog.results.items[0] and 'Олена' in dialog.results.items[0]
+    assert dialog.collection_ids == [None, 'c']
+    assert 'Research' in dialog.collection.items[1]
+    dialog.results.SetSelection(1)
+    dialog.on_selection()
+    assert 'e2' in dialog.details.value and 'Revised' in dialog.details.value
+    dialog.on_edit()
+    assert dialog.edit_edition_id == 'e2'
+    dialog.filter.SetSelection(dialog.category_ids.index('missing_title'))
+    dialog.on_filter()
+    assert empty in dialog.status.value and not dialog.edit.enabled
+
+
+@pytest.mark.parametrize('category, reason, expected', [
+    ('missing_title', 'No title is recorded for this work.', 'не записано назву'),
+    ('missing_authors', 'Author metadata is missing or incomplete. Unknown authors should remain unknown.', 'Метадані авторів'),
+    ('missing_language', 'No language is recorded for this edition.', 'не записано мову'),
+    ('unfiled', 'This edition is not assigned to any active collection.', 'активної колекції'),
+    ('possible_duplicate', 'Possible duplicate metadata: title, authors in the same order, and language '
+     'match after Unicode, letter-case and whitespace normalization. '
+     'This is a tentative review hint. Different editions, volumes and source files '
+     'remain separate; matching metadata does not establish that they are the same work.', 'не доводить'),
+])
+def test_known_catalog_quality_reasons_localize(module, snapshot, category, reason, expected):
+    row = snapshot.editions[0]
+    issue = QualityIssue(category, (row.edition_id,), reason)
+    tr = module.dialog_translator(SimpleNamespace(ui_language='uk'), module._UK)
+    assert expected in module.issue_details(snapshot, row, (issue,), tr)
+    assert reason in module.issue_details(snapshot, row, (issue,))
+
+
+def test_asset_reason_preserves_digest_and_unknown_diagnostic(module, snapshot):
+    row = snapshot.editions[0]
+    tr = module.dialog_translator(SimpleNamespace(ui_language='uk'), module._UK)
+    reason = module._ASSET_REASON.format(digest=row.asset)
+    issue = QualityIssue('same_asset', (row.edition_id,), reason)
+    details = module.issue_details(snapshot, row, (issue,), tr)
+    assert 'не перевіряла' in details and row.asset in details
+    unknown = 'Original diagnostic {unchanged} & Unicode'
+    assert unknown in module.issue_details(snapshot, row, (replace(issue, reason=unknown),), tr)
+
+
+def test_progress_keeps_canonical_title_and_localizes_at_presentation(module, monkeypatch):
+    from carr_library.ui.progress_labels import caption
+    frame = host(object())
+    frame.ui_language = 'uk'
+    module.open_catalog_quality(frame)
+    assert frame.jobs[0][0] == 'Checking catalog quality'
+    assert caption('uk', frame.jobs[0][0]) == 'Перевірка якості каталогу'
+    frame.working = True
+    module.open_catalog_quality(frame)
+    assert 'Дочекайтеся' in frame.reports[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('key', ['summary', 'collection', 'filter', 'results', 'details', 'status'])
+def test_catalog_quality_native_label_precedes_its_control(module, snapshot, monkeypatch, language, key):
+    """Native standard controls obtain names from preceding static sibling labels."""
+    created = []
+    original = Control.__init__
+
+    def record(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        created.append((self, args, kwargs))
+
+    monkeypatch.setattr(Control, '__init__', record)
+    dialog = module.CatalogQualityDialog(SimpleNamespace(ui_language=language), snapshot, can_edit=True)
+    children = [(control, kwargs) for control, args, kwargs in created
+                if args and args[0] is dialog]
+    target = getattr(dialog, key)
+    index = next(i for i, (control, _) in enumerate(children) if control is target)
+    assert index > 0
+    assert children[index - 1][1].get('label') == target.name
