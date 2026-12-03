@@ -377,3 +377,53 @@ def test_full_madlad_assembly_refuses_unadmitted_input_without_output(madlad_ass
     assert not value.args["output"].exists()
 
 
+
+
+@pytest.mark.parametrize("boundary", ["exact_deadline", "cancelled_after_discovery"])
+def test_late_readiness_never_accepts_a_real_owned_child(companion, monkeypatch, boundary):
+    """Controlled discovery/clock only; actual harmless child and family cleanup."""
+    from carr_library.audio import capture_process
+    import time as real_time
+    c = companion
+    owner = c.api.CompanionSession(c.root, c.parent / "readiness-boundary",
+                                   expected_sha256=c.checksum)
+    original_start = capture_process.start_owned_process
+    children = []
+    clock = SimpleNamespace(now=0.)
+    cancelled = [False]
+    def actual_child(_command, **kwargs):
+        child = original_start([str(Path(sys.executable).resolve()), "-I", "-B", "-c",
+                                "import time; time.sleep(30)"],
+                               cwd=kwargs["cwd"], env=kwargs["env"])
+        children.append(child)
+        return child
+    def observed_discovery(_port, **_options):
+        c.api._json_new(owner.state / "direct-smoke.json", [
+            {"source": "en", "target": "uk", "original": "fixture", "output": "synthetic Ukrainian output"},
+            {"source": "uk", "target": "en", "original": "fixture", "output": "synthetic English output"},
+        ])
+        if boundary == "exact_deadline":
+            clock.now = c.api.STARTUP_SECONDS
+        else:
+            cancelled[0] = True
+        return c.api.CATALOG
+    monkeypatch.setattr(c.api, "_host", lambda root: None)
+    monkeypatch.setattr(c.api, "refuse_occupied_port", lambda port: None)
+    monkeypatch.setattr(c.api, "time", SimpleNamespace(monotonic=lambda: clock.now, sleep=real_time.sleep))
+    monkeypatch.setattr(c.api, "listener_owners", lambda port:
+        {("127.0.0.1", children[0].pid)} if children and children[0].poll() is None else set())
+    monkeypatch.setattr(c.api, "languages", observed_discovery)
+    monkeypatch.setattr(capture_process, "start_owned_process", actual_child)
+    try:
+        error = TimeoutError if boundary == "exact_deadline" else InterruptedError
+        with pytest.raises(error):
+            owner.start(cancelled=lambda: cancelled[0])
+    finally:
+        owner.stop()
+    assert len(children) == 1 and children[0].poll() is not None
+    assert getattr(children[0], "_carr_family_quiescent", False)
+    assert owner.child is None and all(not reader.is_alive() for reader in owner.readers)
+    assert not (owner.state / "ready.json").exists()
+    assert json.loads((owner.state / "stopped.json").read_text()) == {
+        "status": "STOPPED", "pid": children[0].pid, "family_quiescent": True}
+    assert c.api.verify(c.root, expected_sha256=c.checksum)["manifest_sha256"] == c.checksum

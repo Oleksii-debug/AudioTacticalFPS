@@ -182,8 +182,8 @@ def refuse_occupied_port(port):
     return _ownership().refuse_occupied_port(port)
 
 
-def languages(port):
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=.5)
+def languages(port, *, timeout=.5):
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         connection.request("GET", "/languages")
         response = connection.getresponse()
@@ -263,9 +263,13 @@ class CompanionSession:
                 self.readers.append(reader)
                 reader.start()
             deadline = time.monotonic() + STARTUP_SECONDS
-            while True:
+            def require_active():
                 if cancelled():
                     raise InterruptedError("Local translation startup cancelled.")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("The owned local translation service did not become ready.")
+            while True:
+                require_active()
                 if self.child.poll() is not None:
                     raise RuntimeError("The owned translation service exited before readiness.")
                 if self.read_errors:
@@ -275,7 +279,7 @@ class CompanionSession:
                 if owners and owners != expected:
                     raise RuntimeError("The local port belongs to another process.")
                 if owners == expected:
-                    catalog = languages(self.port)
+                    catalog = languages(self.port, timeout=min(.5, max(.001, deadline - time.monotonic())))
                     if self.child.poll() is not None or listener_owners(self.port) != expected:
                         raise RuntimeError("The service lost native socket ownership during readiness.")
                     evidence = json.loads(_ordinary_bytes(self.state / "direct-smoke.json", 65536).decode("utf-8"))
@@ -284,14 +288,13 @@ class CompanionSession:
                             or any(type(row.get("output")) is not str or not row["output"].strip()
                                    or row["output"] == row.get("original") for row in evidence)):
                         raise RuntimeError("The actual bilingual startup probe is incomplete.")
+                    require_active()
                     result = {**self.receipt, "pid": self.child.pid, "origin": self.origin,
                               "languages": catalog, "status": "READY",
                               "professional_linguistic_acceptance": "FAIL",
                               "api_loaded_weight_attestation": "NOT_ATTESTED"}
                     _json_new(self.state / "ready.json", result)
                     return result
-                if time.monotonic() >= deadline:
-                    raise TimeoutError("The owned local translation service did not become ready.")
                 time.sleep(.05)
         except BaseException:
             self.stop()
