@@ -325,3 +325,41 @@ def test_synthesis_keeps_exact_unchanged_output(enrolled, tmp_path, monkeypatch,
         assert stream.getnframes() == 24000
         assert stream.readframes(1) == round(0x1211 * volume).to_bytes(2, 'little', signed=True)
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+def test_cpu_pack_registration_routes_exact_native_folder_and_keeps_legacy(enrolled, tmp_path, monkeypatch):
+    registry, old_voice, toolkit = enrolled
+    old_identity = registry.cache_identity(old_voice)
+    native = toolkit / omni._CPU_NATIVE
+    native.mkdir(parents=True)
+    dll = native / 'libomnivoice.dll'
+    dll.write_bytes(b'reviewed CPU fixture')
+    monkeypatch.setattr(omni, '_CPU_DLL_SHA256', sha256(dll.read_bytes()).hexdigest())
+    prepared = omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.', toolkit,
+        tmp_path / 'cpu-profile', name='Private profile name', languages=('ja', 'pl'),
+        device='CPU', authorized=True)
+    store = EngineProfileStore(tmp_path / 'library')
+    profile = store.register(prepared)
+    voice = 'local-' + profile.id + ':voice'
+    assert voice != old_voice
+    registry = configured_voice_registry(tmp_path / 'library')
+    assert registry.cache_identity(old_voice) == old_identity
+    assert registry.cache_identity(voice) != old_identity
+    calls = []
+
+    def worker(command, *, output, **kwargs):
+        calls.append((command[-5], command[-4], command[-3]))
+        write_wave(output, seconds=1)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    registry.synthesize('今日は。', tmp_path / 'cpu-ja.wav', voice=voice, language='ja')
+    registry.synthesize('Cześć.', tmp_path / 'cpu-pl.wav', voice=voice, language='pl')
+    registry.synthesize('Cześć.', tmp_path / 'legacy-pl.wav', voice=old_voice, language='pl')
+    assert calls == [(toolkit / omni._CPU_NATIVE, 'CPU', 'ja'),
+                     (toolkit / omni._CPU_NATIVE, 'CPU', 'pl'),
+                     (toolkit / omni._NATIVE, 'CPU', 'pl')]
+    dll.write_bytes(b'changed CPU fixture')
+    with pytest.raises(ModelManifestError, match='file changed'):
+        registry.cache_identity(voice)
+    assert registry.cache_identity(old_voice) == old_identity
+    assert len(calls) == 3

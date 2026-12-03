@@ -449,16 +449,18 @@ def prepared_manifest_sha(path, *, engine, files, settings):
 
 
 def register_preflight_profile(omni, store, reference, transcript, toolkit, destination, *,
-                               languages, device, reference_sha, interpreter_sha):
+                               languages, device, reference_sha, interpreter_sha, runtime_sha=None):
     """Register only the exact v2 profile prepared from the preflight inputs."""
+    _, assets = omni._runtime_spec(device, runtime_sha=runtime_sha, root=toolkit)
+    runtime_sha = omni.digest(assets)
     manifest, intended_sha = omni.prepare_profile(reference, transcript, toolkit, destination,
         name='Local qualification', languages=languages, device=device, authorized=True,
-        return_manifest_sha=True)
+        return_manifest_sha=True, runtime_sha=runtime_sha)
     manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
         files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
         settings={'profile_format': 2, 'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': device,
                   'languages': list(languages), 'interpreter_sha256': interpreter_sha,
-                  'runtime': omni.digest(omni._ASSETS)})
+                  'runtime': runtime_sha})
     require(manifest_sha == intended_sha, 'Prepared profile differs from the intended manifest.')
     profile = store.register(manifest, expected_sha256=manifest_sha)
     require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
@@ -532,7 +534,9 @@ def run(args):
     private.mkdir()
     project.mkdir()
     (project / 'assets').mkdir()
-    with omni._runtime(toolkit, lambda: False) as (_, _, interpreter_sha, declared):
+    _, assets = omni._runtime_spec(args.device, root=toolkit)
+    runtime_sha = omni.digest(assets)
+    with omni._runtime(toolkit, lambda: False, device=args.device, runtime_sha=runtime_sha) as (_, _, interpreter_sha, declared):
         require(args.reference_language in declared, 'Reference language absent from pinned catalogue.')
         require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
         omni._reference(reference)
@@ -540,7 +544,7 @@ def run(args):
                  'reference_language_attested': args.reference_language,
                  'requested_languages': list(languages),
                  'declared_languages': sorted(declared), 'rendered_languages': [],
-                 'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
+                 'runtime_hashes': dict(assets), 'interpreter_sha256': interpreter_sha,
                  'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
     require(clean_source(repo) == source_sha and sha(reference) == reference_sha
             and sha(ffmpeg) == ffmpeg_sha and sha(transcript_path) == transcript_sha,
@@ -553,7 +557,7 @@ def run(args):
         return
     profile = register_preflight_profile(omni, EngineProfileStore(private), reference, transcript,
         toolkit, output / 'profile', languages=languages, device=args.device,
-        reference_sha=reference_sha, interpreter_sha=interpreter_sha)
+        reference_sha=reference_sha, interpreter_sha=interpreter_sha, runtime_sha=runtime_sha)
     voice = 'local-' + profile.id + ':voice'
 
     def open_registry():
@@ -639,7 +643,7 @@ def run(args):
             'Checkout or FFmpeg changed during acceptance.')
     receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,
         'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
-        'reference_language_attested': args.reference_language, 'runtime_hashes': dict(omni._ASSETS),
+        'reference_language_attested': args.reference_language, 'runtime_hashes': dict(assets),
         'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha,
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,

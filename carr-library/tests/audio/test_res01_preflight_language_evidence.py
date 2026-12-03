@@ -39,13 +39,15 @@ def preflight(tmp_path, monkeypatch):
     admitted = []
 
     @contextmanager
-    def runtime(root, cancelled):
+    def runtime(root, cancelled, **kwargs):
         yield root, None, 'a' * 64, declared
 
     module('carr_library.audio.kx47_omnivoice',
            __file__=str(Path(probe.__file__).resolve().parents[2] / 'carr-library/src/carr_library/audio/kx47_omnivoice.py'),
            _DEVICE=re.compile('CPU'), _ASSETS={'test-model': 'b' * 64},
            _runtime=runtime, _reference=admitted.append,
+           _runtime_spec=lambda *args, **kwargs: ('fixture', {'test-model': 'b' * 64}),
+           digest=lambda assets: 'd' * 64,
            text=lambda value, label, maximum: value)
     module('carr_library.audio.jobs', RenderCancelled=InterruptedError)
     module('carr_library.audio.production', render_project=None, speech_segments=None)
