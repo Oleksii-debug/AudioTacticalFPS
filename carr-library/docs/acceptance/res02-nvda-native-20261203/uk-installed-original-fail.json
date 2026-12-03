@@ -1,0 +1,143 @@
+{
+  "schema": "resonance-actual-nvda/1",
+  "status": "FAIL",
+  "commit": "645601e0f50b934dab9d022476bb3c43b6822ed4",
+  "ui_language": "uk",
+  "mode": "installed",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.20348-SP0",
+  "product_version": "0.2.0.dev3",
+  "nvda_version": "2026.3.1",
+  "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+  "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+  "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+  "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+  "keyboard_input": "native wx.UIActionSimulator",
+  "observation": "NVDA pre_speechQueued and gainFocus events",
+  "manual_nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "braille": "NOT_RUN",
+  "nvda_synthesized_audio": "NOT_RUN",
+  "application_installation": "EXECUTED",
+  "installation_kind": "wheel",
+  "complete_windows_bundle_acceptance": "NOT_RUN",
+  "checks": [
+    {
+      "name": "NVDA observes the initial search field",
+      "result": "PASS",
+      "focus": "Пошукові слова або фраза",
+      "first_sequence": 3,
+      "last_sequence": 7,
+      "expected_speech": [
+        "Пошукові слова або фраза"
+      ],
+      "native_text_verified": false,
+      "observed_speech": [
+        "Резонанс  ",
+        "tab control  ",
+        "Пошукові слова або фраза   edit   blank  "
+      ]
+    },
+    {
+      "name": "Tab reaches advanced-query button",
+      "result": "PASS",
+      "focus": "Створити розширений запит",
+      "first_sequence": 8,
+      "last_sequence": 9,
+      "expected_speech": [
+        "Створити розширений запит",
+        "button"
+      ],
+      "native_text_verified": false,
+      "observed_speech": [
+        "Створити розширений запит (A)   button   Alt plus   a"
+      ]
+    },
+    {
+      "name": "Shift+Tab returns to the search edit",
+      "result": "PASS",
+      "focus": "Пошукові слова або фраза",
+      "first_sequence": 10,
+      "last_sequence": 11,
+      "expected_speech": [
+        "Пошукові слова або фраза",
+        "edit"
+      ],
+      "native_text_verified": false,
+      "observed_speech": [
+        "Пошукові слова або фраза   edit   blank  "
+      ]
+    },
+    {
+      "name": "F1 opens the main keyboard guide",
+      "result": "PASS",
+      "focus": "Посібник з керування клавіатурою",
+      "first_sequence": 12,
+      "last_sequence": 18,
+      "expected_speech": [
+        "Посібник з керування клавіатурою"
+      ],
+      "native_text_verified": false,
+      "observed_speech": [
+        "Посібник з керування клавіатурою   dialog  ",
+        "edit   read only   multi line   Alt відкриває системні меню програми. Alt plus O відкриває Параметри. Tab і Shift plus Tab переміщують між елементами керування.  "
+      ]
+    },
+    {
+      "name": "Escape closes the main guide",
+      "result": "PASS",
+      "focus": "Пошукові слова або фраза",
+      "first_sequence": 19,
+      "last_sequence": 23,
+      "expected_speech": [],
+      "native_text_verified": false,
+      "observed_speech": [
+        "Резонанс  ",
+        "tab control  ",
+        "Пошукові слова або фраза   edit   blank  "
+      ]
+    }
+  ],
+  "nvda_startup": {
+    "sequence": 2,
+    "kind": "startup_complete",
+    "nonce": "9d63cf57b4bad50e767b3cde8ed820589ee599e1a3f183eb",
+    "monotonic": 401.6388848,
+    "nvda_version": "2026.3.1",
+    "synthesizer": "oneCore",
+    "nvda_pid": 4480,
+    "target_pid": 1080,
+    "config_path": "D:\\a\\_temp\\resonance-nvda-xwrmpm16\\nvda-profile",
+    "observer_path": "D:\\a\\_temp\\resonance-nvda-xwrmpm16\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+  },
+  "nvda_synthesis_driver": "oneCore",
+  "nvda_espeak_driver": "UNAVAILABLE",
+  "errors": [
+    "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 426, in tick\n    raise TimeoutError(f\"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}\")\nTimeoutError: Ctrl+R opens the selected source reader: focus='Повна сторінка або фрагмент тексту джерела'; required speech=('Повна сторінка або фрагмент тексту джерела', 'Resonance fixture text', '9d63cf57b4bad50e767b3cde8ed820589ee599e1a3f183eb')\n"
+  ],
+  "foreground_input_checks": [
+    {
+      "window": 131834,
+      "process_id": 1080
+    },
+    {
+      "window": 131834,
+      "process_id": 1080
+    },
+    {
+      "window": 131834,
+      "process_id": 1080
+    },
+    {
+      "window": 197328,
+      "process_id": 1080
+    },
+    {
+      "window": 131834,
+      "process_id": 1080
+    }
+  ],
+  "observations_sha256": "411a74e80bf11cd047562d345de2d81a2be872c7b851eef594bdd56a0539f593",
+  "nvda_automated_speech_and_focus": "FAIL"
+}

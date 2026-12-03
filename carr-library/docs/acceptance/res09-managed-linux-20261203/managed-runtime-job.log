@@ -1,0 +1,800 @@
+﻿2026-12-03T04:33:48.7083210Z Current runner version: '2.338.2'
+2026-12-03T04:33:48.7104305Z ##[group]Runner Image Provisioner
+2026-12-03T04:33:48.7105216Z Hosted Compute Agent
+2026-12-03T04:33:48.7105802Z Version: 20261111.635
+2026-12-03T04:33:48.7106375Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T04:33:48.7106988Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T04:33:48.7107648Z Worker ID: {ba02be45-744d-422f-ad85-13165fd837ef}
+2026-12-03T04:33:48.7108246Z Region: eastus2
+2026-12-03T04:33:48.7108768Z Cloud: Azure
+2026-12-03T04:33:48.7109273Z ##[endgroup]
+2026-12-03T04:33:48.7110434Z ##[group]Operating System
+2026-12-03T04:33:48.7111714Z Ubuntu
+2026-12-03T04:33:48.7112358Z 24.04.5
+2026-12-03T04:33:48.7113006Z LTS
+2026-12-03T04:33:48.7113688Z ##[endgroup]
+2026-12-03T04:33:48.7114347Z ##[group]Runner Image
+2026-12-03T04:33:48.7115268Z Image: ubuntu-24.04
+2026-12-03T04:33:48.7115840Z Version: 20261122.23.1
+2026-12-03T04:33:48.7116976Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T04:33:48.7118283Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T04:33:48.7119124Z ##[endgroup]
+2026-12-03T04:33:48.7120076Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T04:33:48.7121959Z Contents: read
+2026-12-03T04:33:48.7122473Z Metadata: read
+2026-12-03T04:33:48.7122935Z ##[endgroup]
+2026-12-03T04:33:48.7125137Z Secret source: Actions
+2026-12-03T04:33:48.7126017Z Cache mode: write
+2026-12-03T04:33:48.7126697Z Prepare workflow directory
+2026-12-03T04:33:48.7446717Z Prepare all required actions
+2026-12-03T04:33:48.7502318Z Getting action download info
+2026-12-03T04:33:49.0519461Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T04:33:49.1530985Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T04:33:49.2573782Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T04:33:49.4538162Z Complete job name: managed_runtime
+2026-12-03T04:33:49.5252261Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T04:33:49.5253502Z with:
+2026-12-03T04:33:49.5254100Z   ref: eda9ec2627285b5c9cc26033f19d55aab1b28df5
+2026-12-03T04:33:49.5255008Z   path: product
+2026-12-03T04:33:49.5255571Z   persist-credentials: false
+2026-12-03T04:33:49.5256240Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T04:33:49.5261815Z   token: ***
+2026-12-03T04:33:49.5262423Z   ssh-strict: true
+2026-12-03T04:33:49.5262943Z   ssh-user: git
+2026-12-03T04:33:49.5263431Z   clean: true
+2026-12-03T04:33:49.5263892Z   sparse-checkout-cone-mode: true
+2026-12-03T04:33:49.5264309Z   fetch-depth: 1
+2026-12-03T04:33:49.5264665Z   fetch-tags: false
+2026-12-03T04:33:49.5265275Z   show-progress: true
+2026-12-03T04:33:49.5265633Z   lfs: false
+2026-12-03T04:33:49.5265987Z   submodules: false
+2026-12-03T04:33:49.5266341Z   set-safe-directory: true
+2026-12-03T04:33:49.5266734Z   allow-unsafe-pr-checkout: false
+2026-12-03T04:33:49.5267404Z env:
+2026-12-03T04:33:49.5267780Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:33:49.5268171Z   PYTHONUTF8: 1
+2026-12-03T04:33:49.5268505Z ##[endgroup]
+2026-12-03T04:33:49.7908838Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T04:33:49.7910303Z ##[group]Getting Git version info
+2026-12-03T04:33:49.7911081Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T04:33:49.7913360Z [command]/usr/bin/git version
+2026-12-03T04:33:49.8121786Z git version 2.56.1
+2026-12-03T04:33:49.8138606Z ##[endgroup]
+2026-12-03T04:33:49.8157357Z Temporarily overriding HOME='/home/runner/work/_temp/dba3b3dd-881b-456b-96d7-697d5e8aaab0' before making global git config changes
+2026-12-03T04:33:49.8159192Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T04:33:49.8162904Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T04:33:49.8207029Z ##[group]Determining repository object format
+2026-12-03T04:33:49.8208732Z ##[endgroup]
+2026-12-03T04:33:49.8209607Z ##[group]Initializing the repository
+2026-12-03T04:33:49.8211963Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T04:33:49.8309662Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T04:33:49.8311130Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T04:33:49.8312404Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T04:33:49.8313458Z hint: call:
+2026-12-03T04:33:49.8314108Z hint:
+2026-12-03T04:33:49.8314749Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T04:33:49.8315702Z hint:
+2026-12-03T04:33:49.8316387Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T04:33:49.8317524Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T04:33:49.8318418Z hint:
+2026-12-03T04:33:49.8318958Z hint: 	git branch -m <name>
+2026-12-03T04:33:49.8319632Z hint:
+2026-12-03T04:33:49.8320370Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T04:33:49.8321793Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T04:33:49.8331865Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T04:33:49.8385580Z ##[endgroup]
+2026-12-03T04:33:49.8386700Z ##[group]Disabling automatic garbage collection
+2026-12-03T04:33:49.8388559Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T04:33:49.8435784Z ##[endgroup]
+2026-12-03T04:33:49.8436448Z ##[group]Setting up auth
+2026-12-03T04:33:49.8437106Z Removing SSH command configuration
+2026-12-03T04:33:49.8437861Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T04:33:49.8476943Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T04:33:49.8830769Z Removing HTTP extra header
+2026-12-03T04:33:49.8836150Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T04:33:49.8882829Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T04:33:49.9099810Z Removing includeIf entries pointing to credentials config files
+2026-12-03T04:33:49.9111125Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T04:33:49.9149984Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T04:33:49.9358734Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T04:33:49.9402914Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:49.9441285Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:49.9479142Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:49.9516628Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:49.9552706Z ##[endgroup]
+2026-12-03T04:33:49.9553595Z ##[group]Fetching the repository
+2026-12-03T04:33:49.9559077Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin eda9ec2627285b5c9cc26033f19d55aab1b28df5
+2026-12-03T04:33:51.3749118Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T04:33:51.3750727Z  * branch            eda9ec2627285b5c9cc26033f19d55aab1b28df5 -> FETCH_HEAD
+2026-12-03T04:33:51.3755714Z [command]/usr/bin/git rev-parse --verify --quiet eda9ec2627285b5c9cc26033f19d55aab1b28df5^{object}
+2026-12-03T04:33:51.3789841Z eda9ec2627285b5c9cc26033f19d55aab1b28df5
+2026-12-03T04:33:51.3794195Z ##[endgroup]
+2026-12-03T04:33:51.3795479Z ##[group]Determining the checkout info
+2026-12-03T04:33:51.3796571Z ##[endgroup]
+2026-12-03T04:33:51.3797456Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T04:33:51.3861685Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T04:33:51.3899765Z ##[group]Checking out the ref
+2026-12-03T04:33:51.3902872Z [command]/usr/bin/git checkout --progress --force eda9ec2627285b5c9cc26033f19d55aab1b28df5
+2026-12-03T04:33:51.5997824Z Note: switching to 'eda9ec2627285b5c9cc26033f19d55aab1b28df5'.
+2026-12-03T04:33:51.5998761Z 
+2026-12-03T04:33:51.5999275Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T04:33:51.6000481Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T04:33:51.6001665Z state without impacting any branches by switching back to a branch.
+2026-12-03T04:33:51.6002452Z 
+2026-12-03T04:33:51.6003044Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T04:33:51.6004440Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T04:33:51.6005415Z 
+2026-12-03T04:33:51.6005797Z   git switch -c <new-branch-name>
+2026-12-03T04:33:51.6006492Z 
+2026-12-03T04:33:51.6006927Z Or undo this operation with:
+2026-12-03T04:33:51.6007490Z 
+2026-12-03T04:33:51.6007826Z   git switch -
+2026-12-03T04:33:51.6008501Z 
+2026-12-03T04:33:51.6009177Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T04:33:51.6010126Z 
+2026-12-03T04:33:51.6011156Z HEAD is now at eda9ec2 feat(translation): complete owned local model setup and cross-platform runtime qualification
+2026-12-03T04:33:51.6015476Z ##[endgroup]
+2026-12-03T04:33:51.6066980Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T04:33:51.6101045Z eda9ec2627285b5c9cc26033f19d55aab1b28df5
+2026-12-03T04:33:51.6109074Z ##[group]Removing auth
+2026-12-03T04:33:51.6110025Z Removing SSH command configuration
+2026-12-03T04:33:51.6111885Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T04:33:51.6152940Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T04:33:51.6364108Z Removing HTTP extra header
+2026-12-03T04:33:51.6367176Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T04:33:51.6407289Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T04:33:51.6615703Z Removing includeIf entries pointing to credentials config files
+2026-12-03T04:33:51.6617756Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T04:33:51.6655541Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T04:33:51.6658663Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T04:33:51.6661334Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T04:33:51.6663778Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T04:33:51.6668949Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T04:33:51.6701248Z /home/runner/work/_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:51.6710979Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-934e186b\-74c8\-49d4\-b364\-3701ad5abeb2\.config
+2026-12-03T04:33:51.6757709Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T04:33:51.6787945Z /home/runner/work/_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:51.6796136Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-934e186b\-74c8\-49d4\-b364\-3701ad5abeb2\.config
+2026-12-03T04:33:51.6838097Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T04:33:51.6868831Z /github/runner_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:51.6877090Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-934e186b\-74c8\-49d4\-b364\-3701ad5abeb2\.config
+2026-12-03T04:33:51.6918613Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T04:33:51.6948726Z /github/runner_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config
+2026-12-03T04:33:51.6955191Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-934e186b\-74c8\-49d4\-b364\-3701ad5abeb2\.config
+2026-12-03T04:33:51.6995592Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T04:33:51.7202548Z Removing credentials config '/home/runner/work/_temp/git-credentials-934e186b-74c8-49d4-b364-3701ad5abeb2.config'
+2026-12-03T04:33:51.7210436Z ##[endgroup]
+2026-12-03T04:33:51.7575301Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T04:33:51.7576469Z with:
+2026-12-03T04:33:51.7577147Z   python-version: 3.11
+2026-12-03T04:33:51.7577891Z   check-latest: false
+2026-12-03T04:33:51.7584047Z   token: ***
+2026-12-03T04:33:51.7585132Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T04:33:51.7586321Z   update-environment: true
+2026-12-03T04:33:51.7587136Z   allow-prereleases: false
+2026-12-03T04:33:51.7587920Z   freethreaded: false
+2026-12-03T04:33:51.7588643Z env:
+2026-12-03T04:33:51.7589358Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:33:51.7590153Z   PYTHONUTF8: 1
+2026-12-03T04:33:51.7590838Z ##[endgroup]
+2026-12-03T04:33:51.8554258Z ##[group]Installed versions
+2026-12-03T04:33:51.8622721Z Successfully set up CPython (3.11.18)
+2026-12-03T04:33:51.8624656Z ##[endgroup]
+2026-12-03T04:33:51.8759064Z ##[group]Run set -euo pipefail
+2026-12-03T04:33:51.8760049Z [36;1mset -euo pipefail[0m
+2026-12-03T04:33:51.8760867Z [36;1mumask 077[0m
+2026-12-03T04:33:51.8761678Z [36;1mstage="$RUNNER_TEMP/res09-managed"[0m
+2026-12-03T04:33:51.8762784Z [36;1mevidence="$GITHUB_WORKSPACE/res09-managed-evidence"[0m
+2026-12-03T04:33:51.8763892Z [36;1mmkdir -p "$stage/home" "$evidence"[0m
+2026-12-03T04:33:51.8765185Z [36;1mecho "RES09_STAGE=$stage" >> "$GITHUB_ENV"[0m
+2026-12-03T04:33:51.8766295Z [36;1mecho "RES09_EVIDENCE=$evidence" >> "$GITHUB_ENV"[0m
+2026-12-03T04:33:51.8767553Z [36;1mgit -C product rev-parse HEAD > "$evidence/product-commit.txt"[0m
+2026-12-03T04:33:51.8769284Z [36;1mgit -C product rev-parse HEAD:carr-library > "$evidence/product-tree.txt"[0m
+2026-12-03T04:33:51.8770703Z [36;1mtest "$(cat "$evidence/product-commit.txt")" = "$GITHUB_SHA"[0m
+2026-12-03T04:33:51.8771809Z [36;1mpython -m venv "$stage/client"[0m
+2026-12-03T04:33:51.8772897Z [36;1mpython - "$evidence/client-requirements.txt" <<'PY'[0m
+2026-12-03T04:33:51.8773971Z [36;1mimport sys, tomllib[0m
+2026-12-03T04:33:51.8774810Z [36;1mfrom pathlib import Path[0m
+2026-12-03T04:33:51.8776536Z [36;1mproject = tomllib.loads(Path('product/carr-library/pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-03T04:33:51.8778155Z [36;1mrequirements = list(project['dependencies'])[0m
+2026-12-03T04:33:51.8779287Z [36;1mfor group in ('test', 'sync', 'trusted-client'):[0m
+2026-12-03T04:33:51.8780536Z [36;1m    requirements.extend(project['optional-dependencies'][group])[0m
+2026-12-03T04:33:51.8782104Z [36;1mPath(sys.argv[1]).write_text('\n'.join(dict.fromkeys(requirements)) + '\n', encoding='utf-8')[0m
+2026-12-03T04:33:51.8783417Z [36;1mPY[0m
+2026-12-03T04:33:51.8784963Z [36;1m"$stage/client/bin/python" -m pip install -r "$evidence/client-requirements.txt" --report "$evidence/client-install.json"[0m
+2026-12-03T04:33:51.8786665Z [36;1m"$stage/client/bin/python" -m pip check[0m
+2026-12-03T04:33:51.8788033Z [36;1m"$stage/client/bin/python" -m pip list --format=json > "$evidence/client-packages.json"[0m
+2026-12-03T04:33:51.8845555Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T04:33:51.8847060Z env:
+2026-12-03T04:33:51.8848044Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:33:51.8849152Z   PYTHONUTF8: 1
+2026-12-03T04:33:51.8850183Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:33:51.8851934Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T04:33:51.8853636Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:33:51.8855546Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:33:51.8857424Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:33:51.8859172Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T04:33:51.8860670Z ##[endgroup]
+2026-12-03T04:33:55.8996337Z Collecting pypdf==7.1.1 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 1))
+2026-12-03T04:33:55.9617816Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T04:33:56.2001230Z Collecting pypdfium2==5.13.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 2))
+2026-12-03T04:33:56.2158278Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T04:33:56.2359031Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.5/66.5 kB 3.7 MB/s eta 0:00:00
+2026-12-03T04:33:56.3152586Z Collecting python-docx==1.2.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 3))
+2026-12-03T04:33:56.3304967Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T04:33:56.4210823Z Collecting platformdirs==4.10.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 4))
+2026-12-03T04:33:56.4378935Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T04:33:56.5462039Z Collecting filelock==3.29.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 5))
+2026-12-03T04:33:56.5615260Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T04:33:56.8482256Z Collecting Pillow==13.0.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 6))
+2026-12-03T04:33:56.8632794Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T04:33:57.1133330Z Collecting defusedxml==0.7.1 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 7))
+2026-12-03T04:33:57.1302371Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T04:33:57.5840682Z Collecting bibtexparser==2.1.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 8))
+2026-12-03T04:33:57.5995930Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T04:33:57.6725866Z Collecting pylatexenc==2.11 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 9))
+2026-12-03T04:33:57.6882354Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T04:33:57.7877934Z Collecting quickjs-ng==0.18.0.2 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 10))
+2026-12-03T04:33:57.8037595Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T04:33:57.9044340Z Collecting pytest==9.0.2 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 11))
+2026-12-03T04:33:57.9193724Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T04:33:57.9966538Z Collecting beautifulsoup4<5,>=4.12 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 12))
+2026-12-03T04:33:58.0120004Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T04:33:58.0860967Z Collecting openpyxl<4,>=3.1 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 13))
+2026-12-03T04:33:58.1009369Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T04:33:58.1771294Z Collecting packaging<27,>=25 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 14))
+2026-12-03T04:33:58.1923020Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T04:33:58.3142052Z Collecting huggingface-hub==1.16.1 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:33:58.3291584Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-03T04:33:58.4933363Z Collecting reportlab==4.4.9 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 17))
+2026-12-03T04:33:58.5086052Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T04:33:58.5778938Z Collecting pytesseract==0.3.13 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 18))
+2026-12-03T04:33:58.5926270Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-03T04:33:59.1419273Z Collecting rapidfuzz==3.14.6 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 19))
+2026-12-03T04:33:59.1581001Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-12-03T04:33:59.2428501Z Collecting nltk==3.9.2 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 20))
+2026-12-03T04:33:59.2584317Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T04:33:59.4327395Z Collecting zstandard==0.25.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 21))
+2026-12-03T04:33:59.4483964Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-12-03T04:33:59.6880651Z Collecting cryptography==50.0.2 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 22))
+2026-12-03T04:33:59.7032207Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-03T04:33:59.8491506Z Collecting tuf==7.0.1 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 23))
+2026-12-03T04:33:59.8646830Z   Downloading tuf-7.0.1-py3-none-any.whl.metadata (8.1 kB)
+2026-12-03T04:33:59.9427384Z Collecting securesystemslib==1.6.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 24))
+2026-12-03T04:33:59.9581747Z   Downloading securesystemslib-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+2026-12-03T04:34:00.0431372Z Collecting urllib3==2.8.0 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 25))
+2026-12-03T04:34:00.0587474Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+2026-12-03T04:34:00.2002862Z Collecting cffi==2.1.1 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 26))
+2026-12-03T04:34:00.2151963Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-03T04:34:00.2838804Z Collecting pycparser==3.12 (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 27))
+2026-12-03T04:34:00.2986114Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-03T04:34:00.8837397Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 3))
+2026-12-03T04:34:00.8989623Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-03T04:34:00.9746492Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 3))
+2026-12-03T04:34:00.9894732Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T04:34:01.0823179Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 11))
+2026-12-03T04:34:01.0973325Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T04:34:01.1713632Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 11))
+2026-12-03T04:34:01.1862485Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T04:34:01.2634042Z Collecting pygments>=2.7.2 (from pytest==9.0.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 11))
+2026-12-03T04:34:01.2787385Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T04:34:01.4156644Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:01.4306875Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-03T04:34:01.6578282Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:01.6745735Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-03T04:34:01.7532253Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:01.7709449Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T04:34:01.8643004Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:01.8792843Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-03T04:34:01.9742729Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:01.9892118Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-03T04:34:01.9936636Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 16.4 MB/s eta 0:00:00
+2026-12-03T04:34:02.1512059Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:02.1665525Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-03T04:34:02.4108549Z Collecting charset-normalizer (from reportlab==4.4.9->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 17))
+2026-12-03T04:34:02.4260272Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T04:34:02.4296275Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.3/43.3 kB 16.7 MB/s eta 0:00:00
+2026-12-03T04:34:02.5270163Z Collecting click (from nltk==3.9.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 20))
+2026-12-03T04:34:02.5420192Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T04:34:02.6177462Z Collecting joblib (from nltk==3.9.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 20))
+2026-12-03T04:34:02.6328136Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T04:34:03.1642214Z Collecting regex>=2021.8.3 (from nltk==3.9.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 20))
+2026-12-03T04:34:03.1795601Z   Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-03T04:34:03.1837956Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 41.0/41.0 kB 15.3 MB/s eta 0:00:00
+2026-12-03T04:34:03.3080809Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 12))
+2026-12-03T04:34:03.3230859Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T04:34:03.3964269Z Collecting et-xmlfile (from openpyxl<4,>=3.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 13))
+2026-12-03T04:34:03.4111333Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T04:34:03.5767547Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:03.5916345Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-03T04:34:03.6670494Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:03.6817645Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T04:34:03.7571026Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:03.7740566Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-03T04:34:03.8474756Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:03.8623460Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-03T04:34:03.9519417Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:03.9670498Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-03T04:34:04.1685580Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:04.1835012Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-03T04:34:04.1996752Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 9.3 MB/s eta 0:00:00
+2026-12-03T04:34:04.2728624Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:04.2876726Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T04:34:04.4740670Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:04.4889425Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-03T04:34:04.5561113Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:04.5713848Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-03T04:34:04.7418491Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 20))
+2026-12-03T04:34:04.7571801Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T04:34:04.9771063Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:04.9921868Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-03T04:34:05.9232610Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:05.9383896Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-03T04:34:06.0098615Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:06.0250046Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T04:34:06.1189599Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:06.1339304Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T04:34:06.2561565Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->-r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence/client-requirements.txt (line 15))
+2026-12-03T04:34:06.2711805Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T04:34:06.3276623Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T04:34:06.3852293Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 421.0/421.0 kB 7.4 MB/s eta 0:00:00
+2026-12-03T04:34:06.4005708Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T04:34:06.4455075Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 86.0 MB/s eta 0:00:00
+2026-12-03T04:34:06.4606806Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T04:34:06.4654139Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.0/253.0 kB 75.0 MB/s eta 0:00:00
+2026-12-03T04:34:06.4805591Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T04:34:06.4973340Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T04:34:06.5145649Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T04:34:06.5666269Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 141.8 MB/s eta 0:00:00
+2026-12-03T04:34:06.5819113Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T04:34:06.5992598Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T04:34:06.6025292Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.1/50.1 kB 22.0 MB/s eta 0:00:00
+2026-12-03T04:34:06.6172736Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T04:34:06.6207497Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.5/137.5 kB 60.9 MB/s eta 0:00:00
+2026-12-03T04:34:06.6383777Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T04:34:06.6544963Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 173.8 MB/s eta 0:00:00
+2026-12-03T04:34:06.6701832Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T04:34:06.6752105Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 374.8/374.8 kB 105.9 MB/s eta 0:00:00
+2026-12-03T04:34:06.6903167Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T04:34:06.6956698Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 169.5 MB/s eta 0:00:00
+2026-12-03T04:34:06.7106190Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T04:34:06.7241996Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 163.3 MB/s eta 0:00:00
+2026-12-03T04:34:06.7391655Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-03T04:34:06.7560581Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-12-03T04:34:06.7746359Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 187.6 MB/s eta 0:00:00
+2026-12-03T04:34:06.7897033Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-03T04:34:06.7983990Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 214.3 MB/s eta 0:00:00
+2026-12-03T04:34:06.8140468Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-12-03T04:34:06.8646203Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 113.4 MB/s eta 0:00:00
+2026-12-03T04:34:06.8798744Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T04:34:06.9153364Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 140.4 MB/s eta 0:00:00
+2026-12-03T04:34:06.9314026Z Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T04:34:06.9347344Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 kB 24.9 MB/s eta 0:00:00
+2026-12-03T04:34:06.9527514Z Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T04:34:06.9588644Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 187.5 MB/s eta 0:00:00
+2026-12-03T04:34:06.9743010Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T04:34:06.9785251Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 43.5 MB/s eta 0:00:00
+2026-12-03T04:34:06.9938144Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T04:34:07.0834547Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 2.4 MB/s eta 0:00:00
+2026-12-03T04:34:07.0997613Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T04:34:07.1041012Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 28.6 MB/s eta 0:00:00
+2026-12-03T04:34:07.1192780Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T04:34:07.1225522Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 109.9/109.9 kB 52.9 MB/s eta 0:00:00
+2026-12-03T04:34:07.1378496Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T04:34:07.1428809Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 250.9/250.9 kB 78.3 MB/s eta 0:00:00
+2026-12-03T04:34:07.1585544Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T04:34:07.3346512Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 744.7 kB/s eta 0:00:00
+2026-12-03T04:34:07.3496740Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T04:34:07.3535593Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 86.3 MB/s eta 0:00:00
+2026-12-03T04:34:07.3687462Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-03T04:34:07.4040066Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 127.0 MB/s eta 0:00:00
+2026-12-03T04:34:07.4194315Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-03T04:34:07.4228425Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 32.3 MB/s eta 0:00:00
+2026-12-03T04:34:07.4379046Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T04:34:07.4412175Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 36.3 MB/s eta 0:00:00
+2026-12-03T04:34:07.4563852Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T04:34:07.4732808Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-03T04:34:07.5143840Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 133.3 MB/s eta 0:00:00
+2026-12-03T04:34:07.5293831Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T04:34:07.5577538Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T04:34:07.5654406Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 203.4 MB/s eta 0:00:00
+2026-12-03T04:34:07.5809452Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-03T04:34:07.5872522Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 177.8 MB/s eta 0:00:00
+2026-12-03T04:34:07.6024341Z Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-03T04:34:07.6088601Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.3/814.3 kB 182.5 MB/s eta 0:00:00
+2026-12-03T04:34:07.6236289Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T04:34:07.6268863Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 28.7 MB/s eta 0:00:00
+2026-12-03T04:34:07.6420538Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T04:34:07.6453909Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 36.9 MB/s eta 0:00:00
+2026-12-03T04:34:07.6602786Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T04:34:07.6639298Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 121.1/121.1 kB 51.0 MB/s eta 0:00:00
+2026-12-03T04:34:07.6790352Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T04:34:07.6822359Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 19.7 MB/s eta 0:00:00
+2026-12-03T04:34:07.6970891Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T04:34:07.7011926Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 263.4/263.4 kB 103.4 MB/s eta 0:00:00
+2026-12-03T04:34:07.7162865Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-03T04:34:07.7195965Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 60.0 MB/s eta 0:00:00
+2026-12-03T04:34:07.7349382Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T04:34:07.7683041Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-03T04:34:07.7727092Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 306.1/306.1 kB 107.3 MB/s eta 0:00:00
+2026-12-03T04:34:07.7878983Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T04:34:07.8049181Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-03T04:34:07.8265267Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T04:34:07.8315206Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 145.7 MB/s eta 0:00:00
+2026-12-03T04:34:07.8466709Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-03T04:34:07.8627939Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 155.6 MB/s eta 0:00:00
+2026-12-03T04:34:07.8779196Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T04:34:07.9011777Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 310.7/310.7 kB 13.9 MB/s eta 0:00:00
+2026-12-03T04:34:07.9162922Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T04:34:07.9329892Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T04:34:07.9902152Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 2.2 MB/s eta 0:00:00
+2026-12-03T04:34:08.0069159Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T04:34:08.0102206Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 32.3 MB/s eta 0:00:00
+2026-12-03T04:34:08.0253611Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T04:34:08.0289487Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 56.5 MB/s eta 0:00:00
+2026-12-03T04:34:08.0438532Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T04:34:08.0603931Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T04:34:08.0792484Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T04:34:08.0827242Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 97.0/97.0 kB 44.4 MB/s eta 0:00:00
+2026-12-03T04:34:08.0976889Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T04:34:08.1747732Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T04:34:08.5599184Z Installing collected packages: pylatexenc, zstandard, urllib3, typing_extensions, tqdm, soupsieve, shellingham, securesystemslib, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, tuf, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-12-03T04:34:14.4294470Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 securesystemslib-1.6.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 tuf-7.0.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 urllib3-2.8.0 zstandard-0.25.0
+2026-12-03T04:34:14.7067887Z 
+2026-12-03T04:34:14.7068853Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T04:34:14.7069357Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T04:34:16.2943198Z No broken requirements found.
+2026-12-03T04:34:16.6287914Z 
+2026-12-03T04:34:16.6288420Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T04:34:16.6288804Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T04:34:16.6715527Z ##[group]Run set -euo pipefail
+2026-12-03T04:34:16.6715785Z [36;1mset -euo pipefail[0m
+2026-12-03T04:34:16.6716164Z [36;1mexport PYTHONPATH="$GITHUB_WORKSPACE/product/carr-library/src:$GITHUB_WORKSPACE/product/carr-library"[0m
+2026-12-03T04:34:16.6716731Z [36;1m"$RES09_STAGE/client/bin/python" product/carr-library/scripts/res09_managed_runtime_probe.py setup \[0m
+2026-12-03T04:34:16.6717275Z [36;1m  --library-root "$RES09_STAGE/library" --runtime-root "$RES09_STAGE/owner-local-runtime" \[0m
+2026-12-03T04:34:16.6717761Z [36;1m  --output "$RES09_EVIDENCE" --source-sha "$GITHUB_SHA" --port 5091 --allow-download \[0m
+2026-12-03T04:34:16.6718117Z [36;1m  2>&1 | tee "$RES09_EVIDENCE/setup.log"[0m
+2026-12-03T04:34:16.6757534Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T04:34:16.6757798Z env:
+2026-12-03T04:34:16.6757973Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:34:16.6758174Z   PYTHONUTF8: 1
+2026-12-03T04:34:16.6758429Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:16.6758764Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T04:34:16.6759092Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:16.6759380Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:16.6759825Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:16.6760126Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T04:34:16.6760417Z   RES09_STAGE: /home/runner/work/_temp/res09-managed
+2026-12-03T04:34:16.6760787Z   RES09_EVIDENCE: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence
+2026-12-03T04:34:16.6761133Z ##[endgroup]
+2026-12-03T04:34:17.2257752Z download model/model.bin 7483 / 2950208329
+2026-12-03T04:34:17.5451662Z download model/model.bin 67125171 / 2950208329
+2026-12-03T04:34:17.8244746Z download model/model.bin 134234035 / 2950208329
+2026-12-03T04:34:18.1026873Z download model/model.bin 201340054 / 2950208329
+2026-12-03T04:34:18.3843498Z download model/model.bin 268449118 / 2950208329
+2026-12-03T04:34:18.6630712Z download model/model.bin 335557982 / 2950208329
+2026-12-03T04:34:18.9380234Z download model/model.bin 402655936 / 2950208329
+2026-12-03T04:34:19.2223966Z download model/model.bin 469773819 / 2950208329
+2026-12-03T04:34:19.5006495Z download model/model.bin 536885089 / 2950208329
+2026-12-03T04:34:19.7818034Z download model/model.bin 603993953 / 2950208329
+2026-12-03T04:34:20.0608837Z download model/model.bin 671102817 / 2950208329
+2026-12-03T04:34:20.3390476Z download model/model.bin 738211681 / 2950208329
+2026-12-03T04:34:20.6197804Z download model/model.bin 805320545 / 2950208329
+2026-12-03T04:34:20.9029073Z download model/model.bin 872429684 / 2950208329
+2026-12-03T04:34:21.1842624Z download model/model.bin 939538548 / 2950208329
+2026-12-03T04:34:21.4656470Z download model/model.bin 1006647412 / 2950208329
+2026-12-03T04:34:21.7437725Z download model/model.bin 1073751800 / 2950208329
+2026-12-03T04:34:22.0257342Z download model/model.bin 1140865764 / 2950208329
+2026-12-03T04:34:22.3046375Z download model/model.bin 1207974628 / 2950208329
+2026-12-03T04:34:22.5831347Z download model/model.bin 1275083492 / 2950208329
+2026-12-03T04:34:22.8691034Z download model/model.bin 1342192356 / 2950208329
+2026-12-03T04:34:23.1545040Z download model/model.bin 1409301220 / 2950208329
+2026-12-03T04:34:23.4361286Z download model/model.bin 1476410084 / 2950208329
+2026-12-03T04:34:23.7189422Z download model/model.bin 1543518948 / 2950208329
+2026-12-03T04:34:24.0018510Z download model/model.bin 1610627812 / 2950208329
+2026-12-03T04:34:24.2947393Z download model/model.bin 1677730589 / 2950208329
+2026-12-03T04:34:24.5763933Z download model/model.bin 1744836332 / 2950208329
+2026-12-03T04:34:24.8579418Z download model/model.bin 1811955286 / 2950208329
+2026-12-03T04:34:25.1359423Z download model/model.bin 1879064150 / 2950208329
+2026-12-03T04:34:25.4163293Z download model/model.bin 1946173014 / 2950208329
+2026-12-03T04:34:25.6953571Z download model/model.bin 2013281878 / 2950208329
+2026-12-03T04:34:25.9753801Z download model/model.bin 2080390742 / 2950208329
+2026-12-03T04:34:26.2529505Z download model/model.bin 2147484897 / 2950208329
+2026-12-03T04:34:26.5319364Z download model/model.bin 2214604191 / 2950208329
+2026-12-03T04:34:26.8124709Z download model/model.bin 2281712481 / 2950208329
+2026-12-03T04:34:27.0949385Z download model/model.bin 2348813888 / 2950208329
+2026-12-03T04:34:27.3970760Z download model/model.bin 2415922752 / 2950208329
+2026-12-03T04:34:27.6773379Z download model/model.bin 2483031616 / 2950208329
+2026-12-03T04:34:27.9569700Z download model/model.bin 2550140480 / 2950208329
+2026-12-03T04:34:28.2350398Z download model/model.bin 2617249344 / 2950208329
+2026-12-03T04:34:28.5123706Z download model/model.bin 2684358208 / 2950208329
+2026-12-03T04:34:28.8414260Z download model/model.bin 2751467072 / 2950208329
+2026-12-03T04:34:29.1659665Z download model/model.bin 2818587672 / 2950208329
+2026-12-03T04:34:29.6343058Z download model/model.bin 2885696536 / 2950208329
+2026-12-03T04:34:29.9329592Z download model/model.bin 2950208329 / 2950208329
+2026-12-03T04:34:40.5313430Z download model/spiece.model 7480 / 4427844
+2026-12-03T04:34:40.5869930Z download model/spiece.model 4427844 / 4427844
+2026-12-03T04:34:40.6836052Z download model/config.json 224 / 224
+2026-12-03T04:34:40.7532058Z download model/shared_vocabulary.json 16384 / 5477099
+2026-12-03T04:34:40.8000612Z download model/shared_vocabulary.json 5477099 / 5477099
+2026-12-03T04:34:40.8910014Z download model/README.md 9594 / 10014
+2026-12-03T04:34:40.8911951Z download model/README.md 10014 / 10014
+2026-12-03T04:34:41.0818391Z download wheels/pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl 1378 / 828016
+2026-12-03T04:34:41.3144980Z download wheels/pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl 828016 / 828016
+2026-12-03T04:34:41.3759474Z download wheels/ctranslate2-4.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 1378 / 28278563
+2026-12-03T04:34:41.6844292Z download wheels/ctranslate2-4.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 28278563 / 28278563
+2026-12-03T04:34:42.0308189Z download wheels/numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 1378 / 16918164
+2026-12-03T04:34:42.4886309Z download wheels/numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 16918164 / 16918164
+2026-12-03T04:34:42.7599829Z download wheels/sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 1378 / 1713961
+2026-12-03T04:34:43.0441177Z download wheels/sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 1713961 / 1713961
+2026-12-03T04:34:59.3709223Z {
+2026-12-03T04:34:59.3709497Z   "schema": "res09-managed-setup/1",
+2026-12-03T04:34:59.3709829Z   "status": "SETUP_PASS",
+2026-12-03T04:34:59.3710188Z   "source_commit": "eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+2026-12-03T04:34:59.3710705Z   "library_root": "/home/runner/work/_temp/res09-managed/library",
+2026-12-03T04:34:59.3711236Z   "runtime_root": "/home/runner/work/_temp/res09-managed/owner-local-runtime",
+2026-12-03T04:34:59.3711700Z   "profile": {
+2026-12-03T04:34:59.3711893Z     "id": "1d1b787a473542a3ad12182b9b498f53",
+2026-12-03T04:34:59.3712196Z     "name": "MADLAD English / Ukrainian",
+2026-12-03T04:34:59.3712533Z     "engine": "madlad-local",
+2026-12-03T04:34:59.3713036Z     "manifest_path": "/home/runner/work/_temp/res09-managed/owner-local-runtime/manifest.json",
+2026-12-03T04:34:59.3713818Z     "manifest_sha256": "4559062d5e1a2f6d03426fa682f7f462dab030c9cf7283e418afa8661b900595",
+2026-12-03T04:34:59.3714362Z     "enabled": true
+2026-12-03T04:34:59.3714606Z   },
+2026-12-03T04:34:59.3715228Z   "provider_fingerprint": "7b65df2c7803c8104f933336e61f8f54489e1ad40af6a63d27a1f76d98ca2c55",
+2026-12-03T04:34:59.3716009Z   "manifest_sha256": "4559062d5e1a2f6d03426fa682f7f462dab030c9cf7283e418afa8661b900595",
+2026-12-03T04:34:59.3716662Z   "approved_plan": {
+2026-12-03T04:34:59.3716866Z     "schema": "carr-translation-setup/1",
+2026-12-03T04:34:59.3717120Z     "model": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+2026-12-03T04:34:59.3717452Z     "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+2026-12-03T04:34:59.3717716Z     "license": "Apache-2.0",
+2026-12-03T04:34:59.3717942Z     "wheel_profile": "linux-cp311",
+2026-12-03T04:34:59.3718147Z     "port": 5091,
+2026-12-03T04:34:59.3718322Z     "download_bytes": 3007862214,
+2026-12-03T04:34:59.3718533Z     "disk_allowance_bytes": 3670562246,
+2026-12-03T04:34:59.3718760Z     "memory_allowance_bytes": 4294967296,
+2026-12-03T04:34:59.3718970Z     "files": [
+2026-12-03T04:34:59.3719127Z       {
+2026-12-03T04:34:59.3719287Z         "path": "model/model.bin",
+2026-12-03T04:34:59.3719490Z         "bytes": 2950208329,
+2026-12-03T04:34:59.3719783Z         "sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+2026-12-03T04:34:59.3720382Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/model.bin"
+2026-12-03T04:34:59.3720824Z       },
+2026-12-03T04:34:59.3720977Z       {
+2026-12-03T04:34:59.3721145Z         "path": "model/spiece.model",
+2026-12-03T04:34:59.3721357Z         "bytes": 4427844,
+2026-12-03T04:34:59.3721828Z         "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+2026-12-03T04:34:59.3722377Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/spiece.model"
+2026-12-03T04:34:59.3722815Z       },
+2026-12-03T04:34:59.3722965Z       {
+2026-12-03T04:34:59.3723123Z         "path": "model/config.json",
+2026-12-03T04:34:59.3723326Z         "bytes": 224,
+2026-12-03T04:34:59.3723592Z         "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+2026-12-03T04:34:59.3724145Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/config.json"
+2026-12-03T04:34:59.3724664Z       },
+2026-12-03T04:34:59.3724964Z       {
+2026-12-03T04:34:59.3725184Z         "path": "model/shared_vocabulary.json",
+2026-12-03T04:34:59.3725411Z         "bytes": 5477099,
+2026-12-03T04:34:59.3725693Z         "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+2026-12-03T04:34:59.3726321Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/shared_vocabulary.json"
+2026-12-03T04:34:59.3726797Z       },
+2026-12-03T04:34:59.3726940Z       {
+2026-12-03T04:34:59.3727098Z         "path": "model/README.md",
+2026-12-03T04:34:59.3727297Z         "bytes": 10014,
+2026-12-03T04:34:59.3727578Z         "sha256": "2eff7bccfc46f4d54591fcc34a0bed496407cfc104df5e5b883b4d5332ee62b0",
+2026-12-03T04:34:59.3728118Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/README.md"
+2026-12-03T04:34:59.3728555Z       },
+2026-12-03T04:34:59.3728706Z       {
+2026-12-03T04:34:59.3729042Z         "path": "wheels/pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T04:34:59.3729429Z         "bytes": 828016,
+2026-12-03T04:34:59.3729710Z         "sha256": "622aa875fa6533f25fedcffe23079357d65a690d462200afed5d8e9d0e01ebee",
+2026-12-03T04:34:59.3730500Z         "url": "https://files.pythonhosted.org/packages/9d/3e/c1c307b6c03e4ea7d86f166f14920ead07aecc35e88d873814d12aa2da66/pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+2026-12-03T04:34:59.3731154Z       },
+2026-12-03T04:34:59.3731295Z       {
+2026-12-03T04:34:59.3731589Z         "path": "wheels/ctranslate2-4.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T04:34:59.3731957Z         "bytes": 28278563,
+2026-12-03T04:34:59.3732314Z         "sha256": "dd5e8f775e89273d020891ec01963467bd2c869dc23f88a1d3500858d9b13839",
+2026-12-03T04:34:59.3733145Z         "url": "https://files.pythonhosted.org/packages/61/41/d3024b161357aeafb2e9dcd1f698ca61d30277733b3936151513909ee77c/ctranslate2-4.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+2026-12-03T04:34:59.3733760Z       },
+2026-12-03T04:34:59.3733903Z       {
+2026-12-03T04:34:59.3734191Z         "path": "wheels/numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T04:34:59.3734545Z         "bytes": 16918164,
+2026-12-03T04:34:59.3735212Z         "sha256": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93",
+2026-12-03T04:34:59.3736390Z         "url": "https://files.pythonhosted.org/packages/02/03/74fe2a4cb3817d94d86402f2506554130a2f01414e299b5a843e5a8a957f/numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+2026-12-03T04:34:59.3737308Z       },
+2026-12-03T04:34:59.3737457Z       {
+2026-12-03T04:34:59.3737767Z         "path": "wheels/sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T04:34:59.3738133Z         "bytes": 1713961,
+2026-12-03T04:34:59.3738412Z         "sha256": "141dc0bef1e28a5cf7e41c8354ad6cc14525758278045286dcb5429b9906d39f",
+2026-12-03T04:34:59.3739151Z         "url": "https://files.pythonhosted.org/packages/0f/90/7a01161697ff2a6dc1968a735b7ea7fefd7eb09827d90242923ff76e33fd/sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+2026-12-03T04:34:59.3739998Z       }
+2026-12-03T04:34:59.3740139Z     ],
+2026-12-03T04:34:59.3740326Z     "quality": "professional-quality-failed",
+2026-12-03T04:34:59.3740575Z     "distribution": "owner-local-not-cleared"
+2026-12-03T04:34:59.3740778Z   },
+2026-12-03T04:34:59.3740925Z   "module_sha256": {
+2026-12-03T04:34:59.3741295Z     "carr_library.assistant.translation_setup": "f62f2965b1f028b090a3bc63c7b13027e6878b2b82d1f2d66f67bcec4b93ad00",
+2026-12-03T04:34:59.3741936Z     "carr_library.assistant.translation_runtime": "93602cd350415aa1fa47a261d8e8543bb9f77062cdd9f80be7b9fae30dbbd1b3",
+2026-12-03T04:34:59.3742545Z     "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+2026-12-03T04:34:59.3743122Z     "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+2026-12-03T04:34:59.3743644Z     "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+2026-12-03T04:34:59.3744164Z     "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+2026-12-03T04:34:59.3744682Z     "carr_library.runtime_settings": "68878553174159e851929aa2dcc4615ade47c7c2d0707d35e90c8379120604b0",
+2026-12-03T04:34:59.3745354Z     "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+2026-12-03T04:34:59.3745843Z     "res09_managed_runtime_probe": "ee8c955e8b51ce5321e47756c61114465075740097bd053863923b276f00e160"
+2026-12-03T04:34:59.3746183Z   },
+2026-12-03T04:34:59.3746342Z   "elapsed_seconds": 42.352,
+2026-12-03T04:34:59.3746546Z   "neural_execution": "NOT_RUN",
+2026-12-03T04:34:59.3746755Z   "known_professional_quality": "FAIL",
+2026-12-03T04:34:59.3746979Z   "human_review": "NOT_RUN",
+2026-12-03T04:34:59.3747167Z   "distribution": "NOT_CLEARED"
+2026-12-03T04:34:59.3747354Z }
+2026-12-03T04:34:59.3975130Z ##[group]Run set -euo pipefail
+2026-12-03T04:34:59.3975476Z [36;1mset -euo pipefail[0m
+2026-12-03T04:34:59.3975677Z [36;1mstage="$RES09_STAGE"[0m
+2026-12-03T04:34:59.3975881Z [36;1mevidence="$RES09_EVIDENCE"[0m
+2026-12-03T04:34:59.3976101Z [36;1mcat > "$stage/inside.sh" <<'SH'[0m
+2026-12-03T04:34:59.3976312Z [36;1mset -euo pipefail[0m
+2026-12-03T04:34:59.3976562Z [36;1mip -br addr[0m
+2026-12-03T04:34:59.3976731Z [36;1mip route[0m
+2026-12-03T04:34:59.3976971Z [36;1mtest "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo[0m
+2026-12-03T04:34:59.3977269Z [36;1mtest -z "$(ip -4 route show default)"[0m
+2026-12-03T04:34:59.3977524Z [36;1mtest -z "$(ip -6 route show default)"[0m
+2026-12-03T04:34:59.3977806Z [36;1mtest "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"[0m
+2026-12-03T04:34:59.3978149Z [36;1mtest "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000[0m
+2026-12-03T04:34:59.3978609Z [36;1mprintf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"[0m
+2026-12-03T04:34:59.3978939Z [36;1mcd "$PRODUCT/carr-library"[0m
+2026-12-03T04:34:59.3979246Z [36;1m"$STAGE/client/bin/python" scripts/res09_managed_runtime_probe.py run \[0m
+2026-12-03T04:34:59.3979637Z [36;1m  --library-root "$STAGE/library" --output "$EVIDENCE" --allow-loopback[0m
+2026-12-03T04:34:59.3979932Z [36;1mSH[0m
+2026-12-03T04:34:59.3981091Z [36;1msudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"[0m
+2026-12-03T04:34:59.4020600Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T04:34:59.4020869Z env:
+2026-12-03T04:34:59.4021052Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:34:59.4021391Z   PYTHONUTF8: 1
+2026-12-03T04:34:59.4021603Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:59.4021942Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T04:34:59.4022282Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:59.4022574Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:59.4022861Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:34:59.4023163Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T04:34:59.4023446Z   RES09_STAGE: /home/runner/work/_temp/res09-managed
+2026-12-03T04:34:59.4023809Z   RES09_EVIDENCE: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence
+2026-12-03T04:34:59.4024156Z ##[endgroup]
+2026-12-03T04:34:59.4344688Z lo               UNKNOWN        127.0.0.1/8 ::1/128 
+2026-12-03T04:34:59.4427235Z namespace=net:[4026532314], host=net:[4026531833]
+2026-12-03T04:35:09.9908693Z owned translator ready: full-fixture pid 2412
+2026-12-03T04:47:00.7789784Z owned translator ready: resume pid 2612
+2026-12-03T04:47:05.8932842Z {
+2026-12-03T04:47:05.8934367Z   "schema": "res09-managed-runtime/1",
+2026-12-03T04:47:05.8934805Z   "status": "MANAGED_RUNTIME_PASS",
+2026-12-03T04:47:05.8935313Z   "source_commit": "eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+2026-12-03T04:47:05.8935630Z   "module_sha256": {
+2026-12-03T04:47:05.8936156Z     "carr_library.assistant.translation_setup": "f62f2965b1f028b090a3bc63c7b13027e6878b2b82d1f2d66f67bcec4b93ad00",
+2026-12-03T04:47:05.8937018Z     "carr_library.assistant.translation_runtime": "93602cd350415aa1fa47a261d8e8543bb9f77062cdd9f80be7b9fae30dbbd1b3",
+2026-12-03T04:47:05.8937864Z     "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+2026-12-03T04:47:05.8939049Z     "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+2026-12-03T04:47:05.8939720Z     "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+2026-12-03T04:47:05.8940267Z     "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+2026-12-03T04:47:05.8940794Z     "carr_library.runtime_settings": "68878553174159e851929aa2dcc4615ade47c7c2d0707d35e90c8379120604b0",
+2026-12-03T04:47:05.8941308Z     "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+2026-12-03T04:47:05.8941804Z     "res09_managed_runtime_probe": "ee8c955e8b51ce5321e47756c61114465075740097bd053863923b276f00e160"
+2026-12-03T04:47:05.8942147Z   },
+2026-12-03T04:47:05.8942439Z   "runtime_manifest_sha256": "4559062d5e1a2f6d03426fa682f7f462dab030c9cf7283e418afa8661b900595",
+2026-12-03T04:47:05.8942815Z   "profile_id": "1d1b787a473542a3ad12182b9b498f53",
+2026-12-03T04:47:05.8943051Z   "first_start": {
+2026-12-03T04:47:05.8943229Z     "phase": "full-fixture",
+2026-12-03T04:47:05.8943423Z     "pid": 2412,
+2026-12-03T04:47:05.8943584Z     "health": {
+2026-12-03T04:47:05.8943757Z       "status": "running",
+2026-12-03T04:47:05.8944159Z       "endpoint": "http://127.0.0.1:5091",
+2026-12-03T04:47:05.8944537Z       "profile_id": "1d1b787a473542a3ad12182b9b498f53",
+2026-12-03T04:47:05.8945197Z       "manifest_sha256": "4559062d5e1a2f6d03426fa682f7f462dab030c9cf7283e418afa8661b900595",
+2026-12-03T04:47:05.8945779Z       "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+2026-12-03T04:47:05.8946201Z       "quality": "professional-quality-failed"
+2026-12-03T04:47:05.8946539Z     },
+2026-12-03T04:47:05.8946760Z     "native_runtime": {
+2026-12-03T04:47:05.8947039Z       "status": "NOT_REQUESTED",
+2026-12-03T04:47:05.8947334Z       "platform": "linux"
+2026-12-03T04:47:05.8947602Z     }
+2026-12-03T04:47:05.8947810Z   },
+2026-12-03T04:47:05.8948072Z   "restart_job": "managed-restart-job.json",
+2026-12-03T04:47:05.8948648Z   "restart_job_sha256": "7af0bda6efe60a4040a56bfa80a6747aee9c80899fc3dd8b033ee008f235dbb8",
+2026-12-03T04:47:05.8949482Z   "full_fixture": "probe/runtime-evidence.json",
+2026-12-03T04:47:05.8950054Z   "full_fixture_sha256": "c015fa82e43d0d3a7f0dad8a21b10b2ec26ed1e8c8b133665337cd0fa735a6d9",
+2026-12-03T04:47:05.8950610Z   "full_fixture_posts": {
+2026-12-03T04:47:05.8950877Z     "en-uk": 40,
+2026-12-03T04:47:05.8951104Z     "uk-en": 40
+2026-12-03T04:47:05.8951324Z   },
+2026-12-03T04:47:05.8951561Z   "separate_restart_job_posts": 2,
+2026-12-03T04:47:05.8951801Z   "elapsed_seconds": 723.458,
+2026-12-03T04:47:05.8952059Z   "in_flight_stop": "SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY",
+2026-12-03T04:47:05.8952350Z   "linguistic_quality": "NOT_REVIEWED_THIS_RUN",
+2026-12-03T04:47:05.8952596Z   "known_professional_quality": "FAIL",
+2026-12-03T04:47:05.8952817Z   "human_review": "NOT_RUN",
+2026-12-03T04:47:05.8953016Z   "distribution": "NOT_CLEARED",
+2026-12-03T04:47:05.8953202Z   "nvda": "NOT_RUN"
+2026-12-03T04:47:05.8953365Z }
+2026-12-03T04:47:05.9239357Z ##[group]Run set -euo pipefail
+2026-12-03T04:47:05.9239677Z [36;1mset -euo pipefail[0m
+2026-12-03T04:47:05.9240012Z [36;1mif test -n "${RES09_STAGE:-}" && test -f "$RES09_EVIDENCE/managed-setup.json"; then[0m
+2026-12-03T04:47:05.9240532Z [36;1m  export PYTHONPATH="$GITHUB_WORKSPACE/product/carr-library/src:$GITHUB_WORKSPACE/product/carr-library"[0m
+2026-12-03T04:47:05.9241107Z [36;1m  "$RES09_STAGE/client/bin/python" - "$RES09_STAGE/owner-local-runtime/manifest.json" "$RES09_EVIDENCE" <<'PY'[0m
+2026-12-03T04:47:05.9241508Z [36;1mimport json, sys[0m
+2026-12-03T04:47:05.9241711Z [36;1mfrom pathlib import Path[0m
+2026-12-03T04:47:05.9242005Z [36;1mfrom carr_library.audio.model_manifest import LocalModelManifest[0m
+2026-12-03T04:47:05.9242412Z [36;1mfrom carr_library.assistant.translation_setup import review_parameters[0m
+2026-12-03T04:47:05.9242736Z [36;1moutput = Path(sys.argv[2])[0m
+2026-12-03T04:47:05.9243107Z [36;1mprepared = json.loads((output / 'managed-setup.json').read_text(encoding='utf-8'))[0m
+2026-12-03T04:47:05.9243613Z [36;1mmanifest = LocalModelManifest.load(Path(sys.argv[1]), expected_sha256=prepared['manifest_sha256'])[0m
+2026-12-03T04:47:05.9244085Z [36;1mreport = manifest.verify(require_complete=True, require_unlinked=True)[0m
+2026-12-03T04:47:05.9244403Z [36;1mreview_parameters(manifest)[0m
+2026-12-03T04:47:05.9244764Z [36;1mwith (output / 'independent-final-inventory.json').open('x', encoding='utf-8') as stream:[0m
+2026-12-03T04:47:05.9245605Z [36;1m    json.dump({'status': 'INVENTORY_PASS', 'manifest_sha256': manifest.manifest_sha256, **report}, stream, indent=2)[0m
+2026-12-03T04:47:05.9246036Z [36;1m    stream.write('\n')[0m
+2026-12-03T04:47:05.9246246Z [36;1mPY[0m
+2026-12-03T04:47:05.9246399Z [36;1mfi[0m
+2026-12-03T04:47:05.9284681Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T04:47:05.9285127Z env:
+2026-12-03T04:47:05.9285305Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:47:05.9285512Z   PYTHONUTF8: 1
+2026-12-03T04:47:05.9285748Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:05.9286089Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T04:47:05.9286416Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:05.9286720Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:05.9287014Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:05.9287305Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T04:47:05.9287589Z   RES09_STAGE: /home/runner/work/_temp/res09-managed
+2026-12-03T04:47:05.9288090Z   RES09_EVIDENCE: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence
+2026-12-03T04:47:05.9288576Z ##[endgroup]
+2026-12-03T04:47:09.0137537Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T04:47:09.0137857Z with:
+2026-12-03T04:47:09.0138114Z   name: res09-managed-evidence-eda9ec2627285b5c9cc26033f19d55aab1b28df5
+2026-12-03T04:47:09.0138432Z   path: res09-managed-evidence/
+2026-12-03T04:47:09.0138784Z   if-no-files-found: warn
+2026-12-03T04:47:09.0138970Z   retention-days: 7
+2026-12-03T04:47:09.0139142Z   compression-level: 6
+2026-12-03T04:47:09.0139314Z   overwrite: false
+2026-12-03T04:47:09.0139489Z   include-hidden-files: false
+2026-12-03T04:47:09.0139678Z   archive: true
+2026-12-03T04:47:09.0139835Z env:
+2026-12-03T04:47:09.0140001Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T04:47:09.0140196Z   PYTHONUTF8: 1
+2026-12-03T04:47:09.0140413Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:09.0140757Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T04:47:09.0141106Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:09.0141407Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:09.0141693Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T04:47:09.0141988Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T04:47:09.0142279Z   RES09_STAGE: /home/runner/work/_temp/res09-managed
+2026-12-03T04:47:09.0142663Z   RES09_EVIDENCE: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/res09-managed-evidence
+2026-12-03T04:47:09.0143002Z ##[endgroup]
+2026-12-03T04:47:09.1412208Z With the provided path, there will be 31 files uploaded
+2026-12-03T04:47:09.1412804Z Artifact name is valid!
+2026-12-03T04:47:09.1413097Z Root directory input is valid!
+2026-12-03T04:47:09.3554624Z Uploading artifact: res09-managed-evidence-eda9ec2627285b5c9cc26033f19d55aab1b28df5.zip
+2026-12-03T04:47:09.3584755Z Beginning upload of artifact content to blob storage
+2026-12-03T04:47:09.5607036Z Uploaded bytes 416672
+2026-12-03T04:47:09.5783651Z Finished uploading artifact content to blob storage!
+2026-12-03T04:47:09.5784374Z SHA256 digest of uploaded artifact is 9e337474325399f2e4ec0530ce9bfd05eaf9924b5400b53bfe9cc33c5a3893b4
+2026-12-03T04:47:09.5785179Z Finalizing artifact upload
+2026-12-03T04:47:10.0613108Z Artifact res09-managed-evidence-eda9ec2627285b5c9cc26033f19d55aab1b28df5 successfully finalized. Artifact ID 15686991740
+2026-12-03T04:47:10.0614144Z Artifact res09-managed-evidence-eda9ec2627285b5c9cc26033f19d55aab1b28df5 has been successfully uploaded! Final size is 416672 bytes. Artifact ID is 15686991740
+2026-12-03T04:47:10.0616705Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47022337189/artifacts/15686991740
+2026-12-03T04:47:10.0780010Z Post job cleanup.
+2026-12-03T04:47:10.1849948Z Post job cleanup.
+2026-12-03T04:47:10.2575449Z [command]/usr/bin/git version
+2026-12-03T04:47:10.2612925Z git version 2.56.1
+2026-12-03T04:47:10.2642888Z Temporarily overriding HOME='/home/runner/work/_temp/2d23c4db-4d62-4b1a-8d32-248eaa1b43b6' before making global git config changes
+2026-12-03T04:47:10.2643909Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T04:47:10.2647373Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T04:47:10.2676606Z Removing SSH command configuration
+2026-12-03T04:47:10.2682454Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T04:47:10.2714679Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T04:47:10.2982598Z Removing HTTP extra header
+2026-12-03T04:47:10.2989289Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T04:47:10.3061355Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T04:47:10.3341587Z Removing includeIf entries pointing to credentials config files
+2026-12-03T04:47:10.3347460Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T04:47:10.3404044Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T04:47:10.3824787Z Cleaning up orphan processes
