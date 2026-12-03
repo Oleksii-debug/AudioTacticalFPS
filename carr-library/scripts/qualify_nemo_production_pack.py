@@ -772,7 +772,7 @@ def worker(context, work, output, source_report):
         production_runtime_admission='NOT_GRANTED', native_inference='NOT_RUN',
         synthetic_timed_text=True, general_quality='NOT_CERTIFIED', listening='NOT_RUN')
     original_work, original_meta, original_sha = Path(work) / 'public-original', None, None
-    executable, rule = None, 'RES07-Native-Pack-' + uuid4().hex
+    executable, rule = None, 'RES07-Native-' + uuid4().hex
     firewall_state = dict(cleanup_required=False)
     primary = None
     try:
