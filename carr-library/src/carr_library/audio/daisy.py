@@ -164,6 +164,61 @@ def _chapter_targets(provenance, intervals, check):
     return targets
 
 
+def _daisy_v2_structure(content, provenance, intervals, check):
+    """Bind DAISY v2 chapter text, order, and roles to measured provenance."""
+    ns = '{' + XHTML + '}'
+    chapters = provenance['chapters']
+    groups = {chapter['id']: [] for chapter in chapters}
+    if len(groups) != len(chapters):
+        raise ValueError('DAISY chapter structure has duplicate provenance identities.')
+    order = []
+    for row in intervals:
+        check()
+        chapter = row['chapter']
+        if chapter not in groups:
+            raise ValueError('DAISY chapter structure has an undeclared interval.')
+        if not groups[chapter]:
+            order.append(chapter)
+        elif order[-1] != chapter:
+            raise ValueError('DAISY chapter structure has disjoint intervals.')
+        groups[chapter].append(row)
+    if order != list(groups):
+        raise ValueError('DAISY chapter structure differs from measured chapter order.')
+    bodies = content.findall(ns + 'body')
+    if len(bodies) != 1:
+        raise ValueError('DAISY chapter structure requires one content body.')
+    body = bodies[0]
+    if (len(body) != len(chapters) + 2 or body[0].tag != ns + 'h1'
+            or body[0].get('id') != 'publication-title' or body[1].tag != ns + 'p'):
+        raise ValueError('DAISY chapter structure has unexpected content body members.')
+    for section, chapter in zip(list(body)[2:], chapters):
+        check()
+        rows = groups[chapter['id']]
+        if (section.tag != ns + 'div' or section.get('id') != chapter['id']
+                or len(section) != len(rows) + 1 or section[0].tag != ns + 'h2'
+                or len(section[0]) or section[0].text != chapter['title']):
+            raise ValueError('DAISY chapter structure differs from its declared heading or intervals.')
+        for paragraph, row in zip(list(section)[1:], rows):
+            check()
+            role = row['role']
+            expected_class = 'spoken' if row['kind'] == 'line' else 'audio-interval'
+            if (row['scene'] != chapter['scene'] or row['kind'] not in ('line', 'audio-interval')
+                    or (row['kind'] == 'line') != isinstance(role, str)
+                    or (row['kind'] == 'audio-interval' and role is not None)
+                    or paragraph.tag != ns + 'p' or paragraph.get('class') != expected_class
+                    or len(paragraph) != (2 if role is not None else 1)):
+                raise ValueError('DAISY chapter structure differs from its measured paragraph.')
+            if role is not None:
+                label = paragraph[0]
+                if (label.tag != ns + 'span' or label.attrib != {'class': 'role'}
+                        or len(label) or label.text != role + ': '):
+                    raise ValueError('DAISY chapter structure differs from its declared role.')
+            span = paragraph[-1]
+            if span.tag != ns + 'span' or span.attrib != {'id': row['id']} or len(span):
+                raise ValueError('DAISY chapter structure differs from its ordered text intervals.')
+    check()
+
+
 def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
     """Validate this producer's exact bounded profile; never fetch DTD/resources."""
     path = local_path(path, exists=True)
@@ -306,6 +361,8 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             cursor = expected['end']
         if sequence.get('dur') != _clock(provenance['duration']) or abs(cursor - provenance['duration']) > 1e-6:
             raise ValueError('DAISY synchronization duration is incomplete.')
+        if provenance['schema'] == 'resonance-daisy-2.02/2':
+            _daisy_v2_structure(content, provenance, intervals, check)
         metadata_nodes = ncc.findall(ns + 'head/' + ns + 'meta[@name]')
         metadata = {node.get('name'): node.get('content') for node in metadata_nodes}
         required = {'dc:format': 'Daisy 2.02', 'dc:identifier': 'urn:uuid:' + str(UUID(hex=provenance['publication_id'])),
