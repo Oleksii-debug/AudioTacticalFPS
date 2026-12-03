@@ -10,11 +10,11 @@ on:
       application_sha:
         description: Exact separately qualified application commit
         required: true
-        default: ddc791a4ab570c35ef10052428a0cd8567b7ba97
+        default: dd8a0e0cb69b77332df775fb854232e89c971c67
       qualification_run:
         description: Successful owner-local Windows qualification run
         required: true
-        default: '47056221092'
+        default: '47107258303'
 
 permissions:
   contents: read
@@ -25,8 +25,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'ddc791a4ab570c35ef10052428a0cd8567b7ba97' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47056221092' }}
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'dd8a0e0cb69b77332df775fb854232e89c971c67' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47107258303' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -275,6 +275,104 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require a real Unicode shortcut launch before preparing the product
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force bootstrap-results | Out-Null
+          $hostPython = (Get-Command python.exe -CommandType Application).Source
+          $helper = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source/carr-library/packaging/setup_owner.py'
+          $root = Join-Path $env:RUNNER_TEMP ('Резонанс Unicode Ω ' + [Guid]::NewGuid().ToString('N'))
+          $programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs,[Environment+SpecialFolderOption]::Create)
+          $shortcut = Join-Path $programs ('Резонанс Unicode Ω diagnostic ' + [Guid]::NewGuid().ToString('N') + '.lnk')
+          if ((Test-Path -LiteralPath $root) -or (Test-Path -LiteralPath $shortcut)) { throw 'Unicode shortcut fixture already exists.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $created = (Get-Item -LiteralPath $root).CreationTimeUtc.Ticks
+          $stageDir = Join-Path $root 'stage'
+          New-Item -ItemType Directory -Path $stageDir | Out-Null
+          $stage = Join-Path $stageDir 'owner-start-menu.lnk'
+          $before = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/unicode-shortcut-before.json'
+          $report = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/unicode-shortcut-regression.json'
+          $published = $false
+          $shortcutCreated = $null
+          $child = $null
+          $create = @'
+          import hashlib, importlib.util, json, os, pathlib, sys
+          path, root, stage, report = map(pathlib.Path, sys.argv[1:])
+          spec = importlib.util.spec_from_file_location('unicode_shortcut_fixture', path)
+          helper = importlib.util.module_from_spec(spec)
+          exec(compile(path.read_bytes(), str(path), 'exec'), helper.__dict__)
+          target = root / 'Запуск Ω.cmd'
+          raw = (b'@echo off\r\nsetlocal DisableDelayedExpansion\r\nchcp 65001 >nul\r\n'
+                 b'> "%~dp0launched.txt" echo RESONANCE_UNICODE_SHORTCUT_LAUNCHED\r\n'
+                 b'> "%~dp0working-directory.txt" cd\r\nexit /b 0\r\n')
+          with target.open('xb') as stream:
+              stream.write(raw)
+          values = helper._write_windows_shortcut(stage, target)
+          result = dict(status='STAGED', source_commit=os.environ['GITHUB_SHA'],
+                        helper_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                        target=str(target), target_sha256=hashlib.sha256(raw).hexdigest(),
+                        stage_sha256=values['shortcut_sha256'], native=values)
+          with report.open('xb') as stream:
+              stream.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))
+          '@
+          $verify = @'
+          import hashlib, importlib.util, json, os, pathlib, sys
+          path, root, shortcut, before, report = map(pathlib.Path, sys.argv[1:])
+          proof = json.loads(before.read_bytes())
+          assert proof['source_commit'] == os.environ['GITHUB_SHA']
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == proof['helper_sha256']
+          spec = importlib.util.spec_from_file_location('unicode_shortcut_observer', path)
+          helper = importlib.util.module_from_spec(spec)
+          exec(compile(path.read_bytes(), str(path), 'exec'), helper.__dict__)
+          target = pathlib.Path(proof['target'])
+          assert target == root / 'Запуск Ω.cmd'
+          values = helper._read_windows_shortcut(shortcut)
+          helper._require_shortcut_values(values, target)
+          assert values['shortcut_sha256'] == proof['stage_sha256']
+          assert hashlib.sha256(target.read_bytes()).hexdigest() == proof['target_sha256']
+          assert (root/'launched.txt').read_bytes() == b'RESONANCE_UNICODE_SHORTCUT_LAUNCHED\r\n'
+          working = (root/'working-directory.txt').read_text(encoding='utf-8').rstrip('\r\n')
+          assert os.path.normcase(working) == os.path.normcase(str(root))
+          result = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'],
+                        helper_sha256=proof['helper_sha256'], actual_shell_launch='PASS',
+                        target=str(target), shortcut=str(shortcut), working_directory=working,
+                        native=values, target_sha256=proof['target_sha256'],
+                        marker_sha256=hashlib.sha256((root/'launched.txt').read_bytes()).hexdigest())
+          with report.open('xb') as stream:
+              stream.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))
+          print(json.dumps(result, ensure_ascii=False))
+          '@
+          try {
+            & $hostPython -I -B -X utf8 -c $create $helper $root $stage $before
+            if ($LASTEXITCODE -ne 0) { throw 'The explicit Unicode writer or fresh staged reader failed.' }
+            [IO.File]::Move($stage,$shortcut)
+            $published = $true
+            $shortcutCreated = (Get-Item -LiteralPath $shortcut -Force).CreationTimeUtc.Ticks
+            $child = Start-Process -FilePath $shortcut -WindowStyle Hidden -PassThru
+            if ($null -eq $child) { throw 'The shell did not return an owned dummy process.' }
+            if (!$child.WaitForExit(15000)) { throw 'The owned Unicode shortcut launch timed out.' }
+            if ($child.ExitCode -ne 0) { throw 'The Unicode shortcut dummy returned a failure.' }
+            & $hostPython -I -B -X utf8 -c $verify $helper $root $shortcut $before $report
+            if ($LASTEXITCODE -ne 0) { throw 'The actual Unicode shortcut launch did not preserve its exact paths and bytes.' }
+          } finally {
+            if ($null -ne $child) {
+              try {
+                if (!$child.HasExited) {
+                  $child.Kill($true)
+                  if (!$child.WaitForExit(5000)) { throw 'The owned shortcut process did not stop; fixture retained.' }
+                }
+              } finally { $child.Dispose() }
+            }
+            if ($published) {
+              $item = Get-Item -LiteralPath $shortcut -Force
+              if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $item.CreationTimeUtc.Ticks -ne $shortcutCreated) { throw 'The owned shortcut identity changed; retained.' }
+              Remove-Item -LiteralPath $shortcut -Force
+            }
+            $item = Get-Item -LiteralPath $root -Force
+            if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $item.CreationTimeUtc.Ticks -ne $created) { throw 'The owned Unicode fixture identity changed; retained.' }
+            Remove-Item -LiteralPath $root -Recurse -Force
+          }
       - name: Admit the exact successful application run before obtaining its artifact
         timeout-minutes: 65
         env:
@@ -348,7 +446,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $env:RESONANCE_OWNER_OUTPUT = Join-Path $env:RUNNER_TEMP 'Resonance Owner Application Ω'
-          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'resonance-owner-profile'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'Резонанс Owner Profile Ω'
           $env:TEMP = Join-Path $env:RUNNER_TEMP 'resonance-owner-temp'
           $env:TMP = $env:TEMP
           New-Item -ItemType Directory $env:LOCALAPPDATA, $env:TEMP | Out-Null
@@ -383,7 +481,19 @@ jobs:
           if ($shortcut.status -ne 'CREATED' -or $shortcut.source_commit -cne $env:APPLICATION_SHA -or $shortcut.launcher -ine $ownerReceipt.launcher -or $shortcut.launcher_sha256 -cne $ownerReceipt.launcher_sha256) { throw 'The Start Menu receipt differs from this owner installation.' }
           if ([IO.Path]::GetDirectoryName($shortcut.shortcut) -ine $programs -or [IO.Path]::GetExtension($shortcut.shortcut) -ine '.lnk' -or !(Test-Path -LiteralPath $shortcut.shortcut -PathType Leaf)) { throw 'The shortcut is not in the actual per-user Programs folder.' }
           if ([IO.Path]::GetFileNameWithoutExtension($shortcut.shortcut) -cne 'Резонанс (Resonance)') { throw 'The fresh installation shortcut must have the ordinary product name.' }
-          $resolved = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut.shortcut)
+          $readShortcut = @'
+          import importlib.util, json, pathlib, sys
+          path = pathlib.Path(sys.argv[1]).absolute()
+          spec = importlib.util.spec_from_file_location('owner_shortcut_reader', path)
+          helper = importlib.util.module_from_spec(spec)
+          exec(compile(path.read_bytes(), str(path), 'exec'), helper.__dict__)
+          helper._admit(path.parent)
+          print(json.dumps(helper._read_windows_shortcut(pathlib.Path(sys.argv[2])), ensure_ascii=False))
+          '@
+          $shortcutPython = Join-Path $env:RESONANCE_OWNER_OUTPUT '.venv/Scripts/python.exe'
+          $nativeShortcut = & $shortcutPython -I -B -X utf8 -c $readShortcut (Join-Path $env:GITHUB_WORKSPACE 'owner-package/setup_owner.py') $shortcut.shortcut
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $resolved = $nativeShortcut | ConvertFrom-Json
           if ($resolved.TargetPath -ine $ownerReceipt.launcher -or $resolved.WorkingDirectory -ine [IO.Path]::GetDirectoryName($ownerReceipt.launcher) -or $resolved.Arguments -ne '') { throw 'The actual Start Menu shortcut does not resolve to the exact model-enabled launcher.' }
           [ordered]@{ status='PASS'; source_commit=$env:APPLICATION_SHA; shortcut=$shortcut.shortcut; target=$resolved.TargetPath; working_directory=$resolved.WorkingDirectory; known_programs=$programs } | ConvertTo-Json | Set-Content bootstrap-results/start-menu-validation.json -Encoding utf8
           "OWNER_APPLICATION=$env:RESONANCE_OWNER_OUTPUT" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
@@ -456,7 +566,7 @@ jobs:
           registry = configured_voice_registry(library, ffmpeg=binary)
           voices = [v for v in registry.voices(refresh=True) if v.engine == 'local-' + profile.id]
           assert len(voices) == 3 and all(v.languages == ('uk-UA',) for v in voices)
-          samples = pathlib.Path(os.environ['RUNNER_TEMP']) / 'owner-piper-synthesis'
+          samples = pathlib.Path(os.environ['RUNNER_TEMP']) / 'Резонанс озвучення Ω'
           samples.mkdir()
           rendered = []
           for index, voice in enumerate(voices):

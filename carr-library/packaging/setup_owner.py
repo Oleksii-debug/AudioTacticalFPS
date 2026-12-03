@@ -692,16 +692,231 @@ print(json.dumps(result))
     return result
 
 
+
+def _require_hresult(value, operation):
+    # These persistence/path methods require S_OK; S_FALSE is not success.
+    if value != 0:
+        raise OSError(f"{operation} failed (HRESULT 0x{value & 0xffffffff:08X}).")
+
+
+@contextmanager
+def _windows_shell_link():
+    """Own one explicitly Unicode ShellLink and its IPersistFile interface."""
+    if sys.platform != "win32" or struct.calcsize("P") != 8:
+        raise ValueError("Unicode shortcuts require Windows x64.")
+    # Keep all Windows-only ctypes attributes inside the native path.
+    import ctypes
+    from uuid import UUID
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("Data1", ctypes.c_uint32), ("Data2", ctypes.c_uint16),
+                    ("Data3", ctypes.c_uint16), ("Data4", ctypes.c_ubyte * 8)]
+
+    def guid(value):
+        return GUID.from_buffer_copy(UUID(value).bytes_le)
+
+    hresult = ctypes.c_int32
+    pointer = ctypes.c_void_p
+    ole32 = ctypes.WinDLL("ole32.dll", winmode=0x00000800)  # System32 only.
+    ole32.CoInitializeEx.argtypes = [pointer, ctypes.c_uint32]
+    ole32.CoInitializeEx.restype = hresult
+    ole32.CoUninitialize.argtypes = []
+    ole32.CoUninitialize.restype = None
+    ole32.CoCreateInstance.argtypes = [ctypes.POINTER(GUID), pointer, ctypes.c_uint32,
+                                      ctypes.POINTER(GUID), ctypes.POINTER(pointer)]
+    ole32.CoCreateInstance.restype = hresult
+    shell_id = guid("00021401-0000-0000-c000-000000000046")
+    wide_id = guid("000214f9-0000-0000-c000-000000000046")
+    persist_id = guid("0000010b-0000-0000-c000-000000000046")
+    shell, persist = pointer(), pointer()
+    initialized = False
+
+    def method(interface, index, result, *arguments):
+        if not interface.value:
+            raise OSError("The Windows shortcut interface is null.")
+        table = ctypes.cast(interface, ctypes.POINTER(ctypes.POINTER(pointer))).contents
+        address = table[index]
+        if not address:
+            raise OSError("The Windows shortcut method is null.")
+        native = ctypes.WINFUNCTYPE(result, pointer, *arguments)(address)
+        return lambda *values: native(interface, *values)
+
+    class Link:
+        def set_text(self, index, value, operation):
+            if not isinstance(value, str) or "\0" in value:
+                raise ValueError("A shortcut field is not an ordinary Unicode string.")
+            _require_hresult(method(shell, index, hresult, ctypes.c_wchar_p)(value), operation)
+
+        def text(self, index, operation):
+            buffer = ctypes.create_unicode_buffer(32768)
+            if index == 3:  # IShellLinkW::GetPath; pfd=NULL, flags=0, never Resolve.
+                result = method(shell, index, hresult, ctypes.POINTER(ctypes.c_wchar),
+                                ctypes.c_int32, pointer, ctypes.c_uint32)(buffer, len(buffer), None, 0)
+            else:
+                result = method(shell, index, hresult, ctypes.POINTER(ctypes.c_wchar),
+                                ctypes.c_int32)(buffer, len(buffer))
+            _require_hresult(result, operation)
+            value = buffer.value
+            if len(value.encode("utf-16-le")) // 2 >= len(buffer) - 1:
+                raise ValueError("The Windows shortcut field may be truncated.")
+            return value
+
+        def save(self, path):
+            _require_hresult(method(persist, 6, hresult, ctypes.c_wchar_p,
+                                    ctypes.c_int32)(str(path), 1), "IPersistFile.Save")
+
+        def load(self, path):
+            _require_hresult(method(persist, 5, hresult, ctypes.c_wchar_p,
+                                    ctypes.c_uint32)(str(path), 0), "IPersistFile.Load")
+
+    try:
+        result = ole32.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED.
+        if result not in (0, 1):
+            _require_hresult(result, "CoInitializeEx")
+        initialized = True  # Both S_OK and S_FALSE own one balancing uninitialize.
+        _require_hresult(ole32.CoCreateInstance(ctypes.byref(shell_id), None, 1,
+                         ctypes.byref(wide_id), ctypes.byref(shell)), "CoCreateInstance(IShellLinkW)")
+        if not shell.value:
+            raise OSError("Windows returned a null IShellLinkW interface.")
+        _require_hresult(method(shell, 0, hresult, ctypes.POINTER(GUID),
+                         ctypes.POINTER(pointer))(ctypes.byref(persist_id), ctypes.byref(persist)),
+                         "QueryInterface(IPersistFile)")
+        if not persist.value:
+            raise OSError("Windows returned a null IPersistFile interface.")
+        yield Link()
+    finally:
+        try:
+            if persist.value:
+                method(persist, 2, ctypes.c_uint32)()
+        finally:
+            try:
+                if shell.value:
+                    method(shell, 2, ctypes.c_uint32)()
+            finally:
+                if initialized:
+                    ole32.CoUninitialize()
+
+
+def _read_windows_shortcut(path):
+    path = _absolute(path)
+    before = _read(path, 65536)
+    with _windows_shell_link() as link:
+        link.load(path)
+        result = dict(TargetPath=link.text(3, "IShellLinkW.GetPath"),
+                      WorkingDirectory=link.text(8, "IShellLinkW.GetWorkingDirectory"),
+                      Arguments=link.text(10, "IShellLinkW.GetArguments"),
+                      Description=link.text(6, "IShellLinkW.GetDescription"))
+    _read(path, 65536, _sha(before))
+    result.update(reader="IShellLinkW/IPersistFile", shortcut_sha256=_sha(before))
+    return result
+
+
+def _require_shortcut_values(values, target):
+    import ntpath
+    expected = dict(TargetPath=str(target), WorkingDirectory=str(target.parent),
+                    Arguments="", Description="Резонанс / Resonance")
+    if (any(not isinstance(values.get(key), str) for key in expected)
+            or ntpath.normcase(values["TargetPath"]) != ntpath.normcase(expected["TargetPath"])
+            or ntpath.normcase(values["WorkingDirectory"]) != ntpath.normcase(expected["WorkingDirectory"])
+            or values["Arguments"] != "" or values["Description"] != expected["Description"]):
+        raise ValueError("The Unicode Start Menu shortcut differs from its exact launcher.")
+
+
+def _write_windows_shortcut(stage, target):
+    stage, target = _absolute(stage), _absolute(target)
+    _parents(stage.parent)
+    _read(target, 65536)
+    if os.path.lexists(stage):
+        raise FileExistsError("The shortcut staging file already exists.")
+    with _windows_shell_link() as link:
+        link.set_text(20, str(target), "IShellLinkW.SetPath")
+        link.set_text(9, str(target.parent), "IShellLinkW.SetWorkingDirectory")
+        link.set_text(11, "", "IShellLinkW.SetArguments")
+        link.set_text(7, "Резонанс / Resonance", "IShellLinkW.SetDescription")
+        link.save(stage)
+    # A new object loads the saved bytes, after both writer references release.
+    result = _read_windows_shortcut(stage)
+    _require_shortcut_values(result, target)
+    return result
+
+
+def _shortcut_installation(recipe, work):
+    raw = _read(work / "result.json", MAX_MANIFEST)
+    result = _json(raw)
+    if (type(result.get("schema")) is not int or result["schema"] != 1
+            or result.get("status") != "INSTALLED"
+            or result.get("source_commit") != recipe["source_commit"]
+            or result.get("source_tree") != recipe["source_tree"]
+            or result.get("core_manifest_sha256") != recipe["core_manifest_sha256"]
+            or result.get("installed_manifest_sha256") != recipe["local_manifest_sha256"]
+            or not re.fullmatch("[0-9a-f]{64}", str(result.get("launcher_sha256", "")))
+            or not all(isinstance(result.get(key), str) and Path(result[key]).is_absolute()
+                       for key in ("output", "launcher"))):
+        raise ValueError("The shortcut requires this exact completed owner installation.")
+    output, launcher = _absolute(result["output"]), _absolute(result["launcher"])
+    if launcher != output.with_name(output.name + "-start.cmd"):
+        raise ValueError("The shortcut launcher is not the exact adjacent model-enabled entry.")
+    _parents(output)
+    if _read(output.with_name(output.name + "-setup.json"), MAX_MANIFEST) != raw:
+        raise ValueError("The retained owner installation receipts differ.")
+    if _ordinary(output / ".venv/.installation-complete").st_size != 0:
+        raise ValueError("The completed installation marker is missing.")
+    _read(output / "bundle-manifest.json", MAX_MANIFEST, recipe["local_manifest_sha256"])
+    _read(launcher, 65536, result["launcher_sha256"])
+    return result, launcher
+
+
+def shortcut(package, work, final=None):
+    package, recipe, _, _ = _admit(package)
+    work = _absolute(work)
+    _parents(work)
+    if (sys.platform != "win32" or sys.version_info[:2] != (3, 11) or struct.calcsize("P") != 8
+            or not Path(sys.executable).samefile(work / "python/python.exe")):
+        raise ValueError("Use the exact isolated Python selected by SetupResonance.cmd.")
+    result, launcher = _shortcut_installation(recipe, work)
+    stage, proof_path = work / "owner-start-menu.lnk", work / "shortcut-stage.json"
+    identity = dict(schema=1, source_commit=recipe["source_commit"], launcher=str(launcher),
+                    launcher_sha256=result["launcher_sha256"])
+    if final is None:
+        if os.path.lexists(stage) or os.path.lexists(proof_path):
+            raise FileExistsError("A shortcut staging input already exists.")
+        values = _write_windows_shortcut(stage, launcher)
+        proof = dict(identity, status="STAGED", shortcut_sha256=values["shortcut_sha256"])
+        with proof_path.open("xb") as stream:
+            stream.write((json.dumps(proof, ensure_ascii=False) + "\n").encode("utf-8"))
+        return proof
+    final = _absolute(final)
+    proof = _json(_read(proof_path, 64000))
+    if (proof.get("status") != "STAGED" or any(proof.get(key) != value for key, value in identity.items())
+            or not re.fullmatch("[0-9a-f]{64}", str(proof.get("shortcut_sha256", "")))
+            or final.suffix.lower() != ".lnk" or os.path.lexists(stage)):
+        raise ValueError("The published shortcut does not follow its owned staging receipt.")
+    _read(final, 65536, proof["shortcut_sha256"])
+    values = _read_windows_shortcut(final)
+    _require_shortcut_values(values, launcher)
+    _read(launcher, 65536, result["launcher_sha256"])
+    return dict(identity, status="VERIFIED", shortcut=str(final), **values)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, default=Path(__file__).absolute().parent)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--ui-language", choices=("uk", "en"), default="uk")
-    parser.add_argument("--download", action="store_true", help="Explicit consent to the complete local installation plan.")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--download", action="store_true", help="Explicit consent to the complete local installation plan.")
+    action.add_argument("--shortcut-stage", action="store_true", help="Create the admitted Unicode shortcut staging file only.")
+    action.add_argument("--shortcut-check", type=Path, help="Verify the admitted shortcut after the non-overwriting move.")
     parser.add_argument("--without-audio", action="store_true", help="Prepare the OCR/library profile only.")
     args = parser.parse_args(argv)
     try:
+        if args.shortcut_stage or args.shortcut_check is not None:
+            if args.work is None or args.output is not None or args.without_audio:
+                raise ValueError("Shortcut mode requires the existing isolated work folder without installation options.")
+            record = shortcut(args.package, args.work, args.shortcut_check)
+            print(json.dumps(record, ensure_ascii=False), flush=True)
+            return 0
         if not args.download:
             print("Open SetupResonance.cmd. No download or installation was started.")
             return 0

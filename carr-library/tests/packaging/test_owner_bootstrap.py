@@ -460,3 +460,95 @@ def test_local_semantic_launcher_refuses_paths_that_change_batch_meaning(tmp_pat
         bundle = tmp_path / ("bad\"name" if case == "quote" else "bad\nname")
     with pytest.raises(ValueError):
         setup._model_launcher(bundle, model)
+
+
+@pytest.fixture
+def shortcut_inputs(package, tmp_path):
+    root, recipe, copied = package
+    work = tmp_path / "owned temporary tools"
+    work.mkdir()
+    output = tmp_path / "Резонанс Ω"
+    (output / ".venv").mkdir(parents=True)
+    (output / ".venv/.installation-complete").write_bytes(b"")
+    (output / "bundle-manifest.json").write_bytes((root / setup.PROOFS[1]).read_bytes())
+    launcher = output.with_name(output.name + "-start.cmd")
+    launcher.write_bytes(b"@echo off\r\nexit /b 0\r\n")
+    result = dict(schema=1, status="INSTALLED", source_commit=recipe["source_commit"],
+                  source_tree=recipe["source_tree"], core_manifest_sha256=recipe["core_manifest_sha256"],
+                  installed_manifest_sha256=recipe["local_manifest_sha256"], output=str(output),
+                  launcher=str(launcher), launcher_sha256=hashlib.sha256(launcher.read_bytes()).hexdigest())
+    raw = encoded(result)
+    (work / "result.json").write_bytes(raw)
+    output.with_name(output.name + "-setup.json").write_bytes(raw)
+    return root, recipe, copied, work, output, launcher, result
+
+
+def test_shortcut_admission_retains_exact_completed_installation(shortcut_inputs):
+    root, recipe, copied, work, output, launcher, result = shortcut_inputs
+    before = {p: p.read_bytes() for directory in (root, work, output)
+              for p in directory.rglob("*") if p.is_file()}
+    actual, target = copied._shortcut_installation(recipe, work)
+    assert actual == result and target == launcher
+    assert all(p.read_bytes() == raw for p, raw in before.items())
+
+
+@pytest.mark.parametrize("change", ["launcher", "retained_receipt", "manifest", "marker",
+                                    "source_commit", "different_same_bytes_launcher"])
+def test_shortcut_refuses_unbound_installation_inputs_before_native_use(shortcut_inputs, change):
+    root, recipe, copied, work, output, launcher, result = shortcut_inputs
+    if change == "launcher":
+        launcher.write_bytes(b"changed")
+    elif change == "retained_receipt":
+        output.with_name(output.name + "-setup.json").write_bytes(encoded(result) + b"\n")
+    elif change == "manifest":
+        (output / "bundle-manifest.json").write_bytes(b"changed")
+    elif change == "marker":
+        (output / ".venv/.installation-complete").write_bytes(b"incomplete")
+    else:
+        if change == "source_commit":
+            result["source_commit"] = "f" * 40
+        else:
+            other = output.with_name("different-entry.cmd")
+            other.write_bytes(launcher.read_bytes())
+            result["launcher"] = str(other)
+        raw = encoded(result)
+        (work / "result.json").write_bytes(raw)
+        output.with_name(output.name + "-setup.json").write_bytes(raw)
+    with pytest.raises(ValueError):
+        copied._shortcut_installation(recipe, work)
+
+
+@pytest.mark.parametrize("change", ["transliterated_target", "empty_target", "working_directory",
+                                    "nonempty_arguments", "lost_description"])
+def test_shortcut_guard_rejects_actual_ansi_failure_shapes(shortcut_inputs, change):
+    _root, _recipe, copied, _work, _output, launcher, _result = shortcut_inputs
+    native = dict(TargetPath=str(launcher), WorkingDirectory=str(launcher.parent),
+                  Arguments="", Description="Резонанс / Resonance")
+    copied._require_shortcut_values(native, launcher)
+    if change == "transliterated_target":
+        native["TargetPath"] = native["TargetPath"].replace("Ω", "O")
+    elif change == "empty_target":
+        native["TargetPath"] = ""
+    elif change == "working_directory":
+        native["WorkingDirectory"] = str(launcher.parent / "another folder")
+    elif change == "nonempty_arguments":
+        native["Arguments"] = "--unexpected"
+    else:
+        native["Description"] = "???????? / Resonance"
+    with pytest.raises(ValueError, match="Unicode Start Menu"):
+        copied._require_shortcut_values(native, launcher)
+
+
+@pytest.mark.parametrize("value", [1, -2147467259])
+def test_shortcut_requires_saved_hresult_including_positive_s_false(value):
+    with pytest.raises(OSError, match="IPersistFile.Save"):
+        setup._require_hresult(value, "IPersistFile.Save")
+
+
+def test_shortcut_mode_cannot_start_a_download_in_the_same_invocation(tmp_path, monkeypatch):
+    monkeypatch.setattr(setup, "_admit", lambda *a: pytest.fail("Invalid modes must not read inputs."))
+    monkeypatch.setattr(setup, "_download", lambda *a: pytest.fail("Invalid modes must not download."))
+    with pytest.raises(SystemExit) as error:
+        setup.main(["--package", str(tmp_path), "--download", "--shortcut-stage"])
+    assert error.value.code == 2
+    assert not list(tmp_path.iterdir())
