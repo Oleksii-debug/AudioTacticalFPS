@@ -150,7 +150,8 @@ class HpltControllerContracts(unittest.TestCase):
             venv.EnvBuilder(with_pip=False, symlinks=os.name != 'nt').create(virtual)
             python = virtual / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
             site = virtual / ('Lib/site-packages' if os.name == 'nt'
-                              else 'lib/python3.11/site-packages')
+                              else 'lib/python{}.{}'.format(
+                                  sys.version_info.major, sys.version_info.minor) + '/site-packages')
             (site / 'hplt_environment_fixture.py').write_text(
                 "VALUE = 'selected-source-client'\n", encoding='utf-8')
             with patch.object(subject.sys, 'executable', str(python)):
