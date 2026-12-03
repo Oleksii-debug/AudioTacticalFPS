@@ -14,8 +14,8 @@ import time
 import zipfile
 
 REPO = "Oleksii-debug/AudioTacticalFPS"
-RELEASE = {"id":468405417,"tag":"resonance-owner-47209167675-1-4847fd8d","container_commit":"576c60ad86bae377cf5645908ad18e2c86aa72b8","asset_count":1}
-ASSET = {"id":829233428,"name":"Dev4-Private-Run-Diagnostics.zip","bytes":1594613,"sha256":"2b39c759d5f99d1a3b080a7ad3fcc360749b97b34dde804d8bf75cf14ccfc3d1"}
+RELEASE = {"id":468478178,"tag":"resonance-owner-47222176909-1-b264858c","container_commit":"576c60ad86bae377cf5645908ad18e2c86aa72b8","asset_count":1}
+ASSET = {"id":829518160,"name":"Dev4-Private-Run-Diagnostics.zip","bytes":3648732,"sha256":"c11500876edf091249cc336876cb0c892ba54dcb76ef3e505faa110325986d21"}
 PINS = {
  "carr-library/scripts/materialize_supplied_asr_inputs.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
  "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
@@ -115,8 +115,8 @@ def inspect(path,base):
         raw = archive.read("diagnostic-inventory.json")
         require(0 < len(raw) <= 16*1024**2)
         manifest = json.loads(raw)
-        require(manifest["application_commit"] == "52d8e377992ac68c86cf598cdc3f69d15e66c726"
-                and manifest["qualification_commit"] == "79b1c7f88bc6ee3e9706a5e98822401170f8ec2d")
+        require(manifest["application_commit"] == "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+                and manifest["qualification_commit"] == "1777b3e80a6620fc43665633341a529088dd91df")
         pins = manifest["files"]
         require(set(names) == set(pins) | {"diagnostic-inventory.json"})
         for name,pin in pins.items():
@@ -149,10 +149,25 @@ def inspect(path,base):
                     "worker_diagnostics","network_probes","outbound_negative_control",
                     "registered_profile_reopened","owned_processes_settled",
                     "created_rules","remaining_rules","original_profiles_restored","errors",
-                    "workload_error_type")
+                    "workload_error_type","application_commit","application_tree","qualification_commit",
+                    "core_python","original_companion_python","selected_archive_sha256","manifest_sha256",
+                    "original_files","ready_files","moved_before_registration","cancellation_after_pcm",
+                    "cancelled_output_absent","recovery","complete_runtime_identity","firewall_cleanup",
+                    "firewall_cleanup_sha256","dev4_compatibility_execution","actual_dev4_compatibility_execution",
+                    "execution_mode","runtime_compatibility","model_overlay","nvda_addon_launcher",
+                    "original_dev4_assets_only","minimum_frames","maximum_frames","installed_before",
+                    "installed_after","delivery_before","delivery_after","consumer_sha256",
+                    "owner_receipt_sha256","consumer_receipt_sha256","source_proof_after_sha256",
+                    "stdout_sha256","stderr_sha256","seconds_limit","log_limit_bytes",
+                    "human_listening","full_catalogue_quality")
             selected[name] = {key:value[key] for key in keys if key in value}
         for name,keys in (
-            ("metadata/prepared.json",("status","addon","archive","moved","model_overlay","python_resource_version")),
+            ("metadata/prepared.json",("status","addon","archive","moved","model_overlay","python_resource_version",
+                "application","qualification_commit","original_file_bytes_unchanged",
+                "original_prepared_and_extracted_paths_absent","runtime_compatibility","execution_mode")),
+            ("control/ready-draft-manifest.json",("schema","application_commit","files")),
+            ("control/private-ready-publisher.json",("schema","status","id","tag","owner_url","assets",
+                "application_commit","container_commit","visibility_probe")),
             ("metadata/original-metadata.json",("candidate_settings",))):
             if name in pins:
                 require(pins[name]["bytes"] <= 16*1024**2)
@@ -161,8 +176,8 @@ def inspect(path,base):
                 if name == "metadata/original-metadata.json":
                     selected[name]["original_bootstrap_inventory"] = bootstrap_inventory(value)
     return {"schema":"resonance-original-dev4-private-failure-inspection/1",
-            "original_run":47209167675,"original_job":144621603629,
-            "original_qualification":"79b1c7f88bc6ee3e9706a5e98822401170f8ec2d",
+            "original_run":47222176909,"original_job":144667007044,
+            "original_qualification":"1777b3e80a6620fc43665633341a529088dd91df",
             "original_archive":ASSET,"verified_files":len(pins),"verified_uncompressed_bytes":total,
             "payload_execution":"NOT_RUN","selected":selected}
 
@@ -199,7 +214,7 @@ def main():
     require(len(body.encode("utf-8")) <= 58000)
     STAGE = "create_private_report"
     state = publisher.publish(api,
-        "52d8e377992ac68c86cf598cdc3f69d15e66c726", [],
+        "f07e394bbcdb731d62d7df84d6f918a5e4bef162", [],
         os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
         lambda value: None, application_repository=REPO)
     require(state["status"] == "PASS" and state["assets"] == [] and state["probe_only"] is False)
