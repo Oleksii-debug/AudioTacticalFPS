@@ -29,9 +29,21 @@ import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 REVIEWED_RUNTIME_ANCESTOR = "529e61f332099ec4ac52152be857ac38752dcad0"
-PRODUCER_WORKFLOW_BLOB = "8252c9e4eeb64913b698a36ed3c249cbefb98f9a"
-STANDARD_PROBE_BLOB = "da251b082390564d3277e0d6a1be8442eb084642"
-GUIDE_BLOB = "435e8858e9cee0b80de83df0142b85d24e40452e"
+PRODUCER_WORKFLOW_BLOB = "bf6fbca96c2b18beae1e8f78b3a7dfdd6ce86941"
+STANDARD_PROBE_BLOB = "d11f493e3257f281eb97eb8f4e380426fe7d4205"
+GUIDE_BLOB = "adc2bf3de7861bfaaa25f0e0b5dd01f82810e90e"
+# Filled only from the actually retained, qualified runtime and final source.
+# An unbound draft must refuse qualification, never accept a receipt as authority.
+MUSICGEN_RUNTIME_BINDING = {
+    "archive_sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3",
+    "archive_bytes": 738210079,
+    "manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00",
+    "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+    "workflow_run_id": 47083884069,
+    "files": 32764,
+    "unpacked_bytes": 2441528207
+}
+MUSICGEN_ASSETS_BLOB = "7a92768dcf21380fcd223db6239b9673fedba225"
 CHUNK = 1024 * 1024
 MAX_EXE = 2 * 1024 ** 3
 MAX_ARCHIVE = MAX_EXE + 8 * CHUNK
@@ -44,6 +56,7 @@ MEMBERS = {
     "standard-installer-qualification.json": 128 * 1024,
     "standard-ukrainian-voice-qualification.json": MAX_JSON,
     "standard-nvda-qualification.json": MAX_JSON,
+    "standard-musicgen-qualification.json": 1024 * 1024,
     "core-installation-qualification.json": MAX_JSON,
     "standard-delivery-verification.json": MAX_JSON,
 }
@@ -65,6 +78,7 @@ CARR_JOBS = {
 PRODUCER_JOB = "Windows x64 / complete semantic, OCR and native installer delivery"
 PRODUCER_STEPS = {
     "Require shipped Setup help to stop before installation",
+    "Build and qualify standard setup from the unchanged transferable core",
     "Create the verified complete installer and transferable core",
     "Make the qualified standard Windows product available to download",
 }
@@ -176,20 +190,20 @@ def read_artifact(path):
         stream.seek(0)
         # Same bounded stdlib end-record admission as the earlier receiver.
         end = zipfile._EndRecData(stream)
-        require(end is not None and end[zipfile._ECD_ENTRIES_TOTAL] == 8
-                and end[zipfile._ECD_ENTRIES_THIS_DISK] == 8
+        require(end is not None and end[zipfile._ECD_ENTRIES_TOTAL] == len(MEMBERS)
+                and end[zipfile._ECD_ENTRIES_THIS_DISK] == len(MEMBERS)
                 and end[zipfile._ECD_SIZE] <= 64 * 1024
                 and end[zipfile._ECD_DISK_NUMBER] == 0 and end[zipfile._ECD_DISK_START] == 0,
-                "Archive directory is split, oversized, or not eight entries.")
+                "Archive directory is split, oversized, or not nine entries.")
         stream.seek(0)
         with zipfile.ZipFile(stream) as archive:
             infos = archive.infolist()
-            require(len(infos) == 8 and {row.filename for row in infos} == set(MEMBERS),
-                    "Artifact must contain exactly the eight flat declared files.")
-            require(len({row.filename.casefold() for row in infos}) == 8,
+            require(len(infos) == len(MEMBERS) and {row.filename for row in infos} == set(MEMBERS),
+                    "Artifact must contain exactly the nine flat declared files.")
+            require(len({row.filename.casefold() for row in infos}) == len(MEMBERS),
                     "Duplicate or ambiguous artifact name.")
             require(min(row.header_offset for row in infos) == 0
-                    and len({row.header_offset for row in infos}) == 8,
+                    and len({row.header_offset for row in infos}) == len(MEMBERS),
                     "Unexpected archive prefix or duplicate member offset.")
             require(sum(row.file_size for row in infos) <= MAX_ARCHIVE,
                     "Artifact expands beyond its byte limit.")
@@ -275,6 +289,54 @@ def expected_runtime_sbom(metadata):
     }
 
 
+def verify_musicgen_receipt(value, standard, delivery, source, core_hash, program):
+    """Validate the actual installed MusicGen proof; do not execute its runtime."""
+    object_value(value, "Standard-installed MusicGen")
+    require(value.get("schema") == "res05-standard-installed-musicgen/1"
+            and value.get("status") == "PASS"
+            and value.get("application_source_commit") == source,
+            "MusicGen receipt is missing or belongs to another application source.")
+    bound_hash(value, "bundle_manifest_sha256", core_hash)
+    require(windows_path(value.get("installed_program"), "MusicGen program") == program
+            and windows_path(value.get("installed_python"), "MusicGen Python") ==
+                program / ".venv" / "Scripts" / "python.exe",
+            "MusicGen did not run inside this exact ordinary installation.")
+    require(all(value.get(key) == "PASS" for key in (
+                "standard_installed_product", "actual_native_setup",
+                "restarted_saved_profile_generation", "native_ffmpeg_picker", "owned_egress_cleanup"))
+            and standard.get("actual_installed_musicgen") == delivery.get("actual_installed_musicgen") == "PASS",
+            "Actual MusicGen setup, restart, native generation or cleanup did not complete.")
+    expected_numbers = {
+        "setup_exit": 0, "generation_exit": 0, "actual_neural_seconds": 2,
+        "worker_launches": 1, "setup_executable_launches": 0,
+        "configured_native_programs": 5, "actual_python_denial_probes": 3,
+    }
+    require(all(type(value.get(key)) is int and value[key] == expected
+                for key, expected in expected_numbers.items()),
+            "MusicGen receipt does not retain its actual bounded execution counts.")
+    require(value.get("native_runtime_admission") == "system32"
+            and value.get("private_native_directory") is None
+            and value.get("selected_profile_name") == "Music"
+            and value.get("native_program_egress") == "ENFORCED"
+            and value.get("selected_archive_absent_before_restart") is True,
+            "MusicGen proof used another runtime, profile, acquisition path or egress scope.")
+    require(type(MUSICGEN_RUNTIME_BINDING) is dict and hex_digest(MUSICGEN_ASSETS_BLOB, 40),
+            "The receiver still needs the actual qualified runtime and final asset declaration.")
+    require(value.get("runtime_builder_binding") == standard.get("musicgen_runtime_builder")
+            == delivery.get("musicgen_runtime_builder") == MUSICGEN_RUNTIME_BINDING,
+            "Runtime builder identity differs from the independently bound application declaration.")
+    require(all(value.get(key) == "NOT_RUN" for key in (
+                "physical_keyboard", "nvda", "listening", "multi_hour_neural_generation"))
+            and value.get("native_syscall_trace") == "NOT_MEASURED",
+            "MusicGen receipt overstates physical, listening or network observations.")
+    observations = object_value(value.get("observations"), "MusicGen observations")
+    require(set(observations) == {"setup.json", "generation.json", "egress.json", "setup.log", "generation.log"}
+            and all(hex_digest(digest) for digest in observations.values()),
+            "MusicGen retained native observations are incomplete or malformed.")
+    return {"ci-results/delivery-standard-installer/musicgen-installed/" + name: digest
+            for name, digest in observations.items()}
+
+
 def verify_receipts(raw, archive, source, tree, sbom_expected):
     docs = {name: decode(body, MEMBERS[name], name)
             for name, body in raw.items() if name.endswith(".json")}
@@ -282,6 +344,7 @@ def verify_receipts(raw, archive, source, tree, sbom_expected):
     standard = docs["standard-installer-qualification.json"]
     voice = docs["standard-ukrainian-voice-qualification.json"]
     nvda = docs["standard-nvda-qualification.json"]
+    musicgen = docs["standard-musicgen-qualification.json"]
     core = docs["core-installation-qualification.json"]
     delivery = docs["standard-delivery-verification.json"]
     files = archive["files"]
@@ -343,6 +406,7 @@ def verify_receipts(raw, archive, source, tree, sbom_expected):
         ("standard-installer-qualification.json", "standard_qualification_sha256"),
         ("standard-ukrainian-voice-qualification.json", "standard_ukrainian_voice_qualification_sha256"),
         ("standard-nvda-qualification.json", "standard_nvda_qualification_sha256"),
+        ("standard-musicgen-qualification.json", "standard_musicgen_qualification_sha256"),
         ("core-installation-qualification.json", "core_qualification_sha256"),
         ("START_HERE_UK.txt", "instructions_sha256"),
     ):
@@ -353,6 +417,7 @@ def verify_receipts(raw, archive, source, tree, sbom_expected):
     bound_hash(standard, "ukrainian_voice_receipt_sha256",
                files["standard-ukrainian-voice-qualification.json"]["sha256"])
     bound_hash(standard, "nvda_qualification_sha256", files["standard-nvda-qualification.json"]["sha256"])
+    bound_hash(standard, "musicgen_qualification_sha256", files["standard-musicgen-qualification.json"]["sha256"])
     bound_hash(core, "standard_ukrainian_voice_receipt_sha256",
                files["standard-ukrainian-voice-qualification.json"]["sha256"])
     bound_hash(core, "first_party_wheel_sha256", digest_field(delivery, "first_party_wheel_sha256"))
@@ -468,6 +533,7 @@ def verify_receipts(raw, archive, source, tree, sbom_expected):
                 "manual_nvda", "braille", "physical_voice_listening")),
             "Delivery qualification scope is incomplete or overstated.")
 
+    musicgen_proofs = verify_musicgen_receipt(musicgen, standard, delivery, source, core_hash, program)
     proofs = {
         "ci-results/native-setup-help.json": digest_field(core, "shipped_setup_help_receipt_sha256"),
         "ci-results/shipped-setup-help.log": help_result["stdout_sha256"],
@@ -476,6 +542,7 @@ def verify_receipts(raw, archive, source, tree, sbom_expected):
         "ci-results/delivery-standard-installer/desktop-first-run.json":
             digest_field(standard, "desktop_first_run_sha256"),
     }
+    proofs.update(musicgen_proofs)
     for language, result in languages.items():
         prefix = "ci-results/delivery-standard-installer/nvda-installed-" + language + "/"
         proofs[prefix + "result.json"] = result["result_sha256"]
@@ -488,7 +555,11 @@ def verify_receipts(raw, archive, source, tree, sbom_expected):
         "source_derived_runtime_sbom": sbom_expected,
         "standard_installed_program_observed_on_runner": str(program),
         "external_proof_hashes": proofs,
-        "external_proof_scope": "Bound by receipts; checked by producer; not present or rehashed in this eight-file ZIP.",
+        "external_proof_scope": "Bound by receipts; checked by producer; not present or rehashed in this nine-file ZIP.",
+        "actual_standard_installed_musicgen": "PASS",
+        "musicgen_runtime_builder_binding": MUSICGEN_RUNTIME_BINDING,
+        "musicgen_native_audio_seconds": 2,
+        "musicgen_physical_listening": "NOT_RUN",
         "unsigned": True,
         "manual_nvda": "NOT_RUN", "physical_keyboard": "NOT_RUN",
         "physical_audio": "NOT_RUN", "braille": "NOT_RUN",
@@ -508,19 +579,75 @@ PUBLIC_GATES = {
                  "7ed50855a502d7b65bdedb498b2804d12f392745", {"windows-runtime"}),
 }
 PRIVATE_REPOSITORY = "Oleksii-debug/kx-47"
-PRIVATE_WORKFLOW = ".github/workflows/res07-private-product.yml"
-PRIVATE_WORKFLOW_BLOB = "669338a93d97c84b246ee30f594b65b12cd31731"
-PRIVATE_QUALIFIER = "qualification/res07/qualify_supplied_runtime.py"
-PRIVATE_QUALIFIER_BLOB = "9531cf1236656db6f428ba12645d71e89a65a1fe"
-PRIVATE_PRODUCT = "c0bfd771de73bd113e899069323fc66914475e09"
-OWNER_RUNTIME_SHA256 = "f11b02d48b45470213bdffcc8e9f19cc49b1986679101bb374ac8f8d342d6b32"
+PRIVATE_WORKFLOW = ".github/workflows/res01-res07-installed-join.yml"
+# This trusted source literal is completed only after independent review of the
+# final private commit, exact CORE M and actual public/private workflow runs.
+# Caller-supplied metadata cannot fill or override it.
+PRIVATE_JOIN_APPROVAL = None
+PRIVATE_JOIN_BLOBS = {
+    "qualification/res07/reviewed_delivery.py": "e93262063abce06454fd7aa2d5f6cedb4e3b1bda",
+    "qualification/res07/test_reviewed_delivery.py": "fec4fbb4daeb3e17980cd66e79efc1d0d6b5ece3",
+    "qualification/res07/qualify_supplied_runtime.py": "cbe95225db788121ba11ff4ad7c41dd498184f1d",
+    "qualification/installed_core/finalize_join.py": "4916234301be218d9efd8239f21bef03a28be4a1",
+    "qualification/res01_windows/qualify_windows_openvoice.py": "31bbe6faf873342a734317f5320ce08f91c9a0d3",
+    "qualification/res01_owner/package_owner_openvoice.py": "3c5071a106ff3cbd6e5f0dafb386ddf29a95d8c6",
+    "qualification/res01_owner/test_package_owner_openvoice.py": "421df165869d653b2131c56126c239057b3f6ade",
+    "qualification/installed_core/store_private_release_assets.py": "9f1e5c2932e046a6ca282b228de74dfc740a65ec",
+}
 PRIVATE_CONSUMERS = {
     "scripts/prepare_supplied_asr.py": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4",
     "scripts/supplied_asr_v43_bridge.py": "c874820df429274e8433d67e549ff46bd82aac4d",
-    "src/carr_library/transcription_service.py": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+    "src/carr_library/transcription_service.py": "9f40f692cf990223d3eda7104251b9570d2f9f5a",
     "src/carr_library/transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
     "scripts/qualification/res07/run_product_smoke.py": "49ddfee1987bec97e7bdc367d23778f693301e69",
     "scripts/prepare_piper_studio_runtime.py": "e7a5da286fb1e5ba07b8cf6472544b4ddf193db3",
+}
+PRIVATE_ORIGINAL_WORKER = "1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec9"
+PRIVATE_PREPARED_WORKER = "992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08"
+PRIVATE_QUALIFIER_SHA256 = "e60291a073569cc1e91b87163e7dff9a238232bdcf9668179c74b8a96ae68986"
+PRIVATE_REVIEWED_HELPER_SHA256 = "70a98e6781107e6918d0999e2482ec8ec5adad9945036bd5d60c5ffb40d4d2e1"
+PRIVATE_REVIEWED_PROFILE = {
+    "profile": "reviewed-delivery",
+    "repository": "Oleksii-debug/kx-47",
+    "run_id": 47053701345,
+    "run_attempt": 1,
+    "private_source_commit": "b730b735ef13a93ec3f4896414b68f11f0105537",
+    "product_source_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+    "workflow_path": ".github/workflows/resonance-owner-asr.yml",
+    "release_id": 467491981,
+    "release_tag": "private-artifacts-delivery-47053701345-1",
+    "storage_anchor": "1a80ed397d494bcf2c6b2e4ac53de98153a1f047",
+    "runtime_manifest_sha256": "1b0cf0b09aa47a43792c18826afaa82146378f4fab34f535272f61d23f40e3d1",
+    "archive": {
+        "id": 826427875,
+        "name": "Resonance-ASR-Windows-0eb9fa057218.zip",
+        "bytes": 560754534,
+        "sha256": "751c0ab7e7cc3a88b10886e164dcfb85a64f345669973b61a81769ebe8bb0548"
+    },
+    "receipt": {
+        "id": 826429886,
+        "name": "private-product-qualification.json",
+        "bytes": 19069,
+        "sha256": "46df2bc4523594332e39f099fd8502bc919582c0a01980da1effacd71afba457"
+    }
+}
+PRIVATE_PROCESS_PHASES = ("core-install", "openvoice-prepare", "openvoice-qualify",
+                          "asr-prepare", "asr-qualify")
+PRIVATE_SOURCE_MODULES = {"test_owner_openvoice": 25, "test_owner_discovery_windows": 9,
+                         "test_windows_openvoice": 14, "test_owner_component_recipe": 11,
+                         "test_reviewed_delivery": 9, "test_package_owner_openvoice": 9}
+PRIVATE_VOICE_PHASES = ("source_and_program_egress_admission", "input_admission",
+    "actual_onnx_abi", "fresh_public_piper_inputs", "existing_enrollment_and_transfer",
+    "registered_openvoice_synthesis", "input_preservation")
+
+PRIVATE_VOICE_MODELS = {
+    "revision": "34d010c192c97f763207f488f6057fd07fee42ad", "license": "MIT",
+    "files": {
+        "tone_ref_encoder_q8.onnx": {"bytes": 2315304,
+            "sha256": "8e46097e46a68a2137acf105b58bc67cf686ec0d811c1c45ada28557a608c0e3"},
+        "tone_converter_q8.onnx": {"bytes": 40804625,
+            "sha256": "54ea73764c46cdbb74af2124e30cce42007045f1f5a60bd7520472f155eb6f4c"},
+    },
 }
 
 
@@ -601,95 +728,345 @@ def workflow_gate(entry, *, repository, source, path, blob, names):
     }
 
 
-def verify_private_component(entry, public_source, public_tree, tree_response):
-    pending = {"native_component": "PENDING", "installed_product": "NOT_RUN",
-               "static_consumer_binding": "NOT_CHECKED", "reason": "PRIVATE_API_OR_REPORT_NOT_PROVIDED"}
+def verify_private_component(entry, public_source, public_tree, tree_response, *,
+                             public_run_id, core_manifest_sha256):
+    pending = {"native_component": "PENDING", "installed_product": "PENDING",
+               "installed_openvoice": "PENDING", "static_consumer_binding": "NOT_CHECKED",
+               "historical_f11_identity": "NOT_ASSERTED",
+               "reason": "FINAL_PRIVATE_JOIN_NOT_BOUND"}
+    if PRIVATE_JOIN_APPROVAL is None:
+        return pending
+    approval = object_value(PRIVATE_JOIN_APPROVAL, "Trusted private join approval")
+    private_source = approval.get("private_source_commit")
+    private_tree = approval.get("private_source_tree")
+    for value in (private_source, private_tree, approval.get("workflow_blob"),
+                  approval.get("core_binding_blob"), approval.get("owner_setup_blob")):
+        require(hex_digest(value, 40), "Incomplete trusted private source pin.")
+    require(positive(approval.get("private_run_id")) and positive(approval.get("private_run_attempt")),
+            "Incomplete trusted private workflow pin.")
+    expected = object_value(approval.get("binding"), "Trusted final CORE binding")
+    require(set(expected) == {"source_commit", "source_tree", "product_tree",
+                             "manifest_sha256", "public_run_id"}
+            and expected["source_commit"] == public_source and expected["source_tree"] == public_tree
+            and expected["public_run_id"] == public_run_id
+            and expected["manifest_sha256"] == core_manifest_sha256
+            and hex_digest(expected["product_tree"], 40) and hex_digest(core_manifest_sha256),
+            "Private approval does not bind this verified final public CORE/run.")
+    tree_response = object_value(tree_response, "Final public recursive tree")
+    require(tree_response.get("sha") == public_tree and tree_response.get("truncated") is False
+            and tree_response.get("url") ==
+                f"https://api.github.com/repos/{REPOSITORY}/git/trees/{public_tree}",
+            "Private consumer binding has another public source tree.")
+    rows = tree_response.get("tree")
+    require(type(rows) is list and all(type(row) is dict and isinstance(row.get("path"), str)
+                                      for row in rows), "Missing public source entries.")
+    paths = {row["path"]: row for row in rows}
+    require(len(paths) == len(rows) and paths.get("carr-library", {}).get("type") == "tree"
+            and paths["carr-library"].get("sha") == expected["product_tree"],
+            "Private approval differs from the actual public product tree.")
+    for path, blob in PRIVATE_CONSUMERS.items():
+        require_blob(paths, "carr-library/" + path, blob)
+    pending["static_consumer_binding"] = "SIX_BLOBS_IDENTICAL_ONLY"
+    pending["reason"] = "PRIVATE_API_OR_JOIN_REPORT_NOT_PROVIDED"
     if entry is None:
         return pending
-    object_value(entry, "Private component evidence")
-    run = object_value(entry.get("run"), "Private workflow run")
-    private_source = run.get("head_sha")
-    require(hex_digest(private_source, 40), "Invalid private workflow source.")
-    private_commit = object_value(entry.get("source_commit_response"), "Private commit API response")
-    private_tree = private_commit.get("tree", {}).get("sha")
-    require(hex_digest(private_tree, 40), "Invalid private tree identity.")
-    private_paths = source_tree_paths(private_commit, entry.get("source_tree_response"),
-                                      PRIVATE_REPOSITORY, private_source, private_tree)
-    require_blob(private_paths, PRIVATE_WORKFLOW, PRIVATE_WORKFLOW_BLOB)
-    require_blob(private_paths, PRIVATE_QUALIFIER, PRIVATE_QUALIFIER_BLOB)
+    entry = object_value(entry, "Private installed join evidence")
+    run = object_value(entry.get("run"), "Private installed workflow run")
+    require(run.get("id") == approval["private_run_id"]
+            and run.get("run_attempt") == approval["private_run_attempt"]
+            and run.get("head_sha") == private_source,
+            "Private result is not the independently selected final installed join.")
+    private_paths = source_tree_paths(entry.get("source_commit_response"),
+        entry.get("source_tree_response"), PRIVATE_REPOSITORY, private_source, private_tree)
+    for path, blob in PRIVATE_JOIN_BLOBS.items():
+        require_blob(private_paths, path, blob)
+    for path, blob in {
+            PRIVATE_WORKFLOW: approval["workflow_blob"],
+            "qualification/installed_core/core_binding.py": approval["core_binding_blob"],
+            "qualification/res01_owner/setup_owner_openvoice.py": approval["owner_setup_blob"],
+    }.items():
+        require_blob(private_paths, path, blob)
     gate = workflow_gate(entry, repository=PRIVATE_REPOSITORY, source=private_source,
-                         path=PRIVATE_WORKFLOW, blob=PRIVATE_WORKFLOW_BLOB,
-                         names={"supplied-worker-product"})
+                         path=PRIVATE_WORKFLOW, blob=approval["workflow_blob"],
+                         names={"installed-owner-components"})
     pending["workflow"] = gate
     if gate["status"] != "PASS":
         pending["native_component"] = gate["status"]
         return pending
     if entry.get("report_base64") is None:
         return pending
-    report_raw = decoded_base64(entry["report_base64"], CHUNK, "Private qualification report")
-    bound_hash(entry, "report_sha256", hashlib.sha256(report_raw).hexdigest())
-    report = decode(report_raw, CHUNK, "Private qualification report")
-    require(report.get("schema") == "res07-private-native-product-qualification/1"
-            and report.get("phase") == "qualify", "Wrong private component report.")
-    # Preserve a genuine failed receipt, even when other workflow jobs succeeded.
-    if any(report.get(key) != "PASS" for key in (
-            "status", "inference", "native_product_route", "owner_component_manifest_match")):
-        pending.update(native_component="FAIL", reason="PRIVATE_QUALIFICATION_DID_NOT_PASS",
-                       report_sha256=entry["report_sha256"])
+    raw = decoded_base64(entry["report_base64"], CHUNK, "Private installed joined report")
+    bound_hash(entry, "report_sha256", hashlib.sha256(raw).hexdigest())
+    report = decode(raw, CHUNK, "Private installed joined report")
+    require(report.get("schema") == "resonance-private-installed-components/1"
+            and report.get("private_commit") == private_source and report.get("source_commit") == public_source,
+            "Wrong installed join report or private/public source.")
+    if report.get("status") != "PASS":
+        pending.update(native_component="FAIL", installed_product="FAIL", installed_openvoice="FAIL",
+                       reason="PRIVATE_JOIN_DID_NOT_PASS", report_sha256=entry["report_sha256"])
         return pending
-    sources = object_value(report.get("sources"), "Private report sources")
+    require(report.get("binding") == expected and report.get("core_manifest_sha256") == core_manifest_sha256
+            and report.get("same_core_rebuild") == "PASS",
+            "Installed private consumers did not use the exact qualified public CORE M.")
+    identities = object_value(report.get("observations"), "Private original observation identities")
+    observations = object_value(entry.get("observations"), "Private original observation bytes")
+    required = {"binding-admission.json", "source-contracts.json", "rebuilt-core-equality.json",
+                "installed-core.json", "openvoice/acquisition.json", "openvoice/result.json",
+                "asr/prepare-result.json", "asr/qualify-result.json",
+                "asr/prior-companion-qualification.json", "openvoice/bootstrap-package.json"}
+    required.update("process/" + phase + ".json" for phase in PRIVATE_PROCESS_PHASES)
+    require(set(identities) == set(observations) == required,
+            "The installed join lacks its exact original observation inventory.")
+    records, total = {}, 0
+    for name in sorted(required):
+        item = object_value(observations[name], "Private observation " + name)
+        observed = decoded_base64(item.get("base64"), 512 * 1024, "Private observation " + name)
+        digest = hashlib.sha256(observed).hexdigest()
+        bound_hash(item, "sha256", digest)
+        require(identities[name] == {"bytes": len(observed), "sha256": digest},
+                "An original private observation differs from the joined report: " + name)
+        total += len(observed)
+        require(total <= 6 * CHUNK, "Combined private observations are oversized.")
+        records[name] = decode(observed, 512 * 1024, "Private observation " + name)
+    prior = identities["asr/prior-companion-qualification.json"]
+    require(prior == {"bytes": PRIVATE_REVIEWED_PROFILE["receipt"]["bytes"],
+                      "sha256": PRIVATE_REVIEWED_PROFILE["receipt"]["sha256"]},
+            "The previous companion receipt is not the qualified original bytes.")
+    admitted = records["binding-admission.json"]
+    rebuilt = records["rebuilt-core-equality.json"]
+    require(admitted.get("status") == rebuilt.get("status") == "PASS"
+            and admitted.get("binding") == rebuilt.get("binding") == expected
+            and admitted.get("public_run", {}).get("status") == "PASS"
+            and admitted["public_run"].get("run_id") == public_run_id
+            and admitted["public_run"].get("head_sha") == public_source
+            and admitted["public_run"].get("conclusion") == "success"
+            and rebuilt.get("rebuilt_manifest_equals_public_M") is True,
+            "The actual rebuild was not equal to the independently successful public CORE before installation.")
+    for phase in PRIVATE_PROCESS_PHASES:
+        process = records["process/" + phase + ".json"]
+        require(process.get("phase") == phase and process.get("returned") is True
+                and type(process.get("exit_code")) is int and process["exit_code"] == 0,
+                "Required actual private process did not return successfully: " + phase)
+    source = records["source-contracts.json"]
+    require(source.get("status") == "PASS" and source.get("private_commit") == private_source
+            and source.get("tests") == source.get("passed") == 77
+            and all(source.get(key) == 0 for key in
+                    ("failures", "errors", "skipped", "expected_failures", "unexpected_successes"))
+            and set(source.get("modules", {})) == set(PRIVATE_SOURCE_MODULES),
+            "Complete retained source tests and reviewed-input regressions are missing.")
+    for name, count in PRIVATE_SOURCE_MODULES.items():
+        item = source["modules"][name]
+        require(item.get("required") == item.get("collected") == item.get("passed") == count
+                and item.get("nonpassing") == [], "Incomplete private source test module: " + name)
+    core = PureWindowsPath(report.get("core", ""))
+    python = PureWindowsPath(report.get("installed_python", ""))
+    require(core.is_absolute() and python == core / ".venv/Scripts/python.exe",
+            "Private qualification did not use the actual installed CORE interpreter.")
+    inventory = object_value(report.get("installed_source_inventory"), "Complete installed source inventory")
+    prefix = "carr-library/src/carr_library/"
+    expected_names = {path[len(prefix):] for path, item in paths.items()
+                      if path.startswith(prefix) and path.endswith(".py") and item.get("type") == "blob"}
+    require(bool(inventory) and set(inventory) == expected_names
+            and all(hex_digest(digest) for digest in inventory.values()),
+            "Installed source inventory does not cover the complete selected public source.")
+    initial = records["installed-core.json"]
+    require(initial.get("status") == "PASS" and initial.get("binding") == expected,
+            "Initial installed-prefix admission did not pass.")
+    initial = object_value(initial.get("installed"), "Initial installed-prefix observation")
+    voice = records["openvoice/result.json"]
+    voice_prepared = records["openvoice/acquisition.json"]
+    asr = records["asr/qualify-result.json"]
+    asr_prepared = records["asr/prepare-result.json"]
+    dependencies = object_value(initial.get("dependencies"), "Installed private-join dependencies")
+    require(len(dependencies) == 55, "Installed private join lacks the complete reviewed dependency profile.")
+    for item in (initial, voice_prepared.get("installed_core"), voice.get("installed_core"), asr.get("installed_core")):
+        item = object_value(item, "Executed installed CORE identity")
+        require(item.get("status") == "PASS" and item.get("binding") == expected
+                and item.get("manifest_sha256") == core_manifest_sha256
+                and PureWindowsPath(item.get("core", "")) == core
+                and PureWindowsPath(item.get("installed_python", "")) == python
+                and PureWindowsPath(item.get("installed_prefix", "")) == core / ".venv"
+                and item.get("native_runtime_admission") == "system32"
+                and item.get("source_inventory") == inventory and item.get("dependencies") == dependencies,
+                "Private consumers did not execute the same complete installed CORE.")
+    require(voice_prepared.get("status") == "PREPARED_NOT_QUALIFIED"
+            and voice_prepared.get("mode") == "owner-installed"
+            and voice_prepared.get("owner_setup", {}).get("status") == "READY_FOR_LOCAL_VOICE_PROFILES"
+            and voice_prepared["owner_setup"].get("core_manifest_sha256") == core_manifest_sha256
+            and voice_prepared["owner_setup"].get("core_source_commit") == public_source
+            and voice_prepared["owner_setup"].get("core_source_tree") == public_tree,
+            "Owner OpenVoice setup did not prepare this bound installed CORE.")
+    phases = voice.get("phases")
+    require(voice.get("schema") == "res01-private-installed-openvoice-windows/1"
+            and voice.get("status") == voice.get("installed_product") == "PASS"
+            and voice.get("mode") == "owner-installed" and voice.get("host_native_activation_called") is True
+            and voice.get("native_runtime_mode") == "system32" and voice.get("product_commit") == public_source
+            and voice.get("product_tree") == public_tree
+            and voice.get("program_egress", {}).get("status") == "ENFORCED"
+            and type(phases) is list and all(type(item) is dict for item in phases)
+            and [item.get("name") for item in phases] == list(PRIVATE_VOICE_PHASES)
+            and all(item.get("status") == "PASS" for item in phases)
+            and type(phases[-1].get("child_native_activation_count")) is int
+            and phases[-1]["child_native_activation_count"] >= 4,
+            "The seven actual installed OpenVoice phases did not pass.")
+    bootstrap = records["openvoice/bootstrap-package.json"]
+    command = object_value(bootstrap.get("actual_user_setup"), "Actual owner bootstrap CMD")
+    binding = {key: expected[key] for key in ("source_commit", "source_tree", "manifest_sha256")}
+    require(bootstrap.get("schema") == "res01-owner-bootstrap-package/1"
+            and bootstrap.get("status") == "ACTUAL_SETUP_PASS_INFERENCE_NOT_RUN"
+            and bootstrap.get("private_commit") == private_source
+            and bootstrap.get("source_commit") == public_source and bootstrap.get("binding") == binding
+            and bootstrap.get("private_handoff_commit") == "00010261552b7868d61de503fd56a00a26b69d3b"
+            and bootstrap.get("recipient_setup") == "ACTUAL_CMD_PASS"
+            and voice_prepared.get("bootstrap") == bootstrap
+            and command.get("entry") == "SetupOpenVoice.cmd" and command.get("status") == "PASS"
+            and type(command.get("exit_code")) is int and command["exit_code"] == 0
+            and command.get("explicit_consent") == "YES"
+            and command.get("owned_standard_discovery") is True
+            and command.get("source_or_runtime_substitution") is False
+            and command.get("owned_tree_quiescent") is True,
+            "Actual owner setup was not run from the unchanged packaged user CMD.")
+    digest_field(command, "ready_receipt_sha256")
+    source_names = ("setup_owner_openvoice.py", "SetupOpenVoice.cmd", "README_UK.txt")
+    setup_blobs = {}
+    for name in source_names:
+        row = private_paths.get("qualification/res01_owner/" + name, {})
+        require(row.get("type") == "blob" and hex_digest(row.get("sha"), 40),
+                "An exact packaged owner source is absent from the private commit.")
+        setup_blobs[name] = row["sha"]
+    require(bootstrap.get("source_blobs") == setup_blobs and bootstrap.get("public_models") == PRIVATE_VOICE_MODELS
+            and bootstrap.get("payload") == {
+                "owner_source_files": 8, "runtime_binaries": "NOT_INCLUDED", "model_weights": "NOT_INCLUDED",
+                "recordings": "NOT_INCLUDED", "voice_profiles": "NOT_INCLUDED"},
+            "The owner setup package has a different source closure or model recipe.")
+    files = object_value(bootstrap.get("files"), "Bootstrap complete member inventory")
+    originals = object_value(bootstrap.get("original_owner_sources"), "Eight original owner source identities")
+    require(len(originals) == 8 and set(files) == set(source_names) | {"handoff/" + name for name in originals}
+            and all(name.startswith("source/") and "\\" not in name and ":" not in name
+                    and ".." not in name.split("/") for name in originals),
+            "The downloadable bootstrap does not contain exactly the eleven reviewed files.")
+    for name, item in files.items():
+        item = object_value(item, "Bootstrap member identity")
+        require(set(item) == {"bytes", "sha256"} and positive(item.get("bytes")) and item["bytes"] <= 256 * 1024,
+                "A bootstrap member exceeds the exact bounded file identity.")
+        digest_field(item, "sha256")
+    require(all(files["handoff/" + name] == item for name, item in originals.items()),
+            "Original owner source identities differ from the packaged members.")
+    archive = object_value(bootstrap.get("archive"), "Qualified owner bootstrap archive")
+    require(set(archive) == {"file", "bytes", "sha256"}
+            and archive.get("file") == "Resonance-OpenVoice-Setup-" + public_source[:12] + ".zip"
+            and positive(archive.get("bytes")) and archive["bytes"] <= 2 * CHUNK,
+            "Unexpected downloadable owner bootstrap archive identity.")
+    digest_field(archive, "sha256")
+    recipient = PureWindowsPath(bootstrap.get("extracted_setup", ""))
+    archive_path = PureWindowsPath(bootstrap.get("archive_path", ""))
+    require(recipient.is_absolute() and recipient.name == "Resonance-OpenVoice-Setup"
+            and archive_path.is_absolute() and archive_path.name == archive["file"]
+            and voice.get("bootstrap") == {
+                "status": "PASS", "archive": archive,
+                "package_receipt_sha256": identities["openvoice/bootstrap-package.json"]["sha256"],
+                "actual_user_cmd": True, "component": str(recipient / "OpenVoice")},
+            "The actual registered voice did not use the component created by the shipped user entry.")
+    expected_bootstrap = {"status": "PASS", "archive": archive,
+        "package_receipt_sha256": identities["openvoice/bootstrap-package.json"]["sha256"],
+        "members": 11, "original_owner_source_files": 8, "actual_user_cmd_exit": 0,
+        "same_qualified_core": True, "same_component_registered_inference": True}
+    runtime = PRIVATE_REVIEWED_PROFILE["runtime_manifest_sha256"]
+    for item in (asr_prepared, asr):
+        require(item.get("runtime_profile") == "reviewed-delivery"
+                and item.get("reviewed_companion") == PRIVATE_REVIEWED_PROFILE
+                and item.get("runtime_manifest_sha256") == runtime
+                and item.get("reviewed_delivery_manifest_match") == "PASS"
+                and item.get("owner_component_manifest_match") == "NOT_ASSERTED"
+                and item.get("historical_f11_identity") == "NOT_ASSERTED",
+                "The actual ASR input is not the exact reviewed companion profile.")
+    admission = object_value(asr_prepared.get("reviewed_delivery_admission"), "Prior companion admission")
+    require(asr_prepared.get("status") == "PREPARED"
+            and asr_prepared.get("preparation_execution") == "HOST_ACQUISITION_ONLY"
+            and asr_prepared.get("installed_product") == "NOT_RUN"
+            and admission.get("status") == "VERIFIED_INPUT_NOT_EXECUTED"
+            and admission.get("profile") == PRIVATE_REVIEWED_PROFILE
+            and admission.get("provider_previous_run") == {
+                "id": PRIVATE_REVIEWED_PROFILE["run_id"], "attempt": 1,
+                "head_sha": PRIVATE_REVIEWED_PROFILE["private_source_commit"], "conclusion": "success"}
+            and asr_prepared.get("sources") == asr.get("sources"),
+            "Prior companion preparation differs from current installed inference.")
+    sources = object_value(asr.get("sources"), "Current installed ASR sources")
     require(sources.get("private_commit") == private_source
-            and sources.get("product", {}).get("commit") == PRIVATE_PRODUCT
+            and sources.get("product", {}).get("commit") == public_source
             and sources["product"].get("blobs") == PRIVATE_CONSUMERS
-            and report.get("runtime_manifest_sha256") == OWNER_RUNTIME_SHA256
-            and sources.get("owner_runtime_manifest_sha256") == OWNER_RUNTIME_SHA256
-            and report.get("execution_platform") == "win32",
-            "Private native result has another reviewed worker or consumer identity.")
-    bound_hash(sources, "helper_sha256", "89e7f7fd46be565e8cc2c1da824cdd95b5b48dce5307305ba912d46b7ce571d3")
-    require(report.get("installed_product") == "NOT_RUN"
-            and report.get("quality") == "NOT_QUALIFIED"
-            and all(report.get(key) == "NOT_RUN" for key in ("listening", "nvda", "diarization")),
-            "Component receipt overstates its installed, quality, or accessibility scope.")
-    actual = object_value(report.get("actual_smoke"), "Private product smoke")
-    stop = object_value(report.get("cancellation_and_restart"), "Private cancellation/restart")
-    restore = object_value(report.get("independent_restore"), "Private independent restore")
+            and sources.get("installed_core_binding") == expected
+            and sources.get("reviewed_companion") == PRIVATE_REVIEWED_PROFILE
+            and sources.get("original_worker_sha256") == PRIVATE_ORIGINAL_WORKER
+            and sources.get("prepared_worker_sha256") == PRIVATE_PREPARED_WORKER,
+            "The current installed ASR consumer or original worker identity differs.")
+    bound_hash(sources, "helper_sha256", PRIVATE_QUALIFIER_SHA256)
+    bound_hash(sources, "reviewed_delivery_helper_sha256", PRIVATE_REVIEWED_HELPER_SHA256)
+    require(asr.get("schema") == "res07-private-native-product-qualification/1"
+            and asr.get("phase") == "qualify" and asr.get("execution_platform") == "win32"
+            and all(asr.get(key) == "PASS" for key in
+                    ("status", "inference", "native_product_route", "installed_product"))
+            and asr.get("egress_policy", {}).get("status") == "ENFORCED"
+            and len(asr["egress_policy"].get("rules", [])) == 4,
+            "Original supplied worker did not run through the actual installed product with outbound blocks.")
+    actual = object_value(asr.get("actual_smoke"), "Current ASR actual smoke")
+    stop = object_value(asr.get("cancellation_and_restart"), "Current ASR stop/restart")
+    restore = object_value(asr.get("independent_restore"), "Current ASR independent restore")
+    content = object_value(asr.get("synthetic_content_check"), "Current ASR retained content check")
     require(actual.get("status") == "PASS" and actual.get("exported_files") == 12
+            and content.get("minimum") == 3 and type(content.get("matched")) is list and len(content["matched"]) >= 3
             and stop.get("status") == "PASS" and stop.get("observed_worker_status")
             and positive(stop.get("history_records"))
             and restore.get("status") == "PASS" and restore.get("jobs") == 2
             and restore.get("old_input_runtime_and_library_paths_absent") is True
-            and restore.get("child_processes_allowed") is False
-            and restore.get("restored_exported_files") == 12,
-            "Private component lacks actual export, stop/restart, or independent recovery proof.")
+            and restore.get("child_processes_allowed") is False and restore.get("restored_exported_files") == 12,
+            "Current installed ASR lacks actual exports, retained content, Stop/restart or independent recovery.")
     digest_field(stop, "restart_completion_sha256")
     digest_field(restore, "backup_sha256")
-    result = {
-        "native_component": "PASS", "workflow": gate, "report_sha256": entry["report_sha256"],
-        "actual_product_source": PRIVATE_PRODUCT, "runtime_manifest_sha256": OWNER_RUNTIME_SHA256,
-        "selected_public_source": public_source, "installed_product": "NOT_RUN",
-        "static_consumer_binding": "NOT_CHECKED", "quality": "NOT_QUALIFIED",
-        "listening": "NOT_RUN", "nvda": "NOT_RUN", "diarization": "NOT_RUN",
-    }
-    if tree_response is not None:
-        object_value(tree_response, "Recursive source tree API response")
-        require(tree_response.get("sha") == public_tree and tree_response.get("truncated") is False
-                and tree_response.get("url") ==
-                    f"https://api.github.com/repos/{REPOSITORY}/git/trees/{public_tree}",
-                "Static consumer map refers to another or truncated source tree.")
-        rows = tree_response.get("tree")
-        require(type(rows) is list and all(type(row) is dict for row in rows),
-                "Missing recursive source tree entries.")
-        paths = {row.get("path"): row for row in rows}
-        require(len(paths) == len(rows), "Duplicate recursive tree path.")
-        require(all(paths.get("carr-library/" + path, {}).get("sha") == sha
-                    and paths["carr-library/" + path].get("type") == "blob"
-                    for path, sha in PRIVATE_CONSUMERS.items()),
-                "Private consumer/probe files differ from the selected public source.")
-        result["static_consumer_binding"] = "SIX_BLOBS_IDENTICAL_ONLY"
-    return result
+    installed_package = core / ".venv/Lib/site-packages/carr_library"
+    for item in (voice, asr):
+        modules = object_value(item.get("installed_modules"), "Actually executed installed modules")
+        require(bool(modules), "No installed consumer module origins were observed.")
+        for name, module in modules.items():
+            require(name == "carr_library" or name.startswith("carr_library."), "Unexpected installed module name.")
+            path = PureWindowsPath(module.get("path", ""))
+            require(path.is_relative_to(installed_package), "A private consumer imported product source outside CORE.")
+            relative = path.relative_to(installed_package).as_posix()
+            require(inventory.get(relative) == module.get("sha256"),
+                    "An executed installed module differs from the complete current source inventory.")
+    joined_asr = object_value(report.get("supplied_asr"), "Joined current ASR result")
+    require(joined_asr == {"status": "PASS", "runtime_profile": "reviewed-delivery",
+        "runtime_manifest_sha256": runtime, "reviewed_companion": PRIVATE_REVIEWED_PROFILE,
+        "historical_f11_identity": "NOT_ASSERTED", "original_worker_sha256": PRIVATE_ORIGINAL_WORKER,
+        "original_exports": 12, "restored_exports": 12, "stop_and_explicit_restart": "PASS",
+        "independent_restore_without_runtime": "PASS"}, "Joined ASR summary differs from its actual observations.")
+    joined_voice = object_value(report.get("openvoice"), "Joined current OpenVoice result")
+    require(joined_voice.get("status") == "PASS" and joined_voice.get("phases") == 7
+            and joined_voice.get("child_native_activation_count") == phases[-1]["child_native_activation_count"]
+            and joined_voice.get("bootstrap") == expected_bootstrap,
+            "Joined OpenVoice summary differs from its actual observations.")
+    require(report.get("private_standard_exe_lifecycle") == "NOT_RUN"
+            and all(report.get(key) == "NOT_RUN" for key in
+                    ("nvda", "physical_audio", "human_listening", "speaker_similarity"))
+            and report.get("acoustic_quality") == report.get("native_language_quality") == "NOT_QUALIFIED"
+            and report.get("distribution") == "NOT_CLEARED"
+            and asr.get("quality") == "NOT_QUALIFIED"
+            and all(asr.get(key) == "NOT_RUN" for key in ("listening", "nvda", "diarization")),
+            "Private inference evidence overstates manual, acoustic, EXE or distribution acceptance.")
+    return {"native_component": "PASS", "installed_product": "PASS", "installed_openvoice": "PASS",
+            "workflow": gate, "report_sha256": entry["report_sha256"], "actual_product_source": public_source,
+            "selected_public_source": public_source, "core_manifest_sha256": core_manifest_sha256,
+            "runtime_manifest_sha256": runtime, "runtime_profile": "reviewed-delivery",
+            "static_consumer_binding": "SIX_BLOBS_IDENTICAL_ONLY",
+            "installed_origin_binding": "COMPLETE_SOURCE_INVENTORY_AND_ACTUAL_MODULES",
+            "historical_f11_identity": "NOT_ASSERTED", "observations": identities,
+            "openvoice_bootstrap": expected_bootstrap,
+            "openvoice_bootstrap_storage": "REQUIRES_SEPARATE_PRIVATE_PROVIDER_RECEIPT",
+            "private_standard_exe_lifecycle": "NOT_RUN", "quality": "NOT_QUALIFIED",
+            "listening": "NOT_RUN", "nvda": "NOT_RUN", "diarization": "NOT_RUN"}
 
 
-def verify_api(metadata, archive, source, tree):
+def verify_api(metadata, archive, source, tree, verified_content):
     require(metadata.get("schema") == "resonance-standard-installer-verification-input/1",
             "Wrong saved API envelope schema.")
     paths = source_tree_paths(metadata.get("source_commit_response"), metadata.get("source_tree_response"),
@@ -698,7 +1075,12 @@ def verify_api(metadata, archive, source, tree):
         require_blob(paths, path, blob)
     for path, blob in {
         "carr-library/scripts/windows_standard_installer_smoke.py": STANDARD_PROBE_BLOB,
+        "carr-library/scripts/windows_musicgen_setup_smoke.py": "822319888ac37013e0d66b89a2ff55ca206f6fa9",
+        "carr-library/scripts/windows_musicgen_setup_qualification.py": "213285615b8b50e0ef7eb23f55a8e7a22cb602d0",
+        "carr-library/src/carr_library/audio/musicgen_assets.py": MUSICGEN_ASSETS_BLOB,
         "carr-library/scripts/nvda_observer.py": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+        "carr-library/scripts/windows_nvda_smoke.py": "f28c8f9f33b9168b132fee16c55a606aa3c16566",
+        "carr-library/tests/ui/test_nvda_observation_contract.py": "be4378422702c47d25e684dbfe15a95d86e49d8d",
         "carr-library/packaging/build_windows_bundle.py": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
         "carr-library/packaging/windows-semantic-sbom.cdx.json": BASE_SBOM_BLOB,
         "carr-library/packaging/spellcheck-sbom.json": SPELLING_SBOM_BLOB,
@@ -752,7 +1134,9 @@ def verify_api(metadata, archive, source, tree):
     elif producer_status == "PASS" and any(value != "PASS" for value in step_results.values()):
         producer_status = "PENDING"
     private = verify_private_component(metadata.get("private_asr"), source, tree,
-                                       metadata.get("source_tree_response"))
+                                       metadata.get("source_tree_response"),
+                                       public_run_id=run["id"],
+                                       core_manifest_sha256=verified_content["bundle_manifest_sha256"])
     return {
         "artifact_id": artifact["id"], "producer_run_id": run["id"],
         "producer_job_id": producers[0]["id"],
@@ -780,7 +1164,7 @@ def main(argv=None):
         archive, raw = read_artifact(args.artifact)
         sbom_expected = expected_runtime_sbom(metadata)
         content = verify_receipts(raw, archive, args.source_commit, args.source_tree, sbom_expected)
-        api = verify_api(metadata, archive, args.source_commit, args.source_tree)
+        api = verify_api(metadata, archive, args.source_commit, args.source_tree, content)
         result = {
             "schema": "resonance-standard-installer-offline-verification/1",
             "artifact_verification": "PASS", "source_commit": args.source_commit,
@@ -792,8 +1176,8 @@ def main(argv=None):
             "receipt_binding": content, "execution": api,
             "whole_product_readiness": "NOT_ESTABLISHED_BY_CORE_ARTIFACT_VERIFICATION",
             "remaining_scope": {
-                "installed_final_private_asr": "NOT_RUN",
-                "installed_final_openvoice": "NOT_RUN",
+                "installed_final_private_asr": api["private_asr_component"]["installed_product"],
+                "installed_final_openvoice": api["private_asr_component"]["installed_openvoice"],
                 "professional_translation_quality": "NOT_QUALIFIED_BY_THIS_RECEIVER",
                 "authenticode_signed_release": "NOT_VERIFIED",
                 "manual_and_physical_accessibility": "NOT_RUN",

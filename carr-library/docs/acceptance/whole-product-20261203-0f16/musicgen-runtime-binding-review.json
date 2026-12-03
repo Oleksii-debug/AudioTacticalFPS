@@ -1,0 +1,36 @@
+{
+  "schema": "res05-runtime-binding-independent-review/1",
+  "status": "APPROVED",
+  "reviewer": "workspace_recovery",
+  "scope": "Source pin/provider binding to actual completed native-component evidence; no archive download or final installed-GUI execution",
+  "sources": {
+    "map": "5388d5bd6241af16593bf6b2ad3d006c15d97470",
+    "assets": "7a92768dcf21380fcd223db6239b9673fedba225",
+    "assets_baseline": "9eca0a79a68b4f4a7168eeab84a217919a0a75af",
+    "provider": "36c8e60922cf84ca16a6b83a807f51b21ca265b3",
+    "actual_raw": "ba00346fd5ce34f74da2869800d88f553f648587",
+    "actual_outcome": "5d0205e49d4db89b1ed8618f77fa18df25726611"
+  },
+  "checks": {
+    "exact_reverse_delta": true,
+    "original_six_model_assets_unchanged": true,
+    "all_seven_runtime_pins_match_original_transfer_receipt": true,
+    "provider_three_file_inventory_matches_original_storage_receipt": true,
+    "actual_API_run_success_and_head": true,
+    "actual_API_artifact_id_name_digest_size_and_source": true,
+    "artifact_expired": false
+  },
+  "actual_component": {
+    "source": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+    "run": 47083884069,
+    "attempt": 1,
+    "status": "PASS",
+    "artifact_id": 15714119100
+  },
+  "limits": {
+    "archive_download_and_rehash": "NOT_RUN",
+    "final_combined_EXE_installed_setup_and_relocated_saved_profile_generation": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "no_added_inference_or_CI": true
+  }
+}

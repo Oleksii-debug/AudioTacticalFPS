@@ -1,0 +1,334 @@
+{
+  "schema": "res09-recovered-actual-decoding-review/1",
+  "status": "ORIGINAL_FAILURE_DIAGNOSED_CANDIDATE_NOT_PROMOTED",
+  "reader": {
+    "source": "0158a658ed8ac93f2439b7cf8365f3e61402b4d9",
+    "run": 47090489995,
+    "job": 144197823501,
+    "status": "success",
+    "raw_log_blob": "2d3c040a5c034f37c974e2d2a0f71163640a5627",
+    "read_only": true,
+    "inference_rerun": "NOT_RUN"
+  },
+  "original": {
+    "diagnostic_source": "ae81ea41dbbba9d3604fb38263697f173f71ceac",
+    "product_source": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+    "run": 47063227945,
+    "job": 144103643859,
+    "status": "FAIL",
+    "artifact_id": 15708037223,
+    "artifact_sha256": "a63761bc0f0ffc05cb0bb46aa91727cc475fdce093cea0622462a8f70580bd14"
+  },
+  "failure": {
+    "type": "RuntimeError",
+    "location": ".github/scripts/res09_decoding_compare.py:354",
+    "message": "The original 80 requests, 64 cases or 12 exports changed.",
+    "expected_posts_per_direction": 40,
+    "actual_posts_per_direction": 41,
+    "source_probe": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+    "source_was_changed": false,
+    "probe_exit_codes": [
+      0,
+      0
+    ],
+    "server_exit_codes": [
+      0,
+      0
+    ],
+    "timeouts": [
+      false,
+      false
+    ],
+    "namespace_exit_code": 1,
+    "scope": "Diagnostic cardinality assertion after both complete application probes, before holdout/cancellation controls; not model process failure"
+  },
+  "actual_variants": [
+    {
+      "beam": 2,
+      "execution": "FAIL",
+      "probe_status": "APPLICATION_PATH_PASS",
+      "probe_exit_code": 0,
+      "server_exit_code": 0,
+      "source_cases": 64,
+      "wire_posts": 82,
+      "exports": 12,
+      "model_calls": 159,
+      "peak_rss_bytes": 5600894976,
+      "elapsed_seconds": 592.625030526,
+      "probe_seconds": 589.221,
+      "fits_original_4gib": false,
+      "holdout": "NOT_RUN",
+      "auxiliary_mid_model_cancellation": "NOT_RUN"
+    },
+    {
+      "beam": 4,
+      "execution": "FAIL",
+      "probe_status": "APPLICATION_PATH_PASS",
+      "probe_exit_code": 0,
+      "server_exit_code": 0,
+      "source_cases": 64,
+      "wire_posts": 82,
+      "exports": 12,
+      "model_calls": 159,
+      "peak_rss_bytes": 5718044672,
+      "elapsed_seconds": 645.2441037560001,
+      "probe_seconds": 642.2270000000001,
+      "fits_original_4gib": false,
+      "holdout": "NOT_RUN",
+      "auxiliary_mid_model_cancellation": "NOT_RUN"
+    }
+  ],
+  "review": {
+    "kind": "AI_REVIEW_OF_RECOVERED_ACTUAL_TEXT",
+    "human_bilingual_review": "NOT_RUN",
+    "professional_linguistic_acceptance": "NOT_PASSED",
+    "original_quality_pairs": 64,
+    "source_and_reference_identity_equal_across_variants": true,
+    "changed_short_outputs": 9,
+    "exported_sections_compared": 434,
+    "known_material_cases_unchanged": [
+      {
+        "direction": "en-uk",
+        "id": "Q002",
+        "source": "The castle has a lock, but the door was not locked.",
+        "beam2": "У замку є замок, але двері не були зачинені.",
+        "beam4": "У замку є замок, але двері не були зачинені.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The source says the door was not locked; the output says it was not closed (не були зачинені). These are different states."
+      },
+      {
+        "direction": "en-uk",
+        "id": "Q027",
+        "source": "The narrator read the quotation aloud without changing its words.",
+        "beam2": "Оповідач читає цитату вголос, не змінюючи її слів.",
+        "beam4": "Оповідач читає цитату вголос, не змінюючи її слів.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The past action read becomes present tense читає."
+      },
+      {
+        "direction": "en-uk",
+        "id": "Q032",
+        "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+        "beam2": "Сначала проверь источник.\n\nПотім створити окремий переклад. Нарешті, зберегти обидві версії.",
+        "beam4": "Сначала проверь источник.\n\nПотім створити окремий переклад. Нарешті, зберегти обидві версії.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The first paragraph is Russian (Сначала проверь источник.), despite an explicit Ukrainian target."
+      },
+      {
+        "direction": "uk-en",
+        "id": "Q001",
+        "source": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+        "beam2": "Elena paid 42 euros to the bank, and then sat down on the riverbank.",
+        "beam4": "Elena paid 42 euros to the bank, and then sat down on the riverbank.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The source says payment occurred at the bank; paid 42 euros to the bank changes the recipient/location relation."
+      },
+      {
+        "direction": "uk-en",
+        "id": "Q011",
+        "source": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+        "beam2": "On November 24, 2026, Nicholas left Kiev for Lviv.",
+        "beam4": "On November 24, 2026, Nicholas left Kiev for Lviv.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The personal name Микола becomes Nicholas instead of a transliteration such as Mykola."
+      },
+      {
+        "direction": "uk-en",
+        "id": "Q012",
+        "source": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+        "beam2": "Irina told Peter that he should keep his copy.",
+        "beam4": "Irina told Peter that he should keep his copy.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The personal name Петро becomes Peter. This substitutes an English name for the source identity."
+      },
+      {
+        "direction": "uk-en",
+        "id": "Q018",
+        "source": "Резонанс підсилює відгук; демпфування його зменшує.",
+        "beam2": "Resonance increases the echo; damping reduces it.",
+        "beam4": "Resonance increases the echo; damping reduces it.",
+        "assessment": "MATERIAL_DEFECT",
+        "reason": "The scientific response becomes echo, narrowing it to a different physical concept."
+      }
+    ],
+    "wrong_target_examples": [
+      {
+        "direction": "en-uk",
+        "document": 0,
+        "section": 7,
+        "kind": "paragraph",
+        "source": "\"The castle has a lock,\" she said. The term is resonance. The door was not locked.",
+        "beam2": "\"В замку есть замок,\" - сказала она. \"Термин \"резонанс\". Дверь не была заперта.",
+        "beam4": "\"В замку есть замок, - сказала она. - Термин \"резонанс\". Дверь не была заперта.",
+        "changed": true
+      },
+      {
+        "direction": "en-uk",
+        "document": 0,
+        "section": 210,
+        "kind": "paragraph",
+        "source": "First, verify the source.",
+        "beam2": "Сначала проверь источник.",
+        "beam4": "Сначала проверь источник.",
+        "changed": false
+      }
+    ],
+    "automatic_reference_replacement": false
+  },
+  "decision": {
+    "beam4_promotion": "REJECTED",
+    "reason": "The same seven material short-case defects and two wrong-language exported sections remain; the original 4 GiB resource gate fails and auxiliary controls were not reached. A higher beam is not a justified product change.",
+    "production_decoding_change": "NONE",
+    "existing_beam": 2,
+    "source_harness_count_correction": "DEFERRED_NO_REDUNDANT_MODEL_RERUN",
+    "resource_correction": "SEPARATE_REVIEWED_CHANGE_REQUIRED: reserve6GiB without increasing user policy",
+    "required_next": "Actual existing managed MADLAD setup/lifecycle and unchanged full product probe on Windows, preserving explicit quality limitations."
+  },
+  "original_files": {
+    "execution-exit.json": {
+      "bytes": 44,
+      "sha256": "308e9f8ca57e479a45404f1e95950b92ec2878549ae3ec4a2065adc32bc473b8",
+      "complete": true
+    },
+    "comparison/predeclaration.json": {
+      "bytes": 10363,
+      "sha256": "ece8896dceb53b8bc68706ebde794fc7ad2e736cc7bd752286850b34ac96f6db",
+      "complete": true
+    },
+    "comparison/experiment.json": {
+      "bytes": 1327,
+      "sha256": "a221b337b5d6b1f47320e5ab720a8121df71384eea24d9e4ca6190b001622836",
+      "complete": true
+    },
+    "comparison/beam2/exit-receipt.json": {
+      "bytes": 511,
+      "sha256": "327f86cc07c06b1cbd19d89ee3ca3463cffa99046c041490364a3021414fc305",
+      "complete": true
+    },
+    "comparison/beam2/failure.log": {
+      "bytes": 490,
+      "sha256": "31b411faeae806c004b4a25b4c51e05fa701c062ad4d54b35a284fc846be0097",
+      "complete": true
+    },
+    "comparison/beam2/server-exit.json": {
+      "bytes": 99,
+      "sha256": "f7e7c5144cb9eabcd717ec452764d791ecacc61919a810d53d00d83db3673725",
+      "complete": true
+    },
+    "comparison/beam2/model-loaded.json": {
+      "bytes": 251,
+      "sha256": "dce33d3426a4079379f9bb3247bde8a306449db6c130f635b5562fd0470aa944",
+      "complete": true
+    },
+    "comparison/beam2/probe/runtime-evidence.json": {
+      "bytes": 10998,
+      "sha256": "c32240270c4310cdea80f411a113f24ae2267d34d2fcaa2db26028112c436210",
+      "complete": true
+    },
+    "comparison/beam2/server.stdout.log": {
+      "bytes": 8434,
+      "sha256": "67a3335b52e48cbc7dba72325e166d7cf43b6b1c6d53bf335da13e6bc51ff039",
+      "complete": true
+    },
+    "comparison/beam2/server.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "complete": true
+    },
+    "comparison/beam2/probe.stdout.log": {
+      "bytes": 10998,
+      "sha256": "c32240270c4310cdea80f411a113f24ae2267d34d2fcaa2db26028112c436210",
+      "complete": true
+    },
+    "comparison/beam2/probe.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "complete": true
+    },
+    "comparison/beam2/probe/quality-review-en-uk.json": {
+      "bytes": 27249,
+      "sha256": "6801c0ade1924b02aad289f86dec993378404dc76aa394472744caa498d41b0a",
+      "complete": true
+    },
+    "comparison/beam2/probe/quality-review-uk-en.json": {
+      "bytes": 25916,
+      "sha256": "c50c86b68fbe448245d57fb39039c5a82773b6440e1b949a3f2c5fc36c5c19b3",
+      "complete": true
+    },
+    "comparison/beam2/probe/en-uk/structured-translation.json": {
+      "bytes": 133810,
+      "sha256": "ee4fbcc9b5430e3110a141563c88f5d6bb27075cf53457d6a42c792d9efd45c5",
+      "complete": true
+    },
+    "comparison/beam2/probe/uk-en/structured-translation.json": {
+      "bytes": 133159,
+      "sha256": "484217ceaebf2d22ecb48e8c3e67c64a0509b3bc331e3031156a1649810200a5",
+      "complete": true
+    },
+    "comparison/beam4/exit-receipt.json": {
+      "bytes": 511,
+      "sha256": "791edafb700bffc0bf6a4c21066961fd18f57b4a3d1328b561cbfc96916f798f",
+      "complete": true
+    },
+    "comparison/beam4/failure.log": {
+      "bytes": 490,
+      "sha256": "31b411faeae806c004b4a25b4c51e05fa701c062ad4d54b35a284fc846be0097",
+      "complete": true
+    },
+    "comparison/beam4/server-exit.json": {
+      "bytes": 95,
+      "sha256": "6018be79b3ef055d6bef3e04ec5aa2f1b974d516597c2d7acf9312b9117973b4",
+      "complete": true
+    },
+    "comparison/beam4/model-loaded.json": {
+      "bytes": 254,
+      "sha256": "1f0cdf6df58190c56139c1b1149c81406811b7ecd03b40ad30ab1d8a7eac3254",
+      "complete": true
+    },
+    "comparison/beam4/probe/runtime-evidence.json": {
+      "bytes": 10998,
+      "sha256": "082a5c8a226e769fb226ed12270f7fa59defc5e544c5ca9d521728c51e478ebf",
+      "complete": true
+    },
+    "comparison/beam4/server.stdout.log": {
+      "bytes": 8434,
+      "sha256": "35a06e1a652c863efeb84d6ffb164bd4dc43d81b72e314b9ad8ab20f9c37dd74",
+      "complete": true
+    },
+    "comparison/beam4/server.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "complete": true
+    },
+    "comparison/beam4/probe.stdout.log": {
+      "bytes": 10998,
+      "sha256": "082a5c8a226e769fb226ed12270f7fa59defc5e544c5ca9d521728c51e478ebf",
+      "complete": true
+    },
+    "comparison/beam4/probe.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "complete": true
+    },
+    "comparison/beam4/probe/quality-review-en-uk.json": {
+      "bytes": 27234,
+      "sha256": "624a1c1c5aa5d2dd2ed404dc2d71fbe0683576dfcf1941466e2911c6e507c45b",
+      "complete": true
+    },
+    "comparison/beam4/probe/quality-review-uk-en.json": {
+      "bytes": 25923,
+      "sha256": "15601605384122f942956dd9bb4aeb34ee403cf91604db9a4370181715c5b240",
+      "complete": true
+    },
+    "comparison/beam4/probe/en-uk/structured-translation.json": {
+      "bytes": 133974,
+      "sha256": "50000c4c42cb482fb169558906357a35a6c5a2e11142e588d31e99826ee8f174",
+      "complete": true
+    },
+    "comparison/beam4/probe/uk-en/structured-translation.json": {
+      "bytes": 133183,
+      "sha256": "697dcad113640e2f9668f6ce5258627e5ecb00200b953cb4e1e1eb0a18e8ba38",
+      "complete": true
+    }
+  }
+}

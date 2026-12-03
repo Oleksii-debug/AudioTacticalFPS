@@ -1,0 +1,149 @@
+{
+  "schema": "res06-qwen-original-native-source-failure/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "31fbb519e17b5c9b3f247257fcd629fb61ec60d9",
+  "source_tree": "0ea7c9c4ae7ce3929f5611507d1dc3164a5ad8db",
+  "run_id": 47083748340,
+  "job_id": 144174191212,
+  "run_attempt": 1,
+  "platform": "Windows 2022 hosted x64",
+  "runtime": {
+    "python": "3.11.9",
+    "pytest": "9.0.2"
+  },
+  "original_workflow_conclusion": "failure",
+  "original_job_conclusion": "failure",
+  "original_started_at": "2026-12-03T11:25:29Z",
+  "original_completed_at": "2026-12-03T11:26:26Z",
+  "raw_log_blob": "b1bb53c701557d405667213368c2da1da9b057ee",
+  "source_tests_blob": "4cebbbab3b02bd09e3277abaa97fc824c30e04f9",
+  "source_compile": {
+    "compile": "PASS",
+    "files": {
+      "scripts/qualify_windows_director.py": "49b43e4807305f0e1e0ec47f5c58654bce7f639d1d45f0361ebac4253bfb0319",
+      "scripts/windows_director_ui_smoke.py": "c9bc685422863e286622110f5329ef90ad652cbc7c1c28130fbf5a1f9f983856",
+      "src/carr_library/assistant/director_assets.py": "e30e19d8efc6283cc93b6e1bb3fb4aee2925c05c469fe867c23afbfa7371dce7",
+      "src/carr_library/assistant/director_runtime.py": "4bdd1700c0941fa5bbc52aff42fe57c185afc812f1aeb2163f1d7ae66008420e",
+      "src/carr_library/assistant/director_setup.py": "92456ea248fdb01a2ab13116c87ec4d18940040fcdd211f22f3cb867bf6a74ab",
+      "src/carr_library/audio/model_manifest.py": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e",
+      "src/carr_library/runtime_settings.py": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a",
+      "src/carr_library/ui/assistant_dialog.py": "a3fff25151f42726f16db27cbf247119959777936988088e6e2d354674c9d4e0",
+      "src/carr_library/ui/assistant_dialog_labels.py": "e1fa6ee5148a82feb6ae409463a4d4e6014d0ae2180788ae3972bab8190e0dd7",
+      "src/carr_library/ui/assistant_schedule.py": "adf12a2cb976537e1e6d7d02d053c237dd8113cabd7d64e1ead4881c0529e10b",
+      "src/carr_library/ui/assistant_templates.py": "548bccf84ed426e349aa25fb671ebde7081827933340062a18fce38d0024f6bb",
+      "src/carr_library/ui/director_setup.py": "951f4c370f5e93cd7e96da38bf19b151972f0f4a7610a27bde9bb9c3baf0506e",
+      "tests/assistant/test_dialog_language.py": "53f6c867fa20a1b8729bd8f52dc2639027409643ef5ea03e2656ccfe0bc450f3",
+      "tests/assistant/test_dialog_lifecycle.py": "3fcc50191c5527e86d0262ae3938aa133fdfd9c05160d7606dba2222cf953832",
+      "tests/assistant/test_director_runtime.py": "0b258b8db817575f36422cbc0655161d32d328bc7ea43117cd61d59f36bc6986",
+      "tests/assistant/test_director_setup.py": "a24c758880c501c988d8c47bf4dad5c9367a9bac03c31046a7af43b1b4032314",
+      "tests/assistant/test_planning_handlers.py": "2108a30fa4c771fd1b141a7fd12b761c1b5d0e7873bad333bcb9d1bed845f97c",
+      "tests/assistant/test_res06_final_review_admission.py": "1c8c4bb40b75cfce8c1e9b1d4b8c076380076bc99dd039cceb45053241666a06",
+      "tests/assistant/test_res06_initial_preview_cancellation.py": "1d72057c011e0b6fd21bf0248e03e1ed1044f4deb30673367028c7776de958f2",
+      "tests/assistant/test_res06_saved_job_review.py": "f75436401d0bdcb02ba9cfb29946a8f208a1b64c7046afc48f159db9fcf18434",
+      "tests/assistant/test_scheduling_handlers.py": "c5d8d1d4caee40a07b767af4c47828f20f83b2a42458e603951dc4a9d3659fb9",
+      "tests/assistant/test_workflow_template_handlers.py": "1b51947bb019c7446687a78bc98b214e2d86572d3694c273e7bad3466145836c",
+      "tests/ui/test_director_setup.py": "a701037e97d87efa4783449e8f175389f1e91e652813dd719ee8e809d7ffa44a"
+    },
+    "native_inference": "NOT_RUN",
+    "schema": "res06-windows-source/1",
+    "source_commit": "31fbb519e17b5c9b3f247257fcd629fb61ec60d9",
+    "source_tree": "0ea7c9c4ae7ce3929f5611507d1dc3164a5ad8db",
+    "standard_installed_product": "NOT_RUN"
+  },
+  "source_test_observation": {
+    "schema": "res06-windows-source-tests/1",
+    "status": "FAIL",
+    "test_count": 170,
+    "collected_count": 170,
+    "passed_reports": 214,
+    "passed_unique_case_ids": 167,
+    "nonpassing": [
+      {
+        "id": "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused",
+        "outcome": "failed",
+        "when": "call"
+      },
+      {
+        "id": "tests/assistant/test_director_setup.py::SetupContracts::test_complete_inventory_retains_archive_runtime_notices_and_both_shards",
+        "outcome": "failed",
+        "when": "call"
+      },
+      {
+        "id": "tests/assistant/test_res06_saved_job_review.py::test_stale_completed_result_is_not_offered_after_refresh",
+        "outcome": "failed",
+        "when": "call"
+      },
+      {
+        "id": "tests/assistant/test_res06_saved_job_review.py::test_valid_reopen_and_cancelled_selection_remain_available",
+        "outcome": "failed",
+        "when": "call"
+      }
+    ],
+    "pytest_exit": 1,
+    "model_execution": "NOT_RUN",
+    "installed_python_files": 475
+  },
+  "pytest_verbatim": "4 failed, 167 passed, 47 subtests passed in 10.35s",
+  "count_interpretation": "170 collected logical cases; four failed reports include one unittest subtest sharing its parent's node ID. 214 passing reports contain 167 distinct node IDs. Do not sum pytest's failed/passed/subtest totals as unique cases.",
+  "causes": [
+    {
+      "scope": "production",
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "failure": "dialog_translator.<locals>.translate() got multiple values for argument 'message'",
+      "cases": [
+        "test_stale_completed_result_is_not_offered_after_refresh",
+        "test_valid_reopen_and_cancelled_selection_remain_available"
+      ],
+      "diagnosis": "translate(message, **values) receives both the positional template and a message=row.message keyword."
+    },
+    {
+      "scope": "production-and-fixture",
+      "path": "carr-library/src/carr_library/assistant/director_setup.py",
+      "failure": "Unsafe ZIP subtest name=a\\\\b did not raise ValueError.",
+      "diagnosis": "CPython ZipInfo normalizes os.sep to / in filename on Windows, on both construction and ZIP read. orig_filename preserves the raw member. Fixture must write the raw authored name and admission must inspect orig_filename.",
+      "primary": "https://github.com/python/cpython/blob/v3.11.9/Lib/zipfile.py",
+      "primary_blob": "86829abce4edaa41a168d0b2e841c0964f35e2ae"
+    },
+    {
+      "scope": "fixture",
+      "path": "carr-library/tests/assistant/test_director_setup.py",
+      "failure": "WindowsPath canonical runneradmin differed lexically from short-name RUNNER~1.",
+      "diagnosis": "Production returns canonical existing manifest assets. Compare test expectation with resolve(strict=True); production path behavior unchanged."
+    },
+    {
+      "scope": "harness",
+      "path": ".github/workflows/res06-windows-director.yml",
+      "failure": "Latent strict-count rejection after product corrections: passing subtest reports repeat parent node IDs.",
+      "diagnosis": "Actual source receipt has214 passing reports but167 unique passed node IDs. Preserve all failures and count each complete logical case once; require exact collected/passed set equality.",
+      "primary": "https://github.com/pytest-dev/pytest/blob/9.0.2/src/_pytest/subtests.py"
+    }
+  ],
+  "artifact": {
+    "id": 15711528864,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcxMTUyODg2NA==",
+    "name": "res06-owned-windows-director-31fbb519e17b5c9b3f247257fcd629fb61ec60d9",
+    "size_in_bytes": 10658,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15711528864",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15711528864/zip",
+    "expired": false,
+    "digest": "sha256:30bb9bbb9b44768d152ec7ab5f3e853ca7838dc53e0636d901ad476b33b627ec",
+    "created_at": "2026-12-03T11:26:23Z",
+    "updated_at": "2026-12-03T11:26:23Z",
+    "expires_at": "2026-12-17T11:26:22Z",
+    "workflow_run": {
+      "id": 47083748340,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "qualification/res06-windows-director-20261203-0f16",
+      "head_sha": "31fbb519e17b5c9b3f247257fcd629fb61ec60d9"
+    }
+  },
+  "installed_controller_preparation": "PASS",
+  "native_ui_44": "NOT_RUN",
+  "asset_download": "NOT_RUN",
+  "actual_qwen_piper_11": "NOT_RUN",
+  "native_egress": "NOT_RUN",
+  "corrected_source_compile": "NOT_RUN",
+  "corrected_source_execution": "NOT_RUN",
+  "original_failure_retained": true
+}

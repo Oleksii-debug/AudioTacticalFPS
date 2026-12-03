@@ -1,0 +1,817 @@
+﻿2026-12-03T11:25:30.5342926Z Current runner version: '2.338.2'
+2026-12-03T11:25:30.5376740Z ##[group]Runner Image Provisioner
+2026-12-03T11:25:30.5377850Z Hosted Compute Agent
+2026-12-03T11:25:30.5378619Z Version: 20261111.635
+2026-12-03T11:25:30.5379403Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:25:30.5380319Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:25:30.5381185Z Worker ID: {cfe5c8a7-e5ac-4489-9f51-62d70a649664}
+2026-12-03T11:25:30.5382087Z Region: eastus3
+2026-12-03T11:25:30.5382750Z Cloud: Azure
+2026-12-03T11:25:30.5383381Z ##[endgroup]
+2026-12-03T11:25:30.5385162Z ##[group]Operating System
+2026-12-03T11:25:30.5386023Z Microsoft Windows Server 2022
+2026-12-03T11:25:30.5386800Z 10.0.20348
+2026-12-03T11:25:30.5387503Z Datacenter
+2026-12-03T11:25:30.5388113Z ##[endgroup]
+2026-12-03T11:25:30.5388739Z ##[group]Runner Image
+2026-12-03T11:25:30.5389480Z Image: windows-2022
+2026-12-03T11:25:30.5390151Z Version: 20261123.376.1
+2026-12-03T11:25:30.5393187Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T11:25:30.5395300Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T11:25:30.5396566Z ##[endgroup]
+2026-12-03T11:25:30.5397967Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:25:30.5400295Z Contents: read
+2026-12-03T11:25:30.5401002Z Metadata: read
+2026-12-03T11:25:30.5401687Z ##[endgroup]
+2026-12-03T11:25:30.5404422Z Secret source: Actions
+2026-12-03T11:25:30.5405547Z Cache mode: write
+2026-12-03T11:25:30.5406455Z Prepare workflow directory
+2026-12-03T11:25:30.5849629Z Prepare all required actions
+2026-12-03T11:25:30.5932792Z Getting action download info
+2026-12-03T11:25:30.9664251Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:25:31.0519471Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:25:31.1565130Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:25:31.3621414Z Complete job name: native-director
+2026-12-03T11:25:31.5039202Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T11:25:31.5040736Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T11:25:31.5156511Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:25:31.5157575Z env:
+2026-12-03T11:25:31.5158121Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:25:31.5158698Z   PYTHONUTF8: 1
+2026-12-03T11:25:31.5159250Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:25:31.5159782Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:25:31.5160352Z   PYTHONNOUSERSITE: 1
+2026-12-03T11:25:31.5160900Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:25:31.5161505Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:25:31.5162050Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:25:31.5162622Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:25:31.5163251Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:25:31.5163828Z   DO_NOT_TRACK: 1
+2026-12-03T11:25:31.5164304Z   OMP_NUM_THREADS: 2
+2026-12-03T11:25:31.5164810Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:25:31.5165422Z   MKL_NUM_THREADS: 2
+2026-12-03T11:25:31.5166039Z   SSLKEYLOGFILE: 
+2026-12-03T11:25:31.5166566Z ##[endgroup]
+2026-12-03T11:25:32.2735171Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:25:32.2736917Z with:
+2026-12-03T11:25:32.2737913Z   ref: 31fbb519e17b5c9b3f247257fcd629fb61ec60d9
+2026-12-03T11:25:32.2739151Z   persist-credentials: false
+2026-12-03T11:25:32.2740271Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:25:32.2748304Z   token: ***
+2026-12-03T11:25:32.2749172Z   ssh-strict: true
+2026-12-03T11:25:32.2750069Z   ssh-user: git
+2026-12-03T11:25:32.2750915Z   clean: true
+2026-12-03T11:25:32.2751782Z   sparse-checkout-cone-mode: true
+2026-12-03T11:25:32.2752847Z   fetch-depth: 1
+2026-12-03T11:25:32.2755395Z   fetch-tags: false
+2026-12-03T11:25:32.2756315Z   show-progress: true
+2026-12-03T11:25:32.2757200Z   lfs: false
+2026-12-03T11:25:32.2758009Z   submodules: false
+2026-12-03T11:25:32.2758917Z   set-safe-directory: true
+2026-12-03T11:25:32.2759947Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:25:32.2760981Z env:
+2026-12-03T11:25:32.2761916Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:25:32.2762911Z   PYTHONUTF8: 1
+2026-12-03T11:25:32.2763786Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:25:32.2764735Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:25:32.2765848Z   PYTHONNOUSERSITE: 1
+2026-12-03T11:25:32.2766858Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:25:32.2767898Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:25:32.2768825Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:25:32.2769802Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:25:32.2770836Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:25:32.2771836Z   DO_NOT_TRACK: 1
+2026-12-03T11:25:32.2772696Z   OMP_NUM_THREADS: 2
+2026-12-03T11:25:32.2773624Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:25:32.2774605Z   MKL_NUM_THREADS: 2
+2026-12-03T11:25:32.2775476Z   SSLKEYLOGFILE: 
+2026-12-03T11:25:32.2776522Z ##[endgroup]
+2026-12-03T11:25:32.4276319Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:25:32.4279367Z ##[group]Getting Git version info
+2026-12-03T11:25:32.4281055Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T11:25:32.5069064Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T11:25:32.5362225Z git version 2.56.1.windows.1
+2026-12-03T11:25:32.5402763Z ##[endgroup]
+2026-12-03T11:25:32.5412705Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e645bc97-7225-4965-bdcd-50c2b0899c68\.gitconfig'
+2026-12-03T11:25:32.5435600Z Temporarily overriding HOME='D:\a\_temp\e645bc97-7225-4965-bdcd-50c2b0899c68' before making global git config changes
+2026-12-03T11:25:32.5438296Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:25:32.5446104Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:25:32.5747832Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T11:25:32.5752167Z ##[group]Determining repository object format
+2026-12-03T11:25:32.5754092Z ##[endgroup]
+2026-12-03T11:25:32.5756112Z ##[group]Initializing the repository
+2026-12-03T11:25:32.5763991Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:25:32.6354983Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T11:25:32.6396226Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:25:32.6927639Z ##[endgroup]
+2026-12-03T11:25:32.6929359Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:25:32.6935519Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T11:25:32.7255884Z ##[endgroup]
+2026-12-03T11:25:32.7258097Z ##[group]Setting up auth
+2026-12-03T11:25:32.7259598Z Removing SSH command configuration
+2026-12-03T11:25:32.7268624Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:25:32.7583241Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:25:33.9342759Z Removing HTTP extra header
+2026-12-03T11:25:33.9362421Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:25:33.9673522Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:25:34.4653719Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:25:34.4654543Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:25:34.4962432Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:25:34.9936700Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T11:25:35.0276125Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:35.0586168Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:35.1004928Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:35.1339537Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:35.1649199Z ##[endgroup]
+2026-12-03T11:25:35.1650110Z ##[group]Fetching the repository
+2026-12-03T11:25:35.1662199Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 31fbb519e17b5c9b3f247257fcd629fb61ec60d9
+2026-12-03T11:25:37.2594154Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:25:37.2595176Z  * branch            31fbb519e17b5c9b3f247257fcd629fb61ec60d9 -> FETCH_HEAD
+2026-12-03T11:25:37.2643251Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 31fbb519e17b5c9b3f247257fcd629fb61ec60d9^{object}
+2026-12-03T11:25:37.2971012Z 31fbb519e17b5c9b3f247257fcd629fb61ec60d9
+2026-12-03T11:25:37.3004745Z ##[endgroup]
+2026-12-03T11:25:37.3005676Z ##[group]Determining the checkout info
+2026-12-03T11:25:37.3006757Z ##[endgroup]
+2026-12-03T11:25:37.3014736Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T11:25:37.3370286Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:25:37.3682959Z ##[group]Checking out the ref
+2026-12-03T11:25:37.3693085Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 31fbb519e17b5c9b3f247257fcd629fb61ec60d9
+2026-12-03T11:25:37.9776798Z Note: switching to '31fbb519e17b5c9b3f247257fcd629fb61ec60d9'.
+2026-12-03T11:25:37.9777409Z 
+2026-12-03T11:25:37.9779710Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:25:37.9780951Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:25:37.9781906Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:25:37.9782435Z 
+2026-12-03T11:25:37.9782778Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:25:37.9784621Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:25:37.9785122Z 
+2026-12-03T11:25:37.9785390Z   git switch -c <new-branch-name>
+2026-12-03T11:25:37.9785704Z 
+2026-12-03T11:25:37.9785960Z Or undo this operation with:
+2026-12-03T11:25:37.9786222Z 
+2026-12-03T11:25:37.9786401Z   git switch -
+2026-12-03T11:25:37.9786593Z 
+2026-12-03T11:25:37.9786946Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:25:37.9787476Z 
+2026-12-03T11:25:37.9787870Z HEAD is now at 31fbb51 Use a ZIP-compatible fixed epoch for Windows director qualification
+2026-12-03T11:25:37.9860646Z ##[endgroup]
+2026-12-03T11:25:38.0226627Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T11:25:38.0540991Z 31fbb519e17b5c9b3f247257fcd629fb61ec60d9
+2026-12-03T11:25:38.0586158Z ##[group]Removing auth
+2026-12-03T11:25:38.0586708Z Removing SSH command configuration
+2026-12-03T11:25:38.0599046Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:25:38.0930848Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:25:38.5740492Z Removing HTTP extra header
+2026-12-03T11:25:38.5752044Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:25:38.6070832Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:25:39.0738717Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:25:39.0748799Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:25:39.1022993Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:25:39.1024068Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:25:39.1024768Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:25:39.1025448Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:25:39.1063131Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:25:39.1340217Z D:\a\_temp\git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:39.1382170Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-cfab1008\-d906\-441f\-9536\-2f969f68f4f8\.config
+2026-12-03T11:25:39.1747003Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:25:39.2022395Z D:\a\_temp\git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:39.2063596Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-cfab1008\-d906\-441f\-9536\-2f969f68f4f8\.config
+2026-12-03T11:25:39.2370720Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:25:39.2631121Z /github/runner_temp/git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:39.2666731Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-cfab1008\-d906\-441f\-9536\-2f969f68f4f8\.config
+2026-12-03T11:25:39.2968574Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:25:39.3233188Z /github/runner_temp/git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config
+2026-12-03T11:25:39.3267802Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cfab1008\-d906\-441f\-9536\-2f969f68f4f8\.config
+2026-12-03T11:25:39.3574715Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:25:39.8548168Z Removing credentials config 'D:\a\_temp\git-credentials-cfab1008-d906-441f-9536-2f969f68f4f8.config'
+2026-12-03T11:25:39.8559241Z ##[endgroup]
+2026-12-03T11:25:39.8910891Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:25:39.8911433Z with:
+2026-12-03T11:25:39.8911763Z   python-version: 3.11
+2026-12-03T11:25:39.8912059Z   architecture: x64
+2026-12-03T11:25:39.8912344Z   check-latest: false
+2026-12-03T11:25:39.8914638Z   token: ***
+2026-12-03T11:25:39.8915007Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:25:39.8915473Z   update-environment: true
+2026-12-03T11:25:39.8915789Z   allow-prereleases: false
+2026-12-03T11:25:39.8916134Z   freethreaded: false
+2026-12-03T11:25:39.8916469Z env:
+2026-12-03T11:25:39.8916731Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:25:39.8917053Z   PYTHONUTF8: 1
+2026-12-03T11:25:39.8917329Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:25:39.8917632Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:25:39.8917949Z   PYTHONNOUSERSITE: 1
+2026-12-03T11:25:39.8918233Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:25:39.8918750Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:25:39.8919011Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:25:39.8919377Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:25:39.8919699Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:25:39.8920015Z   DO_NOT_TRACK: 1
+2026-12-03T11:25:39.8920320Z   OMP_NUM_THREADS: 2
+2026-12-03T11:25:39.8920579Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:25:39.8920902Z   MKL_NUM_THREADS: 2
+2026-12-03T11:25:39.8921182Z   SSLKEYLOGFILE: 
+2026-12-03T11:25:39.8921450Z ##[endgroup]
+2026-12-03T11:25:40.0347178Z ##[group]Installed versions
+2026-12-03T11:25:40.0456130Z Successfully set up CPython (3.11.9)
+2026-12-03T11:25:40.0457545Z ##[endgroup]
+2026-12-03T11:25:40.0726719Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:25:40.0727498Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:25:40.0728082Z [36;1m$work = Join-Path $env:RUNNER_TEMP "res06-windows-director-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"[0m
+2026-12-03T11:25:40.0728839Z [36;1mif (Test-Path -LiteralPath $work) { throw 'A fresh owned qualification directory is required.' }[0m
+2026-12-03T11:25:40.0729408Z [36;1m$evidence = Join-Path $work 'evidence'[0m
+2026-12-03T11:25:40.0729894Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T11:25:40.0730396Z [36;1m"RES06_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:25:40.0730922Z [36;1m"RES06_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:25:40.0731400Z [36;1m$code = @'[0m
+2026-12-03T11:25:40.0731745Z [36;1mimport ast, hashlib, json, pathlib, subprocess, sys[0m
+2026-12-03T11:25:40.0732273Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T11:25:40.0732597Z [36;1mfiles = [[0m
+2026-12-03T11:25:40.0732931Z [36;1m    'src/carr_library/assistant/director_assets.py',[0m
+2026-12-03T11:25:40.0733383Z [36;1m    'src/carr_library/assistant/director_setup.py',[0m
+2026-12-03T11:25:40.0733840Z [36;1m    'src/carr_library/assistant/director_runtime.py',[0m
+2026-12-03T11:25:40.0734292Z [36;1m    'src/carr_library/ui/director_setup.py',[0m
+2026-12-03T11:25:40.0734688Z [36;1m    'src/carr_library/ui/assistant_dialog.py',[0m
+2026-12-03T11:25:40.0735109Z [36;1m    'src/carr_library/ui/assistant_dialog_labels.py',[0m
+2026-12-03T11:25:40.0735527Z [36;1m    'src/carr_library/ui/assistant_schedule.py',[0m
+2026-12-03T11:25:40.0735934Z [36;1m    'src/carr_library/ui/assistant_templates.py',[0m
+2026-12-03T11:25:40.0736348Z [36;1m    'src/carr_library/runtime_settings.py',[0m
+2026-12-03T11:25:40.0736747Z [36;1m    'src/carr_library/audio/model_manifest.py',[0m
+2026-12-03T11:25:40.0737178Z [36;1m    'tests/assistant/test_director_setup.py',[0m
+2026-12-03T11:25:40.0737594Z [36;1m    'tests/assistant/test_director_runtime.py',[0m
+2026-12-03T11:25:40.0737984Z [36;1m    'tests/ui/test_director_setup.py',[0m
+2026-12-03T11:25:40.0738381Z [36;1m    'tests/assistant/test_dialog_language.py',[0m
+2026-12-03T11:25:40.0738780Z [36;1m    'tests/assistant/test_dialog_lifecycle.py',[0m
+2026-12-03T11:25:40.0739865Z [36;1m    'tests/assistant/test_res06_final_review_admission.py',[0m
+2026-12-03T11:25:40.0740379Z [36;1m    'tests/assistant/test_res06_initial_preview_cancellation.py',[0m
+2026-12-03T11:25:40.0740906Z [36;1m    'tests/assistant/test_res06_saved_job_review.py',[0m
+2026-12-03T11:25:40.0741384Z [36;1m    'tests/assistant/test_planning_handlers.py',[0m
+2026-12-03T11:25:40.0741801Z [36;1m    'tests/assistant/test_scheduling_handlers.py',[0m
+2026-12-03T11:25:40.0742225Z [36;1m    'tests/assistant/test_workflow_template_handlers.py',[0m
+2026-12-03T11:25:40.0742675Z [36;1m    'scripts/qualify_windows_director.py',[0m
+2026-12-03T11:25:40.0743063Z [36;1m    'scripts/windows_director_ui_smoke.py'][0m
+2026-12-03T11:25:40.0743416Z [36;1mfor name in files:[0m
+2026-12-03T11:25:40.0743805Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T11:25:40.0744143Z [36;1m    compile(raw, name, 'exec')[0m
+2026-12-03T11:25:40.0744602Z [36;1m    ast.parse(raw, filename=name, feature_version=(3, 11))[0m
+2026-12-03T11:25:40.0744997Z [36;1mfor name, expected in {[0m
+2026-12-03T11:25:40.0745477Z [36;1m    'scripts/prepare_piper_studio_runtime.py': 'e7a5da286fb1e5ba07b8cf6472544b4ddf193db3',[0m
+2026-12-03T11:25:40.0746156Z [36;1m    'scripts/qualify_piper_studio.py': '0eb8870fec4163b0a4e50228afb8fe3e1822d427'}.items():[0m
+2026-12-03T11:25:40.0746666Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T11:25:40.0747575Z [36;1m    assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected[0m
+2026-12-03T11:25:40.0749467Z [36;1mproof = {'schema': 'res06-windows-source/1', 'compile': 'PASS',[0m
+2026-12-03T11:25:40.0750075Z [36;1m    'source_commit': subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),[0m
+2026-12-03T11:25:40.0750752Z [36;1m    'source_tree': subprocess.check_output(['git','rev-parse','HEAD^{tree}'], text=True).strip(),[0m
+2026-12-03T11:25:40.0751420Z [36;1m    'files': {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files},[0m
+2026-12-03T11:25:40.0752020Z [36;1m    'native_inference': 'NOT_RUN', 'standard_installed_product': 'NOT_RUN'}[0m
+2026-12-03T11:25:40.0752708Z [36;1mpathlib.Path(sys.argv[1]).write_text(json.dumps(proof, sort_keys=True, indent=2)+'\n', encoding='utf-8')[0m
+2026-12-03T11:25:40.0753253Z [36;1mprint(json.dumps(proof, sort_keys=True))[0m
+2026-12-03T11:25:40.0753625Z [36;1m'@[0m
+2026-12-03T11:25:40.0754006Z [36;1m$code | python -I -B -X utf8 - (Join-Path $evidence 'source.json')[0m
+2026-12-03T11:25:40.0754495Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0754910Z [36;1m$controller = Join-Path $work 'controller'[0m
+2026-12-03T11:25:40.0755284Z [36;1m$wheels = Join-Path $work 'wheels'[0m
+2026-12-03T11:25:40.0755728Z [36;1m$built = Join-Path $work 'application'[0m
+2026-12-03T11:25:40.0756175Z [36;1mNew-Item -ItemType Directory -Path $wheels, $built | Out-Null[0m
+2026-12-03T11:25:40.0756671Z [36;1mpython -I -B -X utf8 -m venv --copies $controller[0m
+2026-12-03T11:25:40.0757079Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0757489Z [36;1m$python = Join-Path $controller 'Scripts/python.exe'[0m
+2026-12-03T11:25:40.0758256Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'[0m
+2026-12-03T11:25:40.0759051Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0759919Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels[0m
+2026-12-03T11:25:40.0760737Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0761559Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock[0m
+2026-12-03T11:25:40.0762598Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0763228Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .[0m
+2026-12-03T11:25:40.0763896Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0764337Z [36;1m$app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')[0m
+2026-12-03T11:25:40.0764870Z [36;1mif ($app.Count -ne 1) { throw 'Require one exact first-party application wheel.' }[0m
+2026-12-03T11:25:40.0765628Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName[0m
+2026-12-03T11:25:40.0766317Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0766918Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2[0m
+2026-12-03T11:25:40.0768019Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0768403Z [36;1m& $python -I -B -X utf8 -m pip check[0m
+2026-12-03T11:25:40.0768822Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:25:40.0769333Z [36;1m"RES06_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:25:40.0861570Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:25:40.0862015Z env:
+2026-12-03T11:25:40.0862296Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:25:40.0862638Z   PYTHONUTF8: 1
+2026-12-03T11:25:40.0863659Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:25:40.0863977Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:25:40.0864336Z   PYTHONNOUSERSITE: 1
+2026-12-03T11:25:40.0864616Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:25:40.0864974Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:25:40.0865269Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:25:40.0865590Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:25:40.0865926Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:25:40.0866247Z   DO_NOT_TRACK: 1
+2026-12-03T11:25:40.0866532Z   OMP_NUM_THREADS: 2
+2026-12-03T11:25:40.0866823Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:25:40.0867148Z   MKL_NUM_THREADS: 2
+2026-12-03T11:25:40.0867443Z   SSLKEYLOGFILE: 
+2026-12-03T11:25:40.0867810Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:25:40.0868336Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:25:40.0868843Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:25:40.0869286Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:25:40.0869766Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:25:40.0870157Z ##[endgroup]
+2026-12-03T11:25:41.4797666Z {"compile": "PASS", "files": {"scripts/qualify_windows_director.py": "49b43e4807305f0e1e0ec47f5c58654bce7f639d1d45f0361ebac4253bfb0319", "scripts/windows_director_ui_smoke.py": "c9bc685422863e286622110f5329ef90ad652cbc7c1c28130fbf5a1f9f983856", "src/carr_library/assistant/director_assets.py": "e30e19d8efc6283cc93b6e1bb3fb4aee2925c05c469fe867c23afbfa7371dce7", "src/carr_library/assistant/director_runtime.py": "4bdd1700c0941fa5bbc52aff42fe57c185afc812f1aeb2163f1d7ae66008420e", "src/carr_library/assistant/director_setup.py": "92456ea248fdb01a2ab13116c87ec4d18940040fcdd211f22f3cb867bf6a74ab", "src/carr_library/audio/model_manifest.py": "05da90cdd33df64aec75c09d544db415f08f162f53186be71126c8a7b56d2a5e", "src/carr_library/runtime_settings.py": "9dc6cdaaf5eda2fe8c3721650fc8dafae6b1d406207ae4cb550c07816cdb4b1a", "src/carr_library/ui/assistant_dialog.py": "a3fff25151f42726f16db27cbf247119959777936988088e6e2d354674c9d4e0", "src/carr_library/ui/assistant_dialog_labels.py": "e1fa6ee5148a82feb6ae409463a4d4e6014d0ae2180788ae3972bab8190e0dd7", "src/carr_library/ui/assistant_schedule.py": "adf12a2cb976537e1e6d7d02d053c237dd8113cabd7d64e1ead4881c0529e10b", "src/carr_library/ui/assistant_templates.py": "548bccf84ed426e349aa25fb671ebde7081827933340062a18fce38d0024f6bb", "src/carr_library/ui/director_setup.py": "951f4c370f5e93cd7e96da38bf19b151972f0f4a7610a27bde9bb9c3baf0506e", "tests/assistant/test_dialog_language.py": "53f6c867fa20a1b8729bd8f52dc2639027409643ef5ea03e2656ccfe0bc450f3", "tests/assistant/test_dialog_lifecycle.py": "3fcc50191c5527e86d0262ae3938aa133fdfd9c05160d7606dba2222cf953832", "tests/assistant/test_director_runtime.py": "0b258b8db817575f36422cbc0655161d32d328bc7ea43117cd61d59f36bc6986", "tests/assistant/test_director_setup.py": "a24c758880c501c988d8c47bf4dad5c9367a9bac03c31046a7af43b1b4032314", "tests/assistant/test_planning_handlers.py": "2108a30fa4c771fd1b141a7fd12b761c1b5d0e7873bad333bcb9d1bed845f97c", "tests/assistant/test_res06_final_review_admission.py": "1c8c4bb40b75cfce8c1e9b1d4b8c076380076bc99dd039cceb45053241666a06", "tests/assistant/test_res06_initial_preview_cancellation.py": "1d72057c011e0b6fd21bf0248e03e1ed1044f4deb30673367028c7776de958f2", "tests/assistant/test_res06_saved_job_review.py": "f75436401d0bdcb02ba9cfb29946a8f208a1b64c7046afc48f159db9fcf18434", "tests/assistant/test_scheduling_handlers.py": "c5d8d1d4caee40a07b767af4c47828f20f83b2a42458e603951dc4a9d3659fb9", "tests/assistant/test_workflow_template_handlers.py": "1b51947bb019c7446687a78bc98b214e2d86572d3694c273e7bad3466145836c", "tests/ui/test_director_setup.py": "a701037e97d87efa4783449e8f175389f1e91e652813dd719ee8e809d7ffa44a"}, "native_inference": "NOT_RUN", "schema": "res06-windows-source/1", "source_commit": "31fbb519e17b5c9b3f247257fcd629fb61ec60d9", "source_tree": "0ea7c9c4ae7ce3929f5611507d1dc3164a5ad8db", "standard_installed_product": "NOT_RUN"}
+2026-12-03T11:25:49.0862100Z Collecting setuptools==84.2.1
+2026-12-03T11:25:49.2414767Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T11:25:49.2869245Z Collecting wheel==0.48.0
+2026-12-03T11:25:49.2919266Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T11:25:49.3269485Z Collecting packaging<27,>=25
+2026-12-03T11:25:49.3328189Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T11:25:49.3538725Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T11:25:49.4479278Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-03T11:25:49.4524076Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T11:25:49.4703607Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:25:49.6040494Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T11:25:49.6048550Z   Attempting uninstall: setuptools
+2026-12-03T11:25:49.6065466Z     Found existing installation: setuptools 65.5.0
+2026-12-03T11:25:49.9047516Z     Uninstalling setuptools-65.5.0:
+2026-12-03T11:25:49.9489487Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T11:25:51.3226649Z 
+2026-12-03T11:25:51.3236445Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T11:25:52.6526140Z Collecting comtypes==1.5.0 (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T11:25:52.8104819Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T11:25:52.9583291Z Collecting defusedxml==0.7.1 (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T11:25:52.9628195Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:25:52.9968098Z Collecting annotated-doc==0.0.7 (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T11:25:53.0014676Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T11:25:53.0554110Z Collecting annotated-types==0.8.0 (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T11:25:53.0666831Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T11:25:53.1250694Z Collecting anyio==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T11:25:53.1299148Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T11:25:53.1694966Z Collecting certifi==2026.11.20 (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T11:25:53.1739012Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T11:25:53.3643127Z Collecting charset-normalizer==3.5.3 (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T11:25:53.3691704Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T11:25:53.4074740Z Collecting colorama==0.4.6 (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T11:25:53.4121802Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:25:53.4523501Z Collecting fastembed==0.9.1 (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T11:25:53.4580335Z   Downloading fastembed-0.9.1-py3-none-any.whl (150 kB)
+2026-12-03T11:25:53.5030388Z Collecting filelock==3.29.0 (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T11:25:53.5074223Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T11:25:53.5444523Z Collecting flatbuffers==25.12.19 (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T11:25:53.5493249Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+2026-12-03T11:25:53.5888564Z Collecting fsspec==2026.9.0 (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T11:25:53.5937082Z   Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T11:25:53.6486350Z Collecting h11==0.16.0 (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T11:25:53.6534261Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T11:25:53.7227861Z Collecting hf-xet==1.8.0 (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T11:25:53.7312994Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-03T11:25:53.7815080Z      ---------------------------------------- 3.9/3.9 MB 117.7 MB/s  0:00:00
+2026-12-03T11:25:53.8157626Z Collecting httpcore==1.0.9 (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T11:25:53.8203098Z   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T11:25:53.8914277Z Collecting httpx==0.28.1 (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T11:25:53.8962224Z   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-03T11:25:53.9680066Z Collecting huggingface-hub==1.16.1 (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T11:25:53.9791640Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T11:25:53.9987978Z      ---------------------------------------- 668.2/668.2 kB 25.4 MB/s  0:00:00
+2026-12-03T11:25:54.0279382Z Collecting idna==3.20 (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T11:25:54.0321778Z   Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T11:25:54.0688370Z Collecting loguru==0.7.3 (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T11:25:54.0729620Z   Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+2026-12-03T11:25:54.3289049Z Collecting lxml==6.1.3 (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T11:25:54.3360041Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T11:25:54.3779999Z      ---------------------------------------- 4.0/4.0 MB 80.2 MB/s  0:00:00
+2026-12-03T11:25:54.4062847Z Collecting markdown-it-py==4.3.0 (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T11:25:54.4114958Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T11:25:54.4475686Z Collecting mdurl==0.1.2 (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T11:25:54.4517734Z   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T11:25:54.5309596Z Collecting mmh3==5.3.1 (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T11:25:54.5359537Z   Downloading mmh3-5.3.1-cp311-cp311-win_amd64.whl (41 kB)
+2026-12-03T11:25:54.7518790Z Collecting numpy==2.3.5 (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T11:25:54.7650947Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-03T11:25:54.8947532Z      ---------------------------------------- 13.1/13.1 MB 116.5 MB/s  0:00:00
+2026-12-03T11:25:55.0052391Z Collecting onnxruntime==1.32.0 (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T11:25:55.0144139Z   Downloading onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (16.7 MB)
+2026-12-03T11:25:55.1467737Z      ---------------------------------------- 16.7/16.7 MB 131.5 MB/s  0:00:00
+2026-12-03T11:25:55.1764951Z Collecting packaging==26.4 (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T11:25:55.1824518Z   Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:25:55.3756733Z Collecting pillow==13.0.0 (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T11:25:55.3857319Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T11:25:55.4468897Z      ---------------------------------------- 7.3/7.3 MB 149.3 MB/s  0:00:00
+2026-12-03T11:25:55.4843925Z Collecting platformdirs==4.10.0 (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T11:25:55.4886121Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T11:25:55.6377194Z Collecting protobuf==7.36.2 (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T11:25:55.6427577Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+2026-12-03T11:25:55.6959327Z Collecting py-rust-stemmers==0.1.8 (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T11:25:55.7009072Z   Downloading py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (208 kB)
+2026-12-03T11:25:55.8140110Z Collecting pydantic==2.14.4 (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T11:25:55.8189606Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T11:25:56.5092870Z Collecting pydantic-core==2.50.5 (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T11:25:56.5143811Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-03T11:25:56.5490389Z      ---------------------------------------- 2.3/2.3 MB 62.8 MB/s  0:00:00
+2026-12-03T11:25:56.5783720Z Collecting pygments==2.21.0 (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T11:25:56.7175310Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T11:25:56.7533291Z      ---------------------------------------- 1.3/1.3 MB 30.9 MB/s  0:00:00
+2026-12-03T11:25:56.7835448Z Collecting pypdf==7.1.1 (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T11:25:56.7882133Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T11:25:56.8919698Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T11:25:56.8971718Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T11:25:56.9397939Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-03T11:25:56.9765375Z Collecting python-docx==1.2.0 (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T11:25:56.9808232Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T11:25:57.0445927Z Collecting pyyaml==6.0.4 (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T11:25:57.0495884Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-03T11:25:57.0898647Z Collecting requests==2.34.2 (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T11:25:57.0941472Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-03T11:25:57.1411358Z Collecting rich==15.0.0 (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T11:25:57.1451498Z   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T11:25:57.1874983Z Collecting shellingham==1.5.4 (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T11:25:57.1917799Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T11:25:57.3876948Z Collecting tokenizers==0.23.3 (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T11:25:57.3980114Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+2026-12-03T11:25:57.4402549Z      ---------------------------------------- 2.9/2.9 MB 55.5 MB/s  0:00:00
+2026-12-03T11:25:57.4739914Z Collecting tqdm==4.70.1 (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T11:25:57.4786832Z   Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T11:25:57.5224300Z Collecting typer==0.29.3 (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T11:25:57.5320972Z   Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T11:25:57.5690321Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T11:25:57.5727740Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T11:25:57.6036328Z Collecting typing-inspection==0.4.5 (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T11:25:57.6072883Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T11:25:57.6470766Z Collecting urllib3==2.8.0 (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T11:25:57.6516200Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T11:25:57.6874731Z Collecting win32-setctime==1.2.1 (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T11:25:57.6922280Z   Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+2026-12-03T11:25:57.7408923Z Collecting wxpython==4.2.4 (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T11:25:57.7463838Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T11:25:57.8950745Z      ---------------------------------------- 16.5/16.5 MB 104.3 MB/s  0:00:00
+2026-12-03T11:25:58.1480751Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T11:25:58.1593154Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T11:25:58.1992263Z Collecting pylatexenc==2.11 (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T11:25:58.2031731Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T11:25:58.2711045Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T11:25:58.2760356Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T11:25:58.4583773Z Collecting cryptography==50.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T11:25:58.4632344Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T11:25:58.5036290Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-03T11:25:58.6432210Z Collecting cffi==2.1.1 (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T11:25:58.6479940Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T11:25:58.6796160Z Collecting pycparser==3.12 (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T11:25:58.6838189Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T11:25:58.7222967Z Collecting py3langid==0.4.0 (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T11:25:58.7265943Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-12-03T11:25:58.7747195Z      ---------------------------------------- 4.6/4.6 MB 92.3 MB/s  0:00:00
+2026-12-03T11:25:58.8067475Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T11:25:58.8073517Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T11:25:58.8079840Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\annotated_doc-0.0.7-py3-none-any.whl
+2026-12-03T11:25:58.8086118Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\annotated_types-0.8.0-py3-none-any.whl
+2026-12-03T11:25:58.8099579Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\anyio-4.16.0-py3-none-any.whl
+2026-12-03T11:25:58.8104185Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\certifi-2026.11.20-py3-none-any.whl
+2026-12-03T11:25:58.8111521Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8117886Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-03T11:25:58.8124318Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\fastembed-0.9.1-py3-none-any.whl
+2026-12-03T11:25:58.8130638Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\filelock-3.29.0-py3-none-any.whl
+2026-12-03T11:25:58.8136910Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\flatbuffers-25.12.19-py2.py3-none-any.whl
+2026-12-03T11:25:58.8144121Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\fsspec-2026.9.0-py3-none-any.whl
+2026-12-03T11:25:58.8149882Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\h11-0.16.0-py3-none-any.whl
+2026-12-03T11:25:58.8181080Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\hf_xet-1.8.0-cp38-abi3-win_amd64.whl
+2026-12-03T11:25:58.8187477Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\httpcore-1.0.9-py3-none-any.whl
+2026-12-03T11:25:58.8193762Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\httpx-0.28.1-py3-none-any.whl
+2026-12-03T11:25:58.8204367Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\huggingface_hub-1.16.1-py3-none-any.whl
+2026-12-03T11:25:58.8210719Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\idna-3.20-py3-none-any.whl
+2026-12-03T11:25:58.8217429Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\loguru-0.7.3-py3-none-any.whl
+2026-12-03T11:25:58.8247401Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8253722Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\markdown_it_py-4.3.0-py3-none-any.whl
+2026-12-03T11:25:58.8259169Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\mdurl-0.1.2-py3-none-any.whl
+2026-12-03T11:25:58.8265128Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\mmh3-5.3.1-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8338151Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8423760Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8430245Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\packaging-26.4-py3-none-any.whl
+2026-12-03T11:25:58.8480383Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8486448Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T11:25:58.8494458Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\protobuf-7.36.2-cp310-abi3-win_amd64.whl
+2026-12-03T11:25:58.8501279Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8509393Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pydantic-2.14.4-py3-none-any.whl
+2026-12-03T11:25:58.8530059Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8544942Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-03T11:25:58.8552285Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T11:25:58.8579289Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T11:25:58.8586352Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T11:25:58.8592712Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pyyaml-6.0.4-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8598428Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\requests-2.34.2-py3-none-any.whl
+2026-12-03T11:25:58.8608320Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\rich-15.0.0-py3-none-any.whl
+2026-12-03T11:25:58.8614168Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\shellingham-1.5.4-py2.py3-none-any.whl
+2026-12-03T11:25:58.8638022Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\tokenizers-0.23.3-cp310-abi3-win_amd64.whl
+2026-12-03T11:25:58.8643908Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\tqdm-4.70.1-py3-none-any.whl
+2026-12-03T11:25:58.8650637Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\typer-0.29.3-py3-none-any.whl
+2026-12-03T11:25:58.8656438Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T11:25:58.8661750Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\typing_inspection-0.4.5-py3-none-any.whl
+2026-12-03T11:25:58.8668302Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\urllib3-2.8.0-py3-none-any.whl
+2026-12-03T11:25:58.8674177Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\win32_setctime-1.2.1-py3-none-any.whl
+2026-12-03T11:25:58.8760312Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8766717Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T11:25:58.8773320Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T11:25:58.8781273Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T11:25:58.8810186Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T11:25:58.8816577Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T11:25:58.8822832Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\pycparser-3.12-py3-none-any.whl
+2026-12-03T11:25:58.8854083Z Saved d:\a\_temp\res06-windows-director-47083748340-1\wheels\py3langid-0.4.0-py3-none-any.whl
+2026-12-03T11:25:58.8857651Z Successfully downloaded comtypes defusedxml annotated-doc annotated-types anyio certifi charset-normalizer colorama fastembed filelock flatbuffers fsspec h11 hf-xet httpcore httpx huggingface-hub idna loguru lxml markdown-it-py mdurl mmh3 numpy onnxruntime packaging pillow platformdirs protobuf py-rust-stemmers pydantic pydantic-core pygments pypdf pypdfium2 python-docx pyyaml requests rich shellingham tokenizers tqdm typer typing-extensions typing-inspection urllib3 win32-setctime wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser py3langid
+2026-12-03T11:25:59.9910062Z Looking in links: d:\a\_temp\res06-windows-director-47083748340-1\wheels
+2026-12-03T11:26:00.0172186Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\comtypes-1.5.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T11:26:00.0231507Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\defusedxml-0.7.1-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T11:26:00.0268253Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\annotated_doc-0.0.7-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T11:26:00.0296776Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\annotated_types-0.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T11:26:00.0323642Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\anyio-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T11:26:00.0353656Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\certifi-2026.11.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T11:26:00.0384674Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T11:26:00.0424458Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\colorama-0.4.6-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T11:26:00.0452451Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\fastembed-0.9.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T11:26:00.0490832Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\filelock-3.29.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T11:26:00.0515825Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\flatbuffers-25.12.19-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T11:26:00.0541198Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\fsspec-2026.9.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T11:26:00.0575663Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\h11-0.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T11:26:00.0602015Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\hf_xet-1.8.0-cp38-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T11:26:00.0724180Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\httpcore-1.0.9-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T11:26:00.0754094Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\httpx-0.28.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T11:26:00.0781465Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\huggingface_hub-1.16.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T11:26:00.0830715Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\idna-3.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T11:26:00.0858758Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\loguru-0.7.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T11:26:00.0888944Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T11:26:00.1010709Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\markdown_it_py-4.3.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T11:26:00.1042437Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\mdurl-0.1.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T11:26:00.1068857Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\mmh3-5.3.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T11:26:00.1097700Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T11:26:00.1497811Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T11:26:00.1915467Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\packaging-26.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T11:26:00.1947909Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T11:26:00.2145712Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\platformdirs-4.10.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T11:26:00.2172415Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\protobuf-7.36.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T11:26:00.2208860Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T11:26:00.2238467Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pydantic-2.14.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T11:26:00.2296563Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T11:26:00.2379074Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pygments-2.21.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T11:26:00.2447244Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pypdf-7.1.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T11:26:00.2483637Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T11:26:00.2634734Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\python_docx-1.2.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T11:26:00.2667597Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pyyaml-6.0.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T11:26:00.2696267Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\requests-2.34.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T11:26:00.2726537Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\rich-15.0.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T11:26:00.2763583Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\shellingham-1.5.4-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T11:26:00.2788980Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\tokenizers-0.23.3-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T11:26:00.2891651Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\tqdm-4.70.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T11:26:00.2932185Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\typer-0.29.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T11:26:00.2962958Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\typing_extensions-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T11:26:00.2990698Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\typing_inspection-0.4.5-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T11:26:00.3015304Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\urllib3-2.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T11:26:00.3048874Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\win32_setctime-1.2.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T11:26:00.3075261Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T11:26:00.3499378Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\bibtexparser-2.1.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T11:26:00.3526929Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pylatexenc-2.11-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T11:26:00.3557679Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T11:26:00.3591400Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T11:26:00.3710611Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T11:26:00.3740408Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\pycparser-3.12-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T11:26:00.3767855Z Processing d:\a\_temp\res06-windows-director-47083748340-1\wheels\py3langid-0.4.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T11:26:00.5799043Z Installing collected packages: pylatexenc, flatbuffers, wxpython, win32-setctime, urllib3, typing-inspection, typing-extensions, typer, tqdm, tokenizers, shellingham, rich, requests, quickjs-ng, pyyaml, python-docx, pypdfium2, pypdf, pygments, pydantic-core, pydantic, pycparser, py3langid, py-rust-stemmers, protobuf, platformdirs, pillow, packaging, onnxruntime, numpy, mmh3, mdurl, markdown-it-py, lxml, loguru, idna, huggingface-hub, httpx, httpcore, hf-xet, h11, fsspec, filelock, fastembed, defusedxml, cryptography, comtypes, colorama, charset-normalizer, cffi, certifi, bibtexparser, anyio, annotated-types, annotated-doc
+2026-12-03T11:26:03.6715435Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-03T11:26:04.7000385Z Processing .\.
+2026-12-03T11:26:04.7029321Z   Preparing metadata (pyproject.toml): started
+2026-12-03T11:26:05.4785375Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T11:26:05.4851498Z Building wheels for collected packages: universal-research-library
+2026-12-03T11:26:05.4871603Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T11:26:07.1095890Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T11:26:07.1163142Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2699841 sha256=7b9c80daabccabea727895a0b35fc48520611d965c8b2fe39f31d20b3548b272
+2026-12-03T11:26:07.1165822Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-mtc9fyda\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T11:26:07.1246981Z Successfully built universal-research-library
+2026-12-03T11:26:07.8006738Z Processing d:\a\_temp\res06-windows-director-47083748340-1\application\universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-12-03T11:26:07.8291915Z Installing collected packages: universal-research-library
+2026-12-03T11:26:08.0308884Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T11:26:08.8633097Z Collecting pytest==9.0.2
+2026-12-03T11:26:09.0342219Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T11:26:09.0590187Z Requirement already satisfied: colorama>=0.4 in d:\a\_temp\res06-windows-director-47083748340-1\controller\lib\site-packages (from pytest==9.0.2) (0.4.6)
+2026-12-03T11:26:09.0789895Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T11:26:09.0831089Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T11:26:09.0995684Z Requirement already satisfied: packaging>=22 in d:\a\_temp\res06-windows-director-47083748340-1\controller\lib\site-packages (from pytest==9.0.2) (26.4)
+2026-12-03T11:26:09.1204417Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T11:26:09.1244694Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T11:26:09.1412478Z Requirement already satisfied: pygments>=2.7.2 in d:\a\_temp\res06-windows-director-47083748340-1\controller\lib\site-packages (from pytest==9.0.2) (2.21.0)
+2026-12-03T11:26:09.1509412Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T11:26:09.2224207Z    ---------------------------------------- 374.8/374.8 kB 5.8 MB/s eta 0:00:00
+2026-12-03T11:26:09.2278042Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T11:26:09.2434632Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T11:26:09.6241640Z Installing collected packages: pluggy, iniconfig, pytest
+2026-12-03T11:26:10.1187924Z Successfully installed iniconfig-2.3.1 pluggy-1.7.0 pytest-9.0.2
+2026-12-03T11:26:10.9116277Z No broken requirements found.
+2026-12-03T11:26:11.0032642Z ##[group]Run $code = @'
+2026-12-03T11:26:11.0033180Z [36;1m$code = @'[0m
+2026-12-03T11:26:11.0033497Z [36;1mimport importlib.util, json, os, pathlib, sys[0m
+2026-12-03T11:26:11.0033968Z [36;1mpath = pathlib.Path('scripts/ci_check.py').absolute()[0m
+2026-12-03T11:26:11.0034480Z [36;1mspec = importlib.util.spec_from_file_location('_director_ci_policy', path)[0m
+2026-12-03T11:26:11.0034962Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-03T11:26:11.0035401Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-03T11:26:11.0035740Z [36;1mimport carr_library, bootstrap[0m
+2026-12-03T11:26:11.0036086Z [36;1midentity = {}[0m
+2026-12-03T11:26:11.0036409Z [36;1mexec(module.INSTALLED_IDENTITY, identity)[0m
+2026-12-03T11:26:11.0036876Z [36;1mchecked_files = identity['verify_packaged_python'](pathlib.Path.cwd(), {[0m
+2026-12-03T11:26:11.0037428Z [36;1m    'carr_library': pathlib.Path(carr_library.__file__).resolve().parent,[0m
+2026-12-03T11:26:11.0038085Z [36;1m    'bootstrap': pathlib.Path(bootstrap.__file__).resolve().parent})[0m
+2026-12-03T11:26:11.0038513Z [36;1msys.argv.insert(1, 'offline')[0m
+2026-12-03T11:26:11.0038841Z [36;1mexec(module.NETWORK_POLICY, {})[0m
+2026-12-03T11:26:11.0039194Z [36;1mimport pytest[0m
+2026-12-03T11:26:11.0039475Z [36;1mclass Observe:[0m
+2026-12-03T11:26:11.0039756Z [36;1m    def __init__(self):[0m
+2026-12-03T11:26:11.0040149Z [36;1m        self.collected, self.passed, self.nonpassing = [], [], [][0m
+2026-12-03T11:26:11.0040581Z [36;1m    def pytest_collection_finish(self, session):[0m
+2026-12-03T11:26:11.0041025Z [36;1m        self.collected = [item.nodeid for item in session.items][0m
+2026-12-03T11:26:11.0041444Z [36;1m    def pytest_runtest_logreport(self, report):[0m
+2026-12-03T11:26:11.0041917Z [36;1m        if report.skipped or report.failed or hasattr(report, 'wasxfail'):[0m
+2026-12-03T11:26:11.0042534Z [36;1m            self.nonpassing.append({'id': report.nodeid, 'when': report.when, 'outcome': report.outcome})[0m
+2026-12-03T11:26:11.0043235Z [36;1m        if report.when == 'call' and report.passed and not hasattr(report, 'wasxfail'):[0m
+2026-12-03T11:26:11.0044445Z [36;1m            self.passed.append(report.nodeid)[0m
+2026-12-03T11:26:11.0044817Z [36;1mobserver = Observe()[0m
+2026-12-03T11:26:11.0045297Z [36;1mcode = pytest.main(['-q', '-p', 'no:cacheprovider', '-o', 'pythonpath=.', '--import-mode=importlib',[0m
+2026-12-03T11:26:11.0045868Z [36;1m    'tests/assistant/test_director_setup.py',[0m
+2026-12-03T11:26:11.0046315Z [36;1m    'tests/assistant/test_director_runtime.py',[0m
+2026-12-03T11:26:11.0046709Z [36;1m    'tests/ui/test_director_setup.py',[0m
+2026-12-03T11:26:11.0047085Z [36;1m    'tests/assistant/test_dialog_language.py',[0m
+2026-12-03T11:26:11.0047455Z [36;1m    'tests/assistant/test_dialog_lifecycle.py',[0m
+2026-12-03T11:26:11.0047896Z [36;1m    'tests/assistant/test_res06_final_review_admission.py',[0m
+2026-12-03T11:26:11.0048379Z [36;1m    'tests/assistant/test_res06_initial_preview_cancellation.py',[0m
+2026-12-03T11:26:11.0048815Z [36;1m    'tests/assistant/test_res06_saved_job_review.py',[0m
+2026-12-03T11:26:11.0049269Z [36;1m    'tests/assistant/test_planning_handlers.py',[0m
+2026-12-03T11:26:11.0049651Z [36;1m    'tests/assistant/test_scheduling_handlers.py',[0m
+2026-12-03T11:26:11.0050148Z [36;1m    'tests/assistant/test_workflow_template_handlers.py'], plugins=[observer])[0m
+2026-12-03T11:26:11.0050724Z [36;1mgood = (code == 0 and len(observer.collected) == len(observer.passed) == 170[0m
+2026-12-03T11:26:11.0051255Z [36;1m        and len(set(observer.collected)) == 170 and not observer.nonpassing)[0m
+2026-12-03T11:26:11.0051858Z [36;1mproof = {'schema': 'res06-windows-source-tests/1', 'status': 'PASS' if good else 'FAIL',[0m
+2026-12-03T11:26:11.0052544Z [36;1m    'collected': observer.collected, 'passed': observer.passed, 'nonpassing': observer.nonpassing,[0m
+2026-12-03T11:26:11.0054427Z [36;1m    'test_count': 170, 'pytest_exit': int(code), 'installed_python_files': checked_files,[0m
+2026-12-03T11:26:11.0054955Z [36;1m    'model_execution': 'NOT_RUN'}[0m
+2026-12-03T11:26:11.0055405Z [36;1m(pathlib.Path(os.environ['RES06_EVIDENCE']) / 'source-tests.json').write_text([0m
+2026-12-03T11:26:11.0055971Z [36;1m    json.dumps(proof, sort_keys=True, indent=2)+'\n', encoding='utf-8')[0m
+2026-12-03T11:26:11.0056445Z [36;1mprint(json.dumps(proof, sort_keys=True))[0m
+2026-12-03T11:26:11.0056871Z [36;1mraise SystemExit(0 if good else 1)[0m
+2026-12-03T11:26:11.0057190Z [36;1m'@[0m
+2026-12-03T11:26:11.0058025Z [36;1m$code | & $env:RES06_APP_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $env:RES06_EVIDENCE 'source-tests.log')[0m
+2026-12-03T11:26:11.0058641Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:26:11.0093092Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:26:11.0093524Z env:
+2026-12-03T11:26:11.0093822Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:26:11.0094117Z   PYTHONUTF8: 1
+2026-12-03T11:26:11.0094387Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:26:11.0094689Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:26:11.0094987Z   PYTHONNOUSERSITE: 1
+2026-12-03T11:26:11.0095282Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:26:11.0095587Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:26:11.0095860Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:26:11.0096193Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:26:11.0096565Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:26:11.0096892Z   DO_NOT_TRACK: 1
+2026-12-03T11:26:11.0097177Z   OMP_NUM_THREADS: 2
+2026-12-03T11:26:11.0097451Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:26:11.0097760Z   MKL_NUM_THREADS: 2
+2026-12-03T11:26:11.0098015Z   SSLKEYLOGFILE: 
+2026-12-03T11:26:11.0098343Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:11.0098852Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:26:11.0099360Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:11.0099824Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:11.0100260Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:11.0100829Z   RES06_WORK: D:\a\_temp\res06-windows-director-47083748340-1
+2026-12-03T11:26:11.0101334Z   RES06_EVIDENCE: D:\a\_temp\res06-windows-director-47083748340-1\evidence
+2026-12-03T11:26:11.0101924Z   RES06_APP_PYTHON: D:\a\_temp\res06-windows-director-47083748340-1\controller\Scripts\python.exe
+2026-12-03T11:26:11.0102424Z ##[endgroup]
+2026-12-03T11:26:13.8593131Z ........F............... [ 14%]
+2026-12-03T11:26:15.1362451Z ........................................................................ [ 56%]
+2026-12-03T11:26:20.8050481Z ...............F.F...................................................... [ 98%]
+2026-12-03T11:26:22.1280324Z ..                                                                       [100%]
+2026-12-03T11:26:22.1284727Z ================================== FAILURES ===================================
+2026-12-03T11:26:22.1287556Z _ SetupContracts.test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused (name='a\\b') _
+2026-12-03T11:26:22.1288456Z 
+2026-12-03T11:26:22.1292587Z self = <tests.assistant.test_director_setup.SetupContracts testMethod=test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused>
+2026-12-03T11:26:22.1293976Z 
+2026-12-03T11:26:22.1299640Z     def test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused(self):
+2026-12-03T11:26:22.1300800Z         unsafe = ('../outside', '/absolute', 'a/../outside', 'a//b', 'a\\b',
+2026-12-03T11:26:22.1303051Z                   'CON.txt', 'NUL', 'file:stream', 'trailing.', 'trailing ')
+2026-12-03T11:26:22.1304699Z         for name in unsafe:
+2026-12-03T11:26:22.1306792Z             with self.subTest(name=name):
+2026-12-03T11:26:22.1310021Z                 self.set_archive(self.entries + [(name, b'bad', stat.S_IFREG | 0o644)])
+2026-12-03T11:26:22.1310767Z >               with self.assertRaises(ValueError):
+2026-12-03T11:26:22.1312216Z E               AssertionError: ValueError not raised
+2026-12-03T11:26:22.1313994Z 
+2026-12-03T11:26:22.1315958Z tests\assistant\test_director_setup.py:200: AssertionError
+2026-12-03T11:26:22.1317966Z _ SetupContracts.test_complete_inventory_retains_archive_runtime_notices_and_both_shards _
+2026-12-03T11:26:22.1319463Z 
+2026-12-03T11:26:22.1322046Z self = <tests.assistant.test_director_setup.SetupContracts testMethod=test_complete_inventory_retains_archive_runtime_notices_and_both_shards>
+2026-12-03T11:26:22.1322894Z 
+2026-12-03T11:26:22.1324819Z     def test_complete_inventory_retains_archive_runtime_notices_and_both_shards(self):
+2026-12-03T11:26:22.1326769Z         manifest = self.load()
+2026-12-03T11:26:22.1328684Z         manifest.verify(require_complete=True, require_unlinked=True)
+2026-12-03T11:26:22.1330531Z         self.assertEqual(set(dict(manifest.files)), {
+2026-12-03T11:26:22.1332711Z             'downloads/llama-runtime.zip', 'runtime/llama-server.exe',
+2026-12-03T11:26:22.1334372Z             'runtime/ggml-base.dll', 'runtime/LICENSE', 'NOTICE.txt',
+2026-12-03T11:26:22.1336329Z             'models/fixture-00001-of-00002.gguf', 'models/fixture-00002-of-00002.gguf'})
+2026-12-03T11:26:22.1338289Z         settings = setup.review_parameters(manifest)
+2026-12-03T11:26:22.1340369Z >       self.assertEqual(Path(settings['server']), self.destination / 'runtime/llama-server.exe')
+2026-12-03T11:26:22.1342062Z E       AssertionError: WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/tmpmo7vv2y[39 chars]exe') != WindowsPath('C:/Users/RUNNER~1/AppData/Local/Temp/tmpmo7vv2ya/i[36 chars]exe')
+2026-12-03T11:26:22.1343071Z 
+2026-12-03T11:26:22.1345565Z tests\assistant\test_director_setup.py:163: AssertionError
+2026-12-03T11:26:22.1347553Z __________ test_stale_completed_result_is_not_offered_after_refresh ___________
+2026-12-03T11:26:22.1349095Z 
+2026-12-03T11:26:22.1351351Z     def test_stale_completed_result_is_not_offered_after_refresh():
+2026-12-03T11:26:22.1353064Z         e = handler()
+2026-12-03T11:26:22.1354807Z         e['latest'] = e['attention']
+2026-12-03T11:26:22.1356575Z >       e['jobs']()
+2026-12-03T11:26:22.1358042Z 
+2026-12-03T11:26:22.1359952Z tests\assistant\test_res06_saved_job_review.py:127: 
+2026-12-03T11:26:22.1361573Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T11:26:22.1363112Z 
+2026-12-03T11:26:22.1365320Z event = None
+2026-12-03T11:26:22.1366772Z 
+2026-12-03T11:26:22.1368920Z >   ???
+2026-12-03T11:26:22.1371151Z E   TypeError: dialog_translator.<locals>.translate() got multiple values for argument 'message'
+2026-12-03T11:26:22.1372001Z 
+2026-12-03T11:26:22.1373722Z <jobs>:833: TypeError
+2026-12-03T11:26:22.1375903Z _________ test_valid_reopen_and_cancelled_selection_remain_available __________
+2026-12-03T11:26:22.1377298Z 
+2026-12-03T11:26:22.1379457Z     def test_valid_reopen_and_cancelled_selection_remain_available():
+2026-12-03T11:26:22.1381011Z         e = handler()
+2026-12-03T11:26:22.1383129Z >       e['jobs']()
+2026-12-03T11:26:22.1384530Z 
+2026-12-03T11:26:22.1386815Z tests\assistant\test_res06_saved_job_review.py:144: 
+2026-12-03T11:26:22.1388722Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T11:26:22.1390533Z 
+2026-12-03T11:26:22.1392686Z event = None
+2026-12-03T11:26:22.1394386Z 
+2026-12-03T11:26:22.1396701Z >   ???
+2026-12-03T11:26:22.1399594Z E   TypeError: dialog_translator.<locals>.translate() got multiple values for argument 'message'
+2026-12-03T11:26:22.1400570Z 
+2026-12-03T11:26:22.1406521Z <jobs>:833: TypeError
+2026-12-03T11:26:22.1407258Z =========================== short test summary info ===========================
+2026-12-03T11:26:22.1410781Z SUBFAILED(name='a\\b') tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused - AssertionError: ValueError not raised
+2026-12-03T11:26:22.1415040Z FAILED tests/assistant/test_director_setup.py::SetupContracts::test_complete_inventory_retains_archive_runtime_notices_and_both_shards - AssertionError: WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/tmpmo7vv2y[39 chars]exe') != WindowsPath('C:/Users/RUNNER~1/AppData/Local/Temp/tmpmo7vv2ya/i[36 chars]exe')
+2026-12-03T11:26:22.1419176Z FAILED tests/assistant/test_res06_saved_job_review.py::test_stale_completed_result_is_not_offered_after_refresh - TypeError: dialog_translator.<locals>.translate() got multiple values for argument 'message'
+2026-12-03T11:26:22.1421482Z FAILED tests/assistant/test_res06_saved_job_review.py::test_valid_reopen_and_cancelled_selection_remain_available - TypeError: dialog_translator.<locals>.translate() got multiple values for argument 'message'
+2026-12-03T11:26:22.1422996Z 4 failed, 167 passed, 47 subtests passed in 10.35s
+2026-12-03T11:26:22.1690291Z {"collected": ["tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_public_runtime_and_both_model_shards_remain_exactly_pinned", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_limits_and_missing_or_ambiguous_server_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_cancellation_interrupts_archive_before_publication", "tests/assistant/test_director_setup.py::SetupContracts::test_cancelled_setup_never_publishes_partial_destination", "tests/assistant/test_director_setup.py::SetupContracts::test_changed_approved_plan_is_refused_before_download", "tests/assistant/test_director_setup.py::SetupContracts::test_complete_inventory_detects_runtime_tampering_and_unlisted_files", "tests/assistant/test_director_setup.py::SetupContracts::test_complete_inventory_retains_archive_runtime_notices_and_both_shards", "tests/assistant/test_director_setup.py::SetupContracts::test_consent_is_required_before_any_files_are_created", "tests/assistant/test_director_setup.py::SetupContracts::test_existing_destination_is_retained", "tests/assistant/test_director_setup.py::SetupContracts::test_failed_second_download_cleans_only_owned_staging", "tests/assistant/test_director_setup.py::SetupContracts::test_library_and_application_locations_are_not_model_destinations", "tests/assistant/test_director_setup.py::SetupContracts::test_plan_has_complete_download_and_separate_resource_allowances", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_symlink_and_file_directory_prefix_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_pinned_archive_size_or_hash_is_refused", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_runtime.py::test_native_environment_rejects_ambient_loader_and_argument_overrides", "tests/assistant/test_director_runtime.py::test_listener_decoder_preserves_ipv4_port_pid_and_filters_nonlisteners", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[\\x00\\x00\\x00]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[\\x01\\x00\\x00\\x00]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[\\xa1\\x86\\x01\\x00]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[not bytes]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows0-True]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows1-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows2-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows3-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows4-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows5-False]", "tests/assistant/test_director_runtime.py::test_owner_query_accepts_one_bounded_table_growth", "tests/assistant/test_director_runtime.py::test_owner_query_does_not_treat_repeated_resize_as_ownership", "tests/assistant/test_director_runtime.py::test_owner_query_refuses_api_error_without_http_fallback[5]", "tests/assistant/test_director_runtime.py::test_owner_query_refuses_api_error_without_http_fallback[87]", "tests/assistant/test_director_runtime.py::test_start_binds_the_owned_process_fixed_flags_and_full_reservation", "tests/assistant/test_director_runtime.py::test_stop_releases_lease_only_after_owned_family_cleanup_and_is_idempotent", "tests/assistant/test_director_runtime.py::test_failed_cleanup_retains_process_and_lease_until_retry", "tests/assistant/test_director_runtime.py::test_failed_spawn_releases_reservation_without_contacting_foreign_service", "tests/assistant/test_director_runtime.py::test_cancel_after_owned_spawn_closes_owner_before_releasing_budget", "tests/assistant/test_director_runtime.py::test_cancel_before_admission_spawns_nothing", "tests/assistant/test_director_runtime.py::test_health_never_contacts_a_listener_that_lost_process_ownership", "tests/assistant/test_director_runtime.py::test_health_refuses_changed_model_identity_without_adopting_it", "tests/assistant/test_director_runtime.py::test_memory_below_declared_allowance_is_not_silently_downscaled", "tests/assistant/test_director_runtime.py::test_queued_close_cannot_stop_a_newly_restarted_process", "tests/assistant/test_director_runtime.py::test_start_another_profile_does_not_stop_the_current_owner", "tests/assistant/test_director_runtime.py::test_health_rechecks_listener_owner_after_both_http_responses", "tests/assistant/test_director_runtime.py::test_exited_startup_process_is_cleaned_without_contacting_a_foreign_port", "tests/ui/test_director_setup.py::test_field_labels_precede_the_actual_native_widgets_and_mnemonics_are_distinct[en]", "tests/ui/test_director_setup.py::test_field_labels_precede_the_actual_native_widgets_and_mnemonics_are_distinct[uk]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[decline]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[picker-cancel]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[root-at-picker]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[root-at-consent]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[port-at-consent]", "tests/ui/test_director_setup.py::test_download_is_delegated_only_after_explicit_default_no_consent", "tests/ui/test_director_setup.py::test_close_waits_for_active_operation_and_only_cancels_its_pending_server_start[start-True]", "tests/ui/test_director_setup.py::test_close_waits_for_active_operation_and_only_cancels_its_pending_server_start[health-False]", "tests/ui/test_director_setup.py::test_close_waits_for_active_operation_and_only_cancels_its_pending_server_start[download-False]", "tests/ui/test_director_setup.py::test_start_uses_supervised_worker_and_completes_with_the_selected_profile", "tests/ui/test_director_setup.py::test_start_rejects_disabled_or_missing_profile_without_work[disabled-profile]", "tests/ui/test_director_setup.py::test_start_rejects_disabled_or_missing_profile_without_work[missing-selection]", "tests/ui/test_director_setup.py::test_close_before_pending_start_begins_cancels_without_entering_manager", "tests/ui/test_director_setup.py::test_closing_idle_setup_retains_its_assistant_owned_running_model", "tests/ui/test_director_setup.py::test_register_rechecks_picker_owner_and_delegates_verified_registration[False]", "tests/ui/test_director_setup.py::test_register_rechecks_picker_owner_and_delegates_verified_registration[True]", "tests/assistant/test_dialog_language.py::test_complete_assistant_localizes_controls_without_changing_reviewed_execution[en]", "tests/assistant/test_dialog_language.py::test_complete_assistant_localizes_controls_without_changing_reviewed_execution[uk]", "tests/assistant/test_dialog_language.py::test_actual_model_consent_uses_localized_owned_text_and_keeps_exact_connection[en]", "tests/assistant/test_dialog_language.py::test_actual_model_consent_uses_localized_owned_text_and_keeps_exact_connection[uk]", "tests/assistant/test_dialog_language.py::test_actual_preview_cancellation_keeps_authority_closed_in_both_languages[en]", "tests/assistant/test_dialog_language.py::test_actual_preview_cancellation_keeps_authority_closed_in_both_languages[uk]", "tests/assistant/test_dialog_language.py::test_every_owned_translation_keeps_the_exact_format_fields", "tests/assistant/test_dialog_language.py::test_english_fallback_and_unknown_literal_data_remain_exact", "tests/assistant/test_dialog_language.py::test_nested_dialogs_inherit_the_owning_frame_language[en]", "tests/assistant/test_dialog_language.py::test_nested_dialogs_inherit_the_owning_frame_language[uk]", "tests/assistant/test_dialog_language.py::test_ukrainian_help_preserves_every_guided_command_and_wire_identifier", "tests/assistant/test_dialog_language.py::test_workflow_display_preserves_untranslated_user_name_and_revision[en]", "tests/assistant/test_dialog_language.py::test_workflow_display_preserves_untranslated_user_name_and_revision[uk]", "tests/assistant/test_dialog_language.py::test_schedule_display_preserves_utc_hashes_states_and_exact_plan_json[en]", "tests/assistant/test_dialog_language.py::test_schedule_display_preserves_utc_hashes_states_and_exact_plan_json[uk]", "tests/assistant/test_dialog_lifecycle.py::test_close_signals_worker_without_competing_write_and_ignores_late_callbacks", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[False-complete]", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[False-attention]", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[True-complete]", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[True-attention]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[none]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[projection]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[input]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[revision]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[cancel]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[library]", "tests/assistant/test_res06_final_review_admission.py::test_new_guided_command_does_not_inherit_model_source", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[caller-before_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[caller-after_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[caller-inside_validation]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[service-before_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[service-after_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[service-inside_validation]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_legacy_review_signature", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_rejects_noncallable_signal", "tests/assistant/test_res06_initial_preview_cancellation.py::test_manual_preview_worker_forwards_stop[False]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_manual_preview_worker_forwards_stop[True]", "tests/assistant/test_res06_saved_job_review.py::test_failed_inventory_or_load_clears_previous_authority[list]", "tests/assistant/test_res06_saved_job_review.py::test_failed_inventory_or_load_clears_previous_authority[load]", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_in_modal_never_loads_job", "tests/assistant/test_res06_saved_job_review.py::test_closed_dialog_in_modal_never_loads_job", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_during_checkpoint_read_never_offers_result[load]", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_during_checkpoint_read_never_offers_result[get]", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_during_checkpoint_read_never_offers_result[review]", "tests/assistant/test_res06_saved_job_review.py::test_stale_completed_result_is_not_offered_after_refresh", "tests/assistant/test_res06_saved_job_review.py::test_restored_review_failure_is_inert_and_reported", "tests/assistant/test_res06_saved_job_review.py::test_valid_reopen_and_cancelled_selection_remain_available", "tests/assistant/test_res06_saved_job_review.py::test_restored_job_is_only_an_unapproved_draft", "tests/assistant/test_res06_saved_job_review.py::test_scheduled_run_started_in_modal_keeps_active_authority", "tests/assistant/test_planning_handlers.py::test_guided_preview_is_background_and_never_requests_a_model", "tests/assistant/test_planning_handlers.py::test_model_proposal_requires_separate_preview_and_run", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[instruction]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[input]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[output]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[full_backup]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[budget]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[file_budget]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[deadline]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[scope]", "tests/assistant/test_planning_handlers.py::test_edit_then_restore_original_still_cancels_the_pending_request", "tests/assistant/test_planning_handlers.py::test_changed_goal_during_native_confirmation_never_reaches_worker", "tests/assistant/test_planning_handlers.py::test_saved_profile_change_before_dispatch_never_contacts_stale_model", "tests/assistant/test_planning_handlers.py::test_changed_library_discards_a_completed_proposal", "tests/assistant/test_planning_handlers.py::test_silent_change_of_reviewed_budget_cannot_submit_a_job", "tests/assistant/test_planning_handlers.py::test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel[False]", "tests/assistant/test_planning_handlers.py::test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel[True]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages0-True]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages1-True]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages2-False]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages3-False]", "tests/assistant/test_planning_handlers.py::test_close_discards_queued_model_result_and_remains_idempotent", "tests/assistant/test_planning_handlers.py::test_cancel_after_run_click_before_dispatch_never_submits", "tests/assistant/test_scheduling_handlers.py::test_save_then_explicit_arm_then_timer_uses_one_existing_executor_once", "tests/assistant/test_scheduling_handlers.py::test_close_disarms_and_late_timer_never_reopens_a_destroyed_window", "tests/assistant/test_scheduling_handlers.py::test_explicit_disarm_cancels_due_submission_before_real_dispatch", "tests/assistant/test_scheduling_handlers.py::test_changed_selected_goal_during_time_review_creates_nothing", "tests/assistant/test_scheduling_handlers.py::test_committed_queued_id_survives_schedule_publication_failure", "tests/assistant/test_scheduling_handlers.py::test_pause_of_arm_action_disarms_before_any_timer_can_dispatch", "tests/assistant/test_scheduling_handlers.py::test_root_switch_discards_schedule_review_before_any_publication", "tests/assistant/test_scheduling_handlers.py::test_native_review_size_has_an_explicit_bound", "tests/assistant/test_scheduling_handlers.py::test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission[schedule-save]", "tests/assistant/test_scheduling_handlers.py::test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission[ordinary-run]", "tests/assistant/test_workflow_template_handlers.py::test_inventory_uses_existing_worker_and_load_never_submits_a_job", "tests/assistant/test_workflow_template_handlers.py::test_save_is_background_and_preserves_only_reviewed_steps", "tests/assistant/test_workflow_template_handlers.py::test_selected_native_list_order_is_the_explicit_batch_order", "tests/assistant/test_workflow_template_handlers.py::test_changed_saved_record_is_rejected_when_queued_load_executes", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[root]", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[close]", "tests/assistant/test_workflow_template_handlers.py::test_close_after_actual_save_before_ui_delivery_preserves_saved_record_silently", "tests/assistant/test_workflow_template_handlers.py::test_modal_return_rechecks_owner_before_any_queued_mutation[save]", "tests/assistant/test_workflow_template_handlers.py::test_modal_return_rechecks_owner_before_any_queued_mutation[rename]", "tests/assistant/test_workflow_template_handlers.py::test_modal_return_rechecks_owner_before_any_queued_mutation[import]", "tests/assistant/test_workflow_template_handlers.py::test_remove_confirmation_rechecks_owner_and_keeps_original", "tests/assistant/test_workflow_template_handlers.py::test_export_confirmation_rechecks_owner_before_rendering_or_writing", "tests/assistant/test_workflow_template_handlers.py::test_submit_failure_reenables_controls_and_reports_actual_error", "tests/assistant/test_workflow_template_handlers.py::test_existing_saved_job_can_be_saved_as_inert_workflow_on_the_same_worker", "tests/assistant/test_workflow_template_handlers.py::test_import_chooses_a_new_local_name_after_bounded_read_before_save", "tests/assistant/test_workflow_template_handlers.py::test_real_thread_start_failure_does_not_leave_a_queued_save_executable", "tests/assistant/test_workflow_template_handlers.py::test_successful_native_export_keeps_publication_and_cleanup_notice", "tests/assistant/test_workflow_template_handlers.py::test_parent_load_requires_new_current_scope_review_and_discards_stale_modal_result[False]", "tests/assistant/test_workflow_template_handlers.py::test_parent_load_requires_new_current_scope_review_and_discards_stale_modal_result[True]"], "installed_python_files": 475, "model_execution": "NOT_RUN", "nonpassing": [{"id": "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "outcome": "failed", "when": "call"}, {"id": "tests/assistant/test_director_setup.py::SetupContracts::test_complete_inventory_retains_archive_runtime_notices_and_both_shards", "outcome": "failed", "when": "call"}, {"id": "tests/assistant/test_res06_saved_job_review.py::test_stale_completed_result_is_not_offered_after_refresh", "outcome": "failed", "when": "call"}, {"id": "tests/assistant/test_res06_saved_job_review.py::test_valid_reopen_and_cancelled_selection_remain_available", "outcome": "failed", "when": "call"}], "passed": ["tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_only_reviewed_https_hosts_are_admitted", "tests/assistant/test_director_setup.py::FixedInputs::test_public_runtime_and_both_model_shards_remain_exactly_pinned", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_limits_and_missing_or_ambiguous_server_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_limits_and_missing_or_ambiguous_server_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_limits_and_missing_or_ambiguous_server_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_archive_traversal_aliases_devices_and_duplicate_windows_names_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_cancellation_interrupts_archive_before_publication", "tests/assistant/test_director_setup.py::SetupContracts::test_cancelled_setup_never_publishes_partial_destination", "tests/assistant/test_director_setup.py::SetupContracts::test_changed_approved_plan_is_refused_before_download", "tests/assistant/test_director_setup.py::SetupContracts::test_complete_inventory_detects_runtime_tampering_and_unlisted_files", "tests/assistant/test_director_setup.py::SetupContracts::test_consent_is_required_before_any_files_are_created", "tests/assistant/test_director_setup.py::SetupContracts::test_consent_is_required_before_any_files_are_created", "tests/assistant/test_director_setup.py::SetupContracts::test_consent_is_required_before_any_files_are_created", "tests/assistant/test_director_setup.py::SetupContracts::test_consent_is_required_before_any_files_are_created", "tests/assistant/test_director_setup.py::SetupContracts::test_consent_is_required_before_any_files_are_created", "tests/assistant/test_director_setup.py::SetupContracts::test_existing_destination_is_retained", "tests/assistant/test_director_setup.py::SetupContracts::test_failed_second_download_cleans_only_owned_staging", "tests/assistant/test_director_setup.py::SetupContracts::test_library_and_application_locations_are_not_model_destinations", "tests/assistant/test_director_setup.py::SetupContracts::test_library_and_application_locations_are_not_model_destinations", "tests/assistant/test_director_setup.py::SetupContracts::test_library_and_application_locations_are_not_model_destinations", "tests/assistant/test_director_setup.py::SetupContracts::test_library_and_application_locations_are_not_model_destinations", "tests/assistant/test_director_setup.py::SetupContracts::test_library_and_application_locations_are_not_model_destinations", "tests/assistant/test_director_setup.py::SetupContracts::test_plan_has_complete_download_and_separate_resource_allowances", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_registration_rejects_extra_settings_and_changed_inventory", "tests/assistant/test_director_setup.py::SetupContracts::test_symlink_and_file_directory_prefix_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_symlink_and_file_directory_prefix_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_symlink_and_file_directory_prefix_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_host_and_non_integer_ports_are_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_pinned_archive_size_or_hash_is_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_pinned_archive_size_or_hash_is_refused", "tests/assistant/test_director_setup.py::SetupContracts::test_wrong_pinned_archive_size_or_hash_is_refused", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_setup.py::DownloadContracts::test_real_download_enforces_exact_status_encoding_size_and_digest", "tests/assistant/test_director_runtime.py::test_native_environment_rejects_ambient_loader_and_argument_overrides", "tests/assistant/test_director_runtime.py::test_listener_decoder_preserves_ipv4_port_pid_and_filters_nonlisteners", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[\\x00\\x00\\x00]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[\\x01\\x00\\x00\\x00]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[\\xa1\\x86\\x01\\x00]", "tests/assistant/test_director_runtime.py::test_listener_decoder_rejects_incomplete_or_unbounded_geometry[not bytes]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows0-True]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows1-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows2-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows3-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows4-False]", "tests/assistant/test_director_runtime.py::test_owner_query_requires_exact_single_loopback_owner[rows5-False]", "tests/assistant/test_director_runtime.py::test_owner_query_accepts_one_bounded_table_growth", "tests/assistant/test_director_runtime.py::test_owner_query_does_not_treat_repeated_resize_as_ownership", "tests/assistant/test_director_runtime.py::test_owner_query_refuses_api_error_without_http_fallback[5]", "tests/assistant/test_director_runtime.py::test_owner_query_refuses_api_error_without_http_fallback[87]", "tests/assistant/test_director_runtime.py::test_start_binds_the_owned_process_fixed_flags_and_full_reservation", "tests/assistant/test_director_runtime.py::test_stop_releases_lease_only_after_owned_family_cleanup_and_is_idempotent", "tests/assistant/test_director_runtime.py::test_failed_cleanup_retains_process_and_lease_until_retry", "tests/assistant/test_director_runtime.py::test_failed_spawn_releases_reservation_without_contacting_foreign_service", "tests/assistant/test_director_runtime.py::test_cancel_after_owned_spawn_closes_owner_before_releasing_budget", "tests/assistant/test_director_runtime.py::test_cancel_before_admission_spawns_nothing", "tests/assistant/test_director_runtime.py::test_health_never_contacts_a_listener_that_lost_process_ownership", "tests/assistant/test_director_runtime.py::test_health_refuses_changed_model_identity_without_adopting_it", "tests/assistant/test_director_runtime.py::test_memory_below_declared_allowance_is_not_silently_downscaled", "tests/assistant/test_director_runtime.py::test_queued_close_cannot_stop_a_newly_restarted_process", "tests/assistant/test_director_runtime.py::test_start_another_profile_does_not_stop_the_current_owner", "tests/assistant/test_director_runtime.py::test_health_rechecks_listener_owner_after_both_http_responses", "tests/assistant/test_director_runtime.py::test_exited_startup_process_is_cleaned_without_contacting_a_foreign_port", "tests/ui/test_director_setup.py::test_field_labels_precede_the_actual_native_widgets_and_mnemonics_are_distinct[en]", "tests/ui/test_director_setup.py::test_field_labels_precede_the_actual_native_widgets_and_mnemonics_are_distinct[uk]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[decline]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[picker-cancel]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[root-at-picker]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[root-at-consent]", "tests/ui/test_director_setup.py::test_no_download_after_decline_or_changed_modal_intent[port-at-consent]", "tests/ui/test_director_setup.py::test_download_is_delegated_only_after_explicit_default_no_consent", "tests/ui/test_director_setup.py::test_close_waits_for_active_operation_and_only_cancels_its_pending_server_start[start-True]", "tests/ui/test_director_setup.py::test_close_waits_for_active_operation_and_only_cancels_its_pending_server_start[health-False]", "tests/ui/test_director_setup.py::test_close_waits_for_active_operation_and_only_cancels_its_pending_server_start[download-False]", "tests/ui/test_director_setup.py::test_start_uses_supervised_worker_and_completes_with_the_selected_profile", "tests/ui/test_director_setup.py::test_start_rejects_disabled_or_missing_profile_without_work[disabled-profile]", "tests/ui/test_director_setup.py::test_start_rejects_disabled_or_missing_profile_without_work[missing-selection]", "tests/ui/test_director_setup.py::test_close_before_pending_start_begins_cancels_without_entering_manager", "tests/ui/test_director_setup.py::test_closing_idle_setup_retains_its_assistant_owned_running_model", "tests/ui/test_director_setup.py::test_register_rechecks_picker_owner_and_delegates_verified_registration[False]", "tests/ui/test_director_setup.py::test_register_rechecks_picker_owner_and_delegates_verified_registration[True]", "tests/assistant/test_dialog_language.py::test_complete_assistant_localizes_controls_without_changing_reviewed_execution[en]", "tests/assistant/test_dialog_language.py::test_complete_assistant_localizes_controls_without_changing_reviewed_execution[uk]", "tests/assistant/test_dialog_language.py::test_actual_model_consent_uses_localized_owned_text_and_keeps_exact_connection[en]", "tests/assistant/test_dialog_language.py::test_actual_model_consent_uses_localized_owned_text_and_keeps_exact_connection[uk]", "tests/assistant/test_dialog_language.py::test_actual_preview_cancellation_keeps_authority_closed_in_both_languages[en]", "tests/assistant/test_dialog_language.py::test_actual_preview_cancellation_keeps_authority_closed_in_both_languages[uk]", "tests/assistant/test_dialog_language.py::test_every_owned_translation_keeps_the_exact_format_fields", "tests/assistant/test_dialog_language.py::test_english_fallback_and_unknown_literal_data_remain_exact", "tests/assistant/test_dialog_language.py::test_nested_dialogs_inherit_the_owning_frame_language[en]", "tests/assistant/test_dialog_language.py::test_nested_dialogs_inherit_the_owning_frame_language[uk]", "tests/assistant/test_dialog_language.py::test_ukrainian_help_preserves_every_guided_command_and_wire_identifier", "tests/assistant/test_dialog_language.py::test_workflow_display_preserves_untranslated_user_name_and_revision[en]", "tests/assistant/test_dialog_language.py::test_workflow_display_preserves_untranslated_user_name_and_revision[uk]", "tests/assistant/test_dialog_language.py::test_schedule_display_preserves_utc_hashes_states_and_exact_plan_json[en]", "tests/assistant/test_dialog_language.py::test_schedule_display_preserves_utc_hashes_states_and_exact_plan_json[uk]", "tests/assistant/test_dialog_lifecycle.py::test_close_signals_worker_without_competing_write_and_ignores_late_callbacks", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[False-complete]", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[False-attention]", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[True-complete]", "tests/assistant/test_dialog_lifecycle.py::test_completed_steps_keep_the_actual_receipt_status_and_studio_authority[True-attention]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[none]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[projection]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[input]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[revision]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[cancel]", "tests/assistant/test_res06_final_review_admission.py::test_final_projection_precedes_authority_and_rechecks_current_inputs[library]", "tests/assistant/test_res06_final_review_admission.py::test_new_guided_command_does_not_inherit_model_source", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[caller-before_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[caller-after_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[caller-inside_validation]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[service-before_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[service-after_parse]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_stops_without_approving[service-inside_validation]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_legacy_review_signature", "tests/assistant/test_res06_initial_preview_cancellation.py::test_preview_rejects_noncallable_signal", "tests/assistant/test_res06_initial_preview_cancellation.py::test_manual_preview_worker_forwards_stop[False]", "tests/assistant/test_res06_initial_preview_cancellation.py::test_manual_preview_worker_forwards_stop[True]", "tests/assistant/test_res06_saved_job_review.py::test_failed_inventory_or_load_clears_previous_authority[list]", "tests/assistant/test_res06_saved_job_review.py::test_failed_inventory_or_load_clears_previous_authority[load]", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_in_modal_never_loads_job", "tests/assistant/test_res06_saved_job_review.py::test_closed_dialog_in_modal_never_loads_job", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_during_checkpoint_read_never_offers_result[load]", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_during_checkpoint_read_never_offers_result[get]", "tests/assistant/test_res06_saved_job_review.py::test_changed_owner_during_checkpoint_read_never_offers_result[review]", "tests/assistant/test_res06_saved_job_review.py::test_restored_review_failure_is_inert_and_reported", "tests/assistant/test_res06_saved_job_review.py::test_restored_job_is_only_an_unapproved_draft", "tests/assistant/test_res06_saved_job_review.py::test_scheduled_run_started_in_modal_keeps_active_authority", "tests/assistant/test_planning_handlers.py::test_guided_preview_is_background_and_never_requests_a_model", "tests/assistant/test_planning_handlers.py::test_model_proposal_requires_separate_preview_and_run", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[instruction]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[input]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[output]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[full_backup]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[budget]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[file_budget]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[deadline]", "tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[scope]", "tests/assistant/test_planning_handlers.py::test_edit_then_restore_original_still_cancels_the_pending_request", "tests/assistant/test_planning_handlers.py::test_changed_goal_during_native_confirmation_never_reaches_worker", "tests/assistant/test_planning_handlers.py::test_saved_profile_change_before_dispatch_never_contacts_stale_model", "tests/assistant/test_planning_handlers.py::test_changed_library_discards_a_completed_proposal", "tests/assistant/test_planning_handlers.py::test_silent_change_of_reviewed_budget_cannot_submit_a_job", "tests/assistant/test_planning_handlers.py::test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel[False]", "tests/assistant/test_planning_handlers.py::test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel[True]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages0-True]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages1-True]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages2-False]", "tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages3-False]", "tests/assistant/test_planning_handlers.py::test_close_discards_queued_model_result_and_remains_idempotent", "tests/assistant/test_planning_handlers.py::test_cancel_after_run_click_before_dispatch_never_submits", "tests/assistant/test_scheduling_handlers.py::test_save_then_explicit_arm_then_timer_uses_one_existing_executor_once", "tests/assistant/test_scheduling_handlers.py::test_close_disarms_and_late_timer_never_reopens_a_destroyed_window", "tests/assistant/test_scheduling_handlers.py::test_explicit_disarm_cancels_due_submission_before_real_dispatch", "tests/assistant/test_scheduling_handlers.py::test_changed_selected_goal_during_time_review_creates_nothing", "tests/assistant/test_scheduling_handlers.py::test_committed_queued_id_survives_schedule_publication_failure", "tests/assistant/test_scheduling_handlers.py::test_pause_of_arm_action_disarms_before_any_timer_can_dispatch", "tests/assistant/test_scheduling_handlers.py::test_root_switch_discards_schedule_review_before_any_publication", "tests/assistant/test_scheduling_handlers.py::test_native_review_size_has_an_explicit_bound", "tests/assistant/test_scheduling_handlers.py::test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission[schedule-save]", "tests/assistant/test_scheduling_handlers.py::test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission[ordinary-run]", "tests/assistant/test_workflow_template_handlers.py::test_inventory_uses_existing_worker_and_load_never_submits_a_job", "tests/assistant/test_workflow_template_handlers.py::test_save_is_background_and_preserves_only_reviewed_steps", "tests/assistant/test_workflow_template_handlers.py::test_selected_native_list_order_is_the_explicit_batch_order", "tests/assistant/test_workflow_template_handlers.py::test_changed_saved_record_is_rejected_when_queued_load_executes", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[root]", "tests/assistant/test_workflow_template_handlers.py::test_late_queued_save_cannot_cross_changed_or_closed_owner[close]", "tests/assistant/test_workflow_template_handlers.py::test_close_after_actual_save_before_ui_delivery_preserves_saved_record_silently", "tests/assistant/test_workflow_template_handlers.py::test_modal_return_rechecks_owner_before_any_queued_mutation[save]", "tests/assistant/test_workflow_template_handlers.py::test_modal_return_rechecks_owner_before_any_queued_mutation[rename]", "tests/assistant/test_workflow_template_handlers.py::test_modal_return_rechecks_owner_before_any_queued_mutation[import]", "tests/assistant/test_workflow_template_handlers.py::test_remove_confirmation_rechecks_owner_and_keeps_original", "tests/assistant/test_workflow_template_handlers.py::test_export_confirmation_rechecks_owner_before_rendering_or_writing", "tests/assistant/test_workflow_template_handlers.py::test_submit_failure_reenables_controls_and_reports_actual_error", "tests/assistant/test_workflow_template_handlers.py::test_existing_saved_job_can_be_saved_as_inert_workflow_on_the_same_worker", "tests/assistant/test_workflow_template_handlers.py::test_import_chooses_a_new_local_name_after_bounded_read_before_save", "tests/assistant/test_workflow_template_handlers.py::test_real_thread_start_failure_does_not_leave_a_queued_save_executable", "tests/assistant/test_workflow_template_handlers.py::test_successful_native_export_keeps_publication_and_cleanup_notice", "tests/assistant/test_workflow_template_handlers.py::test_parent_load_requires_new_current_scope_review_and_discards_stale_modal_result[False]", "tests/assistant/test_workflow_template_handlers.py::test_parent_load_requires_new_current_scope_review_and_discards_stale_modal_result[True]"], "pytest_exit": 1, "schema": "res06-windows-source-tests/1", "status": "FAIL", "test_count": 170}
+2026-12-03T11:26:22.2508076Z ##[error]Process completed with exit code 1.
+2026-12-03T11:26:22.2745167Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T11:26:22.2745773Z with:
+2026-12-03T11:26:22.2746208Z   name: res06-owned-windows-director-31fbb519e17b5c9b3f247257fcd629fb61ec60d9
+2026-12-03T11:26:22.2746742Z   path: D:\a\_temp/res06-windows-director-47083748340-1/evidence/
+2026-12-03T11:26:22.2747319Z   if-no-files-found: error
+2026-12-03T11:26:22.2747645Z   retention-days: 14
+2026-12-03T11:26:22.2747984Z   compression-level: 6
+2026-12-03T11:26:22.2748292Z   overwrite: false
+2026-12-03T11:26:22.2748580Z   include-hidden-files: false
+2026-12-03T11:26:22.2748904Z   archive: true
+2026-12-03T11:26:22.2749159Z env:
+2026-12-03T11:26:22.2749404Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:26:22.2749713Z   PYTHONUTF8: 1
+2026-12-03T11:26:22.2749982Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:26:22.2750285Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:26:22.2750647Z   PYTHONNOUSERSITE: 1
+2026-12-03T11:26:22.2750987Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:26:22.2751297Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:26:22.2751592Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:26:22.2751924Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:26:22.2752230Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:26:22.2752537Z   DO_NOT_TRACK: 1
+2026-12-03T11:26:22.2752817Z   OMP_NUM_THREADS: 2
+2026-12-03T11:26:22.2753080Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:26:22.2753361Z   MKL_NUM_THREADS: 2
+2026-12-03T11:26:22.2753615Z   SSLKEYLOGFILE: 
+2026-12-03T11:26:22.2753926Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:22.2754459Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:26:22.2754951Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:22.2755401Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:22.2755861Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:26:22.2756288Z   RES06_WORK: D:\a\_temp\res06-windows-director-47083748340-1
+2026-12-03T11:26:22.2756786Z   RES06_EVIDENCE: D:\a\_temp\res06-windows-director-47083748340-1\evidence
+2026-12-03T11:26:22.2757378Z   RES06_APP_PYTHON: D:\a\_temp\res06-windows-director-47083748340-1\controller\Scripts\python.exe
+2026-12-03T11:26:22.2757925Z ##[endgroup]
+2026-12-03T11:26:22.4495527Z With the provided path, there will be 3 files uploaded
+2026-12-03T11:26:22.4503680Z Artifact name is valid!
+2026-12-03T11:26:22.4505133Z Root directory input is valid!
+2026-12-03T11:26:22.6936937Z Uploading artifact: res06-owned-windows-director-31fbb519e17b5c9b3f247257fcd629fb61ec60d9.zip
+2026-12-03T11:26:22.6972176Z Beginning upload of artifact content to blob storage
+2026-12-03T11:26:22.8015947Z Uploaded bytes 10658
+2026-12-03T11:26:22.8250723Z Finished uploading artifact content to blob storage!
+2026-12-03T11:26:22.8251831Z SHA256 digest of uploaded artifact is 30bb9bbb9b44768d152ec7ab5f3e853ca7838dc53e0636d901ad476b33b627ec
+2026-12-03T11:26:22.8252683Z Finalizing artifact upload
+2026-12-03T11:26:23.2233398Z Artifact res06-owned-windows-director-31fbb519e17b5c9b3f247257fcd629fb61ec60d9 successfully finalized. Artifact ID 15711528864
+2026-12-03T11:26:23.2234660Z Artifact res06-owned-windows-director-31fbb519e17b5c9b3f247257fcd629fb61ec60d9 has been successfully uploaded! Final size is 10658 bytes. Artifact ID is 15711528864
+2026-12-03T11:26:23.2240784Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47083748340/artifacts/15711528864
+2026-12-03T11:26:23.2578595Z Post job cleanup.
+2026-12-03T11:26:23.4341748Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T11:26:23.4663755Z git version 2.56.1.windows.1
+2026-12-03T11:26:23.4725280Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\f7e58d8f-44d8-44a2-8e0a-7d7b2a8fe051\.gitconfig'
+2026-12-03T11:26:23.4747927Z Temporarily overriding HOME='D:\a\_temp\f7e58d8f-44d8-44a2-8e0a-7d7b2a8fe051' before making global git config changes
+2026-12-03T11:26:23.4749305Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:26:23.4760811Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:26:23.5107039Z Removing SSH command configuration
+2026-12-03T11:26:23.5118663Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:26:23.5428276Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:26:24.0124668Z Removing HTTP extra header
+2026-12-03T11:26:24.0135473Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:26:24.0515707Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:26:24.5266782Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:26:24.5278336Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:26:24.5586460Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:26:25.0963317Z Cleaning up orphan processes

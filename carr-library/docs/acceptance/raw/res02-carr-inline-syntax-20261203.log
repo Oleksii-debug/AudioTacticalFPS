@@ -1,0 +1,1086 @@
+﻿2026-12-03T11:32:11.1100073Z Current runner version: '2.338.2'
+2026-12-03T11:32:11.1151244Z ##[group]Runner Image Provisioner
+2026-12-03T11:32:11.1152331Z Hosted Compute Agent
+2026-12-03T11:32:11.1152974Z Version: 20261111.635
+2026-12-03T11:32:11.1153702Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:32:11.1154493Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:32:11.1155251Z Worker ID: {e634cde7-2d29-468a-83e4-30c977c8b39b}
+2026-12-03T11:32:11.1156072Z Region: westus
+2026-12-03T11:32:11.1156652Z Cloud: Azure
+2026-12-03T11:32:11.1157291Z ##[endgroup]
+2026-12-03T11:32:11.1158894Z ##[group]Operating System
+2026-12-03T11:32:11.1159775Z Ubuntu
+2026-12-03T11:32:11.1160471Z 22.04.5
+2026-12-03T11:32:11.1161041Z LTS
+2026-12-03T11:32:11.1161980Z ##[endgroup]
+2026-12-03T11:32:11.1162736Z ##[group]Runner Image
+2026-12-03T11:32:11.1163442Z Image: ubuntu-22.04
+2026-12-03T11:32:11.1164107Z Version: 20261129.378.1
+2026-12-03T11:32:11.1165505Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261129.378/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-03T11:32:11.1167152Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261129.378
+2026-12-03T11:32:11.1168209Z ##[endgroup]
+2026-12-03T11:32:11.1169596Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:32:11.1171977Z Contents: read
+2026-12-03T11:32:11.1172739Z Metadata: read
+2026-12-03T11:32:11.1173358Z ##[endgroup]
+2026-12-03T11:32:11.1175570Z Secret source: Actions
+2026-12-03T11:32:11.1176758Z Cache mode: write
+2026-12-03T11:32:11.1177467Z Prepare workflow directory
+2026-12-03T11:32:11.1545928Z Prepare all required actions
+2026-12-03T11:32:11.1616835Z Getting action download info
+2026-12-03T11:32:11.6215963Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:32:11.7188732Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:32:11.8020954Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:32:11.9973973Z Complete job name: syntax
+2026-12-03T11:32:12.0935854Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:32:12.0936952Z with:
+2026-12-03T11:32:12.0937445Z   ref: fca5b9d91673840b4692de9b167081b21a7c68ac
+2026-12-03T11:32:12.0938064Z   persist-credentials: false
+2026-12-03T11:32:12.0938623Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:32:12.0942542Z   token: ***
+2026-12-03T11:32:12.0943014Z   ssh-strict: true
+2026-12-03T11:32:12.0943483Z   ssh-user: git
+2026-12-03T11:32:12.0943903Z   clean: true
+2026-12-03T11:32:12.0944359Z   sparse-checkout-cone-mode: true
+2026-12-03T11:32:12.0944899Z   fetch-depth: 1
+2026-12-03T11:32:12.0945331Z   fetch-tags: false
+2026-12-03T11:32:12.0945773Z   show-progress: true
+2026-12-03T11:32:12.0946224Z   lfs: false
+2026-12-03T11:32:12.0946642Z   submodules: false
+2026-12-03T11:32:12.0947123Z   set-safe-directory: true
+2026-12-03T11:32:12.0947631Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:32:12.0948416Z ##[endgroup]
+2026-12-03T11:32:12.3264651Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:32:12.3266655Z ##[group]Getting Git version info
+2026-12-03T11:32:12.3267493Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T11:32:12.3268590Z [command]/usr/bin/git version
+2026-12-03T11:32:12.3365981Z git version 2.56.1
+2026-12-03T11:32:12.3396978Z ##[endgroup]
+2026-12-03T11:32:12.3404748Z Temporarily overriding HOME='/home/runner/work/_temp/86432f9e-35c7-4eba-a064-ce217f553b71' before making global git config changes
+2026-12-03T11:32:12.3421112Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:32:12.3423087Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T11:32:12.3469529Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T11:32:12.3473361Z ##[group]Determining repository object format
+2026-12-03T11:32:12.3474898Z ##[endgroup]
+2026-12-03T11:32:12.3476044Z ##[group]Initializing the repository
+2026-12-03T11:32:12.3480640Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T11:32:12.3601271Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:32:12.3611142Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:32:12.3622716Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:32:12.3624979Z hint: call:
+2026-12-03T11:32:12.3626118Z hint:
+2026-12-03T11:32:12.3627754Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:32:12.3629654Z hint:
+2026-12-03T11:32:12.3631276Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:32:12.3633151Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:32:12.3634817Z hint:
+2026-12-03T11:32:12.3635842Z hint: 	git branch -m <name>
+2026-12-03T11:32:12.3636502Z hint:
+2026-12-03T11:32:12.3637279Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:32:12.3638546Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T11:32:12.3642188Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:32:12.3679018Z ##[endgroup]
+2026-12-03T11:32:12.3680779Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:32:12.3683484Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:32:12.3760148Z ##[endgroup]
+2026-12-03T11:32:12.3761234Z ##[group]Setting up auth
+2026-12-03T11:32:12.3761863Z Removing SSH command configuration
+2026-12-03T11:32:12.3770607Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:32:12.3806134Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:32:12.4212239Z Removing HTTP extra header
+2026-12-03T11:32:12.4219041Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:32:12.4266039Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:32:12.4542880Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:32:12.4547940Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:32:12.4599875Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:32:12.4871662Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:32:12.4919059Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:12.4960147Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:12.5001111Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:12.5041771Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:12.5081074Z ##[endgroup]
+2026-12-03T11:32:12.5081861Z ##[group]Fetching the repository
+2026-12-03T11:32:12.5088153Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin fca5b9d91673840b4692de9b167081b21a7c68ac
+2026-12-03T11:32:14.1760118Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:32:14.1761777Z  * branch            fca5b9d91673840b4692de9b167081b21a7c68ac -> FETCH_HEAD
+2026-12-03T11:32:14.1770830Z [command]/usr/bin/git rev-parse --verify --quiet fca5b9d91673840b4692de9b167081b21a7c68ac^{object}
+2026-12-03T11:32:14.1810758Z fca5b9d91673840b4692de9b167081b21a7c68ac
+2026-12-03T11:32:14.1816345Z ##[endgroup]
+2026-12-03T11:32:14.1817960Z ##[group]Determining the checkout info
+2026-12-03T11:32:14.1820174Z ##[endgroup]
+2026-12-03T11:32:14.1821303Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:32:14.1872300Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:32:14.1912733Z ##[group]Checking out the ref
+2026-12-03T11:32:14.1916063Z [command]/usr/bin/git checkout --progress --force fca5b9d91673840b4692de9b167081b21a7c68ac
+2026-12-03T11:32:14.4804460Z Note: switching to 'fca5b9d91673840b4692de9b167081b21a7c68ac'.
+2026-12-03T11:32:14.4805149Z 
+2026-12-03T11:32:14.4805530Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:32:14.4806330Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:32:14.4807100Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:32:14.4807517Z 
+2026-12-03T11:32:14.4807822Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:32:14.4808564Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:32:14.4808977Z 
+2026-12-03T11:32:14.4809173Z   git switch -c <new-branch-name>
+2026-12-03T11:32:14.4809832Z 
+2026-12-03T11:32:14.4810107Z Or undo this operation with:
+2026-12-03T11:32:14.4810398Z 
+2026-12-03T11:32:14.4820971Z   git switch -
+2026-12-03T11:32:14.4821338Z 
+2026-12-03T11:32:14.4821874Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:32:14.4822919Z 
+2026-12-03T11:32:14.4823356Z HEAD is now at fca5b9d Integrate installed MusicGen delivery and combined-source preflight
+2026-12-03T11:32:14.4825067Z ##[endgroup]
+2026-12-03T11:32:14.4874559Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:32:14.4909703Z fca5b9d91673840b4692de9b167081b21a7c68ac
+2026-12-03T11:32:14.4919693Z ##[group]Removing auth
+2026-12-03T11:32:14.4920455Z Removing SSH command configuration
+2026-12-03T11:32:14.4924292Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:32:14.4965929Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:32:14.5237596Z Removing HTTP extra header
+2026-12-03T11:32:14.5241956Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:32:14.5288616Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:32:14.5560944Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:32:14.5564728Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:32:14.5599746Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:32:14.5601553Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:32:14.5603115Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:32:14.5604309Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:32:14.5613363Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:32:14.5647684Z /home/runner/work/_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:14.5659207Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9fb89e4e\-e532\-42cc\-b89e\-64947a8d9dcd\.config
+2026-12-03T11:32:14.5704947Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:32:14.5744483Z /home/runner/work/_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:14.5754712Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9fb89e4e\-e532\-42cc\-b89e\-64947a8d9dcd\.config
+2026-12-03T11:32:14.5797571Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:32:14.5831801Z /github/runner_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:14.5840008Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9fb89e4e\-e532\-42cc\-b89e\-64947a8d9dcd\.config
+2026-12-03T11:32:14.5884027Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:32:14.5914815Z /github/runner_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config
+2026-12-03T11:32:14.5923905Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9fb89e4e\-e532\-42cc\-b89e\-64947a8d9dcd\.config
+2026-12-03T11:32:14.5967288Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:32:14.6235500Z Removing credentials config '/home/runner/work/_temp/git-credentials-9fb89e4e-e532-42cc-b89e-64947a8d9dcd.config'
+2026-12-03T11:32:14.6245797Z ##[endgroup]
+2026-12-03T11:32:14.6610970Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:32:14.6611652Z with:
+2026-12-03T11:32:14.6612053Z   python-version: 3.11
+2026-12-03T11:32:14.6612470Z   check-latest: false
+2026-12-03T11:32:14.6615304Z   token: ***
+2026-12-03T11:32:14.6615837Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:32:14.6616443Z   update-environment: true
+2026-12-03T11:32:14.6616873Z   allow-prereleases: false
+2026-12-03T11:32:14.6617289Z   freethreaded: false
+2026-12-03T11:32:14.6617691Z ##[endgroup]
+2026-12-03T11:32:14.7900528Z ##[group]Installed versions
+2026-12-03T11:32:14.7988920Z Successfully set up CPython (3.11.18)
+2026-12-03T11:32:14.7990492Z ##[endgroup]
+2026-12-03T11:32:14.8127455Z ##[group]Run import collections, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, textwrap
+2026-12-03T11:32:14.8128496Z [36;1mimport collections, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, textwrap[0m
+2026-12-03T11:32:14.8129327Z [36;1mSOURCE = 'fca5b9d91673840b4692de9b167081b21a7c68ac'[0m
+2026-12-03T11:32:14.8130060Z [36;1mWORKFLOW_BLOB = 'e1bcf2cad2a1307932ff95f09c0730d4b118a586'[0m
+2026-12-03T11:32:14.8130554Z [36;1moutput = pathlib.Path('inline-syntax-results')[0m
+2026-12-03T11:32:14.8130939Z [36;1moutput.mkdir()[0m
+2026-12-03T11:32:14.8131329Z [36;1mreport = dict(schema='res02-carr-inline-syntax/1', status='FAIL',[0m
+2026-12-03T11:32:14.8131884Z [36;1m              source_commit=SOURCE, workflow_commit=os.environ['GITHUB_SHA'],[0m
+2026-12-03T11:32:14.8132409Z [36;1m              carr_workflow_blob=WORKFLOW_BLOB, python=sys.version,[0m
+2026-12-03T11:32:14.8132997Z [36;1m              execution='COMPILE_AND_PARSE_ONLY', python_blocks=[], powershell=None)[0m
+2026-12-03T11:32:14.8133452Z [36;1mcode = 1[0m
+2026-12-03T11:32:14.8133914Z [36;1mtry:[0m
+2026-12-03T11:32:14.8134360Z [36;1m    assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == SOURCE[0m
+2026-12-03T11:32:14.8134972Z [36;1m    path = pathlib.Path('.github/workflows/carr-windows.yml')[0m
+2026-12-03T11:32:14.8135400Z [36;1m    raw = path.read_bytes()[0m
+2026-12-03T11:32:14.8135918Z [36;1m    assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == WORKFLOW_BLOB[0m
+2026-12-03T11:32:14.8136443Z [36;1m    source = raw.decode('utf-8')[0m
+2026-12-03T11:32:14.8136849Z [36;1m    report['workflow_sha256'] = hashlib.sha256(raw).hexdigest()[0m
+2026-12-03T11:32:14.8137380Z [36;1m    pattern = re.compile(r"^ {10}\$(\w+) = @'\n([\s\S]*?)^ {10}'@\s*$", re.MULTILINE)[0m
+2026-12-03T11:32:14.8137859Z [36;1m    found = list(pattern.finditer(source))[0m
+2026-12-03T11:32:14.8138393Z [36;1m    expected = collections.Counter(dict(acquire=2, deriveSbom=1, checkEmbeddedFixtures=1,[0m
+2026-12-03T11:32:14.8138995Z [36;1m        runInstalledTests=1, verifyWheel=1, probe=1, deliver=1))[0m
+2026-12-03T11:32:14.8139748Z [36;1m    assert len(found) == 8 and collections.Counter(row.group(1) for row in found) == expected[0m
+2026-12-03T11:32:14.8140398Z [36;1m    assert len(re.findall(r"^\s*\$\w+\s*=\s*@'\s*$", source, re.MULTILINE)) == 8[0m
+2026-12-03T11:32:14.8140894Z [36;1m    for index, match in enumerate(found, 1):[0m
+2026-12-03T11:32:14.8141283Z [36;1m        body = textwrap.dedent(match.group(2))[0m
+2026-12-03T11:32:14.8141850Z [36;1m        item = dict(index=index, name=match.group(1), source_line=source.count('\n', 0, match.start()) + 1,[0m
+2026-12-03T11:32:14.8142619Z [36;1m                    lines=len(body.splitlines()), sha256=hashlib.sha256(body.encode()).hexdigest(), status='FAIL')[0m
+2026-12-03T11:32:14.8143152Z [36;1m        try:[0m
+2026-12-03T11:32:14.8143557Z [36;1m            compile(body, str(path) + ':' + item['name'] + ':' + str(index), 'exec')[0m
+2026-12-03T11:32:14.8144039Z [36;1m            item['status'] = 'PASS'[0m
+2026-12-03T11:32:14.8144391Z [36;1m        except SyntaxError as error:[0m
+2026-12-03T11:32:14.8144835Z [36;1m            item['error'] = dict(type=type(error).__name__, message=error.msg,[0m
+2026-12-03T11:32:14.8145339Z [36;1m                                 line=error.lineno, offset=error.offset)[0m
+2026-12-03T11:32:14.8145761Z [36;1m        report['python_blocks'].append(item)[0m
+2026-12-03T11:32:14.8146297Z [36;1m    wanted = {'integrated-desktop': 47, 'keyboard-native': 15, 'native-local-preinstall': 11}[0m
+2026-12-03T11:32:14.8146837Z [36;1m    windows, job, label = [], None, ''[0m
+2026-12-03T11:32:14.8147185Z [36;1m    lines = source.splitlines()[0m
+2026-12-03T11:32:14.8147497Z [36;1m    index = 0[0m
+2026-12-03T11:32:14.8147771Z [36;1m    while index < len(lines):[0m
+2026-12-03T11:32:14.8148081Z [36;1m        line = lines[index][0m
+2026-12-03T11:32:14.8148616Z [36;1m        match = re.fullmatch(r'  ([\w-]+):', line)[0m
+2026-12-03T11:32:14.8148988Z [36;1m        if match:[0m
+2026-12-03T11:32:14.8149275Z [36;1m            job = match.group(1)[0m
+2026-12-03T11:32:14.8149715Z [36;1m        if job in wanted:[0m
+2026-12-03T11:32:14.8150053Z [36;1m            if line.startswith('      - name: '):[0m
+2026-12-03T11:32:14.8150408Z [36;1m                label = line[14:][0m
+2026-12-03T11:32:14.8150751Z [36;1m            if line.startswith('        run:'):[0m
+2026-12-03T11:32:14.8151199Z [36;1m                assert line == '        run: |', 'Unexpected Windows run block style'[0m
+2026-12-03T11:32:14.8151636Z [36;1m                start = index + 1[0m
+2026-12-03T11:32:14.8151946Z [36;1m                end = start[0m
+2026-12-03T11:32:14.8152405Z [36;1m                while end < len(lines) and (not lines[end] or lines[end].startswith('          ')):[0m
+2026-12-03T11:32:14.8152886Z [36;1m                    end += 1[0m
+2026-12-03T11:32:14.8153276Z [36;1m                body = '\n'.join(part[10:] for part in lines[start:end])[0m
+2026-12-03T11:32:14.8154078Z [36;1m                assert ('$' + '{{') not in body, 'Unresolved workflow interpolation cannot be parsed faithfully'[0m
+2026-12-03T11:32:14.8154749Z [36;1m                windows.append(dict(job=job, identity=job + ':' + str(start), name=label,[0m
+2026-12-03T11:32:14.8155267Z [36;1m                                    source_line=start, source=body,[0m
+2026-12-03T11:32:14.8155728Z [36;1m                                    sha256=hashlib.sha256(body.encode()).hexdigest()))[0m
+2026-12-03T11:32:14.8156151Z [36;1m                index = end - 1[0m
+2026-12-03T11:32:14.8156455Z [36;1m        index += 1[0m
+2026-12-03T11:32:14.8156923Z [36;1m    assert len(windows) == 73 and collections.Counter(row['job'] for row in windows) == wanted[0m
+2026-12-03T11:32:14.8157441Z [36;1m    parser = r"""[0m
+2026-12-03T11:32:14.8157764Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:32:14.8158343Z [36;1m$rows = @(Get-Content -LiteralPath $env:CARR_INLINE_SYNTAX_INPUT -Raw -Encoding UTF8 | ConvertFrom-Json)[0m
+2026-12-03T11:32:14.8158904Z [36;1m$results = @()[0m
+2026-12-03T11:32:14.8159167Z [36;1m$failed = $false[0m
+2026-12-03T11:32:14.8159560Z [36;1mforeach ($row in $rows) {[0m
+2026-12-03T11:32:14.8159861Z [36;1m    $tokens = $null[0m
+2026-12-03T11:32:14.8160137Z [36;1m    $errors = $null[0m
+2026-12-03T11:32:14.8160555Z [36;1m    $null = [System.Management.Automation.Language.Parser]::ParseInput([0m
+2026-12-03T11:32:14.8161141Z [36;1m        [string]$row.source, [string]$row.identity, [ref]$tokens, [ref]$errors)[0m
+2026-12-03T11:32:14.8161584Z [36;1m    $issues = @()[0m
+2026-12-03T11:32:14.8161871Z [36;1m    foreach ($error in $errors) {[0m
+2026-12-03T11:32:14.8162289Z [36;1m        $issues += [ordered]@{ id=$error.ErrorId; message=$error.Message;[0m
+2026-12-03T11:32:14.8162884Z [36;1m            line=$error.Extent.StartLineNumber; column=$error.Extent.StartColumnNumber }[0m
+2026-12-03T11:32:14.8163373Z [36;1m    }[0m
+2026-12-03T11:32:14.8163616Z [36;1m    $status = 'PASS'[0m
+2026-12-03T11:32:14.8163994Z [36;1m    if ($issues.Count -ne 0) { $status = 'FAIL'; $failed = $true }[0m
+2026-12-03T11:32:14.8164527Z [36;1m    $results += [ordered]@{ job=$row.job; identity=$row.identity; name=$row.name;[0m
+2026-12-03T11:32:14.8165135Z [36;1m        source_line=$row.source_line; sha256=$row.sha256; status=$status; errors=$issues }[0m
+2026-12-03T11:32:14.8165604Z [36;1m}[0m
+2026-12-03T11:32:14.8165836Z [36;1m$status = 'PASS'[0m
+2026-12-03T11:32:14.8166191Z [36;1mif ($failed -or $results.Count -ne 73) { $status = 'FAIL' }[0m
+2026-12-03T11:32:14.8166700Z [36;1m[ordered]@{schema='res02-powershell-parse-only/1'; status=$status;[0m
+2026-12-03T11:32:14.8167343Z [36;1m    powershell=$PSVersionTable.PSVersion.ToString(); blocks=$results} | ConvertTo-Json -Depth 8[0m
+2026-12-03T11:32:14.8167902Z [36;1mif ($status -ne 'PASS') { exit 1 }[0m
+2026-12-03T11:32:14.8168367Z [36;1m"""[0m
+2026-12-03T11:32:14.8168642Z [36;1m    executable = shutil.which('pwsh')[0m
+2026-12-03T11:32:14.8169161Z [36;1m    assert executable, 'The hosted image must provide PowerShell for its parse-only gate'[0m
+2026-12-03T11:32:14.8170077Z [36;1m    with tempfile.TemporaryDirectory(prefix='res02-inline-syntax-', dir=os.environ['RUNNER_TEMP']) as temporary:[0m
+2026-12-03T11:32:14.8170795Z [36;1m        payload = pathlib.Path(temporary) / 'windows-run-blocks.json'[0m
+2026-12-03T11:32:14.8171373Z [36;1m        payload.write_text(json.dumps(windows, ensure_ascii=False), encoding='utf-8')[0m
+2026-12-03T11:32:14.8171970Z [36;1m        env = dict(os.environ, CARR_INLINE_SYNTAX_INPUT=str(payload))[0m
+2026-12-03T11:32:14.8172603Z [36;1m        parsed = subprocess.run([executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', parser],[0m
+2026-12-03T11:32:14.8173313Z [36;1m            env=env, text=True, encoding='utf-8', capture_output=True, timeout=120, check=False)[0m
+2026-12-03T11:32:14.8174003Z [36;1m        (output / 'powershell-parser.stdout.json').write_text(parsed.stdout, encoding='utf-8')[0m
+2026-12-03T11:32:14.8174853Z [36;1m        (output / 'powershell-parser.stderr.txt').write_text(parsed.stderr, encoding='utf-8')[0m
+2026-12-03T11:32:14.8175414Z [36;1m        report['powershell_exit'] = parsed.returncode[0m
+2026-12-03T11:32:14.8175845Z [36;1m        report['powershell'] = json.loads(parsed.stdout)[0m
+2026-12-03T11:32:14.8176367Z [36;1m        assert parsed.returncode == 0 and report['powershell']['status'] == 'PASS'[0m
+2026-12-03T11:32:14.8176893Z [36;1m        assert len(report['powershell']['blocks']) == 73[0m
+2026-12-03T11:32:14.8177458Z [36;1m        assert all(row['status'] == 'PASS' and row['errors'] == [] for row in report['powershell']['blocks'])[0m
+2026-12-03T11:32:14.8178085Z [36;1m    assert all(row['status'] == 'PASS' for row in report['python_blocks'])[0m
+2026-12-03T11:32:14.8178525Z [36;1m    report['status'] = 'PASS'[0m
+2026-12-03T11:32:14.8178832Z [36;1m    code = 0[0m
+2026-12-03T11:32:14.8179105Z [36;1mexcept BaseException as error:[0m
+2026-12-03T11:32:14.8179688Z [36;1m    report['error'] = dict(type=type(error).__name__, message=str(error))[0m
+2026-12-03T11:32:14.8180110Z [36;1mfinally:[0m
+2026-12-03T11:32:14.8180520Z [36;1m    rendered = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n'[0m
+2026-12-03T11:32:14.8181525Z [36;1m    (output / 'inline-syntax.json').write_text(rendered, encoding='utf-8')[0m
+2026-12-03T11:32:14.8181995Z [36;1m    print(rendered, flush=True)[0m
+2026-12-03T11:32:14.8182329Z [36;1mraise SystemExit(code)[0m
+2026-12-03T11:32:14.8196713Z shell: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python -I -B -X utf8 {0}
+2026-12-03T11:32:14.8197193Z env:
+2026-12-03T11:32:14.8197522Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:14.8198034Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:32:14.8198529Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:14.8198958Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:14.8199563Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:14.8200006Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:32:14.8200388Z ##[endgroup]
+2026-12-03T11:32:16.6320729Z {
+2026-12-03T11:32:16.6322297Z   "carr_workflow_blob": "e1bcf2cad2a1307932ff95f09c0730d4b118a586",
+2026-12-03T11:32:16.6323066Z   "execution": "COMPILE_AND_PARSE_ONLY",
+2026-12-03T11:32:16.6323892Z   "powershell": {
+2026-12-03T11:32:16.6324311Z     "blocks": [
+2026-12-03T11:32:16.6340556Z       {
+2026-12-03T11:32:16.6341096Z         "errors": [],
+2026-12-03T11:32:16.6341728Z         "identity": "integrated-desktop:64",
+2026-12-03T11:32:16.6342381Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6343112Z         "name": "Compile the exact source and regression entrypoints",
+2026-12-03T11:32:16.6344396Z         "sha256": "d0db0015f50beb26ed67f212d3f6a29b271a9ecca4628e7c99006f8f7bccce7a",
+2026-12-03T11:32:16.6345140Z         "source_line": 64,
+2026-12-03T11:32:16.6345759Z         "status": "PASS"
+2026-12-03T11:32:16.6346273Z       },
+2026-12-03T11:32:16.6346738Z       {
+2026-12-03T11:32:16.6347267Z         "errors": [],
+2026-12-03T11:32:16.6347863Z         "identity": "integrated-desktop:69",
+2026-12-03T11:32:16.6348476Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6349361Z         "name": "Install the actual desktop package in a fresh environment",
+2026-12-03T11:32:16.6351091Z         "sha256": "ae82c4636d7ef1f824a638ea69a0580e8df8df27ea333bec5659cef2045eacdd",
+2026-12-03T11:32:16.6351888Z         "source_line": 69,
+2026-12-03T11:32:16.6352325Z         "status": "PASS"
+2026-12-03T11:32:16.6352726Z       },
+2026-12-03T11:32:16.6353062Z       {
+2026-12-03T11:32:16.6353402Z         "errors": [],
+2026-12-03T11:32:16.6353838Z         "identity": "integrated-desktop:92",
+2026-12-03T11:32:16.6354384Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6355155Z         "name": "Require complete local native setup and unchanged transfer boundaries",
+2026-12-03T11:32:16.6356387Z         "sha256": "083bae502a4beaa1fe106db020e835302c7c86667cd4b93ab4478a40b9c49715",
+2026-12-03T11:32:16.6357240Z         "source_line": 92,
+2026-12-03T11:32:16.6357828Z         "status": "PASS"
+2026-12-03T11:32:16.6358196Z       },
+2026-12-03T11:32:16.6358499Z       {
+2026-12-03T11:32:16.6358805Z         "errors": [],
+2026-12-03T11:32:16.6359201Z         "identity": "integrated-desktop:98",
+2026-12-03T11:32:16.6359878Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6360248Z         "name": "Prepare the separate exact code-only spelling component",
+2026-12-03T11:32:16.6360757Z         "sha256": "9fbb9aee3a5bada398d452700a61206110626f425bd2437490ca0345fb862d7c",
+2026-12-03T11:32:16.6361165Z         "source_line": 98,
+2026-12-03T11:32:16.6361392Z         "status": "PASS"
+2026-12-03T11:32:16.6361612Z       },
+2026-12-03T11:32:16.6361786Z       {
+2026-12-03T11:32:16.6361976Z         "errors": [],
+2026-12-03T11:32:16.6362217Z         "identity": "integrated-desktop:117",
+2026-12-03T11:32:16.6362523Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6362902Z         "name": "Check the installed application through its self-test entrypoint",
+2026-12-03T11:32:16.6363414Z         "sha256": "34c09183e32824c5089e096f44b5227a361930a95d62e90d7c45b48b67a84456",
+2026-12-03T11:32:16.6363811Z         "source_line": 117,
+2026-12-03T11:32:16.6364048Z         "status": "PASS"
+2026-12-03T11:32:16.6364259Z       },
+2026-12-03T11:32:16.6364431Z       {
+2026-12-03T11:32:16.6364616Z         "errors": [],
+2026-12-03T11:32:16.6364854Z         "identity": "integrated-desktop:123",
+2026-12-03T11:32:16.6365154Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6365563Z         "name": "Require supplied-worker supervision, receipt, recovery and UI contracts",
+2026-12-03T11:32:16.6366109Z         "sha256": "c11d2378978c4c63740fab879f14d73d6c1b77afef524002b690f4a7eb9c350f",
+2026-12-03T11:32:16.6366512Z         "source_line": 123,
+2026-12-03T11:32:16.6366740Z         "status": "PASS"
+2026-12-03T11:32:16.6366975Z       },
+2026-12-03T11:32:16.6367151Z       {
+2026-12-03T11:32:16.6367331Z         "errors": [],
+2026-12-03T11:32:16.6367563Z         "identity": "integrated-desktop:129",
+2026-12-03T11:32:16.6367857Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6368295Z         "name": "Require shared tasks, V5 publication, local profiles and scoped reading contracts",
+2026-12-03T11:32:16.6368879Z         "sha256": "b1933cb356ce035d24a76f06685a4448c2ee38ab148ea87d32cc1772c04fdd57",
+2026-12-03T11:32:16.6369274Z         "source_line": 129,
+2026-12-03T11:32:16.6369808Z         "status": "PASS"
+2026-12-03T11:32:16.6370027Z       },
+2026-12-03T11:32:16.6370200Z       {
+2026-12-03T11:32:16.6370373Z         "errors": [],
+2026-12-03T11:32:16.6370604Z         "identity": "integrated-desktop:257",
+2026-12-03T11:32:16.6370896Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6371466Z         "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+2026-12-03T11:32:16.6372021Z         "sha256": "2084cc5c8ff0ce818d84208f48bf1a16720259065c0b665880d7a62a25fb3601",
+2026-12-03T11:32:16.6372432Z         "source_line": 257,
+2026-12-03T11:32:16.6372662Z         "status": "PASS"
+2026-12-03T11:32:16.6372872Z       },
+2026-12-03T11:32:16.6373208Z       {
+2026-12-03T11:32:16.6373388Z         "errors": [],
+2026-12-03T11:32:16.6373630Z         "identity": "integrated-desktop:274",
+2026-12-03T11:32:16.6373925Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6374320Z         "name": "Require the actual local HTTP planning fixture within numeric loopback",
+2026-12-03T11:32:16.6374865Z         "sha256": "1e8dfc6230c52ee99711113e951cbfad670ab007df5019d8c54be45258fd42d6",
+2026-12-03T11:32:16.6375272Z         "source_line": 274,
+2026-12-03T11:32:16.6375503Z         "status": "PASS"
+2026-12-03T11:32:16.6375710Z       },
+2026-12-03T11:32:16.6375884Z       {
+2026-12-03T11:32:16.6376076Z         "errors": [],
+2026-12-03T11:32:16.6376309Z         "identity": "integrated-desktop:280",
+2026-12-03T11:32:16.6376740Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6377112Z         "name": "Check the installed offline OCR catalogue and console entrypoint",
+2026-12-03T11:32:16.6377624Z         "sha256": "5e415e44503f61cadb1172c95e4fe34a419c1f3139901f9154619be9249f57ef",
+2026-12-03T11:32:16.6378018Z         "source_line": 280,
+2026-12-03T11:32:16.6378256Z         "status": "PASS"
+2026-12-03T11:32:16.6378466Z       },
+2026-12-03T11:32:16.6378636Z       {
+2026-12-03T11:32:16.6378812Z         "errors": [],
+2026-12-03T11:32:16.6379041Z         "identity": "integrated-desktop:289",
+2026-12-03T11:32:16.6379329Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6380011Z         "name": "Exercise installed native spelling review and reversible narration edits",
+2026-12-03T11:32:16.6380561Z         "sha256": "6177fc03e8f0d93755bb5f11683226c38f14ff887b6af46c3292189c1d550172",
+2026-12-03T11:32:16.6381009Z         "source_line": 289,
+2026-12-03T11:32:16.6381239Z         "status": "PASS"
+2026-12-03T11:32:16.6381463Z       },
+2026-12-03T11:32:16.6381636Z       {
+2026-12-03T11:32:16.6381818Z         "errors": [],
+2026-12-03T11:32:16.6382050Z         "identity": "integrated-desktop:295",
+2026-12-03T11:32:16.6382338Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6382778Z         "name": "Exercise installed native reader appearance, paced reading and incremental backup",
+2026-12-03T11:32:16.6383361Z         "sha256": "a3297b3ee84f42dffaa3de57ec114b6109ea43550937b009820e12bfd68a79bb",
+2026-12-03T11:32:16.6383756Z         "source_line": 295,
+2026-12-03T11:32:16.6383980Z         "status": "PASS"
+2026-12-03T11:32:16.6384187Z       },
+2026-12-03T11:32:16.6384359Z       {
+2026-12-03T11:32:16.6384536Z         "errors": [],
+2026-12-03T11:32:16.6384763Z         "identity": "integrated-desktop:309",
+2026-12-03T11:32:16.6385047Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6385466Z         "name": "Exercise native academic references and reading controls",
+2026-12-03T11:32:16.6385960Z         "sha256": "8578565c81320bd7b4035617978e03bb5ac570031c44b984f290a5add7399059",
+2026-12-03T11:32:16.6386348Z         "source_line": 309,
+2026-12-03T11:32:16.6386572Z         "status": "PASS"
+2026-12-03T11:32:16.6386782Z       },
+2026-12-03T11:32:16.6386950Z       {
+2026-12-03T11:32:16.6387133Z         "errors": [],
+2026-12-03T11:32:16.6387364Z         "identity": "integrated-desktop:315",
+2026-12-03T11:32:16.6387649Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6387992Z         "name": "Exercise native advanced query builder and source search",
+2026-12-03T11:32:16.6388467Z         "sha256": "239781ce95450b460c84f548941d1e4e9cc1acbfb8223852e941b631f47c6258",
+2026-12-03T11:32:16.6388851Z         "source_line": 315,
+2026-12-03T11:32:16.6389095Z         "status": "PASS"
+2026-12-03T11:32:16.6389348Z       },
+2026-12-03T11:32:16.6389680Z       {
+2026-12-03T11:32:16.6389859Z         "errors": [],
+2026-12-03T11:32:16.6390254Z         "identity": "integrated-desktop:321",
+2026-12-03T11:32:16.6390563Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6390964Z         "name": "Exercise native bounded search continuation over actual retained sources",
+2026-12-03T11:32:16.6391507Z         "sha256": "dd0c78762c6afa78f2c11a731a320a124bce879ecefc2413bc4cbe7752dfb02b",
+2026-12-03T11:32:16.6391929Z         "source_line": 321,
+2026-12-03T11:32:16.6392156Z         "status": "PASS"
+2026-12-03T11:32:16.6392366Z       },
+2026-12-03T11:32:16.6392539Z       {
+2026-12-03T11:32:16.6392720Z         "errors": [],
+2026-12-03T11:32:16.6392966Z         "identity": "integrated-desktop:327",
+2026-12-03T11:32:16.6393257Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6393701Z         "name": "Exercise native streamed-text profile, real worker and original-bound completion",
+2026-12-03T11:32:16.6394285Z         "sha256": "6bf733d7d54baf5c86f9554d6fb7a865557fb9f348df4bbbdcbe3300921e64c0",
+2026-12-03T11:32:16.6394848Z         "source_line": 327,
+2026-12-03T11:32:16.6395276Z         "status": "PASS"
+2026-12-03T11:32:16.6395918Z       },
+2026-12-03T11:32:16.6396225Z       {
+2026-12-03T11:32:16.6396513Z         "errors": [],
+2026-12-03T11:32:16.6396933Z         "identity": "integrated-desktop:333",
+2026-12-03T11:32:16.6397446Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6397931Z         "name": "Retain explicit core-only fallback and offline startup coverage",
+2026-12-03T11:32:16.6398477Z         "sha256": "30d4c5c2e83ad3cfc3f466dadf9c8ba2fe3bc6d85da99b3d8cf4e9217c2df03b",
+2026-12-03T11:32:16.6398904Z         "source_line": 333,
+2026-12-03T11:32:16.6399151Z         "status": "PASS"
+2026-12-03T11:32:16.6399537Z       },
+2026-12-03T11:32:16.6399762Z       {
+2026-12-03T11:32:16.6399950Z         "errors": [],
+2026-12-03T11:32:16.6400194Z         "identity": "integrated-desktop:341",
+2026-12-03T11:32:16.6400493Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6400879Z         "name": "Match production dependencies before required source suites",
+2026-12-03T11:32:16.6401383Z         "sha256": "71b2ca64f3527ee156eed357217824391b4c3fa85f3e02a40bb6732dc5759c68",
+2026-12-03T11:32:16.6401803Z         "source_line": 341,
+2026-12-03T11:32:16.6402037Z         "status": "PASS"
+2026-12-03T11:32:16.6402259Z       },
+2026-12-03T11:32:16.6402435Z       {
+2026-12-03T11:32:16.6402614Z         "errors": [],
+2026-12-03T11:32:16.6402850Z         "identity": "integrated-desktop:351",
+2026-12-03T11:32:16.6403147Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6403539Z         "name": "Prepare the verified OCR engine before its required source regression",
+2026-12-03T11:32:16.6404114Z         "sha256": "3f2276fa814c9223d3fdb37df4f3360ef4d0f782d10e26ea533bfcea70223e2f",
+2026-12-03T11:32:16.6404519Z         "source_line": 351,
+2026-12-03T11:32:16.6404748Z         "status": "PASS"
+2026-12-03T11:32:16.6404961Z       },
+2026-12-03T11:32:16.6405186Z       {
+2026-12-03T11:32:16.6405367Z         "errors": [],
+2026-12-03T11:32:16.6405609Z         "identity": "integrated-desktop:364",
+2026-12-03T11:32:16.6405907Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6406339Z         "name": "Require Windows OCR script models and reviewed publication boundaries early",
+2026-12-03T11:32:16.6406902Z         "sha256": "65ac4caa3dea3f0fdfba544a8d3507459ca967698673dafb187447f35566814b",
+2026-12-03T11:32:16.6407307Z         "source_line": 364,
+2026-12-03T11:32:16.6407537Z         "status": "PASS"
+2026-12-03T11:32:16.6407750Z       },
+2026-12-03T11:32:16.6407925Z       {
+2026-12-03T11:32:16.6408112Z         "errors": [],
+2026-12-03T11:32:16.6408343Z         "identity": "integrated-desktop:382",
+2026-12-03T11:32:16.6408632Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6409049Z         "name": "Require actual capture, clip rendering and synchronized publication recovery",
+2026-12-03T11:32:16.6409737Z         "sha256": "ced7cc6f31c18e0bcd34ad92caf8f29d5cd4a174dcfddae690395aa20a8352ec",
+2026-12-03T11:32:16.6410363Z         "source_line": 382,
+2026-12-03T11:32:16.6410610Z         "status": "PASS"
+2026-12-03T11:32:16.6410822Z       },
+2026-12-03T11:32:16.6411000Z       {
+2026-12-03T11:32:16.6411179Z         "errors": [],
+2026-12-03T11:32:16.6411416Z         "identity": "integrated-desktop:388",
+2026-12-03T11:32:16.6411702Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6412072Z         "name": "Exercise installed native capture, clip and audiobook controls",
+2026-12-03T11:32:16.6412594Z         "sha256": "f3d0a81e5fd9b05094a13da21b446f4626c71cba7edeeb530a1ad1f0631fcd1e",
+2026-12-03T11:32:16.6412999Z         "source_line": 388,
+2026-12-03T11:32:16.6413225Z         "status": "PASS"
+2026-12-03T11:32:16.6413435Z       },
+2026-12-03T11:32:16.6413607Z       {
+2026-12-03T11:32:16.6413786Z         "errors": [],
+2026-12-03T11:32:16.6414019Z         "identity": "integrated-desktop:408",
+2026-12-03T11:32:16.6414313Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6414684Z         "name": "Exercise actual native citations and destination confirmation",
+2026-12-03T11:32:16.6415197Z         "sha256": "439d8c954600483a2e359a72b0faa256451da1289c295c358af53d238f56e1ad",
+2026-12-03T11:32:16.6415731Z         "source_line": 408,
+2026-12-03T11:32:16.6415959Z         "status": "PASS"
+2026-12-03T11:32:16.6416173Z       },
+2026-12-03T11:32:16.6416349Z       {
+2026-12-03T11:32:16.6416524Z         "errors": [],
+2026-12-03T11:32:16.6416755Z         "identity": "integrated-desktop:416",
+2026-12-03T11:32:16.6417048Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6417465Z         "name": "Exercise installed native translation approval and immutable derivatives",
+2026-12-03T11:32:16.6418018Z         "sha256": "3870905ff620c4a9daad9aa0530e3919aa07f22ee92ff1490ad50f71935790c3",
+2026-12-03T11:32:16.6418415Z         "source_line": 416,
+2026-12-03T11:32:16.6418642Z         "status": "PASS"
+2026-12-03T11:32:16.6418852Z       },
+2026-12-03T11:32:16.6419039Z       {
+2026-12-03T11:32:16.6419217Z         "errors": [],
+2026-12-03T11:32:16.6419596Z         "identity": "integrated-desktop:434",
+2026-12-03T11:32:16.6419898Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6420307Z         "name": "Exercise installed language evidence and explicit native voice refresh",
+2026-12-03T11:32:16.6420852Z         "sha256": "ac906428115ffcf353400dfb326d5bb26492b69252bc05311b6219a948c233d4",
+2026-12-03T11:32:16.6421246Z         "source_line": 434,
+2026-12-03T11:32:16.6421473Z         "status": "PASS"
+2026-12-03T11:32:16.6421686Z       },
+2026-12-03T11:32:16.6421858Z       {
+2026-12-03T11:32:16.6422038Z         "errors": [],
+2026-12-03T11:32:16.6422276Z         "identity": "integrated-desktop:440",
+2026-12-03T11:32:16.6422564Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6422914Z         "name": "Exercise native Import Center and durable batch workflow",
+2026-12-03T11:32:16.6423390Z         "sha256": "83329043015d093cd05054e9619b9858315168893b5010057fa78f06a26df5c5",
+2026-12-03T11:32:16.6423780Z         "source_line": 440,
+2026-12-03T11:32:16.6424014Z         "status": "PASS"
+2026-12-03T11:32:16.6424221Z       },
+2026-12-03T11:32:16.6424393Z       {
+2026-12-03T11:32:16.6424580Z         "errors": [],
+2026-12-03T11:32:16.6424812Z         "identity": "integrated-desktop:446",
+2026-12-03T11:32:16.6425096Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6425488Z         "name": "Exercise native reading copies, save commands and keyboard preferences",
+2026-12-03T11:32:16.6426035Z         "sha256": "3a72425cc3f2878dcadbc49da2340ec638edbc2b386f994bc5b8d8b03af4f6ab",
+2026-12-03T11:32:16.6426437Z         "source_line": 446,
+2026-12-03T11:32:16.6426672Z         "status": "PASS"
+2026-12-03T11:32:16.6426882Z       },
+2026-12-03T11:32:16.6427054Z       {
+2026-12-03T11:32:16.6427230Z         "errors": [],
+2026-12-03T11:32:16.6427458Z         "identity": "integrated-desktop:454",
+2026-12-03T11:32:16.6427742Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6428121Z         "name": "Exercise installed document formats and native accessible reading",
+2026-12-03T11:32:16.6428777Z         "sha256": "3f85f5632f97e568132ce4f7437e5de0df4be5024ffc28ba70d652bbed1e91db",
+2026-12-03T11:32:16.6429197Z         "source_line": 454,
+2026-12-03T11:32:16.6429530Z         "status": "PASS"
+2026-12-03T11:32:16.6429752Z       },
+2026-12-03T11:32:16.6429932Z       {
+2026-12-03T11:32:16.6430113Z         "errors": [],
+2026-12-03T11:32:16.6430348Z         "identity": "integrated-desktop:460",
+2026-12-03T11:32:16.6430639Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6431027Z         "name": "Exercise the installed native OCR catalogue and shared model manager",
+2026-12-03T11:32:16.6431566Z         "sha256": "4cfe98a3fad339aea96829ef46d4989598e1add0551d2536def2de3b18c36767",
+2026-12-03T11:32:16.6431975Z         "source_line": 460,
+2026-12-03T11:32:16.6432208Z         "status": "PASS"
+2026-12-03T11:32:16.6432424Z       },
+2026-12-03T11:32:16.6432605Z       {
+2026-12-03T11:32:16.6432786Z         "errors": [],
+2026-12-03T11:32:16.6433024Z         "identity": "integrated-desktop:466",
+2026-12-03T11:32:16.6433328Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6433815Z         "name": "Exercise native wx startup and source-opening events",
+2026-12-03T11:32:16.6434300Z         "sha256": "a63019ebf3e0c81c6b7f4010f9cdffd74b9989f95d9813a001bc009bc22d5121",
+2026-12-03T11:32:16.6434702Z         "source_line": 466,
+2026-12-03T11:32:16.6434926Z         "status": "PASS"
+2026-12-03T11:32:16.6435135Z       },
+2026-12-03T11:32:16.6435308Z       {
+2026-12-03T11:32:16.6435485Z         "errors": [],
+2026-12-03T11:32:16.6435716Z         "identity": "integrated-desktop:472",
+2026-12-03T11:32:16.6436002Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6436374Z         "name": "Exercise native saved-evidence page selection and note recovery",
+2026-12-03T11:32:16.6436898Z         "sha256": "01f9b10680dd57bceaf835b86a659e0aaefef3e34b86ac1a8adcc6db2ef289fd",
+2026-12-03T11:32:16.6437304Z         "source_line": 472,
+2026-12-03T11:32:16.6437525Z         "status": "PASS"
+2026-12-03T11:32:16.6437739Z       },
+2026-12-03T11:32:16.6437913Z       {
+2026-12-03T11:32:16.6438088Z         "errors": [],
+2026-12-03T11:32:16.6438331Z         "identity": "integrated-desktop:478",
+2026-12-03T11:32:16.6438613Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6439017Z         "name": "Exercise native reference metadata review and historical outline export",
+2026-12-03T11:32:16.6439661Z         "sha256": "539317fe7b15ee84c51eed5dc1964c3c86321598988e3e8774bf4da06b61f718",
+2026-12-03T11:32:16.6440073Z         "source_line": 478,
+2026-12-03T11:32:16.6440306Z         "status": "PASS"
+2026-12-03T11:32:16.6440519Z       },
+2026-12-03T11:32:16.6440692Z       {
+2026-12-03T11:32:16.6440872Z         "errors": [],
+2026-12-03T11:32:16.6441110Z         "identity": "integrated-desktop:484",
+2026-12-03T11:32:16.6441408Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6441806Z         "name": "Exercise native academic comparison, bibliography and catalog review",
+2026-12-03T11:32:16.6442356Z         "sha256": "32a5b8869ebf0888adc2e95f624284084c17d2ddedefa79cff68dd5227b65347",
+2026-12-03T11:32:16.6442770Z         "source_line": 484,
+2026-12-03T11:32:16.6443002Z         "status": "PASS"
+2026-12-03T11:32:16.6443215Z       },
+2026-12-03T11:32:16.6443390Z       {
+2026-12-03T11:32:16.6443577Z         "errors": [],
+2026-12-03T11:32:16.6443812Z         "identity": "integrated-desktop:490",
+2026-12-03T11:32:16.6444103Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6444482Z         "name": "Exercise native research-notebook search and keyboard actions",
+2026-12-03T11:32:16.6444992Z         "sha256": "270fec9510505d93999efaa3cf8f322d915e4595d2408895d6542fdceb145ff2",
+2026-12-03T11:32:16.6445398Z         "source_line": 490,
+2026-12-03T11:32:16.6445629Z         "status": "PASS"
+2026-12-03T11:32:16.6445837Z       },
+2026-12-03T11:32:16.6446011Z       {
+2026-12-03T11:32:16.6446189Z         "errors": [],
+2026-12-03T11:32:16.6446421Z         "identity": "integrated-desktop:496",
+2026-12-03T11:32:16.6446875Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6447268Z         "name": "Exercise native EPUB section navigation and image descriptions",
+2026-12-03T11:32:16.6447810Z         "sha256": "f6f4f9e71eabc7b47209b3eddbc7cef3e75a9866cffbf468e77d89f3d2e62a8f",
+2026-12-03T11:32:16.6448220Z         "source_line": 496,
+2026-12-03T11:32:16.6448445Z         "status": "PASS"
+2026-12-03T11:32:16.6448651Z       },
+2026-12-03T11:32:16.6448819Z       {
+2026-12-03T11:32:16.6448997Z         "errors": [],
+2026-12-03T11:32:16.6449226Z         "identity": "integrated-desktop:502",
+2026-12-03T11:32:16.6449613Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6449955Z         "name": "Exercise native library reports and academic exports",
+2026-12-03T11:32:16.6450454Z         "sha256": "358c28e57a1e3a6989851e686d0fc92643e27b4c4775c72981f015f0ce833a95",
+2026-12-03T11:32:16.6450855Z         "source_line": 502,
+2026-12-03T11:32:16.6451112Z         "status": "PASS"
+2026-12-03T11:32:16.6451319Z       },
+2026-12-03T11:32:16.6451491Z       {
+2026-12-03T11:32:16.6451677Z         "errors": [],
+2026-12-03T11:32:16.6451909Z         "identity": "integrated-desktop:508",
+2026-12-03T11:32:16.6452340Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6452683Z         "name": "Exercise native EPUB contents and exact chapter search",
+2026-12-03T11:32:16.6453182Z         "sha256": "faf5f3f0212f6dc0aeb44d5b2d11bf20995a62b3ab6d7fb2cdf89ac06731516b",
+2026-12-03T11:32:16.6453591Z         "source_line": 508,
+2026-12-03T11:32:16.6453829Z         "status": "PASS"
+2026-12-03T11:32:16.6454037Z       },
+2026-12-03T11:32:16.6454213Z       {
+2026-12-03T11:32:16.6454393Z         "errors": [],
+2026-12-03T11:32:16.6454626Z         "identity": "integrated-desktop:514",
+2026-12-03T11:32:16.6454914Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6455262Z         "name": "Exercise native full-source reader and page bookmarks",
+2026-12-03T11:32:16.6455745Z         "sha256": "4b2be4544a3d0c4f493aab285ba73317ed34888ecc89ec8fb7d16464137e8a44",
+2026-12-03T11:32:16.6456152Z         "source_line": 514,
+2026-12-03T11:32:16.6456385Z         "status": "PASS"
+2026-12-03T11:32:16.6456609Z       },
+2026-12-03T11:32:16.6456783Z       {
+2026-12-03T11:32:16.6456960Z         "errors": [],
+2026-12-03T11:32:16.6457189Z         "identity": "integrated-desktop:520",
+2026-12-03T11:32:16.6457482Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6457849Z         "name": "Exercise native catalog reports and source comparison export",
+2026-12-03T11:32:16.6458356Z         "sha256": "137b32bcfc02ae298a1d1768e33b2c58d4d90e6a56ecc223ca56a8fd79c2aeb5",
+2026-12-03T11:32:16.6458759Z         "source_line": 520,
+2026-12-03T11:32:16.6458988Z         "status": "PASS"
+2026-12-03T11:32:16.6459197Z       },
+2026-12-03T11:32:16.6459492Z       {
+2026-12-03T11:32:16.6459671Z         "errors": [],
+2026-12-03T11:32:16.6459901Z         "identity": "integrated-desktop:526",
+2026-12-03T11:32:16.6460184Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6460578Z         "name": "Require assistant modules with exact native and local-network scopes",
+2026-12-03T11:32:16.6461108Z         "sha256": "255b6130fee2e6affff4918f88e59e4e0139221c5bea091b10e48bb0935aa690",
+2026-12-03T11:32:16.6461514Z         "source_line": 526,
+2026-12-03T11:32:16.6461743Z         "status": "PASS"
+2026-12-03T11:32:16.6461949Z       },
+2026-12-03T11:32:16.6462120Z       {
+2026-12-03T11:32:16.6462303Z         "errors": [],
+2026-12-03T11:32:16.6462531Z         "identity": "integrated-desktop:533",
+2026-12-03T11:32:16.6462814Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6463179Z         "name": "Install the pinned prerequisites for trust presentation tests",
+2026-12-03T11:32:16.6463685Z         "sha256": "2548a1eea406b71240b16c7f07320334fbfcb24a4e2dd6e92e28a9564f6c2007",
+2026-12-03T11:32:16.6464078Z         "source_line": 533,
+2026-12-03T11:32:16.6464305Z         "status": "PASS"
+2026-12-03T11:32:16.6464512Z       },
+2026-12-03T11:32:16.6464684Z       {
+2026-12-03T11:32:16.6464864Z         "errors": [],
+2026-12-03T11:32:16.6465297Z         "identity": "integrated-desktop:540",
+2026-12-03T11:32:16.6465606Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6465983Z         "name": "Require complete managed translation and HTTPS source lifecycles",
+2026-12-03T11:32:16.6466503Z         "sha256": "9a9da4be1c2a5af5ea5077c6c7a0a42f75f198f3f4c247ef056605b8470b06d0",
+2026-12-03T11:32:16.6466904Z         "source_line": 540,
+2026-12-03T11:32:16.6467130Z         "status": "PASS"
+2026-12-03T11:32:16.6467341Z       },
+2026-12-03T11:32:16.6467513Z       {
+2026-12-03T11:32:16.6467690Z         "errors": [],
+2026-12-03T11:32:16.6487409Z         "identity": "integrated-desktop:548",
+2026-12-03T11:32:16.6487840Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6488197Z         "name": "Run required integrated source workflows",
+2026-12-03T11:32:16.6488659Z         "sha256": "16ef1f10dae368566b850e5c21260ecc13d8e0047332252458dcb190495b1a47",
+2026-12-03T11:32:16.6489085Z         "source_line": 548,
+2026-12-03T11:32:16.6489345Z         "status": "PASS"
+2026-12-03T11:32:16.6489752Z       },
+2026-12-03T11:32:16.6490146Z       {
+2026-12-03T11:32:16.6490334Z         "errors": [],
+2026-12-03T11:32:16.6490580Z         "identity": "integrated-desktop:875",
+2026-12-03T11:32:16.6490878Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6491277Z         "name": "Prepare the pinned local model through the existing upstream verifier",
+2026-12-03T11:32:16.6491821Z         "sha256": "5accf0d92484830b06b406edc6d7f38b5c8f2ff1b6e03cd92d1aad153e6a1016",
+2026-12-03T11:32:16.6492231Z         "source_line": 875,
+2026-12-03T11:32:16.6492463Z         "status": "PASS"
+2026-12-03T11:32:16.6492680Z       },
+2026-12-03T11:32:16.6492867Z       {
+2026-12-03T11:32:16.6493050Z         "errors": [],
+2026-12-03T11:32:16.6493296Z         "identity": "integrated-desktop:911",
+2026-12-03T11:32:16.6493591Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6493941Z         "name": "Build and execute the native launcher privately",
+2026-12-03T11:32:16.6494424Z         "sha256": "0620eac1d79632831ba7c7ba43c49979baccdb8b63e61db3ccf8a2004f75315b",
+2026-12-03T11:32:16.6494838Z         "source_line": 911,
+2026-12-03T11:32:16.6495098Z         "status": "PASS"
+2026-12-03T11:32:16.6495309Z       },
+2026-12-03T11:32:16.6495485Z       {
+2026-12-03T11:32:16.6495663Z         "errors": [],
+2026-12-03T11:32:16.6495906Z         "identity": "integrated-desktop:932",
+2026-12-03T11:32:16.6496197Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6496611Z         "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+2026-12-03T11:32:16.6497162Z         "sha256": "e62b95462fc9a1b68d59ebeff67c709dbb9172f701b9a3dfe101d509f2a741d1",
+2026-12-03T11:32:16.6497561Z         "source_line": 932,
+2026-12-03T11:32:16.6497786Z         "status": "PASS"
+2026-12-03T11:32:16.6497995Z       },
+2026-12-03T11:32:16.6498165Z       {
+2026-12-03T11:32:16.6498343Z         "errors": [],
+2026-12-03T11:32:16.6498580Z         "identity": "integrated-desktop:1562",
+2026-12-03T11:32:16.6498889Z         "job": "integrated-desktop",
+2026-12-03T11:32:16.6499316Z         "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+2026-12-03T11:32:16.6500025Z         "sha256": "42cb84c62f9a94a383d3ff01b6da851e0e70795d1d087a354ad3611cb93ad2de",
+2026-12-03T11:32:16.6500439Z         "source_line": 1562,
+2026-12-03T11:32:16.6500677Z         "status": "PASS"
+2026-12-03T11:32:16.6500888Z       },
+2026-12-03T11:32:16.6501065Z       {
+2026-12-03T11:32:16.6501244Z         "errors": [],
+2026-12-03T11:32:16.6501475Z         "identity": "keyboard-native:1625",
+2026-12-03T11:32:16.6501771Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6502118Z         "name": "Install the pinned desktop and record the tested source",
+2026-12-03T11:32:16.6502609Z         "sha256": "fc3c630dd0021e8e787e2a40fb7db0919322bc1a04f3e3ae177229a9b4fe5286",
+2026-12-03T11:32:16.6503009Z         "source_line": 1625,
+2026-12-03T11:32:16.6503240Z         "status": "PASS"
+2026-12-03T11:32:16.6503648Z       },
+2026-12-03T11:32:16.6503839Z       {
+2026-12-03T11:32:16.6504017Z         "errors": [],
+2026-12-03T11:32:16.6504254Z         "identity": "keyboard-native:1645",
+2026-12-03T11:32:16.6504541Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6504909Z         "name": "Exercise source native Import Center and durable batch workflow",
+2026-12-03T11:32:16.6505496Z         "sha256": "494543fcafec1b4865e321e15a118fd452767101ea722c25a11bef7e1abb85b7",
+2026-12-03T11:32:16.6505890Z         "source_line": 1645,
+2026-12-03T11:32:16.6506121Z         "status": "PASS"
+2026-12-03T11:32:16.6506327Z       },
+2026-12-03T11:32:16.6506499Z       {
+2026-12-03T11:32:16.6506680Z         "errors": [],
+2026-12-03T11:32:16.6506906Z         "identity": "keyboard-native:1653",
+2026-12-03T11:32:16.6507182Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6507588Z         "name": "Exercise source native reading copies, save commands and keyboard preferences",
+2026-12-03T11:32:16.6508159Z         "sha256": "567f73ee184453a4e0419a44016163c79a9d3fbc2d2b31fac76dd46b6e25987b",
+2026-12-03T11:32:16.6508790Z         "source_line": 1653,
+2026-12-03T11:32:16.6509021Z         "status": "PASS"
+2026-12-03T11:32:16.6509229Z       },
+2026-12-03T11:32:16.6509518Z       {
+2026-12-03T11:32:16.6509710Z         "errors": [],
+2026-12-03T11:32:16.6509943Z         "identity": "keyboard-native:1665",
+2026-12-03T11:32:16.6510219Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6510588Z         "name": "Exercise installed native document formats and accessible reading",
+2026-12-03T11:32:16.6511104Z         "sha256": "a0d9ffc2d4d4249d76ebfc3891915dd9314da32822c75374de6623cdc0ca4953",
+2026-12-03T11:32:16.6511505Z         "source_line": 1665,
+2026-12-03T11:32:16.6511732Z         "status": "PASS"
+2026-12-03T11:32:16.6511938Z       },
+2026-12-03T11:32:16.6512110Z       {
+2026-12-03T11:32:16.6512289Z         "errors": [],
+2026-12-03T11:32:16.6512518Z         "identity": "keyboard-native:1671",
+2026-12-03T11:32:16.6512804Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6513174Z         "name": "Exercise installed native academic comparison and metadata review",
+2026-12-03T11:32:16.6513694Z         "sha256": "d78b8ea2974234de46597ce6a96c88d719365391588305430885a4efffc856c4",
+2026-12-03T11:32:16.6514083Z         "source_line": 1671,
+2026-12-03T11:32:16.6514318Z         "status": "PASS"
+2026-12-03T11:32:16.6514526Z       },
+2026-12-03T11:32:16.6514694Z       {
+2026-12-03T11:32:16.6514871Z         "errors": [],
+2026-12-03T11:32:16.6515098Z         "identity": "keyboard-native:1677",
+2026-12-03T11:32:16.6515370Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6515694Z         "name": "Require contextual commands and recovery regressions",
+2026-12-03T11:32:16.6516162Z         "sha256": "41265d660e39442beef921b731333e62272f48e9bf72012aeccc88a06fed7bb5",
+2026-12-03T11:32:16.6516555Z         "source_line": 1677,
+2026-12-03T11:32:16.6516783Z         "status": "PASS"
+2026-12-03T11:32:16.6516993Z       },
+2026-12-03T11:32:16.6517162Z       {
+2026-12-03T11:32:16.6517348Z         "errors": [],
+2026-12-03T11:32:16.6517568Z         "identity": "keyboard-native:1684",
+2026-12-03T11:32:16.6517846Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6518208Z         "name": "Exercise actual native Main keyboard settings and command dispatch",
+2026-12-03T11:32:16.6518705Z         "sha256": "25476f5922f4f6333d688638e191e227ef868aa244bc9894c0bee909c935fbe1",
+2026-12-03T11:32:16.6519092Z         "source_line": 1684,
+2026-12-03T11:32:16.6519318Z         "status": "PASS"
+2026-12-03T11:32:16.6519683Z       },
+2026-12-03T11:32:16.6519865Z       {
+2026-12-03T11:32:16.6520042Z         "errors": [],
+2026-12-03T11:32:16.6520263Z         "identity": "keyboard-native:1691",
+2026-12-03T11:32:16.6520531Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6520848Z         "name": "Exercise actual contextual Reader key remapping",
+2026-12-03T11:32:16.6521307Z         "sha256": "14ddb0373d1b281e818fc0e86eaf2af2d642aa75cc518cc915651e71507c3205",
+2026-12-03T11:32:16.6521987Z         "source_line": 1691,
+2026-12-03T11:32:16.6522230Z         "status": "PASS"
+2026-12-03T11:32:16.6522452Z       },
+2026-12-03T11:32:16.6522630Z       {
+2026-12-03T11:32:16.6522809Z         "errors": [],
+2026-12-03T11:32:16.6523040Z         "identity": "keyboard-native:1698",
+2026-12-03T11:32:16.6523316Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6523699Z         "name": "Exercise native research-note draft recovery and explicit save",
+2026-12-03T11:32:16.6524222Z         "sha256": "be49fc6a659a2b74350b0f2cb752d8dae7218530bb463bb71db4a24a57d9c59c",
+2026-12-03T11:32:16.6524630Z         "source_line": 1698,
+2026-12-03T11:32:16.6524864Z         "status": "PASS"
+2026-12-03T11:32:16.6525076Z       },
+2026-12-03T11:32:16.6525261Z       {
+2026-12-03T11:32:16.6525435Z         "errors": [],
+2026-12-03T11:32:16.6525662Z         "identity": "keyboard-native:1705",
+2026-12-03T11:32:16.6525959Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6526301Z         "name": "Exercise native Save All and completion-aware close",
+2026-12-03T11:32:16.6526773Z         "sha256": "6814789c3c9338bba5017a3c716ddfa3c59094049d82037020a3dead42bbd8f0",
+2026-12-03T11:32:16.6527331Z         "source_line": 1705,
+2026-12-03T11:32:16.6527563Z         "status": "PASS"
+2026-12-03T11:32:16.6527774Z       },
+2026-12-03T11:32:16.6527945Z       {
+2026-12-03T11:32:16.6528121Z         "errors": [],
+2026-12-03T11:32:16.6528344Z         "identity": "keyboard-native:1711",
+2026-12-03T11:32:16.6528621Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6528988Z         "name": "Exercise measured native progress and accessible status queries",
+2026-12-03T11:32:16.6529645Z         "sha256": "a523356fe2eca941f26e02bdba137c2d44e36a1cf42689113253b7e4592ede84",
+2026-12-03T11:32:16.6530050Z         "source_line": 1711,
+2026-12-03T11:32:16.6530280Z         "status": "PASS"
+2026-12-03T11:32:16.6530500Z       },
+2026-12-03T11:32:16.6530673Z       {
+2026-12-03T11:32:16.6530851Z         "errors": [],
+2026-12-03T11:32:16.6531092Z         "identity": "keyboard-native:1717",
+2026-12-03T11:32:16.6531381Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6531797Z         "name": "Exercise installed native historical reading import and revision selection",
+2026-12-03T11:32:16.6532355Z         "sha256": "d509fdd1a358175943917224d163df4c64166a8956f8395423fc4a9c60564370",
+2026-12-03T11:32:16.6532746Z         "source_line": 1717,
+2026-12-03T11:32:16.6532976Z         "status": "PASS"
+2026-12-03T11:32:16.6533187Z       },
+2026-12-03T11:32:16.6533355Z       {
+2026-12-03T11:32:16.6533530Z         "errors": [],
+2026-12-03T11:32:16.6533757Z         "identity": "keyboard-native:1723",
+2026-12-03T11:32:16.6534033Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6534410Z         "name": "Exercise installed native task resources and completion-aware close",
+2026-12-03T11:32:16.6534939Z         "sha256": "787582b5fc75e506ffeb947fe13e31605f3bc1e14f3446b57a5a7c9ef54f23cc",
+2026-12-03T11:32:16.6535344Z         "source_line": 1723,
+2026-12-03T11:32:16.6535577Z         "status": "PASS"
+2026-12-03T11:32:16.6535788Z       },
+2026-12-03T11:32:16.6535971Z       {
+2026-12-03T11:32:16.6536150Z         "errors": [],
+2026-12-03T11:32:16.6536376Z         "identity": "keyboard-native:1729",
+2026-12-03T11:32:16.6536651Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6537020Z         "name": "Exercise installed native transcription settings and cancellation",
+2026-12-03T11:32:16.6537543Z         "sha256": "3b9ba878cd61a63d86c3228f90959d9fee54e3e48a810398fae61620ad2420e6",
+2026-12-03T11:32:16.6537944Z         "source_line": 1729,
+2026-12-03T11:32:16.6538179Z         "status": "PASS"
+2026-12-03T11:32:16.6538393Z       },
+2026-12-03T11:32:16.6538567Z       {
+2026-12-03T11:32:16.6538744Z         "errors": [],
+2026-12-03T11:32:16.6538972Z         "identity": "keyboard-native:1737",
+2026-12-03T11:32:16.6539251Z         "job": "keyboard-native",
+2026-12-03T11:32:16.6539811Z         "name": "Exercise installed native Advanced translation and temporary OS vault credentials",
+2026-12-03T11:32:16.6540566Z         "sha256": "8366139822610e566e23ebf29fc8803b9ee2719c72b412e47c3df93438d71b43",
+2026-12-03T11:32:16.6540990Z         "source_line": 1737,
+2026-12-03T11:32:16.6541229Z         "status": "PASS"
+2026-12-03T11:32:16.6541442Z       },
+2026-12-03T11:32:16.6541641Z       {
+2026-12-03T11:32:16.6541817Z         "errors": [],
+2026-12-03T11:32:16.6542070Z         "identity": "native-local-preinstall:2113",
+2026-12-03T11:32:16.6542397Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6542795Z         "name": "Assemble the sealed FULL profile, MiniLM, OCR and native launcher",
+2026-12-03T11:32:16.6543310Z         "sha256": "910a200687a9f15d95726dade326e9384e9de805e369ddba7841f25b9e9a99fa",
+2026-12-03T11:32:16.6543709Z         "source_line": 2113,
+2026-12-03T11:32:16.6543949Z         "status": "PASS"
+2026-12-03T11:32:16.6544160Z       },
+2026-12-03T11:32:16.6544331Z       {
+2026-12-03T11:32:16.6544511Z         "errors": [],
+2026-12-03T11:32:16.6544765Z         "identity": "native-local-preinstall:2212",
+2026-12-03T11:32:16.6545083Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6545603Z         "name": "Require shipped Setup help to stop before installation",
+2026-12-03T11:32:16.6546078Z         "sha256": "b1447134289828a341645b09b053813e965615ed77c5979afff3e27eba5b6c57",
+2026-12-03T11:32:16.6546465Z         "source_line": 2212,
+2026-12-03T11:32:16.6546699Z         "status": "PASS"
+2026-12-03T11:32:16.6546913Z       },
+2026-12-03T11:32:16.6547085Z       {
+2026-12-03T11:32:16.6547262Z         "errors": [],
+2026-12-03T11:32:16.6547505Z         "identity": "native-local-preinstall:2276",
+2026-12-03T11:32:16.6547816Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6548247Z         "name": "Prepare with the shipped bootstrap before any application environment exists",
+2026-12-03T11:32:16.6548804Z         "sha256": "87c9593b6b99203f7f6c2e46842b47f5dd888f64e0b9d11eabd6334fa7d1a94c",
+2026-12-03T11:32:16.6549201Z         "source_line": 2276,
+2026-12-03T11:32:16.6549581Z         "status": "PASS"
+2026-12-03T11:32:16.6549807Z       },
+2026-12-03T11:32:16.6549995Z       {
+2026-12-03T11:32:16.6550177Z         "errors": [],
+2026-12-03T11:32:16.6550428Z         "identity": "native-local-preinstall:2295",
+2026-12-03T11:32:16.6550751Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6551205Z         "name": "Install the prepared FULL profile offline and execute semantic and OCR models",
+2026-12-03T11:32:16.6551765Z         "sha256": "9fde81322d01742f8698a543dd8cf093c2bc608c6b8f6c963c47568c7f9c47b8",
+2026-12-03T11:32:16.6552162Z         "source_line": 2295,
+2026-12-03T11:32:16.6552396Z         "status": "PASS"
+2026-12-03T11:32:16.6552603Z       },
+2026-12-03T11:32:16.6552776Z       {
+2026-12-03T11:32:16.6552959Z         "errors": [],
+2026-12-03T11:32:16.6553205Z         "identity": "native-local-preinstall:2347",
+2026-12-03T11:32:16.6553527Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6553959Z         "name": "Verify the shipped Ukrainian voice setup in the actual installed program",
+2026-12-03T11:32:16.6554509Z         "sha256": "f3065697b3919c76271bb9b1cb8bd4b231a240d8b39272bc1cffc61a3db31925",
+2026-12-03T11:32:16.6554921Z         "source_line": 2347,
+2026-12-03T11:32:16.6555154Z         "status": "PASS"
+2026-12-03T11:32:16.6555368Z       },
+2026-12-03T11:32:16.6555539Z       {
+2026-12-03T11:32:16.6555715Z         "errors": [],
+2026-12-03T11:32:16.6555969Z         "identity": "native-local-preinstall:2358",
+2026-12-03T11:32:16.6556287Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6556641Z         "name": "Check read-only MusicGen acquisition refusal contracts",
+2026-12-03T11:32:16.6557128Z         "sha256": "4ba49c1166478b348deb2b2f2f35814ff36b1bbb8dbd1f78790cf93f0e8c6471",
+2026-12-03T11:32:16.6557531Z         "source_line": 2358,
+2026-12-03T11:32:16.6557764Z         "status": "PASS"
+2026-12-03T11:32:16.6557974Z       },
+2026-12-03T11:32:16.6558149Z       {
+2026-12-03T11:32:16.6558328Z         "errors": [],
+2026-12-03T11:32:16.6558770Z         "identity": "native-local-preinstall:2367",
+2026-12-03T11:32:16.6559100Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6559636Z         "name": "Acquire the exact qualified MusicGen runtime without executing it",
+2026-12-03T11:32:16.6560167Z         "sha256": "1f91d9cc8ad2e86c2e18df8a8ab9aa3e1f0d9e970a8e6be4109ad277d36c5ab3",
+2026-12-03T11:32:16.6560572Z         "source_line": 2367,
+2026-12-03T11:32:16.6560805Z         "status": "PASS"
+2026-12-03T11:32:16.6561011Z       },
+2026-12-03T11:32:16.6561183Z       {
+2026-12-03T11:32:16.6561359Z         "errors": [],
+2026-12-03T11:32:16.6561601Z         "identity": "native-local-preinstall:2383",
+2026-12-03T11:32:16.6561910Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6562313Z         "name": "Prepare official portable NVDA for the actual standard installation",
+2026-12-03T11:32:16.6562841Z         "sha256": "c3a864a5d4b1867c5f50ad18cb2f5801cf11dae0183e38b68b50ffe6c11da4d8",
+2026-12-03T11:32:16.6563253Z         "source_line": 2383,
+2026-12-03T11:32:16.6563490Z         "status": "PASS"
+2026-12-03T11:32:16.6563879Z       },
+2026-12-03T11:32:16.6564053Z       {
+2026-12-03T11:32:16.6564229Z         "errors": [],
+2026-12-03T11:32:16.6564471Z         "identity": "native-local-preinstall:2416",
+2026-12-03T11:32:16.6564785Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6565192Z         "name": "Build and qualify standard setup from the unchanged transferable core",
+2026-12-03T11:32:16.6565719Z         "sha256": "265b473db74f8a588134715052a6218932839b61e67ae5a5d4279679ad69b15c",
+2026-12-03T11:32:16.6566110Z         "source_line": 2416,
+2026-12-03T11:32:16.6566339Z         "status": "PASS"
+2026-12-03T11:32:16.6566547Z       },
+2026-12-03T11:32:16.6566718Z       {
+2026-12-03T11:32:16.6566895Z         "errors": [],
+2026-12-03T11:32:16.6567137Z         "identity": "native-local-preinstall:2448",
+2026-12-03T11:32:16.6567446Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6567830Z         "name": "Create the verified complete installer and transferable core",
+2026-12-03T11:32:16.6568337Z         "sha256": "76021bfea5f689db0e263a5b715cc6e5f0ea597b77240c2fb3e5454d128dd0c0",
+2026-12-03T11:32:16.6568744Z         "source_line": 2448,
+2026-12-03T11:32:16.6568976Z         "status": "PASS"
+2026-12-03T11:32:16.6569186Z       },
+2026-12-03T11:32:16.6569356Z       {
+2026-12-03T11:32:16.6569649Z         "errors": [],
+2026-12-03T11:32:16.6569893Z         "identity": "native-local-preinstall:2869",
+2026-12-03T11:32:16.6570201Z         "job": "native-local-preinstall",
+2026-12-03T11:32:16.6570622Z         "name": "Remove only this run's MusicGen egress rules after an interrupted lifecycle",
+2026-12-03T11:32:16.6571161Z         "sha256": "4007075f7520ad7e91221aa3ed4408e5d39d339c998138a8acdea16bb514ae2c",
+2026-12-03T11:32:16.6571557Z         "source_line": 2869,
+2026-12-03T11:32:16.6571785Z         "status": "PASS"
+2026-12-03T11:32:16.6571993Z       }
+2026-12-03T11:32:16.6572163Z     ],
+2026-12-03T11:32:16.6572361Z     "powershell": "7.6.10",
+2026-12-03T11:32:16.6572634Z     "schema": "res02-powershell-parse-only/1",
+2026-12-03T11:32:16.6572933Z     "status": "PASS"
+2026-12-03T11:32:16.6573133Z   },
+2026-12-03T11:32:16.6573320Z   "powershell_exit": 0,
+2026-12-03T11:32:16.6573605Z   "python": "3.11.18 (main, Oct 26 2026, 02:48:47) [GCC 11.4.0]",
+2026-12-03T11:32:16.6573929Z   "python_blocks": [
+2026-12-03T11:32:16.6574138Z     {
+2026-12-03T11:32:16.6574316Z       "index": 1,
+2026-12-03T11:32:16.6574512Z       "lines": 14,
+2026-12-03T11:32:16.6574716Z       "name": "acquire",
+2026-12-03T11:32:16.6575075Z       "sha256": "33d24fbd07c90dc7f206788ecd8b6f246a86eb4137ce409ceb2e119c8bc863bb",
+2026-12-03T11:32:16.6575482Z       "source_line": 878,
+2026-12-03T11:32:16.6575705Z       "status": "PASS"
+2026-12-03T11:32:16.6575906Z     },
+2026-12-03T11:32:16.6576078Z     {
+2026-12-03T11:32:16.6576252Z       "index": 2,
+2026-12-03T11:32:16.6576445Z       "lines": 14,
+2026-12-03T11:32:16.6576658Z       "name": "deriveSbom",
+2026-12-03T11:32:16.6577162Z       "sha256": "22cdaf1a89e23d20b49e6e0436a67251f260d9a9be4c930af82a27300f04c225",
+2026-12-03T11:32:16.6577570Z       "source_line": 979,
+2026-12-03T11:32:16.6577794Z       "status": "PASS"
+2026-12-03T11:32:16.6577994Z     },
+2026-12-03T11:32:16.6578166Z     {
+2026-12-03T11:32:16.6578338Z       "index": 3,
+2026-12-03T11:32:16.6578527Z       "lines": 46,
+2026-12-03T11:32:16.6578739Z       "name": "checkEmbeddedFixtures",
+2026-12-03T11:32:16.6579127Z       "sha256": "340a8ed77ed6953413708190a2f66ecae5b95364ba95b8851de2d5cb74e7b73a",
+2026-12-03T11:32:16.6579652Z       "source_line": 1146,
+2026-12-03T11:32:16.6579880Z       "status": "PASS"
+2026-12-03T11:32:16.6580083Z     },
+2026-12-03T11:32:16.6580249Z     {
+2026-12-03T11:32:16.6580420Z       "index": 4,
+2026-12-03T11:32:16.6580611Z       "lines": 308,
+2026-12-03T11:32:16.6580830Z       "name": "runInstalledTests",
+2026-12-03T11:32:16.6581206Z       "sha256": "7169425bdaa2c31f2911742d4faea1a2019e4c13f7352bea2e16bdea7476b301",
+2026-12-03T11:32:16.6581604Z       "source_line": 1205,
+2026-12-03T11:32:16.6581828Z       "status": "PASS"
+2026-12-03T11:32:16.6582172Z     },
+2026-12-03T11:32:16.6582343Z     {
+2026-12-03T11:32:16.6582525Z       "index": 5,
+2026-12-03T11:32:16.6582721Z       "lines": 10,
+2026-12-03T11:32:16.6582924Z       "name": "verifyWheel",
+2026-12-03T11:32:16.6583287Z       "sha256": "f6e5d5ddc761f4e291f6477302503c0cddeccd603a2c28bbbfba6208f2cd3fa8",
+2026-12-03T11:32:16.6583685Z       "source_line": 1525,
+2026-12-03T11:32:16.6583909Z       "status": "PASS"
+2026-12-03T11:32:16.6584107Z     },
+2026-12-03T11:32:16.6584275Z     {
+2026-12-03T11:32:16.6584446Z       "index": 6,
+2026-12-03T11:32:16.6584641Z       "lines": 16,
+2026-12-03T11:32:16.6584840Z       "name": "acquire",
+2026-12-03T11:32:16.6585190Z       "sha256": "600d072649755edd5e9919197e9eb0c25a85e77e5aef87a746739af24093ed77",
+2026-12-03T11:32:16.6585580Z       "source_line": 2153,
+2026-12-03T11:32:16.6585803Z       "status": "PASS"
+2026-12-03T11:32:16.6586002Z     },
+2026-12-03T11:32:16.6586183Z     {
+2026-12-03T11:32:16.6586355Z       "index": 7,
+2026-12-03T11:32:16.6586550Z       "lines": 54,
+2026-12-03T11:32:16.6586756Z       "name": "probe",
+2026-12-03T11:32:16.6587106Z       "sha256": "e5265da3ec74037fd4c28d67ac349c32cb242452cfc118f294f3330f6a6c7206",
+2026-12-03T11:32:16.6587498Z       "source_line": 2217,
+2026-12-03T11:32:16.6587727Z       "status": "PASS"
+2026-12-03T11:32:16.6587923Z     },
+2026-12-03T11:32:16.6588090Z     {
+2026-12-03T11:32:16.6588261Z       "index": 8,
+2026-12-03T11:32:16.6588450Z       "lines": 373,
+2026-12-03T11:32:16.6588652Z       "name": "deliver",
+2026-12-03T11:32:16.6588999Z       "sha256": "a8dbfa68edcc4c46027c56df53354c9e9cbd06d3bac88fdbe1c80328df81555e",
+2026-12-03T11:32:16.6589512Z       "source_line": 2456,
+2026-12-03T11:32:16.6589738Z       "status": "PASS"
+2026-12-03T11:32:16.6589934Z     }
+2026-12-03T11:32:16.6590106Z   ],
+2026-12-03T11:32:16.6590319Z   "schema": "res02-carr-inline-syntax/1",
+2026-12-03T11:32:16.6590668Z   "source_commit": "fca5b9d91673840b4692de9b167081b21a7c68ac",
+2026-12-03T11:32:16.6590994Z   "status": "PASS",
+2026-12-03T11:32:16.6591286Z   "workflow_commit": "83eed86beff263686ea17fe27563b9132c5df41e",
+2026-12-03T11:32:16.6591771Z   "workflow_sha256": "0018535f1ff4a287d5778aaa8ba70012e2499d670dd719e6adf3cde1893bc0c2"
+2026-12-03T11:32:16.6592184Z }
+2026-12-03T11:32:16.6592292Z 
+2026-12-03T11:32:16.6694795Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T11:32:16.6695249Z with:
+2026-12-03T11:32:16.6695490Z   name: carr-inline-syntax-e1bcf2c-47091516818
+2026-12-03T11:32:16.6695803Z   path: inline-syntax-results/
+2026-12-03T11:32:16.6696060Z   if-no-files-found: error
+2026-12-03T11:32:16.6696292Z   retention-days: 7
+2026-12-03T11:32:16.6696514Z   compression-level: 6
+2026-12-03T11:32:16.6696729Z   overwrite: false
+2026-12-03T11:32:16.6696941Z   include-hidden-files: false
+2026-12-03T11:32:16.6697176Z   archive: true
+2026-12-03T11:32:16.6697367Z env:
+2026-12-03T11:32:16.6697623Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:16.6698059Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:32:16.6698502Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:16.6698886Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:16.6699319Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:32:16.6699909Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:32:16.6700241Z ##[endgroup]
+2026-12-03T11:32:16.8287808Z With the provided path, there will be 3 files uploaded
+2026-12-03T11:32:16.8292494Z Artifact name is valid!
+2026-12-03T11:32:16.8293454Z Root directory input is valid!
+2026-12-03T11:32:17.1981598Z Uploading artifact: carr-inline-syntax-e1bcf2c-47091516818.zip
+2026-12-03T11:32:17.2021982Z Beginning upload of artifact content to blob storage
+2026-12-03T11:32:17.5184997Z Uploaded bytes 12816
+2026-12-03T11:32:17.5913067Z Finished uploading artifact content to blob storage!
+2026-12-03T11:32:17.5914357Z SHA256 digest of uploaded artifact is afd2c5b6b93c20f0a84b577f334deddb2c7d8121f1c7e6d35279ce93f853c31e
+2026-12-03T11:32:17.5916182Z Finalizing artifact upload
+2026-12-03T11:32:18.1836169Z Artifact carr-inline-syntax-e1bcf2c-47091516818 successfully finalized. Artifact ID 15713162088
+2026-12-03T11:32:18.1838088Z Artifact carr-inline-syntax-e1bcf2c-47091516818 has been successfully uploaded! Final size is 12816 bytes. Artifact ID is 15713162088
+2026-12-03T11:32:18.1841111Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47091516818/artifacts/15713162088
+2026-12-03T11:32:18.2026025Z Post job cleanup.
+2026-12-03T11:32:18.3452704Z Post job cleanup.
+2026-12-03T11:32:18.4476405Z [command]/usr/bin/git version
+2026-12-03T11:32:18.4525395Z git version 2.56.1
+2026-12-03T11:32:18.4568375Z Temporarily overriding HOME='/home/runner/work/_temp/a4876343-cd24-4453-8913-76be04d5d41f' before making global git config changes
+2026-12-03T11:32:18.4572553Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:32:18.4575695Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T11:32:18.4616101Z Removing SSH command configuration
+2026-12-03T11:32:18.4624633Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:32:18.4668909Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:32:18.4994072Z Removing HTTP extra header
+2026-12-03T11:32:18.5001644Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:32:18.5048331Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:32:18.5386349Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:32:18.5395314Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:32:18.5441949Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:32:18.5883444Z Cleaning up orphan processes

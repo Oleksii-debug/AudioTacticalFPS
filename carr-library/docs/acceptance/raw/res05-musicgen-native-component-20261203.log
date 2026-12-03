@@ -1,0 +1,1351 @@
+﻿2026-12-03T11:29:37.8525433Z Current runner version: '2.338.2'
+2026-12-03T11:29:37.8552602Z ##[group]Runner Image Provisioner
+2026-12-03T11:29:37.8553462Z Hosted Compute Agent
+2026-12-03T11:29:37.8554060Z Version: 20261111.635
+2026-12-03T11:29:37.8554736Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:29:37.8555530Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:29:37.8556297Z Worker ID: {0c6ee290-4724-44ce-b1db-7d55c29204ec}
+2026-12-03T11:29:37.8557098Z Region: northcentralus
+2026-12-03T11:29:37.8557706Z Cloud: Azure
+2026-12-03T11:29:37.8558262Z ##[endgroup]
+2026-12-03T11:29:37.8559525Z ##[group]Operating System
+2026-12-03T11:29:37.8560186Z Microsoft Windows Server 2022
+2026-12-03T11:29:37.8560904Z 10.0.20348
+2026-12-03T11:29:37.8561434Z Datacenter
+2026-12-03T11:29:37.8561990Z ##[endgroup]
+2026-12-03T11:29:37.8562579Z ##[group]Runner Image
+2026-12-03T11:29:37.8563219Z Image: windows-2022
+2026-12-03T11:29:37.8563813Z Version: 20261123.376.1
+2026-12-03T11:29:37.8565353Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T11:29:37.8567280Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T11:29:37.8568375Z ##[endgroup]
+2026-12-03T11:29:37.8569699Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:29:37.8571506Z Actions: read
+2026-12-03T11:29:37.8572116Z Contents: write
+2026-12-03T11:29:37.8572681Z Metadata: read
+2026-12-03T11:29:37.8573279Z ##[endgroup]
+2026-12-03T11:29:37.8575289Z Secret source: Actions
+2026-12-03T11:29:37.8576231Z Cache mode: write
+2026-12-03T11:29:37.8576944Z Prepare workflow directory
+2026-12-03T11:29:37.8903388Z Prepare all required actions
+2026-12-03T11:29:37.8964568Z Getting action download info
+2026-12-03T11:29:38.2515654Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:29:38.3394492Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:29:38.4410256Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-03T11:29:38.6984817Z Complete job name: native-musicgen
+2026-12-03T11:29:38.8433691Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:29:38.8434648Z with:
+2026-12-03T11:29:38.8434975Z   ref: 9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3
+2026-12-03T11:29:38.8435405Z   persist-credentials: false
+2026-12-03T11:29:38.8435795Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:29:38.8438953Z   token: ***
+2026-12-03T11:29:38.8439251Z   ssh-strict: true
+2026-12-03T11:29:38.8439555Z   ssh-user: git
+2026-12-03T11:29:38.8439845Z   clean: true
+2026-12-03T11:29:38.8440147Z   sparse-checkout-cone-mode: true
+2026-12-03T11:29:38.8440512Z   fetch-depth: 1
+2026-12-03T11:29:38.8440800Z   fetch-tags: false
+2026-12-03T11:29:38.8441129Z   show-progress: true
+2026-12-03T11:29:38.8441435Z   lfs: false
+2026-12-03T11:29:38.8441713Z   submodules: false
+2026-12-03T11:29:38.8442038Z   set-safe-directory: true
+2026-12-03T11:29:38.8442386Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:29:38.8442911Z env:
+2026-12-03T11:29:38.8443216Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:29:38.8443581Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:29:38.8443922Z   PYTHONUTF8: 1
+2026-12-03T11:29:38.8444212Z   OMP_NUM_THREADS: 2
+2026-12-03T11:29:38.8444512Z   MKL_NUM_THREADS: 2
+2026-12-03T11:29:38.8444820Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:29:38.8445140Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:29:38.8445436Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:29:38.8445784Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:29:38.8446139Z   DO_NOT_TRACK: 1
+2026-12-03T11:29:38.8446429Z ##[endgroup]
+2026-12-03T11:29:38.9856423Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:29:38.9859432Z ##[group]Getting Git version info
+2026-12-03T11:29:38.9863856Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T11:29:39.0417095Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T11:29:39.3072446Z git version 2.56.1.windows.1
+2026-12-03T11:29:39.3101340Z ##[endgroup]
+2026-12-03T11:29:39.3112750Z Temporarily overriding HOME='D:\a\_temp\f86340c7-ecb6-4e5a-aff7-abd3bc829de8' before making global git config changes
+2026-12-03T11:29:39.3113727Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:29:39.3120866Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:29:39.3608770Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T11:29:39.3611891Z ##[group]Determining repository object format
+2026-12-03T11:29:39.3613377Z ##[endgroup]
+2026-12-03T11:29:39.3614102Z ##[group]Initializing the repository
+2026-12-03T11:29:39.3620899Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:29:39.4162631Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T11:29:39.4189555Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:29:39.4659642Z ##[endgroup]
+2026-12-03T11:29:39.4660304Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:29:39.4669223Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T11:29:39.4902821Z ##[endgroup]
+2026-12-03T11:29:39.4903995Z ##[group]Setting up auth
+2026-12-03T11:29:39.4904845Z Removing SSH command configuration
+2026-12-03T11:29:39.4910468Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:29:39.5136503Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:29:40.5952225Z Removing HTTP extra header
+2026-12-03T11:29:40.5962373Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:29:40.6222626Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:29:41.0145693Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:29:41.0153483Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:29:41.0382050Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:29:41.4248795Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T11:29:41.4491339Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:41.4725286Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:41.4989817Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:41.5214857Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:41.5438788Z ##[endgroup]
+2026-12-03T11:29:41.5439206Z ##[group]Fetching the repository
+2026-12-03T11:29:41.5447717Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3
+2026-12-03T11:29:43.6322092Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:29:43.6322717Z  * branch            9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3 -> FETCH_HEAD
+2026-12-03T11:29:43.6355605Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3^{object}
+2026-12-03T11:29:43.6614254Z 9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3
+2026-12-03T11:29:43.6633372Z ##[endgroup]
+2026-12-03T11:29:43.6633812Z ##[group]Determining the checkout info
+2026-12-03T11:29:43.6634391Z ##[endgroup]
+2026-12-03T11:29:43.6641628Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T11:29:43.6913034Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:29:43.7133049Z ##[group]Checking out the ref
+2026-12-03T11:29:43.7139455Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3
+2026-12-03T11:29:44.3012959Z Note: switching to '9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3'.
+2026-12-03T11:29:44.3013897Z 
+2026-12-03T11:29:44.3014135Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:29:44.3014673Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:29:44.3015233Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:29:44.3015582Z 
+2026-12-03T11:29:44.3015846Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:29:44.3016369Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:29:44.3016688Z 
+2026-12-03T11:29:44.3016809Z   git switch -c <new-branch-name>
+2026-12-03T11:29:44.3017058Z 
+2026-12-03T11:29:44.3017173Z Or undo this operation with:
+2026-12-03T11:29:44.3017373Z 
+2026-12-03T11:29:44.3017476Z   git switch -
+2026-12-03T11:29:44.3017611Z 
+2026-12-03T11:29:44.3018786Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:29:44.3019205Z 
+2026-12-03T11:29:44.3019592Z HEAD is now at 9a31f57 Use the same valid fixed ZIP epoch in the Windows MusicGen builder and job
+2026-12-03T11:29:44.3119179Z ##[endgroup]
+2026-12-03T11:29:44.3445883Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T11:29:44.3657828Z 9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3
+2026-12-03T11:29:44.3681355Z ##[group]Removing auth
+2026-12-03T11:29:44.3681694Z Removing SSH command configuration
+2026-12-03T11:29:44.3688154Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:29:44.3915263Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:29:44.7797047Z Removing HTTP extra header
+2026-12-03T11:29:44.7807405Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:29:44.8047500Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:29:45.1868062Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:29:45.1880570Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:29:45.2083289Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:29:45.2084718Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:29:45.2085798Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:29:45.2086202Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:29:45.2108360Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:29:45.2309526Z D:\a\_temp\git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:45.2335314Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-b6ceef14\-9fa7\-430e\-b0de\-6c62d0250ac3\.config
+2026-12-03T11:29:45.2562868Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:29:45.2761990Z D:\a\_temp\git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:45.2787824Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b6ceef14\-9fa7\-430e\-b0de\-6c62d0250ac3\.config
+2026-12-03T11:29:45.3015232Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:29:45.3216111Z /github/runner_temp/git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:45.3241682Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b6ceef14\-9fa7\-430e\-b0de\-6c62d0250ac3\.config
+2026-12-03T11:29:45.3493557Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:29:45.3698045Z /github/runner_temp/git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config
+2026-12-03T11:29:45.3721090Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b6ceef14\-9fa7\-430e\-b0de\-6c62d0250ac3\.config
+2026-12-03T11:29:45.3946650Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:29:45.8110709Z Removing credentials config 'D:\a\_temp\git-credentials-b6ceef14-9fa7-430e-b0de-6c62d0250ac3.config'
+2026-12-03T11:29:45.8119368Z ##[endgroup]
+2026-12-03T11:29:45.8408111Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:29:45.8408465Z with:
+2026-12-03T11:29:45.8408616Z   python-version: 3.11
+2026-12-03T11:29:45.8408794Z   architecture: x64
+2026-12-03T11:29:45.8408948Z   check-latest: false
+2026-12-03T11:29:45.8410994Z   token: ***
+2026-12-03T11:29:45.8411243Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:29:45.8411575Z   update-environment: true
+2026-12-03T11:29:45.8411753Z   allow-prereleases: false
+2026-12-03T11:29:45.8411909Z   freethreaded: false
+2026-12-03T11:29:45.8412065Z env:
+2026-12-03T11:29:45.8412196Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:29:45.8412381Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:29:45.8412548Z   PYTHONUTF8: 1
+2026-12-03T11:29:45.8412680Z   OMP_NUM_THREADS: 2
+2026-12-03T11:29:45.8412828Z   MKL_NUM_THREADS: 2
+2026-12-03T11:29:45.8412970Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:29:45.8413125Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:29:45.8413302Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:29:45.8413471Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:29:45.8413645Z   DO_NOT_TRACK: 1
+2026-12-03T11:29:45.8413783Z ##[endgroup]
+2026-12-03T11:29:45.9475893Z ##[group]Installed versions
+2026-12-03T11:29:45.9580494Z Successfully set up CPython (3.11.9)
+2026-12-03T11:29:45.9580944Z ##[endgroup]
+2026-12-03T11:29:45.9766378Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:29:45.9766927Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:29:45.9767242Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'res05-musicgen-windows-0f16'[0m
+2026-12-03T11:29:45.9767553Z [36;1m$evidence = Join-Path $work 'evidence'[0m
+2026-12-03T11:29:45.9767873Z [36;1mNew-Item -ItemType Directory -Path $evidence -Force | Out-Null[0m
+2026-12-03T11:29:45.9768230Z [36;1m"RES05_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:29:45.9768618Z [36;1m"RES05_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:29:45.9769079Z [36;1m"RES05_COMPONENT=$(Join-Path $work 'component')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:29:45.9769411Z [36;1m$code = @'[0m
+2026-12-03T11:29:45.9769615Z [36;1mimport hashlib,json,os,pathlib,subprocess,sys[0m
+2026-12-03T11:29:45.9769856Z [36;1mroot=pathlib.Path.cwd()[0m
+2026-12-03T11:29:45.9770072Z [36;1mdef git(*args):[0m
+2026-12-03T11:29:45.9770364Z [36;1m    return subprocess.check_output(['git',*args],text=True,encoding='utf-8').strip()[0m
+2026-12-03T11:29:45.9770740Z [36;1massert git('rev-parse','HEAD') == os.environ['GITHUB_SHA'][0m
+2026-12-03T11:29:45.9770985Z [36;1mpins={[0m
+2026-12-03T11:29:45.9771248Z [36;1m  'src/carr_library/audio/music.py':'f94ab4b71aee2a040a6b71dcb285deeb5b432602',[0m
+2026-12-03T11:29:45.9771683Z [36;1m  'src/carr_library/audio/model_manifest.py':'eab98831cfabcb7b097cf30dfbd29cd3ddf31799',[0m
+2026-12-03T11:29:45.9772127Z [36;1m  'src/carr_library/audio/engines.py':'dcc94b74cb4462f15cd8c6f66054440e13ac396c',[0m
+2026-12-03T11:29:45.9772540Z [36;1m  'src/carr_library/audio/ffmpeg.py':'7fa1564461d3fb3feff29eeef2f02e35f38b5c0e',[0m
+2026-12-03T11:29:45.9772835Z [36;1m}[0m
+2026-12-03T11:29:45.9772995Z [36;1mfor path,expected in pins.items():[0m
+2026-12-03T11:29:45.9773207Z [36;1m    raw=(root/path).read_bytes()[0m
+2026-12-03T11:29:45.9773541Z [36;1m    assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,path[0m
+2026-12-03T11:29:45.9773982Z [36;1mfiles=['musicgen_qualification.py','check_musicgen_qualification_measurement.py',[0m
+2026-12-03T11:29:45.9774398Z [36;1m       'prepare_windows_musicgen_runtime.py','check_windows_musicgen_runtime.py',[0m
+2026-12-03T11:29:45.9774788Z [36;1m       'package_windows_musicgen_runtime.py','check_musicgen_runtime_pack.py',[0m
+2026-12-03T11:29:45.9775158Z [36;1m       'store_musicgen_runtime.py','check_musicgen_runtime_storage.py'][0m
+2026-12-03T11:29:45.9775433Z [36;1mfor name in files:[0m
+2026-12-03T11:29:45.9775609Z [36;1m    path=root/'scripts'/name[0m
+2026-12-03T11:29:45.9775831Z [36;1m    compile(path.read_bytes(),str(path),'exec')[0m
+2026-12-03T11:29:45.9776259Z [36;1mproof={'schema':'res05-windows-musicgen-source/1','source_commit':git('rev-parse','HEAD'),[0m
+2026-12-03T11:29:45.9776776Z [36;1m       'source_tree':git('rev-parse','HEAD^{tree}'),'product_tree':git('rev-parse','HEAD:carr-library'),[0m
+2026-12-03T11:29:45.9777203Z [36;1m       'consumer_git_blobs':pins,'compiled_scripts':files,'compile':'PASS',[0m
+2026-12-03T11:29:45.9777541Z [36;1m       'native_inference':'NOT_RUN','shipping':'NOT_APPROVED'}[0m
+2026-12-03T11:29:45.9777950Z [36;1mpathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T11:29:45.9778323Z [36;1mprint(json.dumps(proof,sort_keys=True))[0m
+2026-12-03T11:29:45.9778531Z [36;1m'@[0m
+2026-12-03T11:29:45.9778748Z [36;1m$code | python -I -B -X utf8 - (Join-Path $evidence 'source.json')[0m
+2026-12-03T11:29:45.9779048Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:45.9930493Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:29:45.9930777Z env:
+2026-12-03T11:29:45.9930928Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:29:45.9931122Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:29:45.9932654Z   PYTHONUTF8: 1
+2026-12-03T11:29:45.9932828Z   OMP_NUM_THREADS: 2
+2026-12-03T11:29:45.9933476Z   MKL_NUM_THREADS: 2
+2026-12-03T11:29:45.9933626Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:29:45.9933788Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:29:45.9933938Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:29:45.9934111Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:29:45.9934291Z   DO_NOT_TRACK: 1
+2026-12-03T11:29:45.9934504Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:45.9934870Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:29:45.9935205Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:45.9935502Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:45.9935791Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:45.9936028Z ##[endgroup]
+2026-12-03T11:29:47.4119478Z {"compile": "PASS", "compiled_scripts": ["musicgen_qualification.py", "check_musicgen_qualification_measurement.py", "prepare_windows_musicgen_runtime.py", "check_windows_musicgen_runtime.py", "package_windows_musicgen_runtime.py", "check_musicgen_runtime_pack.py", "store_musicgen_runtime.py", "check_musicgen_runtime_storage.py"], "consumer_git_blobs": {"src/carr_library/audio/engines.py": "dcc94b74cb4462f15cd8c6f66054440e13ac396c", "src/carr_library/audio/ffmpeg.py": "7fa1564461d3fb3feff29eeef2f02e35f38b5c0e", "src/carr_library/audio/model_manifest.py": "eab98831cfabcb7b097cf30dfbd29cd3ddf31799", "src/carr_library/audio/music.py": "f94ab4b71aee2a040a6b71dcb285deeb5b432602"}, "native_inference": "NOT_RUN", "product_tree": "d33d0b28b5701fce711e8000661be157f1e1b1e4", "schema": "res05-windows-musicgen-source/1", "shipping": "NOT_APPROVED", "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3", "source_tree": "c3f7934dd033f9ed8c98c0b4f9dd2a7902accbca"}
+2026-12-03T11:29:47.4695836Z ##[group]Run python -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py observe-vendor --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'vendor-observation.log')
+2026-12-03T11:29:47.4697334Z [36;1mpython -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py observe-vendor --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'vendor-observation.log')[0m
+2026-12-03T11:29:47.4698108Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:47.4728303Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:29:47.4728571Z env:
+2026-12-03T11:29:47.4728717Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:29:47.4728906Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:29:47.4729087Z   PYTHONUTF8: 1
+2026-12-03T11:29:47.4729276Z   OMP_NUM_THREADS: 2
+2026-12-03T11:29:47.4729437Z   MKL_NUM_THREADS: 2
+2026-12-03T11:29:47.4729586Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:29:47.4729743Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:29:47.4729905Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:29:47.4730077Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:29:47.4730254Z   DO_NOT_TRACK: 1
+2026-12-03T11:29:47.4730458Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:47.4730799Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:29:47.4731201Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:47.4731501Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:47.4731791Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:47.4732062Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:29:47.4732357Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:29:47.4732673Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:29:47.4732918Z ##[endgroup]
+2026-12-03T11:29:50.1497495Z {"execution": "NOT_RUN", "extraction": "NOT_RUN", "metadata": {"asset_id": 133541911, "bytes": 39510453, "name": "ffmpeg-win_amd64.tar.gz", "repository": "PyAV-Org/pyav-ffmpeg", "source_commit": "24c41af9a91e8abd3d3551a221bb049e221a779b", "tag": "6.0.0-1", "tag_object": "f0fb167569f2429566fc3089e78f0e3bba513e7e", "updated_at": "2023-11-02T06:30:55Z", "upstream_digest": null, "url": "https://github.com/PyAV-Org/pyav-ffmpeg/releases/download/6.0.0-1/ffmpeg-win_amd64.tar.gz"}, "observed": {"bytes": 39510453, "sha256": "0868cf987e736608f36ad3e3e88b115e326bafb5f2e4318d6796bd8a52c4c1dd"}, "schema": "res05-pyav11-windows-vendor-observation/1", "sha256_authority": "observed-only", "shipping": "NOT_APPROVED", "status": "OBSERVED"}
+2026-12-03T11:29:50.1980957Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:29:50.1981314Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:29:50.1981610Z [36;1m$controller = Join-Path $env:RES05_WORK 'application-controller'[0m
+2026-12-03T11:29:50.1981941Z [36;1m$wheels = Join-Path $env:RES05_WORK 'application-wheels'[0m
+2026-12-03T11:29:50.1982289Z [36;1m$built = Join-Path $env:RES05_WORK 'first-party-wheel'[0m
+2026-12-03T11:29:50.1982626Z [36;1mNew-Item -ItemType Directory -Path $wheels,$built -Force | Out-Null[0m
+2026-12-03T11:29:50.1982968Z [36;1mpython -I -B -X utf8 -m venv --copies $controller[0m
+2026-12-03T11:29:50.1983250Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1983527Z [36;1m$python = Join-Path $controller 'Scripts/python.exe'[0m
+2026-12-03T11:29:50.1984056Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'[0m
+2026-12-03T11:29:50.1984603Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1985188Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheels[0m
+2026-12-03T11:29:50.1985762Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1986383Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile --require-hashes --find-links $wheels -r packaging/windows-semantic-cp311.lock[0m
+2026-12-03T11:29:50.1986980Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1987419Z [36;1mpython -I -B -X utf8 -m pip --isolated --disable-pip-version-check wheel --no-build-isolation --no-deps --wheel-dir $built .[0m
+2026-12-03T11:29:50.1987894Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1988179Z [36;1m$app = @(Get-ChildItem -LiteralPath $built -Filter '*.whl')[0m
+2026-12-03T11:29:50.1988551Z [36;1mif ($app.Count -ne 1) { throw 'Expected exactly one first-party application wheel.' }[0m
+2026-12-03T11:29:50.1989095Z [36;1m& $python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-compile $app[0].FullName[0m
+2026-12-03T11:29:50.1989547Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1989798Z [36;1m& $python -I -B -X utf8 -m pip check[0m
+2026-12-03T11:29:50.1990031Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1990344Z [36;1m"RES05_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:29:50.1990720Z [36;1m$base = & $python -I -B -X utf8 -c 'import sys; print(sys._base_executable)'[0m
+2026-12-03T11:29:50.1991017Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:29:50.1991320Z [36;1m"RES05_APP_BASE=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:29:50.2019853Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:29:50.2020115Z env:
+2026-12-03T11:29:50.2020261Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:29:50.2020446Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:29:50.2020617Z   PYTHONUTF8: 1
+2026-12-03T11:29:50.2020887Z   OMP_NUM_THREADS: 2
+2026-12-03T11:29:50.2021036Z   MKL_NUM_THREADS: 2
+2026-12-03T11:29:50.2021204Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:29:50.2021361Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:29:50.2021509Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:29:50.2021690Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:29:50.2021862Z   DO_NOT_TRACK: 1
+2026-12-03T11:29:50.2022063Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:50.2022411Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:29:50.2022749Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:50.2024338Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:50.2024700Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:29:50.2024978Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:29:50.2025267Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:29:50.2025598Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:29:50.2025844Z ##[endgroup]
+2026-12-03T11:29:56.5040381Z Collecting setuptools==84.2.1
+2026-12-03T11:29:56.6332058Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T11:29:56.6738452Z Collecting wheel==0.48.0
+2026-12-03T11:29:56.6777382Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T11:29:56.7116464Z Collecting packaging<27,>=25
+2026-12-03T11:29:56.7166258Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T11:29:56.7346244Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T11:29:56.8240629Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-03T11:29:56.8278071Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T11:29:56.8436148Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:29:56.9710958Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T11:29:56.9716074Z   Attempting uninstall: setuptools
+2026-12-03T11:29:56.9730251Z     Found existing installation: setuptools 65.5.0
+2026-12-03T11:29:57.2330427Z     Uninstalling setuptools-65.5.0:
+2026-12-03T11:29:57.2742056Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T11:29:58.3185345Z 
+2026-12-03T11:29:58.3192771Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T11:29:59.4564175Z Collecting comtypes==1.5.0 (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T11:29:59.5806718Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T11:29:59.6887666Z Collecting defusedxml==0.7.1 (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T11:29:59.7016024Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:29:59.7448339Z Collecting annotated-doc==0.0.7 (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T11:29:59.7490891Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T11:29:59.7796087Z Collecting annotated-types==0.8.0 (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T11:29:59.7838701Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T11:29:59.8305783Z Collecting anyio==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T11:29:59.8412449Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T11:29:59.9006708Z Collecting certifi==2026.11.20 (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T11:29:59.9051117Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T11:30:00.0484347Z Collecting charset-normalizer==3.5.3 (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T11:30:00.0535870Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T11:30:00.0953589Z Collecting colorama==0.4.6 (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T11:30:00.0996753Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:30:00.1824377Z Collecting fastembed==0.9.1 (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T11:30:00.1883176Z   Downloading fastembed-0.9.1-py3-none-any.whl (150 kB)
+2026-12-03T11:30:00.2324688Z Collecting filelock==3.29.0 (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T11:30:00.2364758Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T11:30:00.2703619Z Collecting flatbuffers==25.12.19 (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T11:30:00.2746463Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+2026-12-03T11:30:00.3105253Z Collecting fsspec==2026.9.0 (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T11:30:00.3177192Z   Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T11:30:00.3592474Z Collecting h11==0.16.0 (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T11:30:00.3637352Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T11:30:00.4202898Z Collecting hf-xet==1.8.0 (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T11:30:00.4319217Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-03T11:30:00.4856570Z      ---------------------------------------- 3.9/3.9 MB 77.6 MB/s  0:00:00
+2026-12-03T11:30:00.5138037Z Collecting httpcore==1.0.9 (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T11:30:00.5179845Z   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T11:30:00.5674037Z Collecting httpx==0.28.1 (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T11:30:00.5750585Z   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-03T11:30:00.6315256Z Collecting huggingface-hub==1.16.1 (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T11:30:00.6432302Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T11:30:00.6664744Z      ---------------------------------------- 668.2/668.2 kB 13.1 MB/s  0:00:00
+2026-12-03T11:30:00.7030011Z Collecting idna==3.20 (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T11:30:00.7107546Z   Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T11:30:00.7563886Z Collecting loguru==0.7.3 (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T11:30:00.7619064Z   Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+2026-12-03T11:30:00.9652827Z Collecting lxml==6.1.3 (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T11:30:00.9720898Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T11:30:01.0063140Z      ---------------------------------------- 4.0/4.0 MB 121.6 MB/s  0:00:00
+2026-12-03T11:30:01.0305186Z Collecting markdown-it-py==4.3.0 (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T11:30:01.0381928Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T11:30:01.0712312Z Collecting mdurl==0.1.2 (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T11:30:01.0752757Z   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T11:30:01.1403377Z Collecting mmh3==5.3.1 (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T11:30:01.1450736Z   Downloading mmh3-5.3.1-cp311-cp311-win_amd64.whl (41 kB)
+2026-12-03T11:30:01.3063125Z Collecting numpy==2.3.5 (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T11:30:01.3148817Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-03T11:30:01.3983271Z      ---------------------------------------- 13.1/13.1 MB 136.3 MB/s  0:00:00
+2026-12-03T11:30:01.4894162Z Collecting onnxruntime==1.32.0 (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T11:30:01.4967132Z   Downloading onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (16.7 MB)
+2026-12-03T11:30:01.5882869Z      ---------------------------------------- 16.7/16.7 MB 174.8 MB/s  0:00:00
+2026-12-03T11:30:01.6093448Z Collecting packaging==26.4 (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T11:30:01.6115834Z   Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:30:01.7741037Z Collecting pillow==13.0.0 (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T11:30:01.7831274Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T11:30:01.8327516Z      ---------------------------------------- 7.3/7.3 MB 149.3 MB/s  0:00:00
+2026-12-03T11:30:01.8777761Z Collecting platformdirs==4.10.0 (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T11:30:01.8858332Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T11:30:02.0166125Z Collecting protobuf==7.36.2 (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T11:30:02.0217296Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+2026-12-03T11:30:02.0668887Z Collecting py-rust-stemmers==0.1.8 (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T11:30:02.0717987Z   Downloading py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (208 kB)
+2026-12-03T11:30:02.1694057Z Collecting pydantic==2.14.4 (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T11:30:02.1744893Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T11:30:02.7444415Z Collecting pydantic-core==2.50.5 (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T11:30:02.7518325Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-03T11:30:02.7759530Z      ---------------------------------------- 2.3/2.3 MB 64.8 MB/s  0:00:00
+2026-12-03T11:30:02.7998078Z Collecting pygments==2.21.0 (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T11:30:02.8047599Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T11:30:02.8261354Z      ---------------------------------------- 1.3/1.3 MB 65.9 MB/s  0:00:00
+2026-12-03T11:30:02.8524585Z Collecting pypdf==7.1.1 (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T11:30:02.8571825Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T11:30:02.9500319Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T11:30:02.9564441Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T11:30:02.9864885Z      ---------------------------------------- 3.9/3.9 MB 116.9 MB/s  0:00:00
+2026-12-03T11:30:03.0117180Z Collecting python-docx==1.2.0 (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T11:30:03.0170135Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T11:30:03.0723878Z Collecting pyyaml==6.0.4 (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T11:30:03.0779872Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-03T11:30:03.1178252Z Collecting requests==2.34.2 (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T11:30:03.1222660Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-03T11:30:03.1678941Z Collecting rich==15.0.0 (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T11:30:03.1774560Z   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T11:30:03.4614657Z Collecting shellingham==1.5.4 (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T11:30:03.4658038Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T11:30:03.6085175Z Collecting tokenizers==0.23.3 (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T11:30:03.6154104Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+2026-12-03T11:30:03.6560469Z      ---------------------------------------- 2.9/2.9 MB 84.2 MB/s  0:00:00
+2026-12-03T11:30:03.6863351Z Collecting tqdm==4.70.1 (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T11:30:03.6908598Z   Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T11:30:03.7362950Z Collecting typer==0.29.3 (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T11:30:03.7407739Z   Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T11:30:03.7751337Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T11:30:03.7796440Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T11:30:03.8141708Z Collecting typing-inspection==0.4.5 (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T11:30:03.8182283Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T11:30:03.8528802Z Collecting urllib3==2.8.0 (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T11:30:03.8573929Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T11:30:03.8906026Z Collecting win32-setctime==1.2.1 (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T11:30:03.8951632Z   Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+2026-12-03T11:30:03.9406101Z Collecting wxpython==4.2.4 (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T11:30:03.9468568Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T11:30:04.0284305Z      ---------------------------------------- 16.5/16.5 MB 208.7 MB/s  0:00:00
+2026-12-03T11:30:04.0641495Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T11:30:04.0685158Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T11:30:04.1034386Z Collecting pylatexenc==2.11 (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T11:30:04.1077998Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T11:30:04.1540096Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T11:30:04.1604090Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T11:30:04.3158336Z Collecting cryptography==50.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T11:30:04.3217191Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T11:30:04.3501207Z      ---------------------------------------- 3.8/3.8 MB 222.7 MB/s  0:00:00
+2026-12-03T11:30:04.4606826Z Collecting cffi==2.1.1 (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T11:30:04.4661109Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T11:30:04.4990644Z Collecting pycparser==3.12 (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T11:30:04.5031394Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T11:30:04.5372916Z Collecting py3langid==0.4.0 (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T11:30:04.5448662Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-12-03T11:30:04.6428419Z      ---------------------------------------- 4.6/4.6 MB 46.2 MB/s  0:00:00
+2026-12-03T11:30:04.6669665Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T11:30:04.6674777Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T11:30:04.6683041Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\annotated_doc-0.0.7-py3-none-any.whl
+2026-12-03T11:30:04.6688538Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\annotated_types-0.8.0-py3-none-any.whl
+2026-12-03T11:30:04.6695412Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\anyio-4.16.0-py3-none-any.whl
+2026-12-03T11:30:04.6701036Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\certifi-2026.11.20-py3-none-any.whl
+2026-12-03T11:30:04.6706927Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6712309Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-03T11:30:04.6717888Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\fastembed-0.9.1-py3-none-any.whl
+2026-12-03T11:30:04.6723197Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\filelock-3.29.0-py3-none-any.whl
+2026-12-03T11:30:04.6728300Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\flatbuffers-25.12.19-py2.py3-none-any.whl
+2026-12-03T11:30:04.6734050Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\fsspec-2026.9.0-py3-none-any.whl
+2026-12-03T11:30:04.6738952Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\h11-0.16.0-py3-none-any.whl
+2026-12-03T11:30:04.6759377Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\hf_xet-1.8.0-cp38-abi3-win_amd64.whl
+2026-12-03T11:30:04.6764186Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\httpcore-1.0.9-py3-none-any.whl
+2026-12-03T11:30:04.6770036Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\httpx-0.28.1-py3-none-any.whl
+2026-12-03T11:30:04.6778863Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\huggingface_hub-1.16.1-py3-none-any.whl
+2026-12-03T11:30:04.6784132Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\idna-3.20-py3-none-any.whl
+2026-12-03T11:30:04.6789333Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\loguru-0.7.3-py3-none-any.whl
+2026-12-03T11:30:04.6809030Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6815009Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\markdown_it_py-4.3.0-py3-none-any.whl
+2026-12-03T11:30:04.6820203Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\mdurl-0.1.2-py3-none-any.whl
+2026-12-03T11:30:04.6825446Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\mmh3-5.3.1-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6873488Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6929574Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6935352Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\packaging-26.4-py3-none-any.whl
+2026-12-03T11:30:04.6964883Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6970246Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T11:30:04.6977030Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\protobuf-7.36.2-cp310-abi3-win_amd64.whl
+2026-12-03T11:30:04.6982725Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.6988917Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pydantic-2.14.4-py3-none-any.whl
+2026-12-03T11:30:04.7002891Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.7012663Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-03T11:30:04.7018782Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T11:30:04.7036776Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T11:30:04.7042586Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T11:30:04.7048010Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pyyaml-6.0.4-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.7053288Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\requests-2.34.2-py3-none-any.whl
+2026-12-03T11:30:04.7060367Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\rich-15.0.0-py3-none-any.whl
+2026-12-03T11:30:04.7065708Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\shellingham-1.5.4-py2.py3-none-any.whl
+2026-12-03T11:30:04.7080884Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\tokenizers-0.23.3-cp310-abi3-win_amd64.whl
+2026-12-03T11:30:04.7086132Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\tqdm-4.70.1-py3-none-any.whl
+2026-12-03T11:30:04.7091694Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\typer-0.29.3-py3-none-any.whl
+2026-12-03T11:30:04.7096997Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T11:30:04.7102158Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\typing_inspection-0.4.5-py3-none-any.whl
+2026-12-03T11:30:04.7107633Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\urllib3-2.8.0-py3-none-any.whl
+2026-12-03T11:30:04.7112647Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\win32_setctime-1.2.1-py3-none-any.whl
+2026-12-03T11:30:04.7168118Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.7173479Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T11:30:04.7179116Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T11:30:04.7185266Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T11:30:04.7203635Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T11:30:04.7209215Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T11:30:04.7214639Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pycparser-3.12-py3-none-any.whl
+2026-12-03T11:30:04.7234718Z Saved d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\py3langid-0.4.0-py3-none-any.whl
+2026-12-03T11:30:04.7237565Z Successfully downloaded comtypes defusedxml annotated-doc annotated-types anyio certifi charset-normalizer colorama fastembed filelock flatbuffers fsspec h11 hf-xet httpcore httpx huggingface-hub idna loguru lxml markdown-it-py mdurl mmh3 numpy onnxruntime packaging pillow platformdirs protobuf py-rust-stemmers pydantic pydantic-core pygments pypdf pypdfium2 python-docx pyyaml requests rich shellingham tokenizers tqdm typer typing-extensions typing-inspection urllib3 win32-setctime wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser py3langid
+2026-12-03T11:30:05.7344334Z Looking in links: d:\a\_temp\res05-musicgen-windows-0f16\application-wheels
+2026-12-03T11:30:05.7567572Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\comtypes-1.5.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-03T11:30:05.7605972Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\defusedxml-0.7.1-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-03T11:30:05.7631183Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\annotated_doc-0.0.7-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-03T11:30:05.7652551Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\annotated_types-0.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-03T11:30:05.7672632Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\anyio-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-03T11:30:05.7695011Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\certifi-2026.11.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-03T11:30:05.7717433Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-03T11:30:05.7747622Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\colorama-0.4.6-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-03T11:30:05.7768573Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\fastembed-0.9.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-03T11:30:05.7797691Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\filelock-3.29.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-03T11:30:05.7816183Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\flatbuffers-25.12.19-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-03T11:30:05.7833861Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\fsspec-2026.9.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-03T11:30:05.7859790Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\h11-0.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-03T11:30:05.7879330Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\hf_xet-1.8.0-cp38-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-03T11:30:05.7970601Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\httpcore-1.0.9-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-03T11:30:05.7993444Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\httpx-0.28.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-03T11:30:05.8014058Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\huggingface_hub-1.16.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-03T11:30:05.8052538Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\idna-3.20-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-03T11:30:05.8072394Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\loguru-0.7.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-03T11:30:05.8095763Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-03T11:30:05.8196771Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\markdown_it_py-4.3.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-03T11:30:05.8220199Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\mdurl-0.1.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-03T11:30:05.8239904Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\mmh3-5.3.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-03T11:30:05.8262919Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-03T11:30:05.8570894Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-03T11:30:05.8892500Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\packaging-26.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-03T11:30:05.8916700Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-03T11:30:05.9100830Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\platformdirs-4.10.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-03T11:30:05.9120335Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\protobuf-7.36.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-03T11:30:05.9148617Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-03T11:30:05.9170947Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pydantic-2.14.4-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-03T11:30:05.9216883Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-03T11:30:05.9279136Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pygments-2.21.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-03T11:30:05.9329055Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pypdf-7.1.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-03T11:30:05.9356859Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-03T11:30:05.9464223Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\python_docx-1.2.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-03T11:30:05.9489989Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pyyaml-6.0.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-03T11:30:05.9511710Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\requests-2.34.2-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-03T11:30:05.9533694Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\rich-15.0.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-03T11:30:05.9562126Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\shellingham-1.5.4-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-03T11:30:05.9581321Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\tokenizers-0.23.3-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-03T11:30:05.9653489Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\tqdm-4.70.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-03T11:30:05.9684650Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\typer-0.29.3-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-03T11:30:05.9708335Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\typing_extensions-4.16.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-03T11:30:05.9729378Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\typing_inspection-0.4.5-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-03T11:30:05.9748008Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\urllib3-2.8.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-03T11:30:05.9770453Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\win32_setctime-1.2.1-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-03T11:30:05.9790404Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-03T11:30:06.0107203Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\bibtexparser-2.1.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-03T11:30:06.0128130Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pylatexenc-2.11-py2.py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-03T11:30:06.0151800Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-03T11:30:06.0178217Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-03T11:30:06.0267888Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-03T11:30:06.0291255Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\pycparser-3.12-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-03T11:30:06.0311613Z Processing d:\a\_temp\res05-musicgen-windows-0f16\application-wheels\py3langid-0.4.0-py3-none-any.whl (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-03T11:30:06.1994665Z Installing collected packages: pylatexenc, flatbuffers, wxpython, win32-setctime, urllib3, typing-inspection, typing-extensions, typer, tqdm, tokenizers, shellingham, rich, requests, quickjs-ng, pyyaml, python-docx, pypdfium2, pypdf, pygments, pydantic-core, pydantic, pycparser, py3langid, py-rust-stemmers, protobuf, platformdirs, pillow, packaging, onnxruntime, numpy, mmh3, mdurl, markdown-it-py, lxml, loguru, idna, huggingface-hub, httpx, httpcore, hf-xet, h11, fsspec, filelock, fastembed, defusedxml, cryptography, comtypes, colorama, charset-normalizer, cffi, certifi, bibtexparser, anyio, annotated-types, annotated-doc
+2026-12-03T11:30:08.8897386Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-03T11:30:09.8133012Z Processing .\.
+2026-12-03T11:30:09.8157160Z   Preparing metadata (pyproject.toml): started
+2026-12-03T11:30:10.5181255Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T11:30:10.5237088Z Building wheels for collected packages: universal-research-library
+2026-12-03T11:30:10.5254143Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T11:30:12.0466192Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T11:30:12.0514851Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2672020 sha256=c3c3c8c4ceae8338770c3d5a38ffb54b84bd22e619b8d3696ede3259f841ac51
+2026-12-03T11:30:12.0516116Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-l0ln8nom\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T11:30:12.0584639Z Successfully built universal-research-library
+2026-12-03T11:30:13.0072811Z Processing d:\a\_temp\res05-musicgen-windows-0f16\first-party-wheel\universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-12-03T11:30:13.0304156Z Installing collected packages: universal-research-library
+2026-12-03T11:30:13.2277565Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T11:30:13.8525630Z No broken requirements found.
+2026-12-03T11:30:13.9593819Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:30:13.9594189Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:30:13.9594493Z [36;1m$audioRoot = Join-Path $env:RES05_WORK 'audio'[0m
+2026-12-03T11:30:13.9594803Z [36;1mNew-Item -ItemType Directory -Path $audioRoot | Out-Null[0m
+2026-12-03T11:30:13.9595688Z [36;1m$pin = & $env:RES05_APP_PYTHON -I -B -X utf8 -c 'import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))' | ConvertFrom-Json[0m
+2026-12-03T11:30:13.9596561Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:30:13.9596853Z [36;1m$archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'[0m
+2026-12-03T11:30:13.9597156Z [36;1mInvoke-WebRequest -Uri $pin.url -OutFile $archive[0m
+2026-12-03T11:30:13.9597863Z [36;1mif ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }[0m
+2026-12-03T11:30:13.9598521Z [36;1m$audioBin = Join-Path $audioRoot 'runtime'[0m
+2026-12-03T11:30:13.9599184Z [36;1m& $env:RES05_APP_PYTHON -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'ffmpeg-preparation.log')[0m
+2026-12-03T11:30:13.9599866Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:30:13.9600127Z [36;1m$env:PATH = "$audioBin;$env:PATH"[0m
+2026-12-03T11:30:13.9600498Z [36;1m"RES05_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:30:13.9600918Z [36;1m$audioBin | Out-File $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-12-03T11:30:13.9601179Z [36;1m$code = @'[0m
+2026-12-03T11:30:13.9601356Z [36;1mimport json,pathlib,sys,unittest[0m
+2026-12-03T11:30:13.9601575Z [36;1msuite=unittest.TestSuite()[0m
+2026-12-03T11:30:13.9601768Z [36;1mloader=unittest.TestLoader()[0m
+2026-12-03T11:30:13.9602122Z [36;1mfor pattern in ('check_musicgen_qualification_measurement.py','check_windows_musicgen_runtime.py',[0m
+2026-12-03T11:30:13.9602599Z [36;1m                'check_musicgen_runtime_pack.py','check_musicgen_runtime_storage.py'):[0m
+2026-12-03T11:30:13.9602970Z [36;1m    suite.addTests(loader.discover('scripts',pattern=pattern))[0m
+2026-12-03T11:30:13.9603253Z [36;1massert suite.countTestCases()==24[0m
+2026-12-03T11:30:13.9603509Z [36;1mresult=unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T11:30:13.9603867Z [36;1mproof={'schema':'res05-musicgen-build-regressions/1','tests':result.testsRun,[0m
+2026-12-03T11:30:13.9604246Z [36;1m       'failures':len(result.failures),'errors':len(result.errors),[0m
+2026-12-03T11:30:13.9604625Z [36;1m       'skips':len(result.skipped),'expected_failures':len(result.expectedFailures),[0m
+2026-12-03T11:30:13.9605004Z [36;1m       'unexpected_successes':len(result.unexpectedSuccesses)}[0m
+2026-12-03T11:30:13.9605347Z [36;1mproof['status']='PASS' if (proof['tests']==24 and not any(proof[k] for k in[0m
+2026-12-03T11:30:13.9605746Z [36;1m       ('failures','errors','skips','expected_failures','unexpected_successes'))) else 'FAIL'[0m
+2026-12-03T11:30:13.9606220Z [36;1mpathlib.Path(sys.argv[1]).write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T11:30:13.9606596Z [36;1mprint(json.dumps(proof,sort_keys=True))[0m
+2026-12-03T11:30:13.9606860Z [36;1mraise SystemExit(0 if proof['status']=='PASS' else 1)[0m
+2026-12-03T11:30:13.9607101Z [36;1m'@[0m
+2026-12-03T11:30:13.9607546Z [36;1m$code | & $env:RES05_APP_PYTHON -I -B -X utf8 - (Join-Path $env:RES05_EVIDENCE 'regressions.json') 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'regressions.log')[0m
+2026-12-03T11:30:13.9608059Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:30:13.9639074Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:30:13.9639361Z env:
+2026-12-03T11:30:13.9639506Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:30:13.9639700Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:30:13.9639869Z   PYTHONUTF8: 1
+2026-12-03T11:30:13.9640008Z   OMP_NUM_THREADS: 2
+2026-12-03T11:30:13.9640153Z   MKL_NUM_THREADS: 2
+2026-12-03T11:30:13.9640300Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:30:13.9640456Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:30:13.9640614Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:30:13.9641024Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:30:13.9641331Z   DO_NOT_TRACK: 1
+2026-12-03T11:30:13.9641589Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:13.9641944Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:30:13.9642273Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:13.9642586Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:13.9642884Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:13.9643155Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:30:13.9643428Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:30:13.9643736Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:30:13.9644130Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:30:13.9644541Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:30:13.9644798Z ##[endgroup]
+2026-12-03T11:30:26.2287114Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-12-03T11:30:26.6291366Z [31;1mtest_changed_pcm_rejected (check_musicgen_qualification_measurement.MeasurementTests.test_changed_pcm_rejected) ... ok[0m
+2026-12-03T11:30:26.6299696Z [31;1mtest_clipped_rejected (check_musicgen_qualification_measurement.MeasurementTests.test_clipped_rejected) ... ok[0m
+2026-12-03T11:30:26.6655957Z [31;1mtest_nonfinite_and_overrange_measurements_rejected (check_musicgen_qualification_measurement.MeasurementTests.test_nonfinite_and_overrange_measurements_rejected) ... ok[0m
+2026-12-03T11:30:26.7021934Z [31;1mtest_provenance_mismatch (check_musicgen_qualification_measurement.MeasurementTests.test_provenance_mismatch) ... ok[0m
+2026-12-03T11:30:26.8643153Z [31;1mtest_real_sine_measurement (check_musicgen_qualification_measurement.MeasurementTests.test_real_sine_measurement) ... ok[0m
+2026-12-03T11:30:26.9040717Z [31;1mtest_silence_rejected (check_musicgen_qualification_measurement.MeasurementTests.test_silence_rejected) ... ok[0m
+2026-12-03T11:30:26.9471619Z [31;1mtest_wrong_geometry (check_musicgen_qualification_measurement.MeasurementTests.test_wrong_geometry) ... ok[0m
+2026-12-03T11:30:26.9501663Z [31;1mtest_archive_links_are_refused_before_creating_output (check_windows_musicgen_runtime.VendorArchiveAdmissionTests.test_archive_links_are_refused_before_creating_output) ... ok[0m
+2026-12-03T11:30:26.9525603Z [31;1mtest_case_collisions_and_expansion_budget_are_refused (check_windows_musicgen_runtime.VendorArchiveAdmissionTests.test_case_collisions_and_expansion_budget_are_refused) ... ok[0m
+2026-12-03T11:30:26.9563905Z [31;1mtest_escape_paths_are_refused_before_creating_output (check_windows_musicgen_runtime.VendorArchiveAdmissionTests.test_escape_paths_are_refused_before_creating_output) ... ok[0m
+2026-12-03T11:30:26.9602128Z [31;1mtest_regular_members_preserve_exact_bytes (check_windows_musicgen_runtime.VendorArchiveAdmissionTests.test_regular_members_preserve_exact_bytes) ... ok[0m
+2026-12-03T11:30:26.9658433Z [31;1mtest_a_valid_zip_with_an_unlisted_payload_is_refused (check_musicgen_runtime_pack.RuntimePackTests.test_a_valid_zip_with_an_unlisted_payload_is_refused) ... ok[0m
+2026-12-03T11:30:26.9663637Z [31;1mtest_alias_parent_and_windows_unsafe_names_are_rejected (check_musicgen_runtime_pack.RuntimePackTests.test_alias_parent_and_windows_unsafe_names_are_rejected) ... ok[0m
+2026-12-03T11:30:26.9668529Z [31;1mtest_another_consistent_manifest_cannot_reuse_the_inference_pass (check_musicgen_runtime_pack.RuntimePackTests.test_another_consistent_manifest_cannot_reuse_the_inference_pass) ... ok[0m
+2026-12-03T11:30:26.9683610Z [31;1mtest_changed_source_cannot_be_accepted_under_the_original_hash (check_musicgen_runtime_pack.RuntimePackTests.test_changed_source_cannot_be_accepted_under_the_original_hash) ... ok[0m
+2026-12-03T11:30:26.9718897Z [31;1mtest_real_archive_roundtrip_preserves_exact_bytes_and_manifest (check_musicgen_runtime_pack.RuntimePackTests.test_real_archive_roundtrip_preserves_exact_bytes_and_manifest) ... ok[0m
+2026-12-03T11:30:26.9799286Z [31;1mtest_exact_fallback_retains_only_three_assets_with_complete_readbacks (check_musicgen_runtime_storage.DraftStorageContracts.test_exact_fallback_retains_only_three_assets_with_complete_readbacks) ... ok[0m
+2026-12-03T11:30:26.9854899Z [31;1mtest_matching_remote_metadata_cannot_replace_actual_downloaded_byte_verification (check_musicgen_runtime_storage.DraftStorageContracts.test_matching_remote_metadata_cannot_replace_actual_downloaded_byte_verification) ... ok[0m
+2026-12-03T11:30:26.9912829Z [31;1mtest_other_workflow_source_cannot_reuse_the_candidate_receipts (check_musicgen_runtime_storage.DraftStorageContracts.test_other_workflow_source_cannot_reuse_the_candidate_receipts) ... ok[0m
+2026-12-03T11:30:26.9956641Z [31;1mtest_primary_success_never_creates_a_fallback_release (check_musicgen_runtime_storage.DraftStorageContracts.test_primary_success_never_creates_a_fallback_release) ... ok[0m
+2026-12-03T11:30:27.0005687Z [31;1mtest_provider_asset_size_limit_is_checked_before_open_or_network (check_musicgen_runtime_storage.DraftStorageContracts.test_provider_asset_size_limit_is_checked_before_open_or_network) ... ok[0m
+2026-12-03T11:30:27.0079484Z [31;1mtest_published_or_extra_asset_container_never_returns_pass (check_musicgen_runtime_storage.DraftStorageContracts.test_published_or_extra_asset_container_never_returns_pass) ... ok[0m
+2026-12-03T11:30:27.0132874Z [31;1mtest_readback_drops_authorization_before_storage_and_checks_real_bytes (check_musicgen_runtime_storage.DraftStorageContracts.test_readback_drops_authorization_before_storage_and_checks_real_bytes) ... ok[0m
+2026-12-03T11:30:27.0176417Z [31;1mtest_unsuccessful_packing_never_creates_a_fallback_release (check_musicgen_runtime_storage.DraftStorageContracts.test_unsuccessful_packing_never_creates_a_fallback_release) ... ok[0m
+2026-12-03T11:30:27.0192940Z [31;1m[0m
+2026-12-03T11:30:27.0197977Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T11:30:27.0216894Z [31;1mRan 24 tests in 0.558s[0m
+2026-12-03T11:30:27.0221466Z [31;1m[0m
+2026-12-03T11:30:27.0226035Z [31;1mOK[0m
+2026-12-03T11:30:27.0228449Z {"errors": 0, "expected_failures": 0, "failures": 0, "schema": "res05-musicgen-build-regressions/1", "skips": 0, "status": "PASS", "tests": 24, "unexpected_successes": 0}
+2026-12-03T11:30:27.0665694Z ##[group]Run python -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py build-runtime --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'component-build.log')
+2026-12-03T11:30:27.0667127Z [36;1mpython -I -B -X utf8 scripts/prepare_windows_musicgen_runtime.py build-runtime --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'component-build.log')[0m
+2026-12-03T11:30:27.0668021Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:30:27.0697212Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:30:27.0697470Z env:
+2026-12-03T11:30:27.0697624Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:30:27.0697814Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:30:27.0697987Z   PYTHONUTF8: 1
+2026-12-03T11:30:27.0698133Z   OMP_NUM_THREADS: 2
+2026-12-03T11:30:27.0698326Z   MKL_NUM_THREADS: 2
+2026-12-03T11:30:27.0698480Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:30:27.0698643Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:30:27.0698794Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:30:27.0698965Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:30:27.0699145Z   DO_NOT_TRACK: 1
+2026-12-03T11:30:27.0699352Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:27.0699694Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:30:27.0700035Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:27.0700337Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:27.0700784Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:30:27.0701067Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:30:27.0701352Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:30:27.0701667Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:30:27.0702073Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:30:27.0702487Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:30:27.0702845Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:30:27.0703126Z ##[endgroup]
+2026-12-03T11:30:31.7518255Z {"stage": "component-ensurepip", "status": "STARTED"}
+2026-12-03T11:30:33.7532832Z {"elapsed_seconds": 2.016, "exit_code": 0, "log_bytes": 319, "log_sha256": "6859414cb511ecf731daf60f54dea02d5bfb3ff676dc960253d1d333112ef269", "stage": "component-ensurepip"}
+2026-12-03T11:30:33.7534248Z {"stage": "pip-bootstrap", "status": "STARTED"}
+2026-12-03T11:30:36.3591154Z {"elapsed_seconds": 2.609, "exit_code": 0, "log_bytes": 3257, "log_sha256": "22216044b0fa5ae8718b298491b571075bd36818a8b088ed8623f38c85d41ce9", "stage": "pip-bootstrap"}
+2026-12-03T11:30:36.3592131Z {"stage": "pip-torch", "status": "STARTED"}
+2026-12-03T11:30:45.7754687Z {"elapsed_seconds": 9.422, "exit_code": 0, "log_bytes": 5042, "log_sha256": "eba0ffc27b93876f1a73c16624fc57ff9855fd8d5661cc4f9ef1cc3c965759b9", "stage": "pip-torch"}
+2026-12-03T11:30:45.7785335Z {"stage": "pyav-init", "status": "STARTED"}
+2026-12-03T11:30:45.9811283Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 93, "log_sha256": "c9ee7ca4c7d46fdf85769e171149e0e60fbba68cf6f7bac1c327f1025f6b5867", "stage": "pyav-init"}
+2026-12-03T11:30:45.9812212Z {"stage": "pyav-fetch", "status": "STARTED"}
+2026-12-03T11:30:46.7845568Z {"elapsed_seconds": 0.797, "exit_code": 0, "log_bytes": 114, "log_sha256": "52f19a7ac8f45282274c1934748c449114a173bf9d5e82fd4a5bb413cda3ad79", "stage": "pyav-fetch"}
+2026-12-03T11:30:46.7846564Z {"stage": "pyav-checkout", "status": "STARTED"}
+2026-12-03T11:30:46.9872375Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 40, "log_sha256": "2aa3066ffa5d1799385b7c08c1abb0880444a52435b7d907b9cbb1faab334229", "stage": "pyav-checkout"}
+2026-12-03T11:30:47.0095158Z {"stage": "pyav-build", "status": "STARTED"}
+2026-12-03T11:31:44.6634403Z {"elapsed_seconds": 57.64, "exit_code": 0, "log_bytes": 325469, "log_sha256": "1a55d508c9414aec11f835dcd2f5ef69e63b017d6958f9aaef4da65cc7cbb47d", "stage": "pyav-build"}
+2026-12-03T11:31:44.6636677Z {"stage": "pyav-repair", "status": "STARTED"}
+2026-12-03T11:31:54.4820674Z {"elapsed_seconds": 9.828, "exit_code": 0, "log_bytes": 331, "log_sha256": "b627e417c4d7431e6e7f15ec23f85ec882f489f770a992276fbc95b147aa14d3", "stage": "pyav-repair"}
+2026-12-03T11:31:54.4821627Z {"stage": "pesq-build", "status": "STARTED"}
+2026-12-03T11:32:01.0357580Z {"elapsed_seconds": 6.547, "exit_code": 0, "log_bytes": 748, "log_sha256": "2f90fd28765b7492e07d49edeb462da699a071ddf6b7b963a3b6d126f5ae3abf", "stage": "pesq-build"}
+2026-12-03T11:32:01.0358495Z {"stage": "native-wheels-install", "status": "STARTED"}
+2026-12-03T11:32:02.2396174Z {"elapsed_seconds": 1.203, "exit_code": 0, "log_bytes": 544, "log_sha256": "635ff9b98cb20474b31a54f937c8cdb2e1ceae8884fd94e26f2c354b2a688640", "stage": "native-wheels-install"}
+2026-12-03T11:32:02.2431842Z {"stage": "audiocraft-init", "status": "STARTED"}
+2026-12-03T11:32:02.4454882Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 99, "log_sha256": "fdfdb9090631d391b745cde36efa81b5433f0a848de58b870c41035856d980df", "stage": "audiocraft-init"}
+2026-12-03T11:32:02.4455760Z {"stage": "audiocraft-fetch", "status": "STARTED"}
+2026-12-03T11:32:03.2482369Z {"elapsed_seconds": 0.797, "exit_code": 0, "log_bytes": 128, "log_sha256": "380a945f90781f9787a0f8a98310738027c0766b5090a20ebe38f85d72c82889", "stage": "audiocraft-fetch"}
+2026-12-03T11:32:03.2483566Z {"stage": "audiocraft-checkout", "status": "STARTED"}
+2026-12-03T11:32:03.4505485Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 83, "log_sha256": "b2bba5bb92c9ad4051669c33599b10ff9c952c66073c320e14efc8c6f3de81cc", "stage": "audiocraft-checkout"}
+2026-12-03T11:32:03.4728867Z {"stage": "audiocraft-dependencies", "status": "STARTED"}
+2026-12-03T11:32:34.7213863Z {"elapsed_seconds": 31.25, "exit_code": 0, "log_bytes": 52348, "log_sha256": "cf994cf937d49ba8b0d7ba618f8b7012b8bdfa11e493ea7ecf0af660ef9cba60", "stage": "audiocraft-dependencies"}
+2026-12-03T11:32:34.7214954Z {"stage": "audiocraft-install", "status": "STARTED"}
+2026-12-03T11:32:36.9291153Z {"elapsed_seconds": 2.219, "exit_code": 0, "log_bytes": 792, "log_sha256": "409819ea1f182d7a7b83176089da5e4b4d824aa2a605b2d789e25e83e0fa2817", "stage": "audiocraft-install"}
+2026-12-03T11:32:36.9292172Z {"stage": "component-pip-check", "status": "STARTED"}
+2026-12-03T11:32:37.7325639Z {"elapsed_seconds": 0.796, "exit_code": 0, "log_bytes": 31, "log_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf", "stage": "component-pip-check"}
+2026-12-03T11:33:01.4253557Z {"application_core_modified": false, "audiocraft_source": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d", "bytecode_cleanup": {"removed_bytes": 4550187, "removed_redundant_bytecode_files": 161}, "inference": "NOT_RUN", "inventory": {"bytes": 2363126523, "entries": 35437, "entry_limit": 65536, "estimated_manifest_bytes": 4383011, "file_limit": 40960, "files": 32733, "manifest_byte_limit": 16777216}, "pesq_sdist_sha256": "b724b28f73fb638522982bd68e8c3c0957e2f45210639a460233b17aa7fc890b", "pyav_build_method": "unchanged upstream source, MSVC, upstream FFmpeg6 vendor, delvewheel", "pyav_sdist_reference_sha256": "48223f000a252070f8e700ff634bb7fb3aa1b7bc7e450373029fbdd6f369ac31", "pyav_source": "de5a3b365fe6e0f5dd7398f1c34a4bfb736d5f4b", "python": {"bytes": 25470122, "lock_git_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a", "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"}, "schema": "res05-native-windows-musicgen-component-build/1", "shipping": "NOT_APPROVED", "status": "BUILT_NOT_QUALIFIED", "vendor": {"execution": "NOT_RUN", "extraction": "NOT_RUN", "metadata": {"asset_id": 133541911, "bytes": 39510453, "name": "ffmpeg-win_amd64.tar.gz", "repository": "PyAV-Org/pyav-ffmpeg", "source_commit": "24c41af9a91e8abd3d3551a221bb049e221a779b", "tag": "6.0.0-1", "tag_object": "f0fb167569f2429566fc3089e78f0e3bba513e7e", "updated_at": "2023-11-02T06:30:55Z", "upstream_digest": null, "url": "https://github.com/PyAV-Org/pyav-ffmpeg/releases/download/6.0.0-1/ffmpeg-win_amd64.tar.gz"}, "observed": {"bytes": 39510453, "sha256": "0868cf987e736608f36ad3e3e88b115e326bafb5f2e4318d6796bd8a52c4c1dd"}, "schema": "res05-pyav11-windows-vendor-observation/1", "sha256_authority": "observed-only", "shipping": "NOT_APPROVED", "status": "OBSERVED"}, "wheels": [{"bytes": 1603506, "name": "av-11.0.0-cp311-cp311-win_amd64.whl", "sha256": "d83589a80002e73c20f0f87d7f602dc67e39e1da590b6c117c437aa0ae39e251", "stage": "built"}, {"bytes": 118641, "name": "pesq-0.0.4-cp311-cp311-win_amd64.whl", "sha256": "83170e6c1df9112798cc7b5866556f75dcef39d91708770112886d8a12a8990d", "stage": "built"}, {"bytes": 25901722, "name": "av-11.0.0-cp311-cp311-win_amd64.whl", "sha256": "725b494fb32bdef8f279cac68e07c244cd2de97b04d56782dfd23d1af3ee7539", "stage": "repaired"}]}
+2026-12-03T11:33:01.4747777Z ##[group]Run python -I -B -X utf8 scripts/package_windows_musicgen_runtime.py prepare-sources --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'source-materials.log')
+2026-12-03T11:33:01.4749474Z [36;1mpython -I -B -X utf8 scripts/package_windows_musicgen_runtime.py prepare-sources --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'source-materials.log')[0m
+2026-12-03T11:33:01.4750518Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:33:01.4780898Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:33:01.4781215Z env:
+2026-12-03T11:33:01.4781432Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:33:01.4781677Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:01.4781899Z   PYTHONUTF8: 1
+2026-12-03T11:33:01.4782173Z   OMP_NUM_THREADS: 2
+2026-12-03T11:33:01.4782368Z   MKL_NUM_THREADS: 2
+2026-12-03T11:33:01.4782634Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:01.4782896Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:01.4783153Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:01.4783371Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:33:01.4783633Z   DO_NOT_TRACK: 1
+2026-12-03T11:33:01.4783942Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:01.4784327Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:33:01.4784783Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:01.4785229Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:01.4785661Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:01.4785994Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:33:01.4786325Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:33:01.4786698Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:33:01.4787155Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:33:01.4787608Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:33:01.4788027Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:33:01.4788377Z ##[endgroup]
+2026-12-03T11:33:01.7896767Z {"stage": "vendor-source-init", "status": "STARTED"}
+2026-12-03T11:33:01.9837620Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 100, "log_sha256": "32d0015f14e1467db16a1076d2b4d7ed1ba48e14b106c7ee19266092036282a9", "stage": "vendor-source-init"}
+2026-12-03T11:33:01.9838723Z {"stage": "vendor-source-fetch", "status": "STARTED"}
+2026-12-03T11:33:02.3855183Z {"elapsed_seconds": 0.407, "exit_code": 0, "log_bytes": 121, "log_sha256": "39841e6e28f9d4c4f3e2ae7a76b007773ca0c3e5b074e6555ad310452c32e65c", "stage": "vendor-source-fetch"}
+2026-12-03T11:33:02.3856547Z {"stage": "vendor-source-checkout", "status": "STARTED"}
+2026-12-03T11:33:02.5873734Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 46, "log_sha256": "f1c30535fb8ff16dd6094bb355d1403a3be98b9f66df8518d1d6f6f10c9ddd89", "stage": "vendor-source-checkout"}
+2026-12-03T11:33:02.6307920Z {"stage": "pyav-source-archive", "status": "STARTED"}
+2026-12-03T11:33:02.8330001Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 0, "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stage": "pyav-source-archive"}
+2026-12-03T11:33:02.8588885Z {"stage": "audiocraft-source-archive", "status": "STARTED"}
+2026-12-03T11:33:03.8626684Z {"elapsed_seconds": 1.0, "exit_code": 0, "log_bytes": 0, "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stage": "audiocraft-source-archive"}
+2026-12-03T11:33:03.8947245Z {"stage": "pyav-ffmpeg-recipe-source-archive", "status": "STARTED"}
+2026-12-03T11:33:04.0969560Z {"elapsed_seconds": 0.203, "exit_code": 0, "log_bytes": 0, "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stage": "pyav-ffmpeg-recipe-source-archive"}
+2026-12-03T11:33:12.1918346Z {"distributions": 146, "notice_files": 176, "source_archives": 6, "stage": "source_materials_preserved"}
+2026-12-03T11:33:12.2502890Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:33:12.2503249Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:33:12.2503547Z [36;1m$program = Join-Path $env:RES05_COMPONENT 'runtime/python.exe'[0m
+2026-12-03T11:33:12.2503869Z [36;1m$rule = "Res05-MusicGen-$env:GITHUB_RUN_ID-component"[0m
+2026-12-03T11:33:12.2504614Z [36;1mNew-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $program -Action Block -Profile Any -Enabled True | Out-Null[0m
+2026-12-03T11:33:12.2505165Z [36;1m$actual = Get-NetFirewallRule -DisplayName $rule[0m
+2026-12-03T11:33:12.2505726Z [36;1mif ($actual.Enabled -ne 'True' -or $actual.Action -ne 'Block' -or $actual.Direction -ne 'Outbound') { throw 'The actual component outbound block was not established.' }[0m
+2026-12-03T11:33:12.2506502Z [36;1mif (($actual | Get-NetFirewallApplicationFilter).Program -ne $program) { throw 'The outbound rule targets a different component.' }[0m
+2026-12-03T11:33:12.2507471Z [36;1m& $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py audit-import --installed-application --source-root $PWD --root $env:RES05_COMPONENT 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'native-imports.log')[0m
+2026-12-03T11:33:12.2508173Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:33:12.2537368Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:33:12.2537641Z env:
+2026-12-03T11:33:12.2537797Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:33:12.2537993Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:12.2538171Z   PYTHONUTF8: 1
+2026-12-03T11:33:12.2538316Z   OMP_NUM_THREADS: 2
+2026-12-03T11:33:12.2538469Z   MKL_NUM_THREADS: 2
+2026-12-03T11:33:12.2538622Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:12.2538785Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:12.2538936Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:12.2539115Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:33:12.2539293Z   DO_NOT_TRACK: 1
+2026-12-03T11:33:12.2539504Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:12.2539847Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:33:12.2540183Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:12.2540479Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:12.2540782Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:12.2541060Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:33:12.2541349Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:33:12.2541662Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:33:12.2542059Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:33:12.2542472Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:33:12.2542827Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:33:12.2543110Z ##[endgroup]
+2026-12-03T11:33:38.7244049Z {"stage": "audited_real_framework_imports", "python": "3.11.18", "versions": {"torch": "2.1.0+cpu", "torchaudio": "2.1.0+cpu", "torchvision": "0.16.0+cpu", "transformers": "4.33.3", "xformers": "0.0.22.post7", "av": "11.0.0", "numpy": "1.26.4", "scipy": "1.11.4"}, "attention_backend": "torch", "actual_musicgen_inference": "NOT_RUN"}
+2026-12-03T11:33:38.7245623Z 
+2026-12-03T11:33:38.7247169Z {"actual_musicgen_inference": "NOT_RUN", "bytes": 2363129120, "entries": 35443, "entry_limit": 65536, "estimated_manifest_bytes": 4383206, "file_limit": 40960, "files": 32735, "manifest_byte_limit": 16777216, "stage": "runtime_inventory_preflight"}
+2026-12-03T11:33:38.7642881Z ##[group]Run & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py prepare-assets --installed-application --source-root $PWD --root $env:RES05_COMPONENT --accept-personal-noncommercial 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'model-acquisition.log')
+2026-12-03T11:33:38.7644524Z [36;1m& $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py prepare-assets --installed-application --source-root $PWD --root $env:RES05_COMPONENT --accept-personal-noncommercial 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'model-acquisition.log')[0m
+2026-12-03T11:33:38.7645562Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:33:38.7646405Z [36;1m& $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py manifest --installed-application --source-root $PWD --root $env:RES05_COMPONENT --accept-personal-noncommercial 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'complete-manifest.log')[0m
+2026-12-03T11:33:38.7647305Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:33:38.7677476Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:33:38.7677792Z env:
+2026-12-03T11:33:38.7678014Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:33:38.7678263Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:38.7678493Z   PYTHONUTF8: 1
+2026-12-03T11:33:38.7678686Z   OMP_NUM_THREADS: 2
+2026-12-03T11:33:38.7678883Z   MKL_NUM_THREADS: 2
+2026-12-03T11:33:38.7679075Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:38.7692535Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:38.7692791Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:38.7693024Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:33:38.7693226Z   DO_NOT_TRACK: 1
+2026-12-03T11:33:38.7693443Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:38.7693786Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:33:38.7694126Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:38.7694490Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:38.7694850Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:33:38.7695174Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:33:38.7695507Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:33:38.7695858Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:33:38.7696311Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:33:38.7696773Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:33:38.7697171Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:33:38.7697487Z ##[endgroup]
+2026-12-03T11:33:41.6062981Z {"bytes": 840843863, "file": "state_dict.bin", "repository": "facebook/musicgen-small", "revision": "4c8334b02c6ec4e8664a91979669a501ec497792", "sha256": "830fe5771e2835cbd305f3ffdda22d3ff38718fbbe8274bd19dc203265de7244", "stage": "asset_verified"}
+2026-12-03T11:33:42.6785365Z {"bytes": 236001935, "file": "compression_state_dict.bin", "repository": "facebook/musicgen-small", "revision": "4c8334b02c6ec4e8664a91979669a501ec497792", "sha256": "37d256b525d4117f8bbf790ab448a8e9f4746cd401900fe1ae72e154b1513a30", "stage": "asset_verified"}
+2026-12-03T11:33:45.1207123Z {"bytes": 891646390, "file": "model.safetensors", "repository": "google-t5/t5-base", "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1", "sha256": "a90903540cc02cbeb7ff9f823f1a80eb778c7e22426a0e620b01c77a5ec8f5b4", "stage": "asset_verified"}
+2026-12-03T11:33:45.3703241Z {"bytes": 1208, "file": "config.json", "repository": "google-t5/t5-base", "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1", "sha256": "46dd7cb62d29c81fb551e0ef1ea274c24a46ba441eeb948897706252933df033", "stage": "asset_verified"}
+2026-12-03T11:33:45.6602371Z {"bytes": 791656, "file": "spiece.model", "repository": "google-t5/t5-base", "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1", "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86", "stage": "asset_verified"}
+2026-12-03T11:33:45.9269474Z {"bytes": 1389353, "file": "tokenizer.json", "repository": "google-t5/t5-base", "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1", "sha256": "d2acde0d8d71dd30a711834b07781b9c89feaac33fd332f60507699282740066", "stage": "asset_verified"}
+2026-12-03T11:33:45.9276534Z {"actual_musicgen_inference": "NOT_RUN", "bytes": 1970674405, "stage": "assets_ready"}
+2026-12-03T11:34:45.0082466Z {"actual_musicgen_inference": "NOT_RUN", "bytes": 4333803565, "files": 32742, "manifest_sha256": "ef6868253c3979fe6393f73ccbb6e38fb6da03930cf5ba9deb26bc14cdf2313e", "stage": "complete_manifest_verified"}
+2026-12-03T11:34:45.0539881Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:34:45.0540296Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:34:45.0540855Z [36;1m$programs = @($env:RES05_APP_PYTHON,$env:RES05_APP_BASE,$env:RES05_FFMPEG,(Join-Path $env:RES05_COMPONENT 'runtime/pythonw.exe')) | Sort-Object -Unique[0m
+2026-12-03T11:34:45.0541418Z [36;1m$rows = @()[0m
+2026-12-03T11:34:45.0541633Z [36;1m$i = 0[0m
+2026-12-03T11:34:45.0541849Z [36;1mforeach ($program in $programs) {[0m
+2026-12-03T11:34:45.0542295Z [36;1m  if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw "Missing bounded inference executable: $program" }[0m
+2026-12-03T11:34:45.0542753Z [36;1m  $name = "Res05-MusicGen-$env:GITHUB_RUN_ID-extra-$i"[0m
+2026-12-03T11:34:45.0543308Z [36;1m  New-NetFirewallRule -DisplayName $name -Direction Outbound -Program $program -Action Block -Profile Any -Enabled True | Out-Null[0m
+2026-12-03T11:34:45.0543905Z [36;1m  $rule = Get-NetFirewallRule -DisplayName $name[0m
+2026-12-03T11:34:45.0544409Z [36;1m  if ($rule.Enabled -ne 'True' -or $rule.Action -ne 'Block' -or $rule.Direction -ne 'Outbound') { throw 'Actual outbound block missing.' }[0m
+2026-12-03T11:34:45.0545081Z [36;1m  if (($rule | Get-NetFirewallApplicationFilter).Program -ne $program) { throw 'Outbound block executable mismatch.' }[0m
+2026-12-03T11:34:45.0545629Z [36;1m  $rows += @{program=$program; action='Block'; direction='Outbound'; enabled=$true}[0m
+2026-12-03T11:34:45.0545994Z [36;1m  $i++[0m
+2026-12-03T11:34:45.0546187Z [36;1m}[0m
+2026-12-03T11:34:45.0546942Z [36;1m@{schema='res05-windows-egress-configuration/1'; status='CONFIGURED'; native_egress_measurement='NOT_MEASURED'; rules=$rows} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:RES05_EVIDENCE 'egress.json') -Encoding utf8[0m
+2026-12-03T11:34:45.0577392Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:34:45.0577710Z env:
+2026-12-03T11:34:45.0577934Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:34:45.0578184Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:34:45.0578410Z   PYTHONUTF8: 1
+2026-12-03T11:34:45.0578602Z   OMP_NUM_THREADS: 2
+2026-12-03T11:34:45.0578790Z   MKL_NUM_THREADS: 2
+2026-12-03T11:34:45.0578992Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:34:45.0579205Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:34:45.0579406Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:34:45.0579619Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:34:45.0579846Z   DO_NOT_TRACK: 1
+2026-12-03T11:34:45.0580104Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:45.0580504Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:34:45.0580903Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:45.0581258Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:45.0581597Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:45.0581919Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:34:45.0582250Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:34:45.0582608Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:34:45.0583075Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:34:45.0583531Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:34:45.0583925Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:34:45.0584252Z ##[endgroup]
+2026-12-03T11:34:46.5569685Z ##[group]Run $output = Join-Path $env:RES05_WORK 'output/sample.wav'
+2026-12-03T11:34:46.5570139Z [36;1m$output = Join-Path $env:RES05_WORK 'output/sample.wav'[0m
+2026-12-03T11:34:46.5571238Z [36;1m& $env:RES05_APP_PYTHON -I -B -X utf8 scripts/musicgen_qualification.py render --installed-application --source-root $PWD --root $env:RES05_COMPONENT --output $output --report (Join-Path $env:RES05_EVIDENCE 'inference.json') 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'inference.log')[0m
+2026-12-03T11:34:46.5572117Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:34:46.5600920Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:34:46.5601186Z env:
+2026-12-03T11:34:46.5601337Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:34:46.5601530Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:34:46.5601707Z   PYTHONUTF8: 1
+2026-12-03T11:34:46.5601874Z   OMP_NUM_THREADS: 2
+2026-12-03T11:34:46.5602025Z   MKL_NUM_THREADS: 2
+2026-12-03T11:34:46.5602218Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:34:46.5602382Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:34:46.5602533Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:34:46.5602712Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:34:46.5602895Z   DO_NOT_TRACK: 1
+2026-12-03T11:34:46.5603102Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:46.5603444Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:34:46.5603782Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:46.5604089Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:46.5604391Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:34:46.5604674Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:34:46.5604970Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:34:46.5605295Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:34:46.5605702Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:34:46.5606187Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:34:46.5606610Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:34:46.5606933Z ##[endgroup]
+2026-12-03T11:37:48.4185670Z {"progress": "Music chunk 1 of 1 verified; 2.00 seconds ready."}
+2026-12-03T11:40:16.4457187Z {"actual_musicgen_inference": "PASS", "application_origin": "installed-wheel", "asset_uploads": "NONE", "audio_sha256": "c417a74b7d8c2a514f2be2652ced806d83649214c1ea4530acfd5d13c01a8926", "child_peak_rss_kib": null, "child_peak_rss_status": "NOT_MEASURED", "code_sha256": {"audio/engines.py": "186dfd518c1fcc57fd5c88c7400270cd0e3c31f6a262addc90a74d9608859e59", "audio/ffmpeg.py": "2d147264da2212d005b103d8f63f4c2f5b47dd99c86744376f0e67f15beaa144", "audio/model_manifest.py": "0ee965b7e2ba2153f0a37634fc8fe8ebaff531c85b053dbeed0dc72e19c5a2ce", "audio/music.py": "908a8d533dc157a034256a04c5f4fd1c58ddf6c413f2d78ca187e318f33b1c6d"}, "cpu_count": 4, "device": "cpu", "duration_seconds": 2, "elapsed_seconds": 328.656, "execution_platform": "win32", "frames": 96000, "installed_versions": {"Cython": "3.0.12", "Jinja2": "3.1.6", "MarkupSafe": "2.1.5", "PyYAML": "6.0.4", "Pygments": "2.21.0", "aiofiles": "23.2.1", "altair": "5.5.0", "annotated-doc": "0.0.7", "annotated-types": "0.8.0", "antlr4-python3-runtime": "4.9.3", "anyio": "4.16.0", "attrs": "26.1.0", "audiocraft": "1.4.0a2", "audioread": "3.1.0", "av": "11.0.0", "blis": "0.7.11", "catalogue": "2.0.10", "certifi": "2022.12.7", "cffi": "2.1.1", "charset-normalizer": "2.1.1", "click": "8.5.1", "cloudpathlib": "0.26.0", "cloudpickle": "3.1.3", "colorama": "0.4.6", "colorlog": "6.12.0", "confection": "0.1.5", "contourpy": "1.3.3", "cycler": "0.12.1", "cymem": "2.0.16", "decorator": "5.3.2", "delvewheel": "1.11.2", "demucs": "4.0.1", "docopt": "0.6.2", "dora-search": "0.1.12", "einops": "0.7.0", "encodec": "0.1.1", "fastapi": "0.165.0", "ffmpy": "1.0.0", "filelock": "4.2.4", "flashy": "0.0.2", "fonttools": "4.69.1", "fsspec": "2026.9.0", "gradio": "3.50.2", "gradio_client": "0.6.1", "h11": "0.16.0", "httpcore": "1.0.9", "httpx": "0.29.0", "huggingface-hub": "0.19.4", "hydra-colorlog": "1.2.0", "hydra-core": "1.3.2", "idna": "3.4", "importlib_resources": "6.5.2", "joblib": "1.6.0", "jsonschema": "4.26.0", "jsonschema-specifications": "2025.9.1", "julius": "0.2.7", "kiwisolver": "1.5.1", "lameenc": "1.9.0", "langcodes": "3.5.1", "lazy-loader": "0.6", "librosa": "0.10.1", "lightning-utilities": "0.15.3", "llvmlite": "0.42.0", "markdown-it-py": "4.3.0", "matplotlib": "3.11.2", "mdurl": "0.1.2", "mpmath": "1.3.0", "msgpack": "1.2.4", "murmurhash": "1.0.16", "narwhals": "2.30.0", "networkx": "3.6.1", "num2words": "0.5.14", "numba": "0.59.1", "numpy": "1.26.4", "omegaconf": "2.3.1", "opentelemetry-api": "1.45.3", "openunmix": "1.3.0", "orjson": "3.13.0", "packaging": "26.4", "pandas": "2.3.3", "pefile": "2024.8.26", "pesq": "0.0.4", "pillow": "10.4.0", "pip": "24.3.1", "platformdirs": "4.14.9", "pooch": "1.9.0", "preshed": "3.0.15", "protobuf": "4.25.3", "pycparser": "3.12", "pydantic": "2.14.4", "pydantic_core": "2.50.5", "pydub": "0.25.1", "pyparsing": "3.3.3", "pystoi": "0.4.1", "python-dateutil": "4.0.0", "python-multipart": "0.0.34", "pytz": "2026.6", "referencing": "0.37.0", "regex": "2026.12.2", "requests": "2.28.1", "retrying": "1.4.2", "rich": "15.0.0", "rpds-py": "2026.9.1", "safetensors": "0.4.3", "scikit-learn": "1.9.1", "scipy": "1.11.4", "semantic-version": "2.10.0", "sentencepiece": "0.1.99", "setuptools": "68.2.2", "shellingham": "1.5.4", "smart_open": "7.7.1", "soundfile": "0.12.1", "soxr": "1.2.0", "spacy": "3.7.6", "spacy-legacy": "3.0.12", "spacy-loggers": "1.0.5", "srsly": "2.5.6", "starlette": "1.10.0", "submitit": "1.5.4", "sympy": "1.12", "thinc": "8.2.5", "threadpoolctl": "3.8.0", "tokenizers": "0.13.3", "torch": "2.1.0+cpu", "torchaudio": "2.1.0+cpu", "torchdata": "0.7.0", "torchdiffeq": "0.2.4", "torchmetrics": "1.2.1", "torchtext": "0.16.0", "torchvision": "0.16.0+cpu", "tqdm": "4.70.1", "transformers": "4.33.3", "treetable": "0.2.6", "typer": "0.29.3", "typer-slim": "0.24.0", "typing-inspection": "0.4.5", "typing_extensions": "4.16.0", "tzdata": "2026.6", "urllib3": "1.26.13", "uvicorn": "0.55.0", "wasabi": "1.1.3", "weasel": "0.4.3", "websockets": "11.0.3", "wheel": "0.43.0", "wrapt": "2.5.2", "xformers": "0.0.22.post7"}, "integrated_lufs": -40.84, "inventory": {"bytes": 4333803565, "files": 32742, "manifest_sha256": "ef6868253c3979fe6393f73ccbb6e38fb6da03930cf5ba9deb26bc14cdf2313e"}, "listening": "NOT_RUN", "loudness_range_lu": 0.0, "measurement": "FFmpeg loudnorm input measurements", "measurement_elapsed_seconds": 0.078, "model_revision": "4c8334b02c6ec4e8664a91979669a501ec497792", "multi_hour_neural_generation": "NOT_RUN", "peak_pcm16": 3283, "sample_rate": 48000, "source_revision": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d", "standard_installed_product": "NOT_RUN", "status": "PASS", "text_encoder_revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1", "true_peak_dbfs": -19.98, "windows_inference": "PASS"}
+2026-12-03T11:40:16.4983841Z ##[group]Run $code = @'
+2026-12-03T11:40:16.4984273Z [36;1m$code = @'[0m
+2026-12-03T11:40:16.4984521Z [36;1mimport hashlib,json,os,pathlib,sys[0m
+2026-12-03T11:40:16.4984846Z [36;1mroot=pathlib.Path(os.environ['RES05_EVIDENCE'])[0m
+2026-12-03T11:40:16.4985133Z [36;1mdef read(name):[0m
+2026-12-03T11:40:16.4985427Z [36;1m    return json.loads((root/name).read_text(encoding='utf-8-sig'))[0m
+2026-12-03T11:40:16.4985952Z [36;1msource,build,test,result=map(read,('source.json','component-build.json','regressions.json','inference.json'))[0m
+2026-12-03T11:40:16.4986451Z [36;1massert source['source_commit']==os.environ['GITHUB_SHA'][0m
+2026-12-03T11:40:16.4986822Z [36;1massert test['status']=='PASS' and test['tests']==24[0m
+2026-12-03T11:40:16.4987288Z [36;1massert not any(test[key] for key in ('failures','errors','skips','expected_failures','unexpected_successes'))[0m
+2026-12-03T11:40:16.4987899Z [36;1massert build['status']=='BUILT_NOT_QUALIFIED' and build['application_core_modified'] is False[0m
+2026-12-03T11:40:16.4988609Z [36;1massert result['status']==result['actual_musicgen_inference']==result['windows_inference']=='PASS'[0m
+2026-12-03T11:40:16.4989153Z [36;1massert result['execution_platform']=='win32' and result['application_origin']=='installed-wheel'[0m
+2026-12-03T11:40:16.4989665Z [36;1massert (result['frames'],result['sample_rate'],result['duration_seconds'])==(96000,48000,2)[0m
+2026-12-03T11:40:16.4990137Z [36;1massert result['source_revision']=='896ec7c47f5e5d1e5aa1e4b260c4405328bf009d'[0m
+2026-12-03T11:40:16.4990592Z [36;1massert result['model_revision']=='4c8334b02c6ec4e8664a91979669a501ec497792'[0m
+2026-12-03T11:40:16.4991046Z [36;1massert result['text_encoder_revision']=='a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1'[0m
+2026-12-03T11:40:16.4991519Z [36;1mfor name,value in {'torch':'2.1.0+cpu','torchaudio':'2.1.0+cpu','torchvision':'0.16.0+cpu',[0m
+2026-12-03T11:40:16.4991955Z [36;1m                   'av':'11.0.0','numpy':'1.26.4','xformers':'0.0.22.post7'}.items():[0m
+2026-12-03T11:40:16.4992409Z [36;1m    assert result['installed_versions'][name]==value,(name,result['installed_versions'].get(name))[0m
+2026-12-03T11:40:16.4992858Z [36;1mfor relative,expected in result['code_sha256'].items():[0m
+2026-12-03T11:40:16.4993329Z [36;1m    assert hashlib.sha256((pathlib.Path('src/carr_library')/relative).read_bytes()).hexdigest()==expected[0m
+2026-12-03T11:40:16.4993820Z [36;1massert result['standard_installed_product']=='NOT_RUN'[0m
+2026-12-03T11:40:16.4994216Z [36;1massert result['listening']==result['multi_hour_neural_generation']=='NOT_RUN'[0m
+2026-12-03T11:40:16.4994580Z [36;1massert result['asset_uploads']=='NONE'[0m
+2026-12-03T11:40:16.4994933Z [36;1mproof={'schema':'res05-windows-musicgen-candidate/1','status':'PASS',[0m
+2026-12-03T11:40:16.4995300Z [36;1m       'source':source,'native_inference':result,[0m
+2026-12-03T11:40:16.4995651Z [36;1m       'vendor_sha256_authority':build['vendor']['sha256_authority'],[0m
+2026-12-03T11:40:16.4996063Z [36;1m       'built_wheels':build['wheels'],'model_runtime_manifest':result['inventory'],[0m
+2026-12-03T11:40:16.4996507Z [36;1m       'shipping':'NOT_APPROVED','standard_installed_product':'NOT_RUN',[0m
+2026-12-03T11:40:16.4996979Z [36;1m       'remaining':'Runtime capture follows only after this PASS; end-user setup remains NOT_RUN'}[0m
+2026-12-03T11:40:16.4997543Z [36;1m(root/'qualification.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T11:40:16.4997979Z [36;1mprint(json.dumps(proof,sort_keys=True))[0m
+2026-12-03T11:40:16.4998246Z [36;1m'@[0m
+2026-12-03T11:40:16.4998462Z [36;1m$code | python -I -B -X utf8 -[0m
+2026-12-03T11:40:16.4998750Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:40:16.5029457Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:40:16.5029785Z env:
+2026-12-03T11:40:16.5029991Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:40:16.5031527Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:40:16.5031802Z   PYTHONUTF8: 1
+2026-12-03T11:40:16.5032001Z   OMP_NUM_THREADS: 2
+2026-12-03T11:40:16.5032201Z   MKL_NUM_THREADS: 2
+2026-12-03T11:40:16.5032402Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:40:16.5032618Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:40:16.5032816Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:40:16.5033056Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:40:16.5033283Z   DO_NOT_TRACK: 1
+2026-12-03T11:40:16.5033533Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.5033915Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:40:16.5034297Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.5034645Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.5034985Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.5035305Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:40:16.5035738Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:40:16.5036100Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:40:16.5036549Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:40:16.5037049Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:40:16.5037454Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:40:16.5037778Z ##[endgroup]
+2026-12-03T11:40:16.7488974Z {"built_wheels": [{"bytes": 1603506, "name": "av-11.0.0-cp311-cp311-win_amd64.whl", "sha256": "d83589a80002e73c20f0f87d7f602dc67e39e1da590b6c117c437aa0ae39e251", "stage": "built"}, {"bytes": 118641, "name": "pesq-0.0.4-cp311-cp311-win_amd64.whl", "sha256": "83170e6c1df9112798cc7b5866556f75dcef39d91708770112886d8a12a8990d", "stage": "built"}, {"bytes": 25901722, "name": "av-11.0.0-cp311-cp311-win_amd64.whl", "sha256": "725b494fb32bdef8f279cac68e07c244cd2de97b04d56782dfd23d1af3ee7539", "stage": "repaired"}], "model_runtime_manifest": {"bytes": 4333803565, "files": 32742, "manifest_sha256": "ef6868253c3979fe6393f73ccbb6e38fb6da03930cf5ba9deb26bc14cdf2313e"}, "native_inference": {"actual_musicgen_inference": "PASS", "application_origin": "installed-wheel", "asset_uploads": "NONE", "audio_sha256": "c417a74b7d8c2a514f2be2652ced806d83649214c1ea4530acfd5d13c01a8926", "child_peak_rss_kib": null, "child_peak_rss_status": "NOT_MEASURED", "code_sha256": {"audio/engines.py": "186dfd518c1fcc57fd5c88c7400270cd0e3c31f6a262addc90a74d9608859e59", "audio/ffmpeg.py": "2d147264da2212d005b103d8f63f4c2f5b47dd99c86744376f0e67f15beaa144", "audio/model_manifest.py": "0ee965b7e2ba2153f0a37634fc8fe8ebaff531c85b053dbeed0dc72e19c5a2ce", "audio/music.py": "908a8d533dc157a034256a04c5f4fd1c58ddf6c413f2d78ca187e318f33b1c6d"}, "cpu_count": 4, "device": "cpu", "duration_seconds": 2, "elapsed_seconds": 328.656, "execution_platform": "win32", "frames": 96000, "installed_versions": {"Cython": "3.0.12", "Jinja2": "3.1.6", "MarkupSafe": "2.1.5", "PyYAML": "6.0.4", "Pygments": "2.21.0", "aiofiles": "23.2.1", "altair": "5.5.0", "annotated-doc": "0.0.7", "annotated-types": "0.8.0", "antlr4-python3-runtime": "4.9.3", "anyio": "4.16.0", "attrs": "26.1.0", "audiocraft": "1.4.0a2", "audioread": "3.1.0", "av": "11.0.0", "blis": "0.7.11", "catalogue": "2.0.10", "certifi": "2022.12.7", "cffi": "2.1.1", "charset-normalizer": "2.1.1", "click": "8.5.1", "cloudpathlib": "0.26.0", "cloudpickle": "3.1.3", "colorama": "0.4.6", "colorlog": "6.12.0", "confection": "0.1.5", "contourpy": "1.3.3", "cycler": "0.12.1", "cymem": "2.0.16", "decorator": "5.3.2", "delvewheel": "1.11.2", "demucs": "4.0.1", "docopt": "0.6.2", "dora-search": "0.1.12", "einops": "0.7.0", "encodec": "0.1.1", "fastapi": "0.165.0", "ffmpy": "1.0.0", "filelock": "4.2.4", "flashy": "0.0.2", "fonttools": "4.69.1", "fsspec": "2026.9.0", "gradio": "3.50.2", "gradio_client": "0.6.1", "h11": "0.16.0", "httpcore": "1.0.9", "httpx": "0.29.0", "huggingface-hub": "0.19.4", "hydra-colorlog": "1.2.0", "hydra-core": "1.3.2", "idna": "3.4", "importlib_resources": "6.5.2", "joblib": "1.6.0", "jsonschema": "4.26.0", "jsonschema-specifications": "2025.9.1", "julius": "0.2.7", "kiwisolver": "1.5.1", "lameenc": "1.9.0", "langcodes": "3.5.1", "lazy-loader": "0.6", "librosa": "0.10.1", "lightning-utilities": "0.15.3", "llvmlite": "0.42.0", "markdown-it-py": "4.3.0", "matplotlib": "3.11.2", "mdurl": "0.1.2", "mpmath": "1.3.0", "msgpack": "1.2.4", "murmurhash": "1.0.16", "narwhals": "2.30.0", "networkx": "3.6.1", "num2words": "0.5.14", "numba": "0.59.1", "numpy": "1.26.4", "omegaconf": "2.3.1", "opentelemetry-api": "1.45.3", "openunmix": "1.3.0", "orjson": "3.13.0", "packaging": "26.4", "pandas": "2.3.3", "pefile": "2024.8.26", "pesq": "0.0.4", "pillow": "10.4.0", "pip": "24.3.1", "platformdirs": "4.14.9", "pooch": "1.9.0", "preshed": "3.0.15", "protobuf": "4.25.3", "pycparser": "3.12", "pydantic": "2.14.4", "pydantic_core": "2.50.5", "pydub": "0.25.1", "pyparsing": "3.3.3", "pystoi": "0.4.1", "python-dateutil": "4.0.0", "python-multipart": "0.0.34", "pytz": "2026.6", "referencing": "0.37.0", "regex": "2026.12.2", "requests": "2.28.1", "retrying": "1.4.2", "rich": "15.0.0", "rpds-py": "2026.9.1", "safetensors": "0.4.3", "scikit-learn": "1.9.1", "scipy": "1.11.4", "semantic-version": "2.10.0", "sentencepiece": "0.1.99", "setuptools": "68.2.2", "shellingham": "1.5.4", "smart_open": "7.7.1", "soundfile": "0.12.1", "soxr": "1.2.0", "spacy": "3.7.6", "spacy-legacy": "3.0.12", "spacy-loggers": "1.0.5", "srsly": "2.5.6", "starlette": "1.10.0", "submitit": "1.5.4", "sympy": "1.12", "thinc": "8.2.5", "threadpoolctl": "3.8.0", "tokenizers": "0.13.3", "torch": "2.1.0+cpu", "torchaudio": "2.1.0+cpu", "torchdata": "0.7.0", "torchdiffeq": "0.2.4", "torchmetrics": "1.2.1", "torchtext": "0.16.0", "torchvision": "0.16.0+cpu", "tqdm": "4.70.1", "transformers": "4.33.3", "treetable": "0.2.6", "typer": "0.29.3", "typer-slim": "0.24.0", "typing-inspection": "0.4.5", "typing_extensions": "4.16.0", "tzdata": "2026.6", "urllib3": "1.26.13", "uvicorn": "0.55.0", "wasabi": "1.1.3", "weasel": "0.4.3", "websockets": "11.0.3", "wheel": "0.43.0", "wrapt": "2.5.2", "xformers": "0.0.22.post7"}, "integrated_lufs": -40.84, "inventory": {"bytes": 4333803565, "files": 32742, "manifest_sha256": "ef6868253c3979fe6393f73ccbb6e38fb6da03930cf5ba9deb26bc14cdf2313e"}, "listening": "NOT_RUN", "loudness_range_lu": 0.0, "measurement": "FFmpeg loudnorm input measurements", "measurement_elapsed_seconds": 0.078, "model_revision": "4c8334b02c6ec4e8664a91979669a501ec497792", "multi_hour_neural_generation": "NOT_RUN", "peak_pcm16": 3283, "sample_rate": 48000, "source_revision": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d", "standard_installed_product": "NOT_RUN", "status": "PASS", "text_encoder_revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1", "true_peak_dbfs": -19.98, "windows_inference": "PASS"}, "remaining": "Runtime capture follows only after this PASS; end-user setup remains NOT_RUN", "schema": "res05-windows-musicgen-candidate/1", "shipping": "NOT_APPROVED", "source": {"compile": "PASS", "compiled_scripts": ["musicgen_qualification.py", "check_musicgen_qualification_measurement.py", "prepare_windows_musicgen_runtime.py", "check_windows_musicgen_runtime.py", "package_windows_musicgen_runtime.py", "check_musicgen_runtime_pack.py", "store_musicgen_runtime.py", "check_musicgen_runtime_storage.py"], "consumer_git_blobs": {"src/carr_library/audio/engines.py": "dcc94b74cb4462f15cd8c6f66054440e13ac396c", "src/carr_library/audio/ffmpeg.py": "7fa1564461d3fb3feff29eeef2f02e35f38b5c0e", "src/carr_library/audio/model_manifest.py": "eab98831cfabcb7b097cf30dfbd29cd3ddf31799", "src/carr_library/audio/music.py": "f94ab4b71aee2a040a6b71dcb285deeb5b432602"}, "native_inference": "NOT_RUN", "product_tree": "d33d0b28b5701fce711e8000661be157f1e1b1e4", "schema": "res05-windows-musicgen-source/1", "shipping": "NOT_APPROVED", "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3", "source_tree": "c3f7934dd033f9ed8c98c0b4f9dd2a7902accbca"}, "standard_installed_product": "NOT_RUN", "status": "PASS", "vendor_sha256_authority": "observed-only"}
+2026-12-03T11:40:16.8119697Z ##[group]Run & $env:RES05_APP_PYTHON -I -B -X utf8 scripts/package_windows_musicgen_runtime.py pack --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'runtime-pack.log')
+2026-12-03T11:40:16.8121197Z [36;1m& $env:RES05_APP_PYTHON -I -B -X utf8 scripts/package_windows_musicgen_runtime.py pack --source-root $PWD --work $env:RES05_WORK --root $env:RES05_COMPONENT --evidence $env:RES05_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES05_EVIDENCE 'runtime-pack.log')[0m
+2026-12-03T11:40:16.8122031Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:40:16.8153299Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:40:16.8153620Z env:
+2026-12-03T11:40:16.8153818Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:40:16.8154189Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:40:16.8154419Z   PYTHONUTF8: 1
+2026-12-03T11:40:16.8154682Z   OMP_NUM_THREADS: 2
+2026-12-03T11:40:16.8154883Z   MKL_NUM_THREADS: 2
+2026-12-03T11:40:16.8155082Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:40:16.8155292Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:40:16.8155494Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:40:16.8155711Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:40:16.8155941Z   DO_NOT_TRACK: 1
+2026-12-03T11:40:16.8156196Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.8156587Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:40:16.8156989Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.8157364Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.8157711Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:40:16.8158028Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:40:16.8158383Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:40:16.8158765Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:40:16.8159226Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:40:16.8159688Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:40:16.8160118Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:40:16.8160446Z ##[endgroup]
+2026-12-03T11:44:04.2106689Z {"archive": {"bytes": 738210079, "name": "MusicGenRuntime-Windows-x64.zip", "sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3"}, "automatic_download_url": null, "files": 32764, "generated_audio_included": false, "model_files_included": false, "native_component_inference": "PASS", "runtime_pack_manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00", "schema": "res05-musicgen-runtime-transfer/1", "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3", "source_materials_sha256": "22c604b3cd3e8f365a60557d328674553b292015577d5e19a88a9d3fb6484ce0", "standard_installed_product": "NOT_RUN", "status": "PASS", "unpacked_bytes": 2441528207, "workflow_run_id": 47083884069}
+2026-12-03T11:44:04.2512885Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-03T11:44:04.2513330Z with:
+2026-12-03T11:44:04.2513573Z   name: res05-windows-musicgen-runtime-47083884069
+2026-12-03T11:44:04.2513909Z   path: D:\a\_temp/res05-musicgen-windows-0f16/delivery/
+2026-12-03T11:44:04.2514203Z   if-no-files-found: error
+2026-12-03T11:44:04.2514428Z   retention-days: 90
+2026-12-03T11:44:04.2514642Z   compression-level: 6
+2026-12-03T11:44:04.2514855Z   overwrite: false
+2026-12-03T11:44:04.2515066Z   include-hidden-files: false
+2026-12-03T11:44:04.2515286Z env:
+2026-12-03T11:44:04.2515473Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:44:04.2515681Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:44:04.2515911Z   PYTHONUTF8: 1
+2026-12-03T11:44:04.2516100Z   OMP_NUM_THREADS: 2
+2026-12-03T11:44:04.2516297Z   MKL_NUM_THREADS: 2
+2026-12-03T11:44:04.2516487Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:44:04.2516695Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:44:04.2516939Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:44:04.2517148Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:44:04.2517378Z   DO_NOT_TRACK: 1
+2026-12-03T11:44:04.2517627Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:04.2518004Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:44:04.2518395Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:04.2518745Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:04.2519111Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:04.2519439Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:44:04.2520411Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:44:04.2520772Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:44:04.2521230Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:44:04.2521690Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:44:04.2522094Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:44:04.2522444Z ##[endgroup]
+2026-12-03T11:44:04.3935844Z (node:2468) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:44:04.3936445Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:44:04.3986492Z With the provided path, there will be 3 files uploaded
+2026-12-03T11:44:04.3990535Z Artifact name is valid!
+2026-12-03T11:44:04.3991895Z Root directory input is valid!
+2026-12-03T11:44:04.6444744Z Beginning upload of artifact content to blob storage
+2026-12-03T11:44:04.8604264Z (node:2468) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T11:44:05.3746270Z Uploaded bytes 8388608
+2026-12-03T11:44:05.5222804Z Uploaded bytes 16777216
+2026-12-03T11:44:05.7379494Z Uploaded bytes 25165824
+2026-12-03T11:44:05.7516517Z Uploaded bytes 33554432
+2026-12-03T11:44:05.9790331Z Uploaded bytes 41943040
+2026-12-03T11:44:06.1480789Z Uploaded bytes 50331648
+2026-12-03T11:44:06.2987391Z Uploaded bytes 58720256
+2026-12-03T11:44:06.4957750Z Uploaded bytes 67108864
+2026-12-03T11:44:06.7322831Z Uploaded bytes 75497472
+2026-12-03T11:44:06.9830463Z Uploaded bytes 83886080
+2026-12-03T11:44:07.1096763Z Uploaded bytes 92274688
+2026-12-03T11:44:07.3343099Z Uploaded bytes 100663296
+2026-12-03T11:44:07.5060920Z Uploaded bytes 109051904
+2026-12-03T11:44:07.8156733Z Uploaded bytes 117440512
+2026-12-03T11:44:07.9846482Z Uploaded bytes 125829120
+2026-12-03T11:44:08.1339623Z Uploaded bytes 134217728
+2026-12-03T11:44:08.3235612Z Uploaded bytes 142606336
+2026-12-03T11:44:08.5646383Z Uploaded bytes 150994944
+2026-12-03T11:44:08.8122186Z Uploaded bytes 159383552
+2026-12-03T11:44:09.0592534Z Uploaded bytes 167772160
+2026-12-03T11:44:09.2378664Z Uploaded bytes 176160768
+2026-12-03T11:44:09.4217462Z Uploaded bytes 184549376
+2026-12-03T11:44:09.7274347Z Uploaded bytes 192937984
+2026-12-03T11:44:09.9635685Z Uploaded bytes 201326592
+2026-12-03T11:44:10.0855832Z Uploaded bytes 209715200
+2026-12-03T11:44:10.3494359Z Uploaded bytes 218103808
+2026-12-03T11:44:10.6708786Z Uploaded bytes 226492416
+2026-12-03T11:44:10.8359502Z Uploaded bytes 234881024
+2026-12-03T11:44:11.0818030Z Uploaded bytes 243269632
+2026-12-03T11:44:11.2053272Z Uploaded bytes 251658240
+2026-12-03T11:44:11.4473950Z Uploaded bytes 260046848
+2026-12-03T11:44:11.6101945Z Uploaded bytes 268435456
+2026-12-03T11:44:11.9234508Z Uploaded bytes 276824064
+2026-12-03T11:44:12.0690712Z Uploaded bytes 285212672
+2026-12-03T11:44:12.2336766Z Uploaded bytes 293601280
+2026-12-03T11:44:12.5004143Z Uploaded bytes 301989888
+2026-12-03T11:44:12.7622572Z Uploaded bytes 310378496
+2026-12-03T11:44:12.9049461Z Uploaded bytes 318767104
+2026-12-03T11:44:13.0882824Z Uploaded bytes 327155712
+2026-12-03T11:44:13.4072286Z Uploaded bytes 335544320
+2026-12-03T11:44:13.6357130Z Uploaded bytes 343932928
+2026-12-03T11:44:13.8102791Z Uploaded bytes 352321536
+2026-12-03T11:44:14.0377377Z Uploaded bytes 360710144
+2026-12-03T11:44:14.2348933Z Uploaded bytes 369098752
+2026-12-03T11:44:14.4896418Z Uploaded bytes 377487360
+2026-12-03T11:44:14.6809006Z Uploaded bytes 385875968
+2026-12-03T11:44:14.9877353Z Uploaded bytes 394264576
+2026-12-03T11:44:15.1449633Z Uploaded bytes 402653184
+2026-12-03T11:44:15.3951117Z Uploaded bytes 411041792
+2026-12-03T11:44:15.5681661Z Uploaded bytes 419430400
+2026-12-03T11:44:15.7727612Z Uploaded bytes 427819008
+2026-12-03T11:44:15.9282950Z Uploaded bytes 436207616
+2026-12-03T11:44:16.1533539Z Uploaded bytes 444596224
+2026-12-03T11:44:16.3581319Z Uploaded bytes 452984832
+2026-12-03T11:44:16.5887036Z Uploaded bytes 461373440
+2026-12-03T11:44:16.7476811Z Uploaded bytes 469762048
+2026-12-03T11:44:16.9527671Z Uploaded bytes 478150656
+2026-12-03T11:44:17.1779070Z Uploaded bytes 486539264
+2026-12-03T11:44:17.3508787Z Uploaded bytes 494927872
+2026-12-03T11:44:17.7341226Z Uploaded bytes 503316480
+2026-12-03T11:44:18.0037460Z Uploaded bytes 511705088
+2026-12-03T11:44:18.0311844Z Uploaded bytes 520093696
+2026-12-03T11:44:18.2279490Z Uploaded bytes 528482304
+2026-12-03T11:44:18.6146896Z Uploaded bytes 536870912
+2026-12-03T11:44:18.7872367Z Uploaded bytes 545259520
+2026-12-03T11:44:18.9190438Z Uploaded bytes 553648128
+2026-12-03T11:44:19.0734708Z Uploaded bytes 562036736
+2026-12-03T11:44:19.3065491Z Uploaded bytes 570425344
+2026-12-03T11:44:19.5290721Z Uploaded bytes 578813952
+2026-12-03T11:44:19.7532670Z Uploaded bytes 587202560
+2026-12-03T11:44:19.9407657Z Uploaded bytes 595591168
+2026-12-03T11:44:20.1793055Z Uploaded bytes 603979776
+2026-12-03T11:44:20.4219418Z Uploaded bytes 612368384
+2026-12-03T11:44:20.6434987Z Uploaded bytes 620756992
+2026-12-03T11:44:20.8083314Z Uploaded bytes 629145600
+2026-12-03T11:44:21.0067152Z Uploaded bytes 637534208
+2026-12-03T11:44:21.2944419Z Uploaded bytes 645922816
+2026-12-03T11:44:21.4523543Z Uploaded bytes 654311424
+2026-12-03T11:44:21.6622902Z Uploaded bytes 662700032
+2026-12-03T11:44:21.9208006Z Uploaded bytes 671088640
+2026-12-03T11:44:22.1586709Z Uploaded bytes 679477248
+2026-12-03T11:44:22.3142539Z Uploaded bytes 687865856
+2026-12-03T11:44:22.4707279Z Uploaded bytes 696254464
+2026-12-03T11:44:22.7573821Z Uploaded bytes 704643072
+2026-12-03T11:44:22.9064623Z Uploaded bytes 713031680
+2026-12-03T11:44:23.1168894Z Uploaded bytes 721420288
+2026-12-03T11:44:23.2559949Z Uploaded bytes 727482185
+2026-12-03T11:44:23.2953198Z Finished uploading artifact content to blob storage!
+2026-12-03T11:44:23.2955991Z SHA256 digest of uploaded artifact zip is f19e1e2cfe76dcf5aeb03fc75833b55e8b6b0b324918591585cbfd5ceff37406
+2026-12-03T11:44:23.2958029Z Finalizing artifact upload
+2026-12-03T11:44:23.7404398Z Artifact res05-windows-musicgen-runtime-47083884069.zip successfully finalized. Artifact ID 15714119100
+2026-12-03T11:44:23.7405162Z Artifact res05-windows-musicgen-runtime-47083884069 has been successfully uploaded! Final size is 727482185 bytes. Artifact ID is 15714119100
+2026-12-03T11:44:23.7413417Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47083884069/artifacts/15714119100
+2026-12-03T11:44:23.7658274Z ##[group]Run $prefix = "Res05-MusicGen-$env:GITHUB_RUN_ID-*"
+2026-12-03T11:44:23.7658674Z [36;1m$prefix = "Res05-MusicGen-$env:GITHUB_RUN_ID-*"[0m
+2026-12-03T11:44:23.7659179Z [36;1mGet-NetFirewallRule -DisplayName $prefix -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Continue[0m
+2026-12-03T11:44:23.7689299Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:44:23.7689578Z env:
+2026-12-03T11:44:23.7689732Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:44:23.7689939Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:44:23.7690132Z   PYTHONUTF8: 1
+2026-12-03T11:44:23.7690277Z   OMP_NUM_THREADS: 2
+2026-12-03T11:44:23.7690431Z   MKL_NUM_THREADS: 2
+2026-12-03T11:44:23.7690586Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:44:23.7690760Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:44:23.7690917Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:44:23.7691090Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:44:23.7691281Z   DO_NOT_TRACK: 1
+2026-12-03T11:44:23.7691533Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:23.7691890Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:44:23.7692245Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:23.7692703Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:23.7693006Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:23.7693294Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:44:23.7693597Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:44:23.7693917Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:44:23.7694745Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:44:23.7695211Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:44:23.7695591Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:44:23.7695880Z ##[endgroup]
+2026-12-03T11:44:24.7704859Z ##[group]Run $code = @'
+2026-12-03T11:44:24.7705268Z [36;1m$code = @'[0m
+2026-12-03T11:44:24.7705494Z [36;1mimport hashlib,json,os,pathlib,re[0m
+2026-12-03T11:44:24.7705723Z [36;1menv=os.environ[0m
+2026-12-03T11:44:24.7706049Z [36;1massert env['MUSICGEN_QUALIFICATION_OUTCOME']==env['MUSICGEN_PACK_OUTCOME']=='success'[0m
+2026-12-03T11:44:24.7706493Z [36;1mevidence=pathlib.Path(env['RES05_EVIDENCE'])[0m
+2026-12-03T11:44:24.7706901Z [36;1mdelivery=pathlib.Path(env['RES05_WORK'])/'delivery'[0m
+2026-12-03T11:44:24.7707300Z [36;1mdef read(path):[0m
+2026-12-03T11:44:24.7707698Z [36;1m    return json.loads(path.read_text(encoding='utf-8-sig'))[0m
+2026-12-03T11:44:24.7708153Z [36;1mtransfer=read(evidence/'runtime-transfer.json')[0m
+2026-12-03T11:44:24.7708660Z [36;1massert transfer==read(delivery/'MusicGenRuntime-Windows-x64.json')[0m
+2026-12-03T11:44:24.7709143Z [36;1massert transfer['schema']=='res05-musicgen-runtime-transfer/1' and transfer['status']=='PASS'[0m
+2026-12-03T11:44:24.7709695Z [36;1massert transfer['source_commit']==env['GITHUB_SHA'] and transfer['workflow_run_id']==int(env['GITHUB_RUN_ID'])[0m
+2026-12-03T11:44:24.7710426Z [36;1massert transfer['native_component_inference']=='PASS' and transfer['standard_installed_product']=='NOT_RUN'[0m
+2026-12-03T11:44:24.7710941Z [36;1massert transfer['model_files_included'] is transfer['generated_audio_included'] is False[0m
+2026-12-03T11:44:24.7711575Z [36;1mnames=('MusicGenRuntime-Windows-x64.zip','MusicGenRuntime-Windows-x64.json','START_HERE_UK.txt')[0m
+2026-12-03T11:44:24.7712030Z [36;1massert set(path.name for path in delivery.iterdir())==set(names)[0m
+2026-12-03T11:44:24.7712322Z [36;1marchive=transfer['archive'][0m
+2026-12-03T11:44:24.7712642Z [36;1massert archive['name']==names[0] and type(archive['bytes']) is int and archive['bytes']>0[0m
+2026-12-03T11:44:24.7713018Z [36;1massert re.fullmatch('[0-9a-f]{64}',archive['sha256'])[0m
+2026-12-03T11:44:24.7713334Z [36;1massert (delivery/names[0]).stat().st_size==archive['bytes'][0m
+2026-12-03T11:44:24.7713608Z [36;1mfiles=[archive][0m
+2026-12-03T11:44:24.7713792Z [36;1mfor name in names[1:]:[0m
+2026-12-03T11:44:24.7713999Z [36;1m    raw=(delivery/name).read_bytes()[0m
+2026-12-03T11:44:24.7714225Z [36;1m    assert 0<len(raw)<=2*1024**2[0m
+2026-12-03T11:44:24.7714566Z [36;1m    files.append({'name':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()})[0m
+2026-12-03T11:44:24.7715059Z [36;1mproof={'schema':'res05-musicgen-runtime-storage/1','status':'PASS','source_commit':env['GITHUB_SHA'],[0m
+2026-12-03T11:44:24.7715604Z [36;1m       'workflow_run_id':int(env['GITHUB_RUN_ID']),'workflow_run_attempt':int(env['GITHUB_RUN_ATTEMPT']),[0m
+2026-12-03T11:44:24.7716180Z [36;1m       'primary_artifact_upload':env['MUSICGEN_UPLOAD_OUTCOME'],'draft_storage':env['MUSICGEN_DRAFT_OUTCOME'],[0m
+2026-12-03T11:44:24.7716731Z [36;1m       'files':files,'native_component_inference':'PASS','standard_installed_product':'NOT_RUN'}[0m
+2026-12-03T11:44:24.7717104Z [36;1mif env['MUSICGEN_UPLOAD_OUTCOME']=='success':[0m
+2026-12-03T11:44:24.7717600Z [36;1m    assert re.fullmatch('[1-9][0-9]*',env['MUSICGEN_ARTIFACT_ID'])[0m
+2026-12-03T11:44:24.7717957Z [36;1m    assert re.fullmatch('[0-9a-f]{64}',env['MUSICGEN_ARTIFACT_DIGEST'])[0m
+2026-12-03T11:44:24.7718485Z [36;1m    expected='https://github.com/'+env['GITHUB_REPOSITORY']+'/actions/runs/'+env['GITHUB_RUN_ID']+'/artifacts/'+env['MUSICGEN_ARTIFACT_ID'][0m
+2026-12-03T11:44:24.7718960Z [36;1m    assert env['MUSICGEN_ARTIFACT_URL']==expected[0m
+2026-12-03T11:44:24.7719337Z [36;1m    proof.update(storage='ACTIONS_ARTIFACT',artifact_id=int(env['MUSICGEN_ARTIFACT_ID']),[0m
+2026-12-03T11:44:24.7719769Z [36;1m                 artifact_sha256=env['MUSICGEN_ARTIFACT_DIGEST'],artifact_url=expected)[0m
+2026-12-03T11:44:24.7720062Z [36;1melse:[0m
+2026-12-03T11:44:24.7721649Z [36;1m    assert env['MUSICGEN_UPLOAD_OUTCOME']=='failure' and env['MUSICGEN_DRAFT_OUTCOME']=='success'[0m
+2026-12-03T11:44:24.7722070Z [36;1m    stored=read(evidence/'draft-storage.json')[0m
+2026-12-03T11:44:24.7722447Z [36;1m    assert stored['schema']=='res05-musicgen-draft-storage/1' and stored['status']=='PASS'[0m
+2026-12-03T11:44:24.7722916Z [36;1m    assert stored['repository']==env['GITHUB_REPOSITORY']=='Oleksii-debug/AudioTacticalFPS'[0m
+2026-12-03T11:44:24.7723381Z [36;1m    assert stored['source_commit']==stored['workflow_commit']==env['GITHUB_SHA'][0m
+2026-12-03T11:44:24.7723857Z [36;1m    assert stored['run_id']==int(env['GITHUB_RUN_ID']) and stored['run_attempt']==int(env['GITHUB_RUN_ATTEMPT'])[0m
+2026-12-03T11:44:24.7724324Z [36;1m    assert stored['draft'] is True and stored['public_release_published'] is False[0m
+2026-12-03T11:44:24.7724745Z [36;1m    assert stored['primary_artifact_upload']=='failure' and len(stored['assets'])==3[0m
+2026-12-03T11:44:24.7725122Z [36;1m    assert {row['name'] for row in stored['assets']}==set(names)[0m
+2026-12-03T11:44:24.7725394Z [36;1m    for expected in files:[0m
+2026-12-03T11:44:24.7725701Z [36;1m        row=next(row for row in stored['assets'] if row['name']==expected['name'])[0m
+2026-12-03T11:44:24.7726091Z [36;1m        assert row['bytes']==expected['bytes'] and row['sha256']==expected['sha256'][0m
+2026-12-03T11:44:24.7726558Z [36;1m        assert row['downloaded_readback']=={'status':'PASS','bytes':expected['bytes'],'sha256':expected['sha256']}[0m
+2026-12-03T11:44:24.7727039Z [36;1m    proof.update(storage='UNPUBLISHED_SAME_REPOSITORY_DRAFT',draft_receipt=stored)[0m
+2026-12-03T11:44:24.7727559Z [36;1m(evidence/'storage-selection.json').write_text(json.dumps(proof,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T11:44:24.7727972Z [36;1mprint(json.dumps(proof,sort_keys=True))[0m
+2026-12-03T11:44:24.7728189Z [36;1m'@[0m
+2026-12-03T11:44:24.7728363Z [36;1m$code | python -I -B -X utf8 -[0m
+2026-12-03T11:44:24.7728608Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:44:24.7757934Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:44:24.7758199Z env:
+2026-12-03T11:44:24.7758358Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:44:24.7758554Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:44:24.7758752Z   PYTHONUTF8: 1
+2026-12-03T11:44:24.7758912Z   OMP_NUM_THREADS: 2
+2026-12-03T11:44:24.7759073Z   MKL_NUM_THREADS: 2
+2026-12-03T11:44:24.7759229Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:44:24.7759403Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:44:24.7759557Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:44:24.7759737Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:44:24.7759923Z   DO_NOT_TRACK: 1
+2026-12-03T11:44:24.7760151Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:24.7760512Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:44:24.7760861Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:24.7761169Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:24.7761475Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:24.7761841Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:44:24.7762135Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:44:24.7762454Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:44:24.7762870Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:44:24.7763287Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:44:24.7763649Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:44:24.7763948Z   MUSICGEN_QUALIFICATION_OUTCOME: success
+2026-12-03T11:44:24.7764152Z   MUSICGEN_PACK_OUTCOME: success
+2026-12-03T11:44:24.7764343Z   MUSICGEN_UPLOAD_OUTCOME: success
+2026-12-03T11:44:24.7764533Z   MUSICGEN_DRAFT_OUTCOME: skipped
+2026-12-03T11:44:24.7765135Z   MUSICGEN_ARTIFACT_ID: 15714119100
+2026-12-03T11:44:24.7765469Z   MUSICGEN_ARTIFACT_DIGEST: f19e1e2cfe76dcf5aeb03fc75833b55e8b6b0b324918591585cbfd5ceff37406
+2026-12-03T11:44:24.7766028Z   MUSICGEN_ARTIFACT_URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47083884069/artifacts/15714119100
+2026-12-03T11:44:24.7766427Z ##[endgroup]
+2026-12-03T11:44:25.0305256Z {"artifact_id": 15714119100, "artifact_sha256": "f19e1e2cfe76dcf5aeb03fc75833b55e8b6b0b324918591585cbfd5ceff37406", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47083884069/artifacts/15714119100", "draft_storage": "skipped", "files": [{"bytes": 738210079, "name": "MusicGenRuntime-Windows-x64.zip", "sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3"}, {"bytes": 777, "name": "MusicGenRuntime-Windows-x64.json", "sha256": "87183313191a5849f3fa8a43993098723324fc9663af6f8f63eda48f69400031"}, {"bytes": 1270, "name": "START_HERE_UK.txt", "sha256": "9719f117dacac6f477170e5f24aed83832b7c023aa415022c02d23881c977d06"}], "native_component_inference": "PASS", "primary_artifact_upload": "success", "schema": "res05-musicgen-runtime-storage/1", "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3", "standard_installed_product": "NOT_RUN", "status": "PASS", "storage": "ACTIONS_ARTIFACT", "workflow_run_attempt": 1, "workflow_run_id": 47083884069}
+2026-12-03T11:44:25.0952453Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-03T11:44:25.0952842Z with:
+2026-12-03T11:44:25.0953040Z   name: res05-windows-musicgen-receipts-47083884069
+2026-12-03T11:44:25.0953332Z   path: D:\a\_temp/res05-musicgen-windows-0f16/evidence/
+2026-12-03T11:44:25.0953575Z   if-no-files-found: error
+2026-12-03T11:44:25.0953753Z   retention-days: 14
+2026-12-03T11:44:25.0953919Z   compression-level: 6
+2026-12-03T11:44:25.0954080Z   overwrite: false
+2026-12-03T11:44:25.0954241Z   include-hidden-files: false
+2026-12-03T11:44:25.0954420Z env:
+2026-12-03T11:44:25.0954561Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:44:25.0954744Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:44:25.0954933Z   PYTHONUTF8: 1
+2026-12-03T11:44:25.0955081Z   OMP_NUM_THREADS: 2
+2026-12-03T11:44:25.0955230Z   MKL_NUM_THREADS: 2
+2026-12-03T11:44:25.0955375Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:44:25.0955535Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:44:25.0955707Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:44:25.0955884Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:44:25.0956067Z   DO_NOT_TRACK: 1
+2026-12-03T11:44:25.0956279Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:25.0956619Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:44:25.0956962Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:25.0957258Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:25.0957552Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:25.0957820Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:44:25.0958113Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:44:25.0958587Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:44:25.0958989Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:44:25.0959394Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:44:25.0959765Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:44:25.0960035Z ##[endgroup]
+2026-12-03T11:44:25.2345431Z (node:3800) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:44:25.2346040Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:44:25.2478194Z With the provided path, there will be 46 files uploaded
+2026-12-03T11:44:25.2481977Z Artifact name is valid!
+2026-12-03T11:44:25.2483356Z Root directory input is valid!
+2026-12-03T11:44:25.5403198Z Beginning upload of artifact content to blob storage
+2026-12-03T11:44:25.6406671Z (node:3800) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T11:44:25.8739453Z Uploaded bytes 669809
+2026-12-03T11:44:25.9086427Z Finished uploading artifact content to blob storage!
+2026-12-03T11:44:25.9087502Z SHA256 digest of uploaded artifact zip is 3ef30311fb65ad9bbfbb18ca15eff842095256d50df6b7e3d25567a071207f29
+2026-12-03T11:44:25.9089213Z Finalizing artifact upload
+2026-12-03T11:44:26.2824694Z Artifact res05-windows-musicgen-receipts-47083884069.zip successfully finalized. Artifact ID 15714272467
+2026-12-03T11:44:26.2825907Z Artifact res05-windows-musicgen-receipts-47083884069 has been successfully uploaded! Final size is 669809 bytes. Artifact ID is 15714272467
+2026-12-03T11:44:26.2834051Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47083884069/artifacts/15714272467
+2026-12-03T11:44:26.3052387Z ##[group]Run python -I -B -X utf8 -c 'import json,os,sys; print(json.dumps(dict(storage_verdict=os.environ["MUSICGEN_STORAGE_VERDICT"],diagnostic_artifact_upload=os.environ["MUSICGEN_RECEIPTS_OUTCOME"]))); sys.exit(0 if os.environ["MUSICGEN_STORAGE_VERDICT"]=="success" else 1)'
+2026-12-03T11:44:26.3053848Z [36;1mpython -I -B -X utf8 -c 'import json,os,sys; print(json.dumps(dict(storage_verdict=os.environ["MUSICGEN_STORAGE_VERDICT"],diagnostic_artifact_upload=os.environ["MUSICGEN_RECEIPTS_OUTCOME"]))); sys.exit(0 if os.environ["MUSICGEN_STORAGE_VERDICT"]=="success" else 1)'[0m
+2026-12-03T11:44:26.3054664Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:44:26.3084042Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:44:26.3084319Z env:
+2026-12-03T11:44:26.3084474Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-03T11:44:26.3084673Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:44:26.3084864Z   PYTHONUTF8: 1
+2026-12-03T11:44:26.3085048Z   OMP_NUM_THREADS: 2
+2026-12-03T11:44:26.3085202Z   MKL_NUM_THREADS: 2
+2026-12-03T11:44:26.3085352Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:44:26.3085522Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:44:26.3085674Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:44:26.3085849Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:44:26.3086045Z   DO_NOT_TRACK: 1
+2026-12-03T11:44:26.3086264Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:26.3086625Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:44:26.3086969Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:26.3087274Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:26.3087578Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:44:26.3087859Z   RES05_WORK: D:\a\_temp\res05-musicgen-windows-0f16
+2026-12-03T11:44:26.3088156Z   RES05_EVIDENCE: D:\a\_temp\res05-musicgen-windows-0f16\evidence
+2026-12-03T11:44:26.3088620Z   RES05_COMPONENT: D:\a\_temp\res05-musicgen-windows-0f16\component
+2026-12-03T11:44:26.3089027Z   RES05_APP_PYTHON: D:\a\_temp\res05-musicgen-windows-0f16\application-controller\Scripts\python.exe
+2026-12-03T11:44:26.3089448Z   RES05_APP_BASE: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T11:44:26.3089802Z   RES05_FFMPEG: D:\a\_temp\res05-musicgen-windows-0f16\audio\runtime\ffmpeg.exe
+2026-12-03T11:44:26.3090100Z   MUSICGEN_STORAGE_VERDICT: success
+2026-12-03T11:44:26.3090305Z   MUSICGEN_RECEIPTS_OUTCOME: success
+2026-12-03T11:44:26.3090495Z ##[endgroup]
+2026-12-03T11:44:26.5046225Z {"storage_verdict": "success", "diagnostic_artifact_upload": "success"}
+2026-12-03T11:44:26.5911329Z Post job cleanup.
+2026-12-03T11:44:26.7215609Z Post job cleanup.
+2026-12-03T11:44:26.8628401Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T11:44:26.8843740Z git version 2.56.1.windows.1
+2026-12-03T11:44:26.8885341Z Temporarily overriding HOME='D:\a\_temp\c84d58be-2b6b-4528-95f0-34056f7b61b7' before making global git config changes
+2026-12-03T11:44:26.8885917Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:44:26.8893808Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:44:26.9114942Z Removing SSH command configuration
+2026-12-03T11:44:26.9122972Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:44:26.9350218Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:44:27.3244106Z Removing HTTP extra header
+2026-12-03T11:44:27.3252480Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:44:27.3481757Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:44:27.7619753Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:44:27.7628838Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:44:27.7857041Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:44:28.1868116Z Cleaning up orphan processes
+2026-12-03T11:44:28.1955308Z Terminate orphan process: pid (6600) (vctip)
+2026-12-03T11:44:28.2211268Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
