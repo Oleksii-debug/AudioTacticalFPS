@@ -1,0 +1,194 @@
+"""Fixed public Qwen3 acquisition and retained byte-identity helpers.
+
+No model or native process is executed here. The ordinary setup's reviewed
+download, plain-path, held-reader and exact archive primitives are reused with
+this distinct compiled source lock; its old family entrypoints are never called.
+"""
+from __future__ import annotations
+
+from contextlib import ExitStack, contextmanager
+from hashlib import sha256
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import stat
+
+FAMILY = 'qwen3-8b-q6_k-nonthinking'
+ORIGIN = 'http://127.0.0.1:18091'
+HOST, PORT = '127.0.0.1', 18091
+LOCK_SHA256 = 'cbb717f46fa09ce297753e9c60edfd8dd3fa2be025d077a84b7ab59760256f3a'
+MODEL_NAME = 'Qwen3-8B-Q6_K.gguf'
+MAX_SMALL = 128 * 1024
+MAX_FILE = 8 * 1024**3
+RESERVE = 512 * 1024**2
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('Duplicate qualification JSON field.')
+        result[key] = value
+    return result
+
+
+def decode(raw):
+    try:
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=unique,
+            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite JSON.')))
+        def check(item):
+            if type(item) is float and not math.isfinite(item):
+                raise ValueError('Nonfinite JSON number.')
+            if type(item) is str:
+                item.encode('utf-8', errors='strict')
+            elif type(item) is dict:
+                for key, child in item.items():
+                    check(key)
+                    check(child)
+            elif type(item) is list:
+                for child in item:
+                    check(child)
+        check(value)
+        return value
+    except RecursionError as exc:
+        raise ValueError('JSON nesting exceeds the allowance.') from exc
+
+
+def check_cancel(cancelled):
+    if cancelled():
+        raise InterruptedError('Qwen3 qualification cancelled.')
+
+
+def retain(primary, later, label):
+    if primary is None:
+        return later
+    if later is not primary:
+        note = label + ': ' + type(later).__name__ + ': ' + str(later)
+        previous = getattr(primary, '__notes__', ())
+        if note not in previous and len(previous) < 32:
+            primary.add_note(note)
+    return primary
+
+
+def load_lock(product):
+    path = Path(product) / 'carr-library/packaging/qwen3-qualification/source-lock.json'
+    with path.open('rb') as stream:
+        raw = stream.read(MAX_SMALL + 1)
+    if len(raw) > MAX_SMALL or digest(raw) != LOCK_SHA256:
+        raise ValueError('The fixed Qwen3 source lock changed.')
+    lock = decode(raw)
+    if (lock['schema'] != 'res09-qwen3-public-source-lock/1'
+            or lock['family'] != FAMILY or lock['model']['alias'] != FAMILY
+            or lock['quality'] != 'NOT_ACCEPTED'):
+        raise ValueError('The selected source lock is not this explicit unqualified family.')
+    return lock, raw
+
+
+def asset_rows(lock):
+    return {
+        **{'models/' + name: row for name, row in lock['model']['files'].items()},
+        'runtime/' + lock['runtime']['archive']['name']: lock['runtime']['archive'],
+        **{'notices/' + name: row for name, row in lock['notices'].items()}}
+
+
+def rehash(stream, row, cancelled):
+    check_cancel(cancelled)
+    stream.seek(0)
+    result, count = sha256(), 0
+    while True:
+        check_cancel(cancelled)
+        block = stream.read(min(1024**2, row['bytes'] - count + 1))
+        if not block:
+            break
+        count += len(block)
+        if count > row['bytes']:
+            raise ValueError('A retained qualification asset grew.')
+        result.update(block)
+    if count != row['bytes'] or result.hexdigest() != row['sha256']:
+        raise ValueError('A retained qualification asset changed.')
+    stream.seek(0)
+
+
+@contextmanager
+def held_inventory(root, expected, setup, *, cancelled=lambda: False):
+    """Keep original verified readers until native family cleanup is settled."""
+    root = setup._external(root)
+    held, streams, primary = ExitStack(), {}, None
+    try:
+        setup._inventory(root, set(expected))
+        for name, row in expected.items():
+            streams[name] = setup._hold(held, root / name, row, cancelled)
+        check_cancel(cancelled)
+        yield streams
+    except BaseException as exc:
+        primary = exc
+    finally:
+        try:
+            setup._inventory(root, set(expected))
+        except BaseException as exc:
+            primary = retain(primary, exc, 'Final Qwen3 inventory')
+        # Rehash the original still-held streams, not newly reopened filenames.
+        for name, stream in streams.items():
+            try:
+                rehash(stream, expected[name], cancelled)
+            except BaseException as exc:
+                primary = retain(primary, exc, 'Final Qwen3 asset ' + name)
+        try:
+            held.close()
+        except BaseException as exc:
+            primary = retain(primary, exc, 'Qwen3 held-reader cleanup')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+
+
+def download_assets(root, setup, lock, *, cancelled=lambda: False):
+    """Explicit public acquisition; no arbitrary asset URL, destination or reuse."""
+    root = setup._external(root, new=True)
+    expected = asset_rows(lock)
+    required = (sum(row['bytes'] for row in expected.values())
+                + sum(row['bytes'] for row in lock['runtime']['files'].values()) + RESERVE)
+    if shutil.disk_usage(root.parent).free < required:
+        raise OSError('The fixed Qwen3 public inputs and reserve do not fit.')
+    root.mkdir(mode=0o700)
+    for name, row in expected.items():
+        check_cancel(cancelled)
+        path = root / name
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        setup._download(row, path, cancelled)
+    setup._inventory(root, set(expected))
+    return expected
+
+
+def file_row(path, *, maximum=MAX_FILE, cancelled=lambda: False, allow_empty=False):
+    path = Path(path)
+    before = path.lstat()
+    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+            or getattr(before, 'st_file_attributes', 0) & 0x400
+            or not (0 if allow_empty else 1) <= before.st_size <= maximum):
+        raise ValueError('Qualification output is not a bounded independent plain file.')
+    result, count = sha256(), 0
+    with path.open('rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+            raise ValueError('Qualification output changed while opening.')
+        while True:
+            check_cancel(cancelled)
+            block = stream.read(min(1024**2, maximum - count + 1))
+            if not block:
+                break
+            count += len(block)
+            if count > maximum:
+                raise ValueError('Qualification output grew beyond its allowance.')
+            result.update(block)
+        after = os.fstat(stream.fileno())
+    final = path.lstat()
+    identity = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+    if count != before.st_size or identity(before) != identity(after) or identity(before) != identity(final):
+        raise ValueError('Qualification output changed during observation.')
+    return {'bytes': count, 'sha256': result.hexdigest()}
