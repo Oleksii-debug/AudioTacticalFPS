@@ -45,7 +45,7 @@ _UK = {
     "&Open selected evidence and notes": "Відкрити вибраний матеріал і нотатки (&O)",
     "Export comparison as &CSV": "Експорт порівняння у CSV (&C)",
     "Export comparison as &Markdown": "Експорт порівняння у Markdown (&M)",
-    "Export research &outline": "Експорт плану дослідження (&U)",
+    "Export research o&utline": "Експорт плану дослідження (&U)",
     "&Refresh comparison": "Оновити порівняння (&R)",
     "C&lose": "Закрити (&L)",
     "{number}. {title}; {author}; edition {edition}; volume {volume}; {count} saved evidence items": "{number}. {title}; {author}; видання {edition}; том {volume}; збережених матеріалів: {count}",
@@ -186,7 +186,7 @@ def make_matrix_dialog(parent, matrix, *, include_descendants=True, tag_filter=N
             for label, action in (
                     ('Export comparison as &CSV', 'matrix_csv'),
                     ('Export comparison as &Markdown', 'matrix_markdown'),
-                    ('Export research &outline', 'outline'),
+                    ('Export research o&utline', 'outline'),
                     ('&Refresh comparison', 'refresh')):
                 button = wx.Button(self, label=tr(label))
                 button.SetName(accessible_caption(tr(label)))
