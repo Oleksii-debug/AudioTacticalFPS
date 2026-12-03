@@ -1,0 +1,135 @@
+name: RES-09 MADLAD beam comparison (diagnostic only)
+
+on:
+  push:
+    branches: [res09/decoding-comparison-20261203-0f16]
+permissions:
+  contents: read
+concurrency:
+  group: res09-decoding-comparison-20261203-0f16
+  cancel-in-progress: false
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # Immutable product. Diagnostic code is a separate checkout.
+          ref: 8f1b3e10468d826575a47f0f221ad9b7c858109f
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire pinned public model and diagnostic dependencies
+        run: |
+          set -euo pipefail
+          umask 077
+          stage="$RUNNER_TEMP/res09-decoding"
+          evidence="$GITHUB_WORKSPACE/res09-decoding-evidence"
+          mkdir -p "$stage/model" "$stage/home" "$stage/tmp" "$evidence"
+          echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
+          echo "RES09_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          git -C diagnostic rev-parse HEAD > "$evidence/diagnostic-commit.txt"
+          git -C product rev-parse HEAD > "$evidence/product-commit.txt"
+          git -C product rev-parse HEAD:carr-library > "$evidence/product-tree.txt"
+          test "$(cat "$evidence/product-commit.txt")" = 8f1b3e10468d826575a47f0f221ad9b7c858109f
+          test "$(git -C product rev-parse HEAD^{tree})" = 15fc2596fc9cd5064419f635eb5a0eacce594269
+          sha256sum diagnostic/.github/scripts/res09_decoding_compare.py diagnostic/.github/scripts/test_res09_decoding_compare.py diagnostic/.github/scripts/res09_decoding_comparison.md > "$evidence/harness-before.sha256"
+          cp diagnostic/.github/scripts/res09_decoding_comparison.md "$evidence/predeclared-criteria.md"
+          repo=Nextcloud-AI/madlad400-3b-mt-ct2-int8
+          rev=aa32bbdeba7880eff2096ec044cb155a340a9400
+          url="https://huggingface.co/$repo/resolve/$rev"
+          printf '%s\n%s\n%s\n%s\n' "$repo" "$rev" 'Upstream: google/madlad400-3b-mt; declared Apache-2.0' 'Experimental conversion; distribution not cleared' > "$evidence/provenance.txt"
+          fetch() { curl --fail --silent --show-error --location --max-redirs 4 --proto '=https' --proto-redir '=https' --connect-timeout 30 --max-time "$3" --max-filesize "$4" --output "$2" "$1"; }
+          fetch "$url/model.bin" "$stage/model/model.bin" 900 2950208329
+          fetch "$url/spiece.model" "$stage/model/spiece.model" 120 4427844
+          fetch "$url/config.json" "$stage/model/config.json" 60 16384
+          fetch "$url/shared_vocabulary.json" "$stage/model/shared_vocabulary.json" 120 8000000
+          fetch "$url/README.md" "$stage/model/README.md" 60 100000
+          test "$(wc -c < "$stage/model/model.bin")" = 2950208329
+          test "$(wc -c < "$stage/model/spiece.model")" = 4427844
+          (cd "$stage/model" && printf '%s  %s\n%s  %s\n' 77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa model.bin ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c spiece.model | sha256sum -c)
+          python - "$stage/model" <<'PY'
+          import json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          cfg = json.loads((root/'config.json').read_text(encoding='utf-8'))
+          assert cfg['add_source_bos'] is False and cfg['add_source_eos'] is False
+          assert cfg['eos_token'] == '</s>'
+          vocab = json.loads((root/'shared_vocabulary.json').read_text(encoding='utf-8'))
+          assert type(vocab) is list and 1000 < len(vocab) < 500000
+          assert all(type(x) is str for x in vocab) and len(set(vocab)) == len(vocab)
+          assert all(x in vocab for x in ('<2uk>', '<2en>', '</s>'))
+          PY
+          cp "$stage/model/README.md" "$evidence/model-notice.md"
+          (cd "$stage/model" && sha256sum model.bin spiece.model config.json shared_vocabulary.json README.md) > "$evidence/model-before.sha256"
+          python -m venv "$stage/server"
+          python -m venv "$stage/client"
+          "$stage/server/bin/python" -m pip install --report "$evidence/server-install.json" ctranslate2==4.9.1 sentencepiece==0.2.3 pytest==9.0.2
+          "$stage/server/bin/python" -m pip check
+          "$stage/server/bin/python" -m pip list --format=json > "$evidence/server-packages.json"
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$GITHUB_WORKSPACE/product/carr-library/scripts" "$stage/server/bin/python" -m pytest --import-mode=importlib -q product/carr-library/scripts/test_madlad_diagnostic.py diagnostic/.github/scripts/test_res09_decoding_compare.py | tee "$evidence/component-tests.log"
+          python - "$evidence/client-requirements.txt" <<'PY'
+          import sys, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('product/carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path(sys.argv[1]).write_text('\n'.join(dict.fromkeys(reqs))+'\n')
+          PY
+          "$stage/client/bin/python" -m pip install -r "$evidence/client-requirements.txt" --report "$evidence/client-install.json"
+          "$stage/client/bin/python" -m pip check
+          "$stage/client/bin/python" -m pip list --format=json > "$evidence/client-packages.json"
+      - name: Sequential beam2 and beam4 through the unchanged complete product probe
+        run: |
+          set -euo pipefail
+          stage="$RES09_STAGE"
+          evidence="$RES09_EVIDENCE"
+          cat > "$stage/inside.sh" <<'SH'
+          set -euo pipefail
+          ip -br addr
+          ip route
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+          "$STAGE/server/bin/python" -I -B -X utf8 "$DIAGNOSTIC/.github/scripts/res09_decoding_compare.py" run --product "$PRODUCT" --model "$STAGE/model" --client-python "$STAGE/client/bin/python" --evidence "$EVIDENCE/comparison"
+          SH
+          set +e
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" TMPDIR="$2/tmp" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" DIAGNOSTIC="$4" EVIDENCE="$5" HOST_NETNS="$6" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$GITHUB_WORKSPACE/diagnostic" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '{"namespace_exit_code":%s,"tee_exit_code":%s}\n' "${statuses[0]}" "${statuses[1]}" > "$evidence/execution-exit.json"
+          test "${statuses[0]}" = 0
+          test "${statuses[1]}" = 0
+      - name: Verify unchanged model files after runtime
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f "$RES09_EVIDENCE/harness-before.sha256"; then sha256sum -c "$RES09_EVIDENCE/harness-before.sha256"; fi
+          if test -n "$RES09_STAGE" && test -f "$RES09_EVIDENCE/model-before.sha256"; then
+            (cd "$RES09_STAGE/model" && sha256sum model.bin spiece.model config.json shared_vocabulary.json README.md) > "$RES09_EVIDENCE/model-after.sha256"
+            cmp "$RES09_EVIDENCE/model-before.sha256" "$RES09_EVIDENCE/model-after.sha256"
+            (cd "$RES09_STAGE/model" && sha256sum -c "$RES09_EVIDENCE/model-before.sha256")
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-decoding-evidence-${{ github.sha }}
+          path: res09-decoding-evidence/
+          if-no-files-found: warn
+          retention-days: 30
