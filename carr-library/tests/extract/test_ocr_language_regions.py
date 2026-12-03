@@ -30,8 +30,12 @@ def fixture_recognize(calls, *, fail_at=None):
         if fail_at is not None and len(calls) == fail_at:
             raise OSError('synthetic later OCR failure')
         text = 'Second pass preserves an independent regional candidate.'
+        # Whole-page output must cover the existing paragraph geometry;
+        # regional output is in the independent crop coordinate frame.
+        box = (20, 20, image.width - 40, 70) if name == 'language-page' else (
+            1, 1, image.width - 2, image.height - 2)
         rows = ['\t'.join(_TSV_FIELDS), '\t'.join(map(str,
-            [5, 1, 1, 1, 1, 1, 1, 1, image.width - 2, image.height - 2, 96, text]))]
+            [5, 1, 1, 1, 1, 1, *box, 96, text]))]
         return text, '\n'.join(rows) + '\n'
     return recognize
 
