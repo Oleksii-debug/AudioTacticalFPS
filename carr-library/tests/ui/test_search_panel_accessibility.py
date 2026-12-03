@@ -89,12 +89,22 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
              'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
     wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
-    def control(*args, **kwargs):
+    created = []
+    def move(widget, neighbour, after):
+        item = next(item for item in created if item[1] is widget)
+        created.remove(item)
+        index = next(i for i, (_, other) in enumerate(created) if other is neighbour)
+        created.insert(index + int(after), item)
+    def control(kind, *args, **kwargs):
         widget = Mock()
         widget.GetLabel.return_value = kwargs.get('label', '')
+        if kind in ('StaticText', 'TextCtrl', 'Choice', 'Button'):
+            created.append((kind, widget))
+            widget.MoveBeforeInTabOrder.side_effect = lambda neighbour: move(widget, neighbour, False)
+            widget.MoveAfterInTabOrder.side_effect = lambda neighbour: move(widget, neighbour, True)
         return widget
     for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
-        setattr(wx, name, Mock(side_effect=control))
+        setattr(wx, name, Mock(side_effect=lambda *args, kind=name, **kwargs: control(kind, *args, **kwargs)))
     wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
     monkeypatch.setitem(sys.modules, 'wx', wx)
     monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
@@ -131,7 +141,17 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
                          ('Result mode', p.result_mode), ('Selected result details', p.details),
                          ('Search status', p.status)):
-        control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+        expected_name = headings[key] if language == 'uk' else key
+        assert control.SetName.call_args_list
+        assert all(call.args == (expected_name,) for call in control.SetName.call_args_list)
+        # MSAA obtains edit/list names from the preceding native static label;
+        # a sizer's visual order and wx.SetName alone do not establish that pair.
+        index = next(i for i, (_, widget) in enumerate(created) if widget is control)
+        assert index > 0 and created[index - 1] == ('StaticText', p.field_labels[key])
+    for control in (p.collection, *p.filters.values(), p.edition_scope):
+        index = next(i for i, (_, widget) in enumerate(created) if widget is control)
+        assert index > 0 and created[index - 1][0] == 'StaticText'
+        assert created[index - 1][1].GetLabel() == control.SetName.call_args.args[0]
     assert [call.kwargs['label'] for call in wx.StaticText.call_args_list[:5]] == (
         list(headings.values()) if language == 'uk' else list(headings))
     assert [call.kwargs['choices'] for call in wx.Choice.call_args_list[:2]] == (
@@ -157,10 +177,10 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
                                    ('language', 'Language code', 'Код мови'), ('edition', 'Edition', 'Видання')):
         p.filters[key].SetName.assert_called_once_with(ukrainian if language == 'uk' else english)
     assert [call.kwargs['label'] for call in wx.Button.call_args_list[4:]] == (
-        ['Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
+        ['Зняти обмеження за вибраним виданням', 'Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
          'Записати незалежну перевірку вибраної сторінки PDF', 'Відкрити файл оригінального джерела (&O)',
          'Попередня сторінка пошуку', 'Наступна сторінка пошуку'] if language == 'uk' else
-        ['Build &advanced query', 'Save selected quotation to &topic',
+        ['Clear selected edition', 'Build &advanced query', 'Save selected quotation to &topic',
          'Record independent review of selected PDF page', 'Open &original source file',
          'Previous search page', 'Next search page'])
     p.advanced_builder.SetName.assert_called_once_with('Створити розширений запит' if language == 'uk' else 'Build advanced query')
