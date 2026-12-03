@@ -1,8 +1,10 @@
 # Local voices and music
 
 This implementation adds working local adapters and a resumable local score
-generator to the same application. It does not download models, install voices,
-send source text to a service, or silently select another engine.
+generator to the same application. During synthesis or generation, these adapters
+do not download models, install voices, send source text to a service, or silently
+select another engine. The setup actions described below can download reviewed
+components after explicit user authorization.
 
 ## Installed voices
 

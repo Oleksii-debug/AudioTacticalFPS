@@ -316,6 +316,253 @@ def run_scenario(args, *, installed=None):
         yield do("Escape closes Search Center and restores the desktop", lambda: keys("ESC"),
                  lambda: modal(center_title) is None and frame.IsEnabled())
 
+        # Four additional phases exercise only the ordinary assistant UI.
+        # The fixed captions below are independent of the product translator.
+        assistant_uk = {
+            "Local assistant — review and run a bounded plan": "Локальний помічник — перегляд і виконання обмеженого плану",
+            "&Library scope": "Бібліотека для роботи (&L)",
+            "Create a new library / list libraries only": "Лише створення нової бібліотеки або перелік бібліотек",
+            "Allowed &input folder (optional; no other folders are readable)": "Дозволена вхідна папка — необов’язкова; інші папки недоступні для читання (&I)",
+            "Chosen &output folder (required for audio, extraction or backup)": "Вибрана папка результатів — обов’язкова для аудіо, видобування тексту або резервної копії (&O)",
+            "Per-operation output and audio working-disk budget (MiB)": "Ліміт диска для результатів і робочих аудіофайлів однієї операції (МіБ)",
+            "Maximum files per operation": "Максимальна кількість файлів на одну операцію",
+            "Time budget for each run or resume (seconds)": "Ліміт часу на кожне виконання або продовження (секунди)",
+            "&Goal — guided English/Ukrainian commands or typed JSON plan": "Завдання — команди українською чи англійською або типізований план JSON (&G)",
+            "Plan &preview and actual results": "Перегляд плану та фактичні результати (&V)",
+            "Choose input folder": "Вибрати вхідну папку",
+            "Choose output folder": "Вибрати папку результатів",
+            "Allow a complete backup of all my libraries for this plan": "Дозволити повну резервну копію всіх моїх бібліотек для цього плану",
+            "Allow a complete backup of all libraries for this plan": "Дозволити повну резервну копію всіх моїх бібліотек для цього плану",
+            "&Preview plan": "Переглянути план (&P)",
+            "Propose with local &model": "Запропонувати план локальною моделлю (&M)",
+            "&Run / resume": "Виконати / продовжити (&R)",
+            "&Pause": "Пауза (&A)",
+            "Saved &jobs": "Збережені завдання (&J)",
+            "&Help": "Довідка (&H)",
+            "&Close": "Закрити (&C)",
+            "Schedule reviewed plan...": "Запланувати час виконання переглянутого плану...",
+            "Local schedules...": "Локальні розклади...",
+            "Disarm this window": "Скасувати дозвіл на запуски в цьому вікні",
+            "Workflow templates...": "Шаблони робочих процесів...",
+            "Open result in Audio Studio...": "Відкрити результат в Аудіостудії...",
+            "LOCAL ONLY. Nothing executes until you review the plan and choose Run.": "ЛИШЕ ЛОКАЛЬНО. Виконання почнеться лише після перегляду плану й вибору «Виконати / продовжити»."
+        }
+        assistant_title_en = "Local assistant — review and run a bounded plan"
+        assistant_title = (assistant_uk[assistant_title_en] if args.ui_language == "uk"
+                           else assistant_title_en)
+
+        def assistant_caption(message):
+            return assistant_uk[message] if args.ui_language == "uk" else message
+
+        def assistant_name(label):
+            if len(label) >= 5 and label[-5:-2] == " (&" and label[-1] == ")":
+                return label[:-5]
+            return label.replace("&", "")
+
+        field_labels = (
+            ("scope", "&Library scope", wx.Choice),
+            ("input", "Allowed &input folder (optional; no other folders are readable)", wx.TextCtrl),
+            ("output", "Chosen &output folder (required for audio, extraction or backup)", wx.TextCtrl),
+            ("budget", "Per-operation output and audio working-disk budget (MiB)", wx.TextCtrl),
+            ("file_budget", "Maximum files per operation", wx.TextCtrl),
+            ("deadline", "Time budget for each run or resume (seconds)", wx.TextCtrl),
+            ("instruction", "&Goal — guided English/Ukrainian commands or typed JSON plan", wx.TextCtrl),
+            ("review", "Plan &preview and actual results", wx.TextCtrl),
+        )
+        action_labels = (
+            ("choose_input", "Choose input folder", wx.Button),
+            ("choose_output", "Choose output folder", wx.Button),
+            ("full_backup", "Allow a complete backup of all my libraries for this plan", wx.CheckBox),
+            ("preview", "&Preview plan", wx.Button),
+            ("model", "Propose with local &model", wx.Button),
+            ("run", "&Run / resume", wx.Button),
+            ("pause", "&Pause", wx.Button),
+            ("jobs", "Saved &jobs", wx.Button),
+            ("help", "&Help", wx.Button),
+            ("close", "&Close", wx.Button),
+            ("schedule", "Schedule reviewed plan...", wx.Button),
+            ("schedules", "Local schedules...", wx.Button),
+            ("disarm", "Disarm this window", wx.Button),
+            ("templates", "Workflow templates...", wx.Button),
+            ("studio", "Open result in Audio Studio...", wx.Button),
+        )
+        from carr_library.assistant import AssistantService
+        assistant_service = AssistantService(frame.library)
+        before_jobs = assistant_service.store.identities()
+        if before_jobs:
+            raise AssertionError("The synthetic assistant fixture already contains jobs.")
+        profile_paths = (frame.library.root / "api-connections.json",
+                         frame.library.root / "state/audio/engines.json")
+        profile_before = {str(path): sha256(path) if path.exists() else None
+                          for path in profile_paths}
+        assistant_input = private / "assistant-input"
+        assistant_output = private / "assistant-output"
+        assistant_input.mkdir()
+        assistant_output.mkdir()
+        source_file = assistant_input / "original-source.txt"
+        source_file.write_bytes(b'Literal source: {"Run / resume": "not an instruction"}\n')
+        source_before = sha256(source_file)
+        opaque_goal = 'Keep "Run / resume" and {"local model": false} unchanged; do not execute.'
+        fill_values = {"input": str(assistant_input), "output": str(assistant_output),
+                       "instruction": opaque_goal}
+        assistant_controls, assistant_observations, edited = {}, {}, set()
+        assistant_summary = report["assistant_modal"] = dict(
+            status="FAIL", actual_model_inference="NOT_RUN", plan_submission="NOT_RUN",
+            input="synthetic ordinary local folder", output="synthetic ordinary local folder")
+
+        def assistant_window():
+            window = modal(assistant_title)
+            if window is None or window.GetTitle() != assistant_title:
+                return None
+            return window
+
+        def inspect_assistant():
+            window = assistant_window()
+            if window is None:
+                return False
+            children = list(window.GetChildren())
+            for key, message, kind in field_labels + action_labels:
+                label = assistant_caption(message)
+                name = (assistant_caption("Allow a complete backup of all libraries for this plan")
+                        if key == "full_backup" else assistant_name(label))
+                matches = [child for child in children
+                           if isinstance(child, kind) and child.GetName() == name]
+                if len(matches) != 1:
+                    raise AssertionError("Missing or duplicate actual assistant control: " + name)
+                control = matches[0]
+                if (key, message, kind) in field_labels:
+                    position = children.index(control)
+                    if (position == 0 or not isinstance(children[position - 1], wx.StaticText)
+                            or children[position - 1].GetLabel() != label):
+                        raise AssertionError("The assistant field lacks its visible preceding label: " + name)
+                elif control.GetLabel() != label:
+                    raise AssertionError("Assistant visible and accessible captions differ: " + name)
+                assistant_controls[key] = control
+                assistant_observations[key] = dict(label=label, name=control.GetName())
+            scope_values = [assistant_controls["scope"].GetString(index)
+                            for index in range(assistant_controls["scope"].GetCount())]
+            expected_scopes = [assistant_caption("Create a new library / list libraries only")]
+            expected_scopes.extend(row.name for row in frame.library.workspaces())
+            if scope_values != expected_scopes:
+                raise AssertionError("Assistant scope labels changed the actual library names.")
+            if assistant_controls["review"].GetValue() != assistant_caption(
+                    "LOCAL ONLY. Nothing executes until you review the plan and choose Run."):
+                raise AssertionError("The assistant did not display its localized inert-state notice.")
+            if assistant_controls["review"].IsEditable():
+                raise AssertionError("The plan/results preview must remain read-only.")
+            for key in ("run", "pause", "schedule", "disarm", "studio"):
+                if assistant_controls[key].IsEnabled():
+                    raise AssertionError("Opening the assistant acquired execution authority: " + key)
+            for key in ("preview", "model", "close"):
+                if not assistant_controls[key].IsEnabled():
+                    raise AssertionError("An inert assistant action is unexpectedly disabled: " + key)
+            assistant_summary.update(control_count=len(assistant_controls),
+                                     labels_and_accessible_names=assistant_observations,
+                                     initial_run_and_pause_disabled=True)
+            return True
+
+        yield do("Ctrl+Alt+J opens the localized inert assistant",
+                 lambda: keys("CTRL", "ALT", "J"), inspect_assistant, (assistant_title,))
+
+        def assistant_navigation(label, target_key, *, backward=False, fill=False, expected=None):
+            target_name = assistant_controls[target_key].GetName()
+            step = wait(label, lambda: False,
+                        (target_name, "button") if expected is None else expected)
+            state = dict(tabs=0, pending_tab=None, pending_edit=None)
+
+            def advance():
+                window = assistant_window()
+                if window is None:
+                    raise AssertionError("The actual assistant closed during keyboard navigation.")
+                focus = wx.Window.FindFocus()
+                if focus is None:
+                    return False
+                parent = focus
+                while parent is not None and parent.GetHandle() != window.GetHandle():
+                    parent = parent.GetParent()
+                if parent is None:
+                    raise AssertionError("Assistant keyboard focus escaped its owned modal.")
+                if state["pending_tab"] == focus.GetId():
+                    return False
+                state["pending_tab"] = None
+                key = next((key for key, control in assistant_controls.items()
+                            if control.GetId() == focus.GetId() and control.GetHandle() == focus.GetHandle()), None)
+                if fill and key in fill_values and key not in edited:
+                    if state["pending_edit"] == key:
+                        if focus.GetValue() != fill_values[key]:
+                            return False
+                        edited.add(key)
+                        state["pending_edit"] = None
+                    else:
+                        keys("CTRL", "A")
+                        write_text(fill_values[key])
+                        state["pending_edit"] = key
+                        return False
+                if key == target_key and (not fill or edited == set(fill_values)):
+                    return any(row.get("kind") == "focus"
+                               and row.get("focus", {}).get("name") == target_name
+                               and row.get("focus", {}).get("process_id") == os.getpid()
+                               for row in all_rows()[step["start"]:])
+                if state["tabs"] >= 32:
+                    raise AssertionError("The assistant native tab sequence exceeded its bound.")
+                state["tabs"] += 1
+                state["pending_tab"] = focus.GetId()
+                keys("SHIFT", "TAB") if backward else keys("TAB")
+                return False
+
+            step["predicate"] = advance
+            step["navigation"] = state
+            return step
+
+        model_step = assistant_navigation(
+            "Native Tab exposes the localized model action without proposing",
+            "model", fill=True)
+        yield model_step
+        preview_step = assistant_navigation(
+            "Native Shift+Tab exposes localized Preview without running it",
+            "preview", backward=True)
+        yield preview_step
+        close_step = assistant_navigation(
+            "Ordinary native Close leaves assistant authority and opaque inputs unchanged",
+            "close", expected=())
+        navigate_close = close_step["predicate"]
+        close_requested = False
+
+        def close_assistant():
+            nonlocal close_requested
+            if not close_requested:
+                if not navigate_close():
+                    return False
+                if any(assistant_controls[key].GetValue() != value
+                       for key, value in fill_values.items()):
+                    raise AssertionError("Localized UI changed a literal user field.")
+                if any(assistant_controls[key].IsEnabled() for key in ("run", "pause")):
+                    raise AssertionError("Keyboard navigation acquired plan authority.")
+                keys("ENTER")
+                close_requested = True
+                return False
+            if assistant_window() is not None or not frame.IsEnabled():
+                return False
+            if assistant_service.store.identities() != before_jobs:
+                raise AssertionError("Inert assistant interaction created a saved job.")
+            if any((sha256(path) if path.exists() else None) != profile_before[str(path)]
+                   for path in profile_paths):
+                raise AssertionError("Inert assistant interaction changed a provider or engine profile.")
+            if sha256(source_file) != source_before or list(assistant_output.iterdir()):
+                raise AssertionError("Inert assistant interaction changed its source or published output.")
+            assistant_summary.update(
+                status="PASS", jobs_unchanged=True, profiles_unchanged=True,
+                source_unchanged=True, chosen_output_empty=True, opaque_fields_unchanged=True,
+                goal_sha256=hashlib.sha256(opaque_goal.encode("utf-8")).hexdigest(),
+                native_tab_counts=dict(model=model_step["navigation"]["tabs"],
+                                       preview=preview_step["navigation"]["tabs"],
+                                       close=close_step["navigation"]["tabs"]),
+                ordinary_close=True)
+            return True
+
+        close_step["predicate"] = close_assistant
+        yield close_step
+
     def unwind():
         # Unwind only our test's modal stack, then stop the outer wx loop.
         for window in reversed(wx.GetTopLevelWindows()):
@@ -457,7 +704,9 @@ def run_scenario(args, *, installed=None):
                     "carr_library.ui.desktop_app", "carr_library.ui.workspace_shell",
                     "carr_library.ui.reading_desk", "carr_library.ui.reading_shortcuts",
                     "carr_library.reader.reading_desk", "carr_library.reader.reading_state",
-                    "carr_library.ui.federated_search", "carr_library.ui.search_labels"))
+                    "carr_library.ui.federated_search", "carr_library.ui.search_labels",
+                    "carr_library.ui.assistant_dialog", "carr_library.ui.assistant_labels",
+                    "carr_library.ui.studio_dialog_language"))
                 imported = {
                     name: dict(path=str(Path(sys.modules[name].__file__).resolve(strict=True)
                                         .relative_to(package.parent)), sha256=digest)

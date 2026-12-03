@@ -7,6 +7,8 @@ import pytest
 from carr_library.assistant import service as module
 from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.service import AssistantService
+from carr_library.ui.assistant_labels import UK
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 @pytest.mark.parametrize('boundary', ['before_parse', 'after_parse', 'inside_validation'])
@@ -77,6 +79,7 @@ def _preview_work(namespace):
     show = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'show_assistant')
     preview = next(n for n in show.body if isinstance(n, ast.FunctionDef) and n.name == 'preview')
     work = next(n for n in ast.walk(preview) if isinstance(n, ast.FunctionDef) and n.name == 'work')
+    namespace['t'] = dialog_translator(None, UK)
     exec(compile(ast.Module(body=[work], type_ignores=[]), str(path), 'exec'), namespace)
     return namespace['work']
 

@@ -5,6 +5,9 @@ from threading import Event
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from carr_library.ui.assistant_labels import UK
+from carr_library.ui.studio_dialog_language import dialog_translator
+
 
 def test_close_signals_worker_without_competing_write_and_ignores_late_callbacks():
     source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/assistant_dialog.py'
@@ -22,7 +25,7 @@ def callbacks(cancel, executor, dialog, wx, service, review, progress, frame, sc
     return close, report, finish
 ''').body[0]
     factory.body[1:1] = [helpers['close'], helpers['report'], finish]
-    namespace = {}
+    namespace = {'t': dialog_translator(None, UK)}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     queued = []

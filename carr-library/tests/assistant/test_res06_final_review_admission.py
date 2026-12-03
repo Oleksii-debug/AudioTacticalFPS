@@ -14,6 +14,9 @@ from unittest.mock import Mock
 
 import pytest
 
+from carr_library.ui.assistant_labels import UK
+from carr_library.ui.studio_dialog_language import dialog_translator
+
 
 HARNESS = '''
 def exercise(fault, manual=False):
@@ -23,6 +26,7 @@ def exercise(fault, manual=False):
     current_goal = 'Покажи бібліотеки' if manual else '{"schema":"carr-assistant-plan/1"}'
     cancel = Event()
     frame = SimpleNamespace(ui_language='en')
+    t = dialog_translator(frame, UK)
     review = Mock()
     buttons = {'run': Mock(), 'schedule': Mock()}
     scope = {'output_root': '/synthetic/output'}

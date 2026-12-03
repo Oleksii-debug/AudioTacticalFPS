@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 from carr_library.ui import assistant_dialog
+from carr_library.ui.assistant_labels import UK
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 class Control:
@@ -74,6 +76,7 @@ def handler():
         e['buttons']['schedule'].Enable(bool(e['job_id'] or e['plan']))
     e.update(invalidate=invalidate, offer_studio_results=offer, change_busy=change_busy,
              report=e['reports'].append, library_current=lambda: e['current'])
+    e['t'] = dialog_translator(e['frame'], UK)
     exec(code, e)
     return e
 
