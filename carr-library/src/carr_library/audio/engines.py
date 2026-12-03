@@ -1126,7 +1126,14 @@ class VoiceRegistry:
             raise ValueError('Choose a local voice identifier from the voice registry.')
         key = voice.split(':', 1)[0]
         if key not in self.engines:
-            raise EngineUnavailable(f'The local {key} engine is not installed or configured. No substitute was used.')
+            reason = next((notice['reason'].strip() for notice in self.notices
+                           if isinstance(notice, dict) and notice.get('engine') == key
+                           and notice.get('available') is False
+                           and isinstance(notice.get('reason'), str) and notice['reason'].strip()), '')
+            message = f'The local {key} engine is not installed or configured.'
+            if reason:
+                message += ' ' + reason
+            raise EngineUnavailable(message + ' No substitute was used.')
         return self.engines[key]
 
     def segment_limit(self, voice, *, cancelled=lambda: False):
