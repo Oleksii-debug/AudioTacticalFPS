@@ -230,3 +230,206 @@ def test_non_windows_host_cannot_create_actual_installed_binding(prepared, monke
     with pytest.raises(RuntimeError, match="actual Windows"):
         core.bind_core(bundle, bundle.parent / "local", evidence / "windows-qualification.json", commit, output)
     assert not output.exists()
+
+
+def _proof_documents(evidence):
+    return {name: json.loads((evidence / name).read_bytes()) for name in core.PROOFS}
+
+
+def _rebind_proof_bytes(evidence, documents):
+    """Refresh all byte bindings so a refusal tests the changed contract."""
+    original, local, native, receipt, binding = (documents[name] for name in core.PROOFS)
+    native_raw = encoded(native)
+    local["files"]["native-runtime/native-manifest.json"] = sha(native_raw)
+    receipt["manifest_sha256"] = sha(encoded(local))
+    binding.update(core_manifest_sha256=sha(encoded(original)),
+                   local_manifest_sha256=sha(encoded(local)),
+                   native_manifest_sha256=sha(native_raw),
+                   windows_qualification_sha256=sha(encoded(receipt)),
+                   core_payload_files=len(original["files"]))
+    for name, document in documents.items():
+        (evidence / name).write_bytes(encoded(document))
+
+
+def _rich_profile(prepared, monkeypatch, *, model=True, launcher=True, spelling=True):
+    """Exercise real validators/ZIP publication with inert component fixtures.
+
+    Only the model and spelling content pins are synthetic fixture identities;
+    the production validators, source-bound PE check and publication code run
+    unchanged. No model inference, wheel installation or native execution occurs.
+    """
+    bundle, evidence, commit, _output = prepared
+    documents = _proof_documents(evidence)
+    original, local = documents[core.PROOFS[0]], documents[core.PROOFS[1]]
+    base = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    payload = {}
+    if model:
+        from carr_library import semantic
+        approved = copy.deepcopy(semantic.APPROVED_MANIFEST)
+        for name in approved["hashes"]:
+            raw = ("SYNTHETIC NEVER-EXECUTED MODEL: " + name).encode("utf-8")
+            payload["models/minilm/" + name] = raw
+            approved["hashes"][name] = sha(raw)
+        monkeypatch.setattr(semantic, "APPROVED_MANIFEST", approved)
+        payload["models/minilm-manifest.json"] = encoded(approved)
+        payload["models/MODEL_LICENSE.txt"] = b"SYNTHETIC MODEL LICENSE FIXTURE\n"
+    if launcher:
+        from tests.packaging.test_res14_pe_admission import image
+        binary = bytes(image())
+        identities = {}
+        for name in ("launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest"):
+            raw = subprocess.check_output(["git", "-C", str(ROOT.parent), "show",
+                                           f"{commit}:carr-library/packaging/native-launcher/{name}"])
+            identities[name] = sha(raw)
+        payload["ResearchLibrary.exe"] = binary
+        payload["native-launcher-build.json"] = encoded({
+            "schema": 1, "release_status": "unsigned-private-candidate",
+            "source_sha256": identities, "pe": {"sha256": sha(binary)}})
+    if spelling:
+        verifier = load("install_windows")
+        wheel = b"SYNTHETIC NEVER-INSTALLED SPELLING WHEEL\n".ljust(224323, b"\0")
+        monkeypatch.setattr(verifier, "SPELLCHECK_SHA256", sha(wheel))
+        selected_package = core._module("res10_private_package")
+        original_package_load = selected_package.module
+        original_core_load = core._module
+        monkeypatch.setattr(selected_package, "module",
+                            lambda name: verifier if name == "install_windows" else original_package_load(name))
+        monkeypatch.setattr(core, "_module", lambda name:
+                            verifier if name == "install_windows" else
+                            selected_package if name == "res10_private_package" else original_core_load(name))
+        payload["wheelhouse/" + verifier.SPELLCHECK_WHEEL] = wheel
+        payload["spelling-component.json"] = encoded({
+            "wheel": verifier.SPELLCHECK_WHEEL, "size": len(wheel), "sha256": sha(wheel),
+            "provenance": {"version": "0.1.7+carr.1", "license": "MPL-2.0"}})
+        payload["install.lock"] = ((bundle / "install.lock").read_bytes()
+                                  + ("spylls==0.1.7+carr.1 --hash=sha256:" + sha(wheel) + "\n").encode())
+        payload["notices/spelling/LICENSE"] = b"SYNTHETIC SPELLING LICENSE FIXTURE\n"
+        payload["notices/spelling/spellcheck-sbom.json"] = encoded({"synthetic": True})
+        payload["runtime-sbom.cdx.json"] = encoded({"synthetic": True})
+    for document in (base, original, local):
+        document["bundled_model"] = model
+        document["bundled_launcher"] = launcher
+    for name, raw in payload.items():
+        target = bundle / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        for document in (base, original, local):
+            document["files"][name] = sha(raw)
+    (bundle / "bundle-manifest.json").write_bytes(encoded(base))
+    documents[core.PROOFS[3]]["full_dependency_count"] = 55 + int(spelling)
+    _rebind_proof_bytes(evidence, documents)
+    return prepared
+
+
+@pytest.mark.parametrize("model,launcher,spelling", [
+    (False, False, False), (True, False, False), (False, True, False), (False, False, True),
+    (True, True, False), (True, False, True), (False, True, True), (True, True, True),
+], ids=["ocr", "model", "launcher", "spelling", "model-launcher", "model-spelling",
+        "launcher-spelling", "model-launcher-spelling"])
+def test_optional_core_profiles_publish_exact_inventory_and_keep_native_local(
+        prepared, monkeypatch, model, launcher, spelling):
+    _rich_profile(prepared, monkeypatch, model=model, launcher=launcher, spelling=spelling)
+    bundle, evidence, commit, output = prepared
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
+    expected = json.loads((evidence / "core-bundle-manifest.json").read_bytes())
+    core.deliver_core(*prepared)
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before
+    prefix = "Universal-Research-Library/"
+    with ZipFile(next(output.glob("*-Application-*.zip"))) as archive:
+        assert {name for name in archive.namelist() if not name.endswith("/")} == {
+            prefix + name for name in (*expected["files"], "bundle-manifest.json")
+            if name != "ocr-corresponding-source.tar"}
+        assert archive.read(prefix + "bundle-manifest.json") == (evidence / core.PROOFS[0]).read_bytes()
+        for name, checksum in expected["files"].items():
+            if name != "ocr-corresponding-source.tar":
+                assert sha(archive.read(prefix + name)) == checksum
+        assert not any(name.casefold().startswith(prefix.casefold() + component)
+                       for name in archive.namelist()
+                       for component in ("native-runtime/", "audio-runtime/"))
+    with ZipFile(next(output.glob("*-Sources-*.zip"))) as archive:
+        assert {name for name in archive.namelist() if not name.endswith("/")} == {
+            prefix + "ocr-corresponding-source.tar"}
+        assert sha(archive.read(prefix + "ocr-corresponding-source.tar")) == expected["files"]["ocr-corresponding-source.tar"]
+    for name in core.PROOFS:
+        assert (output / name).read_bytes() == (evidence / name).read_bytes()
+    receipt = json.loads((output / "windows-qualification.json").read_bytes())
+    assert receipt["full_dependency_count"] == 55 + int(spelling)
+
+
+@pytest.mark.parametrize("case", ["model-bytes", "model-revision", "launcher-bytes",
+                                  "launcher-source", "spelling-wheel", "spelling-declaration",
+                                  "spelling-lock"])
+def test_resealed_optional_payload_cannot_replace_the_reviewed_component(prepared, monkeypatch, case):
+    _rich_profile(prepared, monkeypatch)
+    bundle, evidence, commit, output = prepared
+    if case == "model-bytes":
+        name = "models/minilm/model_optimized.onnx"
+        raw = (bundle / name).read_bytes() + b"changed"
+    elif case == "model-revision":
+        name = "models/minilm-manifest.json"
+        value = json.loads((bundle / name).read_bytes())
+        value["revision"] = "0" * 40
+        raw = encoded(value)
+    elif case == "launcher-bytes":
+        name = "ResearchLibrary.exe"
+        raw = (bundle / name).read_bytes() + b"changed"
+    elif case == "launcher-source":
+        name = "native-launcher-build.json"
+        value = json.loads((bundle / name).read_bytes())
+        value["source_sha256"]["launcher.c"] = "0" * 64
+        raw = encoded(value)
+    elif case == "spelling-wheel":
+        name = "wheelhouse/" + load("install_windows").SPELLCHECK_WHEEL
+        raw = b"!" + (bundle / name).read_bytes()[1:]
+    elif case == "spelling-declaration":
+        name = "spelling-component.json"
+        value = json.loads((bundle / name).read_bytes())
+        value["provenance"]["version"] = "0.1.7+unreviewed"
+        raw = encoded(value)
+    else:
+        name = "install.lock"
+        raw = (bundle / name).read_bytes().replace(b"spylls==0.1.7+carr.1", b"spylls==0.1.7+unreviewed")
+    (bundle / name).write_bytes(raw)
+    base = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    documents = _proof_documents(evidence)
+    for document in (base, documents[core.PROOFS[0]], documents[core.PROOFS[1]]):
+        document["files"][name] = sha(raw)
+    (bundle / "bundle-manifest.json").write_bytes(encoded(base))
+    _rebind_proof_bytes(evidence, documents)
+    with pytest.raises(ValueError):
+        core.deliver_core(*prepared)
+    assert not output.exists() and not list(output.parent.glob("res10-qualified-*"))
+
+
+@pytest.mark.parametrize("name", ["models/minilm/model_optimized.onnx",
+                                  "ResearchLibrary.exe", "spelling-component.json"])
+@pytest.mark.parametrize("mutation", ["changed", "missing", "extra"])
+def test_rich_installed_copy_keeps_exact_component_coverage(prepared, monkeypatch, name, mutation):
+    _rich_profile(prepared, monkeypatch)
+    _bundle, evidence, _commit, output = prepared
+    documents = _proof_documents(evidence)
+    files = documents[core.PROOFS[1]]["files"]
+    if mutation == "changed":
+        files[name] = "0" * 64
+    elif mutation == "missing":
+        del files[name]
+    else:
+        files[name + ".unreviewed"] = "0" * 64
+    _rebind_proof_bytes(evidence, documents)
+    with pytest.raises(ValueError, match="preserve every core byte"):
+        core.deliver_core(*prepared)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("spelling,count", [(False, 56), (True, 55), (True, 57),
+                                            (False, 55.0), (True, True)])
+def test_receipt_dependency_count_matches_the_exact_optional_spelling_selection(
+        prepared, monkeypatch, spelling, count):
+    _rich_profile(prepared, monkeypatch, spelling=spelling)
+    _bundle, evidence, _commit, output = prepared
+    documents = _proof_documents(evidence)
+    documents[core.PROOFS[3]]["full_dependency_count"] = count
+    _rebind_proof_bytes(evidence, documents)
+    with pytest.raises(ValueError, match="successful Windows receipt"):
+        core.deliver_core(*prepared)
+    assert not output.exists()
