@@ -1,0 +1,185 @@
+{
+  "schema": "resonance-workflow-log-capture/1",
+  "status": "PASS",
+  "captured_at_utc": "2026-12-03 13:15:55 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+  "application_source_tree": "b4f4193c48ca139a1ac6a7812dc67226df32ad97",
+  "workflow": {
+    "id": 47107258303,
+    "job_id": 144256239462,
+    "event": "push",
+    "path": ".github/workflows/res14-owner-local-package.yml",
+    "head_branch": "resonance/res14-owner-local-search-labels-20261203",
+    "status": "completed",
+    "conclusion": "success",
+    "job_started_at": "2026-12-03T12:55:35Z",
+    "job_completed_at": "2026-12-03T13:12:01Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107258303",
+    "all_steps_success": true
+  },
+  "capture": {
+    "kind": "Exact API-provided decoded text serialized as UTF-8",
+    "job_log": "Complete returned job log, including original CRLF and ANSI sequences; no timestamp stripping, trimming or line-ending normalization.",
+    "metadata": "Original API-provided response content strings, preserved unchanged.",
+    "full_blob_readbacks": "PASS for all four original text files before creating this index.",
+    "artifact_zip_downloaded_by_this_capture": false,
+    "artifact_members_reconstructed": false,
+    "derived_summary": "The observed summary below is derived from this original job log; it is not a reconstruction of artifact members."
+  },
+  "original_files": [
+    {
+      "name": "owner-job.log",
+      "git_blob_sha1": "8df133dc2aa9421aa7424e23cf2dc365782e6f33",
+      "utf16_code_units": 649802,
+      "utf8_bytes": 651765,
+      "sha256": "e07e390e777b175fb8b3b24bcd841bc7de52596147a01174ec88e436e7557544"
+    },
+    {
+      "name": "workflow-run.json",
+      "git_blob_sha1": "353790471e12dfff0970894bc1fb321c2046e64d",
+      "utf16_code_units": 14806,
+      "utf8_bytes": 14806,
+      "sha256": "fb06fc9be0033e5a2fc4035d0fcfd152ae4c360ebaa8ec1b0fc98213ba92c179"
+    },
+    {
+      "name": "workflow-jobs.json",
+      "git_blob_sha1": "3d8d1edc00d02f6f60e0e1d82fb9ec69020bd97d",
+      "utf16_code_units": 4319,
+      "utf8_bytes": 4319,
+      "sha256": "59232add97e8bc2c2f0726535dff3cff4a6241d44baeb2a57942508eec30b1ff"
+    },
+    {
+      "name": "artifact-metadata.json",
+      "git_blob_sha1": "5efbfced22c9e91195c5d3c2896d181007ff6de3",
+      "utf16_code_units": 842,
+      "utf8_bytes": 842,
+      "sha256": "8e489184d66a324070936b1eb482d8028e69301be580a9cd3b016956418f9b89"
+    }
+  ],
+  "observed": {
+    "required_suite_groups": [
+      {
+        "scope": "source",
+        "modules": 20,
+        "modules_passed": 20,
+        "modules_failed": 0,
+        "tests_passed": 725,
+        "tests_failed": 0,
+        "tests_skipped": 0
+      },
+      {
+        "scope": "installed-ocr",
+        "modules": 10,
+        "modules_passed": 10,
+        "modules_failed": 0,
+        "tests_passed": 340,
+        "tests_failed": 0,
+        "tests_skipped": 0
+      },
+      {
+        "scope": "installed-audio",
+        "modules": 16,
+        "modules_passed": 16,
+        "modules_failed": 0,
+        "tests_passed": 1079,
+        "tests_failed": 0,
+        "tests_skipped": 0
+      }
+    ],
+    "new_windows_piper_transport_regression": {
+      "suite": "tests/audio/test_piper_windows_paths.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "installed_engine_module": {
+      "suite": "tests/audio/test_engines.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "actual_flite_synthesis": "PASS",
+      "actual_windows_sapi_synthesis": "PASS"
+    },
+    "piper_studio": {
+      "status": "PASS",
+      "runtime_directory": "Голос Piper Ω",
+      "output_directory": "Озвучення Ω",
+      "phases": [
+        {
+          "name": "register_and_discover",
+          "status": "PASS"
+        },
+        {
+          "name": "unsupported_mixed_text_rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "save_and_reopen_exact_scene",
+          "status": "PASS"
+        },
+        {
+          "name": "real_three_speaker_bilingual_render",
+          "status": "PASS"
+        },
+        {
+          "name": "completed_render_reuse",
+          "status": "PASS"
+        },
+        {
+          "name": "selective_real_speech_rerender",
+          "status": "PASS"
+        },
+        {
+          "name": "backup_restore_and_cache_reuse",
+          "status": "PASS"
+        },
+        {
+          "name": "installed_studio_module_origins",
+          "status": "PASS"
+        }
+      ],
+      "model": "Pinned Ukrainian three-speaker text-phoneme model; English scene voice uses Flite.",
+      "detailed_timing_and_frame_receipt": "Retained in the separately uploaded artifact; not inferred or reconstructed here."
+    },
+    "installed_nvda": [
+      {
+        "language": "en",
+        "status": "PASS",
+        "checks": 29,
+        "all_checks_pass": true,
+        "errors": [],
+        "installed_module_record_and_source": "PASS",
+        "application_installation": "PASS",
+        "observations_sha256": "e1bcbbe3d0bb9c1b7c16333e263e1d039c71dc9270d23dd0706223f42497bfe4",
+        "source": "owner-job.log, original JSON result line 4295"
+      },
+      {
+        "language": "uk",
+        "status": "PASS",
+        "checks": 29,
+        "all_checks_pass": true,
+        "errors": [],
+        "installed_module_record_and_source": "PASS",
+        "application_installation": "PASS",
+        "observations_sha256": "8335aef4176847814804a27fbbc2b2e7876876f6addce4ec94ce50cd73ebddf7",
+        "source": "owner-job.log, original JSON result line 4296"
+      }
+    ]
+  },
+  "uploaded_artifact": {
+    "id": 15723432404,
+    "name": "res14-owner-local-package-evidence-dd8a0e0cb69b77332df775fb854232e89c971c67",
+    "size_in_bytes": 3304623,
+    "sha256": "117d85cb2233ef112e5b24af36554e02feb0390952ad097cba79e833c802514e",
+    "expired": false,
+    "source": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+    "download_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107258303/artifacts/15723432404"
+  },
+  "limits": [
+    "This is actual installed application qualification for the exact source above; the separate first-party owner-bootstrap qualification has its own run and result.",
+    "No runtime/model/audio/archive bytes are included in this evidence commit.",
+    "No actual espeak-model inference claim: the selected Ukrainian model has phoneme_type=text.",
+    "NVDA speech/keyboard checks are automated; manual NVDA, physical keyboard/audio and braille were NOT_RUN."
+  ]
+}
