@@ -1,0 +1,127 @@
+{
+  "actual_neural_inference": "NOT_RUN",
+  "command": "python scripts/ci_check.py --allow-loopback tests/loopback/test_managed_translation.py",
+  "distribution": "NOT_CLEARED",
+  "environment": {
+    "application_install": "NOT_RUN",
+    "platform": "linux",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "human_review": "NOT_RUN",
+  "log": {
+    "file": "managed-loopback.log",
+    "sha256": "ad25ac5ad5a63ca1d1ad00a6259aaac39f75693ed42097e2155e25dad6832d23"
+  },
+  "nvda": "NOT_RUN",
+  "qualification_source_files": {
+    "carr-library/scripts/res09_local_runtime_probe.py": {
+      "bytes": 30349,
+      "git_blob_sha": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+      "sha256": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e"
+    },
+    "carr-library/scripts/res09_managed_runtime_probe.py": {
+      "bytes": 15088,
+      "git_blob_sha": "4333a74aa225e7a716d16b3c9e3aa7a9c7419faa",
+      "sha256": "ee8c955e8b51ce5321e47756c61114465075740097bd053863923b276f00e160"
+    },
+    "carr-library/scripts/res09_quality_cases.py": {
+      "bytes": 13073,
+      "git_blob_sha": "d77768b0b158f978cb94d514e5902cb31966c126",
+      "sha256": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee"
+    },
+    "carr-library/src/carr_library/assistant/madlad_core.py": {
+      "bytes": 6636,
+      "git_blob_sha": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+    },
+    "carr-library/src/carr_library/assistant/translation.py": {
+      "bytes": 34250,
+      "git_blob_sha": "29c9d4f237be78daa8d9de9c8d397ec6265484f9",
+      "sha256": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833"
+    },
+    "carr-library/src/carr_library/assistant/translation_assets.py": {
+      "bytes": 10239,
+      "git_blob_sha": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+      "sha256": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe"
+    },
+    "carr-library/src/carr_library/assistant/translation_literals.py": {
+      "bytes": 5580,
+      "git_blob_sha": "a73de9a77357789c7c45af6cbd09f0445086a1b4",
+      "sha256": "8a68022b7b7596c55500eacc250cb86d3faf015c0b53e93e6e89daf9a9418dc6"
+    },
+    "carr-library/src/carr_library/assistant/translation_local.py": {
+      "bytes": 7280,
+      "git_blob_sha": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+      "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+    },
+    "carr-library/src/carr_library/assistant/translation_runtime.py": {
+      "bytes": 12406,
+      "git_blob_sha": "11c366da446cceb6cdf41c69d3cdbb09d76778a1",
+      "sha256": "93602cd350415aa1fa47a261d8e8543bb9f77062cdd9f80be7b9fae30dbbd1b3"
+    },
+    "carr-library/src/carr_library/assistant/translation_setup.py": {
+      "bytes": 16820,
+      "git_blob_sha": "d3c9cdfc3829b07e0309852476f89a27c00025fc",
+      "sha256": "f62f2965b1f028b090a3bc63c7b13027e6878b2b82d1f2d66f67bcec4b93ad00"
+    },
+    "carr-library/src/carr_library/assistant/translation_state.py": {
+      "bytes": 25081,
+      "git_blob_sha": "f9ae51f0d6699cc0936241e64382eca267af5923",
+      "sha256": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723"
+    },
+    "carr-library/src/carr_library/assistant/translation_structure.py": {
+      "bytes": 23987,
+      "git_blob_sha": "b80ef26f790470c7028c19505dafe94fd01fcc82",
+      "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+    },
+    "carr-library/src/carr_library/assistant/translation_worker.py": {
+      "bytes": 11618,
+      "git_blob_sha": "87e354e48cddb4175afdcbabc270a6852160ff6a",
+      "sha256": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff"
+    },
+    "carr-library/src/carr_library/native_file_metadata.py": {
+      "bytes": 2292,
+      "git_blob_sha": "148a20112a70b0543d14782061c83a9426246a18",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr-library/src/carr_library/native_runtime.py": {
+      "bytes": 16308,
+      "git_blob_sha": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+      "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+    },
+    "carr-library/src/carr_library/providers.py": {
+      "bytes": 74971,
+      "git_blob_sha": "365a0ba36cda6cf4f026117f3e77da662737b6e2",
+      "sha256": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad"
+    },
+    "carr-library/src/carr_library/runtime_settings.py": {
+      "bytes": 24560,
+      "git_blob_sha": "0f64740ffcc4ecc11ec89d77360f81413de0c4b0",
+      "sha256": "68878553174159e851929aa2dcc4615ade47c7c2d0707d35e90c8379120604b0"
+    }
+  },
+  "recorded_at": "2026-12-03T03:04:53.238364+00:00",
+  "result": {
+    "elapsed_seconds": 6.83,
+    "failed": 0,
+    "passed": 47,
+    "pytest_exit": 0,
+    "skipped": 0
+  },
+  "runner": {
+    "bytes": 17933,
+    "git_blob_sha": "67040641bca70f7dcaa75b9c1e83bd305e929f6c",
+    "sha256": "6f0c85a1b68a1b0abd7279b2ea6f87991b879e09c6f1ef06522fd9bf259b5c17"
+  },
+  "schema": "res09-managed-source-execution/1",
+  "scope": "Actual owned Python processes and TCP; explicitly synthetic inference modules; no neural model execution",
+  "source_commit": "eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+  "source_tree": "f4ada6163ff70b0cbec369a3a09302f718821956",
+  "status": "SOURCE_PROCESS_PASS",
+  "suite": {
+    "bytes": 20844,
+    "git_blob_sha": "7c75f747752e3b21f2f2dfc762a2524864edf9c5",
+    "sha256": "cb808425ce439be07e5b064eab909d5d9d83c8d197ea9257c12e56a75b5d0a8c"
+  },
+  "windows_native_runtime": "NOT_RUN"
+}

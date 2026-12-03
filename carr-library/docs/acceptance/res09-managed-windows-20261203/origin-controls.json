@@ -1,0 +1,46 @@
+{
+  "kind": "synthetic validator controls; no native module loading",
+  "observer_git_blob": "d44c0b1fc966141dd27e69fd63c99316008e3b33",
+  "passed": 9,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "all observed modules match their private path and bytes",
+      "status": "PASS"
+    },
+    {
+      "case": "unused optional module is reported honestly",
+      "status": "PASS"
+    },
+    {
+      "case": "missing mandatory supplement refused",
+      "status": "PASS"
+    },
+    {
+      "case": "missing required host runtime refused",
+      "status": "PASS"
+    },
+    {
+      "case": "duplicate module observation refused",
+      "status": "PASS"
+    },
+    {
+      "case": "identical ambient msvcp140.dll refused",
+      "status": "PASS"
+    },
+    {
+      "case": "identical ambient msvcp140_1.dll refused",
+      "status": "PASS"
+    },
+    {
+      "case": "changed private DLL bytes refused",
+      "status": "PASS"
+    },
+    {
+      "case": "relative loaded path refused",
+      "status": "PASS"
+    }
+  ],
+  "actual_windows": "NOT_RUN",
+  "powershell_parser": "NOT_RUN_PWSH_UNAVAILABLE"
+}
