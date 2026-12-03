@@ -1,0 +1,90 @@
+name: RES-02 installed Ukrainian voice setup
+
+on:
+  push:
+    branches:
+      - resonance/res02-uk-voices-20261203
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-installed-ukrainian-voices-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-ukrainian-voices:
+    name: Windows installed setup, three actual Piper voices and reader cursor
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Install exact product dependencies in a fresh environment
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res02-uk-setup-evidence'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          "RES02_UK_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $environment = Join-Path $env:RUNNER_TEMP 'res02-uk-setup-python'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "RES02_UK_PYTHON=$python" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          git rev-parse HEAD | Set-Content (Join-Path $evidence 'tested-commit.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content (Join-Path $evidence 'installed-packages.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify setup consent, input identity, destination and selected library
+        run: |
+          & $env:RES02_UK_PYTHON -B -m pytest -q tests/packaging/test_setup_ukrainian_voices.py --junitxml="$env:RES02_UK_EVIDENCE/setup-tests.xml"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run installed isolated setup and actual standalone Ukrainian Piper reader
+        timeout-minutes: 24
+        run: |
+          $private = Join-Path $env:RUNNER_TEMP 'res02-uk-setup-private'
+          & $env:RES02_UK_PYTHON -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private $private --evidence $env:RES02_UK_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES02_UK_EVIDENCE 'native-run.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve receipts only, never model weights or synthesized audio
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-installed-ukrainian-voices-${{ github.run_id }}
+          path: ${{ runner.temp }}/res02-uk-setup-evidence/
+          if-no-files-found: warn
+          retention-days: 7
