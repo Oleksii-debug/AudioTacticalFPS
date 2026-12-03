@@ -15,6 +15,7 @@ output driver. It does not qualify audio synthesis or replace the eSpeak mode.
 from argparse import ArgumentParser
 import ctypes
 from ctypes import wintypes
+from copy import deepcopy
 from hashlib import sha256
 import json
 import os
@@ -28,6 +29,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from types import SimpleNamespace
 import traceback
+import wave
 
 
 NVDA_VERSION = "2026.3.2"
@@ -43,6 +45,32 @@ def read_events(path):
     # A writer may have flushed a prefix while the last record is still being
     # written. Completed malformed records fail; an incomplete tail is retried.
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
+
+
+def list_item_observed(rows, *, event_kind, process_id, window_handle,
+                       caption, item_name, spoken_value):
+    """Bind list speech to the real native list and selected item identities."""
+    if not caption or not item_name or not spoken_value:
+        return False
+    scoped = []
+    for row in rows:
+        focus = row.get("focus", {})
+        if (row.get("kind") != event_kind
+                or focus.get("process_id") != process_id
+                or focus.get("window_handle") != window_handle):
+            continue
+        lineage = [focus, *focus.get("ancestors", ())]
+        if any(obj.get("role") == "LIST" and obj.get("name") == caption
+               and obj.get("process_id") == process_id
+               and obj.get("window_handle") == window_handle for obj in lineage):
+            scoped.append(row)
+    # Entering the list and moving to its item can produce separate utterances.
+    # Both must belong to this same observed native list, never another window.
+    return (any(caption.casefold() in row.get("text", "").casefold() for row in scoped)
+            and any(row["focus"].get("role") == "LISTITEM"
+                    and row["focus"].get("name") == item_name
+                    and spoken_value.casefold() in row.get("text", "").casefold()
+                    for row in scoped))
 
 
 def start_nvda(root, profile, log, requested_synth):
@@ -157,6 +185,8 @@ def main():
     report = {"status": "FAIL", "ui_language": args.ui_language,
               "nvda_ui_language": "en", "manual_listening": "NOT_RUN",
               "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN",
+              "asr_inference": "NOT_RUN", "asr_timing_quality": "NOT_RUN",
+              "private_asr_engines": "NOT_RUN",
               "speech_output": args.speech_output, "requested_synth": requested_synth,
               "acceptance_scope": ("native keyboard and NVDA synthesizer input"
                                    if args.speech_output == "espeak" else
@@ -186,6 +216,10 @@ def main():
         import carr_library.ui.workspace_shell as shell_module
         import carr_library.ui.topic_panel as topic_module
         import carr_library.ui.research_actions as actions_module
+        import carr_library.ui.transcription_dialog as transcription_module
+        import carr_library.ui.transcription_labels as transcription_labels_module
+        import carr_library.ui.transcription_subtitle_editor as subtitle_module
+        import carr_library.transcription_subtitles as subtitle_model
         from carr_library.citations.bibliography_workbench import BibliographyWorkbench, StylePreview
         from carr_library.extract.ocr_model_store import OcrModelStore
         from carr_library.application import LibraryApp
@@ -194,7 +228,8 @@ def main():
         checkout = Path(__file__).resolve().parents[2]
         modules = (app_module, desktop_module, federated_module, checked_module,
                    academic_module, word_module, ocr_module, search_module,
-                   evidence_module, shell_module, topic_module, actions_module)
+                   evidence_module, shell_module, topic_module, actions_module,
+                   transcription_module, transcription_labels_module, subtitle_module, subtitle_model)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -313,6 +348,16 @@ def main():
             "operation_status": "Library operation status" if en else "Стан операцій бібліотеки",
             # The evidence editor currently uses these same English labels in both locales.
             "note": "Research note (editable)",
+            "transcription_sources": ("Selected sources; prepared jobs show retained relative input names" if en else
+                                      "Вибрані джерела; підготовлені завдання показують збережені відносні назви файлів"),
+            "transcription_jobs": "Saved local transcription jobs" if en else "Збережені завдання локального розпізнавання",
+            "transcription_outputs": ("Outputs accepted after receipt and byte verification" if en else
+                                      "Результати, підтверджені перевіркою квитанції та байтів"),
+            "transcription_status": ("Transcription operation status and measured progress" if en else
+                                     "Стан розпізнавання та фактичний перебіг обробки"),
+            "subtitle_cues": "Timed subtitle cues" if en else "Сегменти субтитрів із часовими мітками",
+            "subtitle_text": "Subtitle text" if en else "Текст сегмента субтитрів",
+            "subtitle_status": "Subtitle editor status" if en else "Стан редактора субтитрів",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -347,6 +392,78 @@ def main():
                 sha256(reference_snapshot.encode("utf-8")).hexdigest(),
                 "apa", "en-US", "literal", (reference.title,), None)
             workbench = BibliographyWorkbench(academic)
+            class TranscriptionFixtureService:
+                """Read-only presentation fixtures; no ASR worker or runtime exists here."""
+                def __init__(self):
+                    self.library_root, self.calls = library.root, []
+                    self.identity = "f" * 32
+                    self.job = self.library_root / subtitle_model.DIRECTORY / self.identity
+                    (self.job / "logs").mkdir(parents=True)
+                    (self.job / "inputs").mkdir()
+                    (self.job / "results").mkdir()
+                    self.input = self.job / "inputs" / "NVDA retained source.wav"
+                    with wave.open(str(self.input), "wb") as audio:
+                        audio.setnchannels(1)
+                        audio.setsampwidth(2)
+                        audio.setframerate(16000)
+                        audio.writeframes(bytes(64000))
+                    self.input_bytes = self.input.read_bytes()
+                    self.output = self.job / "results" / "NVDA transcript.json"
+                    # These cues are authored fixture text, not recognition of the silence.
+                    transcript = dict(duration=2, text="First NVDA subtitle cue Second NVDA subtitle cue",
+                        segments=[dict(start=0, end=1, text="First NVDA subtitle cue"),
+                                  dict(start=1, end=2, text="Second NVDA subtitle cue")])
+                    self.output_bytes = json.dumps(transcript, ensure_ascii=False).encode("utf-8")
+                    self.output.write_bytes(self.output_bytes)
+                    self.value = dict(id=self.identity, title="NVDA transcription fixture",
+                        settings=transcription_module.validate_settings(dict(language="en",
+                            output_json=True, output_txt=False, output_srt=False, output_vtt=False)),
+                        runtime_manifest_sha256=sha256(b"UI fixture: no runtime").hexdigest(),
+                        inputs=[dict(relative=self.input.name, path="inputs/" + self.input.name,
+                            bytes=len(self.input_bytes), sha256=sha256(self.input_bytes).hexdigest())])
+                    self.summary = dict(run_id="e" * 32, results_root=str(self.output.parent),
+                        completion_sha256=sha256(b"UI fixture: no ASR receipt claim").hexdigest(),
+                        input_count=1, output_count=1,
+                        outputs=[dict(path=self.output.name, format="json", source_indexes=[0],
+                            bytes=len(self.output_bytes), sha256=sha256(self.output_bytes).hexdigest())])
+
+                def _check(self, identity, cancelled):
+                    if identity != self.identity or cancelled():
+                        raise RuntimeError("Synthetic transcription fixture scope changed.")
+
+                def _job(self, identity):
+                    self._check(identity, lambda: False)
+                    return self.job
+
+                def jobs(self, *, cancelled):
+                    self._check(self.identity, cancelled)
+                    self.calls.append("jobs")
+                    return (dict(id=self.identity, title=self.value["title"], inputs=1),)
+
+                def definition(self, identity, *, verify_inputs, cancelled):
+                    self._check(identity, cancelled)
+                    if verify_inputs is not False:
+                        raise AssertionError("UI observation must not start input or engine admission.")
+                    self.calls.append("definition")
+                    return deepcopy(self.value)
+
+                def completed(self, identity, *, cancelled):
+                    self._check(identity, cancelled)
+                    if (self.input.read_bytes() != self.input_bytes
+                            or self.output.read_bytes() != self.output_bytes):
+                        raise AssertionError("The synthetic observation fixture changed.")
+                    self.calls.append("completed")
+                    return deepcopy(self.summary)
+
+            transcription_service = TranscriptionFixtureService()
+            subtitle_project = subtitle_model.from_verified(transcription_service,
+                transcription_service.identity, transcription_service.output.name)
+            subtitle_path = root / "nvda-saved-subtitles.json"
+            subtitle_path.write_bytes(subtitle_model._bytes(subtitle_project))
+            subtitle_saved = subtitle_model.load_project(subtitle_path)
+            fixture_files = (transcription_service.input, transcription_service.output, subtitle_path)
+            fixture_hashes = {path: sha256(path.read_bytes()).hexdigest() for path in fixture_files}
+            transcription_service.calls.clear()
             frame = DesktopFrame(library, ui_language=args.ui_language)
             frame._open_workspace(workspace, topic)
             frame.SetSize((1180, 980))
@@ -425,6 +542,75 @@ def main():
                 check(key + " closes without an operation or approval",
                       state[key + "_return"] == cancel_result)
                 report.setdefault("checklist_dialogs", []).append(key)
+
+            def present_observed_dialog(key, show):
+                state[key + "_closed"] = False
+                def present():
+                    try:
+                        state[key + "_return"] = show()
+                    except BaseException:
+                        fail(traceback.format_exc())
+                    finally:
+                        state[key + "_closed"] = True
+                wx.CallAfter(present)
+
+            def tab_to(control, key):
+                check(key + " target is enabled", control.IsEnabled())
+                for _ in range(64):
+                    if wx.Window.FindFocus() == control:
+                        break
+                    previous = wx.Window.FindFocus()
+                    press(wx.WXK_TAB)
+                    yield from wait(lambda: wx.Window.FindFocus() != previous,
+                                    key + " native Tab delivery", 3)
+                check(key + " target is reachable by Tab", wx.Window.FindFocus() == control)
+
+            def enter_observed_control(control, key):
+                mark(key)
+                if wx.Window.FindFocus() == control:
+                    press(wx.WXK_TAB, wx.MOD_SHIFT)
+                    yield from wait(lambda: wx.Window.FindFocus() != control,
+                                    key + " leaves the control with Shift+Tab", 3)
+                yield from tab_to(control, key)
+
+            def observe_list(control, key, caption, spoken_value, *, index=0):
+                yield from enter_observed_control(control, key)
+                press(wx.WXK_HOME)
+                yield from wait(lambda: control.GetSelection() == 0, key + " first native item")
+                for target in range(1, index + 1):
+                    press(wx.WXK_DOWN)
+                    yield from wait(lambda target=target: control.GetSelection() == target,
+                                    key + " native item selection")
+                item_name = control.GetString(index)
+                yield from wait(lambda: list_item_observed(speech_since(key), event_kind=event_kind,
+                    process_id=os.getpid(), window_handle=control.GetHandle(), caption=caption,
+                    item_name=item_name, spoken_value=spoken_value),
+                    key + " NVDA observes the actual list caption and focused item")
+                yield from speech(key, [caption, spoken_value], key + " list and selected row")
+
+            def observe_edit(control, key, caption, *, value=None):
+                yield from enter_observed_control(control, key)
+                yield from speech(key, [caption], key + " editable-text control name")
+                check(key + " NVDA names the actual focused edit",
+                      named_edit_observed(control, caption, key))
+                if value is not None:
+                    check(key + " retains the expected content", control.GetValue() == value)
+                    mark(key + "_text")
+                    press(ord("A"), wx.MOD_CONTROL)
+                    yield from speech(key + "_text", [value], key + " selected native text")
+
+            def show_transcription_fixture():
+                secondary_scope()
+                return transcription_module.show_transcription(frame, service=transcription_service,
+                    on_ready=lambda view: state.__setitem__("transcription_view", view))
+
+            def show_saved_subtitles():
+                secondary_scope()
+                view = subtitle_module.SubtitleDialog(frame, subtitle_saved[0], frame=frame,
+                    private_root=library.root, guard=secondary_scope)
+                state["subtitles_view"] = view
+                view.controller.accept_open(subtitle_path, subtitle_saved)
+                return view.show()
 
             def sequence():
                 yield from wait(lambda: not frame.working and frame.evidence is not None
@@ -596,6 +782,84 @@ def main():
                       and library.evidence(workspace, topic) == before_evidence
                       and library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and tuple(academic.list()) == (reference,))
+                # Only the existing read-only service seam is synthetic. Both
+                # dialogs, GUI job scheduling, keyboard actions and NVDA observations are real.
+                present_observed_dialog("transcription", show_transcription_fixture)
+                yield from wait(lambda: state.get("transcription_view") is not None
+                    and state["transcription_view"].dialog.IsShown()
+                    and not state["transcription_view"].session.busy and not frame.working
+                    and len(state["transcription_view"].rows) == 1,
+                    "transcription fixture jobs reach the actual production dialog")
+                transcription = state["transcription_view"]
+                check("transcription is the owned production modal",
+                      transcription.dialog.IsModal() and transcription.dialog.GetParent() is frame)
+                yield from observe_list(transcription.jobs_list, "transcription_jobs",
+                    captions["transcription_jobs"], "NVDA transcription fixture")
+                yield from tab_to(transcription.buttons["load"], "transcription_review")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: not transcription.session.busy and not frame.working
+                    and transcription.current_job == transcription_service.identity,
+                    "native Review settles the immutable synthetic definition")
+                yield from observe_list(transcription.source_list, "transcription_sources",
+                    captions["transcription_sources"], "NVDA retained source")
+                check("reviewed source settings stay frozen and Start has no runtime",
+                      all(not field.IsEnabled() for field in transcription.fields.values())
+                      and not transcription.buttons["start"].IsEnabled()
+                      and not hasattr(transcription_service, "run"))
+                yield from tab_to(transcription.buttons["verify"], "transcription_verify")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: not transcription.session.busy and not frame.working
+                    and transcription.summary == transcription_service.summary,
+                    "native Verify presents only the synthetic service result")
+                yield from observe_list(transcription.outputs, "transcription_outputs",
+                    captions["transcription_outputs"], "NVDA transcript")
+                yield from observe_edit(transcription.status, "transcription_status",
+                    captions["transcription_status"])
+                check("transcription status remains a real read-only edit",
+                      not transcription.status.IsEditable() and bool(transcription.status.GetValue()))
+                press(wx.WXK_ESCAPE)
+                yield from wait(lambda: state["transcription_closed"] and not frame.working,
+                                "normal Escape closes the settled transcription modal")
+                check("transcription observation performed only list, review and verify",
+                      state["transcription_return"] == wx.ID_CLOSE
+                      and transcription_service.calls == ["jobs", "definition", "completed"])
+
+                present_observed_dialog("subtitles", show_saved_subtitles)
+                yield from wait(lambda: state.get("subtitles_view") is not None
+                    and state["subtitles_view"].dialog.IsShown(), "actual saved-subtitle modal")
+                subtitles = state["subtitles_view"]
+                check("saved subtitle fixture opens clean in the production editor",
+                      subtitles.dialog.IsModal() and subtitles.dialog.GetParent() is frame
+                      and not subtitles.controller.dirty and subtitles.cues.GetCount() == 2)
+                yield from observe_list(subtitles.cues, "subtitle_cues",
+                    captions["subtitle_cues"], "Second NVDA subtitle cue", index=1)
+                check("native cue selection updates actual editor fields and last-cue actions",
+                      subtitles.index == 1 and not subtitles.buttons["merge"].IsEnabled()
+                      and subtitles.fields["text"].GetValue() == subtitle_saved[0]["cues"][1]["text"])
+                yield from observe_edit(subtitles.fields["text"], "subtitle_text",
+                    captions["subtitle_text"], value="Second NVDA subtitle cue")
+                yield from observe_edit(subtitles.status, "subtitle_status",
+                    captions["subtitle_status"], value="Cue 2 of 2." if en else "Сегмент 2 із 2.")
+                check("subtitle status remains native read-only and selection leaves no draft",
+                      not subtitles.status.IsEditable() and not subtitles._pending_fields()
+                      and not subtitles.controller.dirty)
+                press(wx.WXK_ESCAPE)
+                yield from wait(lambda: state["subtitles_closed"] and not frame.working,
+                                "normal Escape closes the clean saved-subtitle modal")
+                check("subtitle observation returns normally without discarding or saving",
+                      state["subtitles_return"] == wx.ID_CLOSE
+                      and not subtitles.controller.dirty
+                      and subtitles.controller.project == subtitle_saved[0])
+                check("transcription observations preserve fixture bytes and research evidence",
+                      all(sha256(path.read_bytes()).hexdigest() == digest
+                          for path, digest in fixture_hashes.items())
+                      and frame.evidence.note.GetValue() == DRAFT and frame._dirty()
+                      and frame.active == (workspace, topic)
+                      and library.evidence(workspace, topic) == before_evidence
+                      and library.assets.resolve(imported["asset"]).read_bytes() == before_source)
+                report["transcription_observation"] = (
+                    "production dialog accessibility over manually authored local service fixtures; "
+                    "no recognition, inference, receipt qualification or timing-quality claim")
                 report["word_automation"] = "NOT_RUN"
                 report["checklist_approvals_and_installs"] = "NOT_RUN"
                 captured = read_events(events_path)

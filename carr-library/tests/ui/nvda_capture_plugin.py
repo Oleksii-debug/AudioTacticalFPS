@@ -54,6 +54,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             "app_name": obj.appModule.appName,
         }
 
+    @classmethod
+    def _focus(cls):
+        focus = cls._object(api.getFocusObject())
+        # Observe NVDA's existing focus ancestry only. Native ListBox items
+        # have their own names; the actual list caption belongs to an ancestor.
+        focus["ancestors"] = [cls._object(obj) for obj in api.getFocusAncestors()[-4:]]
+        return focus
+
     def _started(self):
         synth = synthDriverHandler.getSynth()
         self._write("ready", nvda_version=versionInfo.version,
@@ -70,7 +78,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     commands=[type(item).__name__ for item in speechSequence
                               if not isinstance(item, str)],
                     synth=synthDriverHandler.getSynth().name,
-                    focus=self._object(api.getFocusObject()))
+                    focus=self._focus())
 
     def _speech(self, speechSequence):
         # This extension point runs immediately before the existing synth's
@@ -80,7 +88,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     commands=[type(item).__name__ for item in speechSequence
                               if not isinstance(item, str)],
                     synth=synthDriverHandler.getSynth().name,
-                    focus=self._object(api.getFocusObject()))
+                    focus=self._focus())
 
     def _done(self, synth):
         self._write("synth_done", synth=synth.name)
