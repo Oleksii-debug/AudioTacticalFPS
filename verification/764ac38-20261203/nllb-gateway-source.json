@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "kind": "nllb-english-ukrainian-gateway-source-candidate",
+  "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "application_tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+  "model_repository": "facebook/nllb-200-distilled-600M",
+  "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+  "gateway": {
+    "path": "carr-library/scripts/res09_madlad_diagnostic.py",
+    "baseline_blob": "ff798a33f2e6dbe1196d97e7385ffcc05cecd30f",
+    "candidate_blob": "7c8db119d9e9b072a5a731880341d04e6f77cae4",
+    "sha256": "45f602118503009774da2df19ed6410e21affae7ba55a45879fde1521477b125",
+    "transforms": [
+      {
+        "before": "\"\"\"Experimental MADLAD/M2M CPU service for the existing RES-09 loopback probe only.",
+        "after": "\"\"\"Experimental MADLAD/M2M/NLLB CPU service for the existing RES-09 loopback probe only."
+      },
+      {
+        "before": "def encoded_source(sp, q, target, *, source=None):",
+        "after": "class NllbCodec(M2M100Codec):\n    \"\"\"Official modern NLLB language tokens for the same two explicit routes.\"\"\"\n    LANGUAGES = {'en': 'eng_Latn', 'uk': 'ukr_Cyrl'}\n\n    def __init__(self, tokenizer):\n        self.tokenizer = tokenizer\n        self.language_tokens = frozenset(tokenizer.additional_special_tokens)\n        if tokenizer.eos_token != EOS or tokenizer.legacy_behaviour is not False:\n            raise ValueError('unexpected modern NLLB tokenizer convention')\n        for marker in self.LANGUAGES.values():\n            token_id = tokenizer.convert_tokens_to_ids(marker)\n            if (marker not in self.language_tokens or token_id == tokenizer.unk_token_id\n                    or tokenizer.convert_ids_to_tokens(token_id) != marker):\n                raise ValueError('missing official NLLB language token')\n\n    def source(self, q, source, target):\n        if (source, target) not in PAIRS:\n            raise ValueError('unsupported explicit NLLB direction')\n        marker = self.LANGUAGES[source]\n        self.tokenizer.src_lang = marker\n        ids = self.tokenizer.encode(q, add_special_tokens=True, truncation=False)\n        tokens = self.tokenizer.convert_ids_to_tokens(ids)\n        if (len(tokens) < 3 or tokens[0] != marker or tokens[-1] != EOS\n                or any(token == EOS or token in self.language_tokens\n                       for token in tokens[1:-1])):\n            raise ValueError('unexpected or ambiguous NLLB source boundary')\n        if not 1 < len(tokens) <= MAX_INPUT_TOKENS:\n            raise ValueError('token allowance exceeded; do not truncate')\n        return tokens\n\n    def target_prefix(self, target):\n        if target not in self.LANGUAGES:\n            raise ValueError('explicit NLLB target required')\n        return self.LANGUAGES[target]\n\n\ndef encoded_source(sp, q, target, *, source=None):"
+      },
+      {
+        "before": "choices=('madlad', 'm2m100'), default='madlad'",
+        "after": "choices=('madlad', 'm2m100', 'nllb'), default='madlad'"
+      },
+      {
+        "before": "if args.model_family == 'm2m100':\n        if args.tokenizer is None:\n            parser.error('--tokenizer is required for the explicit M2M100 route')",
+        "after": "if args.model_family in ('m2m100', 'nllb'):\n        if args.tokenizer is None:\n            parser.error('--tokenizer is required for the explicit multilingual route')"
+      },
+      {
+        "before": "        from transformers import M2M100Tokenizer\n        tokenizer = M2M100Tokenizer.from_pretrained(\n            str(args.tokenizer), local_files_only=True, trust_remote_code=False)\n        sp = M2M100Codec(tokenizer)",
+        "after": "        if args.model_family == 'nllb':\n            from transformers import NllbTokenizer\n            tokenizer = NllbTokenizer.from_pretrained(\n                str(args.tokenizer), local_files_only=True, trust_remote_code=False,\n                legacy_behaviour=False)\n            sp = NllbCodec(tokenizer)\n        else:\n            from transformers import M2M100Tokenizer\n            tokenizer = M2M100Tokenizer.from_pretrained(\n                str(args.tokenizer), local_files_only=True, trust_remote_code=False)\n            sp = M2M100Codec(tokenizer)"
+      },
+      {
+        "before": "parser.error('--tokenizer is only used by the explicit M2M100 route')",
+        "after": "parser.error('--tokenizer is only used by the explicit multilingual routes')"
+      }
+    ]
+  },
+  "contracts": {
+    "path": "carr-library/scripts/test_madlad_diagnostic.py",
+    "baseline_blob": "8e92b1a931e2c6850dbadfb2cdc38b7822c73d3d",
+    "candidate_blob": "7c8e99ee02ab85ba5414036a593b2614c5bfa965",
+    "sha256": "55b240b53dff95abc6a4e158316513f12bb407ca3bea3dad161e2a0292c4464c",
+    "transform": {
+      "before": "MAX_SEGMENT_CHARS, MAX_SEGMENT_TOKENS)",
+      "after": "MAX_SEGMENT_CHARS, MAX_SEGMENT_TOKENS, NllbCodec)",
+      "append": "\n\nclass NllbTokenizerFixture:\n    \"\"\"No model execution: model-language boundaries use distinct integer IDs.\"\"\"\n    eos_token = EOS\n    legacy_behaviour = False\n    additional_special_tokens = ('eng_Latn', 'ukr_Cyrl', 'fra_Latn')\n    unk_token_id = 0\n\n    def __init__(self):\n        self.tokens = ['<unk>', EOS, *self.additional_special_tokens]\n        self.src_lang = 'eng_Latn'\n        self.calls = []\n\n    def convert_tokens_to_ids(self, tokens):\n        if isinstance(tokens, list):\n            return [self.convert_tokens_to_ids(token) for token in tokens]\n        return self.tokens.index(tokens) if tokens in self.tokens else self.unk_token_id\n\n    def convert_ids_to_tokens(self, ids):\n        if isinstance(ids, list):\n            return [self.convert_ids_to_tokens(value) for value in ids]\n        return self.tokens[ids]\n\n    def encode(self, text, *, add_special_tokens, truncation):\n        self.calls.append((text, add_special_tokens, truncation, self.src_lang))\n        words = text.split()\n        for token in words:\n            if token not in self.tokens:\n                self.tokens.append(token)\n        return self.convert_tokens_to_ids([self.src_lang, *words, EOS])\n\n    def decode(self, ids, *, skip_special_tokens, clean_up_tokenization_spaces):\n        assert skip_special_tokens is False and clean_up_tokenization_spaces is False\n        return ' '.join(self.convert_ids_to_tokens(ids))\n\n\n@pytest.mark.parametrize('source,target,prefix,output_prefix', [\n    ('en', 'uk', 'eng_Latn', 'ukr_Cyrl'),\n    ('uk', 'en', 'ukr_Cyrl', 'eng_Latn'),\n])\ndef test_nllb_preserves_exact_explicit_language_boundaries(source, target, prefix, output_prefix):\n    tokenizer = NllbTokenizerFixture()\n    tokenizer.tokens.append('translated')\n    model = Model([output_prefix, 'translated', EOS])\n    result = infer(NllbCodec(tokenizer), model, 'Olena 17', source, target)\n    assert result[0] == 'translated'\n    tokens, options = model.calls[0]\n    assert tokens == [[prefix, 'Olena', '17', EOS]]\n    assert options['target_prefix'] == [[output_prefix]]\n    assert options['max_input_length'] == 0 and options['return_end_token'] is True\n    assert all(call == ('Olena 17', True, False, prefix) for call in tokenizer.calls)\n\n\n@pytest.mark.parametrize('change', ['legacy', 'missing', 'unknown_id'])\ndef test_nllb_refuses_legacy_or_missing_language_contract(change):\n    tokenizer = NllbTokenizerFixture()\n    if change == 'legacy':\n        tokenizer.legacy_behaviour = True\n    elif change == 'missing':\n        tokenizer.additional_special_tokens = ('eng_Latn', 'fra_Latn')\n    else:\n        tokenizer.tokens.remove('ukr_Cyrl')\n    with pytest.raises(ValueError):\n        NllbCodec(tokenizer)\n\n\n@pytest.mark.parametrize('control', ['fra_Latn', EOS])\ndef test_nllb_rejects_late_source_controls_before_any_model_call(control):\n    tokenizer, model = NllbTokenizerFixture(), Model()\n    text = 'An ordinary sentence. ' * 20 + control + ' later'\n    with pytest.raises(ValueError, match='source boundary'):\n        infer(NllbCodec(tokenizer), model, text, 'en', 'uk')\n    assert model.calls == []\n\n\n@pytest.mark.parametrize('output', [\n    ['eng_Latn', 'translated', EOS],\n    ['translated', EOS],\n    ['ukr_Cyrl', 'fra_Latn', 'translated', EOS],\n])\ndef test_nllb_rejects_missing_wrong_or_injected_output_language(output):\n    tokenizer = NllbTokenizerFixture()\n    tokenizer.tokens.append('translated')\n    with pytest.raises(RuntimeError):\n        infer(NllbCodec(tokenizer), Model(output), 'Olena 17', 'en', 'uk')\n\n\ndef test_nllb_full_wire_source_keeps_the_existing_per_segment_limits():\n    tokenizer = NllbTokenizerFixture()\n    tokenizer.tokens.append('translated')\n    model = Model(['ukr_Cyrl', 'translated', EOS])\n    text = ('The sample contains 17 observations. Kyiv is named in the source. ' * 80)[:4498]\n    codec = NllbCodec(tokenizer)\n    output, _, _ = infer(codec, model, text, 'en', 'uk')\n    units = segments(text)\n    assert ''.join(fragment for _, fragment in units) == text\n    assert len(model.calls) == sum(not literal for literal, _ in units) > 20\n    assert all(1 < len(call[0][0]) <= MAX_SEGMENT_TOKENS for call in model.calls)\n    assert all(call[1]['max_decoding_length'] <= 768 for call in model.calls)\n    assert all(call[1]['target_prefix'] == [['ukr_Cyrl']] for call in model.calls)\n    assert output == ''.join(fragment if literal else 'translated' for literal, fragment in units)\n    assert tokenizer.calls[0] == (text, True, False, 'eng_Latn')\n\n\n@pytest.mark.parametrize('source,target', [('auto', 'uk'), ('en', 'en'), ('en', 'zz')])\ndef test_nllb_rejects_unsupported_direction_without_inference(source, target):\n    tokenizer, model = NllbTokenizerFixture(), Model()\n    with pytest.raises(ValueError):\n        infer(NllbCodec(tokenizer), model, 'Olena 17', source, target)\n    assert tokenizer.calls == [] and model.calls == []\n"
+    },
+    "original_cases": 46,
+    "added_cases": 14,
+    "total_expected": 60,
+    "execution": "NOT_RUN"
+  },
+  "framework": {
+    "versions": {
+      "torch": "2.9.1+cpu",
+      "transformers": "4.57.6",
+      "ctranslate2": "4.9.1",
+      "sentencepiece": "0.2.3",
+      "numpy": "1.26.4"
+    },
+    "original_27_lock_sha256": "962b8a2135d2a31c0d9047efede46365a5f009e213eda993d7c0903df86f69fc",
+    "tokenizer_source": {
+      "url": "https://raw.githubusercontent.com/huggingface/transformers/v4.57.6/src/transformers/models/nllb/tokenization_nllb.py",
+      "sha256": "9c721fe66ac8ea00c4ba0b332953b0a41de658f1396b529c0452b6a914eb83e1",
+      "default_legacy_behaviour": false,
+      "source_format": "source-language token + encoded text + EOS",
+      "directions": {
+        "en": "eng_Latn",
+        "uk": "ukr_Cyrl"
+      }
+    },
+    "ct2_source": {
+      "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/python/ctranslate2/converters/transformers.py",
+      "sha256": "69b43681a70248d11f92dc80cf034278acb8a6e2cca1b96bcfc3f5cfc7c50e14"
+    }
+  },
+  "preserved": [
+    "Original M2M codec and generic request/HTTP/inference/segmentation functions remain byte-identical.",
+    "Whole-request4096-token preflight is never a direct inference call; each actual inference retains <=256 input tokens and <=768 decode tokens.",
+    "Explicit en/uk sources and targets, complete EOS, exact target prefix, no truncation or text rewriting.",
+    "Original frozen64 corpus exactd77768/970e2264 and actual80 POST/12 export client boundary.",
+    "Stock safe offline conversion flags and complete runtime/app/source byte audits will be reused after immutable input metadata is recovered."
+  ],
+  "qualification": "NOT_RUN",
+  "quality": "NOT_REVIEWED",
+  "owner_setup": "NOT_PREPARED",
+  "all_200_languages": "NOT_CLAIMED"
+}

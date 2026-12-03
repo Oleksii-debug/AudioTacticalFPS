@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "kind": "independent-native722-rebind-review",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "482bd0f081def6a11c9a8cbaf75cc2b13be0bead",
+  "application": {
+    "commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+    "tree": "07860520e6ab3ad580480344d11a06e462a701d4",
+    "runtime_payload": "Same457 declared Python and544 installed wheel members as476; only landing qualification helper/tests changed."
+  },
+  "reviewed_changes": [
+    {
+      "path": ".github/workflows/resonance-native-accessibility.yml",
+      "baseline": "5fc4e6f5d706e85234bfd2b258d96979ce09e18b",
+      "candidate": "7d744e8d34acf7e89fe9a2ed81a09b4e709832d2"
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "baseline": "62238355e5eadf40af1ba855f23f4c0ed9e5e467",
+      "candidate": "a6bb6ed0ea14cbaafe30da5fed06e7f333ccc65b"
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "baseline": "b9194239baba22968aaaa1727cb6c6064573af52",
+      "candidate": "b522f8f3aead468577110d6cba392d27e1a5fc67"
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "baseline": "143a2eb32ec3c6cb2d6bcbe9c961792c9961b49a",
+      "candidate": "9e5e76b296f4221f057519fb0f29909c33321e5d"
+    }
+  ],
+  "forward_inverse_checks": [
+    {
+      "path": ".github/workflows/resonance-native-accessibility.yml",
+      "inverse": true,
+      "transforms": 7
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "inverse": true,
+      "transforms": 5
+    }
+  ],
+  "helper_contract_review": "6981609634f7c7a453506d53345e929b52a82be9",
+  "checked": [
+    "Full two workflow/PowerShell bodies read and all7+5 transformations forward/reverse independently reconstructed.",
+    "New complete14 unittest admission runs in the application carr-library directory and imports the exact qualification test whose parents[2] resolves the matching qualification helper.",
+    "Both application and qualifier helper/test Git identities are checked before test import; all14 must run successfully with zero skips.",
+    "First syntax checks include both updated helper/test copies; existing13 namespace tests and all expensive native workloads remain.",
+    "PowerShell source labels/commit/tree and executed landing helper baseline pair are rebound consistently;457/544 app proof and original deadlines/firewall/retained speech routes are unchanged."
+  ],
+  "not_run": [
+    "YAML/PowerShell/embedded Python execution",
+    "14 unittest module",
+    "Current Windows/NVDA"
+  ]
+}

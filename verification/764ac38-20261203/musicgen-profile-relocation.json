@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "base_application": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "scope": "Explicit same-manifest relocation of existing music registrations; no engine execution, input mutation or ordinary registration semantics changed.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "before": "musicgen-route-profile_store",
+      "after": "musicgen-relocate-runtime",
+      "blob": "7f6f2d9f978c2aeedfe8b37e6cd63396316fe90b",
+      "transforms": [
+        {
+          "before": "    def review(self, identity, *, cancelled=lambda: False):\n",
+          "after": "    def relocate(self, profile, manifest_path, *, cancelled=lambda: False):\n        \"\"\"Keep a captured music profile when its exact installation has moved.\"\"\"\n        if not isinstance(profile, EngineProfile) or profile.engine not in MUSIC_ENGINES:\n            raise ValueError('Choose a saved local music profile to locate its moved installation.')\n        with self._writer():\n            _cancel(cancelled)\n            snapshot = self.snapshot()\n            if snapshot.profile(profile.id) != profile:\n                raise ValueError('The local profile changed; select it again.')\n            reviewed = self.inspect(manifest_path, engine=profile.engine,\n                                    expected_sha256=profile.manifest_sha256, cancelled=cancelled)\n            manifest = reviewed.manifest\n            if any(row.id != profile.id and row.manifest_path == str(manifest.path)\n                   for row in snapshot.profiles):\n                raise ValueError('This location has another registration. Remove that registration before relocating the saved profile.')\n            # Keep the saved identity, name and enabled state; scenes still use\n            # the same profile reference. Only an identical manifest may move.\n            LocalModelManifest.load(manifest.path, engine=profile.engine,\n                                    expected_sha256=profile.manifest_sha256)\n            _cancel(cancelled)\n            moved = replace(profile, manifest_path=str(manifest.path))\n            self._save(snapshot, tuple(moved if row.id == profile.id else row\n                                       for row in snapshot.profiles))\n            return moved\n\n    def review(self, identity, *, cancelled=lambda: False):\n"
+        }
+      ],
+      "before_sha256": "3e769cff827511fb0a0b0c366a5b178bff80c57d350975fa50ae7219bebbdc42",
+      "after_sha256": "2b774a4af527c3d4471552987fe2e3fe4a6c2fba9a1c9d537ef749d1626bbac3",
+      "bytes": 26022,
+      "candidate_blob": "44ce95496b17754b7c61bffd3cca069884e15190",
+      "uploaded": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "before": "musicgen-route-engine_ui",
+      "after": "musicgen-relocate-ui",
+      "blob": "3297b2d705daab21b080cfe3baeee6b0189b0a48",
+      "transforms": [
+        {
+          "before": "            ('review', 'Rechec&k selected profile'), ('toggle', '&Enable or disable selected'),",
+          "after": "            ('review', 'Rechec&k selected profile'), ('relocate', '&Locate moved music installation...'),\n            ('toggle', '&Enable or disable selected'),"
+        },
+        {
+          "before": "        for key, handler in dict(choose=self.choose, register=self.register, review=self.review,\n                                 toggle=self.toggle, remove=self.remove, refresh=self.refresh,",
+          "after": "        for key, handler in dict(choose=self.choose, register=self.register, review=self.review,\n                                 relocate=self.relocate, toggle=self.toggle, remove=self.remove, refresh=self.refresh,"
+        },
+        {
+          "before": "        for key in ('review', 'toggle', 'remove'):\n            self.buttons[key].Enable(idle and selected)\n",
+          "after": "        for key in ('review', 'toggle', 'remove'):\n            self.buttons[key].Enable(idle and selected)\n        self.buttons['relocate'].Enable(idle and selected\n            and self.profiles[self.list.GetSelection()].engine in MUSIC_ENGINES)\n"
+        },
+        {
+          "before": "    def toggle(self, event=None):\n",
+          "after": "    def relocate(self, event=None):\n        try:\n            profile = self._selected()\n            if profile.engine not in MUSIC_ENGINES:\n                raise ValueError('Choose a saved local music profile to locate its moved installation.')\n            generation, profiles, reviewed = self.session.generation, self.profiles, self.reviewed\n            selection = self.list.GetSelection()\n            def current_intent():\n                return (self._idle() and self.session.generation == generation\n                        and self.profiles is profiles and self.reviewed is reviewed\n                        and self.list.GetSelection() == selection)\n            picker = self.wx.FileDialog(self.dialog, self._text('Locate the same moved music installation'),\n                wildcard=self._text('JSON manifest (*.json)|*.json'),\n                style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)\n            try:\n                if picker.ShowModal() != self.wx.ID_OK or not current_intent():\n                    return\n                path = picker.GetPath()\n                if not current_intent():\n                    return\n                def moved(result):\n                    self.reviewed = None\n                    self.refresh()\n                    self.report(self._text(\n                        'Updated the location of {name}. Saved scene references and the enabled state are unchanged. No engine has run.',\n                        name=result.name))\n                self.session.submit(self._text('Verifying the complete moved music installation'),\n                    lambda: self.store.relocate(profile, path, cancelled=self.session.stopped),\n                    moved, kind='configure')\n            finally:\n                picker.Destroy()\n        except Exception as exc:\n            self.report(_error_text(exc))\n\n    def toggle(self, event=None):\n"
+        }
+      ],
+      "before_sha256": "11ed8a132c155bb7475caafc43532416db84a3c420ae4491fae591e3f484256a",
+      "after_sha256": "da7187da9bf932c2807f87a51921abf225eadb72d6485b74c86a280fcc45edf0",
+      "bytes": 16736,
+      "candidate_blob": "8f76cd0cbdd4311e094918dcfb587c5241244811",
+      "uploaded": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "before": "musicgen-route-engine_labels",
+      "after": "musicgen-relocate-labels",
+      "blob": "5c3a4cab0553ca0f46963ebb4e5e60a42683fbf4",
+      "transforms": [
+        {
+          "before": "    'Local engine profiles': 'Профілі локальних рушіїв',\n",
+          "after": "    'Local engine profiles': 'Профілі локальних рушіїв',\n    \"&Locate moved music installation...\": \"Знайти перенесений музичний рушій... (&L)\",\n    \"Choose a saved local music profile to locate its moved installation.\": \"Виберіть збережений профіль локального музичного рушія, щоб знайти його нове розташування.\",\n    \"Locate the same moved music installation\": \"Знайти той самий перенесений музичний рушій\",\n    \"Verifying the complete moved music installation\": \"Перевірка всіх файлів перенесеного музичного рушія\",\n    \"Updated the location of {name}. Saved scene references and the enabled state are unchanged. No engine has run.\": \"Розташування профілю «{name}» оновлено. Посилання збережених сцен і стан увімкнення не змінилися. Рушій не запускався.\",\n    \"This location has another registration. Remove that registration before relocating the saved profile.\": \"Для цього розташування вже є інша реєстрація. Видаліть її перед зміною розташування збереженого профілю.\",\n"
+        }
+      ],
+      "before_sha256": "8bbca92b58d1b420d175d0234e00b192d9c637ce16563c4825bab22f6a8c7b35",
+      "after_sha256": "5c0065a302f7666f0671b7173b962f203fbececb15b0e12dc25f465f5e9765c4",
+      "bytes": 10746,
+      "candidate_blob": "ed9a04899e5ee465622203f16e99954a73376368",
+      "uploaded": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_engine_profiles.py",
+      "before": "musicgen-route-profile_tests",
+      "after": "musicgen-relocate-profile-tests",
+      "blob": "b62cdd1abc44ba987aa73ac411f3a2ac24c3d986",
+      "append": "\n\ndef _music_installation(tmp_path, name='music-pack', *, engine='musicgen'):\n    \"\"\"Synthetic sealed music files; no model code or checkpoint is loaded.\"\"\"\n    path = installation(tmp_path, name, engine=engine)\n    if engine == 'musicgen':\n        value = json.loads(path.read_bytes())\n        payloads = {}\n        for old, new in (('engine.bin', 'state_dict.bin'),\n                         ('model.bin', 'compression_state_dict.bin')):\n            (path.parent / old).rename(path.parent / new)\n            payloads[new] = hashlib.sha256((path.parent / new).read_bytes()).hexdigest()\n        value.update(license='CC-BY-NC-4.0', personal_noncommercial=True, files=payloads)\n        path.write_text(json.dumps(value), encoding='utf-8')\n    return path\n\n\n@pytest.mark.parametrize('engine', ['musicgen', 'ace-step', 'fluidsynth'])\n@pytest.mark.parametrize('enabled', [True, False])\ndef test_locating_moved_music_preserves_saved_reference_and_registration(\n        tmp_path, monkeypatch, engine, enabled):\n    registry = store(tmp_path)\n    selected = _music_installation(tmp_path, engine=engine)\n    profile = registry.register(selected, name='Музика для збереженої сцени', enabled=enabled)\n    unrelated = registry.register(installation(tmp_path, 'unrelated'))\n    reference = profile_reference(profile)\n    saved_script = registry.library_root / 'saved-scene.txt'\n    script = ('[music engine=' + engine + ' model_manifest=' + reference + ']\\nNarrator: Retained text.')\n    saved_script.write_text(script, encoding='utf-8')\n    captured = saved_script.read_bytes()\n    destination = tmp_path / 'перенесений-рушій'\n    selected.parent.rename(destination)\n    moved_path = destination / selected.name\n    files = {path.name: path.read_bytes() for path in destination.iterdir()}\n    process = Mock(side_effect=AssertionError('Relocation must never run an engine'))\n    monkeypatch.setattr(engines.subprocess, 'Popen', process)\n\n    moved = registry.relocate(profile, moved_path)\n\n    assert not selected.parent.exists()\n    assert moved.id == profile.id and profile_reference(moved) == reference\n    assert moved.name == profile.name and moved.enabled is enabled\n    assert moved.engine == engine and moved.manifest_sha256 == profile.manifest_sha256\n    assert moved.manifest_path == str(moved_path)\n    assert EngineProfileStore(registry.library_root).snapshot().profiles == (moved, unrelated)\n    assert saved_script.read_bytes() == captured\n    assert files == {path.name: path.read_bytes() for path in destination.iterdir()}\n    if enabled:\n        assert registry.music_manifest(reference, engine).path == moved_path\n    else:\n        with pytest.raises(ModelManifestError, match='disabled'):\n            registry.music_manifest(reference, engine)\n    process.assert_not_called()\n\n\n@pytest.mark.parametrize('change', ['manifest', 'engine', 'asset', 'missing', 'unlisted'])\ndef test_moved_music_requires_the_same_manifest_and_complete_current_files(tmp_path, change):\n    registry = store(tmp_path)\n    selected = _music_installation(tmp_path)\n    profile = registry.register(selected)\n    destination = tmp_path / 'moved'\n    selected.parent.rename(destination)\n    path = destination / selected.name\n    before = registry.path.read_bytes()\n    if change in ('manifest', 'engine'):\n        value = json.loads(path.read_bytes())\n        value['revision' if change == 'manifest' else 'engine'] = (\n            'b' * 40 if change == 'manifest' else 'ace-step')\n        path.write_text(json.dumps(value), encoding='utf-8')\n    elif change == 'asset':\n        asset = destination / 'state_dict.bin'\n        info = asset.stat()\n        asset.write_bytes(b'x' * info.st_size)\n        os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))\n    elif change == 'missing':\n        (destination / 'compression_state_dict.bin').unlink()\n    else:\n        (destination / 'unreviewed.py').write_bytes(b'never imported')\n    with pytest.raises((ModelManifestError, FileNotFoundError)):\n        registry.relocate(profile, path)\n    assert registry.path.read_bytes() == before\n    assert registry.snapshot().profiles == (profile,)\n\n\n@pytest.mark.parametrize('stage', ['inventory', 'final-manifest'])\ndef test_cancelled_music_relocation_never_publishes_a_partial_path(tmp_path, monkeypatch, stage):\n    registry = store(tmp_path)\n    selected = _music_installation(tmp_path)\n    profile = registry.register(selected)\n    destination = tmp_path / 'moved'\n    selected.parent.rename(destination)\n    before = registry.path.read_bytes()\n    original_inspect, original_load = registry.inspect, LocalModelManifest.load\n    inspected, cancelled = False, False\n\n    def inspect(*args, **kwargs):\n        nonlocal inspected, cancelled\n        result = original_inspect(*args, **kwargs)\n        inspected = True\n        cancelled = stage == 'inventory'\n        return result\n\n    def load(*args, **kwargs):\n        nonlocal cancelled\n        result = original_load(*args, **kwargs)\n        if inspected and stage == 'final-manifest':\n            cancelled = True\n        return result\n\n    monkeypatch.setattr(registry, 'inspect', inspect)\n    monkeypatch.setattr(LocalModelManifest, 'load', staticmethod(load))\n    with pytest.raises(InterruptedError):\n        registry.relocate(profile, destination / selected.name, cancelled=lambda: cancelled)\n    assert registry.path.read_bytes() == before\n\n\ndef test_music_relocation_does_not_override_a_changed_captured_registration(tmp_path):\n    registry = store(tmp_path)\n    selected = _music_installation(tmp_path)\n    profile = registry.register(selected)\n    registry.set_enabled(profile.id, False)\n    before = registry.path.read_bytes()\n    with pytest.raises(ValueError, match='changed; select it again'):\n        registry.relocate(profile, selected)\n    assert registry.path.read_bytes() == before\n\n\ndef test_music_relocation_never_overrides_another_registration_at_the_destination(tmp_path):\n    registry = store(tmp_path)\n    selected = _music_installation(tmp_path)\n    profile = registry.register(selected)\n    destination = tmp_path / 'moved'\n    selected.parent.rename(destination)\n    path = destination / selected.name\n    other = registry.register(path, name='Already registered at the new location')\n    before = registry.path.read_bytes()\n    with pytest.raises(ValueError, match='another registration'):\n        registry.relocate(profile, path)\n    assert registry.path.read_bytes() == before\n    assert registry.snapshot().profiles == (profile, other)\n\n\ndef test_music_relocation_does_not_change_speech_registration_semantics(tmp_path):\n    registry = store(tmp_path)\n    selected = installation(tmp_path)\n    profile = registry.register(selected)\n    before = registry.path.read_bytes()\n    with pytest.raises(ValueError, match='saved local music profile'):\n        registry.relocate(profile, selected)\n    assert registry.path.read_bytes() == before\n\n\ndef test_music_relocation_respects_the_existing_nonblocking_registry_writer(tmp_path):\n    registry = store(tmp_path)\n    selected = _music_installation(tmp_path)\n    profile = registry.register(selected)\n    before = registry.path.read_bytes()\n    with FileLock(str(registry.path.with_name('engines.json.lock')), timeout=0):\n        with pytest.raises(RuntimeError, match='another operation'):\n            registry.relocate(profile, selected)\n    assert registry.path.read_bytes() == before\n",
+      "before_sha256": "66960fe77ab45c0556eb965d15737223a60ed1b53204e7ceea26bf1d8e9c2034",
+      "after_sha256": "b71d9384a2e934901aeea620176e4fbba45266f4cb78b9191579ecad6dc3d662",
+      "bytes": 28045,
+      "candidate_blob": "14eee0a6db2863d8402650ea0da60ca91654778b",
+      "uploaded": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_engine_settings.py",
+      "before": "musicgen-route-engine_ui_tests",
+      "after": "musicgen-relocate-ui-tests",
+      "blob": "5f205cb4d46ee81b20de7f50e82a5cffa4a835ca",
+      "transforms": [
+        {
+          "before": "import sys\n",
+          "after": "import sys\n\nimport pytest\n"
+        },
+        {
+          "before": "        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}",
+          "after": "        ('choose', 'register', 'review', 'relocate', 'toggle', 'remove', 'refresh', 'references', 'close')}"
+        }
+      ],
+      "append": "\n\ndef moved_music_picker(view, tmp_path, *, result=1, on_show=lambda: None):\n    from carr_library.runtime_settings import EngineProfile\n    selected = EngineProfile('a' * 32, 'Користувацька назва {raw}', 'musicgen',\n                             str(tmp_path / 'old' / 'manifest.json'), 'b' * 64, False)\n    view.dialog = object()\n    view.profiles = (selected,)\n    view.list.SetSelection(0)\n    view.wx.ID_OK, view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 1, 2, 4\n    path = str(tmp_path / 'нове розташування' / 'manifest.json')\n    picker = SimpleNamespace(GetPath=Mock(return_value=path), Destroy=Mock())\n    def show():\n        on_show()\n        return result\n    picker.ShowModal = show\n    view.wx.FileDialog = Mock(return_value=picker)\n    view.store.relocate = Mock(return_value=selected)\n    return selected, path, picker\n\n\n@pytest.mark.parametrize('language', ['en', 'uk'])\ndef test_locate_moved_music_runs_in_shared_worker_with_exact_captured_profile(tmp_path, language):\n    view, finish = view_fixture(tmp_path)\n    view.frame.ui_language = language\n    selected, path, picker = moved_music_picker(view, tmp_path)\n    view.controls()\n    assert view.buttons['relocate'].enabled\n    view.relocate()\n    view.store.relocate.assert_not_called()\n    picker.Destroy.assert_called_once()\n    assert view.session.busy and not view.buttons['relocate'].enabled\n    finish()\n    view.store.relocate.assert_called_once_with(selected, path, cancelled=view.session.stopped)\n    assert selected.name in view.status.GetValue()\n    expected_title = ('Locate the same moved music installation' if language == 'en'\n                      else 'Знайти той самий перенесений музичний рушій')\n    assert view.wx.FileDialog.call_args.args[1] == expected_title\n    assert ('No engine has run.' if language == 'en' else 'Рушій не запускався.') in view.status.GetValue()\n    assert not selected.enabled\n\n\n@pytest.mark.parametrize('change', ['selection', 'library', 'close'])\ndef test_moved_music_picker_cannot_publish_after_the_user_intent_changes(tmp_path, change):\n    view, finish = view_fixture(tmp_path)\n    def changed():\n        if change == 'selection':\n            view.list.SetSelection(-1)\n        elif change == 'library':\n            view.frame.library = SimpleNamespace(root=tmp_path / 'another-library')\n        else:\n            view.session.request_close()\n    _, _, picker = moved_music_picker(view, tmp_path, on_show=changed)\n    view.relocate()\n    view.store.relocate.assert_not_called()\n    assert not view.session.busy\n    picker.Destroy.assert_called_once()\n\n\ndef test_cancelling_moved_music_picker_does_not_touch_registration(tmp_path):\n    view, finish = view_fixture(tmp_path)\n    selected, _, picker = moved_music_picker(view, tmp_path, result=0)\n    view.relocate()\n    view.store.relocate.assert_not_called()\n    assert view.profiles == (selected,) and not view.session.busy\n    picker.Destroy.assert_called_once()\n\n\ndef test_failed_moved_music_verification_keeps_the_original_profile_visible(tmp_path):\n    view, finish = view_fixture(tmp_path)\n    selected, _, picker = moved_music_picker(view, tmp_path)\n    view.store.relocate.side_effect = ValueError('The local model manifest has changed.')\n    view.relocate()\n    finish()\n    assert view.profiles == (selected,)\n    assert 'changed' in view.status.GetValue() and 'Updated the location' not in view.status.GetValue()\n    picker.Destroy.assert_called_once()\n\n\ndef test_locate_moved_music_is_unavailable_for_a_speech_profile(tmp_path):\n    view, finish = view_fixture(tmp_path)\n    view.profiles = (profile(),)\n    view.list.SetSelection(0)\n    view.wx.FileDialog = Mock()\n    view.controls()\n    assert not view.buttons['relocate'].enabled\n    view.relocate()\n    view.wx.FileDialog.assert_not_called()\n    assert 'saved local music profile' in view.status.GetValue()\n",
+      "before_sha256": "beb5c4846ac727a79372069770c5d0be4a980a2ac2c42cb20bd6c98279e24f6a",
+      "after_sha256": "ec6b70dceddf5dff4a7f89ff539b1fbf103fea5b13e89a061b36b75b7da5b832",
+      "bytes": 11754,
+      "candidate_blob": "f0b037d0e7263acd7ec3e29175b78f85da48b905",
+      "uploaded": true
+    },
+    {
+      "path": "carr-library/docs/LOCAL_ENGINE_PROFILES.md",
+      "before": "musicgen-route-engine_docs",
+      "after": "musicgen-relocate-doc",
+      "blob": "6dbcb3bf47e05808bb719d2cbf2da53c524a8eaa",
+      "transforms": [
+        {
+          "before": "## Transcription\n",
+          "after": "## Locate a moved music installation\n\nIf you move an installed MusicGen, ACE-Step or FluidSynth directory, keep its manifest and all covered files byte-for-byte unchanged. In **Local engine profiles**, select the existing music registration and choose **Locate moved music installation...** (**Знайти перенесений музичний рушій...** in Ukrainian). Choose the manifest at its new location and wait for the complete inventory check.\n\nThis explicit operation requires the same saved manifest SHA-256 and engine. It changes only the local manifest path; the profile ID, display name, enabled state and existing scene references stay the same. A disabled profile remains disabled. Missing, extra or changed files, another manifest revision, cancellation or a changed selected registration leave the prior registration intact. No engine runs and no files are moved or deleted by this action.\n\nIf the new location already has another registration, remove that duplicate registration first; removing a registration does not delete its assets. Then locate the new path for the original profile whose ID the scenes already use. This recovers a moved installation within the same local registry; it does not restore machine-specific registrations from a portable project or library backup.\n\n## Transcription\n"
+        }
+      ],
+      "before_sha256": "b341a1b9967fa5d496c030c5cc1482abb8004eff0b365fb263d7803d851395b4",
+      "after_sha256": "7280ec534d5341e3726bce8d4c8577902d15aee75c53cf14aa603cdfdcbf7582",
+      "bytes": 5955,
+      "candidate_blob": "f45e92bcae7a8a6735b0d6844e5aa85082cbed2f",
+      "uploaded": true
+    }
+  ],
+  "tests": {
+    "existing_modules": [
+      "tests/audio/test_engine_profiles.py",
+      "tests/audio/test_engine_registry_transaction.py",
+      "tests/ui/test_engine_settings.py"
+    ],
+    "new_profile_cases": 17,
+    "new_ui_cases": 8,
+    "collection": "NOT_RUN",
+    "native": "NOT_RUN",
+    "reason": "Executor unavailable; root coordinates recovery"
+  },
+  "boundaries": [
+    "Music engines only; speech adapter caching and registration remain unchanged",
+    "Capture complete existing EngineProfile; reject stale record before inspection",
+    "Full current inventory under existing writer, exact manifest SHA and engine, final manifest reload and cancellation check",
+    "Only manifest_path is replaced; profile ID/name/enabled/hash and unrelated rows unchanged",
+    "Destination with another registration is rejected, without deleting assets",
+    "Existing TranscriptionSession dispatch/lifetime and native FileDialog; EN/UK fixed captions",
+    "Acquisition/install kit remains separate ongoing work"
+  ]
+}

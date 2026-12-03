@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_CANDIDATE_RUNTIME_NOT_ENABLED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/nllb600-qualification-20261203-764ac38",
+  "expected_parent": "a131b144a093e0ac01558434ab7e79817844bca9",
+  "candidate_tree": "e9566c810bcbe751bfff4a8f9e102443703059d8",
+  "union": {
+    "before": "3b4a82fda27ccc0f264ff6e4ba8b83717faf4bc5",
+    "after": "e9566c810bcbe751bfff4a8f9e102443703059d8",
+    "before_leaves": 3123,
+    "after_leaves": 3127,
+    "changed": [
+      ".github/workflows/resonance-nllb600-qualification.yml",
+      "carr-library/scripts/qualification/res09/convert_nllb600.py",
+      "carr-library/scripts/qualification/res09/nllb-input-metadata.json",
+      "carr-library/scripts/qualification/res09/prepare_nllb600.py",
+      "carr-library/scripts/qualification/res09/run_nllb600_comparison.py",
+      "carr-library/scripts/res09_madlad_diagnostic.py",
+      "carr-library/scripts/test_madlad_diagnostic.py"
+    ],
+    "all_other_modes_types_sha": "EXACT"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/resonance-nllb600-qualification.yml",
+      "sha": "30cd8d0e2efcd8a0f08b557acd30ac29f4c66650",
+      "bytes": 12078
+    },
+    {
+      "path": "carr-library/scripts/res09_madlad_diagnostic.py",
+      "sha": "7c8db119d9e9b072a5a731880341d04e6f77cae4",
+      "bytes": 17201
+    },
+    {
+      "path": "carr-library/scripts/test_madlad_diagnostic.py",
+      "sha": "7c8e99ee02ab85ba5414036a593b2614c5bfa965",
+      "bytes": 11310
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/convert_nllb600.py",
+      "sha": "bae51987a1860f426726011dc901d6e678f40159",
+      "bytes": 12221
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/prepare_nllb600.py",
+      "sha": "8a075085c551839fac9ca601ad697108ca79064e",
+      "bytes": 10207
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/run_nllb600_comparison.py",
+      "sha": "4665969c9c69ae55a992b68a31bca849ab93824a",
+      "bytes": 21595
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/nllb-input-metadata.json",
+      "sha": "36b5748abed2debb5326c27877448be209c08fdf",
+      "bytes": 3212
+    }
+  ],
+  "application": {
+    "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+    "wheel": "BUILD_AND_MEASURE_IN_JOB_NO_RELABELED_HASH",
+    "python": 457,
+    "wheel_members": 544,
+    "pyproject_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "base_lock_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "dependency_identity": "Both exact files match the already successful M2M branch"
+  },
+  "original_success": {
+    "commit": "be3adae400ef31d6639aac083b0db16aada8d80c",
+    "run": 47122871895,
+    "job": 144312312967,
+    "technical": "80POST/12exports/64rowsPASS",
+    "quality": "REJECTED_AND_UNCHANGED"
+  },
+  "metadata": {
+    "commit": "a131b144a093e0ac01558434ab7e79817844bca9",
+    "run": 47130918709,
+    "job": 144340047646,
+    "status": "SUCCESS",
+    "raw_log": "5ac0f5c6219f633eb9f1d5280e09c504abcc8a3f",
+    "receipt_blob": "36b5748abed2debb5326c27877448be209c08fdf",
+    "receipt_sha256": "518d57157104d6c3dd194a4acfe9330866ba7ad434ce6c38118ca3670472878e",
+    "original_model_card_blob": "489890f6973db2448e698120b132fc8e2fcfb304",
+    "model_card_sha256": "0964c46d35be00825c73b3a9ca212043b4b4e4f38e18e88c22e4490d31f9f1a3",
+    "artifact": {
+      "id": 15734719289,
+      "node_id": "MDg6QXJ0aWZhY3QxNTczNDcxOTI4OQ==",
+      "name": "resonance-nllb600-immutable-metadata",
+      "size_in_bytes": 11486,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15734719289",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15734719289/zip",
+      "expired": false,
+      "digest": "sha256:472efe7e27634de2282a53b65a583a9260d1b57153816071777c8ccf8884933e",
+      "created_at": "2026-12-03T14:49:31Z",
+      "updated_at": "2026-12-03T14:49:31Z",
+      "expires_at": "2026-12-10T14:49:30Z",
+      "workflow_run": {
+        "id": 47130918709,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/nllb600-qualification-20261203-764ac38",
+        "head_sha": "a131b144a093e0ac01558434ab7e79817844bca9"
+      }
+    },
+    "execution_receipt": "aafcc8a5d93edf80c4567b8e82ae44a949eaea4c"
+  },
+  "model": {
+    "repository": "facebook/nllb-200-distilled-600M",
+    "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "files": 8,
+    "bytes": 2482653971,
+    "license_declaration": "CC-BY-NC-4.0",
+    "model_card_scope": "Research/single-sentence model; not released for production deployment, document/domain-specific or certified translation. Bounded private EN/UK comparison only."
+  },
+  "conversion_closure": {
+    "lock_sha256": "962b8a2135d2a31c0d9047efede46365a5f009e213eda993d7c0903df86f69fc",
+    "wheels": 27,
+    "wheel_bytes": 266054507,
+    "all_archive_entries": 18774,
+    "expanded_bytes": 969242128,
+    "all35input_bytes": 2748708478,
+    "versions": "EXACT_ORIGINAL"
+  },
+  "converter": {
+    "baseline": "bb2c6f0fe3267f059201c1c60f4a7c5242319df2",
+    "candidate": "bae51987a1860f426726011dc901d6e678f40159",
+    "transforms": [
+      {
+        "before": "Convert one exact official M2M-100 checkpoint",
+        "after": "Convert one exact official NLLB-200 distilled600M checkpoint",
+        "count": 1
+      },
+      {
+        "before": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
+        "after": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "count": 1
+      },
+      {
+        "before": "ASSETS = {\n    \"pytorch_model.bin\": (1935796948, \"sha256\", \"d907ea45e4e4b9db163382a6674f6218b3c59566fe06d77f4055c208b4e87ed1\"),\n    \"sentencepiece.bpe.model\": (2423393, \"sha256\", \"d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a\"),\n    \"README.md\": (4603, \"git_blob\", \"98b99edb1de68441bb0c87a9645c8f2e35ea34d0\"),\n    \"config.json\": (908, \"git_blob\", \"93359f73052bad5dc918b1d53c1c75e89fd6a257\"),\n    \"generation_config.json\": (233, \"git_blob\", \"ba941101cd3e90b113db16712f4a20372268e767\"),\n    \"special_tokens_map.json\": (1140, \"git_blob\", \"c6c3195f9bb7856df9a3fdd0252bcf99ff209f5d\"),\n    \"tokenizer_config.json\": (298, \"git_blob\", \"c0acb40bd22d2a992d273bb6a2b1c99c37613e4f\"),\n    \"vocab.json\": (3708092, \"git_blob\", \"380e263bf4efc45fa72251fb19336a9593307bc4\"),\n}",
+        "after": "ASSETS = {\n    \"config.json\": (846, \"git_blob\", \"91ba54326eccfdb17a06a7d110df3d71f39b84b8\"),\n    \"generation_config.json\": (189, \"git_blob\", \"4c6d168201607a22255bee55a6ed092b0e3ed7a1\"),\n    \"pytorch_model.bin\": (2460457927, \"sha256\", \"c266c2cfd19758b6d09c1fc31ecdf1e485509035f6b51dfe84f1ada83eefcc42\"),\n    \"README.md\": (7667, \"git_blob\", \"489890f6973db2448e698120b132fc8e2fcfb304\"),\n    \"sentencepiece.bpe.model\": (4852054, \"sha256\", \"14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a\"),\n    \"special_tokens_map.json\": (3548, \"git_blob\", \"02fba84e401dd2017999a39cac2c1278591c3a03\"),\n    \"tokenizer_config.json\": (564, \"git_blob\", \"742aa330eae62f661fe28ff3fdd1d216d1481294\"),\n    \"tokenizer.json\": (17331176, \"sha256\", \"e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665\"),\n}",
+        "count": 1
+      },
+      {
+        "before": "\"transformers.models.m2m_100.tokenization_m2m_100\": \"65601569d344a09f580820d27bb944cc622fa7db5d042f517c210b4c6475c078\"",
+        "after": "\"transformers.models.nllb.tokenization_nllb\": \"9c721fe66ac8ea00c4ba0b332953b0a41de658f1396b529c0452b6a914eb83e1\"",
+        "count": 1
+      },
+      {
+        "before": "facebook/m2m100_418M",
+        "after": "facebook/nllb-200-distilled-600M",
+        "count": 1
+      },
+      {
+        "before": "\"auto_map\" not in config and config.get(\"max_position_embeddings\") == 1024,",
+        "after": "\"auto_map\" not in config and config.get(\"max_position_embeddings\") == 1024\n                and config.get(\"vocab_size\") == 256206\n                and config.get(\"tokenizer_class\") == \"NllbTokenizer\",",
+        "count": 1
+      },
+      {
+        "before": "from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer",
+        "after": "from transformers import M2M100ForConditionalGeneration, NllbTokenizer",
+        "count": 1
+      },
+      {
+        "before": "                kwargs.update(local_files_only=True, trust_remote_code=False, use_fast=False)\n                tokenizer = super().load_tokenizer(tokenizer_class, model_name_or_path, **kwargs)\n                require(type(tokenizer) is M2M100Tokenizer, \"Unexpected tokenizer class\")\n                for language in (\"en\", \"uk\"):\n                    require(tokenizer.get_lang_token(language) == \"__\" + language + \"__\",\n                            \"M2M language token contract changed\")",
+        "after": "                kwargs.update(local_files_only=True, trust_remote_code=False, use_fast=False,\n                              legacy_behaviour=False)\n                tokenizer = super().load_tokenizer(tokenizer_class, model_name_or_path, **kwargs)\n                require(type(tokenizer) is NllbTokenizer and tokenizer.legacy_behaviour is False,\n                        \"Unexpected modern NLLB tokenizer class or mode\")\n                for language in (\"eng_Latn\", \"ukr_Cyrl\"):\n                    token_id = tokenizer.convert_tokens_to_ids(language)\n                    require(language in tokenizer.additional_special_tokens\n                            and token_id != tokenizer.unk_token_id\n                            and tokenizer.convert_ids_to_tokens(token_id) == language,\n                            \"NLLB language token contract changed\")\n                    tokenizer.src_lang = language\n                    ids = tokenizer.encode(\"Review.\", add_special_tokens=True, truncation=False)\n                    require(ids[0] == token_id and ids[-1] == tokenizer.eos_token_id,\n                            \"Modern NLLB source prefix/EOS contract changed\")",
+        "count": 1
+      },
+      {
+        "before": "                              \"use_fast\": False})",
+        "after": "                              \"use_fast\": False, \"legacy_behaviour\": False,\n                              \"languages\": {\"en\": \"eng_Latn\", \"uk\": \"ukr_Cyrl\"}})",
+        "count": 1
+      }
+    ]
+  },
+  "input_auditor": {
+    "baseline": "385bfde2803f47863c555019295c98ca09f4631d",
+    "candidate": "8a075085c551839fac9ca601ad697108ca79064e",
+    "transforms": [
+      {
+        "before": "already pinned M2M qualification inputs",
+        "after": "already pinned NLLB qualification inputs",
+        "count": 1
+      },
+      {
+        "before": "REVISION = \"55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636\"",
+        "after": "REVISION = \"f8d333a098d19b4fd9a8b18f94170487ad3f821d\"",
+        "count": 1
+      },
+      {
+        "before": "\"_m2m_input_conversion\"",
+        "after": "\"_nllb_input_conversion\"",
+        "count": 1
+      },
+      {
+        "before": "\"Resonance-M2M-pin/1\"",
+        "after": "\"Resonance-NLLB-pin/1\"",
+        "count": 1
+      },
+      {
+        "before": "\"https://huggingface.co/facebook/m2m100_418M/resolve/\"",
+        "after": "\"https://huggingface.co/facebook/nllb-200-distilled-600M/resolve/\"",
+        "count": 1
+      },
+      {
+        "before": "2207990122",
+        "after": "2748708478",
+        "count": 2
+      }
+    ]
+  },
+  "controller": {
+    "baseline": "680970504984588210615f9ce6eff68f6896f7ff",
+    "candidate": "4665969c9c69ae55a992b68a31bca849ab93824a",
+    "transforms": [
+      {
+        "before": "frozen RES09 application probe against one pinned diagnostic M2M server",
+        "after": "frozen RES09 application probe against one pinned diagnostic NLLB server",
+        "count": 1
+      },
+      {
+        "before": "79a7a49197f9400184aceb567b2a54c003c2b473",
+        "after": "47616c6d0940060fe7286db22a475fbfc279778b",
+        "count": 1
+      },
+      {
+        "before": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+        "after": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+        "count": 1
+      },
+      {
+        "before": "convert_m2m100.py",
+        "after": "convert_nllb600.py",
+        "count": 2
+      },
+      {
+        "before": "prepare_m2m100.py",
+        "after": "prepare_nllb600.py",
+        "count": 2
+      },
+      {
+        "before": "run_m2m100_comparison.py",
+        "after": "run_nllb600_comparison.py",
+        "count": 1
+      },
+      {
+        "before": "    \"carr-library/scripts/qualification/res09/conversion-input-metadata.json\",\n)",
+        "after": "    \"carr-library/scripts/qualification/res09/conversion-input-metadata.json\",\n    \"carr-library/scripts/qualification/res09/nllb-input-metadata.json\",\n)",
+        "count": 1
+      },
+      {
+        "before": "m2m100-418M-official-55c2e61-ct2-int8-beam2-diagnostic",
+        "after": "nllb200-distilled600M-official-f8d333a-ct2-int8-beam2-en-uk-diagnostic",
+        "count": 1
+      },
+      {
+        "before": "_m2m_source_wheel",
+        "after": "_nllb_source_wheel",
+        "count": 1
+      },
+      {
+        "before": "_m2m_converter_data",
+        "after": "_nllb_converter_data",
+        "count": 1
+      },
+      {
+        "before": "\"--model-family\", \"m2m100\"",
+        "after": "\"--model-family\", \"nllb\"",
+        "count": 1
+      },
+      {
+        "before": "M2M_INSTALLED_APPLICATION_PATH_PASS",
+        "after": "NLLB_INSTALLED_APPLICATION_PATH_PASS",
+        "count": 2
+      }
+    ]
+  },
+  "gateway_packet": "f8e73494e3a2e865f99381e48c37a83e1be9929f",
+  "gateway_peer": "931f06121d87653caad3e6ec992f18af8d7bb68f",
+  "workflow": {
+    "candidate": "30cd8d0e2efcd8a0f08b557acd30ac29f4c66650",
+    "runtime_base": "b19a7855484c7f1cd828a2e265479e81301d7d6b",
+    "runtime_transforms": [
+      {
+        "before": "needs: metadata-only",
+        "after": "needs: immutable-metadata",
+        "count": 1
+      },
+      {
+        "before": "79a7a49197f9400184aceb567b2a54c003c2b473",
+        "after": "47616c6d0940060fe7286db22a475fbfc279778b",
+        "count": 2
+      },
+      {
+        "before": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+        "after": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+        "count": 1
+      },
+      {
+        "before": "convert_m2m100.py",
+        "after": "convert_nllb600.py",
+        "count": 2
+      },
+      {
+        "before": "prepare_m2m100.py",
+        "after": "prepare_nllb600.py",
+        "count": 2
+      },
+      {
+        "before": "run_m2m100_comparison.py",
+        "after": "run_nllb600_comparison.py",
+        "count": 2
+      },
+      {
+        "before": "resonance-m2m100-764ac38",
+        "after": "resonance-nllb600-764ac38",
+        "count": 2
+      },
+      {
+        "before": "M2M_STAGE",
+        "after": "NLLB_STAGE",
+        "count": 20
+      },
+      {
+        "before": "resonance-m2m100-installed-comparison",
+        "after": "resonance-nllb600-installed-comparison",
+        "count": 1
+      },
+      {
+        "before": "(\"recover_m2m100_lock.py\", \"convert_nllb600.py\",",
+        "after": "(\"recover_m2m100_lock.py\", \"recover_nllb600_metadata.py\", \"convert_nllb600.py\",",
+        "count": 1
+      },
+      {
+        "before": "eight exact helper files compile",
+        "after": "nine exact helper files compile",
+        "count": 1
+      },
+      {
+        "before": "          cp \"$helper/conversion-input-wheels.lock\" \"$helper/conversion-input-metadata.json\" \"$NLLB_STAGE/evidence/\"",
+        "after": "          cp \"$helper/conversion-input-wheels.lock\" \"$helper/conversion-input-metadata.json\" \"$helper/nllb-input-metadata.json\" \"$NLLB_STAGE/evidence/\"",
+        "count": 1,
+        "purpose": "Retain the exact admitted eight-input metadata receipt in the runtime evidence."
+      }
+    ],
+    "metadata": "Re-run official metadata recovery and original27 lock recovery; compare stable eight-input pins against committed actual receipt before runtime job.",
+    "syntax": "All nine helpers",
+    "component_cases": 60,
+    "client_lock_cases": 9,
+    "original_execution": "Same installed client, offline namespace, safe conversion hooks, owned process supervisor and2400s bound",
+    "complete_runtime_block_inverse": "EXACT including explicit metadata retention copy"
+  },
+  "not_run": [
+    "NLLB checkpoint/tokenizer binary acquisition",
+    "Conversion",
+    "New60-case gateway module",
+    "NLLB inference",
+    "64-row linguistic review",
+    "Windows",
+    "Owner setup"
+  ],
+  "publication_condition": "Root full-source review before updating the existing a131 branch",
+  "supersedes": "9044564c418dd72ff8c651968645775618fd22d3"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_NO_CONCRETE_BLOCKER",
+  "packet": "482bd0f081def6a11c9a8cbaf75cc2b13be0bead",
+  "application_commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+  "checked": [
+    {
+      "path": ".github/workflows/resonance-native-accessibility.yml",
+      "before": "5fc4e6f5d706e85234bfd2b258d96979ce09e18b",
+      "after": "7d744e8d34acf7e89fe9a2ed81a09b4e709832d2",
+      "transforms": 7,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "before": "62238355e5eadf40af1ba855f23f4c0ed9e5e467",
+      "after": "a6bb6ed0ea14cbaafe30da5fed06e7f333ccc65b",
+      "transforms": 5,
+      "forward_inverse": "EXACT"
+    }
+  ],
+  "unittest_methods_in_exact_module": 14,
+  "invocation_review": [
+    "The application checkout remains the cwd; explicit qualification root is passed separately.",
+    "Both exact helper and test blobs are independently checked in both roots before importing the complete test module.",
+    "The existing parents[2] helper lookup resolves within the qualification carr-library tree.",
+    "testsRun14, wasSuccessful and zero-skips are all mandatory; Python exit status is checked after Tee-Object.",
+    "The new preflight precedes costly native assembly and preserves the original13 namespace step.",
+    "All prior native script bodies, complete457/544 admission, firewall restoration and deadlines are unchanged by the inverse proof."
+  ],
+  "python_powershell_execution": "NOT_RUN",
+  "native_execution": "NOT_RUN"
+}

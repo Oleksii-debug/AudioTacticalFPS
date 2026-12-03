@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "path": ".github/workflows/resonance-musicgen-windows.yml",
+  "before": "d9ff834419d9646f2603fd66d737af5459c3c03d",
+  "after": "27f6362f5d234db761352bbacf08f689f28d5dcb",
+  "before_bytes": 32371,
+  "after_bytes": 32655,
+  "reason": "Owner base 096a5e8b0a3f97aa3199106ff88c3009e7fc7bc4 has no .gitattributes; preserve exact committed helper/config/CRLF bytes on Windows before checkout.",
+  "transforms": [
+    {
+      "before": "    steps:\n      - name: Exact qualification source\n",
+      "after": "    steps:\n      - name: Preserve exact qualification source bytes\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          & git config --global core.autocrlf false\n          if ($LASTEXITCODE -ne 0) { throw 'Could not preserve exact source bytes for checkout.' }\n      - name: Exact qualification source\n"
+    }
+  ],
+  "inverse_exact": true,
+  "all_prior_calls_and_guards_unchanged": true,
+  "native_execution": "NOT_RUN"
+}

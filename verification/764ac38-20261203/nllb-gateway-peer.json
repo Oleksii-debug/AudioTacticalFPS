@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_NO_CONCRETE_BLOCKER",
+  "gateway_before": "ff798a33f2e6dbe1196d97e7385ffcc05cecd30f",
+  "gateway_after": "7c8db119d9e9b072a5a731880341d04e6f77cae4",
+  "tests_before": "8e92b1a931e2c6850dbadfb2cdc38b7822c73d3d",
+  "tests_after": "7c8e99ee02ab85ba5414036a593b2614c5bfa965",
+  "unchanged_gateway_blocks": [
+    {
+      "name": "unique",
+      "equal": true
+    },
+    {
+      "name": "bad_constant",
+      "equal": true
+    },
+    {
+      "name": "request",
+      "equal": true
+    },
+    {
+      "name": "M2M100Codec",
+      "equal": true
+    },
+    {
+      "name": "encoded_source",
+      "equal": true
+    },
+    {
+      "name": "segments",
+      "equal": true
+    },
+    {
+      "name": "infer_segment",
+      "equal": true
+    },
+    {
+      "name": "infer",
+      "equal": true
+    },
+    {
+      "name": "serve",
+      "equal": true
+    }
+  ],
+  "original_test_prefix_exact_after_removing_new_import": true,
+  "added_parameterized_cases": 14,
+  "primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/huggingface/transformers/v4.57.6/src/transformers/models/nllb/tokenization_nllb.py",
+      "finding": "Modern nonlegacy source encoding uses source-language prefix followed by text and EOS; src_lang setter selects that boundary."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.8.0/docs/guides/transformers.md",
+      "finding": "NLLB passes target_prefix to translate_batch and removes the first returned hypothesis token before decoding."
+    }
+  ],
+  "checks": [
+    "Both official EN/UK language markers are verified as nonunknown and round-trip to the same token.",
+    "The subclass follows the existing M2M inference/segmentation path without changing its limits, EOS checks or HTTP behavior.",
+    "Target marker is required exactly once before inherited decoder rejects embedded control tokens.",
+    "Existing46 tests and assertions remain an exact prefix except the added import; new cases cover two directions, legacy/missing markers, late source control tokens, output controls, full wire segmentation and unsupported pairs."
+  ],
+  "source_execution": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "quality_verdict": "NOT_ESTABLISHED"
+}

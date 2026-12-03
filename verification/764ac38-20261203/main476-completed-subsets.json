@@ -1,0 +1,109 @@
+{
+  "schema": "resonance.main476-native-core-observations.v1",
+  "application": {
+    "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"
+  },
+  "run": 47122665218,
+  "observations": {
+    "integrated_job": {
+      "id": 144310516813,
+      "status": "IN_PROGRESS",
+      "completed_steps_through": 47,
+      "current_step": 48,
+      "current_step_name": "Run required integrated source workflows",
+      "full55_offline_installer_transfer": "NOT_RUN at this observation"
+    },
+    "native_commands": {
+      "job": 144310516117,
+      "conclusion": "success",
+      "raw_blob": "e6a4e52546426665f24dab1b2ef9f1ab952e8b48",
+      "raw_sha256": "ef533e7f9e231f96d6543b700fe693505b67578bf0192bfcd49a7d8137f2a0ed",
+      "complete_pass_reports": 14,
+      "transcription": {
+        "checks": 116,
+        "languages": [
+          "en",
+          "uk"
+        ],
+        "targets_per_language": 5,
+        "actual_Tab": "PASS",
+        "actual_MSAA_UIA_names": "PASS",
+        "exact_names_rederived_from_raw_provider_rows": true,
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      },
+      "evidence_artifact": {
+        "id": 15730412327,
+        "bytes": 29884,
+        "sha256": "81478b4dd0f7b964491c2c7a4096207e92efa6a4f449664586c41ea06ba7fb00",
+        "member_audit": "NOT_RUN"
+      }
+    },
+    "core_preinstall": {
+      "job": 144310516630,
+      "conclusion": "success",
+      "raw_blob": "5d705e793c468c4a498ba6de5508b1ed71a5b4d7",
+      "raw_sha256": "2482cdda0b5ceb81d62e161edd2d7668097dd24a09292f97e71845e2593a1de6",
+      "original_qualification": {
+        "actual_ukrainian_desktop": "PASS",
+        "actual_ukrainian_desktop_checks": 8,
+        "archive_union_verification": "PASS",
+        "archives": {
+          "application": {
+            "bytes": 103712857,
+            "entries": 4284,
+            "path": "Universal-Research-Library-Application-47616c6d0940.zip",
+            "payload_bytes": 180840203,
+            "sha256": "a4aa6c3f7c5435942f768eafdf3dbaa87b03edc4bc4e726b1b50387dc6cf15ea"
+          },
+          "sources": {
+            "bytes": 311594934,
+            "entries": 1,
+            "path": "Universal-Research-Library-Sources-47616c6d0940.zip",
+            "payload_bytes": 311715840,
+            "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+          }
+        },
+        "every_transferred_file_identical_in_tested_installation": true,
+        "ffmpeg_payload": "NOT_INCLUDED",
+        "first_party_wheel_sha256": "a4abb0778c9f6e1fbe2d480becd661e940439a661800a9a261d3334776122745",
+        "launchers": "PASS",
+        "local_native_files": 9,
+        "local_native_preparation": "PASS",
+        "locally_prepared_manifest_sha256": "56909e8cfddd96da0485642c367fac8b3b64a89885822ce1e02f6746da98bda0",
+        "native_dependencies": "PASS",
+        "nvda": "NOT_RUN",
+        "offline_installation": "PASS",
+        "schema": 1,
+        "scope": "Windows core and OCR with explicit local native preparation",
+        "semantic_model": "NOT_INCLUDED",
+        "signed_release": "NOT_RUN",
+        "source_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+        "source_tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+        "status": "PASS",
+        "supplemental_native_payload": "NOT_INCLUDED",
+        "third_party_dependencies": 18,
+        "transferred_files": 4284,
+        "transferred_manifest_sha256": "ab72c292f1cc815d027234409d940547ec5ca44b7e37f20a890173bd3080c90b"
+      },
+      "public_transfer_artifact": {
+        "id": 15730193137,
+        "bytes": 415314145,
+        "scope": "Existing transfer-qualified core18 and OCR plus corresponding source; no semantic model, supplemental native orFFmpeg.",
+        "sha256": "5cd90287bf90d4bb948a7e3f281ef34a24cc7c4fb5305f30b4bb8b75d0b2437f"
+      },
+      "evidence_artifact": {
+        "id": 15729008674,
+        "bytes": 32168,
+        "member_audit": "NOT_RUN",
+        "sha256": "5769137c86adb67f3193f29c3255b59e15b4ab4751e9fc276e9a1b493f415282"
+      }
+    }
+  },
+  "boundaries": [
+    "These are actual completed476 job logs and current job metadata, not the pending722 corrected NVDA run.",
+    "Core archive-union and source/installed equality are the original strict job receipt; this review did not independently download the archive.",
+    "Full55 source/install/standard setup/native NVDA/transfer pipeline remains in progress; no overall full-product PASS is inferred."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "status": "PUBLISHED_QUALIFICATION_PENDING",
+  "application": {
+    "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+    "affected_source_gate": {
+      "run": 47117894161,
+      "windows": 144293745069,
+      "linux": 144293744594,
+      "status": "SUCCESS_REPORTED_BY_ROOT"
+    }
+  },
+  "qualification": {
+    "commit": "ebb36ff5b522624f000cabe6b03ef29c9576b524",
+    "tree": "90825508db07572fa903082af120eda52be33c8b",
+    "parent": "2513b4d7170eaaf636c2f99df62770e5c9113ffa",
+    "branch": "resonance/native-accessibility-20261203-764ac38"
+  },
+  "source_packet": "1501d2310628c44c5c15cfcdca0e8fbfe0844e40",
+  "independent_review": "97bed7a1532ccdc4fdd8e533c940f2e76396fdf3",
+  "tree_verification": {
+    "sha": "90825508db07572fa903082af120eda52be33c8b",
+    "leaf_count": 3115,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-native-accessibility.yml",
+        "before": "996190a75bce3989da650455fb6b87b14567df8a",
+        "after": "5fc4e6f5d706e85234bfd2b258d96979ce09e18b"
+      },
+      {
+        "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+        "before": "2c8ffffb0e57905fac6b1c6bb9d3da1dd5cd6267",
+        "after": "62238355e5eadf40af1ba855f23f4c0ed9e5e467"
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "before": "dab76233f452588f2724d0a5c087c9416fb2be0e",
+        "after": "649ca044e57965024721318da300786da3506e0f"
+      }
+    ],
+    "comparison": "all leaf paths/modes/types/SHAs exact"
+  },
+  "ref_update": {
+    "expected_sha": "2513b4d7170eaaf636c2f99df62770e5c9113ffa",
+    "force": false,
+    "readback": "EXACT"
+  },
+  "actual_new_native": "NOT_RUN"
+}

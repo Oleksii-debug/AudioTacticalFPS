@@ -1,0 +1,66 @@
+{
+  "schema": "resonance-musicgen-private-publisher-workflow-delta/1",
+  "baseline": "30afef518b178fa67cf22314995c16c7d2e0dbd7",
+  "candidate": "d9ff834419d9646f2603fd66d737af5459c3c03d",
+  "bytes": 32371,
+  "changes": [
+    {
+      "before": "  musicgen-windows:\n    if:",
+      "after": "  musicgen-windows:\n    permissions:\n      contents: write\n    if:",
+      "count": 1
+    },
+    {
+      "before": "      - carr-library/scripts/materialize_musicgen_owner_kit.py\n",
+      "after": "      - carr-library/scripts/materialize_musicgen_owner_kit.py\n      - carr-library/scripts/publish_owner_draft.py\n",
+      "count": 1
+    },
+    {
+      "before": "      # The separately reviewed draft-only publisher is appended here by root.\n      # No model/runtime/private kit/generated audio is sent to Actions artifacts.\n",
+      "after": "      - name: Bind the actual extracted kit and current moved consumer to the private owner handoff\n        timeout-minutes: 8\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $bind = @'\n          import hashlib, json, pathlib, sys\n          root, evidence, handoff = (pathlib.Path(p).resolve(strict=True) for p in sys.argv[1:4])\n          source = pathlib.Path(sys.argv[4]).resolve(strict=True)\n          commit = '47616c6d0940060fe7286db22a475fbfc279778b'\n          tree = '9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142'\n          def read(path):\n              raw = path.read_bytes()\n              assert 0 < len(raw) <= 8 * 1024 * 1024\n              return json.loads(raw), hashlib.sha256(raw).hexdigest()\n          def digest(path):\n              with path.open('rb') as stream:\n                  return hashlib.file_digest(stream, 'sha256').hexdigest()\n          qualification, qualification_sha = read(evidence / 'qualification.json')\n          owner, owner_sha = read(evidence / 'consumer/owner.json')\n          consumer, consumer_sha = read(evidence / 'consumer/consumer.json')\n          built, built_sha = read(evidence / 'kit-build.json')\n          extracted, extracted_sha = read(evidence / 'kit-extracted.json')\n          core_before, core_before_sha = read(evidence / 'core/source-wheel-before.json')\n          core_after, core_after_sha = read(evidence / 'core/source-wheel-after.json')\n          assert qualification['status'] == owner['status'] == consumer['status'] == 'PASS'\n          assert qualification['application_commit'] == commit and qualification['application_tree'] == tree\n          assert owner['returncode'] == 0 and owner['consumer_sha256'] == consumer_sha\n          assert qualification['owner_receipt_sha256'] == owner_sha\n          assert qualification['source_proof_after_sha256'] == core_after_sha\n          assert core_after == core_before and core_after_sha == core_before_sha\n          assert core_after['source_commit'] == commit and core_after['source_tree'] == tree\n          assert consumer['actual_moved_musicgen_inference'] == 'PASS'\n          assert consumer['installed_before'] == consumer['installed_after']\n          assert owner['installed_before'] == owner['installed_after'] == consumer['installed_after']\n          assert consumer['installed_after']['commit'] == commit and consumer['installed_after']['tree'] == tree\n          assert consumer['installed_after']['installed_python_files'] == 457\n          assert consumer['installed_after']['installed_wheel_members'] == 544\n          assert built['status'] == 'CODE_RUNTIME_KIT_PREPARED' and built['archive']['all_member_bytes_rechecked'] is True\n          assert extracted['status'] == 'PASS'\n          archive = handoff / 'Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip'\n          assert pathlib.Path(built['archive']['path']).resolve(strict=True) == archive\n          assert archive.stat().st_size == built['archive']['bytes'] == extracted['archive_bytes']\n          assert digest(archive) == built['archive']['sha256'] == extracted['archive_sha256']\n          assert built['kit_manifest_sha256'] == extracted['kit_manifest_sha256']\n          assert consumer['kit_before'] == consumer['kit_after']\n          assert consumer['kit_before']['manifest_sha256'] == built['kit_manifest_sha256']\n          kit = root / 'extracted-kit'\n          kit_record, kit_sha = read(kit / 'musicgen-kit.json')\n          assert kit_sha == built['kit_manifest_sha256']\n          guide = kit / 'START_MUSICGEN.txt'\n          assert guide.stat().st_size == kit_record['files']['START_MUSICGEN.txt']['bytes']\n          assert digest(guide) == kit_record['files']['START_MUSICGEN.txt']['sha256']\n          assert guide.read_bytes() == (source / 'packaging/MUSICGEN_OWNER_SETUP.txt').read_bytes()\n          guide_target = handoff / 'Resonance_MusicGen_START_UK_EN.txt'\n          with guide_target.open('xb') as stream:\n              stream.write(guide.read_bytes())\n          receipt = {\n              'schema': 1, 'status': 'PASS', 'application_commit': commit, 'application_tree': tree,\n              'qualification': qualification, 'owner': owner, 'consumer': consumer,\n              'kit_build': built, 'kit_extraction': extracted, 'source_wheel': core_after,\n              'receipt_sha256': {'qualification': qualification_sha, 'owner': owner_sha,\n                                'consumer': consumer_sha, 'kit_build': built_sha,\n                                'kit_extraction': extracted_sha, 'source_wheel': core_after_sha},\n              'private_owner_delivery': True, 'listening': 'NOT_RUN', 'long_form_generation': 'NOT_RUN'}\n          target = handoff / 'Resonance_MusicGen_Owner_Qualification_47616c6.json'\n          with target.open('x', encoding='utf-8') as stream:\n              json.dump(receipt, stream, ensure_ascii=False, indent=2, sort_keys=True)\n              stream.write('\\n')\n          files = []\n          for path in (archive, guide_target, target):\n              assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1\n              assert 0 < path.stat().st_size <= 1_900_000_000\n              files.append({'file': path.name, 'name': path.name, 'bytes': path.stat().st_size,\n                            'sha256': digest(path)})\n          manifest = {'schema': 1, 'application_commit': commit, 'files': files}\n          with (evidence / 'owner-draft-manifest.json').open('x', encoding='utf-8') as stream:\n              json.dump(manifest, stream, indent=2, sort_keys=True)\n              stream.write('\\n')\n          print(json.dumps({'status': 'PASS', 'application_commit': commit, 'files': files}, sort_keys=True))\n          '@\n          $bind | & python -I -B -X utf8 - \"$env:RUNNER_TEMP/resonance-musicgen-owner\" \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence\" \"$env:RUNNER_TEMP/resonance-musicgen-owner-handoff\" \"$env:GITHUB_WORKSPACE/qualification/carr-library\"\n          if ($LASTEXITCODE -ne 0) { throw 'The exact private owner handoff was not admitted.' }\n      - name: Deliver only to an authenticated draft after a fresh anonymous visibility probe\n        timeout-minutes: 12\n        shell: pwsh\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $source = Join-Path $env:GITHUB_WORKSPACE 'qualification'\n          $publisher = Join-Path $source 'carr-library/scripts/publish_owner_draft.py'\n          $identity = (git --no-replace-objects -C $source rev-parse ($env:GITHUB_SHA + ':carr-library/scripts/publish_owner_draft.py')).Trim()\n          if ($LASTEXITCODE -ne 0 -or $identity -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The committed draft-only publisher changed.' }\n          $actual = (git --no-replace-objects -C $source hash-object $publisher).Trim()\n          if ($LASTEXITCODE -ne 0 -or $actual -ne $identity) { throw 'The executed draft-only publisher changed.' }\n          python -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 47616c6d0940060fe7286db22a475fbfc279778b --artifact-dir \"$env:RUNNER_TEMP/resonance-musicgen-owner-handoff\" --manifest \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/owner-draft-manifest.json\" --receipt \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/private-draft-receipt.json\"\n          if ($LASTEXITCODE -ne 0) { throw 'The verified private draft handoff failed; no public publication was attempted.' }\n",
+      "count": 1
+    },
+    {
+      "before": "                       'tests/packaging/test_musicgen_owner_setup.py'):\n",
+      "after": "                       'tests/packaging/test_musicgen_owner_setup.py', 'scripts/publish_owner_draft.py'):\n",
+      "count": 1
+    },
+    {
+      "before": "          print('PASS: five Python files and two embedded blocks compile for CPython3.11')\n",
+      "after": "          import textwrap\n          workflow = (root.parent / '.github/workflows/resonance-musicgen-windows.yml').read_text(encoding='utf-8')\n          marker = \"          $bind = @'\\n\"\n          assert workflow.count(marker) == 1\n          embedded = textwrap.dedent(workflow.split(marker, 1)[1].split(\"\\n          '@\", 1)[0])\n          ast.parse(embedded, filename='owner-handoff-bind', feature_version=(3, 11))\n          compile(embedded, 'owner-handoff-bind', 'exec', dont_inherit=True)\n          print('PASS: six Python files and three embedded blocks compile for CPython3.11')\n",
+      "count": 1
+    }
+  ],
+  "forward_inverse": "EXACT",
+  "publisher": {
+    "path": "carr-library/scripts/publish_owner_draft.py",
+    "git_blob": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "application_repository": "Oleksii-debug/AudioTacticalFPS",
+    "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "visibility_gate": "Authenticated draft plus unauthenticated404 probes before privatepayload; live probe result REQUIRED_BEFORE_PUBLICATION"
+  },
+  "disclosure": {
+    "token": "GH_TOKEN explicitly set in final publish step only",
+    "job_permission": "contents:write for private draft creation; checkout credentials not persisted",
+    "assets": [
+      "complete original ZIP",
+      "exact bilingualguide",
+      "complete bound owner receipt"
+    ],
+    "public_artifacts": "Only original evidence and new JSON/TXT/LOG; no WAV/ZIP/model/runtime/kit payload"
+  },
+  "final_binding": [
+    "Qualification/owner/consumer PASS,current476/tree9ad",
+    "457/544 before-after origins and host sourcewheel proofs",
+    "Original complete ZIP byte hash/size equals builder and extraction receipts",
+    "Sealed kit manifest equals extracted kit and consumer before/after",
+    "Guide bytes equal sealed kit inventory and committed source",
+    "Same passed owner and consumer receipts embedded in privatehandoff JSON"
+  ],
+  "syntax": {
+    "python": "NOT_RUN",
+    "powershell": "NOT_RUN",
+    "largest_run_scalar": 5087,
+    "initial_gate": "Added publisher and finalbinding source compile before heavyweight stages"
+  },
+  "publication": "NO_COMMIT_OR_REF_CHANGE"
+}

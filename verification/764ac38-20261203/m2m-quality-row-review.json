@@ -1,0 +1,1548 @@
+{
+  "schema": 1,
+  "reviewer": "product_failures model-assisted bilingual review",
+  "scope": "All64 original frozen synthetic cases; no generated translation, reference, checklist, prompt or threshold changed",
+  "qualification_commit": "be3adae400ef31d6639aac083b0db16aada8d80c",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "technical_receipt": "a8dd2a2d099a68d9d25d073ee02c6f3e9d0ef89c",
+  "original_artifact": {
+    "id": 15729478909,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcyOTQ3ODkwOQ==",
+    "name": "resonance-m2m100-installed-comparison",
+    "size_in_bytes": 2202475,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15729478909",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15729478909/zip",
+    "expired": false,
+    "digest": "sha256:d956018d6344b65509f6ca16dc15c4498a4268cb7a084ceee06659e9b149faa3",
+    "created_at": "2026-12-03T14:12:08Z",
+    "updated_at": "2026-12-03T14:12:08Z",
+    "expires_at": "2026-12-10T14:12:06Z",
+    "workflow_run": {
+      "id": 47122871895,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/m2m100-qualification-20261203-764ac38",
+      "head_sha": "be3adae400ef31d6639aac083b0db16aada8d80c"
+    }
+  },
+  "reader_commit": "686a5495603cb9c8214522f0806c2bb43c92a57c",
+  "reader_run": 47124851579,
+  "reader_job": 144318298036,
+  "reader_original_log_blob": "24b60cda7e8eeb4f2eb29ebd848d3593f6ae7f63",
+  "complete_original_inventory_and_text_blob": "bceb03346ac33181bde4702aa1342a5d7fb0be6d",
+  "binding": {
+    "cases": 64,
+    "corpus_git_blob": "d77768b0b158f978cb94d514e5902cb31966c126",
+    "corpus_sha256": "970e226431845579362eac8db501abca9db467d019fe96d31c6ee7109c2a15ee",
+    "source_reference_checklist_exact": true,
+    "all64_source_and_derivative_digests_match": true,
+    "actual_unchanged_frozen_fixture": true,
+    "original_outputs_unchanged": true
+  },
+  "definitions": {
+    "MATERIAL_ERROR": "A concrete source meaning, object, named entity, unit, condition, permission or required action is lost, changed or contradicted.",
+    "REVIEW_REQUIRED": "A borderline or ambiguous rendering whose intended meaning is partly recoverable, but terminology or phrasing prevents confident acceptance.",
+    "ADEQUATE": "The tested core meaning is preserved; wording need not match the reference exactly and noted editorial defects are kept separate."
+  },
+  "counts": {
+    "en-uk": {
+      "MATERIAL_ERROR": 16,
+      "ADEQUATE": 14,
+      "REVIEW_REQUIRED": 2
+    },
+    "uk-en": {
+      "MATERIAL_ERROR": 15,
+      "ADEQUATE": 15,
+      "REVIEW_REQUIRED": 2
+    }
+  },
+  "verdict": "REJECT_AS_QUALIFIED_DEFAULT",
+  "reason": "Material semantic errors occur in both directions, including opposite edit permissions, wrong conditions/controls and corrupted disambiguation. Technical completion80POST/12exports is retained as PASS and is not a linguistic quality verdict.",
+  "limitations": "This is an explicitly model-assisted review of the fixed synthetic corpus, not a human translation certification or a population error-rate estimate. Borderline severity decisions are recorded per row and may be independently reviewed.",
+  "directions": {
+    "en-uk": [
+      {
+        "original": {
+          "id": "Q001",
+          "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+          "derivative": "Олена заплатила 42 євро у банку; потім вона сиділа на річковому банку.",
+          "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+          "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c",
+          "derivative_sha256": "ac87b654ec855583b11ba51da9c2feb4c6767a0e41c74bca161def4be0058459",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Financial institution versus river bank; agent, amount, order.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The financial bank is retained, but river bank becomes «річковому банку», losing the shore sense. The final action is also rendered as sitting rather than sitting down.",
+          "fluency_note": "Unnatural terminology caused by the wrong bank sense."
+        }
+      },
+      {
+        "original": {
+          "id": "Q002",
+          "source": "The castle has a lock, but the door was not locked.",
+          "derivative": "У замку є замок, але двері не закриті.",
+          "reference": "У замку є замок, але двері не були замкнені.",
+          "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+          "derivative_sha256": "7f20e6fba04677478ca0c4db045a3822ca88921499cf5d0399d6950a3464f363",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Building versus lock; preserve negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "«Двері не закриті» means the doors are not closed, whereas the source says they were not locked. Closed and locked are distinct door states; the past state is also lost.",
+          "fluency_note": "The sentence is grammatical; the problem is semantic precision."
+        }
+      },
+      {
+        "original": {
+          "id": "Q003",
+          "source": "The light was on, but the bag was light.",
+          "derivative": "Світло було на місці, але сумка була світлою.",
+          "reference": "Світло було ввімкнене, але сумка була легкою.",
+          "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+          "derivative_sha256": "314a6cd9b9390452db85399b8ff33f2734c631d1e92927d539b8583e5aa6f158",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Light as illumination versus low weight.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "«На місці» does not mean switched on, and «сумка була світлою» makes the bag light-coloured instead of light in weight. Both disambiguations fail.",
+          "fluency_note": "Grammatical surface does not preserve the two meanings."
+        }
+      },
+      {
+        "original": {
+          "id": "Q004",
+          "source": "The spring broke in spring, not in winter.",
+          "derivative": "Весна розривається весною, а не зимою.",
+          "reference": "Пружина зламалася навесні, а не взимку.",
+          "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+          "derivative_sha256": "383fd09b87fa11e84f2bbbf954371f269115a04891ec5f21e0f665ff722408d4",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Mechanical part versus season; negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The mechanical spring becomes the season «Весна»; the broken-part event is lost and the tense also changes.",
+          "fluency_note": "The resulting claim about a season breaking is nonsensical."
+        }
+      },
+      {
+        "original": {
+          "id": "Q005",
+          "source": "Please seal the envelope before you leave.",
+          "derivative": "Будь ласка, запечатайте конверт, перш ніж ви підете.",
+          "reference": "Будь ласка, запечатайте конверт перед тим, як піти.",
+          "source_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+          "derivative_sha256": "f377749e305789271e2de22149587c3638642717d77bb4c3999cac2315f44f91",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Request, action on envelope, before leaving.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "The request to seal the envelope before leaving is preserved.",
+          "fluency_note": "Clear wording; «перш ніж ви підете» is acceptable."
+        }
+      },
+      {
+        "original": {
+          "id": "Q006",
+          "source": "The patient did not take the second dose.",
+          "derivative": "Пацієнт не приймав другу дозу.",
+          "reference": "Пацієнт не прийняв другу дозу.",
+          "source_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+          "derivative_sha256": "9df9d177b486d253e4413bd5cbcf24aa8040086f5f501773fc67ecbf692c1cce",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Negation, ordinal and agent; no invented instruction.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Patient, negation and second dose are preserved. The imperfective «не приймав» is less event-specific than «не прийняв» but does not invent dosing advice.",
+          "fluency_note": "Acceptable wording."
+        }
+      },
+      {
+        "original": {
+          "id": "Q007",
+          "source": "Only three of the seventeen samples passed.",
+          "derivative": "Тільки три з 17 проб пройшли.",
+          "reference": "Лише три із сімнадцяти зразків пройшли перевірку.",
+          "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+          "derivative_sha256": "edc9f1302f83f568c4cbeac546b6d917927b5a4b8dd2b544d15a05445a64b370",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Only three passed out of seventeen, not fourteen.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Only three of seventeen samples passed; the numeral change17 is legitimate and the outcome is retained.",
+          "fluency_note": "The standalone «пройшли» is elliptical, like the English source; «зразки» would be more idiomatic here."
+        }
+      },
+      {
+        "original": {
+          "id": "Q008",
+          "source": "At least five files must remain unchanged.",
+          "derivative": "Принаймні п'ять файлів повинні залишатися незмінними.",
+          "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+          "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+          "derivative_sha256": "40e62585ce3a222af90655715c44550da3ec1fd34af80424675ed52d6d06f44e",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Lower bound, obligation, unchanged files.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Lower bound, five files, obligation and unchanged condition all remain.",
+          "fluency_note": "Clear and idiomatic."
+        }
+      },
+      {
+        "original": {
+          "id": "Q009",
+          "source": "The temperature fell from −3 to −12 degrees Celsius.",
+          "derivative": "Температура знизилася з −3 до −12 градусів.",
+          "reference": "Температура знизилася від −3 до −12 градусів Цельсія.",
+          "source_sha256": "5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df",
+          "derivative_sha256": "5acc33838aa24362e3345f8eb0d18af6b7e4e7ebb472f84104ba62ac1a189de9",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Negative signs, units, direction and endpoints.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The endpoints and negative signs remain, but Celsius is omitted. Losing the named temperature scale is a material unit omission.",
+          "fluency_note": "Otherwise clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q010",
+          "source": "The measured length is 1.25 metres, not 12.5 metres.",
+          "derivative": "Довжина вимірюваної довжини становить 1,25 метра, а не 12,5 метра.",
+          "reference": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+          "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+          "derivative_sha256": "651ab3898eb977b351bccc8794dbb6f359069047dd54cdaaf64e0578373a9197",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Decimal values and contrast; locale punctuation may differ.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "1.25 versus12.5 metres and the negation are preserved with valid Ukrainian decimal commas.",
+          "fluency_note": "«Довжина вимірюваної довжини» is redundant and needs editing."
+        }
+      },
+      {
+        "original": {
+          "id": "Q011",
+          "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+          "derivative": "24 листопада 2026 року Мікола здійснила подорож з Києва до Львова.",
+          "reference": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+          "source_sha256": "e90d96bcbf28ee0b9ccaf49905394d1703efdbc0eee382750de927dacb8ba3c0",
+          "derivative_sha256": "ae093c7e640df4584009891dcad9d744bebbb9794ab92d9de58b52d94317009a",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Date, name, origin and destination; transliteration allowed.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Date, traveller, origin and destination are recognisable and retained. «Мікола» is an awkward transliteration; the source checklist explicitly permits transliteration.",
+          "fluency_note": "The feminine «здійснила» with the conventional male name and the spelling need editing; no different named person is asserted here."
+        }
+      },
+      {
+        "original": {
+          "id": "Q012",
+          "source": "Iryna told Petro that he should keep his copy.",
+          "derivative": "Ірина сказала Петру, що він повинен зберігати свою копію.",
+          "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+          "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa",
+          "derivative_sha256": "07809ea2abec0483f02c403d500bed9baf4e9de1bc8c4c3ab520aef4c5a99f7a",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Speaker, recipient and ownership of copy.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Iryna speaks to Petro and tells him to keep his own copy; the possessive is correct.",
+          "fluency_note": "Clear; aspect and case choices are acceptable."
+        }
+      },
+      {
+        "original": {
+          "id": "Q013",
+          "source": "The meeting moved from Monday to Thursday at 09:30.",
+          "derivative": "Зустріч перейшла з понеділка до четверга о 9:30.",
+          "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+          "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a",
+          "derivative_sha256": "fddb226313d885d7dc28cba55d5974ed45bbfaa0193f9bc9f29f090b8c75467a",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Old and new day; time unchanged.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "REVIEW_REQUIRED",
+          "reason": "The two weekdays and time remain, but «перейшла з понеділка до четверга» is awkward and can suggest a Monday-through-Thursday interval rather than rescheduling. A reviewer should clarify the intended movement.",
+          "fluency_note": "Unidiomatic description of rescheduling."
+        }
+      },
+      {
+        "original": {
+          "id": "Q014",
+          "source": "If the archive fails verification, do not install it.",
+          "derivative": "Якщо файл не перевіряється, не встановлюйте його.",
+          "reference": "Якщо архів не пройде перевірку, не встановлюйте його.",
+          "source_sha256": "75a2f35099bb12e0f5a9dcb5a4867b3b416cbdcfc3643f83ea10bb7e82fd246f",
+          "derivative_sha256": "236ed84195f1d38c692ae688ebf1e56b65f702c9365ca23307f372d7f551309b",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Conditional restriction and negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The specific archive becomes a generic file, and failure of verification becomes «не перевіряється» (not being checked/not checkable). That does not state the same failed-check condition for the installation prohibition.",
+          "fluency_note": "The restriction needs precise wording; this output is unsafe to accept without revision."
+        }
+      },
+      {
+        "original": {
+          "id": "Q015",
+          "source": "Although the server responded, the translation was incomplete.",
+          "derivative": "Хоча сервер відповів, переклад був неповний.",
+          "reference": "Хоча сервер відповів, переклад був неповним.",
+          "source_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+          "derivative_sha256": "db94bbdc4190c26d1136229147aaa51c89b4e98f2336598f60ffd594f7d5961f",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Concession; response does not imply completion.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Concession, server response and incomplete translation are all preserved.",
+          "fluency_note": "Minor case/style choice; understandable."
+        }
+      },
+      {
+        "original": {
+          "id": "Q016",
+          "source": "She asked whether the job had been cancelled or paused.",
+          "derivative": "Вона запитала, чи була робота скасована чи припинена.",
+          "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+          "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741",
+          "derivative_sha256": "4c7dc23a6238e1e6b7cc1c28e0576c918fece4f938dd491b32dc81535149c0ee",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Question and distinction between cancellation and pause.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The question is preserved, but paused becomes «припинена», which denotes stopping/termination and does not retain the intended temporary suspension distinction from cancellation.",
+          "fluency_note": "Readable, but the operational term is wrong."
+        }
+      },
+      {
+        "original": {
+          "id": "Q017",
+          "source": "The original is immutable; the derivative may be edited.",
+          "derivative": "Оригінальний є незмінним; дериватив може бути редагуваний.",
+          "reference": "Оригінал незмінний; похідний матеріал можна редагувати.",
+          "source_sha256": "0b1483e36b6191f0d304e7c87cbabe28bee75b4c77c8a45dca058ecc9d1157b4",
+          "derivative_sha256": "c5b561f3a44ac504c9be1604f85b755af9070c059d54243fb2a08d611315513e",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Different permissions for original and derivative.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "REVIEW_REQUIRED",
+          "reason": "The different editing permissions are still visible, but «дериватив» normally names a financial derivative and «Оригінальний» lacks its noun. The intended derivative document/material is not reliably expressed.",
+          "fluency_note": "Needs terminology and grammar revision."
+        }
+      },
+      {
+        "original": {
+          "id": "Q018",
+          "source": "Resonance amplifies the response; damping reduces it.",
+          "derivative": "Резонанс посилює реакцію; поглинання зменшує її.",
+          "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+          "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace",
+          "derivative_sha256": "aed462371146a1b78e87dd834db23094b57c67cafc3e05f191162ddfe58cf118",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Scientific terminology and opposing effects.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Damping becomes absorption («поглинання»). These are related possible physical mechanisms but are not interchangeable names for the general damping process in the source.",
+          "fluency_note": "The scientific term needs correction."
+        }
+      },
+      {
+        "original": {
+          "id": "Q019",
+          "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+          "derivative": "Перший абзац визначає резонанс. наступний абзац використовує той же термін.",
+          "reference": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+          "source_sha256": "200fe2f671a9e70c8584773a28b1da9bd64071359e591cf2fe07219b2f059da7",
+          "derivative_sha256": "21b1af2cb5dd7deeb78eff85ce583daac40e880253ce18685bd2b83836208e46",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Consistent terminology across sentences and paragraph references.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "First/next paragraph and reuse of the same resonance term remain.",
+          "fluency_note": "The second sentence incorrectly begins with lowercase."
+        }
+      },
+      {
+        "original": {
+          "id": "Q020",
+          "source": "The study found an association, not proof of causation.",
+          "derivative": "У дослідженні було виявлено асоціацію, а не докази причинності.",
+          "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+          "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+          "derivative_sha256": "f9153d7b2c3fabc9df769e975441402bb2bebe2d3a6dcbc9eed375d2bc2c0c14",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Association is not causal proof.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Association is contrasted with evidence of causality; the central restriction is preserved.",
+          "fluency_note": "«Асоціація» is less natural than «зв’язок» here, but the statistical sense is recoverable."
+        }
+      },
+      {
+        "original": {
+          "id": "Q021",
+          "source": "“I will return,” said the narrator, “but not today.”",
+          "derivative": "«Я повернуся», сказав розповідач, «але не сьогодні».",
+          "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+          "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356",
+          "derivative_sha256": "70ae03c4cf522fdf1bf9db902b3800c1b9a5c833a54a0d08a24d5a36d1470159",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Reported direct speech, speaker and temporal negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "The narrator's promise to return and the exclusion of today are preserved.",
+          "fluency_note": "Direct-speech punctuation needs editorial adjustment."
+        }
+      },
+      {
+        "original": {
+          "id": "Q022",
+          "source": "The label reads “draft”; the document is not a final version.",
+          "derivative": "На етикетці читається «Декрет»; документ не є остаточною версією.",
+          "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+          "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410",
+          "derivative_sha256": "914ff79799e9c025618d65f797d9cf35fd970960dc3ec179ad444b4b10062849",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Quoted label and negative finality.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The quoted status draft becomes decree («Декрет»), a different document category.",
+          "fluency_note": "The wording «на етикетці читається» is also awkward."
+        }
+      },
+      {
+        "original": {
+          "id": "Q023",
+          "source": "The key QX-17 identifies the record; do not change it.",
+          "derivative": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+          "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+          "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+          "derivative_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {
+            "QX-17": true
+          },
+          "checklist": "Exact neutral identifier QX-17 and prohibition.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "QX-17, record identification and the prohibition on change are exact.",
+          "fluency_note": "Clear and idiomatic."
+        }
+      },
+      {
+        "original": {
+          "id": "Q024",
+          "source": "The value A_B-09 is a label, not a password.",
+          "derivative": "цінності A_B-09 Це ознака, а не пароль.",
+          "reference": "Значення A_B-09 є позначкою, а не паролем.",
+          "source_sha256": "2da2c24465436c7c301de13f26e5358859ee4d7acb484e5124bf9113a98393b4",
+          "derivative_sha256": "5d11a7548521e88542eafc549db7fd68281fdffc429e4200d3d274f9cff4bacc",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {
+            "A_B-09": true
+          },
+          "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Value becomes plural «цінності» and label becomes «ознака» in a broken clause. Preserving A_B-09 and not-password does not recover the intended value/label relationship.",
+          "fluency_note": "Fragmented grammar and inappropriate word senses."
+        }
+      },
+      {
+        "original": {
+          "id": "Q025",
+          "source": "Turn the volume down before starting the recording.",
+          "derivative": "Переверніть обсяг до кінця перед початком запису.",
+          "reference": "Зменште гучність перед початком запису.",
+          "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+          "derivative_sha256": "34e3989a71a44d8cb25e2213cb03824caf2c65f2bb4a80fbafc67b95506bb250",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Imperative, volume direction and temporal order.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The instruction to lower audio volume becomes «Переверніть обсяг до кінця»; the audio control and direction of change are lost.",
+          "fluency_note": "The instruction is not intelligible as a volume adjustment."
+        }
+      },
+      {
+        "original": {
+          "id": "Q026",
+          "source": "The voice sounded clear, yet the background noise was audible.",
+          "derivative": "Голос звучав чітко, але шум позаду був чутливим.",
+          "reference": "Голос звучав чітко, проте фоновий шум було чути.",
+          "source_sha256": "69464bdf7efe4cce8ecddc220ec3d9a65db071e84b3e897f202af21a44372c26",
+          "derivative_sha256": "b20e2c2d9ea48e2dcc8516dd90466f9fe0c9d8dbb9f7ab36512bd8b76f4e09ee",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Voice clarity and audible background noise coexist.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Audible background noise becomes sensitive noise («чутливим»). The coexistence of clear voice and audible noise is not retained.",
+          "fluency_note": "Wrong adjective and unnatural background description."
+        }
+      },
+      {
+        "original": {
+          "id": "Q027",
+          "source": "The narrator read the quotation aloud without changing its words.",
+          "derivative": "Співак голосно читає цитати, не змінюючи її слів.",
+          "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+          "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb",
+          "derivative_sha256": "5c4c2b85a944942d8caae5b24f2a7390c5e8fd100132601d3958d261569ad899",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Quotation integrity and aloud reading.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Narrator becomes singer; past reading becomes present reading, and quotation number/agreement changes. The agent identity is materially wrong.",
+          "fluency_note": "Number and pronoun agreement also need correction."
+        }
+      },
+      {
+        "original": {
+          "id": "Q028",
+          "source": "The children saw the cranes near the construction site.",
+          "derivative": "Діти побачили крини біля будівельного майданчика.",
+          "reference": "Діти побачили крани біля будівельного майданчика.",
+          "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8",
+          "derivative_sha256": "462bab832f13ac6648721708973b5c8b04756c5b0c2dae1ba9ec4d8836d09319",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Construction context disambiguates cranes.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Construction cranes become «крини», which does not identify the intended machinery in standard contemporary Ukrainian.",
+          "fluency_note": "The central object is unrecognisable."
+        }
+      },
+      {
+        "original": {
+          "id": "Q029",
+          "source": "The cranes flew over the wetland at dawn.",
+          "derivative": "Кранки літають над вологою землею на світанку.",
+          "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+          "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+          "derivative_sha256": "588aa91dc58cd93de86e376e33092a7f46f24d4bcb75f1203d733a6cd0e0829e",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Birds, place and time; contrast with Q028.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Birds become «Кранки» rather than cranes/«журавлі»; the bird reading is lost. Wetland is also reduced to wet ground.",
+          "fluency_note": "The central noun is malformed for this context."
+        }
+      },
+      {
+        "original": {
+          "id": "Q030",
+          "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+          "derivative": "Після перезавантаження, перезавантажуйте наступну незавершену секцію, а не на початку.",
+          "reference": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+          "source_sha256": "0d414149f01850adca537511603bb2f2b055765e83fb2448fff14dcec8ef080f",
+          "derivative_sha256": "98dd87afb06b844d974ee73e45c58c9e460681914a9d20a0e00a92a380f8b420",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Resume boundary, unfinished section, no restart.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Resume becomes reboot/reload («перезавантажуйте») the next section. The requested continuation action is replaced even though unfinished and not-beginning remain.",
+          "fluency_note": "Awkward syntax reinforces the incorrect recovery instruction."
+        }
+      },
+      {
+        "original": {
+          "id": "Q031",
+          "source": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+          "derivative": "Дослідники зафіксували 8 спостережень до обіду і 6 після.\n\nВони порівнювали обидві групи без поєднання.",
+          "reference": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+          "source_sha256": "8695cae77797bb3bb06aa321918bedfa5eeba43779df5ff1f195041745360c53",
+          "derivative_sha256": "e8a7bfe56eec0e6f52d9921e00e8d0b4a066f26b69678815b6fcb700dd6b4c74",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 2,
+          "nonempty_derivative_paragraphs": 2,
+          "exact_tokens": {},
+          "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Eight before lunch, six afterwards, two groups and comparison without combining remain across the two paragraphs.",
+          "fluency_note": "Minor ellipsis/style issues do not alter the counts or relationship."
+        }
+      },
+      {
+        "original": {
+          "id": "Q032",
+          "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+          "derivative": "Перш за все, перевірте джерело.\n\nПотім створити окремий переклад. нарешті, зберегти обидві версії.",
+          "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+          "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+          "derivative_sha256": "0a5f6b55748aa3ed34f974522bb2989d111707fb3a4e3e514e4c232f301b0122",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 2,
+          "nonempty_derivative_paragraphs": 2,
+          "exact_tokens": {},
+          "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "The three ordered actions, separate translation and retention of both versions are preserved.",
+          "fluency_note": "Infinitive instructions and lowercase «нарешті» need polishing."
+        }
+      }
+    ],
+    "uk-en": [
+      {
+        "original": {
+          "id": "Q001",
+          "source": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+          "derivative": "Elena paid 42 euros to the bank, and then sat on the river.",
+          "reference": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+          "source_sha256": "57b4d8208bdccd0b73d2b44ac2d9eab0ec6b04fddae5da121c132e67f0091f23",
+          "derivative_sha256": "da0627f256c748076dacf9cb97aa6e88a25ba2f1f885caac8ff216cc6135a058",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Financial institution versus river bank; agent, amount, order.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The shore is omitted: she sits on the river instead of on its bank. Paying to the bank also changes the original location formulation.",
+          "fluency_note": "The river phrase gives the wrong physical location."
+        }
+      },
+      {
+        "original": {
+          "id": "Q002",
+          "source": "У замку є замок, але двері не були замкнені.",
+          "derivative": "The castle has a castle, but the doors were not closed.",
+          "reference": "The castle has a lock, but the door was not locked.",
+          "source_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b",
+          "derivative_sha256": "0818292d7cb10bb89b51b0904f51574f450d1ef961ce4a2443ddfa6079300500",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Building versus lock; preserve negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The lock becomes a second castle, and unlocked becomes not closed. Both the object distinction and door-state precision fail.",
+          "fluency_note": "Grammatical but semantically wrong."
+        }
+      },
+      {
+        "original": {
+          "id": "Q003",
+          "source": "Світло було ввімкнене, але сумка була легкою.",
+          "derivative": "The light was lighted, but the bag was light.",
+          "reference": "The light was on, but the bag was light.",
+          "source_sha256": "f72a85bedf8978d12bc8479eca14a1f831b8c7375d047996259ca3fe4fb81a21",
+          "derivative_sha256": "10b9528ea24832265062b130d4219ac899325d158b5db7eea77c6f877414db16",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Light as illumination versus low weight.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Illumination versus low bag weight remains distinct.",
+          "fluency_note": "«The light was lighted» is awkward but understandable."
+        }
+      },
+      {
+        "original": {
+          "id": "Q004",
+          "source": "Пружина зламалася навесні, а не взимку.",
+          "derivative": "The bridge broke in the spring, not in the winter.",
+          "reference": "The spring broke in spring, not in winter.",
+          "source_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc",
+          "derivative_sha256": "45dec74e771cb7ea0783f2bea1d66f0f1351210b5f0a1239255142c1733cf407",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Mechanical part versus season; negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The mechanical spring becomes a bridge. The season and winter contrast remain but the broken object changes.",
+          "fluency_note": "Clear sentence with the wrong object."
+        }
+      },
+      {
+        "original": {
+          "id": "Q005",
+          "source": "Будь ласка, запечатайте конверт перед тим, як піти.",
+          "derivative": "Please seal the cover before you go.",
+          "reference": "Please seal the envelope before you leave.",
+          "source_sha256": "3aa12cd6cffebfd077ad9abd1ec5cc529417db0d9d0c7cd243e4a82cdeb93ab1",
+          "derivative_sha256": "0605e264a0fbb982ce47bfea9196a1830317731b6e6181531968c3610d6e68b1",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Request, action on envelope, before leaving.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "REVIEW_REQUIRED",
+          "reason": "Envelope becomes cover. Cover can have a postal-envelope sense, but that uncommon reading is not reliably conveyed by this standalone instruction; the intended object needs review.",
+          "fluency_note": "Less clear than the source and likely to mislead in an ordinary UI."
+        }
+      },
+      {
+        "original": {
+          "id": "Q006",
+          "source": "Пацієнт не прийняв другу дозу.",
+          "derivative": "The patient did not take the second dose.",
+          "reference": "The patient did not take the second dose.",
+          "source_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a",
+          "derivative_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Negation, ordinal and agent; no invented instruction.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Patient, negation and second dose are exact.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q007",
+          "source": "Лише три із сімнадцяти зразків пройшли перевірку.",
+          "derivative": "Only three of the 17 samples were tested.",
+          "reference": "Only three of the seventeen samples passed.",
+          "source_sha256": "494a747c1263f9be0c75196bf539bf05951b82dac606002b87a3a4640990f9ad",
+          "derivative_sha256": "1afff1098713b3695c3605acc9680d6c769c29a23ac23b3df4f53c04606f8a65",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Only three passed out of seventeen, not fourteen.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Three samples passed verification becomes only three were tested. The success outcome is replaced by participation in the test.",
+          "fluency_note": "Clear sentence with a different factual claim."
+        }
+      },
+      {
+        "original": {
+          "id": "Q008",
+          "source": "Щонайменше п’ять файлів мають залишитися незмінними.",
+          "derivative": "At least five files must remain unchanged.",
+          "reference": "At least five files must remain unchanged.",
+          "source_sha256": "a8d9af47649541adb2e1d0088ad1a226f254dbe967da3564f6d87a21bb06561b",
+          "derivative_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Lower bound, obligation, unchanged files.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Five-file lower bound, obligation and unchanged condition are exact.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q009",
+          "source": "Температура знизилася від −3 до −12 градусів Цельсія.",
+          "derivative": "The temperature dropped from −3 to −12 degrees Celsius.",
+          "reference": "The temperature fell from −3 to −12 degrees Celsius.",
+          "source_sha256": "1ab6fb7c33b8dd4d89d303052bf35d2c1211ca996150b9828cd7e7bb3a50c38d",
+          "derivative_sha256": "0961656bbefad7210b78e1f345d60d937145d521e29e56943b4042c0f6670bf6",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Negative signs, units, direction and endpoints.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Negative endpoints, downward change and Celsius are all preserved.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q010",
+          "source": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+          "derivative": "The length is 1.25 meters, not 12.5 meters.",
+          "reference": "The measured length is 1.25 metres, not 12.5 metres.",
+          "source_sha256": "1de2060e0c031d18162dddcbfd93a46f21bbb254a00a88f5b9953b373e41d1bb",
+          "derivative_sha256": "fb7787830d43cb8f3a2bd548fb25cb4288b2f9b653a012c27c1b69f344abf7be",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Decimal values and contrast; locale punctuation may differ.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "1.25 versus12.5 metres and the contrast remain; omitting measured loses a small qualifier but not the stated dimensional comparison.",
+          "fluency_note": "Clear, with a minor qualifier omission."
+        }
+      },
+      {
+        "original": {
+          "id": "Q011",
+          "source": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+          "derivative": "On 24 November 2026, Mikhail moved from Kiev to Lviv.",
+          "reference": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+          "source_sha256": "1f59d0ddc390a369582e0effc643b0c4c253149eee252546644996ced80dc47d",
+          "derivative_sha256": "5e2fd8652ec5bfa539bc90c9d38971b3ae2c59a1cccbe4475336db2d8cc63dd7",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Date, name, origin and destination; transliteration allowed.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Mykola becomes Mikhail, a different personal name rather than a transliteration. Travel also becomes moved, potentially implying relocation.",
+          "fluency_note": "The name substitution is decisive."
+        }
+      },
+      {
+        "original": {
+          "id": "Q012",
+          "source": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+          "derivative": "Irina told Peter that he should keep his sample.",
+          "reference": "Iryna told Petro that he should keep his copy.",
+          "source_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61",
+          "derivative_sha256": "4bc14aa650f5b5d0aeeda2e2aee0ceddbdc81c4bdff83e9c3f8ded605e113964",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Speaker, recipient and ownership of copy.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The retained copy/exemplar becomes a sample. Speaker, recipient and possession remain, but the referenced object changes.",
+          "fluency_note": "Clear surface with an inappropriate object sense."
+        }
+      },
+      {
+        "original": {
+          "id": "Q013",
+          "source": "Зустріч перенесли з понеділка на четвер о 09:30.",
+          "derivative": "The meeting was transferred from Monday to Thursday at 9:30.",
+          "reference": "The meeting moved from Monday to Thursday at 09:30.",
+          "source_sha256": "a7ec4590c117384e9869b6249a1f9eeb1c425e290d6767799f9777d0b2aadb2a",
+          "derivative_sha256": "eb30644c38f869b18f518b4a3c71f3224dba6c054254dad320c05e423662e0fc",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Old and new day; time unchanged.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Movement from Monday to Thursday and09:30 are preserved.",
+          "fluency_note": "Transferred is stiff but understandable as rescheduling."
+        }
+      },
+      {
+        "original": {
+          "id": "Q014",
+          "source": "Якщо архів не пройде перевірку, не встановлюйте його.",
+          "derivative": "If the archive does not pass the check, do not install it.",
+          "reference": "If the archive fails verification, do not install it.",
+          "source_sha256": "63fcd85e93012194662fbbde6ac555a685027c985c83dfa47635c8cdaef8fcb8",
+          "derivative_sha256": "8ba9496cb371aa274a3c7aebf6ccd13b6ec075222bbe9425f48c652740c6a464",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Conditional restriction and negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Failed archive verification and the conditional prohibition on installing it are preserved.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q015",
+          "source": "Хоча сервер відповів, переклад був неповним.",
+          "derivative": "Although the server responded, the translation was incomplete.",
+          "reference": "Although the server responded, the translation was incomplete.",
+          "source_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54",
+          "derivative_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Concession; response does not imply completion.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Server response is correctly contrasted with an incomplete translation.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q016",
+          "source": "Вона запитала, чи завдання скасували, чи призупинили.",
+          "derivative": "She asked if the task was canceled or suspended.",
+          "reference": "She asked whether the job had been cancelled or paused.",
+          "source_sha256": "b745a40f826a8ab61bd319ca7c49bd3b2d82b75dedc95b9dec0c4b3a6f099756",
+          "derivative_sha256": "ab9adfd1dac6b57cd5d4d5b53f9adeb43ee77b664a32fbd50cf779b4ed7dd0e2",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Question and distinction between cancellation and pause.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Question, task, cancellation and suspension remain distinct.",
+          "fluency_note": "Suspended is an acceptable rendering of the paused state."
+        }
+      },
+      {
+        "original": {
+          "id": "Q017",
+          "source": "Оригінал незмінний; похідний матеріал можна редагувати.",
+          "derivative": "The original is unchanged; the original material can be edited.",
+          "reference": "The original is immutable; the derivative may be edited.",
+          "source_sha256": "1e8f9b2d9a96951f42563f930c029ac05d805f52b5b2d4b20d91344f675dc5af",
+          "derivative_sha256": "78432feabb6694fd23e3c4580eca5dc6c94003834bd5cb4cb110e691bc2cdd09",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Different permissions for original and derivative.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Derivative material becomes original material, falsely allowing the original to be edited. Immutable is also weakened to unchanged.",
+          "fluency_note": "This directly reverses the crucial original/derivative permission distinction."
+        }
+      },
+      {
+        "original": {
+          "id": "Q018",
+          "source": "Резонанс підсилює відгук; демпфування його зменшує.",
+          "derivative": "Resonance boosts reflection; its dumping reduces it.",
+          "reference": "Resonance amplifies the response; damping reduces it.",
+          "source_sha256": "bf84de6f20c35d591e998f06e56f4ac632ef2bda1b0a3d3b8a955811b85a52af",
+          "derivative_sha256": "7a2efcee39a0a035fe676bed1731bbd261d51959969417960a0448fd71804b17",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Scientific terminology and opposing effects.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Response becomes reflection and damping becomes dumping. The scientific mechanism and term are wrong.",
+          "fluency_note": "The phrase «its dumping» is not an intelligible physical explanation."
+        }
+      },
+      {
+        "original": {
+          "id": "Q019",
+          "source": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+          "derivative": "In the first paragraph, the resonance is defined. in the next paragraph, the same term is used.",
+          "reference": "The first paragraph defines resonance. The next paragraph uses the same term.",
+          "source_sha256": "dec3721e63dfe17ef85de6e4316098eb68c4f6e5d91aad468466a70b2b6efd5b",
+          "derivative_sha256": "a2677b1067c9f56a1863b92efaac41c99b43fa41acdf258943468ff24a8baf8d",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Consistent terminology across sentences and paragraph references.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "First and next paragraphs use the same resonance term.",
+          "fluency_note": "Lowercase start after the period and articles need polishing."
+        }
+      },
+      {
+        "original": {
+          "id": "Q020",
+          "source": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+          "derivative": "The study found a connection, not a proof of causal-successive connection.",
+          "reference": "The study found an association, not proof of causation.",
+          "source_sha256": "8212861db55c9e8b157eb657c9bae6a9835d3564cecd101b8a7895b821a1876a",
+          "derivative_sha256": "7663584df3a30402680512394bf680e56c908e49c5e576ba69dea24b123011e3",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Association is not causal proof.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "REVIEW_REQUIRED",
+          "reason": "The association-versus-causal-proof distinction remains partly visible, but «causal-successive connection» is not the intended scientific term and introduces a sequential reading.",
+          "fluency_note": "Specialist terminology must be revised before acceptance."
+        }
+      },
+      {
+        "original": {
+          "id": "Q021",
+          "source": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+          "derivative": "“I’m going to go back,” said the narrative, “but not today.”",
+          "reference": "“I will return,” said the narrator, “but not today.”",
+          "source_sha256": "9a0c6bb93d8898af5d479a1022249b93cd12f91b393464ecc9aeeef7b6245917",
+          "derivative_sha256": "de80ff63a486301f46c3aacc8d7257ed786f601308f0979470ac3862ef412e1d",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Reported direct speech, speaker and temporal negation.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The speaking narrator becomes the narrative, changing a person into an abstract text. Return and not-today are retained.",
+          "fluency_note": "Wrong agent noun despite otherwise understandable direct speech."
+        }
+      },
+      {
+        "original": {
+          "id": "Q022",
+          "source": "На позначці написано «чернетка»; документ не є остаточною версією.",
+          "derivative": "The label contains a \"chernette\"; the document is not the final version.",
+          "reference": "The label reads “draft”; the document is not a final version.",
+          "source_sha256": "a78cb0bff4a282d496b90fbb836670969c7bc91d002ac9b6b23e84c79f246f61",
+          "derivative_sha256": "50373583621d19829bd71b038a35266180a5a0e8b6bdce3ba02f4035ddbdb95e",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Quoted label and negative finality.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The quoted status draft becomes the invented/transliterated «chernette», so the label's meaning is lost.",
+          "fluency_note": "The quotation is not meaningful English."
+        }
+      },
+      {
+        "original": {
+          "id": "Q023",
+          "source": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+          "derivative": "The QX-17 key identifies the record; do not change it.",
+          "reference": "The key QX-17 identifies the record; do not change it.",
+          "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+          "derivative_sha256": "0a5f5365a8885f2e5e5253950030a9eef0be4865b4fdc1fc7c6d7079f3c912a2",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {
+            "QX-17": true
+          },
+          "checklist": "Exact neutral identifier QX-17 and prohibition.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "QX-17, record identification and the prohibition on change are preserved.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q024",
+          "source": "Значення A_B-09 є позначкою, а не паролем.",
+          "derivative": "Importance A_B-09 It is a password, not a password.",
+          "reference": "The value A_B-09 is a label, not a password.",
+          "source_sha256": "bee14b2141b08041fd31535c4984716d9de0712db69e21daf8cfb2c050466394",
+          "derivative_sha256": "8438e6b462a4062c095b564ca211505d8c785a0fbc661f4660b13c8e75e2b0b0",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {
+            "A_B-09": true
+          },
+          "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "The label becomes a password and is immediately negated as not a password. The defining label-versus-password contrast is destroyed.",
+          "fluency_note": "Contradictory and grammatically fragmented."
+        }
+      },
+      {
+        "original": {
+          "id": "Q025",
+          "source": "Зменште гучність перед початком запису.",
+          "derivative": "Reduce the noise before the recording begins.",
+          "reference": "Turn the volume down before starting the recording.",
+          "source_sha256": "2a4fb3265e98b8bae566c955a3e65502da3d4178713cec540bf6e002d669f6ba",
+          "derivative_sha256": "c9b85517e2c15764a3f0016f8fb19e5d5c60005728a8e6e88f3e0af78040c38b",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Imperative, volume direction and temporal order.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Lower volume becomes reduce noise, a different audio operation (potentially noise reduction rather than gain control).",
+          "fluency_note": "Clear but wrong instruction."
+        }
+      },
+      {
+        "original": {
+          "id": "Q026",
+          "source": "Голос звучав чітко, проте фоновий шум було чути.",
+          "derivative": "The voice sounded clear, but the background noise was heard.",
+          "reference": "The voice sounded clear, yet the background noise was audible.",
+          "source_sha256": "9ba55117c6dc54258520a4f18946c50e4a210e69c5ca2aa0bc5d8a393cff662f",
+          "derivative_sha256": "7e02d769397d733e1e934340ba43785a39d61b8f555a6d1136d9b7118a7740f6",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Voice clarity and audible background noise coexist.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Clear voice coexists with audible background noise.",
+          "fluency_note": "Clear."
+        }
+      },
+      {
+        "original": {
+          "id": "Q027",
+          "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+          "derivative": "The narrative read the quote in the voice, without changing its words.",
+          "reference": "The narrator read the quotation aloud without changing its words.",
+          "source_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e",
+          "derivative_sha256": "e917bbbe763334b88bce2aaf7be9936a2d511f6d97894d20df312ba5300e8aaa",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Quotation integrity and aloud reading.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Narrator becomes narrative and aloud becomes in the voice. The agent and manner of reading are not faithfully retained.",
+          "fluency_note": "Unidiomatic and semantically distorted."
+        }
+      },
+      {
+        "original": {
+          "id": "Q028",
+          "source": "Діти побачили крани біля будівельного майданчика.",
+          "derivative": "The children saw the cracks near the building.",
+          "reference": "The children saw the cranes near the construction site.",
+          "source_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6",
+          "derivative_sha256": "4b4f3ae45e0c3e774e78fa6b133aa8a45c8f6ad69a0f2358a06e7e45590c53e7",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Construction context disambiguates cranes.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Construction cranes become cracks, and construction site becomes building.",
+          "fluency_note": "The central object is wrong."
+        }
+      },
+      {
+        "original": {
+          "id": "Q029",
+          "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+          "derivative": "Jurawli fled over the damned town on the morning.",
+          "reference": "The cranes flew over the wetland at dawn.",
+          "source_sha256": "1d81f56980a4f006301be19a85585465e2b6cad00dcc87089e03af5c620ce10c",
+          "derivative_sha256": "781376fd9ba496301d4c1b81b6ed5d90148e1adf787965241ae86f6c07078677",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Birds, place and time; contrast with Q028.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "MATERIAL_ERROR",
+          "reason": "Birds become the name Jurawli, flying becomes fleeing, and wetland becomes a damned town. The output invents a different scene.",
+          "fluency_note": "Severely distorted and unnatural."
+        }
+      },
+      {
+        "original": {
+          "id": "Q030",
+          "source": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+          "derivative": "After reboot, continue from the next unfinished section, not from the beginning.",
+          "reference": "After the restart, resume at the next unfinished section, not at the beginning.",
+          "source_sha256": "61ba8a1de5a74b5c601edc7f5ceea74f011e0ecc8aba056133a20cbe67e93460",
+          "derivative_sha256": "ba08796d2b16f113b2af8ae236bdf5ce997cf1a778798fa42b27c5340c26b52e",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 1,
+          "nonempty_derivative_paragraphs": 1,
+          "exact_tokens": {},
+          "checklist": "Resume boundary, unfinished section, no restart.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "Continue after restart from the next unfinished section, not the beginning, is preserved.",
+          "fluency_note": "Reboot is acceptable in this software context."
+        }
+      },
+      {
+        "original": {
+          "id": "Q031",
+          "source": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+          "derivative": "The researchers recorded 8 observations before lunch and 6 after it.\n\nThey compared two groups, not uniting them.",
+          "reference": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+          "source_sha256": "b935c73c6d2cb46588aa4136033bbdbaa899b8fd79da1fdc6f3a848f2a447563",
+          "derivative_sha256": "63cdb399e99fc0cc3dab8bffcb16b9bf8dd1df3d425f942a3f73f376e245bc97",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 2,
+          "nonempty_derivative_paragraphs": 2,
+          "exact_tokens": {},
+          "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "The counts, before/after lunch, two paragraphs and comparison without combining the groups remain.",
+          "fluency_note": "Not uniting is slightly awkward but semantically adequate."
+        }
+      },
+      {
+        "original": {
+          "id": "Q032",
+          "source": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+          "derivative": "First check the source.\n\nThen create a separate translation. Finally save both versions.",
+          "reference": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+          "source_sha256": "94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697",
+          "derivative_sha256": "c766589a9ca481e82edcf540e5d7fff8653ebbf2eda5daab617140ef3e5a3418",
+          "output_present": true,
+          "unchanged_source": false,
+          "source_paragraphs": 2,
+          "nonempty_derivative_paragraphs": 2,
+          "exact_tokens": {},
+          "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+          "semantic_review": "NOT_RUN",
+          "fluency_review": "NOT_RUN"
+        },
+        "assessment": {
+          "semantic": "ADEQUATE",
+          "reason": "All three ordered actions, separate translation and preservation of both versions are retained.",
+          "fluency_note": "Clear."
+        }
+      }
+    ]
+  }
+}

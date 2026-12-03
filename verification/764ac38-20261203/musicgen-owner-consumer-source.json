@@ -1,0 +1,139 @@
+{
+  "schema": "resonance-private-musicgen-owner-consumer-candidate/1",
+  "status": "SOURCE_REVIEW_CANDIDATE",
+  "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "application_tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+  "original_model_qualification_application": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "original_tools_snapshot": "de07763d7da90ef605da7ee4a4d9c51949177a92",
+  "target_owner_branch": "resonance/musicgen-owner-kit-20261203-764ac38",
+  "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "visibility": "PUBLIC_REPOSITORY_REQUIRES_VERIFIED_PRIVATE_DRAFT_ASSET_HANDOFF",
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "git_blob": "86e988915549a788f150568d7ded24edf2ad3f47",
+      "bytes": 25188,
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "git_blob": "ab04146de1033673f113d4b913a595c6cf24573d",
+      "bytes": 10352,
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.ps1",
+      "git_blob": "08998b50a6ec6c9263fcf9607d73981bdb3b143b",
+      "bytes": 11107,
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/scripts/materialize_musicgen_owner_kit.py",
+      "git_blob": "9c6fe5351f197bff9aae829032f55c5e1002bc4f",
+      "bytes": 8726,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/resonance-musicgen-windows.yml",
+      "git_blob": "72057818b51c403a9d02e6c74d4f67a5df900e4d",
+      "bytes": 24168,
+      "mode": "100644"
+    }
+  ],
+  "workflow": {
+    "base_blob": "23207b4642c6e10aae843a71309fbec25a8cfe72",
+    "transforms": [
+      {
+        "before": "name: Resonance isolated Windows MusicGen personal qualification\nrun-name: Actual Windows MusicGen two-second inference /",
+        "after": "name: Resonance private Windows MusicGen owner kit\nrun-name: Private owner MusicGen kit and current CORE consumer /",
+        "count": 1
+      },
+      {
+        "before": "branches: [resonance/musicgen-windows-f16-20261203-764ac38]",
+        "after": "branches: [resonance/musicgen-owner-kit-20261203-764ac38]",
+        "count": 1
+      },
+      {
+        "before": "      - carr-library/packaging/musicgen-windows-qualification-lock.json\n",
+        "after": "      - carr-library/packaging/musicgen-windows-qualification-lock.json\n      - carr-library/packaging/build_musicgen_owner_kit.py\n      - carr-library/packaging/setup_musicgen.py\n      - carr-library/packaging/SetupMusicGen.cmd\n      - carr-library/packaging/MUSICGEN_OWNER_SETUP.txt\n      - carr-library/tests/packaging/test_musicgen_owner_setup.py\n      - carr-library/scripts/prepare_owner_engine_core.ps1\n      - carr-library/scripts/qualify_musicgen_owner_kit.py\n      - carr-library/scripts/qualify_musicgen_owner_kit.ps1\n      - carr-library/scripts/materialize_musicgen_owner_kit.py\n",
+        "count": 1
+      },
+      {
+        "before": "  group: resonance-musicgen-windows-${{ github.ref }}",
+        "after": "  group: resonance-musicgen-owner-kit-${{ github.ref }}",
+        "count": 1
+      },
+      {
+        "before": "    # Existing40min native build +30min model qualification, with5min cleanup.\n    # The production MusicGen worker's600s execution budget is unchanged.\n    timeout-minutes: 75",
+        "after": "    # Retain the existing75min preparation/inference allowance, then bounded\n    # kit/core/setup/consumer/private-handoff stages. Inner600s workers and\n    # the new owned1200s consumer remain unchanged.\n    timeout-minutes: 245",
+        "count": 1
+      },
+      {
+        "before": "        with:\n          ref: 79a7a49197f9400184aceb567b2a54c003c2b473\n",
+        "after": "        with:\n          repository: Oleksii-debug/AudioTacticalFPS\n          ref: 79a7a49197f9400184aceb567b2a54c003c2b473\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Native x64 CPython3.11.9\n",
+        "after": "      - name: Separate current CORE application source\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          repository: Oleksii-debug/AudioTacticalFPS\n          ref: 47616c6d0940060fe7286db22a475fbfc279778b\n          path: owner-application\n          persist-credentials: false\n      - name: Native x64 CPython3.11.9\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Reuse the exact native PyAV acquisition and isolated build preparation\n",
+        "after": "      - name: Parse all new tooling and run the complete owner setup contracts\n        timeout-minutes: 5\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $project = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'\n          foreach ($relative in @('scripts/prepare_owner_engine_core.ps1','scripts/qualify_musicgen_owner_kit.ps1')) {\n            $tokens = $null\n            $parseErrors = $null\n            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project $relative), [ref]$tokens, [ref]$parseErrors) | Out-Null\n            if (@($parseErrors).Count -ne 0) { $parseErrors | Format-List; throw 'Owner PowerShell parse failed.' }\n          }\n          $compile = @'\n          import ast, pathlib, sys\n          root = pathlib.Path(sys.argv[1])\n          assert sys.version_info[:3] == (3, 11, 9)\n          for name in ('packaging/build_musicgen_owner_kit.py', 'packaging/setup_musicgen.py',\n                       'scripts/qualify_musicgen_owner_kit.py', 'scripts/materialize_musicgen_owner_kit.py',\n                       'tests/packaging/test_musicgen_owner_setup.py'):\n              raw = (root / name).read_bytes()\n              ast.parse(raw, filename=name, feature_version=(3, 11))\n              compile(raw, name, 'exec', dont_inherit=True)\n          for name, marker in (('scripts/prepare_owner_engine_core.ps1', '$checkSourceWheel'),\n                               ('scripts/qualify_musicgen_owner_kit.ps1', '$checkTools')):\n              raw = (root / name).read_text(encoding='utf-8')\n              prefix = marker + \" = @'\\n\"\n              assert raw.count(prefix) == 1\n              embedded = raw.split(prefix, 1)[1].split(\"\\n'@\", 1)[0]\n              ast.parse(embedded, filename=marker, feature_version=(3, 11))\n              compile(embedded, marker, 'exec', dont_inherit=True)\n          print('PASS: five Python files and two embedded blocks compile for CPython3.11')\n          '@\n          $compile | & python -I -B -X utf8 - $project\n          if ($LASTEXITCODE -ne 0) { throw 'Owner Python syntax failed.' }\n          Push-Location -LiteralPath $project\n          try {\n            & python -I -B -X utf8 -m unittest discover -s tests/packaging -p test_musicgen_owner_setup.py -v\n            if ($LASTEXITCODE -ne 0) { throw 'The complete setup contracts failed.' }\n          } finally { Pop-Location }\n      - name: Reuse the exact native PyAV acquisition and isolated build preparation\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Retain verification evidence without models, runtimes or generated music\n",
+        "after": "      - name: Build the complete private owner runtime kit from this actual passing model route\n        timeout-minutes: 35\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $root = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner'\n          $handoff = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner-handoff'\n          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner-evidence'\n          New-Item -ItemType Directory -Path $root, $handoff, $evidence | Out-Null\n          $source = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'\n          python -I -B -X utf8 (Join-Path $source 'packaging/build_musicgen_owner_kit.py') --work \"$env:RUNNER_TEMP/resonance-musicgen-windows\" --pyav-work \"$env:RUNNER_TEMP/resonance-musicgen-pyav\" --qualification-source $source --output (Join-Path $root 'built-kit') --archive (Join-Path $handoff 'Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip') --receipt (Join-Path $evidence 'kit-build.json')\n          if ($LASTEXITCODE -ne 0) { throw 'The complete owner runtime kit did not build.' }\n      - name: Independently extract and verify the exact retained delivery ZIP\n        timeout-minutes: 12\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $root = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner'\n          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner-evidence'\n          $record = Get-Content -LiteralPath (Join-Path $evidence 'kit-build.json') -Raw | ConvertFrom-Json\n          if ($record.status -ne 'CODE_RUNTIME_KIT_PREPARED' -or $record.archive.all_member_bytes_rechecked -ne $true) { throw 'No accepted kit archive is available.' }\n          $source = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'\n          python -I -B -X utf8 (Join-Path $source 'scripts/materialize_musicgen_owner_kit.py') --qualification-source $source --qualification-commit $env:GITHUB_SHA --source-kit (Join-Path $root 'built-kit') --archive $record.archive.path --archive-sha256 $record.archive.sha256 --output (Join-Path $root 'extracted-kit') --receipt (Join-Path $evidence 'kit-extracted.json')\n          if ($LASTEXITCODE -ne 0) { throw 'The retained ZIP did not independently reconstruct the exact owner kit.' }\n      - name: Prepare and install current sealed CORE18 with its own native supplement\n        timeout-minutes: 30\n        shell: pwsh\n        run: |\n          & \"$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/prepare_owner_engine_core.ps1\" -ApplicationCheckout \"$env:GITHUB_WORKSPACE/owner-application/carr-library\" -Work \"$env:RUNNER_TEMP/resonance-musicgen-owner/core-work\" -Evidence \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core\" -Stage Prepare\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Exercise the actual owner download and existing FULL9.1 setup from the extracted kit\n        timeout-minutes: 55\n        shell: pwsh\n        run: |\n          & \"$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_musicgen_owner_kit.ps1\" -ApplicationCheckout \"$env:GITHUB_WORKSPACE/owner-application/carr-library\" -QualificationRoot \"$env:GITHUB_WORKSPACE/qualification\" -QualificationCommit $env:GITHUB_SHA -CoreWork \"$env:RUNNER_TEMP/resonance-musicgen-owner/core-work\" -CoreEvidence \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core\" -Kit \"$env:RUNNER_TEMP/resonance-musicgen-owner/extracted-kit\" -Work \"$env:RUNNER_TEMP/resonance-musicgen-owner/consume\" -Evidence \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence\" -Stage Prepare\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Keep the saved profile through a real move and render in the installed current CORE\n        timeout-minutes: 25\n        shell: pwsh\n        run: |\n          & \"$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_musicgen_owner_kit.ps1\" -ApplicationCheckout \"$env:GITHUB_WORKSPACE/owner-application/carr-library\" -QualificationRoot \"$env:GITHUB_WORKSPACE/qualification\" -QualificationCommit $env:GITHUB_SHA -CoreWork \"$env:RUNNER_TEMP/resonance-musicgen-owner/core-work\" -CoreEvidence \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core\" -Kit \"$env:RUNNER_TEMP/resonance-musicgen-owner/extracted-kit\" -Work \"$env:RUNNER_TEMP/resonance-musicgen-owner/consume\" -Evidence \"$env:RUNNER_TEMP/resonance-musicgen-owner-evidence\" -Stage Run\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      # The separately reviewed draft-only publisher is appended here by root.\n      # No model/runtime/private kit/generated audio is sent to Actions artifacts.\n      - name: Retain verification evidence without models, runtimes or generated music\n",
+        "count": 1
+      }
+    ],
+    "exact_inverse": true,
+    "original_pyav_and_musicgen_calls": "UNCHANGED",
+    "original_inner_render_and_firewall_guards": "UNCHANGED",
+    "new_job_minutes": 245,
+    "new_step_minutes": {
+      "source_contracts": 5,
+      "build_private_kit": 35,
+      "extract_actual_zip": 12,
+      "prepare_current_core": 30,
+      "owner_download_and_full_audio": 55,
+      "moved_consumer": 25
+    },
+    "publication": "ROOT_MUST_APPEND_REVIEWED_DRAFT_ONLY_PUBLISHER; NO_REF_UPDATE"
+  },
+  "new_consumer": {
+    "core": "CPython3.11.18/core18/all544wheelmembers/457Pythonbytes",
+    "model": "original qualified physical CPython3.11.9/144distributionclosure",
+    "setup": "actual UK/EN plan-only plus six exact assets via explicit owner download",
+    "audio": "existing shipped FULL9.1 preparation",
+    "profiles": "register captured enabled profile, persist MusicCue reference, move complete directory, relocate same profile, reopen unchanged scene, resolve existing reference",
+    "render": "existing production music.render_music:2seconds96000frames48kHzmonoPCM16/seed107/bright100bpm/gain.18",
+    "measurement": "actual peak and FFmpeg loudness; nonzero/unclipped/finite; no listening claim",
+    "ownership": "1200s/16MiB parent using regular spools; unchanged600s model; stop_owned_process before spool and native-handle closure",
+    "firewall": "12exactprograms/24rules; enabled Domain/Private/Public, ActiveStore parity, finally restoration; actual CORE and moved-model egress probes"
+  },
+  "archive_materializer": {
+    "status": "SOURCE_REVIEWED",
+    "peer_blob": "333cc4ef64c4d11ca5beebae6955472bdbc17dfd",
+    "bound_seconds": 600,
+    "ordinary_exact_files": true,
+    "atomic_new_output": true,
+    "model_runtime_execution": "NOT_RUN"
+  },
+  "product_kit_packet": "5cb13c0a8fb3dae299ad13c019c1d84699a9490b",
+  "dependencies": [
+    "Five unchanged old qualification source/lock paths must be committed at their existing carr-library paths.",
+    "Product setup/build/CMD/guide/test files from its exact kit packet.",
+    "Root-reviewed draft-only publication helper and final publisher step must be added before a delivery job is published."
+  ],
+  "verification": {
+    "remote_blob_hashes": "EXACT",
+    "python_compile": "NOT_RUN",
+    "powershell_parse": "NOT_RUN",
+    "new_setup13_contracts": "NOT_RUN",
+    "actual_extracted_owner_delivery_consumer": "NOT_RUN"
+  },
+  "scope": "Qualification files only. The current application branch and its18/55pin delivery inventories are unchanged."
+}

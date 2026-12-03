@@ -1,0 +1,132 @@
+{
+  "schema": "resonance-composite-application-publication/1",
+  "parent": "6b1f1d8a1df8aa8723ff2b279848263cfba10787",
+  "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+  "tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+  "branch": "resonance/ui-locale-candidate-20261203-764ac38",
+  "main_unchanged": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "full_union_leaves": 3118,
+  "full_union_verified": true,
+  "declared_python_files": 457,
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44ce95496b17754b7c61bffd3cca069884e15190"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f76cd0cbdd4311e094918dcfb587c5241244811"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed9a04899e5ee465622203f16e99954a73376368"
+    },
+    {
+      "path": "carr-library/tests/audio/test_engine_profiles.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14eee0a6db2863d8402650ea0da60ca91654778b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_engine_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0b037d0e7263acd7ec3e29175b78f85da48b905"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_ENGINE_PROFILES.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f45e92bcae7a8a6735b0d6844e5aa85082cbed2f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30d33b33505bbc0e9bc964810041e1bb900fabec"
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_labels.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "59baf9e392136eda3eea270203986430ea208d5f"
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "649ca044e57965024721318da300786da3506e0f"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6fcc90b93e3a2aab49a17c58ce764af0ccb2d33"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "184fb64c0e66015455abab882973db95e133a53c"
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f82709d73d6741735b55ce014affb47b43efda0"
+    },
+    {
+      "path": "carr-library/tests/ui/native_res11_academic_edition_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27f550ef6389dd533a133e110bf271aa2d3f57b6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_installed_origin_guard.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bc181f64d251a94fdfc8a0625c8627b201900f0"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9d981af2d50b4789066b7db8d532a5313de0b18"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcaa2cdeb34864084cf896eba4cc27db61d5b124"
+    }
+  ],
+  "source_reviews": {
+    "music_relocation_packet": "277961244c8857b009b0251d87f527aef27d02cb",
+    "music_relocation_peer": "dd8a4996eef2cc7abd24a9bcc5434ad0ea1e26a2",
+    "native_checkstate_packet": "b2ccd46a04c4a7f0cb9127bbed21ea8e2a83c167",
+    "native_api_peer": "94d586a44ef574386a4f96ce12d423ca394ddb89",
+    "native_contract_peer": "61561e304ee009081b27ca2d6772eada2b314930",
+    "native_namespace_packet": "8e81ebee5ee79280c7eafe7a20bbfcf9886c829c",
+    "main_namespace_caller": "31b44ee7a341fd1df1571c0118e4071e9a607769",
+    "native_worker_packet": "a3fde4468e6c9efec391b4ba88f844cba5c26c76",
+    "worker_both_platform_actual": "06f12e6dc9177c0902e85a92f6a42ed0e98d0d24",
+    "worker_owner_actual": "d3240060d7400afed6e818c7038c3899282601f7"
+  },
+  "root_source_validation": "All10 music/check-state source changes reconstructed and inverted exactly from current tree; worker and namespace preimages match exact immutable main; three main-caller edits and two affected-module gate additions invert exactly.",
+  "scope": "Preserves all prior UI candidate changes, adds no first-party Python module, changes no frozen qualification branch or private runtime input.",
+  "fast_source_gate": {
+    "run": 47117894161,
+    "additional_complete_modules": 6,
+    "per_module_deadlines": "UNCHANGED",
+    "native_gate_failure_policy": "Every failure fails the job; independent native steps require their successfully installed prerequisite."
+  },
+  "native_requalification": "PREPARING; original speech expectations and all native workloads retained",
+  "music_real_moved_runtime": "PENDING_OWNER_KIT_BUILD",
+  "whole_product": "IN_PROGRESS"
+}

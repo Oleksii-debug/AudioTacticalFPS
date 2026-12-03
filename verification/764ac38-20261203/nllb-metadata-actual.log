@@ -1,0 +1,502 @@
+﻿2026-12-03T14:49:19.6009754Z Current runner version: '2.338.2'
+2026-12-03T14:49:19.6025593Z ##[group]Runner Image Provisioner
+2026-12-03T14:49:19.6026301Z Hosted Compute Agent
+2026-12-03T14:49:19.6026725Z Version: 20261111.635
+2026-12-03T14:49:19.6027173Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T14:49:19.6027748Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T14:49:19.6028509Z Worker ID: {645a8899-d68f-4729-9f2b-8c6de0d9c38d}
+2026-12-03T14:49:19.6029035Z Region: us-west-2
+2026-12-03T14:49:19.6029435Z Cloud: AWS
+2026-12-03T14:49:19.6029808Z ##[endgroup]
+2026-12-03T14:49:19.6030852Z ##[group]Operating System
+2026-12-03T14:49:19.6031280Z Ubuntu
+2026-12-03T14:49:19.6031621Z 24.04.5
+2026-12-03T14:49:19.6031998Z LTS
+2026-12-03T14:49:19.6032353Z ##[endgroup]
+2026-12-03T14:49:19.6032975Z ##[group]Runner Image
+2026-12-03T14:49:19.6033392Z Image: ubuntu-24.04
+2026-12-03T14:49:19.6033765Z Version: 20261129.29.1
+2026-12-03T14:49:19.6034678Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T14:49:19.6035768Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T14:49:19.6036433Z ##[endgroup]
+2026-12-03T14:49:19.6037226Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T14:49:19.6039044Z Contents: read
+2026-12-03T14:49:19.6039433Z Metadata: read
+2026-12-03T14:49:19.6039861Z ##[endgroup]
+2026-12-03T14:49:19.6041510Z Secret source: Actions
+2026-12-03T14:49:19.6042175Z Cache mode: write
+2026-12-03T14:49:19.6042647Z Prepare workflow directory
+2026-12-03T14:49:19.6264797Z Prepare all required actions
+2026-12-03T14:49:19.6314712Z Getting action download info
+2026-12-03T14:49:20.1294207Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T14:49:21.4047137Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T14:49:21.5240471Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T14:49:21.7276875Z Complete job name: immutable-metadata
+2026-12-03T14:49:21.7957713Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T14:49:21.7958958Z with:
+2026-12-03T14:49:21.7959440Z   ref: a131b144a093e0ac01558434ab7e79817844bca9
+2026-12-03T14:49:21.7960003Z   persist-credentials: false
+2026-12-03T14:49:21.7960513Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:49:21.7964554Z   token: ***
+2026-12-03T14:49:21.7964980Z   ssh-strict: true
+2026-12-03T14:49:21.7965413Z   ssh-user: git
+2026-12-03T14:49:21.7965823Z   clean: true
+2026-12-03T14:49:21.7966244Z   sparse-checkout-cone-mode: true
+2026-12-03T14:49:21.7966738Z   fetch-depth: 1
+2026-12-03T14:49:21.7967166Z   fetch-tags: false
+2026-12-03T14:49:21.7967581Z   show-progress: true
+2026-12-03T14:49:21.7968022Z   lfs: false
+2026-12-03T14:49:21.7968683Z   submodules: false
+2026-12-03T14:49:21.7969234Z   set-safe-directory: true
+2026-12-03T14:49:21.7969705Z   allow-unsafe-pr-checkout: false
+2026-12-03T14:49:21.7970572Z ##[endgroup]
+2026-12-03T14:49:23.7210628Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:49:23.7212031Z ##[group]Getting Git version info
+2026-12-03T14:49:23.7212440Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T14:49:23.7213143Z [command]/usr/bin/git version
+2026-12-03T14:49:23.8114058Z git version 2.56.1
+2026-12-03T14:49:23.8126467Z ##[endgroup]
+2026-12-03T14:49:23.8133939Z Temporarily overriding HOME='/home/runner/work/_temp/39401756-6a50-4aba-bed8-6c16204d5195' before making global git config changes
+2026-12-03T14:49:23.8134651Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:49:23.8138508Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T14:49:23.8182182Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T14:49:23.8184289Z ##[group]Determining repository object format
+2026-12-03T14:49:23.8184998Z ##[endgroup]
+2026-12-03T14:49:23.8185504Z ##[group]Initializing the repository
+2026-12-03T14:49:23.8187761Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T14:49:23.8999320Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T14:49:23.8999912Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T14:49:23.9000649Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T14:49:23.9001044Z hint: call:
+2026-12-03T14:49:23.9001289Z hint:
+2026-12-03T14:49:23.9001686Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T14:49:23.9001986Z hint:
+2026-12-03T14:49:23.9002375Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T14:49:23.9002830Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T14:49:23.9003239Z hint:
+2026-12-03T14:49:23.9003556Z hint: 	git branch -m <name>
+2026-12-03T14:49:23.9003816Z hint:
+2026-12-03T14:49:23.9004578Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T14:49:23.9010417Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T14:49:23.9018758Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:49:23.9062249Z ##[endgroup]
+2026-12-03T14:49:23.9062905Z ##[group]Disabling automatic garbage collection
+2026-12-03T14:49:23.9064924Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T14:49:23.9088588Z ##[endgroup]
+2026-12-03T14:49:23.9089078Z ##[group]Setting up auth
+2026-12-03T14:49:23.9089449Z Removing SSH command configuration
+2026-12-03T14:49:23.9092297Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:49:23.9118609Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:49:24.1272568Z Removing HTTP extra header
+2026-12-03T14:49:24.1277335Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:49:24.1308837Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:49:24.1452895Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:49:24.1460319Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:49:24.1485658Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:49:24.1633375Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T14:49:24.1659761Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:24.1680364Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:24.1704090Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:24.1724673Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:24.1743966Z ##[endgroup]
+2026-12-03T14:49:24.1744534Z ##[group]Fetching the repository
+2026-12-03T14:49:24.1748487Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin a131b144a093e0ac01558434ab7e79817844bca9
+2026-12-03T14:49:26.8824224Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:49:26.8824863Z  * branch            a131b144a093e0ac01558434ab7e79817844bca9 -> FETCH_HEAD
+2026-12-03T14:49:26.8832193Z [command]/usr/bin/git rev-parse --verify --quiet a131b144a093e0ac01558434ab7e79817844bca9^{object}
+2026-12-03T14:49:26.8853720Z a131b144a093e0ac01558434ab7e79817844bca9
+2026-12-03T14:49:26.8859091Z ##[endgroup]
+2026-12-03T14:49:26.8859831Z ##[group]Determining the checkout info
+2026-12-03T14:49:26.8860634Z ##[endgroup]
+2026-12-03T14:49:26.8861071Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T14:49:26.8915518Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T14:49:26.8937344Z ##[group]Checking out the ref
+2026-12-03T14:49:26.8940127Z [command]/usr/bin/git checkout --progress --force a131b144a093e0ac01558434ab7e79817844bca9
+2026-12-03T14:49:27.0687797Z Note: switching to 'a131b144a093e0ac01558434ab7e79817844bca9'.
+2026-12-03T14:49:27.0688050Z 
+2026-12-03T14:49:27.0688459Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T14:49:27.0689097Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T14:49:27.0689507Z state without impacting any branches by switching back to a branch.
+2026-12-03T14:49:27.0689753Z 
+2026-12-03T14:49:27.0689919Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T14:49:27.0690458Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T14:49:27.0690787Z 
+2026-12-03T14:49:27.0690968Z   git switch -c <new-branch-name>
+2026-12-03T14:49:27.0691260Z 
+2026-12-03T14:49:27.0691460Z Or undo this operation with:
+2026-12-03T14:49:27.0691654Z 
+2026-12-03T14:49:27.0691843Z   git switch -
+2026-12-03T14:49:27.0692033Z 
+2026-12-03T14:49:27.0692282Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T14:49:27.0692889Z 
+2026-12-03T14:49:27.0693180Z HEAD is now at a131b14 Match the official quoted NLLB license scalar during metadata recovery
+2026-12-03T14:49:27.0701249Z ##[endgroup]
+2026-12-03T14:49:27.0736837Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T14:49:27.0755406Z a131b144a093e0ac01558434ab7e79817844bca9
+2026-12-03T14:49:27.0761394Z ##[group]Removing auth
+2026-12-03T14:49:27.0762082Z Removing SSH command configuration
+2026-12-03T14:49:27.0763847Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:49:27.0786220Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:49:27.0940522Z Removing HTTP extra header
+2026-12-03T14:49:27.0942996Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:49:27.0964413Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:49:27.1113787Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:49:27.1116048Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:49:27.1136583Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T14:49:27.1137264Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T14:49:27.1137656Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:49:27.1138034Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:49:27.1159539Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T14:49:27.1168712Z /home/runner/work/_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:27.1171402Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9cd15a7d\-a4bc\-4fc8\-9d22\-4f3c601ee4dd\.config
+2026-12-03T14:49:27.1201937Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T14:49:27.1219294Z /home/runner/work/_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:27.1224755Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9cd15a7d\-a4bc\-4fc8\-9d22\-4f3c601ee4dd\.config
+2026-12-03T14:49:27.1247393Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T14:49:27.1268385Z /github/runner_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:27.1269844Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9cd15a7d\-a4bc\-4fc8\-9d22\-4f3c601ee4dd\.config
+2026-12-03T14:49:27.1339837Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T14:49:27.1366240Z /github/runner_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config
+2026-12-03T14:49:27.1370430Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9cd15a7d\-a4bc\-4fc8\-9d22\-4f3c601ee4dd\.config
+2026-12-03T14:49:27.1392518Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:49:27.1534731Z Removing credentials config '/home/runner/work/_temp/git-credentials-9cd15a7d-a4bc-4fc8-9d22-4f3c601ee4dd.config'
+2026-12-03T14:49:27.1540358Z ##[endgroup]
+2026-12-03T14:49:27.1726387Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T14:49:27.1726728Z with:
+2026-12-03T14:49:27.1726947Z   python-version: 3.12.16
+2026-12-03T14:49:27.1727201Z   check-latest: false
+2026-12-03T14:49:27.1729352Z   token: ***
+2026-12-03T14:49:27.1729669Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T14:49:27.1730057Z   update-environment: true
+2026-12-03T14:49:27.1730291Z   allow-prereleases: false
+2026-12-03T14:49:27.1730538Z   freethreaded: false
+2026-12-03T14:49:27.1730749Z ##[endgroup]
+2026-12-03T14:49:27.2564375Z ##[group]Installed versions
+2026-12-03T14:49:27.2926198Z Successfully set up CPython (3.12.16)
+2026-12-03T14:49:27.2926940Z ##[endgroup]
+2026-12-03T14:49:27.3041058Z ##[group]Run set -euo pipefail
+2026-12-03T14:49:27.3041471Z [36;1mset -euo pipefail[0m
+2026-12-03T14:49:27.3041769Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-03T14:49:27.3042076Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-03T14:49:27.3042333Z [36;1mimport ast, pathlib, sys[0m
+2026-12-03T14:49:27.3042718Z [36;1mpath = pathlib.Path("carr-library/scripts/qualification/res09/recover_nllb600_metadata.py")[0m
+2026-12-03T14:49:27.3043133Z [36;1mraw = path.read_bytes()[0m
+2026-12-03T14:49:27.3043410Z [36;1massert sys.version_info[:3] == (3, 12, 16)[0m
+2026-12-03T14:49:27.3043757Z [36;1mast.parse(raw, filename=str(path), feature_version=(3, 12))[0m
+2026-12-03T14:49:27.3044065Z [36;1mcompile(raw, str(path), "exec")[0m
+2026-12-03T14:49:27.3044290Z [36;1mPY[0m
+2026-12-03T14:49:27.3044709Z [36;1mpython -I -B -X utf8 carr-library/scripts/qualification/res09/recover_nllb600_metadata.py --output ci-nllb-metadata[0m
+2026-12-03T14:49:27.8728934Z shell: /usr/bin/bash -e {0}
+2026-12-03T14:49:27.8729220Z env:
+2026-12-03T14:49:27.8729654Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:27.8730155Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T14:49:27.8730548Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:27.8730897Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:27.8731225Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:27.8731567Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T14:49:27.8731877Z ##[endgroup]
+2026-12-03T14:49:30.4056809Z NLLB_EXACT_METADATA_BEGIN
+2026-12-03T14:49:30.4064730Z {"checkpoint_acquisition": "NOT_RUN", "conversion": "NOT_RUN", "files": 8, "inference": "NOT_RUN", "inputs": {"README.md": {"authority": "git_blob", "bytes": 7667, "digest": "489890f6973db2448e698120b132fc8e2fcfb304", "measured_sha256": "0964c46d35be00825c73b3a9ca212043b4b4e4f38e18e88c22e4490d31f9f1a3", "payload_acquired": true}, "config.json": {"authority": "git_blob", "bytes": 846, "digest": "91ba54326eccfdb17a06a7d110df3d71f39b84b8", "measured_sha256": "f9b4081d3d108e9d06532ea8d92b932c04ed3a15ff2f87e6982f8e14db51fbc5", "payload_acquired": true}, "generation_config.json": {"authority": "git_blob", "bytes": 189, "digest": "4c6d168201607a22255bee55a6ed092b0e3ed7a1", "measured_sha256": "0bb604cdb8392649176935a447ce994128f170a6908c135a17d0e3dfb8113cb2", "payload_acquired": true}, "pytorch_model.bin": {"authority": "sha256", "bytes": 2460457927, "digest": "c266c2cfd19758b6d09c1fc31ecdf1e485509035f6b51dfe84f1ada83eefcc42", "git_pointer_blob": "15c5444708dfbbcf4666bf483e7c6e22bbb2852d", "payload_acquired": false}, "sentencepiece.bpe.model": {"authority": "sha256", "bytes": 4852054, "digest": "14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a", "git_pointer_blob": "dc2262d3e1d375b235eb71c24119c8e73f85d4ad", "payload_acquired": false}, "special_tokens_map.json": {"authority": "git_blob", "bytes": 3548, "digest": "02fba84e401dd2017999a39cac2c1278591c3a03", "measured_sha256": "992bd4ed610d644d6823081937bcc91bb8878dd556cea4ae5327f2480361330e", "payload_acquired": true}, "tokenizer.json": {"authority": "sha256", "bytes": 17331176, "digest": "e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665", "git_pointer_blob": "c91ed1bb9994f98ddde1204a58cc5f7c5bd386f9", "payload_acquired": false}, "tokenizer_config.json": {"authority": "git_blob", "bytes": 564, "digest": "742aa330eae62f661fe28ff3fdd1d216d1481294", "measured_sha256": "d1aa8c3697d3e35674f97b5b7e9c99d22b010f528e80140257d97316be90d044", "payload_acquired": true}}, "installation": "NOT_RUN", "license_declaration": "CC-BY-NC-4.0", "metadata_sha256": {"revision": "2e17c80b74e1cacfda69c0d599111c4149fc28727bc25a7c9f65ecaf6e50c4e4", "tree": "a1cc0a5673e09627f14c5846cec6c7596a25c5341c5ad745d72b9bd8219354fd"}, "owner_distribution": "NOT_AUTHORIZED_BY_THIS_RECEIPT", "quality": "NOT_REVIEWED", "repository": "facebook/nllb-200-distilled-600M", "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d", "schema": 1, "small_file_bytes_acquired": 12814, "source_urls": {"revision": "https://huggingface.co/api/models/facebook/nllb-200-distilled-600M/revision/f8d333a098d19b4fd9a8b18f94170487ad3f821d", "tree": "https://huggingface.co/api/models/facebook/nllb-200-distilled-600M/tree/f8d333a098d19b4fd9a8b18f94170487ad3f821d"}, "status": "IMMUTABLE_METADATA_PASS", "tokenizer_binary_acquisition": "NOT_RUN", "total_bytes": 2482653971}
+2026-12-03T14:49:30.4071299Z NLLB_EXACT_METADATA_END
+2026-12-03T14:49:30.4071539Z NLLB_MODEL_CARD_BEGIN
+2026-12-03T14:49:30.4071783Z ---
+2026-12-03T14:49:30.4071996Z language:
+2026-12-03T14:49:30.4072200Z - ace
+2026-12-03T14:49:30.4072400Z - acm
+2026-12-03T14:49:30.4072582Z - acq
+2026-12-03T14:49:30.4072753Z - aeb
+2026-12-03T14:49:30.4072980Z - af
+2026-12-03T14:49:30.4073170Z - ajp
+2026-12-03T14:49:30.4073357Z - ak
+2026-12-03T14:49:30.4073619Z - als
+2026-12-03T14:49:30.4073807Z - am
+2026-12-03T14:49:30.4074009Z - apc
+2026-12-03T14:49:30.4074197Z - ar
+2026-12-03T14:49:30.4074378Z - ars
+2026-12-03T14:49:30.4074663Z - ary
+2026-12-03T14:49:30.4074860Z - arz
+2026-12-03T14:49:30.4075054Z - as
+2026-12-03T14:49:30.4075234Z - ast
+2026-12-03T14:49:30.4075402Z - awa
+2026-12-03T14:49:30.4075604Z - ayr
+2026-12-03T14:49:30.4075799Z - azb
+2026-12-03T14:49:30.4076017Z - azj
+2026-12-03T14:49:30.4076197Z - ba
+2026-12-03T14:49:30.4076364Z - bm
+2026-12-03T14:49:30.4076572Z - ban
+2026-12-03T14:49:30.4076768Z - be
+2026-12-03T14:49:30.4076960Z - bem
+2026-12-03T14:49:30.4077146Z - bn
+2026-12-03T14:49:30.4077328Z - bho
+2026-12-03T14:49:30.4077519Z - bjn
+2026-12-03T14:49:30.4077717Z - bo
+2026-12-03T14:49:30.4077881Z - bs
+2026-12-03T14:49:30.4078255Z - bug
+2026-12-03T14:49:30.4078454Z - bg
+2026-12-03T14:49:30.4078659Z - ca
+2026-12-03T14:49:30.4078852Z - ceb
+2026-12-03T14:49:30.4079024Z - cs
+2026-12-03T14:49:30.4079229Z - cjk
+2026-12-03T14:49:30.4079410Z - ckb
+2026-12-03T14:49:30.4079590Z - crh
+2026-12-03T14:49:30.4079798Z - cy
+2026-12-03T14:49:30.4079980Z - da
+2026-12-03T14:49:30.4080178Z - de
+2026-12-03T14:49:30.4080388Z - dik
+2026-12-03T14:49:30.4080570Z - dyu
+2026-12-03T14:49:30.4080777Z - dz
+2026-12-03T14:49:30.4080951Z - el
+2026-12-03T14:49:30.4081142Z - en
+2026-12-03T14:49:30.4081318Z - eo
+2026-12-03T14:49:30.4081483Z - et
+2026-12-03T14:49:30.4081724Z - eu
+2026-12-03T14:49:30.4081940Z - ee
+2026-12-03T14:49:30.4082136Z - fo
+2026-12-03T14:49:30.4082324Z - fj
+2026-12-03T14:49:30.4082506Z - fi
+2026-12-03T14:49:30.4082771Z - fon
+2026-12-03T14:49:30.4082951Z - fr
+2026-12-03T14:49:30.4083131Z - fur
+2026-12-03T14:49:30.4083319Z - fuv
+2026-12-03T14:49:30.4083532Z - gaz
+2026-12-03T14:49:30.4083742Z - gd
+2026-12-03T14:49:30.4083990Z - ga
+2026-12-03T14:49:30.4084327Z - gl
+2026-12-03T14:49:30.4084564Z - gn
+2026-12-03T14:49:30.4084750Z - gu
+2026-12-03T14:49:30.4084987Z - ht
+2026-12-03T14:49:30.4085168Z - ha
+2026-12-03T14:49:30.4085334Z - he
+2026-12-03T14:49:30.4085532Z - hi
+2026-12-03T14:49:30.4085732Z - hne
+2026-12-03T14:49:30.4085947Z - hr
+2026-12-03T14:49:30.4086133Z - hu
+2026-12-03T14:49:30.4086319Z - hy
+2026-12-03T14:49:30.4086536Z - ig
+2026-12-03T14:49:30.4086747Z - ilo
+2026-12-03T14:49:30.4086944Z - id
+2026-12-03T14:49:30.4087144Z - is
+2026-12-03T14:49:30.4087364Z - it
+2026-12-03T14:49:30.4087553Z - jv
+2026-12-03T14:49:30.4087738Z - ja
+2026-12-03T14:49:30.4087927Z - kab
+2026-12-03T14:49:30.4088306Z - kac
+2026-12-03T14:49:30.4088498Z - kam
+2026-12-03T14:49:30.4088688Z - kn
+2026-12-03T14:49:30.4088912Z - ks
+2026-12-03T14:49:30.4089115Z - ka
+2026-12-03T14:49:30.4089338Z - kk
+2026-12-03T14:49:30.4089531Z - kbp
+2026-12-03T14:49:30.4089758Z - kea
+2026-12-03T14:49:30.4089955Z - khk
+2026-12-03T14:49:30.4090152Z - km
+2026-12-03T14:49:30.4090371Z - ki
+2026-12-03T14:49:30.4090575Z - rw
+2026-12-03T14:49:30.4090749Z - ky
+2026-12-03T14:49:30.4090956Z - kmb
+2026-12-03T14:49:30.4091196Z - kmr
+2026-12-03T14:49:30.4091382Z - knc
+2026-12-03T14:49:30.4091605Z - kg
+2026-12-03T14:49:30.4091771Z - ko
+2026-12-03T14:49:30.4092005Z - lo
+2026-12-03T14:49:30.4092207Z - lij
+2026-12-03T14:49:30.4092527Z - li
+2026-12-03T14:49:30.4092760Z - ln
+2026-12-03T14:49:30.4092947Z - lt
+2026-12-03T14:49:30.4093148Z - lmo
+2026-12-03T14:49:30.4093372Z - ltg
+2026-12-03T14:49:30.4093563Z - lb
+2026-12-03T14:49:30.4093772Z - lua
+2026-12-03T14:49:30.4093981Z - lg
+2026-12-03T14:49:30.4094877Z - luo
+2026-12-03T14:49:30.4095104Z - lus
+2026-12-03T14:49:30.4095274Z - lvs
+2026-12-03T14:49:30.4095475Z - mag
+2026-12-03T14:49:30.4095658Z - mai
+2026-12-03T14:49:30.4095843Z - ml
+2026-12-03T14:49:30.4096045Z - mar
+2026-12-03T14:49:30.4096226Z - min
+2026-12-03T14:49:30.4096419Z - mk
+2026-12-03T14:49:30.4096601Z - mt
+2026-12-03T14:49:30.4096803Z - mni
+2026-12-03T14:49:30.4097008Z - mos
+2026-12-03T14:49:30.4097191Z - mi
+2026-12-03T14:49:30.4097379Z - my
+2026-12-03T14:49:30.4097555Z - nl
+2026-12-03T14:49:30.4097718Z - nn
+2026-12-03T14:49:30.4097929Z - nb
+2026-12-03T14:49:30.4098327Z - npi
+2026-12-03T14:49:30.4098528Z - nso
+2026-12-03T14:49:30.4098720Z - nus
+2026-12-03T14:49:30.4098925Z - ny
+2026-12-03T14:49:30.4099142Z - oc
+2026-12-03T14:49:30.4099360Z - ory
+2026-12-03T14:49:30.4099550Z - pag
+2026-12-03T14:49:30.4099839Z - pa
+2026-12-03T14:49:30.4100026Z - pap
+2026-12-03T14:49:30.4100253Z - pbt
+2026-12-03T14:49:30.4100435Z - pes
+2026-12-03T14:49:30.4100606Z - plt
+2026-12-03T14:49:30.4100808Z - pl
+2026-12-03T14:49:30.4100984Z - pt
+2026-12-03T14:49:30.4101204Z - prs
+2026-12-03T14:49:30.4101392Z - quy
+2026-12-03T14:49:30.4101585Z - ro
+2026-12-03T14:49:30.4101783Z - rn
+2026-12-03T14:49:30.4101963Z - ru
+2026-12-03T14:49:30.4102159Z - sg
+2026-12-03T14:49:30.4102346Z - sa
+2026-12-03T14:49:30.4102524Z - sat
+2026-12-03T14:49:30.4102715Z - scn
+2026-12-03T14:49:30.4102897Z - shn
+2026-12-03T14:49:30.4103081Z - si
+2026-12-03T14:49:30.4103281Z - sk
+2026-12-03T14:49:30.4103457Z - sl
+2026-12-03T14:49:30.4103668Z - sm
+2026-12-03T14:49:30.4103840Z - sn
+2026-12-03T14:49:30.4104017Z - sd
+2026-12-03T14:49:30.4104215Z - so
+2026-12-03T14:49:30.4104392Z - st
+2026-12-03T14:49:30.4104569Z - es
+2026-12-03T14:49:30.4104750Z - sc
+2026-12-03T14:49:30.4104943Z - sr
+2026-12-03T14:49:30.4105184Z - ss
+2026-12-03T14:49:30.4105372Z - su
+2026-12-03T14:49:30.4105548Z - sv
+2026-12-03T14:49:30.4105754Z - swh
+2026-12-03T14:49:30.4105980Z - szl
+2026-12-03T14:49:30.4106173Z - ta
+2026-12-03T14:49:30.4106351Z - taq
+2026-12-03T14:49:30.4106520Z - tt
+2026-12-03T14:49:30.4106723Z - te
+2026-12-03T14:49:30.4106920Z - tg
+2026-12-03T14:49:30.4107097Z - tl
+2026-12-03T14:49:30.4107281Z - th
+2026-12-03T14:49:30.4107456Z - ti
+2026-12-03T14:49:30.4107642Z - tpi
+2026-12-03T14:49:30.4107836Z - tn
+2026-12-03T14:49:30.4108042Z - ts
+2026-12-03T14:49:30.4108368Z - tk
+2026-12-03T14:49:30.4108559Z - tum
+2026-12-03T14:49:30.4108755Z - tr
+2026-12-03T14:49:30.4108955Z - tw
+2026-12-03T14:49:30.4109123Z - tzm
+2026-12-03T14:49:30.4109322Z - ug
+2026-12-03T14:49:30.4109500Z - uk
+2026-12-03T14:49:30.4109677Z - umb
+2026-12-03T14:49:30.4109878Z - ur
+2026-12-03T14:49:30.4110062Z - uzn
+2026-12-03T14:49:30.4110249Z - vec
+2026-12-03T14:49:30.4110454Z - vi
+2026-12-03T14:49:30.4110653Z - war
+2026-12-03T14:49:30.4110864Z - wo
+2026-12-03T14:49:30.4111048Z - xh
+2026-12-03T14:49:30.4111246Z - ydd
+2026-12-03T14:49:30.4111464Z - yo
+2026-12-03T14:49:30.4111644Z - yue
+2026-12-03T14:49:30.4111847Z - zh
+2026-12-03T14:49:30.4112026Z - zsm
+2026-12-03T14:49:30.4112214Z - zu
+2026-12-03T14:49:30.4112306Z 
+2026-12-03T14:49:30.4116209Z language_details: "ace_Arab, ace_Latn, acm_Arab, acq_Arab, aeb_Arab, afr_Latn, ajp_Arab, aka_Latn, amh_Ethi, apc_Arab, arb_Arab, ars_Arab, ary_Arab, arz_Arab, asm_Beng, ast_Latn, awa_Deva, ayr_Latn, azb_Arab, azj_Latn, bak_Cyrl, bam_Latn, ban_Latn,bel_Cyrl, bem_Latn, ben_Beng, bho_Deva, bjn_Arab, bjn_Latn, bod_Tibt, bos_Latn, bug_Latn, bul_Cyrl, cat_Latn, ceb_Latn, ces_Latn, cjk_Latn, ckb_Arab, crh_Latn, cym_Latn, dan_Latn, deu_Latn, dik_Latn, dyu_Latn, dzo_Tibt, ell_Grek, eng_Latn, epo_Latn, est_Latn, eus_Latn, ewe_Latn, fao_Latn, pes_Arab, fij_Latn, fin_Latn, fon_Latn, fra_Latn, fur_Latn, fuv_Latn, gla_Latn, gle_Latn, glg_Latn, grn_Latn, guj_Gujr, hat_Latn, hau_Latn, heb_Hebr, hin_Deva, hne_Deva, hrv_Latn, hun_Latn, hye_Armn, ibo_Latn, ilo_Latn, ind_Latn, isl_Latn, ita_Latn, jav_Latn, jpn_Jpan, kab_Latn, kac_Latn, kam_Latn, kan_Knda, kas_Arab, kas_Deva, kat_Geor, knc_Arab, knc_Latn, kaz_Cyrl, kbp_Latn, kea_Latn, khm_Khmr, kik_Latn, kin_Latn, kir_Cyrl, kmb_Latn, kon_Latn, kor_Hang, kmr_Latn, lao_Laoo, lvs_Latn, lij_Latn, lim_Latn, lin_Latn, lit_Latn, lmo_Latn, ltg_Latn, ltz_Latn, lua_Latn, lug_Latn, luo_Latn, lus_Latn, mag_Deva, mai_Deva, mal_Mlym, mar_Deva, min_Latn, mkd_Cyrl, plt_Latn, mlt_Latn, mni_Beng, khk_Cyrl, mos_Latn, mri_Latn, zsm_Latn, mya_Mymr, nld_Latn, nno_Latn, nob_Latn, npi_Deva, nso_Latn, nus_Latn, nya_Latn, oci_Latn, gaz_Latn, ory_Orya, pag_Latn, pan_Guru, pap_Latn, pol_Latn, por_Latn, prs_Arab, pbt_Arab, quy_Latn, ron_Latn, run_Latn, rus_Cyrl, sag_Latn, san_Deva, sat_Beng, scn_Latn, shn_Mymr, sin_Sinh, slk_Latn, slv_Latn, smo_Latn, sna_Latn, snd_Arab, som_Latn, sot_Latn, spa_Latn, als_Latn, srd_Latn, srp_Cyrl, ssw_Latn, sun_Latn, swe_Latn, swh_Latn, szl_Latn, tam_Taml, tat_Cyrl, tel_Telu, tgk_Cyrl, tgl_Latn, tha_Thai, tir_Ethi, taq_Latn, taq_Tfng, tpi_Latn, tsn_Latn, tso_Latn, tuk_Latn, tum_Latn, tur_Latn, twi_Latn, tzm_Tfng, uig_Arab, ukr_Cyrl, umb_Latn, urd_Arab, uzn_Latn, vec_Latn, vie_Latn, war_Latn, wol_Latn, xho_Latn, ydd_Hebr, yor_Latn, yue_Hant, zho_Hans, zho_Hant, zul_Latn"
+2026-12-03T14:49:30.4120422Z 
+2026-12-03T14:49:30.4120547Z pipeline_tag: translation
+2026-12-03T14:49:30.4120772Z tags:
+2026-12-03T14:49:30.4120970Z - nllb
+2026-12-03T14:49:30.4121179Z license: "cc-by-nc-4.0"
+2026-12-03T14:49:30.4121403Z datasets:
+2026-12-03T14:49:30.4121622Z - flores-200
+2026-12-03T14:49:30.4121819Z metrics:
+2026-12-03T14:49:30.4122001Z - bleu
+2026-12-03T14:49:30.4122196Z - spbleu
+2026-12-03T14:49:30.4122398Z - chrf++
+2026-12-03T14:49:30.4122628Z inference: false
+2026-12-03T14:49:30.4122830Z ---
+2026-12-03T14:49:30.4122921Z 
+2026-12-03T14:49:30.4123024Z # NLLB-200
+2026-12-03T14:49:30.4123129Z 
+2026-12-03T14:49:30.4123297Z This is the model card of NLLB-200's distilled 600M variant.
+2026-12-03T14:49:30.4123528Z 
+2026-12-03T14:49:30.4123777Z Here are the [metrics](https://tinyurl.com/nllb200densedst600mmetrics) for that particular checkpoint.
+2026-12-03T14:49:30.4124103Z 
+2026-12-03T14:49:30.4124751Z - Information about training algorithms, parameters, fairness constraints or other applied approaches, and features. The exact training algorithm, data and the strategies to handle data imbalances for high and low resource languages that were used to train NLLB-200 is described in the paper.
+2026-12-03T14:49:30.4125790Z - Paper or other resource for more information NLLB Team et al, No Language Left Behind: Scaling Human-Centered Machine Translation, Arxiv, 2022
+2026-12-03T14:49:30.4126256Z - License: CC-BY-NC
+2026-12-03T14:49:30.4126629Z - Where to send questions or comments about the model: https://github.com/facebookresearch/fairseq/issues
+2026-12-03T14:49:30.4126956Z 
+2026-12-03T14:49:30.4126960Z 
+2026-12-03T14:49:30.4126963Z 
+2026-12-03T14:49:30.4127046Z ## Intended Use
+2026-12-03T14:49:30.4128027Z - Primary intended uses: NLLB-200 is a machine translation model primarily intended for research in machine translation, - especially for low-resource languages. It allows for single sentence translation among 200 languages. Information on how to - use the model can be found in Fairseq code repository along with the training code and references to evaluation and training data.
+2026-12-03T14:49:30.4129300Z - Primary intended users: Primary users are researchers and machine translation research community.
+2026-12-03T14:49:30.4130780Z - Out-of-scope use cases: NLLB-200 is a research model and is not released for production deployment. NLLB-200 is trained on general domain text data and is not intended to be used with domain specific texts, such as medical domain or legal domain. The model is not intended to be used for document translation. The model was trained with input lengths not exceeding 512 tokens, therefore translating longer sequences might result in quality degradation. NLLB-200 translations can not be used as certified translations. 
+2026-12-03T14:49:30.4131974Z 
+2026-12-03T14:49:30.4132101Z ## Metrics
+2026-12-03T14:49:30.4133135Z • Model performance measures: NLLB-200 model was evaluated using BLEU, spBLEU, and chrF++ metrics widely adopted by machine translation community. Additionally, we performed human evaluation with the XSTS protocol and measured the toxicity of the generated translations.
+2026-12-03T14:49:30.4133795Z 
+2026-12-03T14:49:30.4133835Z 
+2026-12-03T14:49:30.4133916Z ## Evaluation Data
+2026-12-03T14:49:30.4134175Z - Datasets: Flores-200 dataset is described in Section 4
+2026-12-03T14:49:30.4134587Z - Motivation: We used Flores-200 as it provides full evaluation coverage of the languages in NLLB-200
+2026-12-03T14:49:30.4135101Z - Preprocessing: Sentence-split raw text data was preprocessed using SentencePiece. The
+2026-12-03T14:49:30.4135517Z SentencePiece model is released along with NLLB-200.
+2026-12-03T14:49:30.4135703Z 
+2026-12-03T14:49:30.4135814Z ## Training Data
+2026-12-03T14:49:30.4136663Z • We used parallel multilingual data from a variety of sources to train the model. We provide detailed report on data selection and construction process in Section 5 in the paper. We also used monolingual data constructed from Common Crawl. We provide more details in Section 5.2.
+2026-12-03T14:49:30.4137364Z 
+2026-12-03T14:49:30.4137469Z ## Ethical Considerations
+2026-12-03T14:49:30.4141247Z • In this work, we took a reflexive approach in technological development to ensure that we prioritize human users and minimize risks that could be transferred to them. While we reflect on our ethical considerations throughout the article, here are some additional points to highlight. For one, many languages chosen for this study are low-resource languages, with a heavy emphasis on African languages. While quality translation could improve education and information access in many in these communities, such an access could also make groups with lower levels of digital literacy more vulnerable to misinformation or online scams. The latter scenarios could arise if bad actors misappropriate our work for nefarious activities, which we conceive as an example of unintended use. Regarding data acquisition, the training data used for model development were mined from various publicly available sources on the web. Although we invested heavily in data cleaning, personally identifiable information may not be entirely eliminated. Finally, although we did our best to optimize for translation quality, mistranslations produced by the model could remain. Although the odds are low, this could have adverse impact on those who rely on these translations to make important decisions (particularly when related to health and safety).
+2026-12-03T14:49:30.4144308Z 
+2026-12-03T14:49:30.4144436Z ## Caveats and Recommendations
+2026-12-03T14:49:30.4145237Z • Our model has been tested on the Wikimedia domain with limited investigation on other domains supported in NLLB-MD. In addition, the supported languages may have variations that our model is not capturing. Users should make appropriate assessments.
+2026-12-03T14:49:30.4145834Z 
+2026-12-03T14:49:30.4145942Z ## Carbon Footprint Details
+2026-12-03T14:49:30.4146296Z • The carbon dioxide (CO2e) estimate is reported in Section 8.8.
+2026-12-03T14:49:30.4146674Z NLLB_MODEL_CARD_END
+2026-12-03T14:49:30.4220898Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T14:49:30.4221289Z with:
+2026-12-03T14:49:30.4221522Z   name: resonance-nllb600-immutable-metadata
+2026-12-03T14:49:30.4221789Z   path: ci-nllb-metadata/
+2026-12-03T14:49:30.4222043Z   if-no-files-found: error
+2026-12-03T14:49:30.4222312Z   retention-days: 7
+2026-12-03T14:49:30.4222541Z   compression-level: 6
+2026-12-03T14:49:30.4222757Z   overwrite: false
+2026-12-03T14:49:30.4222963Z   include-hidden-files: false
+2026-12-03T14:49:30.4223215Z   archive: true
+2026-12-03T14:49:30.4223409Z env:
+2026-12-03T14:49:30.4223670Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:30.4224036Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T14:49:30.4224408Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:30.4224775Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:30.4225191Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T14:49:30.4225548Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T14:49:30.4225834Z ##[endgroup]
+2026-12-03T14:49:30.5289289Z With the provided path, there will be 8 files uploaded
+2026-12-03T14:49:30.5309184Z Artifact name is valid!
+2026-12-03T14:49:30.5309602Z Root directory input is valid!
+2026-12-03T14:49:31.0249142Z Uploading artifact: resonance-nllb600-immutable-metadata.zip
+2026-12-03T14:49:31.0276099Z Beginning upload of artifact content to blob storage
+2026-12-03T14:49:31.4225955Z Uploaded bytes 11486
+2026-12-03T14:49:31.5108396Z Finished uploading artifact content to blob storage!
+2026-12-03T14:49:31.5109112Z SHA256 digest of uploaded artifact is 472efe7e27634de2282a53b65a583a9260d1b57153816071777c8ccf8884933e
+2026-12-03T14:49:31.5109993Z Finalizing artifact upload
+2026-12-03T14:49:32.1167782Z Artifact resonance-nllb600-immutable-metadata successfully finalized. Artifact ID 15734719289
+2026-12-03T14:49:32.1168872Z Artifact resonance-nllb600-immutable-metadata has been successfully uploaded! Final size is 11486 bytes. Artifact ID is 15734719289
+2026-12-03T14:49:32.1170952Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47130918709/artifacts/15734719289
+2026-12-03T14:49:32.1303473Z Post job cleanup.
+2026-12-03T14:49:32.2236300Z Post job cleanup.
+2026-12-03T14:49:32.2914700Z [command]/usr/bin/git version
+2026-12-03T14:49:32.2944269Z git version 2.56.1
+2026-12-03T14:49:32.2966435Z Temporarily overriding HOME='/home/runner/work/_temp/7d5cbc63-c233-4bf2-8ae7-261b54ade8b4' before making global git config changes
+2026-12-03T14:49:32.2967545Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:49:32.2969223Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T14:49:32.2993497Z Removing SSH command configuration
+2026-12-03T14:49:32.2997615Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:49:32.3020978Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T14:49:32.3181475Z Removing HTTP extra header
+2026-12-03T14:49:32.3184960Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:49:32.3216875Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T14:49:32.3403871Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:49:32.3411037Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:49:32.3433087Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T14:49:32.3712884Z Cleaning up orphan processes

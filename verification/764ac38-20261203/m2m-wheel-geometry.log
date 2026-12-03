@@ -1,0 +1,571 @@
+﻿2026-12-03T13:47:45.2571167Z Current runner version: '2.338.2'
+2026-12-03T13:47:45.2593198Z ##[group]Runner Image Provisioner
+2026-12-03T13:47:45.2593847Z Hosted Compute Agent
+2026-12-03T13:47:45.2594322Z Version: 20261111.635
+2026-12-03T13:47:45.2594820Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T13:47:45.2595307Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T13:47:45.2595829Z Worker ID: {ad3f0acf-11dc-4263-82f3-f4cdf463ffb9}
+2026-12-03T13:47:45.2596300Z Region: centralus
+2026-12-03T13:47:45.2596708Z Cloud: Azure
+2026-12-03T13:47:45.2597125Z ##[endgroup]
+2026-12-03T13:47:45.2598065Z ##[group]Operating System
+2026-12-03T13:47:45.2598518Z Ubuntu
+2026-12-03T13:47:45.2598869Z 24.04.5
+2026-12-03T13:47:45.2599209Z LTS
+2026-12-03T13:47:45.2599645Z ##[endgroup]
+2026-12-03T13:47:45.2600013Z ##[group]Runner Image
+2026-12-03T13:47:45.2600828Z Image: ubuntu-24.04
+2026-12-03T13:47:45.2601213Z Version: 20261122.23.1
+2026-12-03T13:47:45.2602142Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T13:47:45.2603288Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T13:47:45.2604039Z ##[endgroup]
+2026-12-03T13:47:45.2604759Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T13:47:45.2606548Z Contents: read
+2026-12-03T13:47:45.2606936Z Metadata: read
+2026-12-03T13:47:45.2607300Z ##[endgroup]
+2026-12-03T13:47:45.2609336Z Secret source: Actions
+2026-12-03T13:47:45.2609976Z Cache mode: write
+2026-12-03T13:47:45.2610601Z Prepare workflow directory
+2026-12-03T13:47:45.2875298Z Prepare all required actions
+2026-12-03T13:47:45.2945662Z Getting action download info
+2026-12-03T13:47:45.6759187Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T13:47:45.7756814Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T13:47:45.8772532Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T13:47:46.0520636Z Complete job name: exact-wheel-inventory
+2026-12-03T13:47:46.1141908Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T13:47:46.1142546Z with:
+2026-12-03T13:47:46.1142840Z   persist-credentials: false
+2026-12-03T13:47:46.1143393Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:46.1146036Z   token: ***
+2026-12-03T13:47:46.1146306Z   ssh-strict: true
+2026-12-03T13:47:46.1146587Z   ssh-user: git
+2026-12-03T13:47:46.1146862Z   clean: true
+2026-12-03T13:47:46.1147162Z   sparse-checkout-cone-mode: true
+2026-12-03T13:47:46.1147496Z   fetch-depth: 1
+2026-12-03T13:47:46.1147791Z   fetch-tags: false
+2026-12-03T13:47:46.1148097Z   show-progress: true
+2026-12-03T13:47:46.1148389Z   lfs: false
+2026-12-03T13:47:46.1148654Z   submodules: false
+2026-12-03T13:47:46.1148946Z   set-safe-directory: true
+2026-12-03T13:47:46.1149307Z   allow-unsafe-pr-checkout: false
+2026-12-03T13:47:46.1149744Z ##[endgroup]
+2026-12-03T13:47:46.3312046Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:46.3314485Z ##[group]Getting Git version info
+2026-12-03T13:47:46.3315288Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T13:47:46.3316404Z [command]/usr/bin/git version
+2026-12-03T13:47:46.3409325Z git version 2.56.1
+2026-12-03T13:47:46.3427585Z ##[endgroup]
+2026-12-03T13:47:46.3437649Z Temporarily overriding HOME='/home/runner/work/_temp/0c80b10b-ab3f-4bab-bea8-053973c2255c' before making global git config changes
+2026-12-03T13:47:46.3439226Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:47:46.3444524Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:47:46.3494175Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T13:47:46.3498348Z ##[group]Determining repository object format
+2026-12-03T13:47:46.3499537Z ##[endgroup]
+2026-12-03T13:47:46.3500310Z ##[group]Initializing the repository
+2026-12-03T13:47:46.3504375Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:47:46.3607709Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T13:47:46.3608518Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T13:47:46.3609110Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T13:47:46.3609823Z hint: call:
+2026-12-03T13:47:46.3610202Z hint:
+2026-12-03T13:47:46.3610713Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T13:47:46.3611312Z hint:
+2026-12-03T13:47:46.3611869Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T13:47:46.3613005Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T13:47:46.3613750Z hint:
+2026-12-03T13:47:46.3614173Z hint: 	git branch -m <name>
+2026-12-03T13:47:46.3614466Z hint:
+2026-12-03T13:47:46.3614870Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T13:47:46.3615847Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T13:47:46.3623858Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:46.3724066Z ##[endgroup]
+2026-12-03T13:47:46.3725043Z ##[group]Disabling automatic garbage collection
+2026-12-03T13:47:46.3726041Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T13:47:46.3768769Z ##[endgroup]
+2026-12-03T13:47:46.3770173Z ##[group]Setting up auth
+2026-12-03T13:47:46.3770912Z Removing SSH command configuration
+2026-12-03T13:47:46.3777498Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:47:46.3826850Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:47:46.4156499Z Removing HTTP extra header
+2026-12-03T13:47:46.4162173Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:47:46.4210209Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:47:46.4420422Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:47:46.4424591Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:47:46.4466235Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:47:46.4678908Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T13:47:46.4728962Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:46.4770559Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:46.4813853Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:46.4856777Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:46.4898074Z ##[endgroup]
+2026-12-03T13:47:46.4898871Z ##[group]Fetching the repository
+2026-12-03T13:47:46.4904424Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +67418652ada17b60deb4bb887f7143494211221c:refs/remotes/origin/resonance/m2m-wheel-inventory-20261203-764ac38
+2026-12-03T13:47:48.0997959Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:47:48.1000855Z  * [new ref]         67418652ada17b60deb4bb887f7143494211221c -> origin/resonance/m2m-wheel-inventory-20261203-764ac38
+2026-12-03T13:47:48.1005462Z [command]/usr/bin/git branch --list --remote origin/resonance/m2m-wheel-inventory-20261203-764ac38
+2026-12-03T13:47:48.1051801Z   origin/resonance/m2m-wheel-inventory-20261203-764ac38
+2026-12-03T13:47:48.1060577Z [command]/usr/bin/git rev-parse refs/remotes/origin/resonance/m2m-wheel-inventory-20261203-764ac38
+2026-12-03T13:47:48.1098483Z 67418652ada17b60deb4bb887f7143494211221c
+2026-12-03T13:47:48.1102321Z ##[endgroup]
+2026-12-03T13:47:48.1103470Z ##[group]Determining the checkout info
+2026-12-03T13:47:48.1104827Z ##[endgroup]
+2026-12-03T13:47:48.1107550Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T13:47:48.1202764Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T13:47:48.1249144Z ##[group]Checking out the ref
+2026-12-03T13:47:48.1253394Z [command]/usr/bin/git checkout --progress --force -B resonance/m2m-wheel-inventory-20261203-764ac38 refs/remotes/origin/resonance/m2m-wheel-inventory-20261203-764ac38
+2026-12-03T13:47:48.3247333Z Switched to a new branch 'resonance/m2m-wheel-inventory-20261203-764ac38'
+2026-12-03T13:47:48.3250476Z branch 'resonance/m2m-wheel-inventory-20261203-764ac38' set up to track 'origin/resonance/m2m-wheel-inventory-20261203-764ac38'.
+2026-12-03T13:47:48.3264195Z ##[endgroup]
+2026-12-03T13:47:48.3319587Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T13:47:48.3359337Z 67418652ada17b60deb4bb887f7143494211221c
+2026-12-03T13:47:48.3368405Z ##[group]Removing auth
+2026-12-03T13:47:48.3369191Z Removing SSH command configuration
+2026-12-03T13:47:48.3371462Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:47:48.3417582Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:47:48.3637216Z Removing HTTP extra header
+2026-12-03T13:47:48.3639506Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:47:48.3683938Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:47:48.3895906Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:47:48.3897451Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:47:48.3939329Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T13:47:48.3941281Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T13:47:48.3943207Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T13:47:48.3944270Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T13:47:48.3948275Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T13:47:48.3984468Z /home/runner/work/_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:48.3995588Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-78f72637\-f9f4\-42e4\-acca\-59f049664a1b\.config
+2026-12-03T13:47:48.4046937Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T13:47:48.4080807Z /home/runner/work/_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:48.4090444Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-78f72637\-f9f4\-42e4\-acca\-59f049664a1b\.config
+2026-12-03T13:47:48.4135411Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T13:47:48.4170626Z /github/runner_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:48.4178693Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-78f72637\-f9f4\-42e4\-acca\-59f049664a1b\.config
+2026-12-03T13:47:48.4226852Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T13:47:48.4262404Z /github/runner_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config
+2026-12-03T13:47:48.4272148Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-78f72637\-f9f4\-42e4\-acca\-59f049664a1b\.config
+2026-12-03T13:47:48.4320019Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:47:48.4536372Z Removing credentials config '/home/runner/work/_temp/git-credentials-78f72637-f9f4-42e4-acca-59f049664a1b.config'
+2026-12-03T13:47:48.4544178Z ##[endgroup]
+2026-12-03T13:47:48.4918823Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T13:47:48.4919782Z with:
+2026-12-03T13:47:48.4920265Z   python-version: 3.12.16
+2026-12-03T13:47:48.4920842Z   check-latest: false
+2026-12-03T13:47:48.4927006Z   token: ***
+2026-12-03T13:47:48.4927787Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T13:47:48.4928772Z   update-environment: true
+2026-12-03T13:47:48.4929379Z   allow-prereleases: false
+2026-12-03T13:47:48.4929954Z   freethreaded: false
+2026-12-03T13:47:48.4930485Z ##[endgroup]
+2026-12-03T13:47:48.5776268Z ##[group]Installed versions
+2026-12-03T13:47:48.5799981Z Successfully set up CPython (3.12.16)
+2026-12-03T13:47:48.5801566Z ##[endgroup]
+2026-12-03T13:47:48.5995722Z ##[group]Run set -euo pipefail
+2026-12-03T13:47:48.5996790Z [36;1mset -euo pipefail[0m
+2026-12-03T13:47:48.5997808Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-03T13:47:48.5999915Z [36;1mpython -I -B -X utf8 carr-library/scripts/qualification/res09/recover_m2m100_wheel_inventory.py --output ci-results[0m
+2026-12-03T13:47:48.6071542Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T13:47:48.6072785Z env:
+2026-12-03T13:47:48.6073847Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:48.6075364Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T13:47:48.6076907Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:48.6078269Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:48.6079645Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:48.6081104Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T13:47:48.6082294Z ##[endgroup]
+2026-12-03T13:47:56.1134463Z EXACT_WHEEL_INVENTORY_BEGIN
+2026-12-03T13:47:56.1134842Z {
+2026-12-03T13:47:56.1135117Z   "conversion": "NOT_RUN",
+2026-12-03T13:47:56.1135406Z   "distributions": 27,
+2026-12-03T13:47:56.1135667Z   "inference": "NOT_RUN",
+2026-12-03T13:47:56.1136030Z   "input_auditor_git_blob": "ad4390eed376bf2c810b1861414c50900f4aa0ba",
+2026-12-03T13:47:56.1136357Z   "installation": "NOT_RUN",
+2026-12-03T13:47:56.1136533Z   "lock_bytes": 266054507,
+2026-12-03T13:47:56.1136818Z   "lock_sha256": "962b8a2135d2a31c0d9047efede46365a5f009e213eda993d7c0903df86f69fc",
+2026-12-03T13:47:56.1137110Z   "original_constants": {
+2026-12-03T13:47:56.1137646Z     "archive_members": 18045,
+2026-12-03T13:47:56.1137824Z     "expanded_bytes": 969242128
+2026-12-03T13:47:56.1137988Z   },
+2026-12-03T13:47:56.1138122Z   "schema": 1,
+2026-12-03T13:47:56.1138304Z   "status": "EXACT_PINNED_WHEEL_INVENTORY_MEASURED",
+2026-12-03T13:47:56.1138506Z   "totals": {
+2026-12-03T13:47:56.1138666Z     "archive_members": 18774,
+2026-12-03T13:47:56.1138837Z     "bytes": 266054507,
+2026-12-03T13:47:56.1138992Z     "directory_members": 729,
+2026-12-03T13:47:56.1139169Z     "expanded_bytes": 969242128,
+2026-12-03T13:47:56.1139359Z     "regular_file_members": 18045
+2026-12-03T13:47:56.1139530Z   },
+2026-12-03T13:47:56.1139659Z   "wheels": [
+2026-12-03T13:47:56.1139801Z     {
+2026-12-03T13:47:56.1139946Z       "archive_members": 12,
+2026-12-03T13:47:56.1140117Z       "bytes": 127913,
+2026-12-03T13:47:56.1140273Z       "directory_members": 0,
+2026-12-03T13:47:56.1140446Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1140635Z       "expanded_bytes": 232408,
+2026-12-03T13:47:56.1140953Z       "filename": "certifi-2026.11.20-py3-none-any.whl",
+2026-12-03T13:47:56.1141172Z       "name": "certifi",
+2026-12-03T13:47:56.1141329Z       "regular_file_members": 12,
+2026-12-03T13:47:56.1141588Z       "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+2026-12-03T13:47:56.1141857Z       "version": "2026.11.20"
+2026-12-03T13:47:56.1142017Z     },
+2026-12-03T13:47:56.1142142Z     {
+2026-12-03T13:47:56.1142276Z       "archive_members": 25,
+2026-12-03T13:47:56.1142426Z       "bytes": 257134,
+2026-12-03T13:47:56.1142579Z       "directory_members": 4,
+2026-12-03T13:47:56.1142753Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1143142Z       "expanded_bytes": 719023,
+2026-12-03T13:47:56.1143535Z       "filename": "charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+2026-12-03T13:47:56.1143898Z       "name": "charset-normalizer",
+2026-12-03T13:47:56.1144082Z       "regular_file_members": 21,
+2026-12-03T13:47:56.1144360Z       "sha256": "e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6",
+2026-12-03T13:47:56.1144638Z       "version": "3.5.3"
+2026-12-03T13:47:56.1144790Z     },
+2026-12-03T13:47:56.1144915Z     {
+2026-12-03T13:47:56.1145046Z       "archive_members": 43,
+2026-12-03T13:47:56.1145414Z       "bytes": 28286650,
+2026-12-03T13:47:56.1145586Z       "directory_members": 7,
+2026-12-03T13:47:56.1145760Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1145952Z       "expanded_bytes": 88844045,
+2026-12-03T13:47:56.1146250Z       "filename": "ctranslate2-4.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T13:47:56.1146548Z       "name": "ctranslate2",
+2026-12-03T13:47:56.1146709Z       "regular_file_members": 36,
+2026-12-03T13:47:56.1146975Z       "sha256": "18fe1f6a241265b1269ad087f613d7b0fc0d8aac44b3e6eeb36285339918e336",
+2026-12-03T13:47:56.1147252Z       "version": "4.9.1"
+2026-12-03T13:47:56.1147405Z     },
+2026-12-03T13:47:56.1147543Z     {
+2026-12-03T13:47:56.1147680Z       "archive_members": 76,
+2026-12-03T13:47:56.1147840Z       "bytes": 244905,
+2026-12-03T13:47:56.1147995Z       "directory_members": 0,
+2026-12-03T13:47:56.1148170Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1148355Z       "expanded_bytes": 1128558,
+2026-12-03T13:47:56.1148582Z       "filename": "filelock-4.3.2-py3-none-any.whl",
+2026-12-03T13:47:56.1148946Z       "name": "filelock",
+2026-12-03T13:47:56.1149135Z       "regular_file_members": 76,
+2026-12-03T13:47:56.1149404Z       "sha256": "02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b",
+2026-12-03T13:47:56.1150828Z       "version": "4.3.2"
+2026-12-03T13:47:56.1150964Z     },
+2026-12-03T13:47:56.1151073Z     {
+2026-12-03T13:47:56.1151191Z       "archive_members": 62,
+2026-12-03T13:47:56.1151338Z       "bytes": 221738,
+2026-12-03T13:47:56.1151494Z       "directory_members": 0,
+2026-12-03T13:47:56.1151671Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1151868Z       "expanded_bytes": 810582,
+2026-12-03T13:47:56.1152192Z       "filename": "fsspec-2026.9.0-py3-none-any.whl",
+2026-12-03T13:47:56.1152380Z       "name": "fsspec",
+2026-12-03T13:47:56.1152525Z       "regular_file_members": 62,
+2026-12-03T13:47:56.1152761Z       "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+2026-12-03T13:47:56.1153182Z       "version": "2026.9.0"
+2026-12-03T13:47:56.1153322Z     },
+2026-12-03T13:47:56.1153436Z     {
+2026-12-03T13:47:56.1153556Z       "archive_members": 7,
+2026-12-03T13:47:56.1153697Z       "bytes": 4292483,
+2026-12-03T13:47:56.1153837Z       "directory_members": 0,
+2026-12-03T13:47:56.1153994Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1154173Z       "expanded_bytes": 11727276,
+2026-12-03T13:47:56.1154422Z       "filename": "hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+2026-12-03T13:47:56.1154675Z       "name": "hf-xet",
+2026-12-03T13:47:56.1154822Z       "regular_file_members": 7,
+2026-12-03T13:47:56.1155058Z       "sha256": "29dab7c904cd1914a0439c6e1306c12c7497c8bd32290fbe563ebf51ca4b6d6d",
+2026-12-03T13:47:56.1155296Z       "version": "1.8.0"
+2026-12-03T13:47:56.1155434Z     },
+2026-12-03T13:47:56.1155545Z     {
+2026-12-03T13:47:56.1155664Z       "archive_members": 170,
+2026-12-03T13:47:56.1155811Z       "bytes": 566395,
+2026-12-03T13:47:56.1155954Z       "directory_members": 0,
+2026-12-03T13:47:56.1156114Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1156279Z       "expanded_bytes": 2255791,
+2026-12-03T13:47:56.1156465Z       "filename": "huggingface_hub-0.36.2-py3-none-any.whl",
+2026-12-03T13:47:56.1156668Z       "name": "huggingface-hub",
+2026-12-03T13:47:56.1156826Z       "regular_file_members": 170,
+2026-12-03T13:47:56.1157060Z       "sha256": "48f0c8eac16145dfce371e9d2d7772854a4f591bcb56c9cf548accf531d54270",
+2026-12-03T13:47:56.1157295Z       "version": "0.36.2"
+2026-12-03T13:47:56.1157426Z     },
+2026-12-03T13:47:56.1157541Z     {
+2026-12-03T13:47:56.1157661Z       "archive_members": 16,
+2026-12-03T13:47:56.1157814Z       "bytes": 69583,
+2026-12-03T13:47:56.1157959Z       "directory_members": 0,
+2026-12-03T13:47:56.1158112Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1158280Z       "expanded_bytes": 342091,
+2026-12-03T13:47:56.1158456Z       "filename": "idna-3.20-py3-none-any.whl",
+2026-12-03T13:47:56.1158755Z       "name": "idna",
+2026-12-03T13:47:56.1158898Z       "regular_file_members": 16,
+2026-12-03T13:47:56.1159133Z       "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+2026-12-03T13:47:56.1159364Z       "version": "3.20"
+2026-12-03T13:47:56.1159496Z     },
+2026-12-03T13:47:56.1159610Z     {
+2026-12-03T13:47:56.1159727Z       "archive_members": 31,
+2026-12-03T13:47:56.1159876Z       "bytes": 134899,
+2026-12-03T13:47:56.1160015Z       "directory_members": 0,
+2026-12-03T13:47:56.1160169Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1160338Z       "expanded_bytes": 496892,
+2026-12-03T13:47:56.1160512Z       "filename": "jinja2-3.1.6-py3-none-any.whl",
+2026-12-03T13:47:56.1160699Z       "name": "jinja2",
+2026-12-03T13:47:56.1160848Z       "regular_file_members": 31,
+2026-12-03T13:47:56.1161088Z       "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+2026-12-03T13:47:56.1161329Z       "version": "3.1.6"
+2026-12-03T13:47:56.1161464Z     },
+2026-12-03T13:47:56.1161583Z     {
+2026-12-03T13:47:56.1161704Z       "archive_members": 14,
+2026-12-03T13:47:56.1161847Z       "bytes": 22985,
+2026-12-03T13:47:56.1162000Z       "directory_members": 3,
+2026-12-03T13:47:56.1162172Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1162338Z       "expanded_bytes": 67294,
+2026-12-03T13:47:56.1162655Z       "filename": "markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T13:47:56.1163182Z       "name": "markupsafe",
+2026-12-03T13:47:56.1163337Z       "regular_file_members": 11,
+2026-12-03T13:47:56.1163570Z       "sha256": "8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581",
+2026-12-03T13:47:56.1163906Z       "version": "3.0.4"
+2026-12-03T13:47:56.1164047Z     },
+2026-12-03T13:47:56.1164159Z     {
+2026-12-03T13:47:56.1164291Z       "archive_members": 92,
+2026-12-03T13:47:56.1164449Z       "bytes": 536198,
+2026-12-03T13:47:56.1164589Z       "directory_members": 0,
+2026-12-03T13:47:56.1164767Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1164949Z       "expanded_bytes": 1950197,
+2026-12-03T13:47:56.1165137Z       "filename": "mpmath-1.3.0-py3-none-any.whl",
+2026-12-03T13:47:56.1165334Z       "name": "mpmath",
+2026-12-03T13:47:56.1165480Z       "regular_file_members": 92,
+2026-12-03T13:47:56.1165734Z       "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+2026-12-03T13:47:56.1165985Z       "version": "1.3.0"
+2026-12-03T13:47:56.1166124Z     },
+2026-12-03T13:47:56.1166238Z     {
+2026-12-03T13:47:56.1166368Z       "archive_members": 604,
+2026-12-03T13:47:56.1166526Z       "bytes": 2142205,
+2026-12-03T13:47:56.1166690Z       "directory_members": 0,
+2026-12-03T13:47:56.1166852Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1167047Z       "expanded_bytes": 7298220,
+2026-12-03T13:47:56.1167244Z       "filename": "networkx-3.7-py3-none-any.whl",
+2026-12-03T13:47:56.1167442Z       "name": "networkx",
+2026-12-03T13:47:56.1167604Z       "regular_file_members": 604,
+2026-12-03T13:47:56.1167830Z       "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+2026-12-03T13:47:56.1168067Z       "version": "3.7"
+2026-12-03T13:47:56.1168206Z     },
+2026-12-03T13:47:56.1168326Z     {
+2026-12-03T13:47:56.1168456Z       "archive_members": 875,
+2026-12-03T13:47:56.1168609Z       "bytes": 17950613,
+2026-12-03T13:47:56.1168767Z       "directory_members": 86,
+2026-12-03T13:47:56.1168933Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1169095Z       "expanded_bytes": 63766121,
+2026-12-03T13:47:56.1169337Z       "filename": "numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+2026-12-03T13:47:56.1169601Z       "name": "numpy",
+2026-12-03T13:47:56.1169747Z       "regular_file_members": 789,
+2026-12-03T13:47:56.1169982Z       "sha256": "675d61ffbfa78604709862923189bad94014bef562cc35cf61d3a07bba02a7ed",
+2026-12-03T13:47:56.1170216Z       "version": "1.26.4"
+2026-12-03T13:47:56.1170346Z     },
+2026-12-03T13:47:56.1170559Z     {
+2026-12-03T13:47:56.1170692Z       "archive_members": 29,
+2026-12-03T13:47:56.1170869Z       "bytes": 140049,
+2026-12-03T13:47:56.1171018Z       "directory_members": 0,
+2026-12-03T13:47:56.1171178Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1171341Z       "expanded_bytes": 533676,
+2026-12-03T13:47:56.1171520Z       "filename": "packaging-26.4-py3-none-any.whl",
+2026-12-03T13:47:56.1171705Z       "name": "packaging",
+2026-12-03T13:47:56.1171852Z       "regular_file_members": 29,
+2026-12-03T13:47:56.1172074Z       "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+2026-12-03T13:47:56.1172315Z       "version": "26.4"
+2026-12-03T13:47:56.1172448Z     },
+2026-12-03T13:47:56.1172558Z     {
+2026-12-03T13:47:56.1172674Z       "archive_members": 28,
+2026-12-03T13:47:56.1172821Z       "bytes": 849249,
+2026-12-03T13:47:56.1173108Z       "directory_members": 4,
+2026-12-03T13:47:56.1173258Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1173428Z       "expanded_bytes": 3054801,
+2026-12-03T13:47:56.1173703Z       "filename": "pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T13:47:56.1173988Z       "name": "pyyaml",
+2026-12-03T13:47:56.1174127Z       "regular_file_members": 24,
+2026-12-03T13:47:56.1175533Z       "sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0",
+2026-12-03T13:47:56.1175763Z       "version": "6.0.4"
+2026-12-03T13:47:56.1175893Z     },
+2026-12-03T13:47:56.1176002Z     {
+2026-12-03T13:47:56.1176121Z       "archive_members": 14,
+2026-12-03T13:47:56.1176264Z       "bytes": 821896,
+2026-12-03T13:47:56.1176405Z       "directory_members": 4,
+2026-12-03T13:47:56.1176661Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1176842Z       "expanded_bytes": 3100043,
+2026-12-03T13:47:56.1177125Z       "filename": "regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T13:47:56.1177413Z       "name": "regex",
+2026-12-03T13:47:56.1177554Z       "regular_file_members": 10,
+2026-12-03T13:47:56.1177793Z       "sha256": "0f936d294db51e03444eebf1f59b7293ee37d8293d876ed82032a4214667701c",
+2026-12-03T13:47:56.1178033Z       "version": "2026.12.2"
+2026-12-03T13:47:56.1178172Z     },
+2026-12-03T13:47:56.1178281Z     {
+2026-12-03T13:47:56.1178400Z       "archive_members": 26,
+2026-12-03T13:47:56.1178543Z       "bytes": 73075,
+2026-12-03T13:47:56.1178679Z       "directory_members": 0,
+2026-12-03T13:47:56.1178829Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1178992Z       "expanded_bytes": 234397,
+2026-12-03T13:47:56.1179164Z       "filename": "requests-2.34.2-py3-none-any.whl",
+2026-12-03T13:47:56.1179353Z       "name": "requests",
+2026-12-03T13:47:56.1179496Z       "regular_file_members": 26,
+2026-12-03T13:47:56.1179719Z       "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+2026-12-03T13:47:56.1179948Z       "version": "2.34.2"
+2026-12-03T13:47:56.1180083Z     },
+2026-12-03T13:47:56.1180195Z     {
+2026-12-03T13:47:56.1180313Z       "archive_members": 15,
+2026-12-03T13:47:56.1180453Z       "bytes": 516040,
+2026-12-03T13:47:56.1180587Z       "directory_members": 0,
+2026-12-03T13:47:56.1180737Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1180981Z       "expanded_bytes": 1337729,
+2026-12-03T13:47:56.1181227Z       "filename": "safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+2026-12-03T13:47:56.1181488Z       "name": "safetensors",
+2026-12-03T13:47:56.1181636Z       "regular_file_members": 15,
+2026-12-03T13:47:56.1181865Z       "sha256": "fd6f3f93c9a0a7cc2788ee63fb763353d4bd2e89b0751bc78fcf7dda00bea774",
+2026-12-03T13:47:56.1182107Z       "version": "0.8.0"
+2026-12-03T13:47:56.1182239Z     },
+2026-12-03T13:47:56.1182351Z     {
+2026-12-03T13:47:56.1182471Z       "archive_members": 23,
+2026-12-03T13:47:56.1182617Z       "bytes": 1716727,
+2026-12-03T13:47:56.1182756Z       "directory_members": 5,
+2026-12-03T13:47:56.1183167Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1183338Z       "expanded_bytes": 5548633,
+2026-12-03T13:47:56.1183593Z       "filename": "sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+2026-12-03T13:47:56.1183864Z       "name": "sentencepiece",
+2026-12-03T13:47:56.1184023Z       "regular_file_members": 18,
+2026-12-03T13:47:56.1184265Z       "sha256": "cc3189b79c1ffda767f71b04238c27ac746f3b7abc263eab9a41c4cf46aee49e",
+2026-12-03T13:47:56.1184508Z       "version": "0.2.3"
+2026-12-03T13:47:56.1184638Z     },
+2026-12-03T13:47:56.1184746Z     {
+2026-12-03T13:47:56.1184866Z       "archive_members": 348,
+2026-12-03T13:47:56.1185008Z       "bytes": 876263,
+2026-12-03T13:47:56.1185149Z       "directory_members": 0,
+2026-12-03T13:47:56.1185300Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1185462Z       "expanded_bytes": 3002768,
+2026-12-03T13:47:56.1185640Z       "filename": "setuptools-84.2.1-py3-none-any.whl",
+2026-12-03T13:47:56.1185828Z       "name": "setuptools",
+2026-12-03T13:47:56.1185986Z       "regular_file_members": 348,
+2026-12-03T13:47:56.1186225Z       "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+2026-12-03T13:47:56.1186468Z       "version": "84.2.1"
+2026-12-03T13:47:56.1186605Z     },
+2026-12-03T13:47:56.1186715Z     {
+2026-12-03T13:47:56.1186837Z       "archive_members": 1570,
+2026-12-03T13:47:56.1186983Z       "bytes": 6299353,
+2026-12-03T13:47:56.1187118Z       "directory_members": 0,
+2026-12-03T13:47:56.1187268Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1187428Z       "expanded_bytes": 26841861,
+2026-12-03T13:47:56.1187596Z       "filename": "sympy-1.14.0-py3-none-any.whl",
+2026-12-03T13:47:56.1187868Z       "name": "sympy",
+2026-12-03T13:47:56.1188008Z       "regular_file_members": 1570,
+2026-12-03T13:47:56.1188230Z       "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+2026-12-03T13:47:56.1188455Z       "version": "1.14.0"
+2026-12-03T13:47:56.1188589Z     },
+2026-12-03T13:47:56.1188701Z     {
+2026-12-03T13:47:56.1188819Z       "archive_members": 29,
+2026-12-03T13:47:56.1188962Z       "bytes": 3274982,
+2026-12-03T13:47:56.1189098Z       "directory_members": 0,
+2026-12-03T13:47:56.1189251Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1189411Z       "expanded_bytes": 10322045,
+2026-12-03T13:47:56.1189654Z       "filename": "tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+2026-12-03T13:47:56.1189907Z       "name": "tokenizers",
+2026-12-03T13:47:56.1190060Z       "regular_file_members": 29,
+2026-12-03T13:47:56.1190287Z       "sha256": "369cc9fc8cc10cb24143873a0d95438bb8ee257bb80c71989e3ee290e8d72c67",
+2026-12-03T13:47:56.1190523Z       "version": "0.22.2"
+2026-12-03T13:47:56.1190654Z     },
+2026-12-03T13:47:56.1190761Z     {
+2026-12-03T13:47:56.1190880Z       "archive_members": 12333,
+2026-12-03T13:47:56.1191025Z       "bytes": 184378187,
+2026-12-03T13:47:56.1191164Z       "directory_members": 616,
+2026-12-03T13:47:56.1191327Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1191499Z       "expanded_bytes": 682341030,
+2026-12-03T13:47:56.1191717Z       "filename": "torch-2.9.1+cpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+2026-12-03T13:47:56.1191946Z       "name": "torch",
+2026-12-03T13:47:56.1192096Z       "regular_file_members": 11717,
+2026-12-03T13:47:56.1192327Z       "sha256": "7417d8c565f219d3455654cb431c6d892a3eb40246055e14d645422de13b9ea1",
+2026-12-03T13:47:56.1192563Z       "version": "2.9.1+cpu"
+2026-12-03T13:47:56.1192702Z     },
+2026-12-03T13:47:56.1192811Z     {
+2026-12-03T13:47:56.1193024Z       "archive_members": 39,
+2026-12-03T13:47:56.1193167Z       "bytes": 80199,
+2026-12-03T13:47:56.1193308Z       "directory_members": 0,
+2026-12-03T13:47:56.1193466Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1193631Z       "expanded_bytes": 233479,
+2026-12-03T13:47:56.1193802Z       "filename": "tqdm-4.70.1-py3-none-any.whl",
+2026-12-03T13:47:56.1193985Z       "name": "tqdm",
+2026-12-03T13:47:56.1194227Z       "regular_file_members": 39,
+2026-12-03T13:47:56.1194457Z       "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+2026-12-03T13:47:56.1194699Z       "version": "4.70.1"
+2026-12-03T13:47:56.1194831Z     },
+2026-12-03T13:47:56.1194941Z     {
+2026-12-03T13:47:56.1195059Z       "archive_members": 2246,
+2026-12-03T13:47:56.1195206Z       "bytes": 11993498,
+2026-12-03T13:47:56.1195346Z       "directory_members": 0,
+2026-12-03T13:47:56.1195499Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1195662Z       "expanded_bytes": 52419940,
+2026-12-03T13:47:56.1195843Z       "filename": "transformers-4.57.6-py3-none-any.whl",
+2026-12-03T13:47:56.1196035Z       "name": "transformers",
+2026-12-03T13:47:56.1196183Z       "regular_file_members": 2246,
+2026-12-03T13:47:56.1196412Z       "sha256": "4c9e9de11333ddfe5114bc872c9f370509198acf0b87a832a0ab9458e2bd0550",
+2026-12-03T13:47:56.1196654Z       "version": "4.57.6"
+2026-12-03T13:47:56.1196791Z     },
+2026-12-03T13:47:56.1196903Z     {
+2026-12-03T13:47:56.1197029Z       "archive_members": 5,
+2026-12-03T13:47:56.1197172Z       "bytes": 45571,
+2026-12-03T13:47:56.1197309Z       "directory_members": 0,
+2026-12-03T13:47:56.1197462Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1197622Z       "expanded_bytes": 182767,
+2026-12-03T13:47:56.1197813Z       "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+2026-12-03T13:47:56.1198017Z       "name": "typing-extensions",
+2026-12-03T13:47:56.1198182Z       "regular_file_members": 5,
+2026-12-03T13:47:56.1198407Z       "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+2026-12-03T13:47:56.1198640Z       "version": "4.16.0"
+2026-12-03T13:47:56.1198868Z     },
+2026-12-03T13:47:56.1198978Z     {
+2026-12-03T13:47:56.1199099Z       "archive_members": 42,
+2026-12-03T13:47:56.1199243Z       "bytes": 135717,
+2026-12-03T13:47:56.1199380Z       "directory_members": 0,
+2026-12-03T13:47:56.1199535Z       "every_member_crc_checked": true,
+2026-12-03T13:47:56.1199702Z       "expanded_bytes": 450461,
+2026-12-03T13:47:56.1199868Z       "filename": "urllib3-2.8.0-py3-none-any.whl",
+2026-12-03T13:47:56.1200043Z       "name": "urllib3",
+2026-12-03T13:47:56.1200184Z       "regular_file_members": 42,
+2026-12-03T13:47:56.1200411Z       "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+2026-12-03T13:47:56.1200641Z       "version": "2.8.0"
+2026-12-03T13:47:56.1200773Z     }
+2026-12-03T13:47:56.1200881Z   ]
+2026-12-03T13:47:56.1200989Z }
+2026-12-03T13:47:56.1201108Z EXACT_WHEEL_INVENTORY_END
+2026-12-03T13:47:56.1353991Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T13:47:56.1354250Z with:
+2026-12-03T13:47:56.1354402Z   name: resonance-m2m-wheel-inventory
+2026-12-03T13:47:56.1354564Z   path: ci-results/
+2026-12-03T13:47:56.1354699Z   if-no-files-found: error
+2026-12-03T13:47:56.1354841Z   retention-days: 7
+2026-12-03T13:47:56.1354972Z   compression-level: 6
+2026-12-03T13:47:56.1355104Z   overwrite: false
+2026-12-03T13:47:56.1355237Z   include-hidden-files: false
+2026-12-03T13:47:56.1355382Z   archive: true
+2026-12-03T13:47:56.1355507Z env:
+2026-12-03T13:47:56.1355669Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:56.1355920Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T13:47:56.1356168Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:56.1356392Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:56.1356644Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T13:47:56.1356873Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T13:47:56.1357070Z ##[endgroup]
+2026-12-03T13:47:56.2404314Z With the provided path, there will be 1 file uploaded
+2026-12-03T13:47:56.2409362Z Artifact name is valid!
+2026-12-03T13:47:56.2409663Z Root directory input is valid!
+2026-12-03T13:47:56.5447371Z Uploading artifact: resonance-m2m-wheel-inventory.zip
+2026-12-03T13:47:56.5483027Z Beginning upload of artifact content to blob storage
+2026-12-03T13:47:56.7042087Z Uploaded bytes 2888
+2026-12-03T13:47:56.7425017Z Finished uploading artifact content to blob storage!
+2026-12-03T13:47:56.7425647Z SHA256 digest of uploaded artifact is 524cc3e3ac0ccea8413ecaff2896b5c765557d2e304e5c166fb97567edf0548b
+2026-12-03T13:47:56.7426135Z Finalizing artifact upload
+2026-12-03T13:47:57.8003959Z Artifact resonance-m2m-wheel-inventory successfully finalized. Artifact ID 15729610098
+2026-12-03T13:47:57.8004912Z Artifact resonance-m2m-wheel-inventory has been successfully uploaded! Final size is 2888 bytes. Artifact ID is 15729610098
+2026-12-03T13:47:57.8005844Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47118803440/artifacts/15729610098
+2026-12-03T13:47:57.8167521Z Post job cleanup.
+2026-12-03T13:47:57.9140051Z Post job cleanup.
+2026-12-03T13:47:57.9834674Z [command]/usr/bin/git version
+2026-12-03T13:47:57.9906155Z git version 2.56.1
+2026-12-03T13:47:57.9934565Z Temporarily overriding HOME='/home/runner/work/_temp/9ceeda49-be8d-4b8f-9e51-a825a09c8f38' before making global git config changes
+2026-12-03T13:47:57.9935392Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:47:57.9938399Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:47:57.9979237Z Removing SSH command configuration
+2026-12-03T13:47:57.9985402Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:47:58.0025882Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:47:58.0361519Z Removing HTTP extra header
+2026-12-03T13:47:58.0362092Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:47:58.0434379Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:47:58.0729125Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:47:58.0735091Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:47:58.0782698Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:47:58.1138409Z Cleaning up orphan processes

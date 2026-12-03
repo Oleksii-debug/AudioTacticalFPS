@@ -1,0 +1,231 @@
+{
+  "schema": "resonance-native-accessibility-722c-lifetime-rebind.v1",
+  "status": "SOURCE_REVIEW_CANDIDATE",
+  "application": {
+    "commit": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+    "tree": "07860520e6ab3ad580480344d11a06e462a701d4",
+    "runtime_payload": "Same457 declared Python and544 installed wheel members as476; only landing qualification helper/tests changed."
+  },
+  "qualification": {
+    "branch": "resonance/native-accessibility-20261203-764ac38",
+    "expected_parent": "ebb36ff5b522624f000cabe6b03ef29c9576b524",
+    "base_tree": "90825508db07572fa903082af120eda52be33c8b",
+    "candidate_tree": "13a373f2c3757625d56cfad1e7b02e4bd84c247f",
+    "leaves": 3115,
+    "complete_union": "EXACT four changed leaves; all other paths/modes/types/SHAs unchanged",
+    "ref_update": "NOT_RUN",
+    "commit": "NOT_CREATED"
+  },
+  "changes": [
+    {
+      "path": ".github/workflows/resonance-native-accessibility.yml",
+      "before": "5fc4e6f5d706e85234bfd2b258d96979ce09e18b",
+      "after": "7d744e8d34acf7e89fe9a2ed81a09b4e709832d2",
+      "bytes": 14318,
+      "sha256": "e7cdd193238da72c4f18cf4df002d387e51e0375699f4a3e2747131288c801eb",
+      "transforms": [
+        {
+          "before": "47616c6d0940060fe7286db22a475fbfc279778b",
+          "after": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+          "count": 2
+        },
+        {
+          "before": "Native accessibility / 47616c6 /",
+          "after": "Native accessibility / 722c2c0 /",
+          "count": 1
+        },
+        {
+          "before": "resonance-native-accessibility-47616c6-",
+          "after": "resonance-native-accessibility-722c2c0-",
+          "count": 1
+        },
+        {
+          "before": "      - carr-library/tests/ui/test_native_installed_origin_guard.py\n",
+          "after": "      - carr-library/tests/ui/test_native_installed_origin_guard.py\n      - carr-library/scripts/windows_installed_nvda_smoke.py\n      - carr-library/tests/ui/test_windows_installed_nvda_smoke.py\n",
+          "count": 1
+        },
+        {
+          "before": "              'tests/audio/test_dordiai_native_child.py',\n",
+          "after": "              'tests/audio/test_dordiai_native_child.py',\n              'scripts/windows_installed_nvda_smoke.py',\n              'tests/ui/test_windows_installed_nvda_smoke.py',\n",
+          "count": 1
+        },
+        {
+          "before": "                                 'tests/ui/native_nvda_research_smoke.py')\n",
+          "after": "                                 'tests/ui/native_nvda_research_smoke.py',\n                                 'scripts/windows_installed_nvda_smoke.py',\n                                 'tests/ui/test_windows_installed_nvda_smoke.py')\n",
+          "count": 1
+        },
+        {
+          "before": "      - name: Assemble the existing sealed core and pinned OCR sources\n",
+          "after": "      - name: Require all fourteen landing observer lifetime contracts\n        timeout-minutes: 3\n        run: |\n          $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path\n          $checkLandingContracts = @'\n          import hashlib, importlib.util, json, pathlib, sys, unittest\n          qualification = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          application = pathlib.Path.cwd().resolve(strict=True)\n          expected = {\n              'scripts/windows_installed_nvda_smoke.py': 'b522f8f3aead468577110d6cba392d27e1a5fc67',\n              'tests/ui/test_windows_installed_nvda_smoke.py': '9e5e76b296f4221f057519fb0f29909c33321e5d',\n          }\n          for relative, digest in expected.items():\n              for root in (application, qualification):\n                  payload = (root / relative).read_bytes()\n                  observed = hashlib.sha1(b'blob ' + str(len(payload)).encode('ascii') + b'\\0' + payload).hexdigest()\n                  assert observed == digest, (root, relative, observed)\n          test = qualification / 'tests/ui/test_windows_installed_nvda_smoke.py'\n          spec = importlib.util.spec_from_file_location('landing_observer_contracts', test)\n          module = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(module)\n          suite = unittest.defaultTestLoader.loadTestsFromModule(module)\n          assert suite.countTestCases() == 14\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          assert result.testsRun == 14 and result.wasSuccessful() and not result.skipped\n          print(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,\n                                scope='complete stdlib landing observer contracts; no native speech claim')))\n          '@\n          $checkLandingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-landing-observer-contracts.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Assemble the existing sealed core and pinned OCR sources\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualify_native_accessibility.ps1",
+      "before": "62238355e5eadf40af1ba855f23f4c0ed9e5e467",
+      "after": "a6bb6ed0ea14cbaafe30da5fed06e7f333ccc65b",
+      "bytes": 25591,
+      "sha256": "6382413ec26e8c7417bcdfc63a4cdb90a87a59a9824a24b2a6f9ce815e175efe",
+      "transforms": [
+        {
+          "before": "47616c6d0940060fe7286db22a475fbfc279778b",
+          "after": "722c2c0e19b601fad39c34cdea9b828ba2fe2dff",
+          "count": 4
+        },
+        {
+          "before": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142",
+          "after": "07860520e6ab3ad580480344d11a06e462a701d4",
+          "count": 4
+        },
+        {
+          "before": "The application checkout remains exact 47616c6.",
+          "after": "The application checkout remains exact 722c2c0.",
+          "count": 1
+        },
+        {
+          "before": "Use the exact 47616c6 application checkout.",
+          "after": "Use the exact 722c2c0 application checkout.",
+          "count": 1
+        },
+        {
+          "before": "'b9194239baba22968aaaa1727cb6c6064573af52', 'b9194239baba22968aaaa1727cb6c6064573af52'",
+          "after": "'b522f8f3aead468577110d6cba392d27e1a5fc67', 'b522f8f3aead468577110d6cba392d27e1a5fc67'",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "before": "b9194239baba22968aaaa1727cb6c6064573af52",
+      "after": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "bytes": 29465,
+      "sha256": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725",
+      "transforms": [
+        [
+          "def wait_owned(child, deadline, logs):\n    while child.poll() is None:\n",
+          "def wait_owned(child, deadline, logs, *, observer_error=None):\n    while child.poll() is None:\n        if observer_error is not None:\n            require(not observer_error.exists(), 'The application observer failed; see observer-error.json.')\n"
+        ],
+        [
+          "    require(child.returncode == 0, 'The owned qualification process failed: ' + str(child.returncode))\n",
+          "    if observer_error is not None:\n        require(not observer_error.exists(), 'The application observer failed; see observer-error.json.')\n    require(child.returncode == 0, 'The owned qualification process failed: ' + str(child.returncode))\n"
+        ],
+        [
+          "def observe_child(args, report, probe):\n",
+          "def queue_observer_when_ready(stop, deadline, callback, error_path):\n    \"\"\"Post only after the real entrypoint has created its native main loop.\"\"\"\n    try:\n        while not stop.wait(.02):\n            require(monotonic() < deadline, 'The application main loop did not become ready.')\n            wx = sys.modules.get('wx')\n            # wxPyApp publishes GetApp during its native constructor. Do not\n            # touch that wrapper while construction/import is still in flight.\n            running = getattr(getattr(wx, 'App', None), 'IsMainLoopRunning', None)\n            if not callable(running) or not callable(getattr(wx, 'GetApp', None)):\n                continue\n            if not running():\n                continue\n            application = wx.GetApp()\n            require(application is not None, 'The running application instance is missing.')\n            wx.CallAfter(callback, application)\n            return True\n        return False\n    except Exception as error:\n        # A daemon-thread exception must fail the owned parent promptly; it\n        # must not leave the real desktop idle until the outer deadline.\n        write_json(error_path, dict(status='FAIL', error_type=type(error).__name__,\n                                   error=str(error), traceback=traceback.format_exc()))\n        traceback.print_exc()\n        return False\n\n\ndef observe_child(args, report, probe):\n"
+        ],
+        [
+          "    state = {'frame': None, 'errors': [], 'position': 0, 'observations': [], 'closing': False}\n",
+          "    state = {'frame': None, 'application': None, 'errors': [], 'position': 0, 'observations': [], 'closing': False}\n"
+        ],
+        [
+          "        frame = state['frame']\n        require(monotonic() < deadline, 'The native NVDA observation timed out.')\n",
+          "        frame = state['frame']\n        require(wx.GetApp() is state['application'], 'The observed application instance changed.')\n        require(monotonic() < deadline, 'The native NVDA observation timed out.')\n"
+        ],
+        [
+          "    def enqueue():\n        while not stop.wait(.02):\n            wx = sys.modules.get('wx')\n            if wx is not None and callable(getattr(wx, 'GetApp', None)) and wx.GetApp() is not None:\n                wx.CallAfter(start_observer)\n                return\n            if monotonic() >= deadline:\n                return\n\n    watcher = threading.Thread(target=enqueue, name='nvda-desktop-observer', daemon=True)\n",
+          "    def start_bound_observer(application):\n        import wx\n        try:\n            require(wx.IsMainThread() and wx.GetApp() is application\n                    and application.IsMainLoopRunning(),\n                    'The observer did not enter its captured running application.')\n            state['application'] = application\n            start_observer()\n        except Exception:\n            fail()\n\n    watcher = threading.Thread(target=queue_observer_when_ready,\n        args=(stop, deadline, start_bound_observer, work / 'observer-error.json'),\n        name='nvda-desktop-observer', daemon=True)\n"
+        ],
+        [
+          "            wait_owned(child, deadline, (log, process_log, child_log))\n",
+          "            wait_owned(child, deadline, (log, process_log, child_log),\n                       observer_error=work / 'observer-error.json')\n"
+        ],
+        [
+          "                         'nvda-process.log', 'application-process.log'):\n",
+          "                         'nvda-process.log', 'application-process.log', 'observer-error.json'):\n"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "before": "143a2eb32ec3c6cb2d6bcbe9c961792c9961b49a",
+      "after": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+      "bytes": 11796,
+      "sha256": "f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269",
+      "transforms": [
+        [
+          "from pathlib import Path\n",
+          "from pathlib import Path\nfrom types import SimpleNamespace\n"
+        ],
+        [
+          "from unittest.mock import patch\n",
+          "from unittest.mock import Mock, patch\n"
+        ],
+        [
+          "if __name__ == '__main__':\n",
+          "\nclass ObserverLifetimeContracts(unittest.TestCase):\n    def test_waits_for_main_loop_before_touching_application_wrapper(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            application, callback = object(), Mock()\n            states = iter((False, False, True))\n            ready = {'value': False}\n\n            def running():\n                ready['value'] = next(states)\n                return ready['value']\n\n            def current():\n                self.assertTrue(ready['value'], 'GetApp was touched before MainLoop.')\n                return application\n\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(side_effect=running)),\n                                 GetApp=Mock(side_effect=current), CallAfter=Mock())\n            stop = Mock()\n            stop.wait.return_value = False\n            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=0):\n                self.assertTrue(probe.queue_observer_when_ready(stop, 1, callback, error))\n            self.assertEqual(wx.App.IsMainLoopRunning.call_count, 3)\n            wx.GetApp.assert_called_once_with()\n            wx.CallAfter.assert_called_once_with(callback, application)\n            callback.assert_not_called()\n            self.assertFalse(error.exists())\n\n    def test_partial_wx_import_waits_for_complete_running_application(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            application, callback = object(), Mock()\n            partial = SimpleNamespace(GetApp=Mock(side_effect=AssertionError('partial application access')))\n            complete = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(return_value=True)),\n                                       GetApp=Mock(return_value=application), CallAfter=Mock())\n            turn = {'value': 0}\n\n            def wait(_):\n                turn['value'] += 1\n                probe.sys.modules['wx'] = partial if turn['value'] == 1 else complete\n                return False\n\n            stop = Mock()\n            stop.wait.side_effect = wait\n            with patch.dict(probe.sys.modules, {'wx': partial}), patch.object(probe, 'monotonic', return_value=0):\n                self.assertTrue(probe.queue_observer_when_ready(stop, 1, callback, error))\n            partial.GetApp.assert_not_called()\n            complete.GetApp.assert_called_once_with()\n            complete.CallAfter.assert_called_once_with(callback, application)\n            self.assertEqual(turn['value'], 2)\n            self.assertFalse(error.exists())\n\n    def test_stop_before_start_never_touches_or_queues_an_application(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock()),\n                                 GetApp=Mock(), CallAfter=Mock())\n            stop = Mock()\n            stop.wait.return_value = True\n            with patch.dict(probe.sys.modules, {'wx': wx}):\n                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))\n            wx.App.IsMainLoopRunning.assert_not_called()\n            wx.GetApp.assert_not_called()\n            wx.CallAfter.assert_not_called()\n            self.assertFalse(error.exists())\n\n    def test_native_post_failure_is_retained_once_instead_of_silent_daemon_death(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            application = object()\n            message = 'wrapped C/C++ object of type PyApp has been deleted'\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(return_value=True)),\n                                 GetApp=Mock(return_value=application),\n                                 CallAfter=Mock(side_effect=RuntimeError(message)))\n            stop = Mock()\n            stop.wait.return_value = False\n            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=0), \\\n                    patch.object(probe.traceback, 'print_exc'):\n                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))\n            value = json.loads(error.read_bytes())\n            self.assertEqual(value['status'], 'FAIL')\n            self.assertEqual(value['error_type'], 'RuntimeError')\n            self.assertEqual(value['error'], message)\n            self.assertIn('RuntimeError: ' + message, value['traceback'])\n            self.assertEqual(wx.CallAfter.call_count, 1)\n            self.assertEqual(stop.wait.call_count, 1)\n\n    def test_readiness_deadline_retains_failure_without_posting(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock()),\n                                 GetApp=Mock(), CallAfter=Mock())\n            stop = Mock()\n            stop.wait.return_value = False\n            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=1), \\\n                    patch.object(probe.traceback, 'print_exc'):\n                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))\n            value = json.loads(error.read_bytes())\n            self.assertEqual(value['status'], 'FAIL')\n            self.assertEqual(value['error_type'], 'AssertionError')\n            self.assertIn('main loop did not become ready', value['error'])\n            wx.App.IsMainLoopRunning.assert_not_called()\n            wx.GetApp.assert_not_called()\n            wx.CallAfter.assert_not_called()\n\n    def test_parent_fails_on_observer_marker_without_waiting_for_process_timeout(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            error.write_text('{\"status\":\"FAIL\",\"error\":\"native post failed\"}', encoding='utf-8')\n            for poll_result in (None, 0):\n                with self.subTest(poll_result=poll_result):\n                    child = Mock()\n                    child.poll.return_value = poll_result\n                    child.returncode = 0\n                    with patch.object(probe, 'monotonic', side_effect=AssertionError('unnecessary deadline wait')):\n                        with self.assertRaisesRegex(AssertionError, 'application observer failed'):\n                            probe.wait_owned(child, 1, (), observer_error=error)\n                    child.wait.assert_not_called()\n\n\nif __name__ == '__main__':\n"
+        ]
+      ]
+    }
+  ],
+  "helper_parity": [
+    {
+      "path": "carr-library/tests/ui/native_res11_academic_edition_smoke.py",
+      "application_blob": "27f550ef6389dd533a133e110bf271aa2d3f57b6",
+      "qualification_blob": "27f550ef6389dd533a133e110bf271aa2d3f57b6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_installed_origin_guard.py",
+      "application_blob": "3bc181f64d251a94fdfc8a0625c8627b201900f0",
+      "qualification_blob": "3bc181f64d251a94fdfc8a0625c8627b201900f0"
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "application_blob": "649ca044e57965024721318da300786da3506e0f",
+      "qualification_blob": "649ca044e57965024721318da300786da3506e0f"
+    },
+    {
+      "path": "carr-library/tests/ui/nvda_capture_plugin.py",
+      "application_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "qualification_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31"
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "application_blob": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "qualification_blob": "b522f8f3aead468577110d6cba392d27e1a5fc67"
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "application_blob": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+      "qualification_blob": "9e5e76b296f4221f057519fb0f29909c33321e5d"
+    }
+  ],
+  "source_fix": {
+    "packet": "64433564c5a7e3954b7519224a3143ba4aa21efe",
+    "independent_review": "6981609634f7c7a453506d53345e929b52a82be9",
+    "original_artifact_audit": "e9806cf5241120c808ac66a77d701316f43d8bef",
+    "actual_previous_run": 47122625973,
+    "actual_previous_status": "FAIL, original startup observer exception retained"
+  },
+  "new_preflight": {
+    "before": "Native installation, acquisition and all costly native workloads",
+    "checks": [
+      "CPython3.11 AST/compile of the new application and qualification helper/tests",
+      "Exact app/qualifier helper Git blob b522 and test blob9e5 before import",
+      "Complete unittest module14 cases, testsRun14, successful, zero skips"
+    ],
+    "budget_minutes": 3,
+    "original_namespace_contracts": "Complete13-method step unchanged"
+  },
+  "preserved": [
+    "Full before/after source-wheel and installed457/544 byte verification",
+    "Native dependency/self-test/launcher/desktop/transcription workloads",
+    "Pinned private NVDA/profile and all five original landing announcements",
+    "Both EN/UK academic and research/context/Studio workloads and original speech expectations",
+    "Source-labelled voice/corpus native route",
+    "All original firewall rules/ActiveStore/profile restoration, owned cleanup and native deadlines",
+    "Evidence-only artifact, no runtime/model/private-owner payload"
+  ],
+  "verification": {
+    "full_application_and_qualification_trees": "READ untruncated",
+    "all6_helper_pairs": "EXACT",
+    "all_forward_inverse_transforms": "EXACT",
+    "uploaded_source_readback": "EXACT",
+    "full_tree_union": "EXACT",
+    "python_compile": "NOT_RUN",
+    "powershell_yaml_parse": "NOT_RUN",
+    "unittest14": "NOT_RUN",
+    "actual_current_native": "NOT_RUN"
+  },
+  "publication_condition": "Root review/authorization before committing/ref update; native job executes the strict14 preflight."
+}

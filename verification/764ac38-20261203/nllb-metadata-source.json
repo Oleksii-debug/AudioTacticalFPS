@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "purpose": "Recover immutable NLLB metadata before any model payload acquisition",
+  "base_commit": "be3adae400ef31d6639aac083b0db16aada8d80c",
+  "base_tree": "c23a6f490eeb27033f24d951d2b8cca2ecf74901",
+  "branch": "resonance/nllb600-qualification-20261203-764ac38",
+  "paths": [
+    {
+      "path": "carr-library/scripts/qualification/res09/recover_nllb600_metadata.py",
+      "old_blob": null,
+      "new_blob": "4272d5ade0f341f2c38b0f86eb5777dd2a6ff3b4",
+      "sha256": "51ce0a909e811a9eb4f179c4d6b5993cae1a51376466e3871d51a64eb2faba66"
+    },
+    {
+      "path": ".github/workflows/resonance-nllb600-qualification.yml",
+      "old_blob": null,
+      "new_blob": "a8ff238cfe8d804d88c78ad98d8bad0704acae80",
+      "sha256": "c224152169bb5776e281461c8c8ddf60749b558fad179c527189739638fb0b26"
+    }
+  ],
+  "inputs": {
+    "repository": "facebook/nllb-200-distilled-600M",
+    "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "license": "CC-BY-NC-4.0",
+    "known_lfs": [
+      {
+        "file": "pytorch_model.bin",
+        "bytes": 2460457927,
+        "sha256": "c266c2cfd19758b6d09c1fc31ecdf1e485509035f6b51dfe84f1ada83eefcc42"
+      },
+      {
+        "file": "sentencepiece.bpe.model",
+        "bytes": 4852054,
+        "sha256": "14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a"
+      },
+      {
+        "file": "tokenizer.json",
+        "bytes": 17331176,
+        "sha256": "e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665"
+      }
+    ]
+  },
+  "scope": [
+    "Official immutable revision and exact nine-member tree only.",
+    "Five bounded text/config payloads are compared with official tree Git blobs and retained unchanged.",
+    "Three model/tokenizer binary LFS pins are compared as metadata only; their bodies are not requested.",
+    "No wheels, installation, conversion, inference, client, application or corpus mutations.",
+    "Runtime reuse will separately pin current application476 and a newly measured built wheel after metadata review."
+  ],
+  "primary_sources": [
+    "https://huggingface.co/facebook/nllb-200-distilled-600M/tree/f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "https://huggingface.co/facebook/nllb-200-distilled-600M/blob/f8d333a098d19b4fd9a8b18f94170487ad3f821d/pytorch_model.bin",
+    "https://huggingface.co/facebook/nllb-200-distilled-600M/raw/f8d333a098d19b4fd9a8b18f94170487ad3f821d/config.json"
+  ],
+  "execution": "NOT_RUN"
+}

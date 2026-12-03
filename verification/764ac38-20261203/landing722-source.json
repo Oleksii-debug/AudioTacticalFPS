@@ -1,0 +1,160 @@
+{
+  "schema": "resonance.native-nvda-landing-lifetime-fix.v1",
+  "status": "SOURCE_REVIEW_CANDIDATE",
+  "application": {
+    "commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "tree": "9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142"
+  },
+  "observed_failure": {
+    "qualification_commit": "ebb36ff5b522624f000cabe6b03ef29c9576b524",
+    "run": 47122625973,
+    "job": 144310380920,
+    "artifact": 15731888822,
+    "artifact_bytes": 131069,
+    "artifact_sha256": "308ac8a9acd84957bed1b69c1f99b091a887a57140d2af2f4d0a92ead4a39744",
+    "application_log_sha256": "f148b59b907d1518566dbde1a0afd4f9e00b6d82613e57a8f5020834deaf4a36",
+    "exception": "RuntimeError: wrapped C/C++ object of type PyApp has been deleted",
+    "site": "daemon enqueue -> wx.CallAfter(start_observer) -> wx.PostEvent",
+    "retained_boundary": "NVDA initialized and announced the correct Ukrainian library caption; no five injected observations completed; generated-speech acceptance remains NOT_RUN.",
+    "reader_run": 47124974614,
+    "reader_job": 144318742124,
+    "reader_status": "SUCCESS",
+    "full_member_audit_blob": "e9806cf5241120c808ac66a77d701316f43d8bef",
+    "reader_raw_blob": "6b6728014dfd9fdf9be4d6b9ef2b1bc8a745e44e",
+    "reader_receipt_blob": "ecc7030847fab1ec31c16c32b3fccaa647d3d441"
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "before": {
+        "blob": "b9194239baba22968aaaa1727cb6c6064573af52",
+        "bytes": 27393,
+        "sha256": "d4486003727ea074fab9488331f06946b16289dba870babab1f49f686d6b3bc6"
+      },
+      "after": {
+        "blob": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+        "bytes": 29465,
+        "sha256": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725"
+      },
+      "transforms": [
+        [
+          "def wait_owned(child, deadline, logs):\n    while child.poll() is None:\n",
+          "def wait_owned(child, deadline, logs, *, observer_error=None):\n    while child.poll() is None:\n        if observer_error is not None:\n            require(not observer_error.exists(), 'The application observer failed; see observer-error.json.')\n"
+        ],
+        [
+          "    require(child.returncode == 0, 'The owned qualification process failed: ' + str(child.returncode))\n",
+          "    if observer_error is not None:\n        require(not observer_error.exists(), 'The application observer failed; see observer-error.json.')\n    require(child.returncode == 0, 'The owned qualification process failed: ' + str(child.returncode))\n"
+        ],
+        [
+          "def observe_child(args, report, probe):\n",
+          "def queue_observer_when_ready(stop, deadline, callback, error_path):\n    \"\"\"Post only after the real entrypoint has created its native main loop.\"\"\"\n    try:\n        while not stop.wait(.02):\n            require(monotonic() < deadline, 'The application main loop did not become ready.')\n            wx = sys.modules.get('wx')\n            # wxPyApp publishes GetApp during its native constructor. Do not\n            # touch that wrapper while construction/import is still in flight.\n            running = getattr(getattr(wx, 'App', None), 'IsMainLoopRunning', None)\n            if not callable(running) or not callable(getattr(wx, 'GetApp', None)):\n                continue\n            if not running():\n                continue\n            application = wx.GetApp()\n            require(application is not None, 'The running application instance is missing.')\n            wx.CallAfter(callback, application)\n            return True\n        return False\n    except Exception as error:\n        # A daemon-thread exception must fail the owned parent promptly; it\n        # must not leave the real desktop idle until the outer deadline.\n        write_json(error_path, dict(status='FAIL', error_type=type(error).__name__,\n                                   error=str(error), traceback=traceback.format_exc()))\n        traceback.print_exc()\n        return False\n\n\ndef observe_child(args, report, probe):\n"
+        ],
+        [
+          "    state = {'frame': None, 'errors': [], 'position': 0, 'observations': [], 'closing': False}\n",
+          "    state = {'frame': None, 'application': None, 'errors': [], 'position': 0, 'observations': [], 'closing': False}\n"
+        ],
+        [
+          "        frame = state['frame']\n        require(monotonic() < deadline, 'The native NVDA observation timed out.')\n",
+          "        frame = state['frame']\n        require(wx.GetApp() is state['application'], 'The observed application instance changed.')\n        require(monotonic() < deadline, 'The native NVDA observation timed out.')\n"
+        ],
+        [
+          "    def enqueue():\n        while not stop.wait(.02):\n            wx = sys.modules.get('wx')\n            if wx is not None and callable(getattr(wx, 'GetApp', None)) and wx.GetApp() is not None:\n                wx.CallAfter(start_observer)\n                return\n            if monotonic() >= deadline:\n                return\n\n    watcher = threading.Thread(target=enqueue, name='nvda-desktop-observer', daemon=True)\n",
+          "    def start_bound_observer(application):\n        import wx\n        try:\n            require(wx.IsMainThread() and wx.GetApp() is application\n                    and application.IsMainLoopRunning(),\n                    'The observer did not enter its captured running application.')\n            state['application'] = application\n            start_observer()\n        except Exception:\n            fail()\n\n    watcher = threading.Thread(target=queue_observer_when_ready,\n        args=(stop, deadline, start_bound_observer, work / 'observer-error.json'),\n        name='nvda-desktop-observer', daemon=True)\n"
+        ],
+        [
+          "            wait_owned(child, deadline, (log, process_log, child_log))\n",
+          "            wait_owned(child, deadline, (log, process_log, child_log),\n                       observer_error=work / 'observer-error.json')\n"
+        ],
+        [
+          "                         'nvda-process.log', 'application-process.log'):\n",
+          "                         'nvda-process.log', 'application-process.log', 'observer-error.json'):\n"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+      "before": {
+        "blob": "143a2eb32ec3c6cb2d6bcbe9c961792c9961b49a",
+        "bytes": 5056,
+        "sha256": "eb5a9f7e0427e34ae280506e9f5466048bab54906067e7907cbb7fcc7ba5395f"
+      },
+      "after": {
+        "blob": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+        "bytes": 11796,
+        "sha256": "f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269"
+      },
+      "transforms": [
+        [
+          "from pathlib import Path\n",
+          "from pathlib import Path\nfrom types import SimpleNamespace\n"
+        ],
+        [
+          "from unittest.mock import patch\n",
+          "from unittest.mock import Mock, patch\n"
+        ],
+        [
+          "if __name__ == '__main__':\n",
+          "\nclass ObserverLifetimeContracts(unittest.TestCase):\n    def test_waits_for_main_loop_before_touching_application_wrapper(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            application, callback = object(), Mock()\n            states = iter((False, False, True))\n            ready = {'value': False}\n\n            def running():\n                ready['value'] = next(states)\n                return ready['value']\n\n            def current():\n                self.assertTrue(ready['value'], 'GetApp was touched before MainLoop.')\n                return application\n\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(side_effect=running)),\n                                 GetApp=Mock(side_effect=current), CallAfter=Mock())\n            stop = Mock()\n            stop.wait.return_value = False\n            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=0):\n                self.assertTrue(probe.queue_observer_when_ready(stop, 1, callback, error))\n            self.assertEqual(wx.App.IsMainLoopRunning.call_count, 3)\n            wx.GetApp.assert_called_once_with()\n            wx.CallAfter.assert_called_once_with(callback, application)\n            callback.assert_not_called()\n            self.assertFalse(error.exists())\n\n    def test_partial_wx_import_waits_for_complete_running_application(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            application, callback = object(), Mock()\n            partial = SimpleNamespace(GetApp=Mock(side_effect=AssertionError('partial application access')))\n            complete = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(return_value=True)),\n                                       GetApp=Mock(return_value=application), CallAfter=Mock())\n            turn = {'value': 0}\n\n            def wait(_):\n                turn['value'] += 1\n                probe.sys.modules['wx'] = partial if turn['value'] == 1 else complete\n                return False\n\n            stop = Mock()\n            stop.wait.side_effect = wait\n            with patch.dict(probe.sys.modules, {'wx': partial}), patch.object(probe, 'monotonic', return_value=0):\n                self.assertTrue(probe.queue_observer_when_ready(stop, 1, callback, error))\n            partial.GetApp.assert_not_called()\n            complete.GetApp.assert_called_once_with()\n            complete.CallAfter.assert_called_once_with(callback, application)\n            self.assertEqual(turn['value'], 2)\n            self.assertFalse(error.exists())\n\n    def test_stop_before_start_never_touches_or_queues_an_application(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock()),\n                                 GetApp=Mock(), CallAfter=Mock())\n            stop = Mock()\n            stop.wait.return_value = True\n            with patch.dict(probe.sys.modules, {'wx': wx}):\n                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))\n            wx.App.IsMainLoopRunning.assert_not_called()\n            wx.GetApp.assert_not_called()\n            wx.CallAfter.assert_not_called()\n            self.assertFalse(error.exists())\n\n    def test_native_post_failure_is_retained_once_instead_of_silent_daemon_death(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            application = object()\n            message = 'wrapped C/C++ object of type PyApp has been deleted'\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock(return_value=True)),\n                                 GetApp=Mock(return_value=application),\n                                 CallAfter=Mock(side_effect=RuntimeError(message)))\n            stop = Mock()\n            stop.wait.return_value = False\n            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=0), \\\n                    patch.object(probe.traceback, 'print_exc'):\n                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))\n            value = json.loads(error.read_bytes())\n            self.assertEqual(value['status'], 'FAIL')\n            self.assertEqual(value['error_type'], 'RuntimeError')\n            self.assertEqual(value['error'], message)\n            self.assertIn('RuntimeError: ' + message, value['traceback'])\n            self.assertEqual(wx.CallAfter.call_count, 1)\n            self.assertEqual(stop.wait.call_count, 1)\n\n    def test_readiness_deadline_retains_failure_without_posting(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            wx = SimpleNamespace(App=SimpleNamespace(IsMainLoopRunning=Mock()),\n                                 GetApp=Mock(), CallAfter=Mock())\n            stop = Mock()\n            stop.wait.return_value = False\n            with patch.dict(probe.sys.modules, {'wx': wx}), patch.object(probe, 'monotonic', return_value=1), \\\n                    patch.object(probe.traceback, 'print_exc'):\n                self.assertFalse(probe.queue_observer_when_ready(stop, 1, Mock(), error))\n            value = json.loads(error.read_bytes())\n            self.assertEqual(value['status'], 'FAIL')\n            self.assertEqual(value['error_type'], 'AssertionError')\n            self.assertIn('main loop did not become ready', value['error'])\n            wx.App.IsMainLoopRunning.assert_not_called()\n            wx.GetApp.assert_not_called()\n            wx.CallAfter.assert_not_called()\n\n    def test_parent_fails_on_observer_marker_without_waiting_for_process_timeout(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            error = Path(temporary) / 'observer-error.json'\n            error.write_text('{\"status\":\"FAIL\",\"error\":\"native post failed\"}', encoding='utf-8')\n            for poll_result in (None, 0):\n                with self.subTest(poll_result=poll_result):\n                    child = Mock()\n                    child.poll.return_value = poll_result\n                    child.returncode = 0\n                    with patch.object(probe, 'monotonic', side_effect=AssertionError('unnecessary deadline wait')):\n                        with self.assertRaisesRegex(AssertionError, 'application observer failed'):\n                            probe.wait_owned(child, 1, (), observer_error=error)\n                    child.wait.assert_not_called()\n\n\nif __name__ == '__main__':\n"
+        ]
+      ]
+    }
+  ],
+  "mechanical": {
+    "all_forward_occurrences": 1,
+    "all_inverse_occurrences": 1,
+    "inverse_matches_original": true,
+    "remote_readback_exact": true,
+    "unchanged_native_sequence": {
+      "bytes": 4853,
+      "sha256": "b38510164c6a058aea89c37622c8937c16dc36bdbc60e575cd291293be39e7dc"
+    },
+    "original_test_methods": 8,
+    "added_test_methods": 6,
+    "expected_total_test_methods": 14
+  },
+  "primary_source": [
+    {
+      "url": "https://api.github.com/repos/wxWidgets/Phoenix/contents/src/app_ex.cpp?ref=wxPython-4.2.4",
+      "sha256": "dd7fc798a3642fd5fe0722b0ee71211b2e0ebcb232a416b85572ac63288a339e",
+      "finding": "Phoenix wxPyApp publishes GetApp in its constructor, before its bootstrap finishes."
+    },
+    {
+      "url": "https://api.github.com/repos/wxWidgets/Phoenix/contents/etg/app.py?ref=wxPython-4.2.4",
+      "sha256": "e50809f22a5d455cc97da4a257161d58ba2065f2e662a9adc42db68f5c0b0f8d",
+      "finding": "App.__init__ calls native PyApp.__init__, configures application state, then _BootstrapApp."
+    },
+    {
+      "url": "https://api.github.com/repos/wxWidgets/wxWidgets/contents/src/common/appbase.cpp?ref=896e4f587615b832ce27b8325357cb504997e1d3",
+      "sha256": "f421c017a11823326402ed646c58f4fe61acef9ff018ebe312a8bcf608354686",
+      "finding": "IsMainLoopRunning reads current application's m_mainLoop; MainLoop creates it after the product constructed its frame."
+    },
+    {
+      "url": "https://api.github.com/repos/wxWidgets/wxWidgets/contents/include/wx/app.h?ref=896e4f587615b832ce27b8325357cb504997e1d3",
+      "sha256": "240f06b7f6c96aa02d93f63bc11bfc82179bfe1e2f2658d0f8dd99f9d2a8e02f",
+      "finding": "IsMainLoopRunning is a static class method, so readiness can be queried before dereferencing the early PyApp wrapper."
+    }
+  ],
+  "preserved": [
+    "85-second child and150-second outer budgets",
+    "five actual focus-query speech expectations and ordered original keyboard sequence",
+    "pinned NVDA executable/private profile and exact installed bundle/source identity",
+    "native foreground/PID/HWND/focus and owned process-family cleanup",
+    "application and model payload bytes unchanged"
+  ],
+  "new_behaviour": [
+    "Wait for wx.App.IsMainLoopRunning before calling GetApp/CallAfter",
+    "Capture the live application and verify its identity on the real main-thread callback and during observations",
+    "Write startup observer exceptions to an explicit retained error record; parent checks it before waiting and after child exit"
+  ],
+  "validation": {
+    "source_inverse_and_readback": "PASS",
+    "python_compile": "NOT_RUN",
+    "portable_contracts": "NOT_RUN",
+    "actual_windows_native": "NOT_RUN",
+    "reason": "Executor unavailable; source candidate only, requires actual CI."
+  },
+  "publication": {
+    "commit_ref_mutation": "NONE",
+    "required_followup": "Root integration of helper/tests and exact frozen qualification helper binding, followed by unchanged native gate."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_READER_PUBLISHED_PENDING_EXECUTION",
+  "commit": "4f334695a5718e1bf5da29255fd22dc628a95ea6",
+  "tree": "07569d719e543d894c3ab35d4eb55f775c3e84d4",
+  "parent": "f734fb5fa8d303f28b55fdf2b7ab69682decf264",
+  "branch": "resonance/inspect-native476-20261203-764ac38",
+  "baseline_workflow": "00cd1b92bf1b39451cb4aa1dde7578ee5cf2445c",
+  "workflow": "3ecce6b3499387e3fbc91311e382e02f7053b94e",
+  "complete_tree_union": {
+    "leaves": 3118,
+    "changed_paths": 1,
+    "result": "EXACT"
+  },
+  "transforms": [
+    [
+      "Inspect original native research speech evidence",
+      "Inspect original installed landing NVDA timeout evidence"
+    ],
+    [
+      "ARTIFACT_ID = 15722279408",
+      "ARTIFACT_ID = 15731888822"
+    ],
+    [
+      "EXPECTED_SIZE = 164694",
+      "EXPECTED_SIZE = 131069"
+    ],
+    [
+      "e38e1ef4487a1cfb2f5261b23e294837bd533097ea514028dc7e7f36f38a6d67",
+      "308ac8a9acd84957bed1b69c1f99b091a887a57140d2af2f4d0a92ead4a39744"
+    ],
+    [
+      "SOURCE = \"2513b4d7170eaaf636c2f99df62770e5c9113ffa\"",
+      "SOURCE = \"ebb36ff5b522624f000cabe6b03ef29c9576b524\""
+    ],
+    [
+      "if entry.filename.startswith(\"native-gate-nvda-research-en/\") and name.suffix in (\".json\", \".jsonl\", \".log\"):",
+      "if entry.filename.startswith(\"native-gate-nvda\") and name.suffix in (\".json\", \".txt\", \".log\"):"
+    ],
+    [
+      "require(any(name.endswith(\"/result.json\") for name in retained),\n                      \"The original failed research result is missing.\")\n              require(any(name.endswith(\"resonance-speech.jsonl\") for name in retained),\n                      \"The original generated-speech events are missing.\")",
+      "require(\"native-gate-nvda.json\" in retained,\n                      \"The original failed landing result is missing.\")\n              require(\"native-gate-nvda-nvda.log\" in retained\n                      and \"native-gate-nvda-application-process.log\" in retained,\n                      \"The original NVDA or application child log is missing.\")"
+    ],
+    [
+      "\"original_run\": 47107579789",
+      "\"original_run\": 47122625973"
+    ],
+    [
+      "resonance/inspect-native-research-20261203-764ac38",
+      "resonance/inspect-native476-20261203-764ac38"
+    ]
+  ],
+  "original_artifact": {
+    "id": 15731888822,
+    "bytes": 131069,
+    "sha256": "308ac8a9acd84957bed1b69c1f99b091a887a57140d2af2f4d0a92ead4a39744",
+    "qualification": "ebb36ff5b522624f000cabe6b03ef29c9576b524",
+    "application": "47616c6d0940060fe7286db22a475fbfc279778b",
+    "run": 47122625973,
+    "job": 144310380920
+  },
+  "limits": {
+    "job_minutes": 5,
+    "uncompressed_bytes": 33554432,
+    "selected_member_bytes": 1048576,
+    "artifact_execution": false,
+    "application_checkout": false,
+    "new_native_execution": "NOT_RUN"
+  }
+}

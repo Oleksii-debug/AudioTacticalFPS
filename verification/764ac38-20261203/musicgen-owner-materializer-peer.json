@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "reviewer": "product_failures",
+  "scope": "Bounded complete source/API review of actual-kit ZIP materializer against current builder and setup",
+  "materializer_blob": "9c6fe5351f197bff9aae829032f55c5e1002bc4f",
+  "materializer_sha256": "0de656d1fd8c25ed01ee98e495b04f541831eafa4bd05c75e4d97d872c02a01f",
+  "builder_blob": "71200578a12ece184193f6a02f952b952d610072",
+  "setup_blob": "46bba6835ee92ace87fc797742c5c66b0012e772",
+  "findings": {
+    "archive_layout": "Builder emits only root-relative ordinary file entries, no directory entries, ZIP_DEFLATED/ZIP64; exact record.files plus musicgen-kit.json matches materializer.",
+    "helper_interfaces": "kit_record returns (record,manifestSHA); digest returns (SHA,count); verify_kit accepts deadline keyword; local_path and relative match caller usage.",
+    "source_admission": "Committed qualification HEAD/own helper/setup bytes checked before runpy; built helper must equal committed source; no archive payload is imported.",
+    "identity": "Cross path.stat/fstat admission compares only dev/inode/size/mtime. Same-API before/after comparisons retain ctime, avoiding the established Windows cross-API ctime mismatch.",
+    "publication": "New destination, owned private stage, complete member set/size/SHA/CRC, full manifest verification before and after Windows rename; source archive and original kit retained.",
+    "budget": "600-second extraction/verification deadline and 512MiB disk reserve retained."
+  },
+  "verdict": "No concrete source/API blocker found",
+  "execution": "NOT_RUN",
+  "native_installation_or_render": "NOT_RUN"
+}

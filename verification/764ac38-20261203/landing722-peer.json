@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "kind": "independent-native-observer-lifetime-review",
+  "helper": {
+    "baseline_blob": "b9194239baba22968aaaa1727cb6c6064573af52",
+    "candidate_blob": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+    "sha256": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725"
+  },
+  "contracts": {
+    "baseline_blob": "143a2eb32ec3c6cb2d6bcbe9c961792c9961b49a",
+    "candidate_blob": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+    "sha256": "f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269",
+    "original_methods": 8,
+    "additional_methods": 6,
+    "total_expected_methods": 14,
+    "original_class_body_byte_exact": true
+  },
+  "checks": [
+    "Class-level wx.App.IsMainLoopRunning is checked before retrieving the native application wrapper.",
+    "The main-thread callback verifies the captured application and running loop before beginning the existing observation.",
+    "GetApp identity is rechecked for every native control observation.",
+    "Daemon readiness/post errors are retained and parent wait checks the error marker while running and after process exit.",
+    "Stop-before-start, partial module import, stale readiness, actual post exception and running/exited child marker cases are represented by deterministic contract fixtures.",
+    "Original eight methods and original speech/keyboard sequence remain intact; no fake native PASS, deadline widening or control assertion removal."
+  ],
+  "native_sequence": {
+    "unchanged": true,
+    "sha256": "b38510164c6a058aea89c37622c8937c16dc36bdbc60e575cd291293be39e7dc"
+  },
+  "execution": "NOT_RUN",
+  "windows_result": "NOT_RUN"
+}
