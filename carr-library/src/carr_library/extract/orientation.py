@@ -57,17 +57,22 @@ def parse_osd(raw, *, min_confidence=15.0):
     """Reuse one parser for both the wrapper and the pinned native CLI."""
     if not _finite_number(min_confidence) or min_confidence < 0:
         raise ValueError('invalid orientation confidence threshold')
-    # Only the two required fixed English fields are interpreted; retain raw OSD.
+    # Retain legacy two-field reports. When native OSD also reports its
+    # observed orientation, require agreement with the corrective rotation.
     fields = {}
     for line in raw.splitlines():
         key, sep, value = line.partition(':')
-        if sep and key in ('Rotate', 'Orientation confidence'):
+        if sep and key in ('Rotate', 'Orientation confidence', 'Orientation in degrees'):
             if key in fields:
                 return Orientation('invalid_osd', raw_osd=raw)
             fields[key] = value.strip()
     try:
         angle = int(fields['Rotate'])
         confidence = float(fields['Orientation confidence'])
+        if 'Orientation in degrees' in fields:
+            observed = int(fields['Orientation in degrees'])
+            if observed not in (0, 90, 180, 270) or (observed + angle) % 360 != 0:
+                return Orientation('invalid_osd', raw_osd=raw)
     except (KeyError, ValueError):
         return Orientation('invalid_osd', raw_osd=raw)
     if angle not in (0, 90, 180, 270) or not isfinite(confidence) or confidence < 0:
