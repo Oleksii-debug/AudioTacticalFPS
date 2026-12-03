@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 from runpy import run_path
 import sys
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -123,8 +123,10 @@ def test_native_name_client_uses_isolated_utf8_and_settles_owned_process(tmp_pat
 
     def start(argv, **options):
         assert argv[:5] == [sys.executable, '-I', '-X', 'utf8', '-B']
-        assert Path(argv[5]) == probe_path.parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
-        child = popen([*argv[:5], str(fixture), *argv[6:]], **options)
+        assert argv[5:7] == ['-c', probe['_NATIVE_NAME_CLIENT']]
+        assert Path(argv[7]) == probe_path.parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
+        assert Path(argv[8]).is_dir()
+        child = popen([*argv[:5], str(fixture), '--client', argv[9]], **options)
         children.append(child)
         return child
 
@@ -138,6 +140,33 @@ def test_native_name_client_uses_isolated_utf8_and_settles_owned_process(tmp_pat
     else:
         assert probe['_read_native_provider_names'](app, targets, timeout=5) == targets
     assert len(children) == 1 and children[0].poll() is not None
+
+
+def test_native_name_client_keeps_generated_com_wrappers_outside_install(tmp_path, monkeypatch):
+    """The real bootstrap configures COM generation before calling the unchanged client."""
+    probe_path = Path(__file__).resolve().parents[2] / 'scripts/windows_transcription_smoke.py'
+    probe = run_path(str(probe_path))
+    package = ModuleType('comtypes')
+    package.__path__ = []
+    generated, client = ModuleType('comtypes.gen'), ModuleType('comtypes.client')
+    generated.__path__ = ['sealed-install/comtypes/gen']
+    client.gen_dir = generated.__path__[0]
+    package.gen, package.client = generated, client
+    for name, module in (('comtypes', package), ('comtypes.gen', generated), ('comtypes.client', client)):
+        monkeypatch.setitem(sys.modules, name, module)
+    helper = probe_path.parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
+    monkeypatch.setattr(sys, 'argv', ['-c', str(helper), str(tmp_path), '[]'])
+    observed = []
+
+    def load_client(path):
+        assert path == str(helper)
+        assert generated.__path__ == [str(tmp_path)] and client.gen_dir is None
+        return {'client': observed.append}
+
+    import runpy
+    monkeypatch.setattr(runpy, 'run_path', load_client)
+    exec(compile(probe['_NATIVE_NAME_CLIENT'], '<native-name-client>', 'exec'), {})
+    assert observed == [[]]
 
 
 def dialog_fixture(project, tmp_path, *, language='en'):

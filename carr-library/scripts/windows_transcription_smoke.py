@@ -19,6 +19,20 @@ from types import SimpleNamespace
 import traceback
 
 
+_NATIVE_NAME_CLIENT = """\
+import json
+import runpy
+import sys
+import comtypes.gen
+# Keep typelib generation out of the sealed application. The actual provider
+# client below is unchanged; comtypes supports generated modules in memory.
+comtypes.gen.__path__ = [sys.argv[2]]
+import comtypes.client
+comtypes.client.gen_dir = None
+runpy.run_path(sys.argv[1])['client'](json.loads(sys.argv[3]))
+"""
+
+
 def _read_native_provider_names(app, targets, *, timeout=10):
     """Run the unchanged UIA/MSAA client while its target's wx loop can reply."""
     client = Path(__file__).resolve().parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
@@ -27,8 +41,8 @@ def _read_native_provider_names(app, targets, *, timeout=10):
         with output.open('w', encoding='utf-8') as out, error.open('w', encoding='utf-8') as err:
             # Explicit UTF-8 also works with the embedded Python ._pth isolation,
             # which may ignore PYTHONUTF8 for redirected Ukrainian output.
-            process = subprocess.Popen([sys.executable, '-I', '-X', 'utf8', '-B', str(client),
-                '--client', json.dumps(targets, ensure_ascii=True)], stdout=out, stderr=err)
+            process = subprocess.Popen([sys.executable, '-I', '-X', 'utf8', '-B', '-c', _NATIVE_NAME_CLIENT,
+                str(client), directory, json.dumps(targets, ensure_ascii=True)], stdout=out, stderr=err)
             try:
                 deadline = monotonic() + timeout
                 while process.poll() is None and monotonic() < deadline:
