@@ -61,6 +61,65 @@ def _stop_native_probe(wx, gui, timers):
         main_loop.ScheduleExit(1)
 
 
+
+def read_native_lines(wx, control, press, rows, required, foreground, *, timeout=12, clock=monotonic):
+    """Read through the real native caret; long selections are only counted by NVDA."""
+    deadline = clock() + timeout
+    original = control.GetValue()
+    owner = wx.GetTopLevelParent(control)
+    handle = int(control.GetHandle())
+    name = control.GetName()
+
+    def remaining():
+        value = deadline - clock()
+        if value <= 0:
+            raise TimeoutError("NVDA speech: exact quotation in native details")
+        return value
+
+    def live():
+        remaining()
+        if (wx.Window.FindFocus() != control
+                or wx.GetTopLevelParent(control) != owner
+                or foreground() != owner.GetHandle()
+                or not control.IsEnabled() or not control.IsShownOnScreen()
+                or control.IsEditable() or control.GetValue() != original):
+            raise AssertionError("Native source reading lost its unchanged focused read-only field.")
+
+    def field_rows(start=0):
+        return [row for row in rows()[start:]
+                if row.get("focus", {}).get("process_id") == os.getpid()
+                and row.get("focus", {}).get("window_handle") == handle
+                and row.get("focus", {}).get("name") == name]
+
+    def heard():
+        text = " ".join(row["text"] for row in field_rows())
+        return all(part.casefold() in text.casefold() for part in required)
+
+    def observed(start, previous, *, home=False):
+        def ready():
+            live()
+            position = control.GetInsertionPoint()
+            moved = position == 0 if home else position > previous
+            return moved and bool(field_rows(start))
+        return ready
+
+    live()
+    start = len(rows())
+    press(wx.WXK_HOME, wx.MOD_CONTROL)
+    yield (observed(start, None, home=True),
+           "native source reading starts at the first line", remaining())
+    for _ in range(64):
+        live()
+        if heard():
+            return
+        previous = control.GetInsertionPoint()
+        start = len(rows())
+        press(wx.WXK_DOWN)
+        yield (observed(start, previous),
+               "native Down reads the next source line", remaining())
+    raise AssertionError("The exact source quotation was not read within64 native lines.")
+
+
 def start_nvda(root, profile, log, requested_synth):
     executable = root / "nvda.exe"
     if not executable.is_file():
@@ -427,11 +486,11 @@ def main():
                 yield from speech("details", [captions["details"]], "read-only details name")
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
+                # NVDA summarizes selections of512+ characters as a count.
+                # Read the unchanged native text with ordinary caret keys instead.
                 mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
+                yield from read_native_lines(wx, details, press,
+                    lambda: speech_since("excerpt"), [QUOTE], foreground)
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")

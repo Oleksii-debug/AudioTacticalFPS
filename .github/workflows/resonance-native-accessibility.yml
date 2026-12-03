@@ -10,6 +10,8 @@ on:
       - carr-library/tests/ui/test_native_installed_origin_guard.py
       - carr-library/scripts/windows_installed_nvda_smoke.py
       - carr-library/tests/ui/test_windows_installed_nvda_smoke.py
+      - carr-library/tests/ui/native_nvda_research_smoke.py
+      - carr-library/tests/ui/test_native_nvda_text_reading.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -89,7 +91,8 @@ jobs:
                                  'tests/ui/test_native_installed_origin_guard.py',
                                  'tests/ui/native_nvda_research_smoke.py',
                                  'scripts/windows_installed_nvda_smoke.py',
-                                 'tests/ui/test_windows_installed_nvda_smoke.py')
+                                 'tests/ui/test_windows_installed_nvda_smoke.py',
+                                 'tests/ui/test_native_nvda_text_reading.py')
           for name in qualification_paths:
               source = (qualification / name).read_text(encoding='utf-8')
               ast.parse(source, filename=name, feature_version=(3, 11))
@@ -142,6 +145,39 @@ jobs:
                                 scope='complete stdlib landing observer contracts; no native speech claim')))
           '@
           $checkLandingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-landing-observer-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require bounded native quotation reading contracts
+        timeout-minutes: 3
+        run: |
+          $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
+          $checkResearchReadingContracts = @'
+          import hashlib, importlib.util, json, pathlib, sys, unittest
+          qualification = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          application = pathlib.Path.cwd().resolve(strict=True)
+          bindings = (
+              (application, 'tests/ui/native_nvda_research_smoke.py',
+               '649ca044e57965024721318da300786da3506e0f'),
+              (qualification, 'tests/ui/native_nvda_research_smoke.py',
+               '131d034f9e5031ed60de7102ad8a303d9d5af728'),
+              (qualification, 'tests/ui/test_native_nvda_text_reading.py',
+               'c4989c3eb227196504fb540c06337afb779e4c5f'),
+          )
+          for root, relative, digest in bindings:
+              payload = (root / relative).read_bytes()
+              observed = hashlib.sha1(b'blob ' + str(len(payload)).encode('ascii') + b'\0' + payload).hexdigest()
+              assert observed == digest, (root, relative, observed)
+          test = qualification / 'tests/ui/test_native_nvda_text_reading.py'
+          spec = importlib.util.spec_from_file_location('research_reading_contracts', test)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases() == 7
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun == 7 and result.wasSuccessful() and not result.skipped
+          print(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,
+                                scope='complete native caret-reading control-flow contracts; no NVDA execution claim')))
+          '@
+          $checkResearchReadingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-research-reading-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Assemble the existing sealed core and pinned OCR sources
         timeout-minutes: 20
