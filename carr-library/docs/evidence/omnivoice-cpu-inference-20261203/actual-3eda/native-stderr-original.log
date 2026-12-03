@@ -1,0 +1,42 @@
+OMNI_CPU_AFFINITY {"allowed_mask": 15, "expected_native_threads": 2, "logical_processors": 4, "observed_mask": 3, "selected_mask": 3, "slots": 2, "system_mask": 15, "thread_environment": {"MKL_NUM_THREADS": "2", "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2"}}
+[OmniVoice] omnivoice.cpp a5bd24f6b675 (2026-11-13)
+[Load] LM backend: CPU (CPU threads: 2)
+[Load] Flash attention disabled
+[GGUF] D:\a\_temp\omnivoice-inference-owned-work\public-models\omnivoice-base-Q4_K_M.gguf: 312 tensors, data at offset 5339136
+[LM-Load] Loaded: 28L H=1024 FFN=3072 Nh=16 Nkv=8 D=128 theta=1000000 eps=1e-06 | audio: K=8 V=1025 mask_id=1024
+[Qwen3] Attn: Q+K fused, V separate
+[Qwen3] MLP: gate+up fused
+[WeightCtx] Loaded 312 tensors, 383.5 MB into backend
+[BPE] Loaded from GGUF: 151676 vocab, 151387 merges, eos_id=151643
+[BPE] Registered 7 OmniVoice special tokens (total specials=8)
+[GGUF] D:\a\_temp\omnivoice-inference-owned-work\public-models\omnivoice-tokenizer-Q4_K_M.gguf: 486 tensors, data at offset 43680
+[WeightCtx] Loaded 52 tensors, 11.1 MB into backend
+[DAC] Loaded: 5 blocks, upsample 960x (8*5*4*2*3), 24 kHz mono out, weights 38.7 MB
+[DAC-Enc] Loaded: 5 blocks, downsample 960x (8*5*4*2*3), 24 kHz mono in, weights 98.0 MB
+[Sem-Enc] Loaded: 2 blocks, hidden=768, no temporal downsample, weights 28.1 MB
+[HuBERT-Feat] Loaded: 7 conv layers, cumul stride 320, weights 8.0 MB
+[HuBERT-Proj] Loaded: LN(512) + Linear(512 -> 768), weights 0.2 MB
+[HuBERT-EncInit] Loaded: pos_conv k=128 g=16 + LN(768), weights 9.0 MB
+[HuBERT-Stack] Loaded: 12 layers, hidden=768 heads=12 ffn=3072, weights 47.8 MB
+[PipelineCodec] Loaded codec: sr=24000 hop=960 backend=CPU
+[RefPrep] silence-trim 119815 -> 119815 samples
+[OmniVoice] Extracted voice ref: K=8 T=124 (119040/119815 samples)
+[TTS-Long] Single-shot path: T=92 frames (3.68s), threshold=750 frames
+[Prompt] Built: B'=2 K=8 S=299 N1=7 N2=76 Sref=124 Stgt=92 c_len=299 u_len=92 denoise=1
+[TTS] Prompt: B'=2 K=8 S=299 c_len=299 u_len=92
+[MaskGIT] Start: T=92 K=8 S=299 num_step=8 guidance=2.00 t_shift=0.100 layer_pen=5.00 cls_t=0.00 pos_t=5.00
+[MaskGIT-Step] 1/8 demask=11 remaining=725
+[MaskGIT-Step] 2/8 demask=14 remaining=711
+[MaskGIT-Step] 3/8 demask=18 remaining=693
+[MaskGIT-Step] 4/8 demask=26 remaining=667
+[MaskGIT-Step] 5/8 demask=39 remaining=628
+[MaskGIT-Step] 6/8 demask=65 remaining=563
+[MaskGIT-Step] 7/8 demask=134 remaining=429
+[MaskGIT-Step] 8/8 demask=429 remaining=0
+[MaskGIT] Total LM forward: 490783.50 ms across 8 steps (avg 61347.94 ms/step)
+[TTS] Decode: K=8 T=92 expected_samples=88320
+[Perf] Generate 491006.0 ms (MaskGIT, 8 steps)
+[Perf] CodecDecode 12344.8 ms
+[Perf] Total 503350.7 ms (T=92, audio 3.68 s, RTF 136.780)
+[TTS-Long] Post-proc: 88320 -> 92400 samples (3.85s at 24000 Hz, ref_rms=-1.0000)
+OMNI_CPU_AFFINITY_AFTER {"allowed_mask": 15, "expected_native_threads": 2, "logical_processors": 4, "observed_mask": 3, "selected_mask": 3, "slots": 2, "system_mask": 15, "thread_environment": {"MKL_NUM_THREADS": "2", "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2"}}

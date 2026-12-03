@@ -1,0 +1,393 @@
+{
+  "schema": 1,
+  "status": "EXACT_TWO_CPU_TECHNICAL_INFERENCE_PASS",
+  "run": 47204556695,
+  "attempt": 1,
+  "source_job": 144605046408,
+  "native_job": 144606365518,
+  "head": "3eda3be5c3606eece66a06af3e2b7cc1df8e4c33",
+  "tree": "e8af6da1010965cd0d83c96383399e2ef36cb435",
+  "branch": "verification/res02-omnivoice-cpu-two-20261203",
+  "product": {
+    "commit": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "tree": "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c",
+    "source": "c0bbd74f553e238af8c39d2030144f75dd8e7620",
+    "installed": false
+  },
+  "originals": {
+    "native-original.log": {
+      "bytes": 1240098,
+      "sha256": "99b4c131501318649f346622213a43e94d820ab4267dd3a1cf263a010e6d63f0",
+      "git_blob": "53e81d6225a75b205c8776fba383047a92a27b45"
+    },
+    "native-qualification-emitted.json": {
+      "bytes": 709696,
+      "sha256": "16ac7e82a78ade85994b822cf6b8586a097d5b7003d41042f84c1bd750ab125d",
+      "git_blob": "843fd9f50b0e43200aa39dfc72b89c253e2a4dd4"
+    },
+    "native-command-emitted.json": {
+      "bytes": 107774,
+      "sha256": "0444b78e417a762b5da0ceef7d7764ef5ff32438dd6f7f53bb21bc28e8005ee5",
+      "git_blob": "4026c32dbef67603eb67f70a97b3c9de80387164"
+    },
+    "native-phases-emitted.json": {
+      "bytes": 3563,
+      "sha256": "d261d10a84454506d751a38ba29611c933dcae81a6b87c81fbcf9b9bc6edb552",
+      "git_blob": "431eb190d2dba6e343c7d784bf4c56d28c55c705"
+    },
+    "native-producer-emitted.json": {
+      "bytes": 353375,
+      "sha256": "99adde3d227799f7e3c5cef64cd34206f87de945f37dee0692ee26ec03d6af44",
+      "git_blob": "cf9c3f49c694f0b7bc274d63f6a913b6757c5df7"
+    },
+    "native-stdout-original.log": {
+      "bytes": 89952,
+      "sha256": "1d0e3e5d3d2ee1ba685748a48bf4b7c644937dfd21fc6e1362eeb238c9adc541",
+      "git_blob": "c32bd98296cb6f229b4f630738fdbd0406794482"
+    },
+    "native-stderr-original.log": {
+      "bytes": 3050,
+      "sha256": "6c4da9125f0fa2e7c1d3d817dcc4c72a5b95959057c4a6ef1f9bedcff9f9da6a",
+      "git_blob": "7ac2e90f857c5fd9abfb3ce9e9d20817e57d8cd2"
+    },
+    "native-run-api.json": {
+      "bytes": 14956,
+      "sha256": "ee1529dd952714e73f0dfb281d9feebecbd76fb56e26192a47e7ca009b0aadde",
+      "git_blob": "4f709b51f3445f013efdc5a47b825992e6a3ff31"
+    },
+    "native-jobs-api.json": {
+      "bytes": 5861,
+      "sha256": "aadf942212edc8d91f54092e3fbc33ebbd970b5f03f6d84ddc8381e13d0ac940",
+      "git_blob": "ba332be10a621ca51d43fd26c0fcdbeb62f28ea7"
+    },
+    "native-artifacts-api.json": {
+      "bytes": 1855,
+      "sha256": "aa0e7d441389606e831457d11754ec044720e82b0634a39ae021311add57c1f1",
+      "git_blob": "9451c173aa97b4c2d1ccedfb88eebc1b7abc75a7"
+    }
+  },
+  "retained_source_proof_parent": "d9b52b456b5a7a6291ea4142afd2aec10742dc6e",
+  "source_cases": {
+    "full_selected_contracts": 177,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 34.79,
+    "historical_complete_resource_module": "Actual strict gate exited zero; case count not printed in primary and not read from artifact."
+  },
+  "native": {
+    "status": "QUALIFICATION_CPU_INFERENCE_PASS",
+    "exit_code": 0,
+    "family": "SETTLED",
+    "child_seconds": 539.2650000000001,
+    "worker_seconds": 538.86,
+    "qualification_seconds": 593.3909999999998,
+    "child_timeout_seconds": 600,
+    "hardware": {
+      "comparison": "EXPLICIT_TWO_CPU_COUNTERPART",
+      "cpu_slots": 2,
+      "timeout_seconds": 600
+    },
+    "cpu_configuration": {
+      "after": {
+        "allowed_mask": 15,
+        "expected_native_threads": 2,
+        "logical_processors": 4,
+        "observed_mask": 3,
+        "selected_mask": 3,
+        "slots": 2,
+        "system_mask": 15,
+        "thread_environment": {
+          "MKL_NUM_THREADS": "2",
+          "OMP_NUM_THREADS": "2",
+          "OPENBLAS_NUM_THREADS": "2"
+        }
+      },
+      "before": {
+        "allowed_mask": 15,
+        "expected_native_threads": 2,
+        "logical_processors": 4,
+        "observed_mask": 3,
+        "selected_mask": 3,
+        "slots": 2,
+        "system_mask": 15,
+        "thread_environment": {
+          "MKL_NUM_THREADS": "2",
+          "OMP_NUM_THREADS": "2",
+          "OPENBLAS_NUM_THREADS": "2"
+        }
+      },
+      "native_configured_threads": 2,
+      "original_stderr": {
+        "bytes": 3050,
+        "sha256": "6c4da9125f0fa2e7c1d3d817dcc4c72a5b95959057c4a6ef1f9bedcff9f9da6a"
+      },
+      "status": "OBSERVED_CONFIGURED_TWO"
+    },
+    "cooperative_reservation": {
+      "after": {
+        "exclusive_devices": [],
+        "gpu_devices_reserved": [],
+        "leases": [],
+        "limits": {
+          "cpu_slots": 2,
+          "disk_bytes": 0,
+          "gpu_devices": [],
+          "max_leases": 1,
+          "memory_bytes": 0,
+          "min_free_disk_bytes": 536870912
+        },
+        "measurement": "declared cooperative reservations, not measured CPU/RAM/VRAM usage",
+        "schema": "carr-resource-snapshot/1",
+        "usage": {
+          "cpu_slots": 0,
+          "disk_bytes": 0,
+          "memory_bytes": 0
+        }
+      },
+      "before": {
+        "exclusive_devices": [],
+        "gpu_devices_reserved": [],
+        "leases": [],
+        "limits": {
+          "cpu_slots": 2,
+          "disk_bytes": 0,
+          "gpu_devices": [],
+          "max_leases": 1,
+          "memory_bytes": 0,
+          "min_free_disk_bytes": 536870912
+        },
+        "measurement": "declared cooperative reservations, not measured CPU/RAM/VRAM usage",
+        "schema": "carr-resource-snapshot/1",
+        "usage": {
+          "cpu_slots": 0,
+          "disk_bytes": 0,
+          "memory_bytes": 0
+        }
+      },
+      "held": {
+        "exclusive_devices": [],
+        "gpu_devices_reserved": [],
+        "leases": [
+          {
+            "created": 1796332699.6514533,
+            "disk_volumes": [],
+            "id": "e2192f84ace44b5abb40c0511370aba2",
+            "operation_id": "res02-omnivoice-two-cpu",
+            "owner_pid": 1080,
+            "owner_token": "710e4e92c39846948307e6f330ca9777",
+            "request": {
+              "additional_disks": [],
+              "cpu_slots": 2,
+              "devices": [],
+              "disk_bytes": 0,
+              "disk_path": null,
+              "gpu_device": null,
+              "gpu_memory_bytes": 0,
+              "memory_bytes": 0
+            },
+            "schema": "carr-resource-lease/1"
+          }
+        ],
+        "limits": {
+          "cpu_slots": 2,
+          "disk_bytes": 0,
+          "gpu_devices": [],
+          "max_leases": 1,
+          "memory_bytes": 0,
+          "min_free_disk_bytes": 536870912
+        },
+        "measurement": "declared cooperative reservations, not measured CPU/RAM/VRAM usage",
+        "schema": "carr-resource-snapshot/1",
+        "usage": {
+          "cpu_slots": 2,
+          "disk_bytes": 0,
+          "memory_bytes": 0
+        }
+      },
+      "held_after_command_settlement": {
+        "exclusive_devices": [],
+        "gpu_devices_reserved": [],
+        "leases": [
+          {
+            "created": 1796332699.6514533,
+            "disk_volumes": [],
+            "id": "e2192f84ace44b5abb40c0511370aba2",
+            "operation_id": "res02-omnivoice-two-cpu",
+            "owner_pid": 1080,
+            "owner_token": "710e4e92c39846948307e6f330ca9777",
+            "request": {
+              "additional_disks": [],
+              "cpu_slots": 2,
+              "devices": [],
+              "disk_bytes": 0,
+              "disk_path": null,
+              "gpu_device": null,
+              "gpu_memory_bytes": 0,
+              "memory_bytes": 0
+            },
+            "schema": "carr-resource-lease/1"
+          }
+        ],
+        "limits": {
+          "cpu_slots": 2,
+          "disk_bytes": 0,
+          "gpu_devices": [],
+          "max_leases": 1,
+          "memory_bytes": 0,
+          "min_free_disk_bytes": 536870912
+        },
+        "measurement": "declared cooperative reservations, not measured CPU/RAM/VRAM usage",
+        "schema": "carr-resource-snapshot/1",
+        "usage": {
+          "cpu_slots": 2,
+          "disk_bytes": 0,
+          "memory_bytes": 0
+        }
+      },
+      "scope": "CPU_ONLY_COOPERATIVE_RESERVATION_WITH_NATIVE_CHILD_AFFINITY",
+      "status": "RELEASED_AFTER_COMMAND_SCOPE"
+    },
+    "source_identity_before_after": "Same product/control/tree/helper identities; previously loaded origins unchanged.",
+    "additional_loaded_origins": [
+      {
+        "name": "carr_library.audio.windows_job",
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      {
+        "name": "carr_library.operations",
+        "path": "carr-library/src/carr_library/operations/__init__.py",
+        "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7",
+        "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7"
+      },
+      {
+        "name": "carr_library.operations._locks",
+        "path": "carr-library/src/carr_library/operations/_locks.py",
+        "sha256": "6b2df1be2f194a7ec27157e46223243b0b9815959c0d978a9a43895411188b1e",
+        "git_blob": "7f38fb21d69d99f18b93d43ee4b0d92ae01ed3be"
+      },
+      {
+        "name": "carr_library.operations._state",
+        "path": "carr-library/src/carr_library/operations/_state.py",
+        "sha256": "e0930053ed5e38aa43bd3620e1258a53305ea4bfa39a98923b8cefac7df0153f",
+        "git_blob": "13ad19819a7ddc2fc8f1e5369edb1c9d8cd7e783"
+      },
+      {
+        "name": "carr_library.operations.broker",
+        "path": "carr-library/src/carr_library/operations/broker.py",
+        "sha256": "9dc1579e4bcaa21fb43977afb774879d092885e2c1a32a919603914f99974571",
+        "git_blob": "a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3"
+      },
+      {
+        "name": "carr_library.operations.facade",
+        "path": "carr-library/src/carr_library/operations/facade.py",
+        "sha256": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893",
+        "git_blob": "5558d7e280505788ac100d1a406e92aa5126430b"
+      },
+      {
+        "name": "carr_library.operations.models",
+        "path": "carr-library/src/carr_library/operations/models.py",
+        "sha256": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6",
+        "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543"
+      }
+    ],
+    "inputs": {
+      "models": {
+        "base": {
+          "bytes": 407485216,
+          "sha256": "4836ba5affcb83c04d08b3e96b6e48ac839947ee3864188739807b68e0e159c6"
+        },
+        "tokenizer": {
+          "bytes": 252474112,
+          "sha256": "988fc32bc699bce361c44e9af8383be9811960441f293eb5ab4ec6bf6386378d"
+        }
+      },
+      "reference": {
+        "bytes": 239708,
+        "sha256": "afd66ffb4fd029c77c6990ffbed25e0dd2676ab62cbffdf5f19f5a9446ff6b68"
+      },
+      "request": {
+        "bytes": 770,
+        "sha256": "181641224e179b652c04d779b7fa3a7dba596bd5350a7e43f01e2a5a8b9121e4"
+      },
+      "runtime": {
+        "bytes": 2370560,
+        "sha256": "af769930f9ceca667433017fdfc81baaefb2a90827d91c9e8909dfb8d2ddbd91"
+      }
+    },
+    "inputs_unchanged": true,
+    "all_held_producer_model_reference_request_bytes_unchanged": true,
+    "reference_generation": "NOT_REPEATED",
+    "original_reference_run": 47195588300,
+    "original_reference_head": "b0ec941ee06e78769d603382b2f336a5640bb0ae",
+    "original_reference_archive": {
+      "authenticated_metadata": true,
+      "bytes": 7611107,
+      "sha256": "4e47b9b29382278bb742870dfed3b094e313d928e5d0132e91aa7e1c1e623235"
+    },
+    "steps": 8,
+    "guidance": 2,
+    "seed": 19,
+    "text_codepoints": 62,
+    "text_sha256": "10a4e778dd6910267a9b148bd2a1b4e09031f866431c518bcf8aec65eec20168",
+    "transcript_sha256": "2805c6ae6e722425e8dad01633e1251eabde8f08aad41e14da0d9ff56f5b0679",
+    "completed_native_steps": 8,
+    "reference_extraction_seconds": 32.266,
+    "maskgit_forward_ms": 490783.5,
+    "codec_decode_ms": 12344.8,
+    "synthesis_phase_seconds": 503.359,
+    "all_26_phase_records_complete": true,
+    "free_audio_reference_context_each_one_return": true,
+    "output": {
+      "bytes": 184844,
+      "channels": 1,
+      "device_requested": "CPU",
+      "frames": 92400,
+      "reference": {
+        "codebooks": 8,
+        "codes": 992,
+        "frames": 124
+      },
+      "sample_rate": 24000,
+      "sample_width": 2,
+      "seed": 19,
+      "sha256": "90a47ab82b0bb3a1c2775b80546e06395a88f19bbf84cbe3d4fa9c0b026c0af4",
+      "steps": 8
+    },
+    "audio_seconds": 3.85,
+    "child_seconds_per_audio_second": 140.0688311688312
+  },
+  "artifact_api_observation": {
+    "id": 15774414716,
+    "name": "res02-fixed-cpu-two-native-observations-3eda3be5c3606eece66a06af3e2b7cc1df8e4c33",
+    "size_in_bytes": 14985116,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774414716",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774414716/zip",
+    "expired": false,
+    "created_at": "2026-12-03T21:27:40Z",
+    "expires_at": "2026-12-17T21:27:38Z",
+    "updated_at": "2026-12-03T21:27:40Z",
+    "digest": "sha256:cea7541e8f8deb421d8b174e98af0b471cd10f6637e9a3eeee1a95bf08adfb79",
+    "workflow_run": {
+      "id": 47204556695,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-omnivoice-cpu-two-20261203",
+      "head_sha": "3eda3be5c3606eece66a06af3e2b7cc1df8e4c33"
+    }
+  },
+  "artifact_zip_downloaded_during_this_collection": false,
+  "acceptance_limits": {
+    "original_one_cpu_timeout": "Retained separately under actual-b0ec, not relabelled.",
+    "human_listening": "NOT_RUN",
+    "reader": "NOT_RUN",
+    "registered_product_adapter": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "production_runtime_admission": "NOT_GRANTED",
+    "long_text_budget": "NOT_QUALIFIED",
+    "interactive_default": "NOT_QUALIFIED",
+    "performance_claim": "Observed 539.265 seconds for 3.85 seconds of audio on this host; no optimization or usability acceptance inferred."
+  }
+}
