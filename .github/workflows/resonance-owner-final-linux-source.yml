@@ -1,0 +1,105 @@
+name: Resonance final setup and publication Linux source proof
+
+on:
+  push:
+    branches: ['resonance/owner-final-linux-d2b140fa-20261203']
+    paths:
+      - carr-library/packaging/**
+      - carr-library/scripts/windows_shortcut_smoke.py
+      - carr-library/tests/packaging/**
+      - .github/workflows/resonance-owner-final-linux-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owner-final-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  focused-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire declared source-test tools without installing or building the application
+        run: |
+          set -euo pipefail
+          mkdir -p owner-final-source-results
+          git rev-parse HEAD > owner-final-source-results/source-commit.txt
+          git rev-parse HEAD^ > owner-final-source-results/source-parent.txt
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['test']])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The application must remain uninstalled for this source gate.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > owner-final-source-results/dependencies.json
+      - name: Verify the final setup, sealed loaders, online reconstruction and publication boundaries
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          names = [
+              'packaging/setup_local_native.py', 'packaging/install_windows.py',
+              'packaging/build_windows_bundle.py', 'packaging/create_delivery.py',
+              'packaging/Install.cmd', 'packaging/ResearchLibrary.cmd',
+              'packaging/CheckInstallation.cmd', 'packaging/SetupLocalAudio.cmd',
+              'packaging/OnlineInstall.cmd', 'packaging/online_setup.py',
+              'packaging/build_online_setup.py', 'packaging/publish_resonance_release.py',
+              'packaging/publish_resonance_download.py', 'packaging/resonance_product.py',
+              'packaging/native-launcher/launcher.c', 'packaging/native-launcher/launcher_core.h',
+              'scripts/windows_shortcut_smoke.py', 'scripts/ci_check.py',
+              'tests/packaging/test_local_native_setup.py',
+              'tests/packaging/test_native_owner_loader.py',
+              'tests/packaging/test_online_setup.py',
+              'tests/packaging/test_resonance_release.py',
+          ]
+          identities = {}
+          for name in names:
+              raw = Path(name).read_bytes()
+              identities[name] = hashlib.sha256(raw).hexdigest()
+              if name.endswith('.py'):
+                  compile(raw, name, 'exec')
+          Path('owner-final-source-results/source-files.json').write_text(
+              json.dumps(identities, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          PY
+          python -B -X utf8 scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_native_owner_loader.py tests/packaging/test_online_setup.py tests/packaging/test_resonance_release.py 2>&1 | tee owner-final-source-results/strict-source.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: owner-final-linux-source-${{ github.sha }}
+          path: carr-library/owner-final-source-results/
+          if-no-files-found: error
+          retention-days: 7
