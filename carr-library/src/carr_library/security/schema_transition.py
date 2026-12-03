@@ -194,6 +194,46 @@ def _parse_plan(raw, policy, source_commit):
     return value
 
 
+def _authenticated_plan(updater, target, work, policy, bridge_source_commit, cancelled):
+    """Read fixed plan and B identity from one already refreshed TUF snapshot."""
+    info = updater.get_targetinfo(target)
+    if info is None:
+        raise TrustError('No trusted transition plan exists at the requested target.')
+    custom = _exact_object(info.custom, ('schema', 'kind'), 'transition target metadata')
+    digest = info.hashes.get('sha256')
+    if (type(custom['schema']) is not int or custom['schema'] != 1
+            or custom['kind'] != PLAN_KIND or type(info.length) is not int
+            or not 0 < info.length <= MAX_PLAN_BYTES
+            or type(digest) is not str or not re.fullmatch('[0-9a-f]{64}', digest)):
+        raise TrustError('Invalid signed transition target identity or byte budget.')
+    _cancel(cancelled)
+    path = work / 'plan.json'
+    updater.download_target(info, str(path))
+    _cancel(cancelled)
+    raw = read_bytes(path, MAX_PLAN_BYTES)
+    info.verify_length_and_hashes(io.BytesIO(raw))
+    plan = _parse_plan(raw, policy, bridge_source_commit)
+    application = plan['application']
+    if application['target'] == target:
+        raise TrustError('Transition plan and application must be distinct targets.')
+    app_info = updater.get_targetinfo(application['target'])
+    if app_info is None:
+        raise TrustError('The transition application is absent from the trusted snapshot.')
+    # This immutable value is local to validation. Neither ordinary
+    # client's schema5 policy is ever replaced or widened.
+    release = _release(app_info, replace(policy, data_schema=6))
+    for key, expected in (
+            ('target', release.target), ('length', release.length),
+            ('sha256', release.sha256), ('version', release.version),
+            ('build', release.build), ('source_commit', release.source_commit)):
+        if type(application[key]) is not type(expected) or application[key] != expected:
+            raise TrustError('The signed transition does not bind the exact application target.')
+    app_review = ApplicationTargetReview(release.target, release.length, release.sha256,
+        release.version, release.build, release.source_commit, release.data_schema,
+        _notes(release.notes))
+    return plan, release, app_review, digest, app_info
+
+
 class LocalSchemaTransitionReviewer:
     """Refresh real TUF and return an observation, with no execute/apply API."""
     def __init__(self, cache, policy: UpdatePolicy, *, bridge_source_commit):
@@ -221,41 +261,8 @@ class LocalSchemaTransitionReviewer:
             _cancel(cancelled)
             updater.refresh()
             _cancel(cancelled)
-            info = updater.get_targetinfo(target)
-            if info is None:
-                raise TrustError('No trusted transition plan exists at the requested target.')
-            custom = _exact_object(info.custom, ('schema', 'kind'), 'transition target metadata')
-            digest = info.hashes.get('sha256')
-            if (type(custom['schema']) is not int or custom['schema'] != 1
-                    or custom['kind'] != PLAN_KIND or type(info.length) is not int
-                    or not 0 < info.length <= MAX_PLAN_BYTES
-                    or type(digest) is not str or not re.fullmatch('[0-9a-f]{64}', digest)):
-                raise TrustError('Invalid signed transition target identity or byte budget.')
-            _cancel(cancelled)
-            path = work / 'plan.json'
-            updater.download_target(info, str(path))
-            _cancel(cancelled)
-            raw = read_bytes(path, MAX_PLAN_BYTES)
-            info.verify_length_and_hashes(io.BytesIO(raw))
-            plan = _parse_plan(raw, self.policy, self.bridge_source_commit)
-            application = plan['application']
-            if application['target'] == target:
-                raise TrustError('Transition plan and application must be distinct targets.')
-            app_info = updater.get_targetinfo(application['target'])
-            if app_info is None:
-                raise TrustError('The transition application is absent from the trusted snapshot.')
-            # This immutable value is local to validation. Neither ordinary
-            # client's schema5 policy is ever replaced or widened.
-            release = _release(app_info, replace(self.policy, data_schema=6))
-            for key, expected in (
-                    ('target', release.target), ('length', release.length),
-                    ('sha256', release.sha256), ('version', release.version),
-                    ('build', release.build), ('source_commit', release.source_commit)):
-                if type(application[key]) is not type(expected) or application[key] != expected:
-                    raise TrustError('The signed transition does not bind the exact application target.')
-            app_review = ApplicationTargetReview(release.target, release.length, release.sha256,
-                release.version, release.build, release.source_commit, release.data_schema,
-                _notes(release.notes))
+            plan, _, app_review, digest, _ = _authenticated_plan(
+                updater, target, work, self.policy, self.bridge_source_commit, cancelled)
             _cancel(cancelled)
             if _database_identity(root) != observation.file_identity:
                 raise TrustError('The library changed during transition review; review it again.')
