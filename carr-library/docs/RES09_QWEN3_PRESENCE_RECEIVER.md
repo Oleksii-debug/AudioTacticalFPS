@@ -1,6 +1,6 @@
 # Qwen3 known-case presence diagnostic receiver
 
-One proposed literal branch, `verification/res09-qwen3-presence-diagnostic-20261203`, receives one Windows2022 job. It selects immutable product `cf5a0d123cadac46b98af0f278b18db566e41288`, tree `de7360719cb1ca6c091c92392e4b44c44fa0236d`. The product adds only the reviewed diagnostic tooling, source cases, tests and original response fixtures to completed original4d. Existing provider/default/model/runtime/corpus bytes remain unchanged.
+One proposed literal branch, `verification/res09-qwen3-presence-diagnostic-20261203`, receives one Windows2022 job. It selects immutable product `bd1b25ce740dffa534f184988662f40d46d0b204`, tree `244c78f917792d8c7af3aa75e7a1fd92fe18ba09`. The product adds only the reviewed diagnostic tooling, source cases, tests and original response fixtures to completed original4d. Existing provider/default/model/runtime/corpus bytes remain unchanged.
 
 Before any model download, the job prepares the same isolated CPython3.11.18 and third-party-only dependencies, verifies absent application distributions and exact source origins, then runs three complete modules with the unchanged strict ci_check runner. It requires exactly12+8+3=23 passing cases and zero failures/skips. A separate source-final phase rereads the original full-module log and exact source identities. The native model step is unreachable unless both actual source and final phases succeed.
 

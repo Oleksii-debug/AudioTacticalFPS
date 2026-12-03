@@ -15,7 +15,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      PRODUCT_SHA: 'cf5a0d123cadac46b98af0f278b18db566e41288'
+      PRODUCT_SHA: 'bd1b25ce740dffa534f184988662f40d46d0b204'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'cf5a0d123cadac46b98af0f278b18db566e41288'
+          ref: 'bd1b25ce740dffa534f184988662f40d46d0b204'
           path: product
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -49,7 +49,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }
           if ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }
-          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'de7360719cb1ca6c091c92392e4b44c44fa0236d') { throw 'Product tree mismatch.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne '244c78f917792d8c7af3aa75e7a1fd92fe18ba09') { throw 'Product tree mismatch.' }
           foreach ($source in @('product', 'control')) {
             $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
             if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }

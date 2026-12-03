@@ -18,8 +18,8 @@ import sys
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / "carr-library/tests/res09_qwen3_presence_source_suites.json"
-PRODUCT = "cf5a0d123cadac46b98af0f278b18db566e41288"
-PRODUCT_TREE = "de7360719cb1ca6c091c92392e4b44c44fa0236d"
+PRODUCT = "bd1b25ce740dffa534f184988662f40d46d0b204"
+PRODUCT_TREE = "244c78f917792d8c7af3aa75e7a1fd92fe18ba09"
 SOURCE_TREE = "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d"
 BOOTSTRAP_TREE = "f0122ae5349f55ccf39137ca85961e230bfc2212"
 CI_BLOB = "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
