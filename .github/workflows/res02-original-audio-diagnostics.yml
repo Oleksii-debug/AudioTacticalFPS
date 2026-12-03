@@ -1,12 +1,12 @@
-name: RES-02 read original SignTool artifact diagnostics
+name: RES-02 read original guarded NVDA SignTool diagnostics
 on:
   push:
-    branches: [verification/res02-audio-diagnostics-20261203]
+    branches: [verification/res02-nvda-diagnostics-20261203]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: res02-original-audio-diagnostics-${{ github.ref }}
+  group: res02-original-nvda-diagnostics-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   read-original:
@@ -22,7 +22,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Read only the exact original archive and its four retained diagnostics
+      - name: Read only the exact original catalog and INF command receipts and diagnostics
         env:
           GH_READ_TOKEN: ${{ github.token }}
         run: |
@@ -33,7 +33,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: original-audio-signature-diagnostics-${{ github.run_id }}
-          path: ${{ runner.temp }}/original-audio-signature-diagnostics/
+          name: original-nvda-signature-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/original-nvda-signature-diagnostics/
           if-no-files-found: error
           retention-days: 14
