@@ -28,6 +28,7 @@ MAIN_COMMANDS = (
     ('library.epub_contents', 'Library', 'Read electronic book contents', 'Ctrl+Shift+O'),
     ('research.export_topic', 'Research', 'Export active topic', 'Ctrl+E'),
     ('research.search_notes', 'Research', 'Search saved research', 'Ctrl+Shift+F'),
+    ('research.search_edition', 'Research', 'Search selected edition', ''),
     ('research.edit_tags', 'Research', 'Edit tags for selected evidence', 'Ctrl+Shift+T'),
     ('research.view_tags', 'Research', 'View tags for selected evidence', ''),
     ('research.find_tag', 'Research', 'Find evidence by tag', 'Ctrl+Alt+T'),

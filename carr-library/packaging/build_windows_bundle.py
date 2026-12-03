@@ -857,6 +857,16 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # Ship source helpers only. The owner-local entrypoint obtains and
+        # verifies private native inputs on that same user's computer.
+        native_setup = staged / "tools" / "native-setup"
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native.py", "prepare_native_runtime.py",
+                     "add_native_runtime.py", "install_windows.py"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_setup / "native-runtime" / name)
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

@@ -1,4 +1,4 @@
-name: RES-10 private OCR desktop package qualification
+name: RES-10 owner-local Windows installation and delivery
 
 on:
   push:
@@ -49,29 +49,60 @@ jobs:
           $ErrorActionPreference = 'Stop'
           python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py
+          python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]' zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res10-private-package'
           New-Item -ItemType Directory -Force $work | Out-Null
           "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $sourceSuites = @('tests/packaging/test_res10_private_package.py', 'tests/packaging/test_res10_core_delivery.py', 'tests/packaging/test_local_native_setup.py', 'tests/test_child_package_origin.py')
+          python -B scripts/ci_check.py --jobs 2 @sourceSuites 2>&1 | Tee-Object (Join-Path $work 'source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Assemble the exact private OCR profile through existing pinned builders
+      - name: Assemble the unchanged transferable core through existing pinned builders
         timeout-minutes: 25
         run: |
-          python -B packaging/res10_private_package.py assemble --work $env:RES10_PACKAGE_WORK --source-commit $env:GITHUB_SHA
+          python -B packaging/res10_private_package.py assemble --transfer-core --work $env:RES10_PACKAGE_WORK --source-commit $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Install offline and require actual installed OCR, controls and recovery
+      - name: Acquire the two exact owner-local inputs before offline qualification
+        timeout-minutes: 5
+        run: |
+          $work = $env:RES10_PACKAGE_WORK
+          $acquire = @'
+          import importlib.util, json, pathlib, sys
+          work = pathlib.Path(sys.argv[1])
+          core = work / 'bundle'
+          path = core / 'tools/native-setup/setup_local_native.py'
+          spec = importlib.util.spec_from_file_location('owner_local_setup', path)
+          setup = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(setup)
+          verifier, raw, manifest = setup._bundle(core)
+          cache = setup._mkdir(work / 'owner-inputs')
+          native = setup._native_input(core, verifier)
+          native_path = setup._download(native, cache, verifier)
+          decoder_path = setup._download(setup.DECODER, cache, verifier)
+          result = dict(native_archive=str(native_path), decoder_wheel=str(decoder_path),
+                        native_identity=native, decoder_identity=setup.DECODER)
+          (work / 'owner-inputs.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print('PASS: both pinned setup inputs retained before outbound traffic is blocked')
+          '@
+          $acquire | python -I -B - $work
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $inputs = Get-Content -Raw (Join-Path $work 'owner-inputs.json') | ConvertFrom-Json
+          "RES10_OWNER_NATIVE=$($inputs.native_archive)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES10_OWNER_DECODER=$($inputs.decoder_wheel)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Run the shipped Install.cmd offline and require installed controls and recovery
         timeout-minutes: 30
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:RES10_PACKAGE_WORK
-          $bundle = Join-Path $work 'bundle'
+          $core = Join-Path $work 'bundle'
+          $bundle = Join-Path $work 'Резонанс local'
           $evidence = Join-Path $work 'public-evidence'
+          $coreBootstrap = Join-Path $core 'runtime/python.exe'
           $bootstrap = Join-Path $bundle 'runtime/python.exe'
           $installed = Join-Path $bundle '.venv/Scripts/python.exe'
           $ocr = Join-Path $bundle 'ocr'
@@ -82,13 +113,17 @@ jobs:
           $ruleNames = @()
           try {
             if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled Windows firewall profiles.' }
-            foreach ($program in @($bootstrap, $installed, (Join-Path $ocr 'tesseract.exe'))) {
+            foreach ($program in @($coreBootstrap, $bootstrap, $installed, (Join-Path $ocr 'tesseract.exe'))) {
               $ruleName = 'res10-package-' + [Guid]::NewGuid().ToString('N')
               New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
               $ruleNames += $ruleName
             }
-            & $bootstrap -I -B (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
+            & (Join-Path $core 'Install.cmd') --download --output $bundle --native-archive $env:RES10_OWNER_NATIVE --decoder-wheel $env:RES10_OWNER_DECODER --report (Join-Path $evidence 'owner-local-setup.json') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item -LiteralPath (Join-Path $evidence 'bundle-manifest.json') -Destination (Join-Path $evidence 'core-bundle-manifest.json')
+            Copy-Item -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Destination (Join-Path $evidence 'bundle-manifest.json') -Force
+            New-Item -ItemType Directory -Force (Join-Path $evidence 'native-runtime') | Out-Null
+            Copy-Item -LiteralPath (Join-Path $bundle 'native-runtime/native-manifest.json') -Destination (Join-Path $evidence 'native-runtime/native-manifest.json')
             & $installed -I -B -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')
@@ -105,7 +140,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -c "import importlib.metadata as m,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); assert len(pins)==55 and {n:m.version(n) for n in pins}==pins"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $suites = @('tests/test_res10_ocr_empty_candidates.py', 'tests/extract/test_runtime_identity.py', 'tests/extract/test_automatic_ocr_native.py', 'tests/extract/test_ocr_evidence_fidelity.py', 'tests/e2e/test_managed_ocr_import.py', 'tests/e2e/test_import_worker_publication.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/storage/test_pending_backup_ocr.py', 'tests/ingest/test_automatic_ocr_persistence.py', 'tests/packaging/test_ocr_language_detector_inventory.py')
+            $suites = @('tests/test_res10_ocr_empty_candidates.py', 'tests/extract/test_runtime_identity.py', 'tests/extract/test_automatic_ocr_native.py', 'tests/extract/test_ocr_evidence_fidelity.py', 'tests/e2e/test_managed_ocr_import.py', 'tests/e2e/test_import_worker_publication.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/storage/test_pending_backup_ocr.py', 'tests/ingest/test_automatic_ocr_persistence.py', 'tests/packaging/test_ocr_language_detector_inventory.py', 'tests/test_child_package_origin.py', 'tests/test_translation_cli.py', 'tests/test_open_existing_library.py', 'tests/storage/test_incremental_backup_cli.py')
             & $installed -I -B scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
@@ -124,7 +159,7 @@ jobs:
           assert manifest['bundled_ocr'] and manifest['bundled_python'] and manifest['bundled_native_runtime']
           assert not manifest['bundled_model'] and not manifest['bundled_audio_runtime'] and not manifest['bundled_launcher']
           result = dict(schema=1, status='PASS', platform=sys.platform, source_commit=sys.argv[3],
-                        manifest_sha256=hashlib.sha256(raw).hexdigest(), scope='private OCR and document library',
+                        manifest_sha256=hashlib.sha256(raw).hexdigest(), scope='owner-local OCR and document library; exact native-free transfer core',
                         full_dependency_count=55, offline_install='PASS', production_native_checks='PASS',
                         shipped_launchers='PASS', installed_desktop='PASS',
                         installed_contracts='PASS', native_ocr_controls='PASS', installed_payload_integrity='PASS',
@@ -133,16 +168,67 @@ jobs:
           '@
             $qualify | & $installed -I -B - $bundle $evidence $env:GITHUB_SHA
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B packaging/res10_private_package.py bind-core --core $core --installed-bundle $bundle --qualification (Join-Path $evidence 'qualification.json') --source-commit $env:GITHUB_SHA --output (Join-Path $work 'core-evidence') 2>&1 | Tee-Object (Join-Path $evidence 'core-binding.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
           }
 
-      - name: Upload first-party wheel and textual qualification only
+      - name: Publish only the eligible core and independently verify every archived byte
+        timeout-minutes: 10
+        run: |
+          $work = $env:RES10_PACKAGE_WORK
+          $delivery = Join-Path $work 'delivery'
+          python -B packaging/res10_private_package.py deliver-core --bundle (Join-Path $work 'bundle') --evidence (Join-Path $work 'core-evidence') --source-commit $env:GITHUB_SHA --output $delivery
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $verify = @'
+          import hashlib, json, pathlib, sys, zipfile
+          root, core = map(pathlib.Path, sys.argv[1:3])
+          raw = (core / 'bundle-manifest.json').read_bytes()
+          manifest = json.loads(raw)
+          receipt = json.loads((root / 'delivery-verification.json').read_bytes())
+          assert manifest['source_commit'] == receipt['source_commit'] == sys.argv[3]
+          assert receipt['manifest_sha256'] == hashlib.sha256(raw).hexdigest()
+          assert manifest.get('bundled_native_runtime', False) is False
+          assert manifest.get('bundled_audio_runtime', False) is False
+          assert not any(name.split('/')[0].casefold() in ('native-runtime', 'audio-runtime', '.venv') for name in manifest['files'])
+          prefix = receipt['archive_prefix']
+          expected = {prefix + name: checksum for name, checksum in manifest['files'].items()}
+          expected[prefix + 'bundle-manifest.json'] = hashlib.sha256(raw).hexdigest()
+          observed, archives = {}, []
+          for kind in ('application', 'sources'):
+              record = receipt['archives'][kind]
+              name = record['path']
+              assert pathlib.Path(name).name == name and not record['reused']
+              path = root / name
+              with path.open('rb') as stream:
+                  assert hashlib.file_digest(stream, 'sha256').hexdigest() == record['sha256']
+              assert path.stat().st_size == record['bytes']
+              with zipfile.ZipFile(path) as archive:
+                  for member in archive.infolist():
+                      assert member.filename in expected and member.filename not in observed and not member.is_dir()
+                      with archive.open(member) as stream:
+                          observed[member.filename] = hashlib.file_digest(stream, 'sha256').hexdigest()
+              archives.append(dict(kind=kind, name=name, bytes=record['bytes'], sha256=record['sha256']))
+          assert observed == expected
+          assert (root / 'core-installation-binding.json').read_bytes() == (root.parent / 'core-evidence/core-installation-binding.json').read_bytes()
+          result = dict(status='PASS', source_commit=sys.argv[3], archive_files=len(observed),
+                        exact_core_inventory=True, transferred_native_runtime=False, archives=archives)
+          (root / 'independent-archive-verification.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, indent=2))
+          '@
+          $verify | python -I -B - $delivery (Join-Path $work 'bundle') $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain the exact source, setup and installed qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res10-private-package-evidence-${{ github.sha }}
           path: |
+            ${{ runner.temp }}/res10-private-package/source-contracts.txt
+            ${{ runner.temp }}/res10-private-package/owner-inputs.json
+            ${{ runner.temp }}/res10-private-package/core-evidence/
             ${{ runner.temp }}/res10-private-package/public-evidence/universal_research_library-*.whl
             ${{ runner.temp }}/res10-private-package/public-evidence/*.json
             ${{ runner.temp }}/res10-private-package/public-evidence/*.txt
@@ -150,4 +236,14 @@ jobs:
             ${{ runner.temp }}/res10-private-package/public-evidence/native-runtime/native-manifest.json
             ${{ runner.temp }}/res10-private-package/public-evidence/notices/wheels/SOURCES.json
           if-no-files-found: error
+          retention-days: 7
+
+      - name: Retain the verified owner-local Windows installation package
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-owner-install-${{ github.sha }}
+          path: ${{ runner.temp }}/res10-private-package/delivery/
+          if-no-files-found: error
+          compression-level: 0
           retention-days: 7

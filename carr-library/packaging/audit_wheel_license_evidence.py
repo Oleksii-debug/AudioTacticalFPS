@@ -260,9 +260,9 @@ def _validate_reviewed_upstream_license(component, metadata, digest, notices):
         raise ValueError("upstream license notice differs from exact reviewed provenance")
     if component.get("licenses") != [{"expression": expression}]:
         raise ValueError("SBOM upstream license expression differs from reviewed source")
-    digests = {row["content"].lower() for row in component.get("hashes", [])
-               if row["alg"] == "SHA-256"}
-    if digests != {digest}:
+    digests = [row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"]
+    if digests != [digest]:
         raise ValueError("SBOM upstream license source is not bound to exact selected digest")
 
 
@@ -380,9 +380,9 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
         raise ValueError("embedded license notice differs from exact reviewed inventory")
     if component.get("licenses") != [{"expression": expression}]:
         raise ValueError("SBOM embedded license expression differs from reviewed source")
-    digests = {row["content"].lower() for row in component.get("hashes", [])
-               if row["alg"] == "SHA-256"}
-    if digests != {digest}:
+    digests = [row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"]
+    if digests != [digest]:
         raise ValueError("SBOM embedded license source is not bound to exact selected digest")
 
 
@@ -453,9 +453,9 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
             raise ValueError("SBOM wheel license expression differs from admitted metadata")
     if component.get("licenses") != [{"expression": expression}]:
         raise ValueError("SBOM wheel license expression differs from admitted metadata")
-    digests = {row["content"].lower() for row in component.get("hashes", [])
-               if row["alg"] == "SHA-256"}
-    if digests != {digest}:
+    digests = [row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"]
+    if digests != [digest]:
         raise ValueError("SBOM wheel license source is not bound to the exact selected digest")
 
 
