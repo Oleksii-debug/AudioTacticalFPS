@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$WorkDirectory,
     [Parameter(Mandatory = $true)][string]$EvidenceDirectory,
+    [string]$PythonExecutable = $env:NVDA_SOURCE_PYTHON,
     [switch]$CleanupAudio
 )
 $ErrorActionPreference = 'Stop'
@@ -200,6 +201,74 @@ function Initialize-OwnedAudioEndpoint {
     }
 }
 
+
+function Get-OwnedRenderCapture([string]$runtimePath) {
+    if ([string]::IsNullOrWhiteSpace($runtimePath)) {
+        throw 'The endpoint observer requires the exact prepared source-test Python.'
+    }
+    $python = [IO.Path]::GetFullPath($runtimePath)
+    if (-not $python.StartsWith($runnerRoot, [StringComparison]::OrdinalIgnoreCase) -or
+        -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+        throw 'The endpoint observer runtime must be an existing file inside RUNNER_TEMP.'
+    }
+    $audio = Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json
+    $devices = @($audio.device_ids)
+    if ($audio.status -cne 'PASS' -or $devices.Count -ne 1 -or
+        -not ($devices[0] -is [string]) -or [string]::IsNullOrWhiteSpace($devices[0])) {
+        throw 'One admitted healthy owned audio adapter is required before endpoint observation.'
+    }
+    $observer = Join-Path $PSScriptRoot 'windows_render_endpoints.py'
+    $observationFile = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-render-endpoints.json'
+    foreach ($argument in @($observer, $observationFile, $devices[0])) {
+        if ($argument.Contains('"') -or $argument.Contains([string][char]0) -or
+            $argument.Contains([string][char]13) -or $argument.Contains([string][char]10) -or
+            $argument.EndsWith('\')) {
+            throw 'A native observer argument cannot be represented as one literal process argument.'
+        }
+    }
+    Invoke-OwnedProcess $python @('-I', '-B', ('"' + $observer + '"'),
+        '--output', ('"' + $observationFile + '"'), '--adapter-instance-id',
+        ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30
+    $observation = Get-Content -LiteralPath $observationFile -Raw | ConvertFrom-Json
+    $observerHash = (Get-FileHash -LiteralPath $observer -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($observation.status -cne 'PASS' -or $observation.schema -ne 1 -or
+        $observation.kind -cne 'carr-render-endpoint-inventory' -or
+        $observation.actual_native -cne 'MMDEVICE_TOPOLOGY_OBSERVED' -or
+        $observation.observation_passes -ne 2 -or
+        $observation.source_script_sha256 -cne $observerHash -or
+        $observation.requested_adapter_instance_id -cne $devices[0] -or
+        $observation.default_routing_changed -ne $false -or
+        $observation.driver_operations -cne 'NOT_RUN' -or
+        $observation.audio_capture -cne 'NOT_RUN' -or $observation.nvda -cne 'NOT_RUN') {
+        throw 'The native endpoint observation is incomplete or belongs to another source or adapter.'
+    }
+    $rows = @($observation.endpoints)
+    $selected = $observation.selected_endpoint
+    if ($null -eq $selected -or $rows.Count -lt 1 -or $rows.Count -gt 64 -or
+        $observation.endpoint_count -ne $rows.Count -or
+        $selected.adapter_instance_id -cne $devices[0] -or
+        $selected.state -ne 1 -or $selected.data_flow -cne 'eRender' -or
+        $selected.connector_count -ne 1) {
+        throw 'Exactly one active native render endpoint must belong to the admitted adapter.'
+    }
+    foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id')) {
+        $value = $selected.$field
+        if (-not ($value -is [string]) -or [string]::IsNullOrEmpty($value) -or
+            $value.Contains([string][char]0) -or $value.Length -gt 4096) {
+            throw 'The native endpoint selection has an invalid bounded identity.'
+        }
+    }
+    $matching = @($rows | Where-Object { $_.adapter_instance_id -ceq $devices[0] })
+    if ($matching.Count -ne 1) { throw 'The admitted adapter has an ambiguous render endpoint.' }
+    foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id',
+                         'state', 'data_flow', 'connector_count')) {
+        if ($matching[0].$field -cne $selected.$field) {
+            throw 'The selected endpoint differs from the complete native topology row.'
+        }
+    }
+    return [ordered]@{ schema = 1; backend = 'wasapi-loopback'; endpoint = $selected }
+}
+
 # Immutable official release asset; release API was checked on 2026-12-03.
 # https://api.github.com/repos/nvaccess/nvda/releases/tags/release-2026.3.2
 $version = '2026.3.2'
@@ -209,6 +278,7 @@ $digest = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
 $null = New-Item -ItemType Directory -Path $work
 $null = New-Item -ItemType Directory -Force -Path $EvidenceDirectory
 Initialize-OwnedAudioEndpoint
+$renderCapture = Get-OwnedRenderCapture $PythonExecutable
 Assert-NoNvdaProcess
 $archive = Join-Path $work 'nvda_2026.3.2.exe'
 $portable = Join-Path $work 'portable'
@@ -260,6 +330,7 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     executable_sha256 = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant()
     preparation = 'official_create_portable_silent'
     audio_endpoint = (Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json)
+    render_capture = $renderCapture
     existing_nvda = 'ABSENT'
     run_id = $env:GITHUB_RUN_ID
     run_attempt = $env:GITHUB_RUN_ATTEMPT
