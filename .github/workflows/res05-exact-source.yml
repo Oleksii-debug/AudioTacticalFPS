@@ -1,7 +1,7 @@
 name: RES-05 exact source qualification
 on:
   push:
-    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8', 'resonance/res05-wire-matrix-3cf38d7', 'resonance/res05-ace-receipt-revision-20261202', 'resonance/res05-ace-receipt-reconcile-e2ab9c6', 'resonance/res05-receive-1357-75e9ac5', 'resonance/res05-musicgen-cache-scan-aa6b4f4', 'resonance/res05-converge-1516-1547-1559-7185e98']
+    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8', 'resonance/res05-wire-matrix-3cf38d7', 'resonance/res05-ace-receipt-revision-20261202', 'resonance/res05-ace-receipt-reconcile-e2ab9c6', 'resonance/res05-receive-1357-75e9ac5', 'resonance/res05-musicgen-cache-scan-aa6b4f4', 'resonance/res05-converge-1516-1547-1559-7185e98', 'res05/musicgen-parent-hash-7d4b8a4']
   pull_request:
     branches: ['resonance/cloud-handoff']
     paths:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4'))
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 30
@@ -110,7 +110,7 @@ jobs:
           retention-days: 7
 
   linux-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -199,7 +199,7 @@ jobs:
 
 
   linux-native-fluidsynth:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4'))
     name: Linux / real offline FluidSynth CLI and library
     runs-on: ubuntu-24.04
     timeout-minutes: 20
