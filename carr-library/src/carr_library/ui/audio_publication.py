@@ -13,6 +13,7 @@ _UK = {
     'Choose a language tag such as en, uk or und (undetermined).': 'Виберіть код мови, наприклад en, uk або und (невизначена).',
     'DAISY 2.02 requires a two/three-letter language, optionally followed by a country code.': 'DAISY 2.02 потребує дво- або трилітерного коду мови, за бажанням із кодом країни.',
     'Creator cannot be represented faithfully in XML.': 'Ім’я автора неможливо точно представити в XML.',
+    'Enter a publisher for DAISY 2.02.': 'Вкажіть видавця для DAISY 2.02.',
     'Publisher cannot be represented faithfully in XML.': 'Назву видавця неможливо точно представити в XML.',
 }
 
@@ -57,18 +58,27 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
     layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 7)
     dialog.SetSizer(layout)
 
+    settled = False
+
     def confirm(event):
+        nonlocal settled
+        if settled or not dialog.IsModal():
+            return
         try:
             value = {'language': language_tag(fields['language'].GetValue().strip()),
                      'creator': _text(fields['creator'].GetValue(), 'Creator', maximum=512, empty=True)}
             if book_format == 'daisy-2.02':
                 from ..audio.daisy import language_tag as daisy_language
                 daisy_language(value['language'])
-                value['publisher'] = _text(fields['publisher'].GetValue(), 'Publisher', maximum=512)
+                publisher = fields['publisher'].GetValue()
+                if not publisher.strip():
+                    raise ValueError('Enter a publisher for DAISY 2.02.')
+                value['publisher'] = _text(publisher, 'Publisher', maximum=512)
         except ValueError as exc:
             status.ChangeValue(tr(str(exc)))
             status.SetFocus()
             return
+        settled = True
         result.append(value)
         dialog.EndModal(wx.ID_OK)
 
@@ -76,7 +86,11 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
     try:
         fields['language'].SetFocus()
         if on_ready is not None:
-            wx.CallAfter(on_ready, dialog, fields, status)
+            def notify_ready():
+                if not settled and dialog.IsModal():
+                    on_ready(dialog, fields, status)
+            wx.CallAfter(notify_ready)
         return result[0] if dialog.ShowModal() == wx.ID_OK and result else None
     finally:
+        settled = True
         dialog.Destroy()
