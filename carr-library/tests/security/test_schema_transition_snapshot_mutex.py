@@ -156,3 +156,30 @@ def test_cancellation_during_empty_mutex_observation_keeps_writer_held(tmp_path,
             with exclusive_writer(tmp_path):
                 pytest.fail('Cancelled snapshot released the retained writer.')
     assert snapshots.payload_snapshot(tmp_path, no_check)['files'] == 0
+
+
+def test_cancellation_after_empty_mutex_reader_exit_keeps_writer_held(tmp_path, monkeypatch):
+    original = snapshots.snapshot_reader
+    reader_closed = [False]
+
+    @contextmanager
+    def cancel_after_revalidation(path, before):
+        with original(path, before) as stream:
+            yield stream
+        if Path(path).name == MUTEXES[0]:
+            reader_closed[0] = True
+
+    def check():
+        if reader_closed[0]:
+            raise RuntimeError('Stop after the final reader closed')
+
+    with exclusive_writer(tmp_path):
+        with monkeypatch.context() as patch:
+            patch.setattr(snapshots, 'snapshot_reader', cancel_after_revalidation)
+            with pytest.raises(RuntimeError, match='final reader closed'):
+                snapshots.payload_snapshot(tmp_path, check)
+        assert reader_closed[0]
+        with pytest.raises(WriterBusy):
+            with exclusive_writer(tmp_path):
+                pytest.fail('Post-reader cancellation released the retained writer.')
+    assert snapshots.payload_snapshot(tmp_path, no_check)['files'] == 0

@@ -122,6 +122,7 @@ def payload_snapshot(root, check, *, capacity_profile=None):
                 if before.st_size == 0:
                     with snapshot_reader(child, before):
                         check()
+                    check()
                     continue
             # Nonempty mutex names and every other sidecar remain full payload.
             identity = file_snapshot(child, maximum_bytes - total, check)
