@@ -105,11 +105,55 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 1
-    assert registered.call_args.args[1].command_id == 'engines.local'
+    assert len(menu.items) == registered.call_count == 2
+    assert [call.args[1].command_id for call in registered.call_args_list] == [
+        'engines.local', 'engines.ukrainian_setup']
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
+
+
+def test_ukrainian_setup_action_keeps_explicit_native_open_and_localized_outcome(monkeypatch):
+    from carr_library import installed_setup
+    from carr_library.ui.keyboard_labels import command_label
+    from carr_library.ui.command_registry import CommandSpec
+
+    native = Mock(return_value=True)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock()
+    monkeypatch.setattr(installed_setup, 'open_ukrainian_voice_setup', opened)
+    spec = CommandSpec('engines.ukrainian_setup', 'Set up Ukrainian voices')
+    for language, needle in [('en', 'Opening Ukrainian voice setup'), ('uk', 'Відкриваємо налаштування')]:
+        frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+        ui.show_ukrainian_voice_setup(frame)
+        assert opened.call_args.args == (native,)
+        assert needle in frame.report.call_args.args[0]
+        assert ('бібліотеку' if language == 'uk' else 'library') in frame.report.call_args.args[0]
+        assert ('оновіть список голосів' if language == 'uk' else 'refresh voices') in frame.report.call_args.args[0]
+        assert command_label(language, spec) == (
+            'Налаштувати українські голоси' if language == 'uk' else 'Set up Ukrainian voices')
+    assert opened.call_count == 2
+
+
+def test_unavailable_setup_is_explained_without_auto_download_or_registration(monkeypatch):
+    from carr_library import installed_setup
+
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_ukrainian_voice_setup', opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    ui.show_ukrainian_voice_setup(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0]
+    assert 'Windows' in frame.report.call_args.args[0]
+    native.assert_not_called()
+    opened.reset_mock()
+    frame.working = True
+    ui.show_ukrainian_voice_setup(frame)
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    frame.working, frame._closing = False, True
+    ui.show_ukrainian_voice_setup(frame)
+    opened.assert_not_called()
 
 
 def test_voice_references_use_the_active_library_and_parent_dialog(tmp_path, monkeypatch):

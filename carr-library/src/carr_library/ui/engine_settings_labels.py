@@ -3,6 +3,10 @@ from .studio_dialog_language import dialog_translator
 
 _UK = {
     'Local engine profiles': 'Профілі локальних рушіїв',
+    'Ukrainian voice setup is not installed with this copy. Install the Windows desktop package to use this command.': 'Налаштування українських голосів не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
+    'Ukrainian voice setup could not be verified. Repair this installation and try again.': 'Не вдалося перевірити налаштування українських голосів. Відновіть установлену програму й повторіть спробу.',
+    'Windows could not open Ukrainian voice setup. Check this installation and try again.': 'Windows не вдалося відкрити налаштування українських голосів. Перевірте встановлену програму й повторіть спробу.',
+    'Opening Ukrainian voice setup. Review the library and licenses, then confirm in its window. After setup, reopen Resonance or refresh voices and choose a Ukrainian voice.': 'Відкриваємо налаштування українських голосів. Перевірте бібліотеку й ліцензії та підтвердьте дію в тому вікні. Після встановлення знову відкрийте Resonance або оновіть список голосів і виберіть український голос.',
     'Local engine registration and current asset verification': 'Реєстрація локальних рушіїв і перевірка поточних файлів',
     'Choose an already installed, reviewed manifest. Registration stays on this computer; portable projects and backups cannot configure executables.': 'Виберіть маніфест уже встановленого й перевіреного рушія. Реєстрація залишається на цьому комп’ютері; переносні проєкти й резервні копії не можуть налаштовувати виконувані файли.',
     'Saved local engine profiles and enabled state': 'Збережені профілі локальних рушіїв і стан доступності',
