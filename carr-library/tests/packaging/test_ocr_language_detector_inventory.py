@@ -64,13 +64,14 @@ def test_full_detector_inventory_uses_reviewed_numpy_and_exact_model():
         "py3langid==0.4.0", "numpy==2.3.5"]
     detector = components["py3langid"]
     assert detector["hashes"] == [{"alg": "SHA-256", "content": manifest["wheel"]["sha256"]}]
-    assert detector["licenses"] == [{"license": {"id": "BSD-3-Clause"}}]
+    assert detector["licenses"] == [{"expression": "BSD-3-Clause"}]
     assert detector["purl"] == "pkg:pypi/py3langid@0.4.0"
     graph = {row["ref"]: set(row.get("dependsOn", ())) for row in bom["dependencies"]}
     assert detector["bom-ref"] in graph[bom["metadata"]["component"]["bom-ref"]]
     assert graph[detector["bom-ref"]] == {components["numpy"]["bom-ref"]}
-    assert {row["name"]: row["value"] for row in detector["properties"]}[
-        "carr:model:sha256"] == model["sha256"]
+    properties = {row["name"]: row["value"] for row in detector["properties"]}
+    assert properties["carr:model:sha256"] == model["sha256"]
+    assert properties["carr:license-source"] == "wheel-metadata:License-Expression"
 
 
 @pytest.mark.parametrize("trusted", [False, True])
