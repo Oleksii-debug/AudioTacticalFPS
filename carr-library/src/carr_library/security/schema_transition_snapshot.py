@@ -113,11 +113,19 @@ def payload_snapshot(root, check, *, capacity_profile=None):
             relative = child.relative_to(root).as_posix()
             if relative == 'library.sqlite':
                 continue
+            # A Windows native byte-range lock covers byte zero even when
+            # its file is empty, so reading EOF from that byte is forbidden.
+            # Observe only the two established empty mutexes without a byte
+            # read, retaining the same plain-file/open-handle identity checks.
+            if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock'):
+                before = file_info(child)
+                if before.st_size == 0:
+                    with snapshot_reader(child, before):
+                        check()
+                    check()
+                    continue
+            # Nonempty mutex names and every other sidecar remain full payload.
             identity = file_snapshot(child, maximum_bytes - total, check)
-            # Established writer/shortcut guards may establish/remove these
-            # exact empty mutex files. No other sidecar is omitted.
-            if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock') and identity['bytes'] == 0:
-                continue
             files += 1
             total += identity['bytes']
             if files > maximum_files or directories + files > 2 * maximum_files:
