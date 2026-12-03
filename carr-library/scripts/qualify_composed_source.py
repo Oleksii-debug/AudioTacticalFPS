@@ -21,7 +21,7 @@ CHECKED = ("src", "bootstrap", "scripts", "tests", "packaging", "pyproject.toml"
 VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
-    r"elapsed_seconds=([0-9.]+)$", re.MULTILINE)
+    r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
 EXPECTED_GROUP_COUNTS = dict(common=151, linux=1, windows=2, windows_media=5, loopback=3)
 
 
