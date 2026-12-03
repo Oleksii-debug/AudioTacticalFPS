@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Require exact original source and all43 complete stdlib contracts
+      - name: Require exact original source and all54 complete stdlib contracts
         shell: pwsh
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -51,6 +51,9 @@ jobs:
               "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "26d60d366e00d26b6b6c6bd8aa545332e3e1cb03",
               "carr-library/scripts/windows_setup_nvda_smoke.py": "8ba7113e541ba1984b5cf335f176a9d283bc93c0",
               "carr-library/tests/packaging/test_standard_setup_nvda.py": "8e3720cc20d87378781c3f6bb2224f60a0f73fc0",
+              "carr-library/scripts/read_standard_setup_owner_assets.py": "c2a929eed8e960e406fe9647b99d7c6ce1d8dc5e",
+              "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+              "carr-library/tests/packaging/test_standard_setup_private_assets.py": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1",
           }
           workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
           changed = git("diff", "--name-status", app, head, "--").splitlines()
@@ -78,6 +81,7 @@ jobs:
               ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 17),
               ("carr-library/tests/ui", "test_windows_installed_nvda_smoke.py", 14),
               ("carr-library/tests/packaging", "test_setup_owner_retention.py", 12),
+              ("carr-library/tests/packaging", "test_standard_setup_private_assets.py", 11),
           ):
               suite = unittest.TestLoader().discover(str(root / relative), pattern=pattern)
               assert suite.countTestCases() == count, (pattern, suite.countTestCases())
