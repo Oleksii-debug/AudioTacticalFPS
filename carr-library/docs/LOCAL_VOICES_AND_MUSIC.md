@@ -92,13 +92,30 @@ thread keeps cancellation responsive even when a model worker stops reading a
 large Unicode request. Cancel/drop requests are followed by terminating the
 owned process when necessary; partial audio is not published.
 
-The wrapper denies Python network and child-process audit events and removes
-host credential variables from the worker environment. A backend requiring its
-own subprocess currently fails explicitly. This is a trusted local-runtime
-integration, not a sandbox for malicious Python, native libraries or pickle
-files. Installed interpreter/system dependencies outside the manifest directory
+Every reference PCM response must identify the selected profile and the
+requested renderer route. Locale and extended-language responses must also
+identify the selected speaker. A native worker's fallback to its baseline route
+is rejected before audio publication. The complete admitted installation is
+checked again after the worker settles, before the resulting WAV is published.
+
+The wrapper denies Python network audit events and removes host credential
+variables from the worker environment. It keeps the existing owned process
+family and permits one native child interface: the manifest-bound PocketTTS
+Russian pipe executable, fixed configuration and selected profile directory.
+For managed voices, the separately executed installed package API resolves the
+selected prompt; its exact path and hash are admitted before the child starts.
+The native executable, configuration and any managed prompt are checked at each
+launch. Only exact normal and extended Windows spellings of those same local
+paths are accepted. Other programs, arguments, working directories, explicit
+environments and shell commands remain refused.
+
+This is a trusted local-runtime integration, not a sandbox for malicious Python,
+native libraries or pickle files. Python audit hooks do not deny network calls
+made directly by native libraries; native offline qualification uses OS network
+controls. Installed interpreter/system dependencies outside the manifest directory
 remain trusted software. Actual packaged dordiai-voices inference and native
-language/listening acceptance have not been executed by these protocol tests.
+language/listening acceptance require their own recorded qualification; synthetic
+metadata and compiled-child tests do not establish those results.
 
 ## Model installation manifests
 

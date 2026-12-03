@@ -32,7 +32,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 public class NativePipeFixture {
-    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
     private static extern uint GetFileAttributesW(string path);
     public static int Main(string[] args) {
         if (args.Length != 5 || args[0] != "serve-pipe" ||
