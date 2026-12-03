@@ -10,23 +10,23 @@ on:
       application_sha:
         description: Exact separately qualified application commit
         required: true
-        default: 5c9d7f6fb2e9cbddb4be672ddf9f9798d9b0782a
+        default: 3e1911a64442c9cd07377f2bf41cbda58eed8c0c
       qualification_run:
         description: Successful owner-local Windows qualification run
         required: true
-        default: '47008536038'
+        default: '47013616212'
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: res14-owner-bootstrap-${{ github.sha }}-${{ github.event.inputs.qualification_run || 'source' }}
+  group: res14-owner-bootstrap-${{ github.ref }}-${{ github.sha }}-${{ github.event.inputs.qualification_run || 'source' }}
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '5c9d7f6fb2e9cbddb4be672ddf9f9798d9b0782a' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47008536038' }}
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '3e1911a64442c9cd07377f2bf41cbda58eed8c0c' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '47013616212' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -38,6 +38,7 @@ env:
 
 jobs:
   source:
+    if: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-') }}
     name: ${{ matrix.os }} / bootstrap source
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -61,7 +62,7 @@ jobs:
       - name: Require exact bootstrap source and complete tests
         run: |
           New-Item -ItemType Directory -Force owner-source-results | Out-Null
-          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
           import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys
@@ -72,6 +73,9 @@ jobs:
           selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
                       'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
+                      'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
+                      'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
                       'scripts/ci_check.py']
           files = {}
           for name in selected:
@@ -98,6 +102,56 @@ jobs:
           $errors = $null
           [System.Management.Automation.Language.Parser]::ParseInput($Matches[1], [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count -ne 0) { $errors | Format-List; throw 'The Windows launcher is not valid PowerShell.' }
+      - name: Execute the shipped Windows consent path with synthetic inputs and decline
+        if: runner.os == 'Windows'
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib, sys, tempfile, time
+          root = pathlib.Path.cwd()
+          sys.path.insert(0, str(root/'src'))
+          from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+          with tempfile.TemporaryDirectory(prefix='owner-consent-', dir=os.environ['RUNNER_TEMP']) as temporary:
+              temporary = pathlib.Path(temporary)
+              package = temporary/'Setup 100% ! Ω'
+              package.mkdir()
+              cache = temporary/'empty-temporary'
+              cache.mkdir()
+              source = b'raise AssertionError("Declined setup must never execute Python")\n'
+              (package/'setup_owner.py').write_bytes(source)
+              recipe = dict(files={'setup_owner.py': dict(bytes=len(source), sha256=hashlib.sha256(source).hexdigest())},
+                  python=dict(url='https://github.com/unused/synthetic-no-download.tar.gz', bytes=1, sha256='0'*64))
+              raw = (json.dumps(recipe)+'\n').encode()
+              (package/'owner-bootstrap.json').write_bytes(raw)
+              template = (root/'packaging/SetupResonance.cmd.in').read_bytes()
+              (package/'SetupResonance.cmd').write_bytes(template.replace(b'__RECIPE_SHA256__', hashlib.sha256(raw).hexdigest().encode()))
+              before = {p.name:p.read_bytes() for p in package.iterdir()}
+              environment = dict(os.environ, TEMP=str(cache), TMP=str(cache))
+              command = pathlib.Path(os.environ['SystemRoot'])/'System32/cmd.exe'
+              with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output:
+                  incoming.write(b'NO\r\n\r\n')
+                  incoming.seek(0)
+                  process = start_owned_process([str(command), '/d', '/v:on', '/c', '.\\SetupResonance.cmd', '--english'],
+                      cwd=package, env=environment, stdin_file=incoming, stdout=output, stderr=output)
+                  try:
+                      deadline = time.monotonic()+30
+                      while process.poll() is None:
+                          if time.monotonic()>deadline or os.fstat(output.fileno()).st_size>65536:
+                              raise RuntimeError('Declined CMD exceeded its bounded source probe.')
+                          time.sleep(.05)
+                  finally:
+                      stop_owned_process(process)
+                  output.seek(0)
+                  text = output.read(65537).decode('utf-8', 'replace')
+                  assert len(text)<=65536 and process.returncode==0, text
+              assert 'Cancelled.' in text and '1/9.' not in text, text
+              assert {p.name:p.read_bytes() for p in package.iterdir()}==before
+              assert not list(cache.iterdir())
+          record = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'], native_cmd_consent='DECLINED',
+                        payload_download='NOT_STARTED', product_installation='NOT_RUN', synthetic_inputs=True)
+          (root/'owner-source-results/windows-consent.json').write_bytes((json.dumps(record,indent=2)+'\n').encode())
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain source receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -109,7 +163,6 @@ jobs:
 
   owner-install:
     name: Actual owner CMD / separately qualified application
-    needs: source
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-')
     runs-on: windows-2022
     timeout-minutes: 100
@@ -122,6 +175,106 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: bootstrap-source
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Require exact bootstrap source and complete tests
+        working-directory: bootstrap-source/carr-library
+        run: |
+          New-Item -ItemType Directory -Force owner-source-results | Out-Null
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = @'
+          import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['GITHUB_SHA']
+          assert not list(m.distributions(name='universal-research-library'))
+          selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
+                      'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
+                      'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
+                      'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
+                      'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
+                      'scripts/ci_check.py']
+          files = {}
+          for name in selected:
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+              expected = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/' + name], text=True).strip()
+              assert actual == expected, name
+              files[name] = dict(git_blob=actual, sha256=hashlib.sha256(raw).hexdigest())
+          record = dict(bootstrap_commit=head, files=files, python=sys.version, pytest=m.version('pytest'),
+                        actual_windows_bootstrap='NOT_RUN', product_installation='NOT_RUN')
+          (root / 'owner-source-results/source.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Parse the actual Windows launcher without executing downloads
+        working-directory: bootstrap-source/carr-library
+        if: runner.os == 'Windows'
+        run: |
+          $text = Get-Content -LiteralPath packaging/SetupResonance.cmd.in -Raw -Encoding UTF8
+          $line = @($text -split "\r?\n" | Where-Object { $_ -like '*powershell.exe* -NoLogo -NoProfile -Command *' })
+          if ($line.Count -ne 1 -or $line[0] -notmatch '-Command "(.*)"$') { throw 'Expected one fixed PowerShell bootstrap command.' }
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseInput($Matches[1], [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { $errors | Format-List; throw 'The Windows launcher is not valid PowerShell.' }
+      - name: Execute the shipped Windows consent path with synthetic inputs and decline
+        working-directory: bootstrap-source/carr-library
+        if: runner.os == 'Windows'
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib, sys, tempfile, time
+          root = pathlib.Path.cwd()
+          sys.path.insert(0, str(root/'src'))
+          from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+          with tempfile.TemporaryDirectory(prefix='owner-consent-', dir=os.environ['RUNNER_TEMP']) as temporary:
+              temporary = pathlib.Path(temporary)
+              package = temporary/'Setup 100% ! Ω'
+              package.mkdir()
+              cache = temporary/'empty-temporary'
+              cache.mkdir()
+              source = b'raise AssertionError("Declined setup must never execute Python")\n'
+              (package/'setup_owner.py').write_bytes(source)
+              recipe = dict(files={'setup_owner.py': dict(bytes=len(source), sha256=hashlib.sha256(source).hexdigest())},
+                  python=dict(url='https://github.com/unused/synthetic-no-download.tar.gz', bytes=1, sha256='0'*64))
+              raw = (json.dumps(recipe)+'\n').encode()
+              (package/'owner-bootstrap.json').write_bytes(raw)
+              template = (root/'packaging/SetupResonance.cmd.in').read_bytes()
+              (package/'SetupResonance.cmd').write_bytes(template.replace(b'__RECIPE_SHA256__', hashlib.sha256(raw).hexdigest().encode()))
+              before = {p.name:p.read_bytes() for p in package.iterdir()}
+              environment = dict(os.environ, TEMP=str(cache), TMP=str(cache))
+              command = pathlib.Path(os.environ['SystemRoot'])/'System32/cmd.exe'
+              with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output:
+                  incoming.write(b'NO\r\n\r\n')
+                  incoming.seek(0)
+                  process = start_owned_process([str(command), '/d', '/v:on', '/c', '.\\SetupResonance.cmd', '--english'],
+                      cwd=package, env=environment, stdin_file=incoming, stdout=output, stderr=output)
+                  try:
+                      deadline = time.monotonic()+30
+                      while process.poll() is None:
+                          if time.monotonic()>deadline or os.fstat(output.fileno()).st_size>65536:
+                              raise RuntimeError('Declined CMD exceeded its bounded source probe.')
+                          time.sleep(.05)
+                  finally:
+                      stop_owned_process(process)
+                  output.seek(0)
+                  text = output.read(65537).decode('utf-8', 'replace')
+                  assert len(text)<=65536 and process.returncode==0, text
+              assert 'Cancelled.' in text and '1/9.' not in text, text
+              assert {p.name:p.read_bytes() for p in package.iterdir()}==before
+              assert not list(cache.iterdir())
+          record = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'], native_cmd_consent='DECLINED',
+                        payload_download='NOT_STARTED', product_installation='NOT_RUN', synthetic_inputs=True)
+          (root/'owner-source-results/windows-consent.json').write_bytes((json.dumps(record,indent=2)+'\n').encode())
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Admit the exact successful application run before obtaining its artifact
         env:
           GH_READ_TOKEN: ${{ github.token }}
@@ -149,10 +302,6 @@ jobs:
           path: qualified-evidence
           run-id: ${{ env.QUALIFICATION_RUN }}
           github-token: ${{ github.token }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-          architecture: x64
       - name: Generate the exact first-party handoff with the current source verifier
         timeout-minutes: 10
         run: |
@@ -185,19 +334,32 @@ jobs:
           $env:TEMP = Join-Path $env:RUNNER_TEMP 'resonance-owner-temp'
           $env:TMP = $env:TEMP
           New-Item -ItemType Directory $env:LOCALAPPDATA, $env:TEMP | Out-Null
+          $preserve = @'
+          import json, os, pathlib
+          library = pathlib.Path(os.environ['LOCALAPPDATA']) / 'Universal Research Library'
+          registry = library / 'state/audio/engines.json'
+          registry.parent.mkdir(parents=True)
+          row = dict(id='1'*32, name='Synthetic pre-existing disabled choice', engine='piper',
+                     manifest_path=str(library.parent/'inert-existing-runtime'/'manifest.json'),
+                     manifest_sha256='2'*64, enabled=False)
+          registry.write_bytes((json.dumps(dict(schema=2, library_root=str(library), profiles=[row]))+'\n').encode())
+          pathlib.Path('bootstrap-results/prior-profile.json').write_bytes((json.dumps(row)+'\n').encode())
+          '@
+          python -B -c $preserve
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue
           $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
           Push-Location owner-package
           try {
-            & (Join-Path $env:SystemRoot 'System32/cmd.exe') /d /c '.\SetupResonance.cmd' --yes --english 2>&1 | Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-cmd.txt')
+            & (Join-Path $env:SystemRoot 'System32/cmd.exe') /d /c '.\SetupResonance.cmd' --yes 2>&1 | Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-cmd.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally { Pop-Location }
           if (!(Test-Path -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -PathType Leaf)) { throw 'Owner setup did not publish its local completion receipt.' }
           Copy-Item -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -Destination bootstrap-results/owner-installation.json
           "OWNER_APPLICATION=$env:RESONANCE_OWNER_OUTPUT" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "OWNER_PROFILE=$env:LOCALAPPDATA" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Require the real installed launchers, desktop and persistent native audio
-        timeout-minutes: 10
+      - name: Require the real installed launchers, desktop, persistent audio and three Ukrainian voices
+        timeout-minutes: 15
         run: |
           $ErrorActionPreference = 'Stop'
           $env:LOCALAPPDATA = $env:OWNER_PROFILE
@@ -209,8 +371,11 @@ jobs:
           & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installed_desktop_smoke.py') --bundle $env:OWNER_APPLICATION --source-commit $env:APPLICATION_SHA --report (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/installed-desktop.json') 2>&1 | Tee-Object bootstrap-results/installed-desktop.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
-          import hashlib, json, os, pathlib, sys
+          import hashlib, json, os, pathlib, sys, wave
+          from dataclasses import asdict
           import carr_library
+          from carr_library.native_runtime import activate_bundled_runtime
+          native_handle = activate_bundled_runtime()
           from carr_library import preferences
           from carr_library.audio import runtime
           from carr_library.audio.capture_process import run_process
@@ -220,6 +385,7 @@ jobs:
           assert origin.is_relative_to(installed / 'Lib/site-packages')
           assert sys.flags.isolated and sys.dont_write_bytecode
           assert 'CARR_FFMPEG' not in os.environ
+          assert preferences.selected_interface_language() == 'uk'
           selected = preferences.selected_audio_runtime()
           assert selected is not None and not selected.is_relative_to(installed.parent)
           runtime.verify_runtime(selected)
@@ -236,13 +402,96 @@ jobs:
               '-i', 'sine=frequency=440:duration=0.1', '-f', 'null', '-'],
               budget=AudioBudget(timeout=30, max_log_bytes=512*1024), owned_tree=True)
           assert result.returncode == 0
+          owner_receipt = json.loads(pathlib.Path('bootstrap-results/owner-installation.json').read_bytes())
+          voice_receipt = owner_receipt['ukrainian_voice']
+          assert voice_receipt['status'] == 'REGISTERED'
+          crt = voice_receipt['local_crt']
+          assert crt['status'] == 'PREPARED' and crt['adjacent_dlls'] == ['msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll']
+          from carr_library import native_runtime
+          voice_root = pathlib.Path(crt['manifest']).parent
+          expected_dlls = dict(native_runtime.HOST_DLLS)
+          expected_dlls['msvcp140.dll'] = native_runtime.DLLS['msvcp140.dll'][1]
+          for name, digest in expected_dlls.items():
+              assert hashlib.sha256((voice_root/name).read_bytes()).hexdigest() == digest
+          assert hashlib.sha256((voice_root/'manifest.json').read_bytes()).hexdigest() == crt['original_manifest_sha256']
+          from carr_library.application import LibraryApp
+          from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+          library = pathlib.Path(voice_receipt['library'])
+          application = LibraryApp(library)
+          store = EngineProfileStore(application.root)
+          prior = json.loads(pathlib.Path('bootstrap-results/prior-profile.json').read_bytes())
+          assert asdict(store.snapshot().profile(prior['id'])) == prior
+          profile = store.snapshot().profile(voice_receipt['profile_id'])
+          assert profile.manifest_sha256 == voice_receipt['manifest_sha256'] and profile.enabled
+          registry = configured_voice_registry(library, ffmpeg=binary)
+          voices = [v for v in registry.voices(refresh=True) if v.engine == 'local-' + profile.id]
+          assert len(voices) == 3 and all(v.languages == ('uk-UA',) for v in voices)
+          samples = pathlib.Path(os.environ['RUNNER_TEMP']) / 'owner-piper-synthesis'
+          samples.mkdir()
+          rendered = []
+          for index, voice in enumerate(voices):
+              target = samples / ('speaker-' + str(index) + '.wav')
+              registry.synthesize('Перевірка українського голосу.', target, voice=voice.id, language='uk-UA')
+              with wave.open(str(target), 'rb') as audio:
+                  assert audio.getnframes() > 0 and audio.getnchannels() == 1 and audio.getsampwidth() == 2
+                  rendered.append(dict(id=voice.id, frames=audio.getnframes(), rate=audio.getframerate(),
+                                       sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
+          assert asdict(store.snapshot().profile(prior['id'])) == prior
           record = dict(status='PASS', source_commit=os.environ['APPLICATION_SHA'],
                         installed_origin=str(origin), persistent_selection=str(selected),
+                        interface_language=preferences.selected_interface_language(),
+                        ukrainian_speakers=rendered, prior_voice_profile='PRESERVED_UNCHANGED',
+                        adjacent_piper_dlls=expected_dlls,
                         versions=records, actual_synthetic_audio='PASS', physical_listening='NOT_RUN')
           pathlib.Path('bootstrap-results/installed-audio.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())
           '@
           & $installed -I -B -X utf8 -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual outer CMD semantic search and complete installed MiniLM tests offline
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:LOCALAPPDATA = $env:OWNER_PROFILE
+          Remove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+          $application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application/carr-library'
+          $bootstrap = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source/carr-library'
+          $installed = Join-Path $env:OWNER_APPLICATION '.venv/Scripts/python.exe'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results'
+          $receipt = Get-Content -LiteralPath (Join-Path $evidence 'owner-installation.json') -Raw | ConvertFrom-Json
+          if ($receipt.semantic.status -ne 'PASS' -or $receipt.semantic.inference -ne 'PASS') { throw 'The local semantic preparation did not complete.' }
+          $env:CARR_TEST_MODEL_DIR = $receipt.semantic.directory
+          # Test tooling is added only after the actual production install,
+          # launchers, desktop, persistent FFmpeg and three speakers passed.
+          # This disposable environment is never part of the handoff artifact.
+          $testWheels = Join-Path $env:RUNNER_TEMP 'owner-semantic-test-wheels'
+          python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links $testWheels pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @($installed, (Join-Path $env:OWNER_APPLICATION '.venv/Scripts/pythonw.exe'), (Join-Path $env:OWNER_APPLICATION 'runtime/python.exe'), (Join-Path $env:OWNER_APPLICATION 'runtime/pythonw.exe'))
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline semantic qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected installed interpreter is missing.' }
+              $name = 'res14-owner-semantic-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The selected interpreter outbound block is not active.' }
+            }
+            $programs | ConvertTo-Json | Set-Content (Join-Path $evidence 'semantic-blocked-programs.json')
+            & $installed -I -B -X utf8 (Join-Path $bootstrap 'scripts/windows_owner_semantic_smoke.py') --receipt (Join-Path $evidence 'owner-installation.json') --report (Join-Path $evidence 'installed-semantic.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-semantic.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Push-Location $application
+            try {
+              & $installed -I -B -X utf8 scripts/ci_check.py --installed tests/e2e/test_semantic_runtime.py 2>&1 | Tee-Object (Join-Path $evidence 'installed-semantic-suite.txt')
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
       - name: Bind observed owner installation to the unchanged first-party package
         run: |
           $code = @'
@@ -260,18 +509,33 @@ jobs:
           installed = json.loads((root / 'bootstrap-results/owner-installation.json').read_bytes())
           assert installed['status'] == 'INSTALLED' and installed['source_commit'] == recipe['source_commit'] == os.environ['APPLICATION_SHA']
           assert recipe['bootstrap_source_commit'] == os.environ['GITHUB_SHA']
+          source_receipt = json.loads((root/'bootstrap-source/carr-library/owner-source-results/source.json').read_bytes())
+          consent = json.loads((root/'bootstrap-source/carr-library/owner-source-results/windows-consent.json').read_bytes())
+          assert source_receipt['bootstrap_commit'] == os.environ['GITHUB_SHA']
+          assert consent['status'] == 'PASS' and consent['source_commit'] == os.environ['GITHUB_SHA']
+          assert consent['native_cmd_consent'] == 'DECLINED' and consent['payload_download'] == 'NOT_STARTED'
           assert installed['core_manifest_sha256'] == recipe['core_manifest_sha256']
           assert installed['installed_manifest_sha256'] == recipe['local_manifest_sha256']
           assert installed['audio_preparation'] == 'PREPARED_AND_SELECTED'
+          assert installed['ui_language'] == 'uk'
+          assert installed['ukrainian_voice']['status'] == 'REGISTERED'
+          assert installed['semantic']['status'] == 'PASS' and installed['semantic']['inference'] == 'PASS'
+          assert hashlib.sha256(pathlib.Path(installed['launcher']).read_bytes()).hexdigest() == installed['launcher_sha256']
           desktop = json.loads((root / 'bootstrap-results/installed-desktop.json').read_bytes())
           audio = json.loads((root / 'bootstrap-results/installed-audio.json').read_bytes())
-          assert desktop['status'] == 'PASS' and audio['status'] == 'PASS'
+          semantic = json.loads((root / 'bootstrap-results/installed-semantic.json').read_bytes())
+          assert desktop['status'] == 'PASS' and audio['status'] == 'PASS' and audio['interface_language'] == 'uk'
+          assert semantic['status'] == 'PASS' and semantic['source_commit'] == recipe['source_commit']
+          assert len(audio['ukrainian_speakers']) == 3 and audio['prior_voice_profile'] == 'PRESERVED_UNCHANGED'
           result = dict(schema=1, status='PASS', bootstrap_source_commit=os.environ['GITHUB_SHA'],
               application_source_commit=recipe['source_commit'], qualification_run=int(os.environ['QUALIFICATION_RUN']),
               recipe_sha256=hashlib.sha256((package/'owner-bootstrap.json').read_bytes()).hexdigest(),
               core_manifest_sha256=recipe['core_manifest_sha256'], local_manifest_sha256=recipe['local_manifest_sha256'],
               owner_cmd='PASS', installed_launchers='PASS', installed_desktop='PASS',
               persistent_native_audio='PASS', unchanged_handoff='PASS', handoff_files=actual,
+              ukrainian_voice_registration='PASS', three_speaker_synthesis='PASS', prior_voice_profile='PRESERVED_UNCHANGED',
+              windows_bootstrap_source='PASS', declined_cmd_consent='PASS',
+              exact_piper_crt='PASS', outer_semantic_launcher='PASS', installed_semantic_suite='PASS',
               third_party_handoff='NONE', physical_listening='NOT_RUN', signed_release='NOT_CLAIMED')
           (root/'bootstrap-results/bootstrap-qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())
           print(json.dumps(result))
@@ -295,5 +559,6 @@ jobs:
           path: |
             bootstrap-results/*.json
             bootstrap-results/*.txt
+            bootstrap-source/carr-library/owner-source-results/*
           if-no-files-found: warn
           retention-days: 7

@@ -69,10 +69,14 @@ def build(application_repository, source_commit, wheel, evidence, python_archive
         raise ValueError("The application checkout differs from its qualification receipt.")
     bootstrap_commit, captured = _own_sources()
     project = application_repository / "carr-library"
-    for name in ("res10_core_delivery.py", "res10_private_package.py", "install_windows.py",
-                 "create_delivery.py", "source_wheel.py"):
-        current = setup._read(project / "packaging" / name, setup.MAX_WHEEL)
-        if current != _git(application_repository, "show", source_commit + ":carr-library/packaging/" + name):
+    verified_scripts = ["packaging/" + name for name in
+                        ("res10_core_delivery.py", "res10_private_package.py", "install_windows.py",
+                         "create_delivery.py", "source_wheel.py")]
+    verified_scripts.extend(("scripts/prepare_piper_studio_runtime.py", "packaging/model_bundle.py",
+                             "packaging/MODEL_LICENSE.txt", "src/carr_library/semantic.py"))
+    for name in verified_scripts:
+        current = setup._read(project / name, setup.MAX_WHEEL)
+        if current != _git(application_repository, "show", source_commit + ":carr-library/" + name):
             raise ValueError("The current application verifier is not the committed source.")
     if any(n == "carr_library" or n.startswith("carr_library.") for n in sys.modules):
         raise ValueError("Generate owner setup in a fresh source-verification process.")

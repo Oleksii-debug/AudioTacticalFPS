@@ -264,3 +264,194 @@ def test_generator_loading_staged_admission_preserves_exact_inventory(package):
     staged = builder._module("staged_owner_regression", root / "setup_owner.py")
     staged._admit(root)
     assert before == {p.name: p.read_bytes() for p in root.iterdir()}
+
+
+@pytest.fixture
+def voice_fixture(tmp_path, monkeypatch):
+    # Reuse the project's inert manifest fixtures and its real atomic store.
+    # These bytes never run and are not an inference/installation receipt.
+    path = ROOT / "tests/audio/test_engine_profiles.py"
+    spec = importlib.util.spec_from_file_location("owner_voice_fixtures", path)
+    existing = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(existing)
+    from carr_library.audio import engines
+    monkeypatch.setattr(engines.subprocess, "Popen", lambda *a, **k: pytest.fail("Registration must not execute a voice."))
+    return existing
+
+
+def test_new_owner_voice_preserves_other_profile_and_existing_library(tmp_path, voice_fixture):
+    registry = voice_fixture.store(tmp_path)
+    data = registry.library_root / "library.sqlite"
+    data.write_bytes(b"Existing user library sentinel; must never be opened by setup.")
+    prior = registry.register(voice_fixture.installation(tmp_path, "older"), name="Ukrainian Piper", enabled=False)
+    manifest = voice_fixture.installation(tmp_path, "prepared")
+    result = setup._register_prepared_voice(registry.library_root, manifest)
+    after = {p.id: p for p in registry.snapshot().profiles}
+    assert result["status"] == "REGISTERED" and result["prior_profiles"] == 1
+    assert after[prior.id] == prior and len(after) == 2
+    assert after[result["profile_id"]].name != prior.name
+    assert data.read_bytes() == b"Existing user library sentinel; must never be opened by setup."
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_same_owner_voice_preserves_previous_path_name_and_enabled_choice(tmp_path, voice_fixture, enabled):
+    registry = voice_fixture.store(tmp_path)
+    original = voice_fixture.installation(tmp_path, "original")
+    profile = registry.register(original, name="My own voice name", enabled=enabled)
+    raw = registry.path.read_bytes()
+    prepared = tmp_path / "prepared"
+    shutil.copytree(original.parent, prepared)
+    result = setup._register_prepared_voice(registry.library_root, prepared / "manifest.json")
+    assert result["status"] == ("PRESERVED_EXISTING" if enabled else "PRESERVED_DISABLED")
+    assert result["profile_id"] == profile.id and result["manifest_path"] == str(original)
+    assert registry.path.read_bytes() == raw and registry.snapshot().profiles == (profile,)
+
+
+def test_invalid_existing_owner_voice_is_reported_without_replacing_user_choice(tmp_path, voice_fixture):
+    registry = voice_fixture.store(tmp_path)
+    original = voice_fixture.installation(tmp_path, "original")
+    profile = registry.register(original, name="Previous profile")
+    raw = registry.path.read_bytes()
+    prepared = tmp_path / "prepared"
+    shutil.copytree(original.parent, prepared)
+    (original.parent / "voice.onnx").write_bytes(b"User-changed old asset")
+    result = setup._register_prepared_voice(registry.library_root, prepared / "manifest.json")
+    assert result["status"] == "EXISTING_PROFILE_NEEDS_REVIEW"
+    assert registry.path.read_bytes() == raw and registry.snapshot().profiles == (profile,)
+    assert (original.parent / "voice.onnx").read_bytes() == b"User-changed old asset"
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_owner_voice_uses_the_same_saved_or_default_library_as_desktop(tmp_path, voice_fixture, monkeypatch, complete):
+    import platformdirs
+    from carr_library import preferences
+    from carr_library.runtime_settings import EngineProfileStore
+    selected, default, work = tmp_path / "selected", tmp_path / "default", tmp_path / "work"
+    selected.mkdir()
+    work.mkdir()
+    if complete:
+        (selected / "library.sqlite").write_bytes(b"Existing selected library")
+    monkeypatch.setattr(preferences, "selected_directory", lambda: selected)
+    monkeypatch.setattr(platformdirs, "user_data_path", lambda *a, **k: default)
+    manifest = voice_fixture.installation(tmp_path, "prepared")
+    result = setup._voice_for_owner(manifest, work)
+    expected = selected if complete else default
+    assert result["library"] == str(expected)
+    assert EngineProfileStore(expected).snapshot().profile(result["profile_id"]).enabled
+    if complete:
+        assert (selected / "library.sqlite").read_bytes() == b"Existing selected library"
+        assert not default.exists()
+    else:
+        assert not list(selected.iterdir())
+
+
+def test_owner_voice_cannot_register_into_temporary_setup_data(tmp_path, voice_fixture, monkeypatch):
+    from carr_library import preferences
+    work = tmp_path / "work"
+    selected = work / "library"
+    selected.mkdir(parents=True)
+    (selected / "library.sqlite").write_bytes(b"Keep temporary sentinel")
+    monkeypatch.setattr(preferences, "selected_directory", lambda: selected)
+    manifest = voice_fixture.installation(tmp_path, "prepared")
+    with pytest.raises(ValueError, match="separate"):
+        setup._voice_for_owner(manifest, work)
+    assert sorted(p.name for p in selected.iterdir()) == ["library.sqlite"]
+
+
+@pytest.fixture
+def inert_crt_bundle(tmp_path, monkeypatch):
+    # Exercise complete model inventories and copy admission with inert bytes.
+    # Native Windows activation itself belongs to the actual installed CI job.
+    from carr_library import native_runtime as native
+    bundle = tmp_path / "sealed-app"
+    bundle.mkdir()
+    files = {"native-runtime/" + name: ("inert " + name).encode() for name in native.FILES}
+    files.update({"runtime/" + name: ("inert " + name).encode() for name in native.HOST_DLLS})
+    files["runtime/LICENSE.txt"] = b"inert captured Python notice"
+    lock = encoded(dict(host_python=dict(archive_sha256="f" * 64)))
+    files["native-runtime/provenance/source-lock.json"] = lock
+    files["native-runtime/native-manifest.json"] = encoded(dict(files={
+        name: setup._sha(files["native-runtime/" + name]) for name in native.FILES}))
+    files["bundle-manifest.json"] = encoded(dict(bundled_native_runtime=True,
+        files={name: setup._sha(raw) for name, raw in files.items()}))
+    for name, raw in files.items():
+        path = bundle / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    monkeypatch.setattr(native, "SOURCE_LOCK_SHA256", setup._sha(lock))
+    monkeypatch.setattr(native, "DLLS", {"msvcp140.dll": (
+        len(files["native-runtime/bin/msvcp140.dll"]), setup._sha(files["native-runtime/bin/msvcp140.dll"]))})
+    monkeypatch.setattr(native, "HOST_DLLS", {
+        name: setup._sha(files["runtime/" + name]) for name in native.HOST_DLLS})
+    admissions = []
+    def admit(path):
+        assert path == bundle
+        admissions.append(path)
+    monkeypatch.setattr(native, "activate_bundled_runtime", admit)
+    return bundle, files, admissions
+
+
+def test_piper_crt_is_complete_deterministic_and_preserves_originals(tmp_path, voice_fixture, inert_crt_bundle):
+    from carr_library.audio.model_manifest import LocalModelManifest
+    bundle, before_bundle, admissions = inert_crt_bundle
+    original = voice_fixture.installation(tmp_path, "voice")
+    before_voice = {p.name: p.read_bytes() for p in original.parent.iterdir()}
+    second = tmp_path / "second-voice"
+    shutil.copytree(original.parent, second)
+    first = setup._prepare_voice_crt(bundle, original)
+    repeated = setup._prepare_voice_crt(bundle, second / "manifest.json")
+    assert first["manifest_sha256"] == repeated["manifest_sha256"]
+    assert first["original_manifest_sha256"] == setup._sha(before_voice["manifest.json"])
+    assert first["adjacent_dlls"] == ["msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"]
+    assert admissions == [bundle, bundle] and first["native_execution"] == "NOT_RUN"
+    reviewed = LocalModelManifest.load(first["manifest"], expected_sha256=first["manifest_sha256"])
+    reviewed.verify(require_complete=True, require_unlinked=True)
+    assert {name: (original.parent / name).read_bytes() for name in before_voice} == before_voice
+    assert {p.relative_to(bundle).as_posix(): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before_bundle
+    assert not (original.parent / "msvcp140_1.dll").exists()
+    assert (original.parent / "owner-runtime/python/LICENSE.txt").read_bytes() == before_bundle["runtime/LICENSE.txt"]
+    for name in ("LICENSE.TXT", "LICENSE.RTF", "LICENSE.DOCX"):
+        assert (original.parent / "owner-runtime/native/licenses" / name).read_bytes() == before_bundle["native-runtime/licenses/" + name]
+    registry = voice_fixture.store(tmp_path)
+    prior = registry.register(first["manifest"], name="Kept disabled choice", enabled=False)
+    result = setup._register_prepared_voice(registry.library_root, repeated["manifest"])
+    assert result["status"] == "PRESERVED_DISABLED" and registry.snapshot().profiles == (prior,)
+
+
+@pytest.mark.parametrize("change", ["model", "dll", "notice", "extra"])
+def test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest(tmp_path, voice_fixture, inert_crt_bundle, change):
+    bundle, _files, _admissions = inert_crt_bundle
+    manifest = voice_fixture.installation(tmp_path)
+    original = manifest.read_bytes()
+    selected = {"model": manifest.parent / "voice.onnx",
+                "dll": bundle / "runtime/vcruntime140.dll",
+                "notice": bundle / "native-runtime/licenses/LICENSE.TXT",
+                "extra": manifest.parent / "unexpected.txt"}[change]
+    selected.write_bytes(b"changed inert input")
+    with pytest.raises(ValueError):
+        setup._prepare_voice_crt(bundle, manifest)
+    assert manifest.read_bytes() == original
+    assert not (manifest.parent / "owner-manifest.json").exists()
+    assert not (manifest.parent / "owner-runtime").exists()
+
+
+def test_local_semantic_launcher_preserves_quoted_percent_and_unicode_paths(tmp_path):
+    bundle = tmp_path / "Resonance 100% ! Ω"
+    models = tmp_path / "Resonance 100% ! Ω-minilm"
+    raw = setup._model_launcher(bundle, models)
+    text = raw.decode("utf-8")
+    assert raw.count(b"\n") == raw.count(b"\r\n") == 4
+    assert '"%~dp0Resonance 100%% ! Ω\\ResearchLibrary.cmd" --model-dir ' in text
+    assert '--model-manifest "%~dp0Resonance 100%% ! Ω-minilm\\model-manifest.json" %*\r\n' in text
+    assert "DisableDelayedExpansion" in text and "call " not in text.lower()
+
+
+@pytest.mark.parametrize("case", ["different-parent", "quote", "newline"])
+def test_local_semantic_launcher_refuses_paths_that_change_batch_meaning(tmp_path, case):
+    bundle, model = tmp_path / "program", tmp_path / "model"
+    if case == "different-parent":
+        model = tmp_path / "elsewhere/model"
+    else:
+        bundle = tmp_path / ("bad\"name" if case == "quote" else "bad\nname")
+    with pytest.raises(ValueError):
+        setup._model_launcher(bundle, model)
