@@ -865,7 +865,12 @@ class PublicationService:
         from ..progress import report_progress
         _, timeline, paths, _, info = self._source(
             run_key, check, lambda phase: report_progress(phase=phase))
-        matches = [row for row in timeline['lines'] if row.get('event_id') == line_id]
+        matches = []
+        for row in timeline['lines']:
+            check()
+            if row.get('event_id') == line_id:
+                matches.append(row)
+        check()
         if len(matches) != 1:
             raise ValueError('The completed timeline does not identify this exact spoken line.')
         row = matches[0]
