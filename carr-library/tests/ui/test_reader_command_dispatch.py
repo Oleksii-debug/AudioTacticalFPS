@@ -104,7 +104,7 @@ def reader(tmp_path):
     dialog = ReadingDialog.__new__(ReadingDialog)
     dialog.wx_queue = []
     dialog.wx = SimpleNamespace(CallAfter=dialog.wx_queue.append, ID_CANCEL=5101)
-    dialog.dialog = SimpleNamespace(IsModal=lambda: False)
+    dialog.dialog = SimpleNamespace(IsModal=lambda: False, IsShown=lambda: False)
     dialog.closed = dialog.busy = False
     dialog.cancelled, dialog.controller = cancelled, controller
     dialog.executor = _Executor()

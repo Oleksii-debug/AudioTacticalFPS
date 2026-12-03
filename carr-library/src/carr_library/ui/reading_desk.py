@@ -333,6 +333,10 @@ class ReadingDialog:
             button.Disable()
         self.cancel.Enable()
         self.status.ChangeValue(self._caption(title) + '…')
+        # An explicit visible operation gives the user its real cancel action.
+        # Before ShowModal, keep the dialog's initial focus behavior unchanged.
+        if self.dialog.IsShown():
+            self.cancel.SetFocus()
 
         def work():
             self.controller.check()
@@ -413,6 +417,8 @@ class ReadingDialog:
         def show(page):
             self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
             self.location.SetInsertionPoint(0)
+            self.status.ChangeValue(self._caption('Current source location checked.'))
+            self.status.SetInsertionPoint(0)
             self.location.SetFocus()
         self._run('Checking current source location', self.controller.where, show)
 

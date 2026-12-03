@@ -420,7 +420,7 @@ def native_reader_form(source, monkeypatch):
     from carr_library.ui.reading_desk import ReadingDialog
 
     app, _, _, desk, _ = source
-    created, readers = [], []
+    created, readers, focus_events = [], [], []
 
     class NativeControl:
         def __init__(self, kind, parent, *args, **options):
@@ -428,7 +428,8 @@ def native_reader_form(source, monkeypatch):
             self.children, self.bindings = [], {}
             self.name, self.value = '', options.get('value', '')
             self.label = options.get('label', args[1] if len(args) > 1 else '')
-            self.enabled, self.focused = True, False
+            self.enabled, self.focused, self.shown = True, False, False
+            self.focus_events = focus_events
             if isinstance(parent, NativeControl):
                 parent.children.append(self)
             created.append(self)
@@ -438,14 +439,18 @@ def native_reader_form(source, monkeypatch):
         def GetName(self): return self.name
         def GetValue(self): return self.value
         def ChangeValue(self, value): self.value = value
-        def SetFocus(self): self.focused = True
+        def SetFocus(self):
+            self.focused = True
+            focus_events.append((self, self.value))
         def SetInsertionPoint(self, value): self.insertion = value
         def SetMinSize(self, value): self.minimum = value
         def SetSizer(self, value): self.sizer = value
         def SetEscapeId(self, value): self.escape = value
         def Bind(self, event, handler, **options): self.bindings[event] = handler
+        def Enable(self, value=True): self.enabled = value
         def Disable(self): self.enabled = False
         def Destroy(self): self.destroyed = True
+        def IsShown(self): return self.shown
         def IsModal(self): return False
         def ShowModal(self): return 2
 
@@ -463,6 +468,7 @@ def native_reader_form(source, monkeypatch):
     monkeypatch.setitem(sys.modules, 'wx', wx)
     monkeypatch.setattr(reading_shortcuts, 'ReaderKeyboardAdapter',
         lambda *args: SimpleNamespace(close=lambda: None,
+            shortcut=lambda command_id: 'F1' if command_id == 'reader.help' else None,
             guide=lambda: 'Shortcut text {literal} & unchanged.'))
 
     def build(language):
@@ -484,6 +490,175 @@ def _preceding_native_label(control, expected):
     label = siblings[index - 1]
     assert label.kind == 'StaticText' and label.parent is control.parent
     assert label.label == expected == control.GetName()
+
+
+@pytest.mark.parametrize('language,completed', [
+    ('en', 'Current source location checked.'),
+    ('uk', 'Поточне місце в джерелі перевірено.'),
+])
+def test_where_success_replaces_busy_status_and_focuses_exact_location(
+        native_reader_form, source, monkeypatch, language, completed):
+    from queue import Queue
+
+    view, _ = native_reader_form(language)
+    navigation = view.controller.start()
+    page = view.controller.accept(navigation)
+    view.text.ChangeValue(page.raw_text)
+    pending = Queue()
+    monkeypatch.setattr(view.wx, 'CallAfter', pending.put, raising=False)
+
+    view.where()
+    assert view.busy
+    assert view.status.GetValue() == view._caption('Checking current source location') + '…'
+    # The real worker validates the retained source. Its queued UI completion
+    # remains separate so the test observes both the busy and finished states.
+    finish = pending.get(timeout=10)
+    assert view.busy
+    finish()
+
+    assert not view.busy and not view.cancel.enabled
+    assert view.status.GetValue() == completed and view.status.insertion == 0
+    assert view.location.GetValue() == location_text(page, view.parent)
+    assert view.location.focused and view.location.insertion == 0
+    assert not view.status.focused and not view.text.focused
+    assert view.text.GetValue() == page.raw_text
+    assert view.controller.current is page
+    app, _, book, _, raw = source
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
+
+
+@pytest.mark.parametrize('language,progress', [
+    ('en', 'Opening source location…'),
+    ('uk', 'Відкриття місця в джерелі…'),
+])
+def test_visible_navigation_focuses_pending_cancel_then_the_exact_source(
+        native_reader_form, source, monkeypatch, language, progress):
+    from queue import Queue
+
+    view, _ = native_reader_form(language)
+    first = view.controller.accept(view.controller.start())
+    view.text.ChangeValue(first.raw_text)
+    view.dialog.shown = True
+    view.text.SetFocus()
+    pending = Queue()
+    monkeypatch.setattr(view.wx, 'CallAfter', pending.put, raising=False)
+
+    view.navigate(1)
+    assert view.busy and view.cancel.enabled
+    assert view.cancel.GetName() == view._caption('Cancel reader operation')
+    assert view.status.GetValue() == progress
+    assert view.cancel.focus_events[-1][0] is view.cancel
+    assert view.controller.current is first and view.text.GetValue() == first.raw_text
+    finish = pending.get(timeout=10)
+    assert view.busy and view.controller.current is first
+    finish()
+
+    app, workspace, book, _, raw = source
+    assert not view.busy and not view.cancel.enabled
+    assert view.controller.current.ordinal == 2
+    assert view.text.GetValue() == raw.split('\f')[1] and view.text.insertion == 0
+    assert [control for control, _ in view.text.focus_events] == [
+        view.text, view.cancel, view.text]
+    assert view.controller.state.resume(workspace, book['edition']).index == 2
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
+
+
+def test_initial_show_never_focuses_the_cancel_button_before_the_dialog_is_visible(
+        native_reader_form, source, monkeypatch):
+    from queue import Queue
+
+    view, _ = native_reader_form('en')
+    pending = Queue()
+    monkeypatch.setattr(view.wx, 'CallAfter', pending.put, raising=False)
+
+    def show_modal():
+        assert not view.dialog.IsShown()
+        assert view.busy and view.cancel.enabled
+        assert view.cancel.focus_events == []
+        assert view.controller.current is None
+        view.dialog.shown = True
+        pending.get(timeout=10)()
+        assert [control for control, _ in view.text.focus_events] == [view.text]
+        view.dialog.shown = False
+        return view.wx.ID_CANCEL
+
+    monkeypatch.setattr(view.dialog, 'ShowModal', show_modal)
+    view.show()
+    assert view.closed and view.dialog.destroyed
+    assert view.controller.current.ordinal == 1
+    assert view.text.GetValue() == source[-1].split('\f')[0]
+
+
+@pytest.mark.parametrize('outcome', ['failure', 'cancel', 'closed'])
+def test_pending_operation_failure_cancel_and_late_close_do_not_publish_unseen_source(
+        native_reader_form, source, monkeypatch, outcome):
+    from queue import Queue
+
+    view, _ = native_reader_form('en')
+    first = view.controller.accept(view.controller.start())
+    view.text.ChangeValue(first.raw_text)
+    view.dialog.shown = True
+    view.text.SetFocus()
+    pending = Queue()
+    monkeypatch.setattr(view.wx, 'CallAfter', pending.put, raising=False)
+
+    view.navigate(-1 if outcome == 'failure' else 1)
+    assert view.cancel.focus_events[-1][0] is view.cancel
+    finish = pending.get(timeout=10)
+    if outcome == 'cancel':
+        # The actual cancel button owns this event; apply still has to reject
+        # an already-computed page before display and persistence.
+        view.cancel.bindings[view.wx.EVT_BUTTON](None)
+    elif outcome == 'closed':
+        view.close()
+    focus_before_apply = list(view.cancel.focus_events)
+    finish()
+
+    if outcome == 'closed':
+        assert view.closed and view.cancel.focus_events == focus_before_apply
+        view.navigate(1)
+        assert view.cancel.focus_events == focus_before_apply and pending.empty()
+    else:
+        assert not view.busy and not view.cancel.enabled
+        expected = ('Enter a reading position from 1 to 3.' if outcome == 'failure'
+                    else 'Reading operation cancelled.')
+        assert view.status.GetValue() == expected
+        assert [control for control, _ in view.status.focus_events] == [
+            view.text, view.cancel, view.status]
+    app, workspace, book, _, raw = source
+    assert view.controller.current is first and view.controller.history == [first.location]
+    assert view.text.GetValue() == first.raw_text
+    assert view.controller.state.resume(workspace, book['edition']).index == 1
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
+
+
+def test_pending_bookmark_completion_moves_from_cancel_to_the_real_saved_status(
+        native_reader_form, source, monkeypatch):
+    from queue import Queue
+
+    view, _ = native_reader_form('en')
+    first = view.controller.accept(view.controller.start())
+    view.text.ChangeValue(first.raw_text)
+    view.dialog.shown = True
+    view.text.SetFocus()
+    pending = Queue()
+    monkeypatch.setattr(view.wx, 'CallAfter', pending.put, raising=False)
+    monkeypatch.setattr(view.dialogs, 'text', lambda *args: 'Accessible bookmark')
+
+    view.add_bookmark()
+    assert view.cancel.focus_events[-1][0] is view.cancel and view.busy
+    pending.get(timeout=10)()
+
+    assert not view.busy and not view.cancel.enabled
+    assert view.status.GetValue() == 'Page bookmark saved.'
+    assert [control for control, _ in view.status.focus_events] == [
+        view.text, view.cancel, view.status]
+    bookmarks = view.controller.bookmarks()
+    assert len(bookmarks) == 1 and bookmarks[0].label == 'Accessible bookmark'
+    assert bookmarks[0].location == first.location
+    app, _, book, _, raw = source
+    assert view.controller.current is first and view.text.GetValue() == first.raw_text
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
 
 
 @pytest.mark.parametrize('language,names', [
