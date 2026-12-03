@@ -200,3 +200,9 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `DONE` | Напрями 2 і 9. Побайтово завершено доказовий пакет bounded inline-code scanner після відновлення executor | Source `35119fa665f3552558e27afe004fe0be4fde746a`; [первинні 146 PASS](acceptance/res02-bounded-inline-20261202/README_UK.md), [додатковий ZIP-аудит](acceptance/res02-bounded-inline-byte-audit-20261202/README_UK.md) | Перевірено фактичні 15 ZIP-членів / 14 manifest entries, п’ять JSON-порівнянь із job log і попередню 26-path source-прив’язку. Початкові 146 source PASS не виконувалися повторно й не додаються до 3 951; шість навмисних baseline FAIL не рахуються PASS. Старий запис ZIP `NOT_RUN` залишено історичним, новий byte-audit має власний PASS. |
 
 Початкові 51 рядок `DONE`, 89-file пакет `d023`, його поточний 101-file індекс і ранній reader-пакет збережені. [Індекс цього документаційного checkpoint](acceptance/completion-checkpoint-20261202.json) фіксує нові незалежні пакети та поточні документи без циклічного хешування. Повний продукт залишається `IN_PROGRESS`; пізніші аудіовиправлення та розширені source/installed програми мають власні точні ревізії й не приписуються цьому checkpoint.
+
+## RES13 — походження повного NVDA first-run у приватному workflow
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Явна прив’язка NVDA helper до коміту джерела без підміни коміту workflow; строгий checkout та installed-file verifier | [Source `c454bdf`](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c454bdf46282911cbec92b048d3b95dc69b95b13), [первинні докази](acceptance/res13-source-identity-20261203/README_UK.md) | **9 source PASS, 0 FAIL, 0 SKIP**, Linux CPython 3.13.5; тільки нові stdlib-контракти. Попередні 202 reader-тести не повторено. Windows/NVDA native, фізичне слухання й повна поставка мають окреме приймання; цим записом не приймаються. |

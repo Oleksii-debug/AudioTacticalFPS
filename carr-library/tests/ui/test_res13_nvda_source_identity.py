@@ -139,7 +139,7 @@ class NvdaSourceIdentityContracts(unittest.TestCase):
             self.assertEqual(fixture.reports['source_commit'], SOURCE)
             self.assertEqual(fixture.reports['installed_python_files'], 4)
             self.assertEqual(Path(fixture.reports['installed_origin']),
-                             fixture.installed / 'carr_library/__init__.py')
+                             (fixture.installed / 'carr_library/__init__.py').resolve(strict=True))
             fixture.passed.assert_called_once()
             self.assertEqual(os.environ['GITHUB_SHA'], WORKFLOW)
 
