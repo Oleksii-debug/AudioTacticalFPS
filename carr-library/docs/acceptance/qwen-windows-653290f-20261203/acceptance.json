@@ -1,0 +1,81 @@
+{
+  "schema": "resonance.qwen-windows-source-acceptance/1",
+  "status": "DONE_BOUNDED_ACTUAL_WINDOWS_SOURCE_SETUP_AND_APPLICATION",
+  "observed_at_utc": "2026-12-03T10:15:54Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "653290f8a0f71601df3adc85d7e2261098455195",
+  "source_tree": "444d49f973529742e1c9403de992138c11a931a6",
+  "workflow": ".github/workflows/res09-windows-local-model.yml",
+  "run": {
+    "id": 47065421588,
+    "job_id": 144111060347,
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47065421588",
+    "attempt": 1
+  },
+  "source_cases": {
+    "passed": 60,
+    "failed": 0,
+    "skipped": 0,
+    "subtests_passed": 8,
+    "seconds": 4.85
+  },
+  "actual": {
+    "status": "SOURCE_SETUP_START_AND_APPLICATION_PASS",
+    "seconds": 148.265,
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "execution": "SOURCE_APPLICATION",
+    "dependency_scope": "SOURCE_TEST_ENVIRONMENT_NOT_SHIPPED_55_PACKAGE_PROFILE",
+    "runtime_release": "b6000",
+    "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+    "cases": [
+      "Q023/en-uk",
+      "Q023/uk-en",
+      "Q032/en-uk",
+      "Q032/uk-en"
+    ],
+    "translation_posts": 6,
+    "preparation": "PREPARED",
+    "registered": false,
+    "occupied_endpoint": "REFUSED_WITH_EXISTING_OWNER_ALIVE",
+    "shutdown": {
+      "status": "STOPPED",
+      "endpoint": "http://127.0.0.1:18089",
+      "owned_family_stopped": true
+    },
+    "endpoint_released": true,
+    "manifest_sha256": "477b616fd0cded897dc948906f38a7a60ec7fd3af739bc49f2d1753694a69586",
+    "held_asset_files": 8
+  },
+  "final_source_helper_equivalence": {
+    "source_commit": "9a3829501a6dfa1d56daaabd8598fb49fe120f52",
+    "path": "carr-library/packaging/setup_local_model.py",
+    "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+    "comparison": "The complete helper bytes fetched at tested653 and final9a are identical; this is not an installed-current-application execution claim."
+  },
+  "evidence": {
+    "original-job.log": {
+      "sha256": "78c6a5374a3f8fdc54b887d93f49ca33b76d333e92ca73d9d79a86f681ebc384",
+      "encoding": "UTF-8",
+      "scope": "Complete decoded GitHub job log, including original timestamps and ANSI sequences."
+    },
+    "actual-report.from-job-log.json": {
+      "sha256": "ffc60798d507ce943648cf3c8d4ee05b80644db52cc0f5c5b29edfb88edca6cd",
+      "scope": "Exact logged JSON block after removal of timestamp prefixes and LF normalization; not represented as the artifact's original file bytes."
+    },
+    "artifact": {
+      "id": 15705934282,
+      "bytes": 40494,
+      "github_reported_sha256": "5508519e10abf92928a6dcffa8fb3e512ee89861a1cf9ebfbf58c25d5931dccd",
+      "retrieval": "Connector download reference obtained; independent ZIP byte hash/readback NOT_RUN because executor unavailable."
+    }
+  },
+  "boundaries": {
+    "linguistic_quality": "NOT_REVIEWED",
+    "full_64_case_corpus": "SEPARATE_LINUX_RUN_IN_PROGRESS",
+    "installed_desktop": "NOT_RUN_BY_THIS_PROBE",
+    "nvda": "NOT_RUN",
+    "server_egress": "NOT_OS_SANDBOXED",
+    "model_identity_attested_by_http_api": false
+  }
+}
