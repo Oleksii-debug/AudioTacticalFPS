@@ -1,7 +1,7 @@
-name: Inspect original installed landing NVDA timeout evidence
+name: Inspect original installed research NVDA quotation evidence
 on:
   push:
-    branches: [resonance/inspect-native476-20261203-764ac38]
+    branches: [resonance/inspect-native722-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15731888822
-          EXPECTED_SIZE = 131069
-          EXPECTED_SHA = "308ac8a9acd84957bed1b69c1f99b091a887a57140d2af2f4d0a92ead4a39744"
-          SOURCE = "ebb36ff5b522624f000cabe6b03ef29c9576b524"
+          ARTIFACT_ID = 15738050671
+          EXPECTED_SIZE = 166749
+          EXPECTED_SHA = "953dfb2f4a60f4331371a4d30ebe501ecb38faa0547f6b566f1c9dc1646d8243"
+          SOURCE = "1c83d427c4cf385db17768f38b3a016b054bf66f"
           
           def require(value, message):
               if not value:
@@ -115,15 +115,16 @@ jobs:
                               "The selected original speech report exceeds its read-only output bound.")
                       retained[entry.filename] = value
               print("NATIVE_RESEARCH_ORIGINAL_INVENTORY " + json.dumps(files, sort_keys=True), flush=True)
-              require("native-gate-nvda.json" in retained,
-                      "The original failed landing result is missing.")
+              require("native-gate-nvda.json" in retained
+                      and "native-gate-nvda-research-en/result.json" in retained,
+                      "The original landing or failed research result is missing.")
               require("native-gate-nvda-nvda.log" in retained
                       and "native-gate-nvda-application-process.log" in retained,
                       "The original NVDA or application child log is missing.")
               print("NATIVE_RESEARCH_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47122625973,
+                  "original_qualification_commit": SOURCE, "original_run": 47129633500,
                   "original_status": "FAIL", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
