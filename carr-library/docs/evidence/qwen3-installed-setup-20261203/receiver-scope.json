@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "qwen3-installed-source-receiver",
-  "parent": "e84a91f359edb39f2d7f1590ca37fc97117eda88",
+  "parent": "152c215bff42c0098851208bdd0606818183105a",
   "branch": "verification/res09-qwen3-installed-source-20261203",
   "product": {
     "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
@@ -11,14 +11,23 @@
     "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
   },
   "modules": {
-    "offline": 6,
-    "loopback": 2,
+    "strict_offline": 4,
+    "complete_mixed_platform": 2,
+    "strict_loopback": 2,
     "total": 8,
     "complete_modules_only": true,
-    "failed": 0,
-    "skipped": 0
+    "strict_groups_failed": 0,
+    "strict_groups_skipped": 0,
+    "linux": {
+      "expected_passed": 224,
+      "exact_native_skips": 2
+    },
+    "windows": {
+      "expected_passed": 226,
+      "skipped": 0
+    }
   },
-  "runtime": "Pinned isolated CPython3.11.18 x64 both OS; same exact third-party/test dependency closure as Qwen3 portable source receiver.",
+  "runtime": "Pinned isolated CPython3.11.18 x64 both OS; original third-party/test closure. Windows additionally selects only exact wxPython4.2.4,NumPy2.3.5,Pillow13.0.0,comtypes1.5.0 rows from unchanged product windows-semantic-cp311.lock1179b719 with all original hashes; pip check and real imports are mandatory.",
   "unchanged_inherited_workflows": 65,
   "inherited_push_matches": [],
   "new_trigger": "One literal push branch only",
@@ -32,7 +41,40 @@
   "peer_reviews": {
     "helper": "research_delivery CLEAR at f081",
     "integration": "semantic_quality CLEAR at6cf",
-    "receiver": "PENDING"
+    "receiver": "PENDING_CORRECTION_REVIEW"
   },
-  "source_integrity": "Complete immutable product identity and both clean checkouts before/after each full group and final retained original-log revalidation."
+  "source_integrity": "Complete immutable product identity and both clean checkouts before/after each full group and final retained original-log revalidation.",
+  "original_failure": {
+    "run_id": 47149325921,
+    "control": "152c215bff42c0098851208bdd0606818183105a",
+    "evidence_commit": "b1b8c958e3be236739e3c5c02fa237651bf52def",
+    "observed_each_os": {
+      "passed": 224,
+      "failed": 0,
+      "skipped": 2,
+      "qualification": "FAIL"
+    },
+    "diagnosis": "Two complete mixed modules have exact Windows-native nodes. Linux deliberately skipped them; the first Windows receiver omitted wx. No product/test assertion changed."
+  },
+  "platform_obligations": {
+    "source_receiver": "1be5fe21ec427672c4a7600490cbe97969427406",
+    "source_driver_blob": "140eba62f51d69a0bc3488691b5931e7e891ed0b",
+    "reuse": "Exact validate_mixed_junit logic plus strict literal reason equality; actual unchanged ci_check.PYTEST_CHILD/REQUIRE_ALL_COLLECTED/_run_test_process. Two complete modules run under original600-second native-family ownership, not a filtered collection.",
+    "manifest_sha256": "1fc7a3bc8af71da0125464310d5d02b75e5a3fa239d266e2606fcf8925c458aa",
+    "complete_node_ids": 39,
+    "linux_expected_skip_reasons": {
+      "tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher": "Requires native Windows controls; NVDA is separate.",
+      "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts": "Requires a native Windows desktop"
+    },
+    "windows_expected_skip_ids": [],
+    "control_contract_methods": 10,
+    "control_contract_status": "NOT_RUN"
+  },
+  "artifacts": "Only top-level original*.log,*.json,*.xml; no synthetic application data directories or model/application binaries.",
+  "control_sha256": {
+    "driver": "a220eaa7d3673d56d261df04f79832b064b9ba459997b1a00462a44b2a4a7f10",
+    "workflow": "ed16bf882970abe966c0a33c803b9a5e3235a78632fd261fda38b8df828bdedd",
+    "platform_manifest": "1fc7a3bc8af71da0125464310d5d02b75e5a3fa239d266e2606fcf8925c458aa",
+    "refusal_contracts": "28c398b2c80a2d68fd744aaf35a8a2bb7e1f782793323573b61300ba9d6a6b39"
+  }
 }

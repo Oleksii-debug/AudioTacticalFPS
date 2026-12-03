@@ -130,11 +130,52 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($IsWindows) {
+            $nativeLock = Join-Path $env:RUNNER_TEMP 'res09-qwen3-installed-native.lock'
+            $select = @'
+          import hashlib, pathlib, re, sys
+          source, output = map(pathlib.Path, sys.argv[1:])
+          raw = source.read_bytes()
+          if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '1179b719c5e61dd8098ffe353d3160ddc5599b8e':
+              raise SystemExit('The reviewed native dependency lock changed.')
+          selected = {'wxpython': '4.2.4', 'numpy': '2.3.5', 'pillow': '13.0.0', 'comtypes': '1.5.0'}
+          blocks, active = {}, None
+          for line in raw.decode('utf-8').splitlines(keepends=True):
+              match = re.match(r'([A-Za-z0-9_.-]+)==([^\s\\]+)', line)
+              if match:
+                  active = match[1] if match[1] in selected else None
+                  if active is not None:
+                      if active in blocks or match[2] != selected[active]:
+                          raise SystemExit('The exact native dependency selection changed.')
+                      blocks[active] = [line]
+              elif active is not None and line.lstrip().startswith('--hash=sha256:'):
+                  blocks[active].append(line)
+              else:
+                  active = None
+          if set(blocks) != set(selected) or any(len(value) < 2 for value in blocks.values()):
+              raise SystemExit('A native dependency or its reviewed hashes are absent.')
+          with output.open('x', encoding='utf-8', newline='\n') as stream:
+              stream.write(''.join(''.join(blocks[name]) for name in selected))
+          print('Exact existing wxPython/NumPy/Pillow/comtypes lock rows selected; no model dependency.')
+          '@
+            $select | & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 - product/carr-library/packaging/windows-semantic-cp311.lock $nativeLock
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r $nativeLock
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, wx, numpy, comtypes; assert m.version('wxPython') == '4.2.4'; assert m.version('numpy') == '2.3.5'; assert m.version('Pillow') == '13.0.0'; assert m.version('comtypes') == '1.5.0'; print(wx.version())"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:QWEN3_SOURCE_EVIDENCE 'dependencies.json') -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact complete-module platform-obligation refusal contracts
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m unittest discover -s control/carr-library/tests/packaging -p test_qwen3_installed_platform_obligations.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require all eight complete setup, handoff, menu and compatibility modules
         timeout-minutes: 40
@@ -147,6 +188,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res09-qwen3-installed-source-${{ matrix.name }}-${{ github.sha }}
-          path: ${{ runner.temp }}/res09-qwen3-installed-source-evidence/
+          path: |
+            ${{ runner.temp }}/res09-qwen3-installed-source-evidence/*.log
+            ${{ runner.temp }}/res09-qwen3-installed-source-evidence/*.json
+            ${{ runner.temp }}/res09-qwen3-installed-source-evidence/*.xml
           if-no-files-found: error
           retention-days: 14
