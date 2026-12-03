@@ -1,0 +1,215 @@
+{
+  "schema": "resonance-source-original-observation/1",
+  "control": "4fe643454d0a5564e67a9fe69db8e2a93f063abd",
+  "product": "c034269e998ea9632d5b2a9899f12aab557b3a2a",
+  "run": 47160063345,
+  "run_attempt": 1,
+  "overall_result": "FAIL",
+  "application_build_install": "NOT_RUN",
+  "linux": {
+    "job": 144444747649,
+    "primary": {
+      "bytes": 2629398,
+      "sha256": "34cb58cc29ae45733701d7f18cebe01dad1112f2da5f81e754242f892f9b4683"
+    },
+    "phases": [
+      {
+        "phase": "identity",
+        "status": "PASS",
+        "modules": null,
+        "passed": null,
+        "failed": null,
+        "skipped": null,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "common",
+        "status": "FAIL",
+        "modules": 251,
+        "passed": 9515,
+        "failed": 22,
+        "skipped": 0,
+        "totals": null,
+        "error": "AssertionError: Every declared full module must finish with positive cases and zero failures/skips."
+      },
+      {
+        "phase": "platform",
+        "status": "PASS",
+        "modules": 3,
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "media",
+        "status": "NOT_SCHEDULED",
+        "modules": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "loopback",
+        "status": "PASS",
+        "modules": 5,
+        "passed": 146,
+        "failed": 0,
+        "skipped": 0,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "mixed",
+        "status": "PASS",
+        "modules": 4,
+        "passed": 52,
+        "failed": 0,
+        "skipped": 4,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "final",
+        "status": "FAIL",
+        "modules": null,
+        "passed": null,
+        "failed": null,
+        "skipped": null,
+        "totals": null,
+        "error": "AssertionError: A required exact-source group is missing or unsuccessful: common"
+      }
+    ],
+    "complete_common_modules": 251,
+    "common_tests": {
+      "passed": 9515,
+      "failed": 22,
+      "skipped": 0
+    },
+    "common_failures": [
+      {
+        "status": "FAIL",
+        "suite": "tests/packaging/test_ci_check.py",
+        "passed": 49,
+        "failed": 2,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "seconds": 16.74
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "passed": 19,
+        "failed": 20,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "seconds": 1.5
+      }
+    ],
+    "source_case_totals": {
+      "passed": 9764,
+      "failed": 22,
+      "skipped": 4
+    },
+    "note": "The four mixed-module skips are exact Windows-only applicability obligations; the two failed modules remain failed."
+  },
+  "windows": {
+    "job": 144444747479,
+    "primary": {
+      "bytes": 744986,
+      "sha256": "8afcd14334e8e99300854a2a0c359c72a6951ada13f4d175db5c6eaf4e139756"
+    },
+    "phases": [
+      {
+        "phase": "identity",
+        "status": "PASS",
+        "modules": null,
+        "passed": null,
+        "failed": null,
+        "skipped": null,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "platform",
+        "status": "PASS",
+        "modules": 2,
+        "passed": 133,
+        "failed": 0,
+        "skipped": 0,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "media",
+        "status": "PASS",
+        "modules": 26,
+        "passed": 2361,
+        "failed": 0,
+        "skipped": 0,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "loopback",
+        "status": "PASS",
+        "modules": 5,
+        "passed": 146,
+        "failed": 0,
+        "skipped": 0,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "mixed",
+        "status": "PASS",
+        "modules": 4,
+        "passed": 41,
+        "failed": 0,
+        "skipped": 15,
+        "totals": null,
+        "error": null
+      },
+      {
+        "phase": "final",
+        "status": "FAIL",
+        "modules": null,
+        "passed": null,
+        "failed": null,
+        "skipped": null,
+        "totals": null,
+        "error": "FileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\a\\\\_temp\\\\composed-source-evidence\\\\common.json'"
+      }
+    ],
+    "common": {
+      "status": "OUTER_STEP_TIMED_OUT",
+      "limit_minutes": 32,
+      "actual_module_count": null,
+      "actual_case_counts": null,
+      "common_json": "MISSING",
+      "original_common_log": "NOT_YET_COLLECTED_FROM_RETAINED_ARTIFACT"
+    },
+    "completed_other_groups": {
+      "modules": 37,
+      "passed": 2681,
+      "failed": 0,
+      "skipped": 15
+    },
+    "note": "No successful or failed common-suite result is invented from absence in the job stream. Original partial artifact is retained separately for diagnosis."
+  },
+  "follow_on": {
+    "product": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+    "control": "fc8b8a152df1d957508c3937900fba4b1341e2f2",
+    "run": 47166237287,
+    "source_acceptance": "NOT_ESTABLISHED_BY_THIS_ORIGINAL_FAILURE_RECORD"
+  },
+  "additional_preservation": {
+    "origin": "4cec4b60e8367790dd775af25657678ced6d2e81",
+    "new_nemo_original_leaves": 20,
+    "scope": "Exact originals from actual7cb and7a9 failures; no NeMo native inference or product admission transferred."
+  }
+}

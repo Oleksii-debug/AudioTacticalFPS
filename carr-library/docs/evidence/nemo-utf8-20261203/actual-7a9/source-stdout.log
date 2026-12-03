@@ -1,0 +1,283 @@
+RUN: required suite: tests/packaging/test_nemo_utf8_manifest.py
+RUN: required suite: tests/packaging/test_nemo_utf8_diagnostic.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res07-nemo-utf8-python\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_authenticode_must_be_exact_independent_unsigned_observation 
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_authenticode_must_be_exact_independent_unsigned_observation PASSED [ 11%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_complete_full_module_verdict_accepts_lf_crlf_and_refuses_false_success 
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_complete_full_module_verdict_accepts_lf_crlf_and_refuses_false_success PASSED [ 22%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_evidence_and_secondary_errors_cannot_forge_native_success PASSED [ 33%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_failed_creation_after_observed_absence_retains_exact_cleanup_obligation PASSED [ 44%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_firewall_unavailable_never_attempts_creation_or_claims_isolation PASSED [ 55%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_new_private_manifest_changes_only_the_exact_executable_hash PASSED [ 66%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_only_fixed_native_system_image_allows_hardlinks_and_retains_its_reader PASSED [ 77%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_source_receipt_requires_the_actual_bound_original_log_and_exact_source 
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_source_receipt_requires_the_actual_bound_original_log_and_exact_source PASSED [ 88%]
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_two_derived_copies_require_equal_actual_bytes_and_exact_original 
+tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_two_derived_copies_require_equal_actual_bytes_and_exact_original PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-39mkuz3e\junit.xml -
+============================= slowest 5 durations =============================
+0.12s call     tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_only_fixed_native_system_image_allows_hardlinks_and_retains_its_reader
+0.05s call     tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_source_receipt_requires_the_actual_bound_original_log_and_exact_source
+0.01s call     tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_authenticode_must_be_exact_independent_unsigned_observation
+0.01s call     tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_two_derived_copies_require_equal_actual_bytes_and_exact_original
+0.01s call     tests/packaging/test_nemo_utf8_diagnostic.py::DiagnosticContracts::test_evidence_and_secondary_errors_cannot_forge_native_success
+==================== 9 passed, 20 subtests passed in 0.42s ====================
+PASS: tests/packaging/test_nemo_utf8_diagnostic.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.55
+RUN: required suite: scripts/qualification/res07/test_native_diarization_probe.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res07-nemo-utf8-python\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_actual_ctypes_wrapper_uses_unicode_and_preserves_other_resources PASSED [  5%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_bounded_pe_inventory_observes_real_byte_ranges_and_language PASSED [ 11%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_complete_copy_uses_actual_source_and_returns_only_a_derivation_receipt PASSED [ 16%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_copy_write_failure_keeps_primary_and_close_only_failure_still_fails PASSED [ 22%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_each_begin_has_only_one_end_even_after_commit_failure_or_cancellation 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_each_begin_has_only_one_end_even_after_commit_failure_or_cancellation PASSED [ 27%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_exact_manifest_is_the_only_resource_change_admitted 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_exact_manifest_is_the_only_resource_change_admitted PASSED [ 33%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_existing_target_is_never_replaced_or_sent_to_native_update PASSED [ 38%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_machine_code_imports_entry_point_and_other_header_changes_are_refused 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_machine_code_imports_entry_point_and_other_header_changes_are_refused PASSED [ 44%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_malformed_or_embedded_signed_pe_is_refused 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_malformed_or_embedded_signed_pe_is_refused PASSED [ 50%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_preserves_trust_settings_comments_and_existing_windows_settings 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_preserves_trust_settings_comments_and_existing_windows_settings PASSED [ 55%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_rejects_existing_policy_dtd_ambiguity_and_bounds 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_manifest_rejects_existing_policy_dtd_ambiguity_and_bounds PASSED [ 61%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_native_success_updates_exact_id_language_and_commits_once PASSED [ 66%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_native_update_error_is_primary_and_failed_discard_records_uncertain_lifetime PASSED [ 72%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_original_mutation_is_denied_or_detected_under_the_retained_reader PASSED [ 77%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_read_failure_survives_secondary_close_error_and_closes_the_real_reader PASSED [ 83%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_source_hardlink_and_dot_segment_alias_are_refused PASSED [ 88%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_unexpected_native_copy_mutation_fails_without_a_success_receipt PASSED [ 94%]
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_wrong_source_hash_or_size_stops_before_copy_and_native_update 
+tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_wrong_source_hash_or_size_stops_before_copy_and_native_update PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-24cci6sz\junit.xml -
+============================= slowest 5 durations =============================
+0.10s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_original_mutation_is_denied_or_detected_under_the_retained_reader
+0.10s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_unexpected_native_copy_mutation_fails_without_a_success_receipt
+0.09s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_complete_copy_uses_actual_source_and_returns_only_a_derivation_receipt
+0.01s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_machine_code_imports_entry_point_and_other_header_changes_are_refused
+0.01s call     tests/packaging/test_nemo_utf8_manifest.py::ManifestCopyContracts::test_existing_target_is_never_replaced_or_sent_to_native_update
+=================== 18 passed, 32 subtests passed in 0.57s ====================
+PASS: tests/packaging/test_nemo_utf8_manifest.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.69
+RUN: required suite: scripts/qualification/res07/test_product_diarization_probe.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res07-nemo-utf8-python\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_actual_pcm_crop_matches_same_reference_time_window PASSED [  4%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_admitted_output_reuses_pcm_der_schema_and_keeps_non_asr_scope PASSED [  9%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_asset_pin_checks_actual_bytes_and_materialization 
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_asset_pin_checks_actual_bytes_and_materialization PASSED [ 14%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_avx_preflight_fails_closed_before_native_execution PASSED [ 19%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_crop_preserves_three_speakers_and_overlap_without_reference_cherry_picking PASSED [ 23%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_firewall_rule_does_not_claim_isolation_with_disabled_profiles 
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_firewall_rule_does_not_claim_isolation_with_disabled_profiles PASSED [ 28%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_inventory_detects_content_change PASSED [ 33%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_inventory_detects_extra_empty_directories PASSED [ 38%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_malformed_native_output_never_yields_an_accepted_observation 
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_malformed_native_output_never_yields_an_accepted_observation PASSED [ 42%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_manifest_rejects_an_alternate_engine_even_with_callers_hash PASSED [ 47%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_native_failure_survives_unavailable_stderr_evidence PASSED [ 52%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_negative_native_exit_remains_observed_in_failed_report PASSED [ 57%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_preparation_failure_is_retained_without_claiming_inference PASSED [ 61%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_publish_never_replaces_existing_evidence PASSED [ 66%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_relative_path_rejects_windows_aliases_and_escape 
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_relative_path_rejects_windows_aliases_and_escape PASSED [ 71%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_report_write_failure_does_not_replace_primary_admission_error PASSED [ 76%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_successful_processing_still_fails_if_receipt_cannot_be_published PASSED [ 80%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure PASSED [ 85%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_zero_native_exit_cannot_hide_invalid_output PASSED [ 90%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_zip_preserves_plain_native_layout PASSED [ 95%]
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_zip_rejects_escape_duplicate_case_and_link 
+scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_zip_rejects_escape_duplicate_case_and_link PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-bgwdaivp\junit.xml -
+============================= slowest 5 durations =============================
+0.15s call     scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_malformed_native_output_never_yields_an_accepted_observation
+0.08s call     scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_admitted_output_reuses_pcm_der_schema_and_keeps_non_asr_scope
+0.07s call     scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_actual_pcm_crop_matches_same_reference_time_window
+0.03s call     scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_zero_native_exit_cannot_hide_invalid_output
+0.02s call     scripts/qualification/res07/test_native_diarization_probe.py::NativeProbeContracts::test_native_failure_survives_unavailable_stderr_evidence
+=================== 21 passed, 29 subtests passed in 0.75s ====================
+PASS: scripts/qualification/res07/test_native_diarization_probe.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.83
+RUN: required suite: tests/packaging/test_nemo_diarization_package.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res07-nemo-utf8-python\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_changed_committed_module_is_refused PASSED [  9%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_containment_and_existing_destination_do_not_modify_source 
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_containment_and_existing_destination_do_not_modify_source PASSED [ 18%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_empty_silence_round_trips_as_success PASSED [ 27%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_failed_native_attempt_retains_attempt_state_and_firewall_scope PASSED [ 36%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_independent_complete_pack_uses_real_product_inspection PASSED [ 45%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_mutation_of_callers_original_project_is_refused PASSED [ 54%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_primary_native_failure_survives_report_write_failure PASSED [ 63%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_saved_and_exported_project_preserves_native_provenance PASSED [ 72%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_silence_false_positive_preserves_failed_case_evidence PASSED [ 81%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_source_change_is_refused_before_copy PASSED [ 90%]
+scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_source_identity_uses_exact_committed_blobs_and_source_mode PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-bx2848yq\junit.xml -
+============================= slowest 5 durations =============================
+0.48s call     scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_silence_false_positive_preserves_failed_case_evidence
+0.39s call     scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_empty_silence_round_trips_as_success
+0.36s call     scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_saved_and_exported_project_preserves_native_provenance
+0.19s call     scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_failed_native_attempt_retains_attempt_state_and_firewall_scope
+0.18s call     scripts/qualification/res07/test_product_diarization_probe.py::ProductProbeContracts::test_independent_complete_pack_uses_real_product_inspection
+==================== 11 passed, 2 subtests passed in 2.49s ====================
+PASS: scripts/qualification/res07/test_product_diarization_probe.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.56
+RUN: required suite: tests/test_transcription_diarization.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res07-nemo-utf8-python\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/packaging/test_nemo_diarization_package.py::test_complete_deterministic_relocatable_package_uses_product_verifier PASSED [  5%]
+tests/packaging/test_nemo_diarization_package.py::test_explicit_review_is_required_before_output[False-False] PASSED [ 10%]
+tests/packaging/test_nemo_diarization_package.py::test_explicit_review_is_required_before_output[False-True] PASSED [ 15%]
+tests/packaging/test_nemo_diarization_package.py::test_explicit_review_is_required_before_output[True-False] PASSED [ 21%]
+tests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[runtime] PASSED [ 26%]
+tests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[model] PASSED [ 31%]
+tests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[license] PASSED [ 36%]
+tests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[card] PASSED [ 42%]
+tests/packaging/test_nemo_diarization_package.py::test_changed_input_is_rejected_without_publication[archive] PASSED [ 47%]
+tests/packaging/test_nemo_diarization_package.py::test_existing_destination_is_never_replaced PASSED [ 52%]
+tests/packaging/test_nemo_diarization_package.py::test_output_cannot_be_nested_inside_the_source_stage PASSED [ 57%]
+tests/packaging/test_nemo_diarization_package.py::test_hard_linked_inputs_are_rejected[model] PASSED [ 63%]
+tests/packaging/test_nemo_diarization_package.py::test_hard_linked_inputs_are_rejected[archive] PASSED [ 68%]
+tests/packaging/test_nemo_diarization_package.py::test_publication_failure_preserves_inputs_and_removes_only_private_stage PASSED [ 73%]
+tests/packaging/test_nemo_diarization_package.py::test_late_source_change_is_detected_before_publication PASSED [ 78%]
+tests/packaging/test_nemo_diarization_package.py::test_extra_stage_payload_is_not_silently_packaged PASSED [ 84%]
+tests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[model] PASSED [ 89%]
+tests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[notice] PASSED [ 94%]
+tests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[license] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-e8xhwstr\junit.xml -
+============================= slowest 5 durations =============================
+0.70s call     tests/packaging/test_nemo_diarization_package.py::test_complete_deterministic_relocatable_package_uses_product_verifier
+0.21s call     tests/packaging/test_nemo_diarization_package.py::test_publication_failure_preserves_inputs_and_removes_only_private_stage
+0.18s call     tests/packaging/test_nemo_diarization_package.py::test_late_source_change_is_detected_before_publication
+0.16s call     tests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[license]
+0.15s call     tests/packaging/test_nemo_diarization_package.py::test_missing_required_payload_or_notice_is_rejected[notice]
+============================= 19 passed in 2.92s ==============================
+PASS: tests/packaging/test_nemo_diarization_package.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.01
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res07-nemo-utf8-python\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+configfile: pyproject.toml
+collecting ... collected 79 items
+
+tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process PASSED [  1%]
+tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted] PASSED [  2%]
+tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights] PASSED [  3%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin] PASSED [  5%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model] PASSED [  6%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra] PASSED [  7%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting] PASSED [  8%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform] PASSED [ 10%]
+tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation PASSED [ 11%]
+tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence PASSED [ 12%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure] PASSED [ 13%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8] PASSED [ 15%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing] PASSED [ 16%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow] PASSED [ 17%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow] PASSED [ 18%]
+tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes] PASSED [ 20%]
+tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration] PASSED [ 21%]
+tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch PASSED [ 22%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project] PASSED [ 24%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original] PASSED [ 25%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model] PASSED [ 26%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel] PASSED [ 27%]
+tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release PASSED [ 29%]
+tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged PASSED [ 30%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\xff] PASSED [ 31%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 32%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 34%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 35%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 36%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 37%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 39%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\n] PASSED [ 40%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 41%]
+tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget PASSED [ 43%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256] PASSED [ 44%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope] PASSED [ 45%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime] PASSED [ 46%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation] PASSED [ 48%]
+tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False] PASSED [ 49%]
+tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True] PASSED [ 50%]
+tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run PASSED [ 51%]
+tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library] PASSED [ 53%]
+tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli] PASSED [ 54%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17] PASSED [ 55%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39] PASSED [ 56%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40] PASSED [ 58%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features PASSED [ 59%]
+tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable PASSED [ 60%]
+tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False] PASSED [ 62%]
+tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True] PASSED [ 63%]
+tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution PASSED [ 64%]
+tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering PASSED [ 65%]
+tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker PASSED [ 67%]
+tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract PASSED [ 68%]
+tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract PASSED [ 69%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True] PASSED [ 70%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True] PASSED [ 72%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False] PASSED [ 73%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False] PASSED [ 74%]
+tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization PASSED [ 75%]
+tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg PASSED [ 77%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r] PASSED [ 78%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r\r\n] PASSED [ 79%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \t\r\r\n] PASSED [ 81%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r] PASSED [ 82%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r\r\n] PASSED [ 83%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \n] PASSED [ 84%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t] PASSED [ 86%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\x00\n] PASSED [ 87%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\xc2\x85\n] PASSED [ 88%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[] PASSED [ 89%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\n] PASSED [ 91%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\r\n] PASSED [ 92%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[] PASSED [ 93%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\n] PASSED [ 94%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\r\n] PASSED [ 96%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \t\r\n\n] PASSED [ 97%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \n] PASSED [ 98%]
+tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-_tv3pub8\junit.xml -
+============================= slowest 5 durations =============================
+1.19s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]
+1.07s call     tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged
+0.76s call     tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]
+0.74s call     tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation
+0.73s call     tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]
+============================= 79 passed in 25.97s =============================
+PASS: tests/test_transcription_diarization.py: junit_passed=79, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=27.06
+Required suites complete: 6; passed=6; failed=0

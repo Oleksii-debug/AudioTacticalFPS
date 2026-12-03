@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "control": "7a9ad5c2872350dd780f8a2975c07f9480a97e39",
+  "control_tree": "2cb0a49d4db7ba0e5a587c454cce4120079f12c4",
+  "product": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+  "run": 47169792792,
+  "job": 144479667144,
+  "original_conclusion": "failure",
+  "source": {
+    "status": "PASS",
+    "passed": 157,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      {
+        "suite": "tests/packaging/test_nemo_utf8_diagnostic.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.55
+      },
+      {
+        "suite": "tests/packaging/test_nemo_utf8_manifest.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.69
+      },
+      {
+        "suite": "scripts/qualification/res07/test_native_diarization_probe.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.83
+      },
+      {
+        "suite": "scripts/qualification/res07/test_product_diarization_probe.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.56
+      },
+      {
+        "suite": "tests/packaging/test_nemo_diarization_package.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 4.01
+      },
+      {
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 79,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 27.06
+      }
+    ]
+  },
+  "system_executable": {
+    "authority": "GetSystemDirectoryW",
+    "file_after": {
+      "bytes": 450560,
+      "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+    },
+    "file_before": {
+      "bytes": 450560,
+      "sha256": "38f4384643b3fa0de714d2367b712c2e0fa1c89e2cfd131ae6b831ad962b1033"
+    },
+    "observed_after": {
+      "bytes": 450560,
+      "ctime_ns": 1792922310181340400,
+      "device": 2695480082,
+      "file_attributes": 32,
+      "general_owned_input_admissible": false,
+      "inode": 281474976769205,
+      "links": 2,
+      "mode": 33279,
+      "mtime_ns": 1792922310181340400,
+      "regular": true
+    },
+    "observed_before": {
+      "bytes": 450560,
+      "ctime_ns": 1792922310181340400,
+      "device": 2695480082,
+      "file_attributes": 32,
+      "general_owned_input_admissible": false,
+      "inode": 281474976769205,
+      "links": 2,
+      "mode": 33279,
+      "mtime_ns": 1792922310181340400,
+      "regular": true
+    },
+    "path": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "schema": 1,
+    "scope": "FIXED_WINDOWS_SYSTEM_POWERSHELL_ONLY",
+    "status": "PASS"
+  },
+  "native": {
+    "status": "FAIL",
+    "failure": "Microsoft.PowerShell.Security module could not be loaded for Get-AuthenticodeSignature",
+    "underlying_module_import_exception": "NOT_RECORDED",
+    "inherited_ps_module_path": "NOT_RECORDED",
+    "authenticode": "FAILED_WITHOUT_STATUS",
+    "pe_derivation": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "unicode_path_result": "NOT_RUN",
+    "original_public_pack_unchanged": true
+  },
+  "application_build_install": "NOT_RUN",
+  "artifact_metadata_only": [
+    {
+      "id": 15759035518,
+      "name": "res07-nemo-utf8-7a9ad5c2872350dd780f8a2975c07f9480a97e39",
+      "bytes": 556334,
+      "digest": "sha256:9ee22683fcae026561c83b5bcae78692f14175711f6e57d77ab21328db5b4836",
+      "archive_downloaded_by_this_review": false
+    }
+  ],
+  "files": {
+    "primary.log": {
+      "bytes": 169586,
+      "sha256": "bac1a81788511717141ae2515c699f56a62cf0234393c5f030ffc0d89a64d79c"
+    },
+    "source-stdout.log": {
+      "bytes": 43928,
+      "sha256": "a4208d2c0e3b1bd9f44c4f76116eada6e6a7134b2e0944da55f4de9d00b0ccf9"
+    },
+    "source-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-report.json": {
+      "bytes": 12554,
+      "sha256": "79a8212844c2c47cf8787c0a891935c35dda7df856fbb16645c691013944e6dd"
+    },
+    "worker-stdout.log": {
+      "bytes": 12869,
+      "sha256": "033b732e2a65f5315c3228849dad7f5c16875a17ab24c89d598743f29f03a4b5"
+    },
+    "worker-stderr.log": {
+      "bytes": 1362,
+      "sha256": "3cf429ab1bd6240bdeef5018481268f6cf752242451742de6752e70200d85896"
+    },
+    "worker-report.json": {
+      "bytes": 10959,
+      "sha256": "fbe0086695e5cd8f9339e4ca606b88ab2098f2e68045091c18f2d32981f3aa9d"
+    },
+    "qualification-emitted.json": {
+      "bytes": 25230,
+      "sha256": "4537f411d9a4b267058c09fb6b790d95c3f5ecb3280d0d78d852b5fce26e736c"
+    },
+    "original-signature-stderr.log": {
+      "bytes": 601,
+      "sha256": "f48d33c046830edebedd90adb9aa96e77c141d0756d66208c0ece502f51e713a"
+    },
+    "system-executable.json": {
+      "bytes": 933,
+      "sha256": "68adac8c972b310fd009039983ffde8c08e87d4cf232d1f1ca993114f194ccad"
+    }
+  }
+}
