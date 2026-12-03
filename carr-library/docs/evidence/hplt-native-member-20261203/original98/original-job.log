@@ -1,0 +1,869 @@
+﻿2026-12-03T14:07:29.3665169Z Current runner version: '2.338.2'
+2026-12-03T14:07:29.3682758Z ##[group]Runner Image Provisioner
+2026-12-03T14:07:29.3683316Z Hosted Compute Agent
+2026-12-03T14:07:29.3683712Z Version: 20261111.635
+2026-12-03T14:07:29.3684144Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T14:07:29.3684744Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T14:07:29.3685150Z Worker ID: {61ec563d-8658-4ac3-b363-7b9e61294a6d}
+2026-12-03T14:07:29.3685540Z Region: westus3
+2026-12-03T14:07:29.3685874Z Cloud: Azure
+2026-12-03T14:07:29.3686165Z ##[endgroup]
+2026-12-03T14:07:29.3686902Z ##[group]Operating System
+2026-12-03T14:07:29.3687239Z Microsoft Windows Server 2022
+2026-12-03T14:07:29.3687558Z 10.0.20348
+2026-12-03T14:07:29.3687828Z Datacenter
+2026-12-03T14:07:29.3688118Z ##[endgroup]
+2026-12-03T14:07:29.3688450Z ##[group]Runner Image
+2026-12-03T14:07:29.3688782Z Image: windows-2022
+2026-12-03T14:07:29.3689074Z Version: 20261129.381.1
+2026-12-03T14:07:29.3689976Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T14:07:29.3690772Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T14:07:29.3691282Z ##[endgroup]
+2026-12-03T14:07:29.3691868Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T14:07:29.3692966Z Contents: read
+2026-12-03T14:07:29.3693288Z Metadata: read
+2026-12-03T14:07:29.3693596Z ##[endgroup]
+2026-12-03T14:07:29.3694919Z Secret source: Actions
+2026-12-03T14:07:29.3695378Z Cache mode: write
+2026-12-03T14:07:29.3695803Z Prepare workflow directory
+2026-12-03T14:07:29.3946595Z Prepare all required actions
+2026-12-03T14:07:29.3993465Z Getting action download info
+2026-12-03T14:07:29.8612131Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T14:07:29.9379699Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T14:07:30.0255886Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T14:07:30.2089047Z Complete job name: runtime
+2026-12-03T14:07:30.3205610Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T14:07:30.3206119Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T14:07:30.3359604Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:07:30.3360108Z env:
+2026-12-03T14:07:30.3360361Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:30.3360682Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:07:30.3360915Z   PYTHONUTF8: 1
+2026-12-03T14:07:30.3361129Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:07:30.3361382Z   OMP_NUM_THREADS: 1
+2026-12-03T14:07:30.3361600Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:07:30.3361826Z   MKL_NUM_THREADS: 1
+2026-12-03T14:07:30.3362039Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:07:30.3362262Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:07:30.3362493Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:07:30.3362720Z   DO_NOT_TRACK: 1
+2026-12-03T14:07:30.3362924Z ##[endgroup]
+2026-12-03T14:07:31.0069621Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T14:07:31.0070131Z with:
+2026-12-03T14:07:31.0070379Z   ref: 98eeb830d3d2e2ca37675fb44221c05d747d31e1
+2026-12-03T14:07:31.0070682Z   path: control
+2026-12-03T14:07:31.0070917Z   persist-credentials: false
+2026-12-03T14:07:31.0071204Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:31.0073244Z   token: ***
+2026-12-03T14:07:31.0073471Z   ssh-strict: true
+2026-12-03T14:07:31.0073693Z   ssh-user: git
+2026-12-03T14:07:31.0073909Z   clean: true
+2026-12-03T14:07:31.0074145Z   sparse-checkout-cone-mode: true
+2026-12-03T14:07:31.0074448Z   fetch-depth: 1
+2026-12-03T14:07:31.0074669Z   fetch-tags: false
+2026-12-03T14:07:31.0074903Z   show-progress: true
+2026-12-03T14:07:31.0075140Z   lfs: false
+2026-12-03T14:07:31.0076505Z   submodules: false
+2026-12-03T14:07:31.0076739Z   set-safe-directory: true
+2026-12-03T14:07:31.0077006Z   allow-unsafe-pr-checkout: false
+2026-12-03T14:07:31.0077314Z env:
+2026-12-03T14:07:31.0077578Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:31.0077916Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:07:31.0078168Z   PYTHONUTF8: 1
+2026-12-03T14:07:31.0078400Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:07:31.0078670Z   OMP_NUM_THREADS: 1
+2026-12-03T14:07:31.0078908Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:07:31.0079156Z   MKL_NUM_THREADS: 1
+2026-12-03T14:07:31.0079390Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:07:31.0079617Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:07:31.0079863Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:07:31.0080130Z   DO_NOT_TRACK: 1
+2026-12-03T14:07:31.0080383Z ##[endgroup]
+2026-12-03T14:07:31.1175522Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:31.1177070Z ##[group]Getting Git version info
+2026-12-03T14:07:31.1177648Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\control'
+2026-12-03T14:07:31.1550550Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T14:07:31.1758055Z git version 2.56.1.windows.1
+2026-12-03T14:07:31.1784818Z ##[endgroup]
+2026-12-03T14:07:31.1791078Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\9cce2796-2e6d-4a8e-9e88-206ece4b87a5\.gitconfig'
+2026-12-03T14:07:31.1841039Z Temporarily overriding HOME='D:\a\_temp\9cce2796-2e6d-4a8e-9e88-206ece4b87a5' before making global git config changes
+2026-12-03T14:07:31.1842516Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:07:31.1849158Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T14:07:31.2063769Z ##[group]Determining repository object format
+2026-12-03T14:07:31.2065302Z ##[endgroup]
+2026-12-03T14:07:31.2066049Z ##[group]Initializing the repository
+2026-12-03T14:07:31.2072010Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T14:07:31.2760390Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T14:07:31.2791513Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:31.3358977Z ##[endgroup]
+2026-12-03T14:07:31.3360829Z ##[group]Disabling automatic garbage collection
+2026-12-03T14:07:31.3365598Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T14:07:31.3570861Z ##[endgroup]
+2026-12-03T14:07:31.3571757Z ##[group]Setting up auth
+2026-12-03T14:07:31.3572461Z Removing SSH command configuration
+2026-12-03T14:07:31.3578365Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:07:31.3779753Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:07:32.6636628Z Removing HTTP extra header
+2026-12-03T14:07:32.6645219Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:07:32.6873765Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:07:33.0343641Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:07:33.0351494Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:07:33.0611585Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:07:33.4259676Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T14:07:33.4482902Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D:\a\_temp\git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:33.4697980Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D:\a\_temp\git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:33.4958331Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:33.5166439Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:33.5373805Z ##[endgroup]
+2026-12-03T14:07:33.5374128Z ##[group]Fetching the repository
+2026-12-03T14:07:33.5385190Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 98eeb830d3d2e2ca37675fb44221c05d747d31e1
+2026-12-03T14:07:36.4435007Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:36.4436441Z  * branch            98eeb830d3d2e2ca37675fb44221c05d747d31e1 -> FETCH_HEAD
+2026-12-03T14:07:36.4465910Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 98eeb830d3d2e2ca37675fb44221c05d747d31e1^{object}
+2026-12-03T14:07:36.4713157Z 98eeb830d3d2e2ca37675fb44221c05d747d31e1
+2026-12-03T14:07:36.4733561Z ##[endgroup]
+2026-12-03T14:07:36.4733800Z ##[group]Determining the checkout info
+2026-12-03T14:07:36.4734443Z ##[endgroup]
+2026-12-03T14:07:36.4741312Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T14:07:36.5072407Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T14:07:36.5274952Z ##[group]Checking out the ref
+2026-12-03T14:07:36.5280917Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 98eeb830d3d2e2ca37675fb44221c05d747d31e1
+2026-12-03T14:07:37.0273621Z Note: switching to '98eeb830d3d2e2ca37675fb44221c05d747d31e1'.
+2026-12-03T14:07:37.0273951Z 
+2026-12-03T14:07:37.0274125Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T14:07:37.0275048Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T14:07:37.0275353Z state without impacting any branches by switching back to a branch.
+2026-12-03T14:07:37.0275522Z 
+2026-12-03T14:07:37.0275646Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T14:07:37.0275932Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T14:07:37.0276102Z 
+2026-12-03T14:07:37.0276237Z   git switch -c <new-branch-name>
+2026-12-03T14:07:37.0276357Z 
+2026-12-03T14:07:37.0277139Z Or undo this operation with:
+2026-12-03T14:07:37.0277230Z 
+2026-12-03T14:07:37.0277287Z   git switch -
+2026-12-03T14:07:37.0277348Z 
+2026-12-03T14:07:37.0277464Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T14:07:37.0277621Z 
+2026-12-03T14:07:37.0277754Z HEAD is now at 98eeb83 ci: bind HPLT runtime to bounded readiness refusal observations
+2026-12-03T14:07:37.0392098Z ##[endgroup]
+2026-12-03T14:07:37.0722280Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T14:07:37.0912552Z 98eeb830d3d2e2ca37675fb44221c05d747d31e1
+2026-12-03T14:07:37.0936323Z ##[group]Removing auth
+2026-12-03T14:07:37.0936526Z Removing SSH command configuration
+2026-12-03T14:07:37.0942654Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:07:37.1146695Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:07:37.4674499Z Removing HTTP extra header
+2026-12-03T14:07:37.4682852Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:07:37.4889697Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:07:37.8429234Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:07:37.8435505Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:07:37.8615597Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T14:07:37.8616121Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T14:07:37.8616484Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T14:07:37.8616696Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T14:07:37.8640549Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T14:07:37.8821788Z D:\a\_temp\git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:37.8847194Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D\:\\a\\_temp\\git\-credentials\-d00758d1\-ef0b\-4fa6\-945f\-e1eaff313218\.config
+2026-12-03T14:07:37.9050828Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T14:07:37.9228354Z D:\a\_temp\git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:37.9253341Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-d00758d1\-ef0b\-4fa6\-945f\-e1eaff313218\.config
+2026-12-03T14:07:37.9454578Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T14:07:37.9627971Z /github/runner_temp/git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:37.9650451Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-d00758d1\-ef0b\-4fa6\-945f\-e1eaff313218\.config
+2026-12-03T14:07:37.9854711Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T14:07:38.0033550Z /github/runner_temp/git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config
+2026-12-03T14:07:38.0055339Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d00758d1\-ef0b\-4fa6\-945f\-e1eaff313218\.config
+2026-12-03T14:07:38.0251101Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:07:38.3911721Z Removing credentials config 'D:\a\_temp\git-credentials-d00758d1-ef0b-4fa6-945f-e1eaff313218.config'
+2026-12-03T14:07:38.3920673Z ##[endgroup]
+2026-12-03T14:07:38.4157223Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T14:07:38.4157462Z with:
+2026-12-03T14:07:38.4157593Z   ref: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:38.4157880Z   path: product
+2026-12-03T14:07:38.4157994Z   persist-credentials: false
+2026-12-03T14:07:38.4158139Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:38.4159419Z   token: ***
+2026-12-03T14:07:38.4159518Z   ssh-strict: true
+2026-12-03T14:07:38.4159618Z   ssh-user: git
+2026-12-03T14:07:38.4159709Z   clean: true
+2026-12-03T14:07:38.4159818Z   sparse-checkout-cone-mode: true
+2026-12-03T14:07:38.4159949Z   fetch-depth: 1
+2026-12-03T14:07:38.4160049Z   fetch-tags: false
+2026-12-03T14:07:38.4160151Z   show-progress: true
+2026-12-03T14:07:38.4160257Z   lfs: false
+2026-12-03T14:07:38.4160348Z   submodules: false
+2026-12-03T14:07:38.4160454Z   set-safe-directory: true
+2026-12-03T14:07:38.4160579Z   allow-unsafe-pr-checkout: false
+2026-12-03T14:07:38.4160757Z env:
+2026-12-03T14:07:38.4160881Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:38.4161047Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:07:38.4161166Z   PYTHONUTF8: 1
+2026-12-03T14:07:38.4161272Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:07:38.4161404Z   OMP_NUM_THREADS: 1
+2026-12-03T14:07:38.4161514Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:07:38.4161627Z   MKL_NUM_THREADS: 1
+2026-12-03T14:07:38.4161733Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:07:38.4161844Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:07:38.4161961Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:07:38.4162076Z   DO_NOT_TRACK: 1
+2026-12-03T14:07:38.4162175Z ##[endgroup]
+2026-12-03T14:07:38.4884184Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:38.4887039Z ##[group]Getting Git version info
+2026-12-03T14:07:38.4887296Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\product'
+2026-12-03T14:07:38.5233977Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T14:07:38.5428733Z git version 2.56.1.windows.1
+2026-12-03T14:07:38.5454249Z ##[endgroup]
+2026-12-03T14:07:38.5459740Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\ebd97d62-c2d6-4e26-9eea-824284a8b171\.gitconfig'
+2026-12-03T14:07:38.5472949Z Temporarily overriding HOME='D:\a\_temp\ebd97d62-c2d6-4e26-9eea-824284a8b171' before making global git config changes
+2026-12-03T14:07:38.5473374Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:07:38.5479362Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T14:07:38.5676042Z ##[group]Determining repository object format
+2026-12-03T14:07:38.5677641Z ##[endgroup]
+2026-12-03T14:07:38.5677889Z ##[group]Initializing the repository
+2026-12-03T14:07:38.5683422Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T14:07:38.5895816Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T14:07:38.5920497Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:38.6135249Z ##[endgroup]
+2026-12-03T14:07:38.6135591Z ##[group]Disabling automatic garbage collection
+2026-12-03T14:07:38.6142367Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T14:07:38.6353133Z ##[endgroup]
+2026-12-03T14:07:38.6353444Z ##[group]Setting up auth
+2026-12-03T14:07:38.6354029Z Removing SSH command configuration
+2026-12-03T14:07:38.6362289Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:07:38.6605372Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:07:39.0329648Z Removing HTTP extra header
+2026-12-03T14:07:39.0340186Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:07:39.0577505Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:07:39.4701243Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:07:39.4709335Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:07:39.4948780Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:07:39.9094094Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T14:07:39.9342554Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D:\a\_temp\git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:39.9564180Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D:\a\_temp\git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:39.9786148Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:40.0016284Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:40.0235537Z ##[endgroup]
+2026-12-03T14:07:40.0235784Z ##[group]Fetching the repository
+2026-12-03T14:07:40.0244991Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:42.2840402Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T14:07:42.2840742Z  * branch            37c6e7d0529d87b390645ff3e0c024ed9e66ec04 -> FETCH_HEAD
+2026-12-03T14:07:42.2867177Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 37c6e7d0529d87b390645ff3e0c024ed9e66ec04^{object}
+2026-12-03T14:07:42.3045592Z 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:42.3062101Z ##[endgroup]
+2026-12-03T14:07:42.3062401Z ##[group]Determining the checkout info
+2026-12-03T14:07:42.3063151Z ##[endgroup]
+2026-12-03T14:07:42.3069359Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T14:07:42.3287453Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T14:07:42.3474165Z ##[group]Checking out the ref
+2026-12-03T14:07:42.3479445Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:42.7893414Z Note: switching to '37c6e7d0529d87b390645ff3e0c024ed9e66ec04'.
+2026-12-03T14:07:42.7893834Z 
+2026-12-03T14:07:42.7893999Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T14:07:42.7894369Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T14:07:42.7894630Z state without impacting any branches by switching back to a branch.
+2026-12-03T14:07:42.7894772Z 
+2026-12-03T14:07:42.7894864Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T14:07:42.7895086Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T14:07:42.7895217Z 
+2026-12-03T14:07:42.7895278Z   git switch -c <new-branch-name>
+2026-12-03T14:07:42.7895364Z 
+2026-12-03T14:07:42.7896168Z Or undo this operation with:
+2026-12-03T14:07:42.7896252Z 
+2026-12-03T14:07:42.7896300Z   git switch -
+2026-12-03T14:07:42.7896360Z 
+2026-12-03T14:07:42.7896470Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T14:07:42.7896761Z 
+2026-12-03T14:07:42.7896917Z HEAD is now at 37c6e7d Observe exact HPLT readiness refusal operands without changing ownership admission
+2026-12-03T14:07:42.7950631Z ##[endgroup]
+2026-12-03T14:07:42.8166092Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T14:07:42.8342479Z 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:42.8363214Z ##[group]Removing auth
+2026-12-03T14:07:42.8363361Z Removing SSH command configuration
+2026-12-03T14:07:42.8369242Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:07:42.8560484Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:07:43.1895604Z Removing HTTP extra header
+2026-12-03T14:07:43.1902477Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:07:43.2099641Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:07:43.5671720Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:07:43.5678293Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:07:43.5855233Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T14:07:43.5856346Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T14:07:43.5856626Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T14:07:43.5856938Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T14:07:43.5881152Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T14:07:43.6060827Z D:\a\_temp\git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:43.6086779Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D\:\\a\\_temp\\git\-credentials\-30155173\-a289\-4ea2\-8ad7\-224f7472102e\.config
+2026-12-03T14:07:43.6295093Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T14:07:43.6474845Z D:\a\_temp\git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:43.6500526Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-30155173\-a289\-4ea2\-8ad7\-224f7472102e\.config
+2026-12-03T14:07:43.6698213Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T14:07:43.6868724Z /github/runner_temp/git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:43.6890475Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-30155173\-a289\-4ea2\-8ad7\-224f7472102e\.config
+2026-12-03T14:07:43.7113458Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T14:07:43.7298205Z /github/runner_temp/git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config
+2026-12-03T14:07:43.7319252Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-30155173\-a289\-4ea2\-8ad7\-224f7472102e\.config
+2026-12-03T14:07:43.7537779Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:07:44.0849912Z Removing credentials config 'D:\a\_temp\git-credentials-30155173-a289-4ea2-8ad7-224f7472102e.config'
+2026-12-03T14:07:44.0858012Z ##[endgroup]
+2026-12-03T14:07:44.1071048Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T14:07:44.1071298Z with:
+2026-12-03T14:07:44.1071409Z   python-version: 3.11.9
+2026-12-03T14:07:44.1071530Z   architecture: x64
+2026-12-03T14:07:44.1071756Z   check-latest: false
+2026-12-03T14:07:44.1092221Z   token: ***
+2026-12-03T14:07:44.1092399Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T14:07:44.1092610Z   update-environment: true
+2026-12-03T14:07:44.1092738Z   allow-prereleases: false
+2026-12-03T14:07:44.1092852Z   freethreaded: false
+2026-12-03T14:07:44.1092963Z env:
+2026-12-03T14:07:44.1093105Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:44.1093280Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:07:44.1093404Z   PYTHONUTF8: 1
+2026-12-03T14:07:44.1093522Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:07:44.1093661Z   OMP_NUM_THREADS: 1
+2026-12-03T14:07:44.1093774Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:07:44.1093920Z   MKL_NUM_THREADS: 1
+2026-12-03T14:07:44.1094023Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:07:44.1094132Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:07:44.1094250Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:07:44.1094370Z   DO_NOT_TRACK: 1
+2026-12-03T14:07:44.1094473Z ##[endgroup]
+2026-12-03T14:07:44.1996833Z ##[group]Installed versions
+2026-12-03T14:07:44.2021485Z Successfully set up CPython (3.11.9)
+2026-12-03T14:07:44.2022620Z ##[endgroup]
+2026-12-03T14:07:44.2191069Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T14:07:44.2191341Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T14:07:44.2191648Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-03T14:07:44.2192050Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-03T14:07:44.2192472Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne '583311b12aa61743f65827fbef72ae1ed09a16fc') { throw 'Product tree mismatch.' }[0m
+2026-12-03T14:07:44.2192797Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T14:07:44.2193294Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T14:07:44.2193904Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-03T14:07:44.2194148Z [36;1m}[0m
+2026-12-03T14:07:44.2194331Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res09-hplt-runtime-evidence'[0m
+2026-12-03T14:07:44.2194592Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'res09-hplt-runtime-python'[0m
+2026-12-03T14:07:44.2194954Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Source qualification directories already exist.' }[0m
+2026-12-03T14:07:44.2195307Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-03T14:07:44.2195524Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T14:07:44.2195803Z [36;1m"HPLT_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T14:07:44.2196048Z [36;1mif ($IsWindows) {[0m
+2026-12-03T14:07:44.2196173Z [36;1m  $extract = @'[0m
+2026-12-03T14:07:44.2196357Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-03T14:07:44.2196586Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T14:07:44.2196833Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-03T14:07:44.2197331Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-03T14:07:44.2197657Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-03T14:07:44.2197844Z [36;1mlock = json.loads(raw)[0m
+2026-12-03T14:07:44.2197976Z [36;1mrow = lock['download'][0m
+2026-12-03T14:07:44.2198216Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-03T14:07:44.2198498Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-03T14:07:44.2198775Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-03T14:07:44.2199044Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-03T14:07:44.2199245Z [36;1mif shutil.disk_usage(stage).free < 2 * 1024**3:[0m
+2026-12-03T14:07:44.2199482Z [36;1m    raise SystemExit('Source qualification requires at least 2 GiB free disk.')[0m
+2026-12-03T14:07:44.2199703Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-03T14:07:44.2199857Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-03T14:07:44.2200101Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-03T14:07:44.2200353Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-03T14:07:44.2200503Z [36;1m        total += len(chunk)[0m
+2026-12-03T14:07:44.2200638Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-03T14:07:44.2200850Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-03T14:07:44.2201942Z [36;1m        output.write(chunk)[0m
+2026-12-03T14:07:44.2202118Z [36;1m        hashed.update(chunk)[0m
+2026-12-03T14:07:44.2202268Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-03T14:07:44.2202476Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-03T14:07:44.2202694Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T14:07:44.2202863Z [36;1m    members = source.getmembers()[0m
+2026-12-03T14:07:44.2203069Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-03T14:07:44.2203331Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-03T14:07:44.2203533Z [36;1m    for item in members:[0m
+2026-12-03T14:07:44.2203684Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-03T14:07:44.2203901Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-03T14:07:44.2204142Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-03T14:07:44.2204345Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-03T14:07:44.2204573Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-03T14:07:44.2204823Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-03T14:07:44.2205125Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-03T14:07:44.2205371Z [36;1m'@[0m
+2026-12-03T14:07:44.2205651Z [36;1m  $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'windows-runtime-acquisition.json')[0m
+2026-12-03T14:07:44.2205984Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:44.2206193Z [36;1m  $basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T14:07:44.2206368Z [36;1m} else {[0m
+2026-12-03T14:07:44.2206496Z [36;1m  $basePython = (Get-Command python).Source[0m
+2026-12-03T14:07:44.2206638Z [36;1m}[0m
+2026-12-03T14:07:44.2207177Z [36;1m& $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')[0m
+2026-12-03T14:07:44.2208176Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:44.2208390Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T14:07:44.2208604Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:44.2208834Z [36;1m$relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }[0m
+2026-12-03T14:07:44.2209112Z [36;1m$controller = Join-Path (Join-Path $stage 'environment') $relativePython[0m
+2026-12-03T14:07:44.2209416Z [36;1m"HPLT_SOURCE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T14:07:44.2295719Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:07:44.2295916Z env:
+2026-12-03T14:07:44.2296051Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:44.2296220Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:07:44.2296346Z   PYTHONUTF8: 1
+2026-12-03T14:07:44.2296459Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:07:44.2296591Z   OMP_NUM_THREADS: 1
+2026-12-03T14:07:44.2296699Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:07:44.2296808Z   MKL_NUM_THREADS: 1
+2026-12-03T14:07:44.2296908Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:07:44.2297013Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:07:44.2297128Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:07:44.2297243Z   DO_NOT_TRACK: 1
+2026-12-03T14:07:44.2297387Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:44.2298079Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:07:44.2298317Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:44.2298536Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:44.2298745Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:44.2298915Z ##[endgroup]
+2026-12-03T14:07:48.7422264Z {"archive_bytes": 25470122, "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "lock": {"download": {"arch": {"family": "x86_64", "variant": null}, "build": "20261110", "libc": "none", "major": 3, "minor": 11, "name": "cpython", "os": "windows", "patch": 18, "prerelease": "", "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "variant": null}, "metadata_url": "https://raw.githubusercontent.com/astral-sh/uv/6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce/crates/uv-python-managed/download-metadata.json", "target": "cpython-3.11.18-windows-x86_64-none", "uv_commit": "6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce", "uv_version": "0.13.9"}}
+2026-12-03T14:07:48.8304243Z {"python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\expanded\\python\\python.exe"}
+2026-12-03T14:07:52.2916718Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T14:07:52.2916964Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T14:07:52.2917445Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt[0m
+2026-12-03T14:07:52.2917923Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:52.2918606Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock -r product/carr-library/packaging/hplt-qualification/runtime-cp311.lock[0m
+2026-12-03T14:07:52.2919425Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:52.2919654Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-03T14:07:52.2919843Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:52.2920435Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"[0m
+2026-12-03T14:07:52.2921017Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:52.2921387Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:HPLT_SOURCE_EVIDENCE 'dependencies.json') -Encoding utf8[0m
+2026-12-03T14:07:52.2921754Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:07:52.2944490Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:07:52.2944667Z env:
+2026-12-03T14:07:52.2944804Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:07:52.2944973Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:07:52.2945101Z   PYTHONUTF8: 1
+2026-12-03T14:07:52.2945208Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:07:52.2945334Z   OMP_NUM_THREADS: 1
+2026-12-03T14:07:52.2945440Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:07:52.2945550Z   MKL_NUM_THREADS: 1
+2026-12-03T14:07:52.2945651Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:07:52.2945754Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:07:52.2945868Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:07:52.2945980Z   DO_NOT_TRACK: 1
+2026-12-03T14:07:52.2946129Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:52.2946363Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:07:52.2946597Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:52.2946804Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:52.2947013Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:07:52.2947220Z   HPLT_SOURCE_EVIDENCE: D:\a\_temp\res09-hplt-runtime-evidence
+2026-12-03T14:07:52.2947472Z   HPLT_SOURCE_PYTHON: D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:07:52.2947686Z ##[endgroup]
+2026-12-03T14:07:53.5927723Z Collecting pypdf==7.1.1 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 5))
+2026-12-03T14:07:53.6290429Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T14:07:53.7213616Z Collecting pypdfium2==5.13.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 6))
+2026-12-03T14:07:53.7269841Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-03T14:07:53.7776418Z Collecting python-docx==1.2.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 7))
+2026-12-03T14:07:53.7837367Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T14:07:53.8251714Z Collecting platformdirs==4.10.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 8))
+2026-12-03T14:07:53.8291003Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T14:07:53.8812766Z Collecting filelock==3.29.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 9))
+2026-12-03T14:07:53.8856031Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T14:07:54.0153976Z Collecting Pillow==13.0.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 10))
+2026-12-03T14:07:54.0206940Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-03T14:07:54.0665298Z Collecting defusedxml==0.7.1 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 11))
+2026-12-03T14:07:54.0704930Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T14:07:54.1162142Z Collecting bibtexparser==2.1.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 12))
+2026-12-03T14:07:54.1226678Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T14:07:54.1662610Z Collecting pylatexenc==2.11 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 13))
+2026-12-03T14:07:54.1704911Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T14:07:54.2252199Z Collecting quickjs-ng==0.18.0.2 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 14))
+2026-12-03T14:07:54.2305284Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-03T14:07:54.4199880Z Collecting lxml==6.1.3 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 15))
+2026-12-03T14:07:54.4251833Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl.metadata (3.4 kB)
+2026-12-03T14:07:54.4828818Z Collecting typing-extensions==4.16.0 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 16))
+2026-12-03T14:07:54.4869358Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T14:07:54.5941086Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 17))
+2026-12-03T14:07:54.5984697Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T14:07:54.7169602Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/hplt-qualification/source-test-requirements.txt (line 18))
+2026-12-03T14:07:54.7216210Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T14:07:54.7924575Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T14:07:54.8248341Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T14:07:54.8987254Z    ---------------------------------------- 3.9/3.9 MB 45.9 MB/s  0:00:00
+2026-12-03T14:07:54.9049329Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T14:07:54.9339193Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T14:07:54.9575910Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T14:07:54.9819686Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T14:07:55.0582927Z    ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-12-03T14:07:55.0619631Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T14:07:55.0840456Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T14:07:55.1133420Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T14:07:55.1393457Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T14:07:55.4244309Z Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T14:07:55.4815299Z    ---------------------------------------- 4.0/4.0 MB 59.9 MB/s  0:00:00
+2026-12-03T14:07:55.4857956Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T14:07:55.5081631Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T14:07:55.5399175Z    ---------------------------------------- 2.0/2.0 MB 54.6 MB/s  0:00:00
+2026-12-03T14:07:55.5439252Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T14:07:55.6428497Z Installing collected packages: pylatexenc, typing-extensions, reportlab, quickjs-ng, python-docx, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, charset-normalizer, bibtexparser
+2026-12-03T14:07:57.0313243Z 
+2026-12-03T14:07:57.0322264Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 charset-normalizer-3.5.3 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing-extensions-4.16.0
+2026-12-03T14:07:58.2310518Z Collecting pytest==9.0.2 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T14:07:58.2882293Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T14:07:58.3821399Z Collecting pluggy==1.7.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T14:07:58.3926341Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T14:07:58.4371524Z Collecting iniconfig==2.3.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T14:07:58.4476994Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T14:07:58.4896707Z Collecting Pygments==2.21.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T14:07:58.5002423Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T14:07:58.6362449Z      ---------------------------------------- 1.3/1.3 MB 7.9 MB/s  0:00:00
+2026-12-03T14:07:58.6632213Z Collecting colorama==0.4.6 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T14:07:58.6734517Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T14:07:58.7503115Z Collecting setuptools==84.2.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T14:07:58.7616740Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T14:07:58.8293041Z      ---------------------------------------- 876.3/876.3 kB 9.9 MB/s  0:00:00
+2026-12-03T14:07:58.8611918Z Collecting wheel==0.48.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T14:07:58.9018224Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T14:07:58.9449502Z Collecting packaging==26.4 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T14:07:58.9594551Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T14:07:59.0776385Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/trusted-client.lock (line 4))
+2026-12-03T14:07:59.0886112Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T14:07:59.2443755Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/trusted-client.lock (line 104))
+2026-12-03T14:07:59.2556316Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T14:07:59.4092790Z      ---------------------------------------- 3.8/3.8 MB 22.8 MB/s  0:00:00
+2026-12-03T14:07:59.4402426Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/trusted-client.lock (line 163))
+2026-12-03T14:07:59.4508291Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T14:07:59.5016534Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T14:07:59.5124826Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T14:07:59.5532923Z      ---------------------------------------- 874.8/874.8 kB 19.8 MB/s  0:00:00
+2026-12-03T14:07:59.5839840Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T14:07:59.5958815Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T14:07:59.6494962Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T14:07:59.6603811Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T14:07:59.7773312Z Collecting ctranslate2==4.9.1 (from -r product/carr-library/packaging/hplt-qualification/runtime-cp311.lock (line 4))
+2026-12-03T14:07:59.7898306Z   Downloading ctranslate2-4.9.1-cp311-cp311-win_amd64.whl (23.1 MB)
+2026-12-03T14:08:00.2210190Z      ---------------------------------------- 23.1/23.1 MB 52.1 MB/s  0:00:00
+2026-12-03T14:08:00.3124432Z Collecting sentencepiece==0.2.3 (from -r product/carr-library/packaging/hplt-qualification/runtime-cp311.lock (line 5))
+2026-12-03T14:08:00.3237494Z   Downloading sentencepiece-0.2.3-cp311-cp311-win_amd64.whl (1.7 MB)
+2026-12-03T14:08:00.3619714Z      ---------------------------------------- 1.7/1.7 MB 29.6 MB/s  0:00:00
+2026-12-03T14:08:00.4881150Z Collecting numpy==2.2.6 (from -r product/carr-library/packaging/hplt-qualification/runtime-cp311.lock (line 6))
+2026-12-03T14:08:00.4992415Z   Downloading numpy-2.2.6-cp311-cp311-win_amd64.whl (12.9 MB)
+2026-12-03T14:08:00.6368549Z      ---------------------------------------- 12.9/12.9 MB 101.2 MB/s  0:00:00
+2026-12-03T14:08:00.6970953Z Collecting PyYAML==6.0.3 (from -r product/carr-library/packaging/hplt-qualification/runtime-cp311.lock (line 7))
+2026-12-03T14:08:00.7097665Z   Downloading pyyaml-6.0.3-cp311-cp311-win_amd64.whl (158 kB)
+2026-12-03T14:08:00.7576012Z Installing collected packages: wheel, urllib3, tuf, setuptools, sentencepiece, securesystemslib, PyYAML, pytest, Pygments, pycparser, pluggy, packaging, numpy, iniconfig, ctranslate2, cryptography, colorama, cffi
+2026-12-03T14:08:00.8588186Z   Attempting uninstall: setuptools
+2026-12-03T14:08:00.8600576Z     Found existing installation: setuptools 79.0.1
+2026-12-03T14:08:00.9018826Z     Uninstalling setuptools-79.0.1:
+2026-12-03T14:08:00.9371694Z       Successfully uninstalled setuptools-79.0.1
+2026-12-03T14:08:04.2401948Z 
+2026-12-03T14:08:04.2413131Z Successfully installed PyYAML-6.0.3 Pygments-2.21.0 cffi-2.1.1 colorama-0.4.6 cryptography-50.0.2 ctranslate2-4.9.1 iniconfig-2.3.1 numpy-2.2.6 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-9.0.2 securesystemslib-1.6.0 sentencepiece-0.2.3 setuptools-84.2.1 tuf-7.0.1 urllib3-2.8.0 wheel-0.48.0
+2026-12-03T14:08:04.7777415Z No broken requirements found.
+2026-12-03T14:08:05.5339157Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T14:08:05.5339413Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T14:08:05.5340012Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hplt_contracts.py --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --output (Join-Path $env:HPLT_SOURCE_EVIDENCE 'contracts') 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'source.log')[0m
+2026-12-03T14:08:05.5340638Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:08:05.5364117Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:08:05.5364295Z env:
+2026-12-03T14:08:05.5364426Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:08:05.5364595Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:08:05.5364716Z   PYTHONUTF8: 1
+2026-12-03T14:08:05.5364830Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:08:05.5364958Z   OMP_NUM_THREADS: 1
+2026-12-03T14:08:05.5365090Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:08:05.5365202Z   MKL_NUM_THREADS: 1
+2026-12-03T14:08:05.5365300Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:08:05.5365402Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:08:05.5365525Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:08:05.5365638Z   DO_NOT_TRACK: 1
+2026-12-03T14:08:05.5365780Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:05.5366013Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:08:05.5366241Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:05.5366449Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:05.5366654Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:05.5366860Z   HPLT_SOURCE_EVIDENCE: D:\a\_temp\res09-hplt-runtime-evidence
+2026-12-03T14:08:05.5367109Z   HPLT_SOURCE_PYTHON: D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:05.5367325Z ##[endgroup]
+2026-12-03T14:08:19.7353124Z RUN: required suite: tests/packaging/test_res09_hplt_models.py
+2026-12-03T14:08:19.7365553Z RUN: required suite: tests/assistant/test_res09_hplt_worker.py
+2026-12-03T14:08:19.7366228Z ============================= test session starts =============================
+2026-12-03T14:08:19.7367020Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:19.7367751Z cachedir: .pytest_cache
+2026-12-03T14:08:19.7368274Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T14:08:19.7369009Z configfile: pyproject.toml
+2026-12-03T14:08:19.7369597Z collecting ... collected 7 items
+2026-12-03T14:08:19.7369912Z 
+2026-12-03T14:08:19.7370639Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_actual_inference_boundary_uses_explicit_pair_and_nontruncating_settings PASSED [ 14%]
+2026-12-03T14:08:19.7371367Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_cancellation_after_first_native_result_stops_before_the_next_fragment PASSED [ 28%]
+2026-12-03T14:08:19.7372063Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_explicit_wire_contract_rejects_auto_extra_fields_duplicates_and_non_text 
+2026-12-03T14:08:19.7372935Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_explicit_wire_contract_rejects_auto_extra_fields_duplicates_and_non_text PASSED [ 42%]
+2026-12-03T14:08:19.7373880Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_missing_eos_never_publishes_a_partial_translation PASSED [ 57%]
+2026-12-03T14:08:19.7374823Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_partition_covers_all_original_whitespace_without_truncation PASSED [ 71%]
+2026-12-03T14:08:19.7375653Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_same_language_and_surrogate_sources_are_refused PASSED [ 85%]
+2026-12-03T14:08:19.7378129Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_unknown_or_unbroken_oversize_source_precedes_every_inference_call 
+2026-12-03T14:08:19.7379134Z tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_unknown_or_unbroken_oversize_source_precedes_every_inference_call PASSED [100%]
+2026-12-03T14:08:19.7379682Z 
+2026-12-03T14:08:19.7379972Z - generated xml file: D:\a\_temp\res09-hplt-runtime-evidence\contracts\carr-ci-wlc9mj2f\junit.xml -
+2026-12-03T14:08:19.7380524Z ============================= slowest 5 durations =============================
+2026-12-03T14:08:19.7381231Z 0.00s call     tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_cancellation_after_first_native_result_stops_before_the_next_fragment
+2026-12-03T14:08:19.7382328Z 0.00s call     tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_explicit_wire_contract_rejects_auto_extra_fields_duplicates_and_non_text
+2026-12-03T14:08:19.7383294Z 0.00s call     tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_partition_covers_all_original_whitespace_without_truncation
+2026-12-03T14:08:19.7384318Z 0.00s call     tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_actual_inference_boundary_uses_explicit_pair_and_nontruncating_settings
+2026-12-03T14:08:19.7385417Z 0.00s setup    tests/assistant/test_res09_hplt_worker.py::HpltWorkerContracts::test_actual_inference_boundary_uses_explicit_pair_and_nontruncating_settings
+2026-12-03T14:08:19.7386751Z ==================== 7 passed, 8 subtests passed in 0.11s =====================
+2026-12-03T14:08:19.7389152Z PASS: tests/assistant/test_res09_hplt_worker.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+2026-12-03T14:08:19.7389752Z RUN: required suite: tests/packaging/test_res09_hplt_source_qualification.py
+2026-12-03T14:08:19.7390175Z ============================= test session starts =============================
+2026-12-03T14:08:19.7390754Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:19.7391283Z cachedir: .pytest_cache
+2026-12-03T14:08:19.7391687Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T14:08:19.7392181Z configfile: pyproject.toml
+2026-12-03T14:08:19.7392415Z collecting ... collected 12 items
+2026-12-03T14:08:19.7392641Z 
+2026-12-03T14:08:19.7393039Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_actual_converter_identity_and_parser_retain_source_and_every_token_id 
+2026-12-03T14:08:19.7394005Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_actual_converter_identity_and_parser_retain_source_and_every_token_id PASSED [  8%]
+2026-12-03T14:08:19.7394866Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_archive_rejects_duplicate_traversal_and_link_members 
+2026-12-03T14:08:19.7395780Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_archive_rejects_duplicate_traversal_and_link_members PASSED [ 16%]
+2026-12-03T14:08:19.7396639Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_array_header_rejects_structured_dtype_overflow_and_trailing_payload 
+2026-12-03T14:08:19.7397551Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_array_header_rejects_structured_dtype_overflow_and_trailing_payload PASSED [ 25%]
+2026-12-03T14:08:19.7398469Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_cancellation_closes_the_real_checkpoint_reader PASSED [ 33%]
+2026-12-03T14:08:19.7399290Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_embedded_yaml_alias_and_wrong_architecture_are_refused 
+2026-12-03T14:08:19.7400114Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_embedded_yaml_alias_and_wrong_architecture_are_refused PASSED [ 41%]
+2026-12-03T14:08:19.7401567Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_empty_logs_are_observed_but_not_admitted_as_models PASSED [ 50%]
+2026-12-03T14:08:19.7402382Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_existing_conversion_is_never_overwritten PASSED [ 58%]
+2026-12-03T14:08:19.7403288Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_held_scope_rechecks_all_files_and_preserves_the_first_error PASSED [ 66%]
+2026-12-03T14:08:19.7404151Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_nonfinite_weights_and_wrong_embedding_ids_are_refused 
+2026-12-03T14:08:19.7404939Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_nonfinite_weights_and_wrong_embedding_ids_are_refused PASSED [ 75%]
+2026-12-03T14:08:19.7405840Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_object_array_is_rejected_before_numpy_is_called PASSED [ 83%]
+2026-12-03T14:08:19.7406722Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_real_numeric_checkpoint_uses_explicit_pickle_refusal 
+2026-12-03T14:08:19.7407525Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_real_numeric_checkpoint_uses_explicit_pickle_refusal PASSED [ 91%]
+2026-12-03T14:08:19.7408431Z tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_vocabulary_mapping_and_parser_disagreement_are_refused PASSED [100%]
+2026-12-03T14:08:19.7408934Z 
+2026-12-03T14:08:19.7409204Z - generated xml file: D:\a\_temp\res09-hplt-runtime-evidence\contracts\carr-ci-ecwqxh_4\junit.xml -
+2026-12-03T14:08:19.7409711Z ============================= slowest 5 durations =============================
+2026-12-03T14:08:19.7410390Z 0.08s call     tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_actual_converter_identity_and_parser_retain_source_and_every_token_id
+2026-12-03T14:08:19.7411320Z 0.01s call     tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_real_numeric_checkpoint_uses_explicit_pickle_refusal
+2026-12-03T14:08:19.7412164Z 0.01s call     tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_embedded_yaml_alias_and_wrong_architecture_are_refused
+2026-12-03T14:08:19.7413016Z 0.01s call     tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_nonfinite_weights_and_wrong_embedding_ids_are_refused
+2026-12-03T14:08:19.7413979Z 0.00s call     tests/packaging/test_res09_hplt_models.py::HpltModelContracts::test_existing_conversion_is_never_overwritten
+2026-12-03T14:08:19.7414577Z =================== 12 passed, 26 subtests passed in 0.26s ====================
+2026-12-03T14:08:19.7415202Z PASS: tests/packaging/test_res09_hplt_models.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.84
+2026-12-03T14:08:19.7415884Z RUN: required suite: tests/assistant/test_res09_hplt_application_probe.py
+2026-12-03T14:08:19.7416320Z ============================= test session starts =============================
+2026-12-03T14:08:19.7416875Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:19.7417386Z cachedir: .pytest_cache
+2026-12-03T14:08:19.7418156Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T14:08:19.7418938Z configfile: pyproject.toml
+2026-12-03T14:08:19.7420052Z collecting ... collected 6 items
+2026-12-03T14:08:19.7420788Z 
+2026-12-03T14:08:19.7422245Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_child_command_is_isolated_utf8_and_environment_excludes_credentials PASSED [ 16%]
+2026-12-03T14:08:19.7423407Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_consent_refuses_before_source_or_download_mutation PASSED [ 33%]
+2026-12-03T14:08:19.7424511Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_pending_cleanup_retains_scope_after_close_error_and_interrupted_wait PASSED [ 50%]
+2026-12-03T14:08:19.7425744Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_quiet_real_child_produces_valid_empty_log_observations PASSED [ 66%]
+2026-12-03T14:08:19.7426604Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_readiness_cannot_adopt_another_pid_nonce_or_endpoint 
+2026-12-03T14:08:19.7427588Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_readiness_cannot_adopt_another_pid_nonce_or_endpoint PASSED [ 83%]
+2026-12-03T14:08:19.7428652Z tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_real_spawn_fault_is_reaped_before_the_log_streams_are_closed PASSED [100%]
+2026-12-03T14:08:19.7429215Z 
+2026-12-03T14:08:19.7429491Z - generated xml file: D:\a\_temp\res09-hplt-runtime-evidence\contracts\carr-ci-ozlj3x44\junit.xml -
+2026-12-03T14:08:19.7429970Z ============================= slowest 5 durations =============================
+2026-12-03T14:08:19.7430709Z 0.12s call     tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_child_command_is_isolated_utf8_and_environment_excludes_credentials
+2026-12-03T14:08:19.7431774Z 0.10s call     tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_quiet_real_child_produces_valid_empty_log_observations
+2026-12-03T14:08:19.7432802Z 0.04s call     tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_real_spawn_fault_is_reaped_before_the_log_streams_are_closed
+2026-12-03T14:08:19.7434229Z 0.01s call     tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_readiness_cannot_adopt_another_pid_nonce_or_endpoint
+2026-12-03T14:08:19.7435592Z 0.00s setup    tests/packaging/test_res09_hplt_source_qualification.py::HpltControllerContracts::test_child_command_is_isolated_utf8_and_environment_excludes_credentials
+2026-12-03T14:08:19.7436556Z ==================== 6 passed, 9 subtests passed in 0.45s =====================
+2026-12-03T14:08:19.7437173Z PASS: tests/packaging/test_res09_hplt_source_qualification.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+2026-12-03T14:08:19.7438277Z ============================= test session starts =============================
+2026-12-03T14:08:19.7438809Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:19.7440507Z cachedir: .pytest_cache
+2026-12-03T14:08:19.7440785Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-03T14:08:19.7441047Z configfile: pyproject.toml
+2026-12-03T14:08:19.7441288Z collecting ... collected 3 items
+2026-12-03T14:08:19.7441503Z 
+2026-12-03T14:08:19.7443197Z tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_complete_real_application_path_keeps_corpus_and_holdout_references_out_of_requests PASSED [ 33%]
+2026-12-03T14:08:19.7444708Z tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_holdout_change_is_refused_before_any_transmission PASSED [ 66%]
+2026-12-03T14:08:19.7446304Z tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_secondary_timing_error_does_not_replace_the_original_wire_failure PASSED [100%]
+2026-12-03T14:08:19.7446834Z 
+2026-12-03T14:08:19.7447437Z - generated xml file: D:\a\_temp\res09-hplt-runtime-evidence\contracts\carr-ci-_nwvw1ug\junit.xml -
+2026-12-03T14:08:19.7447897Z ============================= slowest 5 durations =============================
+2026-12-03T14:08:19.7448578Z 10.15s call     tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_complete_real_application_path_keeps_corpus_and_holdout_references_out_of_requests
+2026-12-03T14:08:19.7450092Z 0.00s call     tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_secondary_timing_error_does_not_replace_the_original_wire_failure
+2026-12-03T14:08:19.7451417Z 0.00s call     tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_holdout_change_is_refused_before_any_transmission
+2026-12-03T14:08:19.7452337Z 0.00s setup    tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_complete_real_application_path_keeps_corpus_and_holdout_references_out_of_requests
+2026-12-03T14:08:19.7453770Z 0.00s setup    tests/assistant/test_res09_hplt_application_probe.py::HpltApplicationProbeContracts::test_holdout_change_is_refused_before_any_transmission
+2026-12-03T14:08:19.7454191Z ============================= 3 passed in 10.31s ==============================
+2026-12-03T14:08:19.7454558Z PASS: tests/assistant/test_res09_hplt_application_probe.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.84
+2026-12-03T14:08:19.7454906Z Required suites complete: 4; passed=4; failed=0
+2026-12-03T14:08:20.5161784Z {"status": "PASS", "source_only": true, "modules": 4, "passed": 28, "failed": 0, "skipped": 0, "model_download": "NOT_RUN"}
+2026-12-03T14:08:20.5819507Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T14:08:20.5819773Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T14:08:20.5820253Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/ci_check.py --jobs 1 tests/packaging/test_res09_hplt_runtime_control.py 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'control-contracts.log')[0m
+2026-12-03T14:08:20.5820759Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:08:20.5845029Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:08:20.5845230Z env:
+2026-12-03T14:08:20.5845368Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:08:20.5845543Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:08:20.5845671Z   PYTHONUTF8: 1
+2026-12-03T14:08:20.5845796Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:08:20.5845930Z   OMP_NUM_THREADS: 1
+2026-12-03T14:08:20.5846045Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:08:20.5846203Z   MKL_NUM_THREADS: 1
+2026-12-03T14:08:20.5846310Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:08:20.5846419Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:08:20.5846541Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:08:20.5846659Z   DO_NOT_TRACK: 1
+2026-12-03T14:08:20.5846804Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:20.5847179Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:08:20.5847410Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:20.5847620Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:20.5847842Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:20.5848055Z   HPLT_SOURCE_EVIDENCE: D:\a\_temp\res09-hplt-runtime-evidence
+2026-12-03T14:08:20.5848311Z   HPLT_SOURCE_PYTHON: D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:20.5848534Z ##[endgroup]
+2026-12-03T14:08:20.9763971Z RUN: required suite: tests/packaging/test_res09_hplt_runtime_control.py
+2026-12-03T14:08:21.5897891Z ============================= test session starts =============================
+2026-12-03T14:08:21.5899674Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:21.5900993Z cachedir: .pytest_cache
+2026-12-03T14:08:21.5902343Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library
+2026-12-03T14:08:21.5903514Z configfile: pyproject.toml
+2026-12-03T14:08:21.5904708Z collecting ... collected 6 items
+2026-12-03T14:08:21.5905783Z 
+2026-12-03T14:08:21.5907340Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_all80_original_json_lines_and_individual_hashes_are_retained PASSED [ 16%]
+2026-12-03T14:08:21.5910098Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_collector_retains_public_exports_and_excludes_weight_trees PASSED [ 33%]
+2026-12-03T14:08:21.5911162Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_missing_duplicate_foreign_and_receipt_disagreement_are_refused 
+2026-12-03T14:08:21.5912521Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_missing_duplicate_foreign_and_receipt_disagreement_are_refused PASSED [ 50%]
+2026-12-03T14:08:21.5913645Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_runtime_result_needs_settled_children_and_never_grants_language_acceptance 
+2026-12-03T14:08:21.5914774Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_runtime_result_needs_settled_children_and_never_grants_language_acceptance PASSED [ 66%]
+2026-12-03T14:08:21.5916054Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_source_gate_requires_actual_raw_verdict_identity_and_settlement 
+2026-12-03T14:08:21.5919826Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_source_gate_requires_actual_raw_verdict_identity_and_settlement PASSED [ 83%]
+2026-12-03T14:08:21.5921015Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_source_reference_hash_and_unperformed_review_cannot_change 
+2026-12-03T14:08:21.5921988Z tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_source_reference_hash_and_unperformed_review_cannot_change PASSED [100%]
+2026-12-03T14:08:21.5922598Z 
+2026-12-03T14:08:21.5922851Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-sqkxlpev\junit.xml -
+2026-12-03T14:08:21.5924198Z ============================= slowest 5 durations =============================
+2026-12-03T14:08:21.5926080Z 0.02s call     tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_source_gate_requires_actual_raw_verdict_identity_and_settlement
+2026-12-03T14:08:21.5927315Z 0.01s call     tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_collector_retains_public_exports_and_excludes_weight_trees
+2026-12-03T14:08:21.5928779Z 0.01s call     tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_source_reference_hash_and_unperformed_review_cannot_change
+2026-12-03T14:08:21.5930087Z 0.01s call     tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_missing_duplicate_foreign_and_receipt_disagreement_are_refused
+2026-12-03T14:08:21.5931382Z 0.00s call     tests/packaging/test_res09_hplt_runtime_control.py::HpltRuntimeEvidenceTests::test_runtime_result_needs_settled_children_and_never_grants_language_acceptance
+2026-12-03T14:08:21.5932338Z ==================== 6 passed, 22 subtests passed in 0.10s ====================
+2026-12-03T14:08:21.5933773Z PASS: tests/packaging/test_res09_hplt_runtime_control.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+2026-12-03T14:08:21.5934491Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T14:08:21.6500113Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T14:08:21.6500383Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T14:08:21.6500589Z [36;1m$work = Join-Path $env:RUNNER_TEMP 'res09-hplt-owned-model-work'[0m
+2026-12-03T14:08:21.6500835Z [36;1m$evidence = Join-Path $env:HPLT_SOURCE_EVIDENCE 'actual-runtime'[0m
+2026-12-03T14:08:21.6501651Z [36;1m& $env:HPLT_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hplt_runtime.py --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --contracts (Join-Path $env:HPLT_SOURCE_EVIDENCE 'contracts') --work $work --evidence $evidence --allow-public-models --allow-loopback 2>&1 | Tee-Object (Join-Path $env:HPLT_SOURCE_EVIDENCE 'actual-runtime.log')[0m
+2026-12-03T14:08:21.6502422Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T14:08:21.6565697Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T14:08:21.6566386Z env:
+2026-12-03T14:08:21.6566617Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:08:21.6566862Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:08:21.6567116Z   PYTHONUTF8: 1
+2026-12-03T14:08:21.6567236Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:08:21.6567372Z   OMP_NUM_THREADS: 1
+2026-12-03T14:08:21.6567491Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:08:21.6567617Z   MKL_NUM_THREADS: 1
+2026-12-03T14:08:21.6567724Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:08:21.6567833Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:08:21.6567962Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:08:21.6568095Z   DO_NOT_TRACK: 1
+2026-12-03T14:08:21.6568246Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:21.6568493Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:08:21.6568736Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:21.6568956Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:21.6569181Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:21.6569400Z   HPLT_SOURCE_EVIDENCE: D:\a\_temp\res09-hplt-runtime-evidence
+2026-12-03T14:08:21.6569670Z   HPLT_SOURCE_PYTHON: D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:21.6569900Z ##[endgroup]
+2026-12-03T14:08:42.9289506Z HPLT_SERVER_READINESS_OBSERVATION {"schema":"res09-hplt-readiness-refusal-observation/1","status":"OBSERVED_BEFORE_REFUSAL","expected":{"schema":"res09-hplt-owned-server/1","status":"BOUND","family":"hplt-v2-opus-en-uk-ct2-float32-1","pid":6584,"conversion_sha256":"56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194"},"observed":{"schema":"res09-hplt-owned-server/1","status":"BOUND","family":"hplt-v2-opus-en-uk-ct2-float32-1","pid":7884,"conversion_sha256":"56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194","endpoint":"http://127.0.0.1:56821"},"checks":{"schema":true,"status":true,"family":true,"pid":false,"conversion_sha256":true,"nonce":true,"endpoint":true},"nonce_value":"NOT_EMITTED","ownership_admission":"REFUSED"}
+2026-12-03T14:08:45.4870273Z HPLT_QUALIFIED_SOURCE_PROVENANCE {"schema": "res09-hplt-runtime-control/1", "status": "FAIL", "source_gate": {"bytes": 14803, "sha256": "a71b8b4dfe5517fa77385ba9f9fab1b6fcd55904d9240fa6e4b105eed116a253"}, "identity_before": {"product": {"commit": "37c6e7d0529d87b390645ff3e0c024ed9e66ec04", "tree": "583311b12aa61743f65827fbef72ae1ed09a16fc", "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "executable_inventory": "CLEAN"}, "control": {"commit": "98eeb830d3d2e2ca37675fb44221c05d747d31e1", "tree": "7b6a73eb8ea3a85e455dcbcb4afe8195fe7ae0fc", "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "executable_inventory": "CLEAN"}}, "family": "hplt-v2-opus-en-uk-ct2-float32-1", "linguistic_quality": "NOT_REVIEWED", "holdout_quality": "NOT_REVIEWED", "installed_runtime": "NOT_RUN", "application_build_install": "NOT_RUN", "runtime": {"packages": {"ctranslate2": "4.9.1", "sentencepiece": "0.2.3", "numpy": "2.2.6", "PyYAML": "6.0.3"}, "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "python_version": "3.11.18", "python_implementation": "cpython", "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe", "executable_observation": {"bytes": 262144, "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"}, "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86", "converter_raw_git_blob": "54a55a33e418dd37cf267e7c23e40fe780d0ba62", "converter_sha256": "d7fecfdc46c80cf39dc896ed6ff2e9f8b0813c16fd03c13d3a1ce8c85c136fae", "converter_line_endings": "CRLF", "quantization": "float32", "device": "cpu", "compute_type": "float32"}, "source_lock_sha256": "71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf", "holdout_sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6", "source": {"commit": "37c6e7d0529d87b390645ff3e0c024ed9e66ec04", "tree": "583311b12aa61743f65827fbef72ae1ed09a16fc", "clean": true, "application_installed": false, "application_source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724", "base_product": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb"}, "retained_originals": [{"path": "invocation.json", "bytes": 1266, "sha256": "29a0f9fa6a5b0e51f29f6366f98dea710f30fd52096aa1c006bda833b14deee6"}, {"path": "qualification.json", "bytes": 6928, "sha256": "19dfb5b0bdd434b94317d0629962d93ed609c4c196a6b51ad53b1e6f11dd2e1f"}, {"path": "conversion.process.json", "bytes": 1228, "sha256": "a90641d8431ab385d18192455605c907f2aa85f48c993abca29d058f9d61b64d"}, {"path": "server-ready.json", "bytes": 1092, "sha256": "05bba22bab8d9d6b9a8c02a611c59b689ff964ab45af8abe42ea9c160281124b"}, {"path": "conversion.stdout.log", "bytes": 81, "sha256": "79c2177d44a89a338b9304943736506643a4f2bbbf87545beecba5fbe23d196c"}, {"path": "conversion.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, {"path": "server.stdout.log", "bytes": 48, "sha256": "255fc871b0b3c0bbf740c326327c91f24e00c34c75bf8bd29bdcc931fe95259f"}, {"path": "server.stderr.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, {"path": "inference-trace.jsonl", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, {"path": "converted/conversion.json", "bytes": 7317, "sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194"}], "identity_after": {"product": {"commit": "37c6e7d0529d87b390645ff3e0c024ed9e66ec04", "tree": "583311b12aa61743f65827fbef72ae1ed09a16fc", "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "executable_inventory": "CLEAN"}, "control": {"commit": "98eeb830d3d2e2ca37675fb44221c05d747d31e1", "tree": "7b6a73eb8ea3a85e455dcbcb4afe8195fe7ae0fc", "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "executable_inventory": "CLEAN"}}, "loaded_product_origins": {"carr_library.offline_policy": {"path": "carr-library/src/carr_library/offline_policy.py", "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"}, "carr_library": {"path": "carr-library/src/carr_library/__init__.py", "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"}, "carr_library.assistant.models": {"path": "carr-library/src/carr_library/assistant/models.py", "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"}, "carr_library.assistant.planner": {"path": "carr-library/src/carr_library/assistant/planner.py", "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"}, "carr_library.native_file_metadata": {"path": "carr-library/src/carr_library/native_file_metadata.py", "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"}, "carr_library.assistant.backup_receipt": {"path": "carr-library/src/carr_library/assistant/backup_receipt.py", "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"}, "carr_library.assistant.local_tools": {"path": "carr-library/src/carr_library/assistant/local_tools.py", "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"}, "carr_library.assistant.schedule_model": {"path": "carr-library/src/carr_library/assistant/schedule_model.py", "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"}, "carr_library.assistant.validation": {"path": "carr-library/src/carr_library/assistant/validation.py", "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"}, "carr_library.ingest": {"namespace": "carr-library/src/carr_library/ingest"}, "carr_library.ingest.writer_guard": {"path": "carr-library/src/carr_library/ingest/writer_guard.py", "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"}, "carr_library.audio": {"path": "carr-library/src/carr_library/audio/__init__.py", "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"}, "carr_library.audio.paths": {"path": "carr-library/src/carr_library/audio/paths.py", "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"}, "carr_library.audio.jobs": {"path": "carr-library/src/carr_library/audio/jobs.py", "sha256": "c8369db261dd4cdd4ba868747e94e89e407d9e27609d6ddbf5edbde39ae3ffdb"}, "carr_library.assistant.state": {"path": "carr-library/src/carr_library/assistant/state.py", "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"}, "carr_library.assistant.service": {"path": "carr-library/src/carr_library/assistant/service.py", "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"}, "carr_library.assistant": {"path": "carr-library/src/carr_library/assistant/__init__.py", "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"}, "carr_library.assistant.translation_qwen": {"path": "carr-library/src/carr_library/assistant/translation_qwen.py", "sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"}, "carr_library.audio.capture_types": {"path": "carr-library/src/carr_library/audio/capture_types.py", "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"}, "carr_library.audio.capture_process": {"path": "carr-library/src/carr_library/audio/capture_process.py", "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"}, "carr_library.audio.model_manifest": {"path": "carr-library/src/carr_library/audio/model_manifest.py", "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"}, "carr_library.file_publication": {"path": "carr-library/src/carr_library/file_publication.py", "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"}, "carr_library.installation_lease": {"path": "carr-library/src/carr_library/installation_lease.py", "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"}, "carr_library.audio.windows_job": {"path": "carr-library/src/carr_library/audio/windows_job.py", "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"}}, "error": {"type": "ValueError", "message": "Readiness is not from this exact bound child.", "notes": []}}
+2026-12-03T14:08:45.5741478Z [31;1mTraceback (most recent call last):[0m
+2026-12-03T14:08:45.5763989Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_hplt_runtime.py", line 374, in <module>[0m
+2026-12-03T14:08:45.5775931Z [31;1m    raise SystemExit(main())[0m
+2026-12-03T14:08:45.5779434Z [31;1m                     ^^^^^^[0m
+2026-12-03T14:08:45.5782838Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_hplt_runtime.py", line 369, in main[0m
+2026-12-03T14:08:45.5785592Z [31;1m    run(parser.parse_args(argv))[0m
+2026-12-03T14:08:45.5788914Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_hplt_runtime.py", line 356, in run[0m
+2026-12-03T14:08:45.5791844Z [31;1m    raise first.with_traceback(first.__traceback__)[0m
+2026-12-03T14:08:45.5794769Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\qualify_res09_hplt_runtime.py", line 298, in run[0m
+2026-12-03T14:08:45.5797529Z [31;1m    result = tooling.run(SimpleNamespace(product=product, source_commit=gate.PRODUCT,[0m
+2026-12-03T14:08:45.5800164Z [31;1m             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T14:08:45.5803108Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hplt_source.py", line 403, in run[0m
+2026-12-03T14:08:45.5805940Z [31;1m    raise primary.with_traceback(primary.__traceback__)[0m
+2026-12-03T14:08:45.5809082Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hplt_source.py", line 369, in run[0m
+2026-12-03T14:08:45.5812398Z [31;1m    observed = await_server(server, ready, nonce, conversion_sha, work, cancelled=cancelled)[0m
+2026-12-03T14:08:45.5815147Z [31;1m               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T14:08:45.5818003Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hplt_source.py", line 317, in await_server[0m
+2026-12-03T14:08:45.5820564Z [31;1m    raise readiness_mismatch(process, row, nonce, conversion_sha, match)[0m
+2026-12-03T14:08:45.5823277Z [31;1mValueError: Readiness is not from this exact bound child.[0m
+2026-12-03T14:08:45.6025898Z ##[error]Process completed with exit code 1.
+2026-12-03T14:08:45.6159151Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T14:08:45.6159418Z with:
+2026-12-03T14:08:45.6159593Z   name: res09-hplt-runtime-98eeb830d3d2e2ca37675fb44221c05d747d31e1
+2026-12-03T14:08:45.6159833Z   path: D:\a\_temp/res09-hplt-runtime-evidence/
+2026-12-03T14:08:45.6160014Z   if-no-files-found: error
+2026-12-03T14:08:45.6160143Z   retention-days: 14
+2026-12-03T14:08:45.6160260Z   compression-level: 6
+2026-12-03T14:08:45.6160383Z   overwrite: false
+2026-12-03T14:08:45.6160503Z   include-hidden-files: false
+2026-12-03T14:08:45.6160631Z   archive: true
+2026-12-03T14:08:45.6160754Z env:
+2026-12-03T14:08:45.6160891Z   PRODUCT_SHA: 37c6e7d0529d87b390645ff3e0c024ed9e66ec04
+2026-12-03T14:08:45.6161070Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T14:08:45.6161198Z   PYTHONUTF8: 1
+2026-12-03T14:08:45.6161314Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T14:08:45.6161458Z   OMP_NUM_THREADS: 1
+2026-12-03T14:08:45.6161608Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T14:08:45.6161727Z   MKL_NUM_THREADS: 1
+2026-12-03T14:08:45.6161840Z   HF_HUB_OFFLINE: 1
+2026-12-03T14:08:45.6161951Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T14:08:45.6162077Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T14:08:45.6162200Z   DO_NOT_TRACK: 1
+2026-12-03T14:08:45.6162352Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:45.6162600Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T14:08:45.6162839Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:45.6163061Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:45.6163427Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T14:08:45.6163654Z   HPLT_SOURCE_EVIDENCE: D:\a\_temp\res09-hplt-runtime-evidence
+2026-12-03T14:08:45.6163922Z   HPLT_SOURCE_PYTHON: D:\a\_temp\res09-hplt-runtime-python\environment\Scripts\python.exe
+2026-12-03T14:08:45.6164148Z ##[endgroup]
+2026-12-03T14:08:45.7362033Z With the provided path, there will be 21 files uploaded
+2026-12-03T14:08:45.7365284Z Artifact name is valid!
+2026-12-03T14:08:45.7366164Z Root directory input is valid!
+2026-12-03T14:08:46.0929686Z Uploading artifact: res09-hplt-runtime-98eeb830d3d2e2ca37675fb44221c05d747d31e1.zip
+2026-12-03T14:08:46.0953020Z Beginning upload of artifact content to blob storage
+2026-12-03T14:08:46.4114324Z Uploaded bytes 26580
+2026-12-03T14:08:46.4747639Z Finished uploading artifact content to blob storage!
+2026-12-03T14:08:46.4748326Z SHA256 digest of uploaded artifact is 0bba2cfa1f6bdef5ba0adae7acede1442ff9a2778a1504ce9705273ff4cd1b04
+2026-12-03T14:08:46.4748829Z Finalizing artifact upload
+2026-12-03T14:08:47.0027123Z Artifact res09-hplt-runtime-98eeb830d3d2e2ca37675fb44221c05d747d31e1 successfully finalized. Artifact ID 15730387812
+2026-12-03T14:08:47.0028021Z Artifact res09-hplt-runtime-98eeb830d3d2e2ca37675fb44221c05d747d31e1 has been successfully uploaded! Final size is 26580 bytes. Artifact ID is 15730387812
+2026-12-03T14:08:47.0032798Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47122865594/artifacts/15730387812
+2026-12-03T14:08:47.0266060Z Post job cleanup.
+2026-12-03T14:08:47.1357250Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T14:08:47.1567332Z git version 2.56.1.windows.1
+2026-12-03T14:08:47.1601602Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e1ff8c59-8724-45b2-9fb9-26fff811987b\.gitconfig'
+2026-12-03T14:08:47.1615923Z Temporarily overriding HOME='D:\a\_temp\e1ff8c59-8724-45b2-9fb9-26fff811987b' before making global git config changes
+2026-12-03T14:08:47.1616596Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:08:47.1623970Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-03T14:08:47.1848476Z Removing SSH command configuration
+2026-12-03T14:08:47.1856876Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:08:47.2083569Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:08:47.5825098Z Removing HTTP extra header
+2026-12-03T14:08:47.5833078Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:08:47.6057664Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:08:48.0204413Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:08:48.0213486Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:08:48.0444339Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:08:48.4499449Z Post job cleanup.
+2026-12-03T14:08:48.5753894Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T14:08:48.5952652Z git version 2.56.1.windows.1
+2026-12-03T14:08:48.5987451Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\aa9d3fc4-6541-4ef1-bbaf-f2a9973d11df\.gitconfig'
+2026-12-03T14:08:48.6001238Z Temporarily overriding HOME='D:\a\_temp\aa9d3fc4-6541-4ef1-bbaf-f2a9973d11df' before making global git config changes
+2026-12-03T14:08:48.6002065Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T14:08:48.6008868Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-03T14:08:48.6217286Z Removing SSH command configuration
+2026-12-03T14:08:48.6225141Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T14:08:48.6438066Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T14:08:49.0270321Z Removing HTTP extra header
+2026-12-03T14:08:49.0278212Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T14:08:49.0503857Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T14:08:49.4490952Z Removing includeIf entries pointing to credentials config files
+2026-12-03T14:08:49.4500055Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T14:08:49.4730027Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T14:08:49.9541694Z Cleaning up orphan processes
