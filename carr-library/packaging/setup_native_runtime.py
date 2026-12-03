@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 from io import BytesIO
+import importlib
 import importlib.util
 import json
 import os
@@ -26,6 +27,7 @@ import time
 import urllib.parse
 import urllib.request
 from zipfile import ZipFile
+import zipimport
 
 
 HERE = Path(__file__).absolute().parent
@@ -216,6 +218,19 @@ def _bootstrap(application, directory):
     original = list(sys.path)
     try:
         sys.path[:0] = [str(application), str(directory)]
+        # Legacy source preparers add HERE.parent / "src". Import the regular
+        # application package now, before they can put an unlisted tools/src
+        # ahead of this wheel. Its authenticated package path also binds later
+        # relative imports to the same admitted archive.
+        package = importlib.import_module("carr_library")
+        loader = package.__loader__
+        normal = lambda value: os.path.normcase(os.path.abspath(value))
+        expected_package = application / "carr_library"
+        if (not isinstance(loader, zipimport.zipimporter)
+                or normal(loader.archive) != normal(application)
+                or normal(package.__file__) != normal(expected_package / "__init__.py")
+                or [normal(path) for path in package.__path__] != [normal(expected_package)]):
+            raise ValueError("Native setup did not import the exact sealed application wheel.")
         yield
     finally:
         sys.path[:] = original

@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import shutil
 import stat
+import subprocess
+import sys
 from types import SimpleNamespace
 from zipfile import ZipFile, ZipInfo
 
@@ -259,3 +261,44 @@ def test_explicit_launch_occurs_after_installation_returns(core, tmp_path, monke
     assert setup.BOOTSTRAP["sha256"] not in text
     assert "https://" not in text
     assert '"status"' not in text
+
+
+def test_sealed_wheel_precedes_legacy_unlisted_source_in_actual_child(tmp_path):
+    application = tmp_path / "application.whl"
+    with ZipFile(application, "w") as archive:
+        archive.writestr("carr_library/__init__.py", 'VALUE = "SEALED"\n')
+        archive.writestr("carr_library/probe.py", 'VALUE = "SEALED CHILD"\n')
+    shadow = tmp_path / "tools/src"
+    (shadow / "carr_library").mkdir(parents=True)
+    marker = tmp_path / "foreign-module-executed"
+    (shadow / "carr_library/__init__.py").write_text(
+        "from pathlib import Path\nPath(" + repr(str(marker)) + ").write_text('BAD')\n",
+        encoding="utf-8")
+    (shadow / "carr_library/probe.py").write_text('VALUE = "FOREIGN"\n', encoding="utf-8")
+    program = """
+import importlib.util, pathlib, sys
+helper_path, wheel, shadow = map(pathlib.Path, sys.argv[1:])
+spec = importlib.util.spec_from_file_location('owner_setup_origin', helper_path)
+helper = importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
+with helper._bootstrap(wheel, wheel.parent):
+    sys.path.insert(0, str(shadow))
+    from carr_library import probe
+    assert probe.VALUE == 'SEALED CHILD', probe.VALUE
+    assert str(wheel) in probe.__file__, probe.__file__
+print('PASS: source preparer cannot shadow admitted package')
+"""
+    result = subprocess.run([sys.executable, "-I", "-B", "-c", program,
+                             str(ROOT / "packaging/setup_native_runtime.py"),
+                             str(application), str(shadow)], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "PASS: source preparer" in result.stdout
+    assert not marker.exists()
+
+
+def test_bootstrap_refuses_preloaded_foreign_application(core, tmp_path):
+    # This process has already imported the repository package through source
+    # pytest. A caller cannot claim it came from an arbitrary wheel path.
+    import carr_library
+    with pytest.raises(ValueError, match="exact sealed application wheel"):
+        with setup._bootstrap(tmp_path / "different.whl", tmp_path):
+            pytest.fail("A foreign package must not enter the preparation scope")
