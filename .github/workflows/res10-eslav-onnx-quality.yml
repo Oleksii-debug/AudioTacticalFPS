@@ -1,0 +1,86 @@
+name: RES-10 eslav ONNX line recognition diagnostic
+on:
+  push:
+    branches:
+      - 'resonance/res10-eslav-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify source and install only isolated diagnostic dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res10-eslav-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-eslav-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-eslav-results/product-tree.txt
+          python -m pip install Pillow==13.0.0 numpy==2.3.5 onnxruntime==1.32.0 PyYAML==6.0.3 opencv-python-headless==4.13.0.92
+          python -m pip check
+          python -m pip list --format=json > res10-eslav-results/dependencies.json
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+          sha256sum /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf > res10-eslav-results/fonts.txt
+          sha256sum /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf /usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf >> res10-eslav-results/fonts.txt
+          python -B scripts/qualification/res10/eslav_onnx_quality_reference.py --self-test --reference-preprocess | tee res10-eslav-results/contract.log
+      - name: Retrieve only public pinned synthetic-diagnostic model inputs
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/res10-eslav-inputs"
+          mkdir -m 700 "$dir"
+          base="https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx/resolve/9a32171fc5718746875e1a261818884517975013"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 10000000 -o "$dir/inference.onnx" "$base/inference.onnx"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --max-time 60 --max-filesize 100000 -o "$dir/inference.yml" "$base/inference.yml"
+          printf '%s  %s\n' b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd "$dir/inference.onnx" | sha256sum -c
+          sha256sum "$dir/inference.yml" > res10-eslav-results/config-digest.txt
+      - name: Compare reference preprocessing on original and held-out font profiles
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/res10-eslav-inputs"
+          run_profile() {
+            local name="$1" sans="$2" serif="$3" rc
+            set +e
+            python -B scripts/qualification/res10/eslav_onnx_quality_reference.py \
+              --reference-preprocess --model "$dir/inference.onnx" --config "$dir/inference.yml" \
+              --font "$sans" --font "$serif" --output "res10-eslav-results/$name.json" \
+              2>&1 | tee "res10-eslav-results/$name.log"
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "res10-eslav-results/$name.exit"
+          }
+          run_profile original /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf
+          run_profile heldout /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf /usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf
+          test -s res10-eslav-results/original.json
+          test -s res10-eslav-results/heldout.json
+          test "$(cat res10-eslav-results/original.exit)" = 0
+          test "$(cat res10-eslav-results/heldout.exit)" = 0
+      - name: Preserve receipts only, never model or private files
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-eslav-${{ github.sha }}
+          path: carr-library/res10-eslav-results/
+          if-no-files-found: error
+          retention-days: 7
