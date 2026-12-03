@@ -21,7 +21,7 @@ from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.models import Clip
 from carr_library.audio.production import parse_script, render_project
 from carr_library.audio.runtime import resolve_ffmpeg
-from carr_library.operations import ResourceBroker
+from carr_library.operations import ResourceBroker, ResourceLimits
 from carr_library.ui.audio_studio import StudioController
 
 
@@ -72,14 +72,24 @@ def bake(root, first, second, ffmpeg, **options):
                                           sample_rate=8000, **options)
 
 
-def test_actual_different_rates_and_processing_bake_exact_ordered_pcm(tmp_path, ffmpeg):
+def test_actual_different_rates_and_processing_bake_exact_ordered_pcm(tmp_path, ffmpeg, monkeypatch):
     root, first, second, script, originals = fixture(tmp_path)
     expected = []
     for index, clip in enumerate((first, second)):
         target = tmp_path / f'expected-{index}.wav'
         process_clip(root / 'assets' / clip.asset, target, clip, ffmpeg=ffmpeg, sample_rate=8000)
         expected.append(samples(target))
-    broker = ResourceBroker(tmp_path / 'coordinator')
+    broker = ResourceBroker(tmp_path / 'coordinator',
+        limits=ResourceLimits(cpu_slots=1, min_free_disk_bytes=0))
+    native, observed = consolidation.audio.start_owned_process, []
+    def started(command, **options):
+        if '-i' in command:
+            assert broker.snapshot()['usage']['cpu_slots'] == 1
+            for flag in ('-filter_threads', '-filter_complex_threads'):
+                assert command[command.index(flag) + 1] == '1'
+            observed.append(list(command))
+        return native(command, **options)
+    monkeypatch.setattr(consolidation.audio, 'start_owned_process', started)
     result = bake(root, second, first, ffmpeg, broker=broker)
     combined = result['clip']
     path = root / 'assets' / combined.asset
@@ -88,6 +98,7 @@ def test_actual_different_rates_and_processing_bake_exact_ordered_pcm(tmp_path, 
             combined.fade_in, combined.fade_out) == (0, 0, 0, None, 0, 0)
     assert wav_info(path).frames == 2800 and wav_info(path).channels == 2
     assert samples(path) == b''.join(expected)
+    assert len(observed) >= 2 and broker.snapshot()['leases'] == []
     assert path.stat().st_nlink == 1 and path.name == sha256(path.read_bytes()).hexdigest() + '.wav'
     receipt = consolidation.verify_receipt(root, root / result['receipt'])
     assert [row['clip'] for row in receipt['inputs']] == [asdict(first), asdict(second)]

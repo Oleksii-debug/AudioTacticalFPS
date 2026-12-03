@@ -283,7 +283,7 @@ class AssistantService:
         return self.run(identity, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
-        from ..audio.jobs import file_identity, regular_file, sha256_file
+        from ..audio.jobs import file_identity, sha256_file, verified_reader
 
         def check_stopped():
             if cancelled():
@@ -311,12 +311,14 @@ class AssistantService:
                 raise ValueError('A tool repeated an artifact path.')
             seen.add(path)
             # Distinct read-only render/cache artifacts may be intentional hard links.
-            # Bind the byte budget to the same file identity that is hashed.
-            info = regular_file(path)
-            total += info.st_size
-            if total > scope.max_bytes:
-                raise ValueError('Produced artifacts exceed the approved byte budget.')
-            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=file_identity(info))
+            # Select the budget and digest under one held snapshot. Its native
+            # Windows handle denies writers until the complete check finishes.
+            with verified_reader(path) as held:
+                info = os.fstat(held.fileno())
+                total += info.st_size
+                if total > scope.max_bytes:
+                    raise ValueError('Produced artifacts exceed the approved byte budget.')
+                checksum = sha256_file(path, cancelled=check_stopped, expected_identity=file_identity(info))
             records.append({'path': str(path), 'size': info.st_size, 'sha256': checksum})
         check_stopped()
         return records

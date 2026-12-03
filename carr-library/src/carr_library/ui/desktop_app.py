@@ -57,6 +57,7 @@ from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
 from .trust_status import install_trust_actions
+from .about_dialog import install_about_actions
 
 
 def text_dialog(parent, title, label, value='', *, multiline=False):
@@ -660,7 +661,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en',
+                 remember_ui_language=None):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -668,6 +670,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
+        self.remember_ui_language = remember_ui_language
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
         self.working = False
@@ -732,6 +735,18 @@ class DesktopFrame(WorkspaceFrame):
             self.report(tr('Choose one item from the list.'))
             return
         self.set_interface_language(UI_LANGUAGES[selection])
+        remember = getattr(self, 'remember_ui_language', None)
+        if remember is not None:
+            try:
+                remember(self.ui_language)
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.report(('Мову змінено для цього сеансу, але зберегти вибір не вдалося: '
+                             if self.ui_language == 'uk' else
+                             'The language changed for this session, but could not be saved: ') + str(exc))
+                return
+            self.report('Українську мову збережено для наступних запусків.' if self.ui_language == 'uk' else
+                        'English is saved for future launches.')
+            return
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 
@@ -809,6 +824,7 @@ class DesktopFrame(WorkspaceFrame):
         install_operations_actions(self)
         install_reading_import_actions(self)
         install_trust_actions(self)
+        install_about_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
 
@@ -1082,6 +1098,7 @@ class DesktopFrame(WorkspaceFrame):
             self.report('An operation is already running. Wait or choose Cancel current operation.')
             return False
         from ..ingest.writer_guard import _private_root, _regular_if_present
+        from ..backup_files import optional_present
 
         path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
@@ -1090,6 +1107,8 @@ class DesktopFrame(WorkspaceFrame):
         def selected_identity():
             # Retain the selected objects through validation and the UI handoff.
             root = _private_root(path)
+            if optional_present(root / '.restore-incomplete'):
+                raise ValueError('This restore is incomplete. Restore again to a new directory.')
             catalog = root / 'library.sqlite'
             _regular_if_present(catalog)
             folder_info, catalog_info = root.lstat(), catalog.lstat()
@@ -1135,8 +1154,25 @@ class DesktopFrame(WorkspaceFrame):
                 self.report(cancelled_after_validation)
                 return
             require_selected()
+            preference_notice = ''
             if self.remember_data_dir is not None:
-                self.remember_data_dir(candidate.root)
+                try:
+                    self.remember_data_dir(candidate.root)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    # Remembering the next startup location is optional. Keep
+                    # invalid or busy settings intact and open this validated
+                    # library for the current session.
+                    preference_notice = (
+                        'Папку відкрито для цього сеансу, але зберегти її для наступних запусків не вдалося: '
+                        if getattr(self, 'ui_language', 'en') == 'uk' else
+                        'The folder opened for this session, but its location could not be saved for future launches: '
+                    ) + str(exc)
+            # Preference callbacks must not hide a changed source, an
+            # incomplete restore or a cancellation before the UI handoff.
+            if stopped():
+                self.report(cancelled_after_validation)
+                return
+            require_selected()
             self._drop()
             self.library = candidate
             progress = getattr(self, 'operation_progress', None)
@@ -1151,7 +1187,11 @@ class DesktopFrame(WorkspaceFrame):
             if self.scopes:
                 self.choice.SetSelection(0)
                 self.open_selected()
-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+            message = (f'Відкрито папку бібліотеки: {candidate.root}'
+                       if getattr(self, 'ui_language', 'en') == 'uk' else
+                       f'Opened library folder: {candidate.root}')
+            self.report('\n'.join(part for part in
+                                  (message, keyboard_notice, preference_notice) if part))
 
         return self.run_job('Checking library folder before opening', prepare, opened) is not None
 
@@ -1169,9 +1209,10 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        tr = self._shell_text
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
@@ -1181,12 +1222,13 @@ class DesktopFrame(WorkspaceFrame):
                 self.report(str(exc))
 
     def rename_library(self, event):
+        tr = self._shell_text
         try:
             workspace = self._workspace()
             current = next(w for w in self.library.workspaces() if w.id == workspace)
-            name = text_dialog(self, 'Rename library', 'Library name', current.name)
+            name = text_dialog(self, tr('Rename library'), tr('Library name'), current.name)
             if name is not None:
-                description = text_dialog(self, 'Describe library', 'Library description (optional)',
+                description = text_dialog(self, tr('Describe library'), tr('Library description (optional)'),
                                           current.description, multiline=True)
                 if description is None:
                     return

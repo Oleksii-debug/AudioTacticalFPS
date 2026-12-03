@@ -31,6 +31,21 @@ SCRIPT_HELP = (
 )
 
 _UK = {
+    'Audio setup is already open. Use its separate window to continue.': 'Встановлення аудіокомпонентів уже відкрито. Перейдіть до його окремого вікна для продовження.',
+    'Ukrainian voice setup is already open. Use its separate window to continue.': 'Встановлення українських голосів уже відкрито. Перейдіть до його окремого вікна для продовження.',
+    "This setup is available in the installed Windows application.": "Це встановлення доступне у встановленій програмі для Windows.",
+    "Install the application before opening local component setup.": "Перед встановленням локальних компонентів установіть програму.",
+    "This installation does not include the requested setup helper. Install the current application package.": "У цій версії немає потрібного засобу встановлення. Установіть поточний пакет програми.",
+    "A local setup helper exceeds its byte budget.": "Засіб встановлення перевищує дозволений розмір.",
+    "A local setup helper changed. Repair the application before continuing.": "Файли засобу встановлення змінилися. Відновіть програму перед продовженням.",
+    "Choose a supported local component.": "Виберіть підтримуваний локальний компонент.",
+    "Open the library that will receive the Ukrainian voices.": "Відкрийте бібліотеку, до якої потрібно додати українські голоси.",
+    "Choose an absolute local library folder.": "Виберіть повний шлях до локальної папки бібліотеки.",
+    "Audio runtime setup does not select or change a library.": "Встановлення аудіокомпонентів не вибирає й не змінює бібліотеку.",
+    'Set up local audio...': 'Установити аудіокомпоненти...',
+    'Set up Ukrainian voices...': 'Установити українські голоси...',
+    'Audio setup is open in a separate window. Review its plan and type YES to continue. After setup finishes, reopen Audio Studio.': 'Встановлення аудіокомпонентів відкрито в окремому вікні. Перегляньте план і введіть YES для продовження. Після завершення знову відкрийте аудіостудію.',
+    'Ukrainian voice setup is open in a separate window. Review its plan and type YES to continue. After setup finishes, choose Reload local voices.': 'Встановлення українських голосів відкрито в окремому вікні. Перегляньте план і введіть YES для продовження. Після завершення натисніть «Оновити локальні голоси».',
     "Choose a local voice operation.": "Виберіть локальну операцію з голосом.",
     "KX-47 voices": "Голоси KX-47",
     "Create a profile from same-speaker PCM WAV references": "Створити профіль із референсів PCM WAV одного мовця",

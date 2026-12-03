@@ -40,8 +40,9 @@ model options. See [the running guide](docs/RUNNING.md) for installer and keyboa
 instructions.
 
 The main-window menu language can be changed in **Options → Interface
-language** for the current session. Use `--ui-language uk` for Ukrainian
-menus at startup. Menu language and voice synthesis language are independent.
+language**. The application remembers English or Ukrainian for future launches.
+Use `--ui-language uk` to select Ukrainian explicitly at startup. Menu language
+and voice synthesis language are independent.
 
 ## Implementation and acceptance
 

@@ -40,7 +40,9 @@ MAX_FILE = 2 * 1024 ** 3
 MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
-                "Only then run Install.cmd. The application ZIP alone is incomplete.")
+                "If SetupLocalNative.cmd is included and native-runtime is absent, run that setup "
+                "first and use Install.cmd in its reported new local folder. Otherwise run Install.cmd "
+                "in the extracted folder. The application ZIP alone is incomplete.")
 
 
 def _check(cancelled):
@@ -377,24 +379,59 @@ def _cleanup(stage, identity, parent_fd):
 
 
 def _start_here(application_name, source_name, reused, *, setup=False):
-    launcher = 'Setup.cmd' if setup else 'Install.cmd'
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
-    return ("Universal Research Library — встановлення у Windows x64\n\n"
+    installation = (
+        "3. У спільній папці повинні бути Setup.cmd, Install.cmd та ocr-corresponding-source.tar. "
+        "Самого архіву програми недостатньо. Запустіть Setup.cmd. Якщо потрібен "
+        "Microsoft Visual C++ x64, перегляньте план і введіть YES, щоб відкрити "
+        "офіційний інсталятор Microsoft. У його вікні перегляньте ліцензію та "
+        "підтвердьте дозвіл Windows.\n\n"
+        "4. Після перевірки системних компонентів Setup.cmd сам запустить локальне "
+        "встановлення програми. Дочекайтеся завершення. Якщо Microsoft попросить "
+        "перезапуск, перезавантажте Windows і знову відкрийте Setup.cmd. Окремий "
+        "підготовлений приватний комплект через SetupLocalNative.cmd залишається "
+        "явною альтернативою; його кроки описані у LOCAL_NATIVE_SETUP.txt. "
+        "Офіційний системний шлях описаний у WINDOWS_PREREQUISITE_SETUP.txt.\n\n"
+        if setup else
+        "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+        "Самого архіву програми недостатньо. Якщо є SetupLocalNative.cmd, а теки "
+        "native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, "
+        "для підготовки введіть YES і натисніть Enter. Програма назве нову локальну "
+        "теку та повний шлях до її Install.cmd. Початкова папка збережеться.\n\n"
+        "4. Запустіть Install.cmd у новій підготовленій теці або в початковій теці, "
+        "якщо додаткова підготовка не потрібна. Дочекайтеся успішного завершення.\n\n"
+    )
+    return ("Резонанс / Resonance — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
-            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть " + launcher + " і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
-            + ("Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
-               "відкриє офіційний інсталятор для перегляду ліцензії та дозволу Windows. "
-               "Після запиту перезапуску перезавантажте Windows і знову запустіть Setup.cmd.\n\n" if setup else "")
-            +
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            + installation +
+            "5. Запускайте ResearchLibrary.exe, якщо він входить до комплекту, або ResearchLibrary.cmd. "
+            "Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
+            "6. Виберіть мову меню: Параметри → Мова інтерфейсу / Options → Interface language, "
+            "далі Українська або English. Програма запам’ятовує цей вибір для наступного запуску. "
+            "Мова меню не змінює мову голосу чи текст оригіналу.\n\n"
+            "7. Для українського читання відкрийте свою бібліотеку й аудіостудію (Ctrl+Alt+A). "
+            "На вкладці Сценарій / Script виберіть Установити українські голоси... / "
+            "Set up Ukrainian voices... Перевірте названу бібліотеку, місце та обсяг "
+            "завантаження й підтвердьте YES в окремому вікні. Ця сама підготовка доступна "
+            "через SetupUkrainianVoices.cmd. Після завершення оновіть список голосів і явно "
+            "виберіть Lada, Mykyta або Tetiana. Подальше читання працює локально.\n\n"
+            "8. Для студії, перетворення аудіо та керування звуком запустіть SetupLocalAudio.cmd "
+            "або Установити аудіокомпоненти... / Set up local audio... на вкладці Виробництво / "
+            "Production. Перегляньте план FFmpeg і підтвердьте YES. Після перевірки програма "
+            "запам’ятовує цей runtime; повторно відкрийте студію або перезапустіть програму. "
+            "Зберігайте всю папку runtime разом із її ліцензіями. Якщо збереження вибору "
+            "не вдалося, повідомлення містить шлях для ручного вибору.\n\n"
+            "Підготовка нативних бібліотек, голосів і FFmpeg потребує мережі або окремо "
+            "збережених точних вхідних файлів. Саме встановлення програми використовує "
+            "вміст комплекту без завантаження пакетів. Файли вашої бібліотеки не надсилаються. "
+            "Профіль із MiniLM виконує семантичний пошук локально; точний склад і результати "
+            "встановлення наведено у квитанції комплекту.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
 

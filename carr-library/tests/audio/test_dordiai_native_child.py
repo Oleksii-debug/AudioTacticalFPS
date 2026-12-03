@@ -18,8 +18,8 @@ from carr_library.audio import engines
 from carr_library.audio.dordiai_worker import PROTOCOL
 from carr_library.audio.engines import DordiaiVoicesEngine, EngineUnavailable
 from carr_library.audio.model_manifest import ModelManifestError
-from test_dordiai_discovery import installed, write_manifest
-from test_owned_audio_processes import _running
+from tests.audio.test_dordiai_discovery import installed, write_manifest
+from tests.audio.test_owned_audio_processes import _running
 
 VOICE = 'dordiai-voices:fixture-alpha'
 

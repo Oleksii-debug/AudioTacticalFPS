@@ -14,8 +14,12 @@ from .entitlements import MAX_ENVELOPE, EntitlementStore, private_status
 from .updates import Release
 
 
-def _date(value):
-    return 'No expiry' if value is None else datetime.fromtimestamp(value, timezone.utc).isoformat()
+def _text(message, **values):
+    return message.format(**values) if values else message
+
+
+def _date(value, translate=_text):
+    return translate('No expiry') if value is None else datetime.fromtimestamp(value, timezone.utc).isoformat()
 
 
 @dataclass(frozen=True)
@@ -51,21 +55,24 @@ class TrustController:
         if (updates is None) != (target is None):
             raise TrustError('Supply both the trusted update client and its target.')
 
-    def status_text(self):
+    def status_text(self, *, translate=_text):
+        t = translate
         status = self.entitlement.status() if self.entitlement is not None else private_status()
-        lines = [status.message]
+        lines = [t(status.message)]
         if self.entitlement is not None:
-            lines.extend([f'Grant sequence: {status.sequence}', f'Valid until: {_date(status.expires_at)}'])
+            lines.extend([t('Grant sequence: {value}', value=status.sequence),
+                          t('Valid until: {value}', value=_date(status.expires_at, t))])
         if self.refresh is not None:
-            lines.append(self.refresh.message)
+            lines.append(t(self.refresh.message))
         if self._notice is not None:
-            lines.append(self._notice)
-        lines.append('Signed offline update checks are available.' if self.updates is not None
-                     else 'No signed update source has been configured for this installation.')
-        lines.append('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.')
+            lines.append(t(self._notice))
+        lines.append(t('Signed offline update checks are available.' if self.updates is not None
+                     else 'No signed update source has been configured for this installation.'))
+        lines.append(t('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.'))
         return '\n\n'.join(lines)
 
-    def preview_file(self, path):
+    def preview_file(self, path, *, translate=_text):
+        t = translate
         if self.entitlement is None:
             raise TrustError('This private installation has no managed entitlement authority.')
         raw = read_bytes(path, MAX_ENVELOPE)
@@ -74,16 +81,16 @@ class TrustController:
         if terms is None:
             raise TrustError('The signed file refers to terms that are not available for review. Ask the owner for the matching terms document.')
         description = '\n'.join((
-            f"Product: {review['product']}", f"Profile: {review['profile']}",
-            f"Grant sequence: {review['sequence']}",
-            f"Features: {', '.join(review['features']) or 'None'}",
-            f"Valid until: {_date(review['expires_at'])}",
-            f"Offline grace until: {_date(review['offline_until'])}",
-            f"Revoked: {'Yes' if review['revoked'] else 'No'}",
-            f"Owner policy: {review['policy_version']}",
-            f"Terms identity: {review['terms_sha256']}",
-            '', 'Terms supplied by the owner:', terms,
-            '', 'Reading, export, backups, recovery and prior outputs remain available.'))
+            t('Product: {value}', value=review['product']), t('Profile: {value}', value=review['profile']),
+            t('Grant sequence: {value}', value=review['sequence']),
+            t('Features: {value}', value=', '.join(review['features']) or t('None')),
+            t('Valid until: {value}', value=_date(review['expires_at'], t)),
+            t('Offline grace until: {value}', value=_date(review['offline_until'], t)),
+            t('Revoked: {value}', value=t('Yes') if review['revoked'] else t('No')),
+            t('Owner policy: {value}', value=review['policy_version']),
+            t('Terms identity: {value}', value=review['terms_sha256']),
+            '', t('Terms supplied by the owner:'), terms,
+            '', t('Reading, export, backups, recovery and prior outputs remain available.')))
         return GrantReview(raw, review['sha256'], review['terms_sha256'], description)
 
     def import_review(self, review, *, accepted=False, cancelled=lambda: False):
@@ -106,7 +113,7 @@ class TrustController:
                 self._notice = 'The signed permission was imported. Its automatic renewal schedule needs attention.'
         return result
 
-    def check_renewal(self, *, cancelled=lambda: False):
+    def check_renewal(self, *, cancelled=lambda: False, translate=_text):
         """Run only in the host's existing cancellable job executor."""
         if self.refresh is None:
             raise TrustError('No signed-renewal provider is configured.')
@@ -126,7 +133,7 @@ class TrustController:
             raise InterruptedError('Renewal check cancelled.')
         if time.monotonic() >= deadline:
             raise TrustError('Renewal wait exceeded its time budget. Any already accepted permission remains available.')
-        return self.status_text()
+        return self.status_text(translate=translate)
 
     def check_repository(self, repository, *, cancelled=lambda: False):
         if self.updates is None:
@@ -143,11 +150,12 @@ class TrustController:
                                      reviewed_release=release, cancelled=cancelled)
 
 
-def release_text(release):
+def release_text(release, *, translate=_text):
+    t = translate
     return '\n'.join((
-        f'Product: {release.product}', f'Channel: {release.channel}',
-        f'Version: {release.version}; build {release.build}',
-        f'Source commit: {release.source_commit}', f'Data schema: {release.data_schema}',
-        f'Target: {release.target}', f'Bytes: {release.length}',
-        f'Package SHA256: {release.sha256}', '', release.notes,
-        '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.'))
+        t('Product: {value}', value=release.product), t('Channel: {value}', value=release.channel),
+        t('Version: {version}; build {build}', version=release.version, build=release.build),
+        t('Source commit: {value}', value=release.source_commit), t('Data schema: {value}', value=release.data_schema),
+        t('Target: {value}', value=release.target), t('Bytes: {value}', value=release.length),
+        t('Package SHA256: {value}', value=release.sha256), '', release.notes,
+        '', t('This action prepares the verified package. It does not interrupt open work or replace the running application.')))

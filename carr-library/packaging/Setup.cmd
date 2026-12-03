@@ -12,7 +12,7 @@ if not exist "%~dp0runtime\python.exe" (
   pause
   exit /b 1
 )
-"%~dp0runtime\python.exe" -I -B -X utf8 "%~dp0tools\native-setup\setup_local_native.py" --interactive --language uk %*
+"%~dp0runtime\python.exe" -I -B -X utf8 "%~dp0tools\windows-prerequisite\setup_windows_prerequisite.py" --interactive --language uk %*
 set "CARR_NATIVE_SETUP_EXIT=%ERRORLEVEL%"
 if "%CARR_NATIVE_SETUP_EXIT%"=="3010" (
   pause

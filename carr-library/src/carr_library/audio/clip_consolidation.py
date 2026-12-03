@@ -290,7 +290,9 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
         admission = broker.reserve(request,
             operation_id=operation_id or 'studio:' + digest(str(root))[:32],
             cancelled=cancelled, timeout=60)
-    with admission as lease:
+    with admission as lease, ExitStack() as resources:
+        if lease is not None:
+            resources.enter_context(audio.ffmpeg_thread_budget(lease.request.cpu_slots))
         stopping = lease.cancelled if lease is not None else cancelled
         def check():
             check_cancelled(stopping)

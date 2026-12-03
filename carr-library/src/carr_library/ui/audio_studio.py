@@ -843,6 +843,7 @@ class AudioStudioDialog:
         self.controls.append(self.voice)
         voice_row.Add(self.voice, 1, wx.RIGHT, 8)
         self._button(script_page, voice_row, 'Reload local voices', self.reload_voices)
+        self._button(script_page, voice_row, 'Set up Ukrainian voices...', self.setup_ukrainian_voices)
         script_layout.Add(voice_row, 0, wx.EXPAND | wx.ALL, 5)
         self.language = self._text(script_page, script_layout, 'Language code, for example uk, sk or en', controller.language)
         script_layout.Add(wx.StaticText(script_page, label=_studio_text(self, 'Editable narration or dialogue script')), 0, wx.ALL, 5)
@@ -882,8 +883,9 @@ class AudioStudioDialog:
 
         prod_layout = wx.BoxSizer(wx.VERTICAL)
         self.output = self._text(production_page, prod_layout, 'Audio output folder', str(controller.output_dir or ''))
-        output_row = wx.BoxSizer(wx.HORIZONTAL)
+        output_row = wx.WrapSizer(wx.HORIZONTAL)
         self._button(production_page, output_row, 'Choose output folder', self.choose_output)
+        self._button(production_page, output_row, 'Set up local audio...', self.setup_local_audio)
         self._button(production_page, output_row, 'Choose FFmpeg executable', self.choose_ffmpeg)
         self._button(production_page, output_row, 'Output format and stems...', self.choose_audio_output)
         prod_layout.Add(output_row, 0, wx.ALL, 5)
@@ -2058,6 +2060,32 @@ class AudioStudioDialog:
                 self.output.SetValue(dialog.GetPath())
         finally:
             dialog.Destroy()
+
+    def setup_local_audio(self, event=None):
+        try:
+            from .local_component_setup import launch_component_setup
+            process = getattr(self, '_audio_setup_process', None)
+            if process is not None and process.poll() is None:
+                self._message(_studio_text(self, 'Audio setup is already open. Use its separate window to continue.'), focus=True)
+                return
+            self._audio_setup_process = launch_component_setup('audio')
+            self._message(_studio_text(self,
+                'Audio setup is open in a separate window. Review its plan and type YES to continue. After setup finishes, reopen Audio Studio.'), focus=True)
+        except (OSError, ValueError, RuntimeError) as error:
+            self._error(error)
+
+    def setup_ukrainian_voices(self, event=None):
+        try:
+            from .local_component_setup import launch_component_setup
+            process = getattr(self, '_voice_setup_process', None)
+            if process is not None and process.poll() is None:
+                self._message(_studio_text(self, 'Ukrainian voice setup is already open. Use its separate window to continue.'), focus=True)
+                return
+            self._voice_setup_process = launch_component_setup('ukrainian_voices', library_root=self.controller.private_root)
+            self._message(_studio_text(self,
+                'Ukrainian voice setup is open in a separate window. Review its plan and type YES to continue. After setup finishes, choose Reload local voices.'), focus=True)
+        except (OSError, ValueError, RuntimeError) as error:
+            self._error(error)
 
     def choose_ffmpeg(self, event=None):
         wx = self.wx

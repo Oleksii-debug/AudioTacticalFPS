@@ -156,3 +156,36 @@ def test_unchanged_source_is_visible_not_qualified(language):
     result = quality.collect_review(rows, language)
     assert result['cases'][0]['unchanged_source'] is True
     assert result['linguistic_quality'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('case_id,token', [('Q023', 'QX-17'), ('Q024', 'A_B-09')])
+@pytest.mark.parametrize('frame', (
+    '{}.txt', '/folder/{}', 'https://example.invalid/{}', '{}@example.invalid',
+    '{}://example.invalid', '{}\\file', '{}\u0301', '\u0301{}',
+    '{}\u200d', '\u200b{}', '{}\u2011rest', '{}.other', 'prefix.{}',
+    '{}:suffix', '{}.//rest', '{}$suffix', '{}+suffix',
+))
+def test_exact_identifier_rejects_embedded_or_mutated_tokens(language, case_id, token, frame):
+    rows = sections(language)
+    paragraph = first_paragraph(rows, case_id)
+    paragraph['translated'] = paragraph['translated'].replace(token, frame.format(token))
+    report = quality.collect_review(rows, language)
+    item = next(row for row in report['cases'] if row['id'] == case_id)
+    assert item['exact_tokens'] == {token: False}
+    assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('case_id,token', [('Q023', 'QX-17'), ('Q024', 'A_B-09')])
+@pytest.mark.parametrize('frame', ('{}', 'Read {} now.', 'Read ({}).', '«{}»',
+    'Read [{}].', '{}: label', 'Read {}.', 'Read {}!', 'Read {}?',
+    'Read `{}` now.', 'Read {}\t now.', 'Read {}\n now.'))
+def test_standalone_exact_identifier_in_normal_prose(language, case_id, token, frame):
+    rows = sections(language)
+    paragraph = first_paragraph(rows, case_id)
+    paragraph['translated'] = frame.format(token)
+    report = quality.collect_review(rows, language)
+    item = next(row for row in report['cases'] if row['id'] == case_id)
+    assert item['exact_tokens'] == {token: True}
+    assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'

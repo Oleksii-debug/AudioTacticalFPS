@@ -1,10 +1,9 @@
-"""Real filesystem/ZIP delivery checks with explicitly synthetic, nonexecuted payloads."""
+"""Exact local reconstruction and transfer refusal with nonexecuted fixture bytes."""
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import subprocess
-import zipfile
 
 import pytest
 
@@ -59,17 +58,13 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
-def test_delivery_copies_exact_observed_bytes_without_mutating_inputs(prepared):
+def test_delivery_refuses_local_only_runtime_without_mutating_inputs(prepared):
     bundle, evidence, commit, output = prepared
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
-    package.deliver(*prepared)
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance is not established"):
+        package.deliver(*prepared)
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
-    assert (output / "windows-qualification.json").read_bytes() == (evidence / "qualification.json").read_bytes()
-    application = next(output.glob("*-Application-*.zip"))
-    with zipfile.ZipFile(application) as archive:
-        for relative in package.METADATA:
-            assert archive.read("Universal-Research-Library/" + relative) == (evidence / relative).read_bytes()
-        assert archive.read("Universal-Research-Library/bundle-manifest.json") == (evidence / "bundle-manifest.json").read_bytes()
+    assert not output.exists()
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
@@ -127,18 +122,28 @@ def test_changed_executable_is_not_adapted_or_published(prepared):
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
-def test_receipt_is_captured_before_private_archive_publication(prepared, monkeypatch):
+def test_receipt_is_captured_before_local_reconstruction(prepared, monkeypatch):
     bundle, evidence, commit, output = prepared
     original = (evidence / "qualification.json").read_bytes()
     load = package.module
-    delivery = load("create_delivery")
-    create = delivery.create_delivery
+    verifier = load("install_windows")
+    verify = verifier.verify
+    stages = []
 
-    def mutate_after_validation(*args, **kwargs):
-        (evidence / "qualification.json").write_bytes(b'{"status":"FAIL"}')
-        return create(*args, **kwargs)
+    def mutate_after_validation(root, **kwargs):
+        result = verify(root, **kwargs)
+        if root != bundle:
+            stages.append(root)
+            (evidence / "qualification.json").write_bytes(b'{"status":"FAIL"}')
+        return result
 
-    monkeypatch.setattr(delivery, "create_delivery", mutate_after_validation)
-    monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
-    package.deliver(*prepared)
-    assert (output / "windows-qualification.json").read_bytes() == original
+    monkeypatch.setattr(verifier, "verify", mutate_after_validation)
+    monkeypatch.setattr(package, "module", lambda name: verifier if name == "install_windows" else load(name))
+    result = package.verify_local(bundle, evidence, commit)
+    assert len(stages) == 1
+    assert result["status"] == "VERIFIED_LOCAL_RECONSTRUCTION"
+    assert result["windows_receipt_sha256"] == hashlib.sha256(original).hexdigest()
+    assert result["installed_execution"] == "NOT_RUN"
+    assert result["transfer_clearance"] == "NOT_ESTABLISHED"
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))

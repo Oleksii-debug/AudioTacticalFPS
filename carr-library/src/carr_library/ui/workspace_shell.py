@@ -18,6 +18,11 @@ from .studio_dialog_language import dialog_translator
 _SHELL_UK = {
     'Citation processor attribution. ': 'Відомості про процесор цитування. ',
     'Library and research topic': 'Бібліотека й тема дослідження',
+    'New library': 'Нова бібліотека',
+    'Library name': 'Назва бібліотеки',
+    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+    'Rename library': 'Перейменувати бібліотеку',
+    'Describe library': 'Опис бібліотеки',
     'Open selected scope': 'Відкрити вибрану бібліотеку або тему',
     'Refresh libraries and topics': 'Оновити бібліотеки й теми',
     'Library operation status': 'Стан операцій бібліотеки',

@@ -38,7 +38,7 @@ def configure(view):
 
 
 @pytest.fixture
-def view(tmp_path):
+def view(tmp_path, request):
     root = tmp_path / 'library'
     root.mkdir()
     state = SimpleNamespace(document=NarrationController(NarrationStore(root),
@@ -65,18 +65,29 @@ def view(tmp_path):
         return state.document.autosave()
     cancel = Event()
     worker = ReaderWorker(cancel)
-    parent, wx = Widget(), native()
+    language = getattr(request, 'param', 'en')
+    language, depth = language if isinstance(language, tuple) else (language, 0)
+    root_parent = parent = Widget()
+    root_parent.ui_language = language
+    for _ in range(depth):
+        owner, parent = parent, Widget(parent)
+        parent.GetParent = lambda owner=owner: owner
+    class TitledDialog(Widget):
+        def __init__(self, *args, title='', **kwargs):
+            super().__init__(*args, **kwargs)
+            self.title = title
+    wx = native(TitledDialog)
     dialog = ui.create_speech_preparation(parent, capture=capture, apply=apply, undo=undo,
         guard=guard, run=worker, cancel=cancel, wx_module=wx)
     result = SimpleNamespace(root=root, state=state, cancel=cancel, worker=worker, parent=parent,
-        wx=wx, dialog=dialog, capture=capture, apply=apply, undo=undo, guard=guard)
+        wx=wx, dialog=dialog, capture=capture, apply=apply, undo=undo, guard=guard, language=language)
     try:
         yield result
     finally:
         worker.close()
         dialog.Destroy()
-        if not parent.destroyed:
-            parent.Destroy()
+        if not root_parent.destroyed:
+            root_parent.Destroy()
 
 
 def review(view):
@@ -359,3 +370,107 @@ def test_current_normalized_revision_and_undo_survive_complete_backup(tmp_path):
     ui.undo_speech(reopened, applied, applied)
     assert reopened.pending_text == 'Original 12 kg\r\n'
     assert reopened.project.original_text == 'Original 12 kg\r\n'
+
+
+@pytest.mark.parametrize('view', ['en', 'uk', ('uk', 2)], indirect=True)
+def test_current_native_form_inherits_locale_without_selecting_speech_rules(view):
+    dialog, language = view.dialog, view.language
+    before = encode_project(view.state.document.project)
+    assert dialog.title == ('Підготовка копії для мовлення' if language == 'uk' else 'Prepare reading copy for speech')
+    assert dialog.mode.GetSelection() == 0 and dialog.locale.GetSelection() == 0
+    assert dialog.scope.GetSelection() == 0
+    assert all(not control.GetValue() for control in dialog.expansions.values())
+    assert all(control.GetSelection() == 0 for control in dialog.structures.values())
+    assert dialog.options(dialog.form()) == SpeechOptions()
+    assert dialog.buttons['preview'].GetName() == ('Попередній перегляд' if language == 'uk' else 'Preview')
+    assert dialog.buttons['apply'].GetName() == ('Застосувати перевірений текст' if language == 'uk' else 'Apply reviewed text')
+    assert dialog.before.GetName() == ('Точний виділений текст джерела' if language == 'uk' else 'Exact selected source')
+    assert dialog.after.GetName() == ('Запропонований текст для читання' if language == 'uk' else 'Proposed reading text')
+    if language == 'uk':
+        assert dialog.mode.choices == ['Дослівно — точний текст', 'Явні правила мовлення']
+        assert dialog.locale.choices == ['Виберіть мовний варіант', 'Українська — uk-UA', 'Англійська — en-US']
+        assert dialog.scope.choices == ['Уся копія для читання', 'Поточний виділений уривок']
+        assert '200 000' in dialog.status.value and '5 000' in dialog.status.value
+    else:
+        assert dialog.mode.choices == ['Verbatim — exact source', 'Explicit speech rules']
+        assert '200,000' in dialog.status.value and '5,000' in dialog.status.value
+    assert encode_project(view.state.document.project) == before
+    assert not view.state.applied and not view.worker.future
+
+
+@pytest.mark.parametrize('view', ['en', 'uk'], indirect=True)
+def test_localized_choices_keep_exact_wire_values(view):
+    dialog = view.dialog
+    dialog.mode.SetSelection(1)
+    dialog.locale.SetSelection(2)
+    dialog.scope.SetSelection(1)
+    dialog.numbers.SetSelection(1)
+    dialog.decimal.SetSelection(2)
+    dialog.date_format.SetSelection(1)
+    dialog.expansions['numbers'].SetValue(True)
+    dialog.expansions['symbols'].SetValue(True)
+    dialog.structures['headings'].SetSelection(1)
+    dialog.structures['code'].SetSelection(2)
+    options = dialog.options(dialog.form())
+    assert options == SpeechOptions(mode='speech', locale='en-US', number_style='digits',
+        decimal_mark=',', date_format='locale', numbers=True, symbols=True, headings='read', code='skip')
+    dialog.locale.SetSelection(1)
+    assert dialog.options(dialog.form()).locale == 'uk-UA'
+    dialog.mode.SetSelection(0)
+    assert dialog.options(dialog.form()) == SpeechOptions()
+
+
+@pytest.mark.parametrize('view', ['en', 'uk'], indirect=True)
+def test_preview_notices_translate_only_for_display_and_reviewed_apply_stays_exact(view):
+    from carr_library.reader.speech_normalization import validate_preview
+    source = '😀 outside\r\n21 кг; 007; outside 12.'
+    passage = '21 кг; 007'
+    first = source.index(passage)
+    view.state.document.project = new_project(source, title='Title {opaque} & name')
+    view.state.document.pending_text = source
+    view.state.selection = (first, first + len(passage))
+    dialog = view.dialog
+    dialog.mode.SetSelection(1)
+    dialog.locale.SetSelection(1)
+    dialog.scope.SetSelection(1)
+    dialog.expansions['numbers'].SetValue(True)
+    dialog.expansions['units'].SetValue(True)
+    dialog.on_change()
+    dialog.on_preview()
+    view.worker.drain()
+    proposal = dialog.proposal
+    assert proposal is not None and proposal.result.text == 'двадцять один кілограм; 007'
+    notice = 'An ambiguous, leading-zero or out-of-range number was kept literally.'
+    assert proposal.result.notices == (notice,)
+    assert validate_preview(proposal.result) is proposal.result
+    assert dialog.before.value == passage and dialog.after.value == proposal.result.text
+    assert view.state.document.pending_text == source and not view.state.applied
+    if view.language == 'uk':
+        assert 'збережено дослівно' in dialog.status.value and notice not in dialog.status.value
+    else:
+        assert notice in dialog.status.value
+    dialog.on_apply()
+    expected = source[:first] + proposal.result.text + source[first + len(passage):]
+    assert view.state.document.pending_text == expected and view.state.applied == 1
+    assert view.state.document.project.original_text == source
+    assert proposal.result.notices == (notice,) and validate_preview(proposal.result) is proposal.result
+    assert ('Чернетку для відновлення збережено.' if view.language == 'uk'
+            else 'Recovery draft saved.') in dialog.status.value
+    dialog.on_undo()
+    assert view.state.document.pending_text == source and view.state.undone == 1
+
+
+@pytest.mark.parametrize('view', ['en', 'uk'], indirect=True)
+def test_localized_apply_still_rejects_a_semantically_rebound_proposal(view):
+    review(view)
+    dialog, before = view.dialog, encode_project(view.state.document.project)
+    result = dialog.proposal.result
+    dialog.proposal = replace(dialog.proposal,
+        result=replace(result, options=replace(result.options, number_style='digits')))
+    dialog.on_apply()
+    assert not view.state.applied and encode_project(view.state.document.project) == before
+    assert ('більше не відповідає вибраним правилам' if view.language == 'uk'
+            else 'no longer matches the selected rules') in dialog.status.value
+    raw = 'Engine {unknown} & <path> reported unexpected bytes.'
+    dialog.report(raw)
+    assert dialog.status.value == raw

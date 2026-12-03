@@ -124,6 +124,75 @@ def test_real_two_archive_roundtrip_preserves_exact_manifest_and_trusted_install
     no_staging(tmp_path)
 
 
+def include_model(bundle):
+    """Seal inert model bytes plus the actual notice; this never runs inference."""
+    model = {"model_optimized.onnx": b"SYNTHETIC NEVER-EXECUTED ONNX\n",
+             "README.md": b"Synthetic transfer fixture, not a qualified model.\n"}
+    manifest_path = bundle / delivery.MANIFEST
+    manifest = json.loads(manifest_path.read_bytes())
+    additions = {"models/minilm/" + name: raw for name, raw in model.items()}
+    additions["models/minilm-manifest.json"] = json.dumps({
+        "fixture": True, "hashes": {name: sha(raw) for name, raw in model.items()}
+    }).encode("utf-8")
+    additions["models/MODEL_LICENSE.txt"] = (ROOT / "packaging/MODEL_LICENSE.txt").read_bytes()
+    for name, raw in additions.items():
+        target = bundle / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        manifest["files"][name] = sha(raw)
+    manifest["bundled_model"] = True
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    return additions
+
+
+def test_semantic_profile_archive_keeps_model_manifest_and_current_notice(bundle, tmp_path):
+    selected = include_model(bundle)
+    original = (bundle / delivery.MANIFEST).read_bytes()
+    report = create(bundle, tmp_path)
+    app, source = paths(report)
+    checked = delivery.verify_archives(app, source, original, COMMIT)
+    assert checked["application"]["sha256"] == report["archives"]["application"]["sha256"]
+    with zipfile.ZipFile(app) as archive:
+        for name, raw in selected.items():
+            assert archive.read(delivery.PREFIX + name) == raw
+        assert archive.read(delivery.PREFIX + delivery.MANIFEST) == original
+        assert not any(name.startswith(delivery.PREFIX + root)
+                       for name in archive.namelist() for root in ("native-runtime/", "audio-runtime/"))
+    assert (bundle / delivery.MANIFEST).read_bytes() == original
+    no_staging(tmp_path)
+
+
+@pytest.mark.parametrize("missing", ["models/minilm/model_optimized.onnx",
+                                     "models/minilm-manifest.json", "models/MODEL_LICENSE.txt"])
+def test_model_flag_and_coherent_hashes_cannot_hide_missing_required_payload(bundle, tmp_path, missing):
+    include_model(bundle)
+    path = bundle / delivery.MANIFEST
+    manifest = json.loads(path.read_bytes())
+    (bundle / missing).unlink()
+    manifest["files"].pop(missing)
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match="bundled model"):
+        create(bundle, tmp_path)
+    assert path.read_bytes() == original
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+@pytest.mark.parametrize("flag,message", [("bundled_native_runtime", "native runtime"),
+                                         ("bundled_audio_runtime", "Audio runtime")])
+def test_included_semantic_model_does_not_authorize_restricted_runtime_transfer(bundle, tmp_path, flag, message):
+    include_model(bundle)
+    path = bundle / delivery.MANIFEST
+    manifest = json.loads(path.read_bytes())
+    manifest[flag] = True
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        create(bundle, tmp_path)
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
 @pytest.mark.parametrize("fields,payload", [
     ({"bundled_audio": True}, None),
     ({"bundled_audio_runtime": True}, None),

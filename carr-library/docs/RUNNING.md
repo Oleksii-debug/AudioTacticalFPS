@@ -7,21 +7,49 @@ reference. Unknown printed page numbers remain explicitly unknown.
 
 This is a development build. Windows and NVDA acceptance are recorded separately
 from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+The standard Windows installer contains the reviewed Python, OCR and MiniLM
+payloads with their notices. Supplemental Microsoft DLLs and FFmpeg are not
+included in the transferable installer. Separately prepared local runtimes keep
+their own terms and are not authorized for redistribution by this package.
 
 ## Windows offline package
 
-The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+For the standard delivery, extract the downloaded package, open
+**ResonanceSetup.exe**, and follow its Windows setup wizard. It installs for the
+current user and creates **Resonance**, **Repair Resonance** and **Uninstall
+Resonance** entries in the Start menu. Open **Resonance** for normal use.
+If setup reports a missing Microsoft Visual C++ x64 prerequisite, install or
+repair it from the Microsoft address shown in that same dialog and run the
+same **ResonanceSetup.exe** again. This refusal happens before creating the
+application environment or changing the managed program folder. Python,
+dependency wheels, OCR models and MiniLM are already included; normal
+installation and startup do not download them.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
+The Windows x64 package targets CPython 3.11. The complete package includes its
+own Python runtime and uses only included, hash-checked wheels, without a
+package index. The smaller wheel-only variant requires CPython 3.11 through
+the Windows `py` launcher; its manifest identifies whether Python is included.
+
+For the separate portable two-archive delivery, extract both Application and
+Sources ZIPs into the same new destination before running any command. When
+it includes **Setup.cmd**, run it first. It uses the included Python, checks
+the installed Microsoft Visual C++ x64 runtime, and asks for **YES** before
+downloading the pinned official installer when needed. Review Microsoft's
+license and Windows elevation prompt. It then starts **Install.cmd** from
+the extracted package; if Windows requests a restart, restart and run
+**Setup.cmd** again. See [Windows prerequisite setup](WINDOWS_PREREQUISITE_SETUP.md).
+
+**SetupLocalNative.cmd** is the separate private prepared-copy route for a
+package without `native-runtime`. It uses the included Python, explains the
+two small pinned downloads and asks for **YES**.
+It prepares a complete local copy in a new folder and prints that folder's
+**Install.cmd** path. Continue installation from the new copy. The extracted
+source package and existing research data remain unchanged. The setup command
+also accepts exact previously downloaded inputs; see
+[local native setup](LOCAL_NATIVE_SETUP.md).
+
+After portable installation, open **ResearchLibrary.exe** when included, or
+**ResearchLibrary.cmd**. The CMD terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
@@ -29,9 +57,14 @@ When OCR is included, the checks also recognize a generated test image.
 These checks do not change your research data.
 
 The launchers require the installation-complete marker created after all install
-checks succeed. If installation fails or is interrupted, extract the package to
-a fresh program folder and run `Install.cmd` there. Keep research data in its
-existing separate location; the installer does not overwrite an environment.
+checks succeed. After an interrupted portable installation, extract both archives
+to a fresh program folder and complete **Setup.cmd** when included. If using the
+separate **SetupLocalNative.cmd** route, run **Install.cmd** from the new prepared
+copy it reports. Keep research data in
+its existing separate location; the installer does not overwrite an environment.
+For a managed installation, use **Repair Resonance** or the same verified
+**ResonanceSetup.exe** and read any retained-file or recovery message before
+choosing a different program folder.
 
 A private complete package may include the verified Microsoft C++ runtime
 supplement required by wxPython and ONNX Runtime. Its original licenses and
@@ -53,8 +86,13 @@ library data and backup/restore destinations inside that folder, including paths
 that resolve there through an alias or junction. Existing saved library locations
 use the same check. Choose a separate location for your research and backups.
 
-To uninstall, close the application and check your selected library, backup and
-export locations first. Earlier builds may have allowed research or backups
+For a standard installation, close the application and use **Uninstall
+Resonance** from the Start menu or Windows installed-app settings. Repair and
+uninstall retain external research libraries and preserve changed or foreign
+program files in the reported recovery location.
+
+For a portable installation, close the application and check your selected
+library, backup and export locations first. Earlier builds may have allowed research or backups
 inside the extracted program folder. Copy any such personal files to a separate
 location and verify the copy before deleting that program folder. Never delete
 a folder containing your only research copy. The application does not silently
@@ -62,14 +100,24 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
-external destination. Only explicit confirmation starts preparation. This flow
-keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+The transfer archive excludes the FFmpeg runtime. Open **Audio Studio →
+Production → Set up local audio** or run **SetupLocalAudio.cmd** to review the
+current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new external
+destination. Only explicit confirmation starts preparation. This flow keeps the
+installation seal and library unchanged and downloads no voices or models.
+After verification, the normal desktop and CMD flows remember the runtime for
+future launches. Reopen Audio Studio or restart the application to use it, and
+retain the whole runtime directory with its notices. If saving the selection
+fails, or the Python helper was run without `--activate`, use **Choose FFmpeg
+executable** to select the reported executable for the current session.
+See [local audio setup](LOCAL_AUDIO_SETUP.md).
+
+For Ukrainian speech, first select your library, then open **Audio Studio →
+Script → Set up Ukrainian voices**. The separate setup window shows the exact
+library, downloads and new voice directory before asking for **YES**. The same
+flow is available through **SetupUkrainianVoices.cmd**. After completion, refresh
+the available voices and explicitly select Lada, Mykyta or Tetiana. The installed
+files support subsequent offline reading. See [Ukrainian voices](UKRAINIAN_VOICES.md).
 
 ## Installation from a source checkout
 

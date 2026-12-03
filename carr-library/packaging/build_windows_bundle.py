@@ -852,7 +852,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "Setup.cmd"):
+                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd", "Setup.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -864,14 +864,34 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
-        # The prerequisite helper contains only first-party source. Microsoft's
-        # installer is acquired on the end user's machine after confirmation.
+        # Ship the local native preparation tools as source only. The optional
+        # Microsoft DLLs are acquired by the account holder on their computer;
+        # neither those DLLs nor the temporary setup wheel enter this bundle.
+        shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
         native_setup = staged / "tools" / "native-setup"
-        native_setup.mkdir(parents=True)
-        shutil.copyfile(regular(HERE / "setup_local_native.py"),
-                        native_setup / "setup_local_native.py")
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native.py", "prepare_native_runtime.py", "add_native_runtime.py",
+                     "install_windows.py", "setup-dependencies.json"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_setup / "native-runtime" / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
                         staged / "LOCAL_NATIVE_SETUP.txt")
+        # Preserve the official system-prerequisite route in its own source
+        # namespace. The private prepared-copy helper above keeps its contract.
+        windows_prerequisite = staged / "tools" / "windows-prerequisite"
+        windows_prerequisite.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_windows_prerequisite.py"),
+                        windows_prerequisite / "setup_windows_prerequisite.py")
+        shutil.copyfile(regular(HERE.parent / "docs" / "WINDOWS_PREREQUISITE_SETUP.md"),
+                        staged / "WINDOWS_PREREQUISITE_SETUP.txt")
+        voice_setup = staged / "tools" / "ukrainian-voices"
+        voice_setup.mkdir(parents=True)
+        for name in ("setup_ukrainian_voices.py", "prepare_piper_voice.py", "piper-windows.lock.json"):
+            shutil.copyfile(regular(HERE / name), voice_setup / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES.md"),
+                        staged / "UKRAINIAN_VOICES.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
