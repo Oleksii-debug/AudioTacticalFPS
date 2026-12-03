@@ -115,14 +115,16 @@ def validate_plan(core, core_sha256, target_raw, target_sha256, native_raw, nati
     native = _decode(native_raw)
     expected_native = dict(schema=1, target="Windows x64", use_scope="private-local-installation",
                            source_lock_sha256=SOURCE_LOCK_SHA256, files=native_files)
-    if type(native.get("schema")) is not int or native != expected_native:
+    if (type(native.get("schema")) is not int
+            or json.dumps(native, sort_keys=True) != json.dumps(expected_native, sort_keys=True)):
         raise ValueError("The native manifest exceeds the original eight files and retained notices.")
     expected = dict(document, files=dict(files), bundled_native_runtime=True)
     expected.setdefault("bundled_ocr", False)
     expected["files"].update({"native-runtime/" + name: checksum for name, checksum in
                              dict(native_files, **{"native-manifest.json": native_sha256}).items()})
     target = _decode(target_raw)
-    if type(target.get("schema")) is not int or target != expected:
+    if (type(target.get("schema")) is not int
+            or json.dumps(target, sort_keys=True) != json.dumps(expected, sort_keys=True)):
         raise ValueError("Only the exact nine-file native supplement may augment the transferred core.")
     return dict(core=core, core_sha256=core_sha256, core_manifest=document,
                 target_raw=target_raw, target_sha256=target_sha256, target_manifest=target,
@@ -251,7 +253,8 @@ def prepare(core, core_sha256, target_manifest, target_sha256, native_manifest, 
     original = _setup(plan)
     original._require_windows(plan["core"])
     output = _new_path(output)
-    root = maintenance.location(root)
+    root = _directory(maintenance.location(root))
+    maintenance.digest(setup_sha256)
     if any(_overlap(output, value) for value in (plan["core"], root)):
         raise ValueError("Prepare a new temporary bundle outside the core and installed application.")
     with maintenance.installation_lease(root, exclusive=True, owner=owner):
@@ -338,8 +341,15 @@ def main(argv=None):
         return reuse(args.request)
     output = _new_path(args.output)
     result_path = _new_path(args.result, parent=output.parent)
-    cancel_path = _new_path(args.cancel_file, parent=output.parent)
-    for protected in (Path(args.core).absolute(), maintenance.location(args.root)):
+    cancel_path = Path(args.cancel_file).absolute()
+    if _directory(cancel_path.parent) != output.parent:
+        raise ValueError("The cancellation request must share the owned control parent.")
+    cancel_path = output.parent / cancel_path.name
+    if os.path.lexists(cancel_path) and maintenance.read(cancel_path, 32) != b"cancel\n":
+        raise ValueError("The early cancellation request changed.")
+    if len({output, result_path, cancel_path}) != 3:
+        raise ValueError("Use three distinct preparation and control paths.")
+    for protected in (_directory(args.core), _directory(maintenance.location(args.root))):
         if any(_overlap(path, protected) for path in (output, result_path, cancel_path)):
             raise ValueError("Temporary setup control paths overlap protected application files.")
     parent_info = maintenance.plain(output.parent, directory=True)
