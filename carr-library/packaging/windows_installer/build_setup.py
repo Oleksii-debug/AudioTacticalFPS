@@ -9,7 +9,6 @@ runtime dependency resolution occurs here.
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext
 import hashlib
 import importlib.util
 import json
@@ -75,6 +74,20 @@ def application_version(bundle):
     return version
 
 
+def _verify_signed_launcher(bundle, source_commit, profile, profile_path):
+    """Reuse source-bound launcher admission before copying or sealing anything."""
+    builder = load('resonance_signed_launcher_admission', ROOT / 'packaging/build_windows_bundle.py')
+    _, raw = builder.verify_native_launcher(
+        bundle, source_commit, receipt_name='native-launcher-build.json',
+        launcher_signing_profile=profile_path)
+    receipt = json.loads(raw, object_pairs_hook=maintenance.unique)
+    if (type(receipt) is not dict or receipt.get('schema') != 2
+            or receipt.get('release_status') != 'authenticode-verified-candidate'
+            or type(receipt.get('authenticode')) is not dict
+            or receipt['authenticode'].get('profile') != authenticode.public_profile(profile)):
+        raise ValueError('Signed setup requires the selected publisher on its source-bound launcher.')
+
+
 def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundle=False,
             signing_profile=None):
     profile = authenticode.load_profile(signing_profile) if signing_profile is not None else None
@@ -84,6 +97,8 @@ def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundl
             pass
     bundle = Path(bundle).absolute()
     document = maintenance.bundle(bundle, manifest_sha256, allow_installed=installed_bundle)
+    if profile is not None:
+        _verify_signed_launcher(bundle, document['source_commit'], profile, signing_profile)
     version = application_version(bundle)
     output = outside_repository(output)
     maintenance.plain(output.parent, directory=True)
@@ -180,9 +195,12 @@ def compile_setup(output, *, iscc, toolchain_receipt):
         if any(cache.iterdir()) or os.path.lexists(output / 'compiled'):
             raise ValueError('Use a new signed build directory; no prior executable or signature is reused.')
         arguments = authenticode.compiler_arguments(profile)
-    with (authenticode.verified_tool(profile) if signed else nullcontext()):
-        subprocess.run([str(iscc), '/Qp', *arguments, str(output / 'ResonanceSetup.iss')],
-                       check=True, cwd=output, timeout=900, stdin=subprocess.DEVNULL)
+    command = [str(iscc), '/Qp', *arguments, str(output / 'ResonanceSetup.iss')]
+    if signed:
+        with authenticode.verified_tool(profile):
+            authenticode.run_owned(command, cwd=output, timeout=900, max_output=8 * 1024**2)
+    else:
+        subprocess.run(command, check=True, cwd=output, timeout=900, stdin=subprocess.DEVNULL)
     result = output / 'compiled/ResonanceSetup.exe'
     if signed:
         # Both Inno SignTool directives completed for setup and its uninstaller.

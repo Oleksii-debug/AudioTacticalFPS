@@ -74,18 +74,22 @@ def _standard_qualification(result, receipt, commit, manifest_sha256):
         expected = receipt["authenticode"]
         if (type(evidence) is not dict
                 or set(evidence) != {"profile", "setup", "cached_setup",
-                                     "installed_uninstaller", "repaired_uninstaller"}
+                                     "installed_uninstaller", "repaired_uninstaller",
+                                     "installed_launcher", "repaired_launcher"}
                 or evidence["profile"] != expected["profile"]
                 or evidence["setup"] != expected["setup"]
-                or evidence["cached_setup"] != expected["setup"]):
+                or evidence["cached_setup"] != expected["setup"]
+                or evidence["installed_launcher"] != evidence["repaired_launcher"]):
             raise ValueError("The signed setup and installed repair copy need exact native signature evidence.")
         signing = load("owner_standard_authenticode", HERE / "windows_installer/authenticode.py")
-        for name in ("installed_uninstaller", "repaired_uninstaller"):
+        for name in ("installed_uninstaller", "repaired_uninstaller",
+                     "installed_launcher", "repaired_launcher"):
             value = evidence[name]
+            maximum = 2 * 1024**2 if name.endswith("launcher") else 32 * 1024**2
             if (type(value) is not dict or set(value) != signing.SIGNATURE_FIELDS
-                    or type(value["bytes"]) is not int or not 0 < value["bytes"] <= 32 * 1024**2
+                    or type(value["bytes"]) is not int or not 0 < value["bytes"] <= maximum
                     or value["certificate_sha256"] != expected["setup"]["certificate_sha256"]):
-                raise ValueError("Both actual uninstaller states need the selected publisher signature.")
+                raise ValueError("The installed and repaired launch entry/uninstaller need the selected publisher signature.")
             signing.validate_signature(
                 {key: item for key, item in value.items() if key not in ("sha256", "bytes")},
                 expected["profile"], checksum=value["sha256"], size=value["bytes"])
@@ -127,7 +131,7 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
         "Приватні native DLL і FFmpeg до переданого інсталятора не включені.\n"
     )
     instructions += (
-        "Підпис інсталятора, його копії для відновлення та деінсталятора перевірено у Windows.\n"
+        "Підписи інсталятора, файлу запуску програми та деінсталятора перевірено у Windows.\n"
         if receipt["authenticode_verified"] else
         "Інсталятор не має підтвердженого Authenticode-підпису.\n"
     )

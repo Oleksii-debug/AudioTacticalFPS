@@ -282,7 +282,17 @@ def _installed_signatures(root, context):
     uninstaller = signing.verify(root / 'unins000.exe', profile)
     if uninstaller['certificate_sha256'] != original['certificate_sha256']:
         raise RuntimeError('The installed uninstaller has a different publisher certificate.')
-    return cached, uninstaller
+    launcher = signing.verify(root / 'app/ResearchLibrary.exe', profile)
+    raw = signing.maintenance.read(root / 'app/native-launcher-build.json', 1024 * 1024)
+    receipt = json.loads(raw, object_pairs_hook=signing.maintenance.unique)
+    if (launcher['certificate_sha256'] != original['certificate_sha256']
+            or type(receipt) is not dict or receipt.get('schema') != 2
+            or receipt.get('release_status') != 'authenticode-verified-candidate'
+            or type(receipt.get('authenticode')) is not dict
+            or receipt['authenticode'].get('profile') != signing.public_profile(profile)
+            or receipt['authenticode'].get('launcher') != launcher):
+        raise RuntimeError('The installed launch entry differs from its signed source-bound receipt.')
+    return cached, uninstaller, launcher
 
 
 def _probe(setup, record, work, report, *, signature_context=None):
@@ -322,10 +332,11 @@ def _probe(setup, record, work, report, *, signature_context=None):
     shortcuts = inspect_shortcuts(root, report)
     signature_evidence = None
     if signature_context is not None:
-        cached, uninstaller = _installed_signatures(root, signature_context)
+        cached, uninstaller, launcher_signature = _installed_signatures(root, signature_context)
         signature_evidence = dict(profile=record['authenticode']['profile'],
                                   setup=signature_context[2], cached_setup=cached,
-                                  installed_uninstaller=uninstaller)
+                                  installed_uninstaller=uninstaller,
+                                  installed_launcher=launcher_signature)
     launcher = root / 'app/ResearchLibrary.exe'
     owned_process([launcher, '--self-test'], cwd=work,
                   log=report / 'installed-native-self-test.log', timeout=300)
@@ -392,8 +403,11 @@ def _probe(setup, record, work, report, *, signature_context=None):
     owned_process([launcher, '--check-installation'], cwd=work,
                   log=report / 'repaired-native-check.log', timeout=300)
     if signature_context is not None:
-        _, repaired = _installed_signatures(root, signature_context)
+        _, repaired, repaired_launcher = _installed_signatures(root, signature_context)
         signature_evidence['repaired_uninstaller'] = repaired
+        signature_evidence['repaired_launcher'] = repaired_launcher
+        if repaired_launcher != signature_evidence['installed_launcher']:
+            raise RuntimeError('Repair did not restore the exact signed launch entry.')
     owned_process([root / 'unins000.exe', *common,
                    '/LOG=' + str(report / 'uninstall.log')], cwd=work,
                   log=report / 'uninstall-process.log', timeout=300)

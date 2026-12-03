@@ -16,6 +16,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
+import time
 import urllib.parse
 
 HERE = Path(__file__).resolve().parent
@@ -120,6 +122,54 @@ def directives(output):
             + '\nSignToolRetryCount=0')
 
 
+def run_owned(command, *, cwd=None, env=None, timeout=120, capture=False,
+              max_output=64 * 1024):
+    """Use the existing native owner; bounded regular-file capture never uses PIPE."""
+    _windows()
+    api = maintenance._process_api()
+    command = [str(item) for item in command]
+    if type(max_output) is not int or not 0 < max_output <= 8 * 1024**2 or timeout <= 0:
+        raise ValueError('Invalid signing-process output or time budget.')
+    maximum = min(max_output, 16 * 1024) if capture else max_output
+    with tempfile.TemporaryFile(mode='w+b') as output, tempfile.TemporaryFile(mode='w+b') as errors:
+        try:
+            child = api.JobProcess(command, cwd=Path(command[0]).parent if cwd is None else cwd,
+                                   env=env, stdin_pipe=False, stdout=output, stderr=errors)
+        except api.AudioCleanupPending as error:
+            maintenance._wait_for_cleanup(error.cleanup_owner)
+            raise
+        try:
+            deadline = time.monotonic() + timeout
+            while True:
+                if any(os.fstat(stream.fileno()).st_size > maximum for stream in (output, errors)):
+                    raise ValueError('The signing process exceeded its output byte budget.')
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(command, timeout)
+                try:
+                    result = child.wait(timeout=min(remaining, .1))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            # Keep output files, SDK handle and the caller's signed-file reader
+            # until the whole native family has confirmed shutdown.
+            maintenance._close_owned_process(child, api)
+        if any(os.fstat(stream.fileno()).st_size > maximum for stream in (output, errors)):
+            raise ValueError('The signing process exceeded its output byte budget.')
+        if result:
+            detail = maintenance._bootstrap_error_tail(errors) or maintenance._bootstrap_error_tail(output)
+            raise subprocess.CalledProcessError(result, command, stderr=detail)
+        text = None
+        if capture:
+            output.seek(0)
+            raw = output.read(maximum + 1)
+            if len(raw) > maximum:
+                raise ValueError('The signing process exceeded its output byte budget.')
+            text = raw.decode('utf-8', errors='strict')
+        return subprocess.CompletedProcess(command, result, stdout=text)
+
+
 def _system_powershell():
     from ctypes import wintypes
     api = ctypes.WinDLL('kernel32', use_last_error=True)
@@ -162,13 +212,12 @@ function CertHash($certificate) {
 
 
 def _native_signature(path):
-    result = subprocess.run(
+    result = run_owned(
         [str(_system_powershell()), '-NoLogo', '-NoProfile', '-NonInteractive',
          '-Command', SIGNATURE_QUERY],
         env=dict({key: value for key, value in os.environ.items()
                   if key.upper() != 'PSMODULEPATH'}, CARR_RELEASE_SIGNED_FILE=str(path)),
-        stdin=subprocess.DEVNULL, capture_output=True, timeout=120,
-        text=True, encoding='utf-8', errors='strict', check=True)
+        capture=True, timeout=120, max_output=16 * 1024)
     if len(result.stdout.encode('utf-8')) > 16 * 1024:
         raise ValueError('Windows returned oversized signature evidence.')
     return json.loads(result.stdout, object_pairs_hook=maintenance.unique)
@@ -204,8 +253,7 @@ def verified_signature(path, profile):
             checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
             # /tw returns a warning without a timestamp. All nonzero exits,
             # including warning code 2, fail; no localized-output parsing.
-            subprocess.run([str(tool), 'verify', '/pa', '/all', '/tw', str(path)],
-                           stdin=subprocess.DEVNULL, timeout=120, check=True)
+            run_owned([str(tool), 'verify', '/pa', '/all', '/tw', str(path)], timeout=120)
             result = validate_signature(_native_signature(path), profile,
                                         checksum=checksum, size=before.st_size)
             yield result
@@ -214,6 +262,30 @@ def verified_signature(path, profile):
 def verify(path, profile):
     with verified_signature(path, profile) as result:
         return result
+
+
+def sign_file(path, profile, *, expected_sha256):
+    """Sign only the caller's admitted fresh compiler output, before sealing.
+
+    The caller keeps its original unsigned PE/source/toolchain receipt. No
+    existing sealed bundle or build receipt is rewritten by this helper.
+    """
+    _windows()
+    profile = validate_profile(profile)
+    path = Path(path).absolute()
+    before = maintenance.plain(path)
+    if not _hex(expected_sha256, 64) or not 0 < before.st_size <= 16 * 1024**3:
+        raise ValueError('The fresh unsigned compiler output differs from its admitted SHA-256.')
+    with verified_tool(profile) as tool:
+        if maintenance.sha(path) != expected_sha256:
+            raise ValueError('The fresh unsigned compiler output differs from its admitted SHA-256.')
+        command = [str(tool), 'sign', '/s', 'My']
+        if profile['certificate_store'] == 'LocalMachine':
+            command.append('/sm')
+        command += ['/sha1', profile['certificate_sha1'], '/fd', 'SHA256',
+                    '/tr', profile['timestamp_url'], '/td', 'SHA256', str(path)]
+        run_owned(command, timeout=120)
+        return verify(path, profile)
 
 
 def require_receipt_signature(path, record, profile):

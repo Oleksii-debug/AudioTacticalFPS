@@ -60,6 +60,32 @@ an explicit operator input; the repository does not choose or discover a TSA.
 RFC3161 timestamping and Windows certificate/revocation verification may use the
 network during this signing step. They do not change runtime egress behavior.
 
+## Sign the user-facing launch entry before sealing
+
+Use the same profile when assembling the complete transfer core:
+
+~~~powershell
+python -I -B -X utf8 packaging/assemble_owner_delivery.py `
+  --work C:\Release\NewSignedCoreWork `
+  --source-commit <exact-source-commit> `
+  --signing-profile C:\Release\publisher-profile.json
+~~~
+
+The existing assembler forwards this explicit profile to the native launcher
+builder and then to bundle admission **before** the core manifest is sealed.
+The launcher builder preserves its inspected unsigned PE and exact C/toolchain
+source provenance, signs only that fresh compiler output, verifies its final
+native signature, and records the final signed digest in a schema-2 receipt.
+Bundle admission requires the same profile and repeats native verification.
+The original unsigned launcher route remains available for diagnostic builds.
+
+Direct builder users supply --signing-profile to build_launcher.py and
+--launcher-signing-profile to build_windows_bundle.py. Do not sign
+ResearchLibrary.exe after it has entered a sealed core: its manifest, PE receipt
+and source-bound inventory would become inconsistent. Signed setup preparation
+requires this signed launch entry with the same selected publisher and reuses
+the full launcher source/PE/native admission before allocating setup output.
+
 ## Build the signed candidate
 
 Build the reviewed sealed core and pinned Inno 6.7.4 toolchain first. Use a new
@@ -92,7 +118,11 @@ the final setup and checks the embedded signature type, exact certificate
 selector, certificate SHA256 and timestamp certificate. It uses Windows'
 own PowerShell modules and removes an inherited PowerShell 7 module path.
 The executable and selected SDK tool remain held against mutation while
-the exact final digest/size and signature evidence are recorded.
+the exact final digest/size and signature evidence are recorded. Signed-mode
+compiler and verifier children reuse the existing native JobProcess owner;
+timeout, constructor failure and interruption retain ownership until confirmed
+cleanup. Regular-file output is checked against a byte budget while waiting;
+only bounded UTF-8 signature JSON or a bounded diagnostic tail is read.
 
 No /as option is used and a prior compiled executable/cache is refused.
 The build does not intentionally create multiple signatures. The /all check
@@ -126,9 +156,11 @@ python -I -B -X utf8 scripts/windows_standard_installer_smoke.py `
 The original setup stays retained for the whole lifecycle. All existing
 installation, shortcut, lease, recovery, repair, uninstall and user-library
 preservation gates still run. For a signed candidate the probe additionally
-verifies the exact installed repair setup and the actual uninstaller before
-and after repair. Each uninstaller must have the same publisher certificate
-as the admitted setup. A failed signature check cannot produce PASS.
+verifies the exact installed repair setup, the actual uninstaller and
+ResearchLibrary.exe before and after repair. Both executable roles must have
+the same publisher certificate as the admitted setup. The launcher must also
+match its sealed signed build receipt and retain identical bytes after repair.
+A failed signature check cannot produce PASS.
 
 The result preserves separate NVDA, unprivileged-account and native network
 trace statuses. Actual signing alone does not fill those gates.
@@ -146,7 +178,7 @@ python -I -B -X utf8 packaging/assemble_owner_delivery.py `
 
 This still requires all existing native lifecycle booleans and the exact core,
 source and setup identities. It now additionally requires the installed and
-repaired signature evidence for the signed mode. The private-runtime/FFmpeg
+repaired setup, launch-entry and uninstaller signature evidence for the signed mode. The private-runtime/FFmpeg
 transfer refusal and guarded archive publication are unchanged.
 
 ## Managed update package and final authority

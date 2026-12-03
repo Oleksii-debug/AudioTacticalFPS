@@ -58,7 +58,9 @@ def native_fields(value):
 
 
 @pytest.fixture
-def prepared(tmp_path, payload, public_profile):
+def prepared(tmp_path, payload, public_profile, monkeypatch):
+    # This fixture exercises compilation admission, not a real signed launcher.
+    monkeypatch.setattr(build, '_verify_signed_launcher', lambda *args: None)
     output = tmp_path / 'signed source fixture'
     build.prepare(payload[0], output, manifest_sha256=payload[1],
                   signing_profile=public_profile.path)
@@ -81,8 +83,8 @@ def simulated_compile(monkeypatch, prepared, *, failure=None):
 
     def command(arguments, **kwargs):
         calls.append((list(arguments), kwargs))
-        assert kwargs['stdin'] == subprocess.DEVNULL
-        assert kwargs.get('shell', False) is False and kwargs['check'] is True
+        assert kwargs['timeout'] in (120, 900)
+        assert kwargs.get('shell', False) is False
         if arguments[0] == str(prepared.compiler):
             assert arguments[-1] == str(prepared.output / 'ResonanceSetup.iss')
             assert any(arg.startswith('/S' + signing.SIGN_NAME + '=') for arg in arguments)
@@ -108,7 +110,7 @@ def simulated_compile(monkeypatch, prepared, *, failure=None):
         value['signature_type'] = 'Catalog'
     monkeypatch.setattr(build, 'os', SimpleNamespace(name='nt', path=os.path))
     monkeypatch.setattr(signing, '_windows', lambda: None)
-    monkeypatch.setattr(build.subprocess, 'run', command)
+    monkeypatch.setattr(signing, 'run_owned', command)
     monkeypatch.setattr(signing, '_native_signature', lambda path: copy.deepcopy(value))
     return calls, binary, expected
 
@@ -251,6 +253,7 @@ def test_changed_or_reused_signing_inputs_refuse_before_compiler(monkeypatch, pr
         (prepared.output / 'compiled/foreign.exe').write_bytes(b'never overwritten')
     monkeypatch.setattr(build, 'os', SimpleNamespace(name='nt', path=os.path))
     monkeypatch.setattr(build.subprocess, 'run', lambda *a, **k: pytest.fail('unadmitted compiler executed'))
+    monkeypatch.setattr(signing, 'run_owned', lambda *a, **k: pytest.fail('unadmitted signer executed'))
     with pytest.raises(ValueError):
         compile_fixture(prepared)
     assert json.loads((prepared.output / 'setup-build.json').read_bytes())['authenticode_verified'] is False
@@ -291,7 +294,9 @@ def signed_complete(complete, public_profile):
     complete.result.update(release_status=record['release_status'], authenticode_verified=True,
         authenticode=dict(profile=record['authenticode']['profile'], setup=expected,
                           cached_setup=expected, installed_uninstaller=signature(b'fixture uninstaller'),
-                          repaired_uninstaller=signature(b'fixture repaired uninstaller')))
+                          repaired_uninstaller=signature(b'fixture repaired uninstaller'),
+                          installed_launcher=signature(b'fixture source-bound launcher'),
+                          repaired_launcher=signature(b'fixture source-bound launcher')))
     complete.qualification.write_bytes(encoded(complete.result))
     complete.profile = public_profile
     return complete
@@ -365,7 +370,8 @@ def test_authenticode_does_not_provision_tuf_publisher(monkeypatch, signed_compl
     assert result['native_update'] == 'NOT_RUN'
 
 
-@pytest.mark.parametrize('state', ['missing', 'wrong-publisher', 'wrong-repair', 'no-timestamp', 'missing-gate'])
+@pytest.mark.parametrize('state', ['missing', 'wrong-publisher', 'wrong-repair', 'no-timestamp',
+                                  'missing-gate', 'missing-launcher', 'changed-launcher'])
 def test_signed_owner_delivery_requires_real_lifecycle_and_uninstaller_states(signed_complete, state):
     result = copy.deepcopy(signed_complete.result)
     if state == 'missing':
@@ -376,6 +382,10 @@ def test_signed_owner_delivery_requires_real_lifecycle_and_uninstaller_states(si
         result['authenticode']['cached_setup'] = signature(b'different cached setup')
     elif state == 'no-timestamp':
         result['authenticode']['repaired_uninstaller']['timestamp_certificate_sha1'] = None
+    elif state == 'missing-launcher':
+        del result['authenticode']['installed_launcher']
+    elif state == 'changed-launcher':
+        result['authenticode']['repaired_launcher'] = signature(b'another signed launcher')
     else:
         result['actual_uninstall'] = False
     with pytest.raises(ValueError):
@@ -436,16 +446,27 @@ def test_native_signature_ownership_survives_lifecycle_and_failure(monkeypatch, 
 
 def test_native_installed_and_repaired_checks_use_actual_paths_and_certificate(monkeypatch, public_profile, tmp_path):
     original, uninstaller = signature(b'original signed setup'), signature(b'actual uninstaller fixture')
+    launcher = signature(b'exact signed launch-entry fixture')
+    (tmp_path / 'app').mkdir()
+    (tmp_path / 'app/native-launcher-build.json').write_bytes(encoded(dict(
+        schema=2, release_status='authenticode-verified-candidate',
+        authenticode=dict(schema=1, profile=signing.public_profile(public_profile.value), launcher=launcher))))
     calls = []
     def verify(path, profile):
         calls.append(path)
-        return original if path.name == 'ResonanceSetup.exe' else uninstaller
+        return {'ResonanceSetup.exe': original, 'unins000.exe': uninstaller,
+                'ResearchLibrary.exe': launcher}[path.name]
     monkeypatch.setattr(signing, 'verify', verify)
     context = signing, public_profile.value, original
-    assert native._installed_signatures(tmp_path, context) == (original, uninstaller)
-    assert calls == [tmp_path / 'maintenance/ResonanceSetup.exe', tmp_path / 'unins000.exe']
+    assert native._installed_signatures(tmp_path, context) == (original, uninstaller, launcher)
+    assert calls == [tmp_path / 'maintenance/ResonanceSetup.exe', tmp_path / 'unins000.exe',
+                     tmp_path / 'app/ResearchLibrary.exe']
     uninstaller['certificate_sha256'] = '9' * 64
     with pytest.raises(RuntimeError, match='different publisher'):
+        native._installed_signatures(tmp_path, context)
+    uninstaller['certificate_sha256'] = original['certificate_sha256']
+    launcher['sha256'] = '8' * 64
+    with pytest.raises(RuntimeError, match='launch entry'):
         native._installed_signatures(tmp_path, context)
 
 
@@ -459,7 +480,7 @@ def test_windows_signature_query_does_not_inherit_pwsh_modules(monkeypatch, publ
     def run(arguments, **kwargs):
         calls.append((arguments, kwargs))
         return SimpleNamespace(stdout=json.dumps(expected), returncode=0)
-    monkeypatch.setattr(signing.subprocess, 'run', run)
+    monkeypatch.setattr(signing, 'run_owned', run)
     assert signing._native_signature(path) == expected
     command, options = calls[0]
     assert command[0] == str(public_profile.tool)
@@ -471,5 +492,168 @@ def test_windows_signature_query_does_not_inherit_pwsh_modules(monkeypatch, publ
     assert r"Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility" in command[-1]
     assert 'Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath' in command[-1]
     assert 'Microsoft.PowerShell.Utility\\ConvertTo-Json' in command[-1]
-    assert options['check'] is True and options['timeout'] == 120
+    assert options['capture'] is True and options['timeout'] == 120
+    assert options['max_output'] == 16 * 1024
 
+
+
+@pytest.mark.parametrize('receipt_state', ['unsigned', 'other-publisher'])
+def test_signed_setup_reuses_exact_launcher_admission_before_output(
+        monkeypatch, tmp_path, payload, public_profile, receipt_state):
+    calls = []
+    receipt = dict(schema=2, release_status='authenticode-verified-candidate',
+                   authenticode=dict(profile=signing.public_profile(public_profile.value)))
+    if receipt_state == 'unsigned':
+        receipt.update(schema=1, release_status='unsigned-private-candidate')
+    else:
+        receipt['authenticode']['profile']['certificate_sha1'] = '9' * 40
+    def admit(directory, source_commit, *, receipt_name, launcher_signing_profile):
+        calls.append((directory, source_commit, receipt_name, launcher_signing_profile))
+        return b'explicit synthetic admitted bytes', encoded(receipt)
+    original_load = build.load
+    def loader(name, path):
+        if Path(path).name == 'build_windows_bundle.py':
+            return SimpleNamespace(verify_native_launcher=admit)
+        return original_load(name, path)
+    monkeypatch.setattr(build, 'load', loader)
+    output = tmp_path / 'no signed setup'
+    with pytest.raises(ValueError, match='selected publisher'):
+        build.prepare(payload[0], output, manifest_sha256=payload[1],
+                      signing_profile=public_profile.path)
+    assert len(calls) == 1
+    assert calls[0][0] == payload[0]
+    assert calls[0][1] == json.loads((payload[0] / 'bundle-manifest.json').read_bytes())['source_commit']
+    assert calls[0][2:] == ('native-launcher-build.json', public_profile.path)
+    assert not output.exists()
+
+
+def test_direct_sign_requires_exact_unsigned_input_before_invoking_tool(
+        monkeypatch, public_profile, tmp_path):
+    binary = tmp_path / 'new compiler output.exe'
+    binary.write_bytes(b'EXPLICIT UNSIGNED COMPILER FIXTURE')
+    monkeypatch.setattr(signing, '_windows', lambda: None)
+    monkeypatch.setattr(signing, 'run_owned', lambda *a, **k: pytest.fail('wrong input was signed'))
+    with pytest.raises(ValueError, match='unsigned compiler output'):
+        signing.sign_file(binary, public_profile.value, expected_sha256='9' * 64)
+    assert binary.read_bytes() == b'EXPLICIT UNSIGNED COMPILER FIXTURE'
+
+
+def test_direct_sign_owns_selected_command_and_verifies_only_final_bytes(
+        monkeypatch, public_profile, tmp_path):
+    binary = tmp_path / 'new compiler output.exe'
+    original = b'EXPLICIT UNSIGNED COMPILER FIXTURE'
+    final = original + b'PUBLIC SIGNATURE FIXTURE'
+    binary.write_bytes(original)
+    calls = []
+    monkeypatch.setattr(signing, '_windows', lambda: None)
+    def sign(command, **kwargs):
+        assert command == [str(public_profile.tool), 'sign', '/s', 'My',
+            '/sha1', public_profile.value['certificate_sha1'], '/fd', 'SHA256',
+            '/tr', public_profile.value['timestamp_url'], '/td', 'SHA256', str(binary)]
+        assert kwargs['timeout'] == 120
+        calls.append('sign')
+        binary.write_bytes(final)
+    def verify(path, profile):
+        assert path == binary and path.read_bytes() == final
+        calls.append('verify-final')
+        return signature(final)
+    monkeypatch.setattr(signing, 'run_owned', sign)
+    monkeypatch.setattr(signing, 'verify', verify)
+    result = signing.sign_file(binary, public_profile.value, expected_sha256=digest(original))
+    assert calls == ['sign', 'verify-final']
+    assert result['sha256'] == digest(final) and result['sha256'] != digest(original)
+
+
+@pytest.mark.parametrize('failure', ['timeout', 'output'])
+def test_owned_signer_budget_failure_keeps_streams_and_tool_until_confirmed_cleanup(
+        monkeypatch, public_profile, failure):
+    monkeypatch.setattr(signing, '_windows', lambda: None)
+    events, streams = [], []
+    class Pending(Exception):
+        pass
+    class Child:
+        calls = 0
+        def wait(self, timeout):
+            pytest.fail('Budget refusal should happen before this synthetic wait')
+        def close(self):
+            self.calls += 1
+            assert all(not stream.closed for stream in streams)
+            events.append('close-' + str(self.calls))
+            return self.calls > 1
+    child = Child()
+    def launch(command, **kwargs):
+        assert kwargs['stdin_pipe'] is False
+        streams.extend((kwargs['stdout'], kwargs['stderr']))
+        if failure == 'output':
+            streams[0].write(b'x' * 65)
+            streams[0].flush()
+        events.append('created')
+        return child
+    owner = SimpleNamespace(close=child.close)
+    api = SimpleNamespace(JobProcess=launch, AudioCleanupPending=Pending,
+                          pending_cleanup=lambda callback, message: SimpleNamespace(cleanup_owner=owner))
+    monkeypatch.setattr(signing.maintenance, '_process_api', lambda: api)
+    def quiescence(selected):
+        assert selected is owner and all(not stream.closed for stream in streams)
+        events.append('retained-cleanup')
+        assert selected.close() is True
+    monkeypatch.setattr(signing.maintenance, '_wait_for_cleanup', quiescence)
+    times = iter((0.0, 2.0))
+    monkeypatch.setattr(signing, 'time', SimpleNamespace(monotonic=lambda: next(times)))
+    with signing.verified_tool(public_profile.value):
+        with pytest.raises((ValueError, subprocess.TimeoutExpired)):
+            signing.run_owned([str(public_profile.tool), 'EXPLICIT FIXTURE'], timeout=1, max_output=64)
+        assert events == ['created', 'close-1', 'retained-cleanup', 'close-2']
+        assert digest(public_profile.tool.read_bytes()) == public_profile.value['signtool_sha256']
+    assert all(stream.closed for stream in streams)
+
+
+def test_owned_signer_constructor_failure_waits_for_its_cleanup_owner(monkeypatch, public_profile):
+    monkeypatch.setattr(signing, '_windows', lambda: None)
+    events, streams = [], []
+    owner = object()
+    class Pending(Exception):
+        cleanup_owner = owner
+    def launch(command, **kwargs):
+        streams.extend((kwargs['stdout'], kwargs['stderr']))
+        events.append('construct')
+        raise Pending()
+    api = SimpleNamespace(JobProcess=launch, AudioCleanupPending=Pending)
+    monkeypatch.setattr(signing.maintenance, '_process_api', lambda: api)
+    def quiescence(selected):
+        assert selected is owner and all(not stream.closed for stream in streams)
+        events.append('cleanup-confirmed')
+    monkeypatch.setattr(signing.maintenance, '_wait_for_cleanup', quiescence)
+    with signing.verified_tool(public_profile.value):
+        with pytest.raises(Pending):
+            signing.run_owned([str(public_profile.tool), 'EXPLICIT FIXTURE'])
+    assert events == ['construct', 'cleanup-confirmed']
+    assert all(stream.closed for stream in streams)
+
+
+def test_owned_capture_reads_bounded_utf8_only_after_confirmed_cleanup(monkeypatch, public_profile):
+    monkeypatch.setattr(signing, '_windows', lambda: None)
+    events, streams = [], []
+    class Pending(Exception):
+        pass
+    class Child:
+        def wait(self, timeout):
+            assert 0 < timeout <= .1
+            events.append('wait')
+            return 0
+        def close(self):
+            assert all(not stream.closed for stream in streams)
+            events.append('cleanup-confirmed')
+            return True
+    def launch(command, **kwargs):
+        assert kwargs['stdin_pipe'] is False
+        streams.extend((kwargs['stdout'], kwargs['stderr']))
+        streams[0].write('{"proof":"Україна"}'.encode('utf-8'))
+        streams[0].flush()
+        return Child()
+    monkeypatch.setattr(signing.maintenance, '_process_api',
+                        lambda: SimpleNamespace(JobProcess=launch, AudioCleanupPending=Pending))
+    result = signing.run_owned([str(public_profile.tool), 'EXPLICIT FIXTURE'], capture=True)
+    assert result.stdout == '{"proof":"Україна"}'
+    assert events == ['wait', 'cleanup-confirmed']
+    assert all(stream.closed for stream in streams)

@@ -144,7 +144,8 @@ The source doubles do not qualify Inno or native Windows behavior. This new
 port is NOT_RUN until the composed candidate's native gate passes. The
 unsigned native report keeps Authenticode explicitly unverified. The optional
 signed route requires fresh native signature evidence for setup, its installed
-repair copy and the uninstaller before and after repair. NVDA, separate
+repair copy, user-facing native launch entry and the uninstaller before and
+after repair. NVDA, separate
 unprivileged-user qualification and native egress tracing remain separate.
 
 Keep setup/runtime/model/compiler binaries outside the repository and
