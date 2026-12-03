@@ -1,0 +1,47 @@
+name: RES11 original failed common source diagnostics
+on:
+  push:
+    branches: [verification/res11-common-timeout-original-20261203]
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res11-common-timeout-original-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Preserve exact source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Parse the standard-library collector without importing product code
+        shell: bash
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import ast
+          from pathlib import Path
+          path = Path('carr-library/scripts/collect_original_composed_common.py')
+          ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+          print('COMPOSED_COMMON_ORIGINAL_COLLECTOR_PARSE PASS')
+          PY
+      - name: Download and authenticate only the original completed FAILURE artifact
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 carr-library/scripts/collect_original_composed_common.py
+      - name: Retain literal partial common evidence and complete archive inventory
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-original-common-diagnostics-${{ github.sha }}
+          path: ${{ runner.temp }}/composed-common-original-diagnostics/
+          if-no-files-found: error
+          retention-days: 14
