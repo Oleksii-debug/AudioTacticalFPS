@@ -404,7 +404,7 @@ class SpeechSession:
             if settings is not self.settings and settings.language not in voice.languages:
                 raise ValueError('The automatic voice no longer declares its selected language.')
             maximum = speech_segment_limit(self.registry, settings.voice, cancelled=self._check)
-        self._check()
+            self._check()
             if maximum is not None and len(value) > maximum:
                 selected = next_utterance(self.text, selected.start, selected.end, maximum=maximum)
                 value = self.text[selected.start:selected.end]

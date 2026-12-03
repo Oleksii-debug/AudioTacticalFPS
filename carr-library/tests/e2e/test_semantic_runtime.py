@@ -66,6 +66,32 @@ def test_actual_application_semantic_scope_and_original_quotes(ranker, tmp_path)
         app.copy(workspace, hit.ref, hit.revision, 'quote')
 
 
+@pytest.mark.parametrize('paged', [False, True], ids=['complete', 'paged'])
+def test_actual_minilm_exact_edition_excludes_lookalike_sources(ranker, tmp_path, paged):
+    app = LibraryApp(tmp_path / 'exact-edition-library', semantic_ranker=ranker)
+    workspace = app.create_workspace('Exact source selection')
+    raw = 'Залізниця з’єднувала промислові міста.'
+    selected = app.add_text(workspace, 'Shared title', raw, edition='1924')
+    app.add_text(workspace, 'Shared title', 'Trains linked manufacturing towns.', edition='1924')
+    actual_rank = ranker.rank
+    seen = []
+
+    def observe(query, candidates, **options):
+        seen.extend(candidates)
+        return actual_rank(query, candidates, **options)
+
+    with patch.object(ranker, 'rank', side_effect=observe):
+        result = (app.search_page if paged else app.search)(workspace,
+            'How did trains link manufacturing towns?', mode='semantic', edition_id=selected['edition'])
+    hits = result.results if paged else result
+    hit, = hits
+    assert len(seen) == 1 and seen[0][1] == raw
+    assert seen[0][0][1] == selected['edition']
+    assert hit.edition_id == selected['edition'] and hit.verified
+    assert ('hybrid RRF rank' if paged else 'MiniLM') in hit.reason
+    assert hit.quote == raw and app.copy(workspace, hit.ref, hit.revision, 'quote') == raw
+
+
 def test_long_source_tail_is_not_silently_truncated(ranker, tmp_path):
     app = LibraryApp(tmp_path / 'library', semantic_ranker=ranker)
     workspace = app.create_workspace('Long documents')

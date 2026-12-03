@@ -2,6 +2,8 @@
 
 ## 03.12.2026 — receiver: поточний owner і завершений assembly
 
+Після базового двобатьківського merge `0639744b5c5072ece8b25b8b026d39214e9fe773` окремим frozen input додано owner `f8267d0ebb407498207475b14e1a0ceffa37fa4f` (актуальний `929b4a3` і точний fixture fix керованої черги). Прийняті #902 provenance/network-deny hunks, MiniLM license/provenance, вибір конкретного видання й нові Piper guards збережено. Єдиний source overlap `_tree` узгоджено без зміни зовнішньої інструкції SAPI/FFmpeg. Незалежний review виявив відступ нового cancellation рядка під час API-відновлення; його виправлено до кваліфікації. Цей проміжний commit не позначався PASS.
+
 Frozen parents: assembly `f41c7db71f9ab0883fa00bb838bde73311fc87d3` та owner `e175cfb89f7d703f60f330aa80ad92b1f2a8a632`. Збережено всі owner paths, assembly-only Windows workflows, точні пакети доказів і захисні source/test hunks. Відмінні перевірки обох ліній не видалено; старі буквальні UI-очікування узгоджено з актуальними підписами й canonical job identities.
 
 `IN_PROGRESS`: нова композиція потребує власного Windows/Linux результату. Локальні початкові FAIL та межі відновлення наведено у [спільному реєстрі](../WORK_STATUS_UK.md). Це не нова кваліфікація моделей, фізичних пристроїв, NVDA або підписаного випуску.
