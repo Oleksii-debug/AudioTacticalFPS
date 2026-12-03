@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "kind": "res02-original-native-dependency-refusal",
+  "producer": "b5b83680b67a30cfe553f7e98afa831132493ca0",
+  "producer_tree": "de9fa284b6a923e7c7a52849118914a38ca95603",
+  "product": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+  "run": 47133288457,
+  "native_job": 144348782146,
+  "portable": {
+    "windows": {
+      "job": 144348512683,
+      "tests": 39,
+      "status": "PASS",
+      "python": "3.11.9"
+    },
+    "linux": {
+      "job": 144348512966,
+      "tests": 39,
+      "status": "PASS",
+      "python": "3.11.18"
+    }
+  },
+  "actual": {
+    "status": "FAIL",
+    "boundary": "build-a-native-abi",
+    "exit_code": 1,
+    "error": "FileNotFoundError: ext-ms-win-security-chambers-l1-1-0.dll during recursive system dependency resolution",
+    "original_parent_dependency_and_edge_kind": "NOT_RECORDED",
+    "binary_reproducibility": "NOT_COMPLETED",
+    "native_abi": "NOT_COMPLETED",
+    "model_inference": "NOT_RUN"
+  },
+  "literal_streams": {
+    "stderr": {
+      "bytes": 1609,
+      "content_status": "FULL_UTF8",
+      "path": "13-build-a-native-abi.stderr.log",
+      "sha256": "d9edbcd78231d88d75550fbfa431147ffbfd5a30a95840da66258bdfcd6f8be5",
+      "text": "Traceback (most recent call last):\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res02_omnivoice_cpu_abi.py\", line 233, in <module>\r\n    main()\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res02_omnivoice_cpu_abi.py\", line 229, in main\r\n    print(json.dumps(native_check(args.dll, layout, args.version), ensure_ascii=True, sort_keys=True))\r\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res02_omnivoice_cpu_abi.py\", line 163, in native_check\r\n    closure = dependency_closure(dll, resolve_system=resolve_system)\r\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res02_omnivoice_cpu_abi.py\", line 124, in dependency_closure\r\n    target = package.get(imported) or _plain(resolve_system(imported))\r\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res02_omnivoice_cpu_abi.py\", line 152, in resolve_system\r\n    module = C.WinDLL(name, winmode=0x800)\r\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\_temp\\omnivoice-cpu-controller\\expanded\\python\\Lib\\ctypes\\__init__.py\", line 376, in __init__\r\n    self._handle = _dlopen(self._name, mode)\r\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\r\nFileNotFoundError: Could not find module 'ext-ms-win-security-chambers-l1-1-0.dll' (or one of its dependencies). Try using the full path with constructor syntax.\r\n"
+    },
+    "stdout": {
+      "bytes": 0,
+      "content_status": "FULL_UTF8",
+      "path": "13-build-a-native-abi.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    }
+  },
+  "original_files": {
+    "native-original.log": {
+      "bytes": 82621,
+      "sha256": "57a26c999bb37e9262550dc7a0127351cd89b988cbe71e9f74a57db8369f0a28"
+    },
+    "windows-original.log": {
+      "bytes": 36805,
+      "sha256": "9d8077924213c57057928c246f1c9a5ecd5ffbdf4c29a39429f82947310f1daf"
+    },
+    "linux-original.log": {
+      "bytes": 36752,
+      "sha256": "1111f49b571aea4153b355d84aa7b53f0a4816a1d9a9b4e73aae551ac70e85a1"
+    },
+    "13-build-a-native-abi.stderr.log": {
+      "bytes": 1609,
+      "sha256": "d9edbcd78231d88d75550fbfa431147ffbfd5a30a95840da66258bdfcd6f8be5"
+    },
+    "13-build-a-native-abi.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-primary-command.json": {
+      "bytes": 912,
+      "sha256": "786143d673ba9cda26ad1481444e607aa540bd5bad9b16994c24de65684f1fe9"
+    }
+  },
+  "artifact_metadata": [
+    {
+      "id": 15738751103,
+      "name": "res02-omnivoice-cpu-contracts-ubuntu-24.04-b5b83680b67a30cfe553f7e98afa831132493ca0",
+      "size_in_bytes": 2509,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15738751103",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15738751103/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:00:35Z",
+      "expires_at": "2026-12-17T15:00:34Z",
+      "updated_at": "2026-12-03T15:00:35Z",
+      "digest": "sha256:fbbe8fb0b5d4f7802793b89c9cff826a5f8ec943e89cb841f50318eab472e7cd",
+      "workflow_run": {
+        "id": 47133288457,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+        "head_sha": "b5b83680b67a30cfe553f7e98afa831132493ca0"
+      }
+    },
+    {
+      "id": 15738276656,
+      "name": "res02-omnivoice-cpu-observations-b5b83680b67a30cfe553f7e98afa831132493ca0",
+      "size_in_bytes": 2935111,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15738276656",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15738276656/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:04:36Z",
+      "expires_at": "2026-12-17T15:04:35Z",
+      "updated_at": "2026-12-03T15:04:36Z",
+      "digest": "sha256:14416dfacd241d45d1c273b99a37e4c7ae203c92d77ae9c173933bad41a77db7",
+      "workflow_run": {
+        "id": 47133288457,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+        "head_sha": "b5b83680b67a30cfe553f7e98afa831132493ca0"
+      }
+    },
+    {
+      "id": 15737931456,
+      "name": "res02-omnivoice-cpu-contracts-windows-2022-b5b83680b67a30cfe553f7e98afa831132493ca0",
+      "size_in_bytes": 2527,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15737931456",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15737931456/zip",
+      "expired": false,
+      "created_at": "2026-12-03T15:00:39Z",
+      "expires_at": "2026-12-17T15:00:38Z",
+      "updated_at": "2026-12-03T15:00:39Z",
+      "digest": "sha256:4e89edb8e94c585c852ab8278994d7c118fa1b1256a6d057b45a0891422b0251",
+      "workflow_run": {
+        "id": 47133288457,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+        "head_sha": "b5b83680b67a30cfe553f7e98afa831132493ca0"
+      }
+    }
+  ],
+  "artifact_downloaded": false,
+  "observed_source": "res02_omnivoice_cpu_abi.py currently resolves every direct and delayed edge transitively; the failed original lacks its edge parent/type, so that edge is not classified as optional in this record."
+}
