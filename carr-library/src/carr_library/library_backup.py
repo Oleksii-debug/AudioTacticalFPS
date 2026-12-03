@@ -842,7 +842,8 @@ def _copy_sidecar(root, relative, target, identity, cancelled):
     if cancelled():
         raise InterruptedError('Library backup or restore cancelled.')
     with _backup_read_lease(root / relative, before) as incoming, \
-            (target.open('xb') if target is not None else nullcontext()) as output:
+            (file_jobs._close_stage_resource(target.open('xb'), label='Library sidecar stage')
+             if target is not None else nullcontext()) as output:
         if _identity(os.fstat(incoming.fileno())) != identity:
             raise RestoreError('sidecar changed before copying')
         if cancelled():
@@ -1003,7 +1004,7 @@ def _asset_manifest(entries):
 
 
 def _sync_file(path, data):
-    with path.open('xb') as stream:
+    with file_jobs._close_stage_resource(path.open('xb'), label='Library manifest stage') as stream:
         stream.write(data)
         stream.flush()
         os.fsync(stream.fileno())
