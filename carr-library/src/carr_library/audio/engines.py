@@ -1101,10 +1101,24 @@ class VoiceRegistry:
         result, failures = [], []
         for engine in self.engines.values():
             try:
-                result.extend(_invoke(engine.voices, cancelled=cancelled))
+                # Stage a complete, engine-bound inventory before publishing it.
+                # A lazy adapter may fail after yielding some of its records.
+                staged, seen = [], set()
+                for voice in _invoke(engine.voices, cancelled=cancelled):
+                    _cancelled(cancelled)
+                    if (not isinstance(voice, Voice) or voice.engine != engine.id
+                            or not isinstance(voice.id, str)
+                            or not voice.id.startswith(engine.id + ':')
+                            or not voice.id.split(':', 1)[1].strip()
+                            or voice.id in seen):
+                        raise ValueError('The local engine returned an invalid voice identity.')
+                    seen.add(voice.id)
+                    staged.append(voice)
+                _cancelled(cancelled)
+                result.extend(staged)
             except InterruptedError:
                 raise
-            except (OSError, ValueError, RuntimeError, TimeoutError):
+            except (OSError, ValueError, RuntimeError, TimeoutError, TypeError):
                 failures.append({'engine': engine.id, 'available': False,
                                  'reason': 'The configured local engine could not enumerate usable voices.'})
         _cancelled(cancelled)
@@ -1126,7 +1140,14 @@ class VoiceRegistry:
             raise ValueError('Choose a local voice identifier from the voice registry.')
         key = voice.split(':', 1)[0]
         if key not in self.engines:
-            raise EngineUnavailable(f'The local {key} engine is not installed or configured. No substitute was used.')
+            reason = next((notice['reason'].strip() for notice in self.notices
+                           if isinstance(notice, dict) and notice.get('engine') == key
+                           and notice.get('available') is False
+                           and isinstance(notice.get('reason'), str) and notice['reason'].strip()), '')
+            message = f'The local {key} engine is not installed or configured.'
+            if reason:
+                message += ' ' + reason
+            raise EngineUnavailable(message + ' No substitute was used.')
         return self.engines[key]
 
     def segment_limit(self, voice, *, cancelled=lambda: False):
