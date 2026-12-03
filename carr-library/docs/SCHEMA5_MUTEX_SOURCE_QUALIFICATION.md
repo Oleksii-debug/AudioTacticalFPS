@@ -1,0 +1,97 @@
+# Genuine schema-5 bridge: retained native mutex correction
+
+This source receiver qualifies the corrected schema-5 bridge on Linux and
+Windows. It does not build or install the application, invoke the installed
+schema-6 helper, or claim final managed-update acceptance.
+
+## Original observed results
+
+Run 47050077113 used control 4c25b7d29b8bb6ff38b06b4f456a4713f9c29acb,
+genuine A 31fe4695dd15c9a979ae2c2ce120f716a653df63 and
+B 2544479576ae11e5041d0ff38a6ad36252f7a0d2. The original outcomes are retained:
+
+| Actual source job | Runtime | Result |
+| --- | --- | --- |
+| A5 Linux, 144059519062 | CPython 3.11.18 | 43 full modules; 755 passed, 0 failed, 0 skipped |
+| A5 Windows, 144059519115 | CPython 3.11.9 | 43 full modules; 713 passed, 42 failed, 0 skipped |
+| B6 Linux, 144059518887 | CPython 3.11.18 | 19 full modules; 576 passed, 0 failed, 0 skipped |
+| B6 Windows, 144059518858 | CPython 3.11.9 | 19 full modules; 576 passed, 0 failed, 0 skipped |
+| Separate large A5-to-B6 handoff, 144059518702 | Linux source processes | SUCCESS on the exact original pair |
+
+The Windows log establishes a real byte-range-lock failure: 39 coordinator and
+command cases reached a payload observer which tried to read the empty writer
+mutex while retaining its native owner. Two additional preparation assertions
+read the same mutex before excluding it in their independent byte oracle.
+The last failure was a free-space fixture whose observation changed while
+other modules cleaned temporary files.
+
+Original logs and qualification JSON are preserved separately under
+docs/evidence/schema-bridge-source-ci-20261203. New results must not replace
+or relabel those outcomes. Artifact digests quoted in those observations are
+API/upload-reported metadata unless an independent download is explicitly
+recorded.
+
+## Corrected immutable A
+
+- Commit: 038c431f11e17dbeeac30828cb62c4e8dda2d27c.
+- Full tree: 0bfe5795c48d9e40255a92c5a754cac8dbcbee90.
+- Application source tree: e3c397688e5ccca99ea3b7b57822920f0be74f0e.
+- Canonical SQLite schema remains 5, fingerprint
+  c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220.
+- This is a child of the genuine-A b49f26d console correction. No schema-6
+  reader/writer, current product history, ordinary-update schema relaxation,
+  or unverified package authority is imported.
+
+Only the two existing exact root mutex names may take the empty-file path.
+The observer still opens the real file and applies the existing identity,
+replacement, regular-file and reparse checks; it avoids reading the locked byte.
+It checks cancellation inside that scope and again after final identity
+validation and handle closure. Every nonempty, nested or unknown file remains
+fully hashed. The retained native owner is never released to make observation
+succeed.
+
+The new full snapshot test module contains eleven cases, including real retained
+writer and shortcut owners, no-byte-read observation, post-reader cancellation,
+growth, replacement, hardlinks and ordinary payload hashing. The independent
+preparation oracle excludes only the already-defined empty root mutexes before
+reading all other bytes. The free-space fixture freezes only its scoped
+disk-space observation; the real same-volume reservation assertions remain.
+
+## Qualification receiver
+
+The new source manifest contains the complete original 43 A modules plus
+tests/security/test_schema_transition_snapshot_mutex.py. The driver checks
+all 44 full-module verdicts, positive case counts, zero failures/skips and an
+unchanged exact source checkout before success. It records original logs,
+runtime and dependency identities and an explicit completed result; a partial
+run cannot become PASS.
+
+The driver is a bounded copy of the already-executed source driver. Its changes
+select only A5 and the new manifest, require isolated/no-bytecode/UTF-8 mode,
+use explicit UTF-8 in the child command, and keep final console JSON ASCII-safe.
+The original control, its manifest and its driver remain unchanged.
+
+The proposed push branch is verification/res11-schema5-native-mutex-20261203.
+All 52 inherited workflows were checked: 46 are byte-identical to their prior
+exact-source audit, and six differing workflow files were fetched and their trigger definitions inspected.
+None matches this branch. Only the new source workflow is intended to run;
+there is no pull-request trigger. Root publication must still perform its
+fresh ref/receiver admission.
+
+The workflow checks out the verification controller and literal A source in
+separate directories. Git preserves committed LF bytes before checkout.
+Windows uses the explicitly available actions/python-versions CPython 3.11.9;
+Linux uses 3.11.18. Both are the versions observed in the original gate.
+Only pinned third-party dependencies are installed into a fresh venv, followed
+by pip check. The application distribution must be absent.
+
+The corresponding current-B shared snapshot change is covered by the separate
+composed source qualification. This A-only workflow starts no B, model, native
+installation or repeated large-handoff job.
+
+## Status
+
+The production correction has completed independent source review. This receiver
+is ready for independent review. Python/YAML parsing
+and the new Linux/Windows runs remain NOT_RUN while the executor is unavailable.
+The old A31 and B254 observed results do not qualify the corrected A commit.
