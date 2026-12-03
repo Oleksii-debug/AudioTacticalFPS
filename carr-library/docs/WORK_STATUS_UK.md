@@ -183,7 +183,7 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 
 ## 3 грудня 2026 — одна ревізія для повного main і consumer-поставки
 
-Поточний кандидат — `a17d99c14108338aa89ad8f5c69835d6d045224d`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046994403) і [owner-встановлення та архів](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046991675). Додано тільки явний `-X utf8` до вже ізольованого дочірнього desktop-прогону. Усі runtime, packaging і запечатані інструкції [незмінні відносно 906](acceptance/product-finish-20261203/combined-qualification-source-equivalence.json). `906` і `1ab` збережені як попередні діагностичні джерела; їх не скасовано й не названо новим успішним кандидатом.
+Попередній кандидат — `a17d99c14108338aa89ad8f5c69835d6d045224d`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046994403) і [owner-встановлення та архів](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046991675). Додано тільки явний `-X utf8` до вже ізольованого дочірнього desktop-прогону. Усі runtime, packaging і запечатані інструкції [незмінні відносно 906](acceptance/product-finish-20261203/combined-qualification-source-equivalence.json). `906` і `1ab` збережені як попередні діагностичні джерела; їх не скасовано й не названо новим успішним кандидатом.
 
 | Статус | Виконаний обсяг | Доказ і межа |
 |---|---|---|
@@ -197,3 +197,15 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Виконаний обсяг | Доказ і межа |
 |---|---|---|
 | `DONE` | Повторна перевірка обох виправлених source-модулів на Linux. | [Run 47031779427](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031779427), [квитанція](acceptance/product-finish-20261203/portable-finish-contracts.json): extractor 7/7 та NVDA admission 22/22, без skips/errors/xfail/unexpected successes. Це ті самі випадки, вже пройдені на Windows; фактичне озвучення й фізична доступність до цього обсягу не входять. |
+
+## 3 грудня 2026 — підтверджені runtime-виправлення перед фінальною поставкою
+
+Поточний кандидат — `8178da1a7a2ab030281e165e00b3df369dd06d00`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47053402252) і [owner-встановлення, NVDA та архів](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47053398438). [Повне порівняння](acceptance/product-finish-20261203/final-runtime-fix-source-comparison.json) підтверджує рівно два змінені runtime-файли; інші 505, packaging і запечатані інструкції збережені. Це нова ревізія, а не перенесений PASS a17 або 8eb.
+
+| Статус | Робота | Доказ і умова завершення |
+|---|---|---|
+| `DONE` | Точний незалежний огляд двох вузьких runtime-правок, регресій і додаткових installed gates. | [Зведений огляд](acceptance/product-finish-20261203/final-runtime-fix-batch-review.json): root та окремі рев’юери ACCEPT; усі попередні checks і первинні FAIL збережено. Це DONE огляду, не виконання нової збірки. |
+| `IN_PROGRESS` | Правильна назва поля запиту й інших полів Центру пошуку для NVDA. | [Фактична початкова помилка](acceptance/product-finish-20261203/search-center-native-original.json) виникла на байтово тотожному старому модулі. [Вузька правка](acceptance/product-finish-20261203/search-center-fix-source-review.json) має donor source-приймання 242 PASS/0 FAIL/SKIP. Нова встановлена програма мусить пройти незмінений наскрізний сценарій NVDA обома мовами до створення ZIP. |
+| `IN_PROGRESS` | Відновлення гарячого журналу SQLite після зупинки імпорту до запису кандидата публікації. | [Огляд і донорське Windows-приймання](acceptance/product-finish-20261203/stopped-import-source-review.json): точний старий worker, той самий guarded recovery, 89 PASS і два окремо названі попередні OCR skips; усі три нові cancel/crash/timeout випадки PASS. Повний 37-case модуль та ці три назви тепер обов’язкові у встановленій поточній збірці, без skips. Окремий початковий FAIL цілого a17 не вигадується. |
+
+Попередній owner 906 повторив уже виправлену помилку UTF-8 дочірнього діагностичного друку; [його оригінальний журнал і квитанцію](acceptance/product-finish-20261203/owner-906-repeated-failure.json) збережено. Фактичне озвучення official Spy matrix залишається окремим обов’язковим gate: первинний FAIL ac262 не замінено новим дослідницьким сценарієм. Фінальний consumer ZIP ще не створено.
