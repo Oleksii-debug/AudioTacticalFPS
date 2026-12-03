@@ -180,3 +180,14 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `IN_PROGRESS` | Реальне озвучення NVDA англійських та українських контролів. | [Первинний FAIL ac262](acceptance/product-finish-20261203/final-nvda-speech-failure.json): два мовні сценарії не пройшли очікування озвучення після успішного PID admission. Потрібен точний текст з оригінального artifact та виправлення за ним; очікування не послаблено. |
 
 Наступний повний прогін — [1ab9658f / 47045697684](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045697684). Виправлено тільки standalone перевірку незмінності відкритого файлу й додано чотири регресії; незалежні огляди ACCEPT. Усі 507 файлів runtime, весь packaging і запечатані інструкції [точно збігаються з consumer 906](acceptance/product-finish-20261203/main-held-member-source-equivalence.json). Виконання нового кандидата залишається `IN_PROGRESS`.
+
+## 3 грудня 2026 — одна ревізія для повного main і consumer-поставки
+
+Поточний кандидат — `a17d99c14108338aa89ad8f5c69835d6d045224d`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046994403) і [owner-встановлення та архів](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046991675). Додано тільки явний `-X utf8` до вже ізольованого дочірнього desktop-прогону. Усі runtime, packaging і запечатані інструкції [незмінні відносно 906](acceptance/product-finish-20261203/combined-qualification-source-equivalence.json). `906` і `1ab` збережені як попередні діагностичні джерела; їх не скасовано й не названо новим успішним кандидатом.
+
+| Статус | Виконаний обсяг | Доказ і межа |
+|---|---|---|
+| `DONE` | Повні дев’ять source-модулів owner-поставки на Windows, включно з виправленими raw-alias/NUL випадками ZIP. | [Первинна квитанція fdd](acceptance/product-finish-20261203/owner-desktop-utf8-failure.json): 274 PASS і 19 subtests, 0 FAIL/SKIP; extractor — 7 PASS і 11 subtests. Повторні випадки не підсумовуються як нові. |
+| `DONE` | Справжня збірка повної переносної бази й локальне встановлення з bundled Python та аудіо. | Той самий fdd-прогін: ці етапи PASS. Наступний desktop-прогін коректно відкрив і закрив українське вікно, але його child завершився помилкою під час друку шляху; [оригінальний FAIL](acceptance/product-finish-20261203/owner-desktop-utf8-failure-native.json) збережено. Фінальний ZIP і передача тоді `NOT_RUN`. |
+
+Виправлення child перевірене незалежними оглядами, але нове нативне виконання ще `IN_PROGRESS`. Реальне озвучення NVDA лишається окремим відкритим gate; [діагностичний run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046366178) читає виключно точний оригінальний artifact невдалого ac262.

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T05:53:18Z",
+  "updated_utc": "2026-12-03T06:03:30Z",
   "product_runtime_source": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
-  "consumer_candidate": "906e8458c07864a9ba197465876b6aaec33cde27",
+  "consumer_candidate": "a17d99c14108338aa89ad8f5c69835d6d045224d",
   "completed": [
     {
       "scope": "Linux and Windows complete archive/rights/playback contracts",
@@ -107,24 +107,47 @@
       "skipped": 0,
       "receipt": "final-nvda-speech-failure.json",
       "limit": "Only source admission tests and real runtime/PID preflight passed. The following actual NVDA speech qualification failed in both languages."
+    },
+    {
+      "scope": "Corrected Windows owner assembly source contracts",
+      "status": "DONE",
+      "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+      "run_id": 47030416148,
+      "job_id": 143993599544,
+      "source_cases": 274,
+      "subtests": 19,
+      "distinct_modules": 9,
+      "failed": 0,
+      "skipped": 0,
+      "extractor_cases": 7,
+      "extractor_subtests": 11,
+      "receipt": "owner-desktop-utf8-failure.json",
+      "limit": "Executed source contracts only; overlapping previous suites are not extra unique cases."
+    },
+    {
+      "scope": "Transferable base assembly and actual bundled-Python owner setup with audio",
+      "status": "DONE",
+      "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+      "run_id": 47030416148,
+      "job_id": 143993599544,
+      "receipt": "owner-desktop-utf8-failure.json",
+      "limit": "Earlier diagnostic source. Subsequent required native desktop probe failed during child stdout encoding; complete ZIP and direct upload were not run."
     }
   ],
   "pending": [
     {
-      "scope": "Corrected complete owner delivery with consistent sealed first-install guides",
+      "scope": "Complete corrected owner installation and directly verified consumer archive",
       "status": "IN_PROGRESS",
-      "source": "906e8458c07864a9ba197465876b6aaec33cde27",
-      "run_id": 47034076010,
-      "job_id": 144005788586
+      "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+      "run_id": 47046991675,
+      "job_id": 144049103105,
+      "expected_archive_name": "Resonance-Windows-a17d99c14108.zip"
     },
     {
-      "scope": "Complete main qualification after held-member mutation correction",
+      "scope": "Complete main qualification after held-member and isolated UTF-8 corrections",
       "status": "IN_PROGRESS",
-      "source": "1ab9658f0d429c21c1381336794394447dd69b18",
-      "run_id": 47045697684,
-      "windows_job_id": 144044796309,
-      "commands_job_id": 144044796739,
-      "linux_job_id": 144044796887,
+      "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+      "run_id": 47046994403,
       "preceding_failed_source": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
       "preceding_failure_receipt": "main-windows-held-member-failure.json"
     },
@@ -133,7 +156,14 @@
       "status": "FAIL_AWAITING_SPEECH_DIAGNOSIS",
       "source": "ac262b701a5b410a04671e643b920481e90f1245",
       "run_id": 47029104465,
-      "failure_receipt": "final-nvda-speech-failure.json"
+      "failure_receipt": "final-nvda-speech-failure.json",
+      "diagnostic": {
+        "source": "6a0b8f6be7b61add7cec2917f6d873fe3b867cf9",
+        "run_id": 47046366178,
+        "job_id": 144047012362,
+        "status": "IN_PROGRESS",
+        "scope": "Read exact existing failed artifact; no new actual NVDA execution"
+      }
     },
     {
       "scope": "Linux verification of corrected owner assembly and NVDA admission source modules",
@@ -177,6 +207,14 @@
       "stage": "Actual NVDA speech/state observation",
       "reason": "Both EN/UK observations failed the actual speech expectation after the corrected process identity preflight passed; underlying speech text is not printed in the original console log.",
       "receipt": "final-nvda-speech-failure.json"
+    },
+    {
+      "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+      "run_id": 47030416148,
+      "job_id": 143993599544,
+      "stage": "Installed desktop child stdout after successful GUI and shutdown",
+      "reason": "The isolated child omitted explicit -X utf8 and could not print the Ukrainian bundle path to redirected cp1252 stdout.",
+      "receipt": "owner-desktop-utf8-failure.json"
     }
   ],
   "consumer_artifact": "NOT_CREATED",
@@ -189,11 +227,27 @@
     {
       "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
       "run_id": 47030416148,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T05:49:14Z",
-      "reason_not_final": "Sealed startup guides were corrected in 906 before consumer delivery",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T06:03:30Z",
+      "reason_not_final": "Four guides were corrected in906; a17 additionally fixes the actual isolated child Unicode diagnostic failure.",
       "cancelled": false,
-      "current_stage": "Source contracts and full base assembly passed; actual bundled-Python bootstrap with audio running"
+      "current_stage": "Source contracts, transferable base assembly and bundled-Python owner bootstrap passed; installed native child stdout failed."
+    },
+    {
+      "source": "906e8458c07864a9ba197465876b6aaec33cde27",
+      "run_id": 47034076010,
+      "status_last_observed": "QUEUED",
+      "observed_utc": "2026-12-03T06:03:30Z",
+      "cancelled": false,
+      "reason_not_final": "Exact shared installed-desktop child encoding bug observed in fdd and corrected in a17 before this queued source executed."
+    },
+    {
+      "source": "1ab9658f0d429c21c1381336794394447dd69b18",
+      "run_id": 47045697684,
+      "status_last_observed": "QUEUED",
+      "observed_utc": "2026-12-03T06:03:30Z",
+      "cancelled": false,
+      "reason_not_final": "Shared installed-desktop child encoding corrected in a17; the held-member correction is preserved unchanged."
     }
   ]
 }
