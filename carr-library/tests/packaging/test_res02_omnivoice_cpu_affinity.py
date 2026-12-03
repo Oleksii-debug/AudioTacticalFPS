@@ -136,6 +136,12 @@ class AffinityContracts(unittest.TestCase):
         definition = affinity.definition()
         self.assertEqual(definition['original_git_blob'], '2b7dcc0148fed4902ae7cd9c30d6d2c96ba4246c')
         self.assertEqual(definition['changed_path'], 'src/backend.h')
+        header = (affinity.DATA / 'backend-affinity.h').read_text(encoding='utf-8')
+        initialization = header.split('static BackendPair backend_init(', 1)[1]
+        admission = initialization.index('const int n_threads = backend_cpu_n_threads();')
+        self.assertLess(admission, initialization.index('backend_load();'))
+        self.assertLess(admission, initialization.index('ggml_backend_init_by_name('))
+        self.assertEqual(initialization.count('backend_cpu_n_threads()'), 1)
         root, original, contract = self.repository()
         self.git(root, 'apply', '--check', str(affinity.DATA / 'backend-affinity.patch'))
         self.git(root, 'apply', str(affinity.DATA / 'backend-affinity.patch'))

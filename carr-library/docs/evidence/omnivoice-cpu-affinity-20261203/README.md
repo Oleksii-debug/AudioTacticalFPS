@@ -92,3 +92,12 @@ A consumer rebind requires actual double-build equality, both native ABI/count
 receipts and exact observed artifact metadata. Source parsing, all49 new-control
 contracts, derivative compilation and native count observations are NOT_RUN
 until this candidate's own execution.
+
+## Allocation-order and workflow review correction
+
+The potentially throwing Windows affinity observation now occurs at the start
+of backend_init, before backend_load and before acquiring either native backend.
+A failed observation therefore cannot strand a locally acquired backend. The
+existing exact-header/real-patch contract also checks this ordering. The separate
+derivative workflow preserves any active run (`cancel-in-progress: false`).
+These source corrections have not been compiled or executed at this checkpoint.

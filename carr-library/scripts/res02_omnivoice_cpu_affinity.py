@@ -34,12 +34,12 @@ CONTRACT = {
         "sha256": "dab81824fe530bd6c1408af1c09a38e98daf9ed2e0224cb72ce2fbc587ac20f0"
     },
     "derived": {
-        "bytes": 7892,
-        "sha256": "2cefc1f9a7e88a9c598b4a6095bfa5356d7a990b8483eb2ac87b5828e058e1ed"
+        "bytes": 7973,
+        "sha256": "8225af7d865729ea1e3f8a3ab2a53a4e6b674c415d057fd02bf9840845136787"
     },
     "patch": {
-        "bytes": 8243,
-        "sha256": "699655539d07fccd3db73d3b99240874e56e8b14d76902bdd268f771c8d7bd84"
+        "bytes": 8374,
+        "sha256": "1627acc45f5eedc10176bf974baf14b9d3ebb5be8f5c23d1b5e6a551abc1d938"
     },
     "scope": "Cap existing CPU heuristic to observed Windows process-affinity bits; fail if unavailable; no ABI or non-Windows scheduling change"
 }

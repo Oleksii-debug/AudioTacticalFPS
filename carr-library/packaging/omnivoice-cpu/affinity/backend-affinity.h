@@ -152,6 +152,8 @@ static bool backend_check_device(const char * name) {
 // Returns a BackendPair with .backend == NULL when initialisation fails;
 // the caller must check this before passing it to any pipeline_*_load.
 static BackendPair backend_init(const char * label, const char * device) {
+    // Affinity admission may throw; observe it before acquiring any backend.
+    const int n_threads = backend_cpu_n_threads();
     backend_load();
 
     BackendPair bp = {};
@@ -165,7 +167,6 @@ static BackendPair backend_init(const char * label, const char * device) {
         return BackendPair{};
     }
     bool best_is_cpu = (strcmp(ggml_backend_name(bp.backend), "CPU") == 0);
-    int  n_threads   = backend_cpu_n_threads();
     if (best_is_cpu) {
         ggml_backend_free(bp.backend);
         bp.backend     = cpu_backend_new(n_threads);

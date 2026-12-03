@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: res02-omnivoice-cpu-affinity-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   contracts:
     name: Producer contracts / ${{ matrix.os }}
