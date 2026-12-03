@@ -1,0 +1,106 @@
+{
+  "schema": "resonance-real-piper-source-acceptance/1",
+  "record_status": "DONE",
+  "scope": "One new canonical real Piper Studio execution against the frozen final application source on Linux, with kernel network denial.",
+  "source_commit": "a3979875c662f7ce0392317e066ef2e064a2858f",
+  "source_tree": "3c33928fa83d0cb058e27e888b843d82f89b95e0",
+  "started_utc": "2026-12-03T03:05:36Z",
+  "finished_utc": "2026-12-03T03:06:22Z",
+  "harness_sha256": "e00e7646bbfee47e4e5fa4d7b95c4b2bd704476caeb80ef1e7dbef7cba651c4e",
+  "prepare_script_sha256": "9cfa3f086119e42aba9c243626cf3be10a5808a9a36d2eaf70bca88394bef414",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "tracked_diff_before": 0,
+  "tracked_diff_after": 0,
+  "preparation": {
+    "status": "PASS",
+    "elapsed_seconds": 30.151453170999957,
+    "inputs": "Fresh canonical pinned public assets; the previous /tmp runtime had been removed by environment reset."
+  },
+  "qualification": {
+    "status": "PASS",
+    "kernel_offline": true,
+    "elapsed_seconds": 14.873125094998613,
+    "runtime_manifest_sha256": "75a2a2dc1c610771cec7a2ab0e4ed1295433cfacc86a509dd034826386481493",
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "actual_synthesis_calls": 5,
+    "phases": [
+      {
+        "name": "register_and_discover",
+        "status": "PASS"
+      },
+      {
+        "name": "unsupported_mixed_text_rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "save_and_reopen_exact_scene",
+        "status": "PASS"
+      },
+      {
+        "name": "real_three_speaker_bilingual_render",
+        "status": "PASS",
+        "frames": 423043,
+        "sample_rate": 24000,
+        "seconds": 17.626791666666666,
+        "synthesis_calls": 4
+      },
+      {
+        "name": "completed_render_reuse",
+        "status": "PASS",
+        "synthesis_calls": 0
+      },
+      {
+        "name": "selective_real_speech_rerender",
+        "status": "PASS",
+        "frames": 425551,
+        "sample_rate": 24000,
+        "seconds": 17.731291666666667,
+        "synthesis_calls": 1
+      },
+      {
+        "name": "backup_restore_and_cache_reuse",
+        "status": "PASS",
+        "synthesis_calls": 0,
+        "files": 98,
+        "bytes": 46642261,
+        "archive_sha256": "a5d91975bbd7bce49202d4b687c7b3614d36cb6042a4c2f2b8def4c1d7a59307",
+        "original_audio_detached": true,
+        "restored_output_confined": true
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "result.json",
+      "size": 51283,
+      "sha256": "3bdff534fd0f3fd62cbe7b579a17b6a9d97e92ddd4b4aa33c6c1d27ecbcb40ab",
+      "git_blob": "8e0c8a5a93b942c5c9059dbe816bcf325f63b019"
+    },
+    {
+      "path": "qualify.txt",
+      "size": 1707,
+      "sha256": "b0dfe1afea28deabb4aee3ea901712cfce4f6c0d221e57ba071dacf2116bd755",
+      "git_blob": "6c7f151b3ebb44ddf5003ab17b4d1180261918d1"
+    },
+    {
+      "path": "prepare.txt",
+      "size": 1749,
+      "sha256": "168c3b2812e4b46f52f4061aa82571743da3582de7f8fd46b75a117115609983",
+      "git_blob": "da6d950aaf27b88adc68eeb7296dde915ba7ae63"
+    },
+    {
+      "path": "invocation.json",
+      "size": 1780,
+      "sha256": "0947cfa0ff1a0d8da042381f70a465f611bd34f00cb9716435a0df5d52fec2a2",
+      "git_blob": "47aa6b16c5b4d7676dec2a5a0765ef19f2ab66a1"
+    }
+  ],
+  "limits": [
+    "This is a new exact a397 Linux source execution, separate from the historical 46def Linux and 5c installed Windows runs.",
+    "This record does not establish a Windows installation, owner bootstrap, NVDA, physical playback, manual listening, braille, or voice-cloning result.",
+    "The Ukrainian voice model supports its declared alphabet; unsupported mixed text was explicitly rejected. The English scene line used the actual separate Flite voice.",
+    "Shared Python environments and prepared models outside this owned runtime were not modified.",
+    "No runtime, model, synthesized audio, backup archive, application package, or other binary bytes are published in this evidence directory."
+  ]
+}
