@@ -36,9 +36,9 @@ DRAFT = "Unsaved NVDA research note remains separate."
 class NativeSelectionReader:
     """Read a short native selection through the real NVDA desktop gesture.
 
-    Each call performs at most one chord. The existing 120 ms probe driver
-    yields to Windows before inspecting the resulting selection. No control
-    text, selection range, NVDA threshold or speech sequence is set directly.
+    Each normal call submits one key edge. The existing 120 ms native timer
+    separates our key releases from NVDA's asynchronous gesture reinjection.
+    No text, selection range, speech sequence or NVDA threshold is set directly.
     """
     MAX_CHARACTERS = 512  # Pinned NVDA requires selected text to be shorter.
     MAX_EXTENSIONS = 64
@@ -47,9 +47,10 @@ class NativeSelectionReader:
         self.wx, self.simulator, self.foreground = wx, simulator, foreground
         self.actions, self.control, self.target = actions, control, target
         self.hwnd = int(control.GetHandle())
-        self.started = self.reported = False
-        self.extensions = 0
+        self.started = self.reporting = self.reported = self.closed = False
+        self.extensions = self.tick = 0
         self.selection = ""
+        self.pending, self.held = [], []
 
     def _guard(self):
         wx, control = self.wx, self.control
@@ -60,47 +61,63 @@ class NativeSelectionReader:
                 or owner is None or self.foreground() != owner.GetHandle()):
             raise RuntimeError("Native reading lost its exact read-only control or foreground owner.")
 
-    def _chord(self, *keys):
-        held, release_errors = [], []
+    def _emit(self, event, key, *, cleanup=False):
+        row = {"event": event, "key": key, "hwnd": self.hwnd,
+               "tick": self.tick, "cleanup": cleanup}
         try:
-            for key in keys:
-                self._guard()
-                # Even a failing call may have delivered the key before raising.
-                held.append(key)
-                try:
-                    accepted = self.simulator.KeyDown(key)
-                except BaseException as error:
-                    self.actions.append({"event": "key_down", "key": key,
-                                         "error": type(error).__name__, "hwnd": self.hwnd})
-                    raise
-                self.actions.append({"event": "key_down", "key": key,
-                                     "wx_accepted": bool(accepted), "hwnd": self.hwnd})
-                if not accepted:
-                    raise RuntimeError("Windows key-down request was rejected.")
-        finally:
-            for key in reversed(held):
-                try:
-                    accepted = self.simulator.KeyUp(key)
-                    self.actions.append({"event": "key_up", "key": key,
-                                         "wx_accepted": bool(accepted), "hwnd": self.hwnd})
-                    if not accepted:
-                        release_errors.append(key)
-                except BaseException as error:
-                    self.actions.append({"event": "key_up", "key": key,
-                                         "error": type(error).__name__, "hwnd": self.hwnd})
-                    release_errors.append(key)
-        if release_errors:
-            raise RuntimeError("Owned native reading keys could not all be released.")
+            method = self.simulator.KeyDown if event == "key_down" else self.simulator.KeyUp
+            accepted = method(key)
+        except BaseException as error:
+            row["error"] = type(error).__name__
+            self.actions.append(row)
+            raise
+        row["wx_accepted"] = bool(accepted)
+        self.actions.append(row)
+        if not accepted:
+            raise RuntimeError("Windows key-edge request was rejected.")
 
-    def __call__(self):
-        self._guard()
+    def close(self, *, suppress_errors=False):
+        """Release only this reader's attempted, still-owned keys."""
+        self.closed = True
+        self.pending.clear()
+        errors = []
+        for key in reversed(self.held):
+            try:
+                self._emit("key_up", key, cleanup=True)
+            except BaseException as error:
+                errors.append(error)
+        self.held.clear()
+        if errors and not suppress_errors:
+            raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
+
+    def _begin(self, *keys):
+        if self.pending or self.held:
+            raise RuntimeError("A native reading chord is still active.")
+        self.pending = ([("key_down", key) for key in keys]
+                        + [("key_up", key) for key in reversed(keys)])
+
+    def _step(self):
         if self.reported:
+            return True
+        if self.pending:
+            event, key = self.pending.pop(0)
+            if event == "key_down":
+                # A failing injection may already have delivered this edge.
+                self.held.append(key)
+            self._emit(event, key)
+            if event == "key_up":
+                self.held.remove(key)
+            return False
+        if self.reporting:
+            if self.control.GetStringSelection() != self.selection:
+                raise AssertionError("The exact native selection changed during its report gesture.")
+            self.reported = True
             return True
         wx = self.wx
         if not self.started:
-            self._chord(wx.WXK_CONTROL, wx.WXK_END)
+            self._begin(wx.WXK_CONTROL, wx.WXK_END)
             self.started = True
-            return False
+            return self._step()
         selected = self.control.GetStringSelection()
         # wx can normalize CRLF. Budget the Windows-expanded selection, never
         # shorten the source or increase NVDA's selection-reporting threshold.
@@ -108,15 +125,30 @@ class NativeSelectionReader:
         if native_length >= self.MAX_CHARACTERS:
             raise AssertionError("Native selection exceeds NVDA's text-reporting limit.")
         if self.target in selected:
-            self._chord(wx.WXK_INSERT, wx.WXK_SHIFT, wx.WXK_UP)
             self.selection = selected
-            self.reported = True
-            return True
+            self.reporting = True
+            self._begin(wx.WXK_INSERT, wx.WXK_SHIFT, wx.WXK_UP)
+            return self._step()
         if self.extensions >= self.MAX_EXTENSIONS:
             raise TimeoutError("Native keyboard selection did not reach the exact source text.")
-        self._chord(wx.WXK_SHIFT, wx.WXK_UP)
+        self._begin(wx.WXK_SHIFT, wx.WXK_UP)
         self.extensions += 1
-        return False
+        return self._step()
+
+    def __call__(self):
+        self.tick += 1
+        completed = False
+        try:
+            if self.closed:
+                raise RuntimeError("Native reading has already been closed.")
+            self._guard()
+            result = self._step()
+            completed = True
+            return result
+        finally:
+            if not completed:
+                # Preserve the primary failure and record every cleanup outcome.
+                self.close(suppress_errors=True)
 
 
 def read_events(path):
@@ -220,6 +252,7 @@ def main():
               "checks": [], "failures": []}
     process = None
     gui = frame = None
+    state, actions = {}, []
     try:
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
@@ -249,11 +282,15 @@ def main():
         failures = report["failures"]
         timers = []
         marks = {}
-        actions = []
-        state = {}
 
         def fail(reason):
             failures.append(reason)
+            reader = state.get("native_reader")
+            if reader is not None:
+                try:
+                    reader.close()
+                except BaseException:
+                    failures.append("Native reading key cleanup failed:\n" + traceback.format_exc())
             for window in list(wx.GetTopLevelWindows()):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
@@ -348,15 +385,22 @@ def main():
         def read_selected_text(control, target, mark_name, parts, label):
             deadline = monotonic() + 12
             reader = NativeSelectionReader(wx, simulator, foreground, actions, control, target)
-            yield from wait(reader, "Native bounded selection: " + label)
-            remaining = deadline - monotonic()
-            if remaining <= 0:
-                raise TimeoutError("NVDA speech: " + label)
-            report.setdefault("native_reading_selections", []).append({
-                "name": label, "hwnd": reader.hwnd, "extension_steps": reader.extensions,
-                "selected_text": reader.selection,
-            })
-            yield from speech(mark_name, parts, label, timeout=remaining)
+            state["native_reader"] = reader
+            try:
+                yield from wait(reader, "Native bounded selection: " + label)
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("NVDA speech: " + label)
+                report.setdefault("native_reading_selections", []).append({
+                    "name": label, "hwnd": reader.hwnd, "extension_steps": reader.extensions,
+                    "selected_text": reader.selection,
+                })
+                yield from speech(mark_name, parts, label, timeout=remaining)
+            finally:
+                try:
+                    reader.close(suppress_errors=sys.exc_info()[0] is not None)
+                finally:
+                    state.pop("native_reader", None)
 
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
@@ -366,6 +410,12 @@ def main():
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
             hit, = library.search(workspace, "Railway")
+            expected_hit, = library.search(workspace, "Railway", mode="phrase", result_mode="short")
+            check("synthetic short result is exact and source-bound",
+                  expected_hit.quote == QUOTE and expected_hit.verified is True
+                  and expected_hit.workspace == workspace
+                  and expected_hit.revision == imported["id"]
+                  and expected_hit.edition_id == imported["edition"])
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
@@ -426,7 +476,7 @@ def main():
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == details, "Tab to source details")
                 yield from speech("details", [captions["details"]], "read-only details name")
-                check("details contain the exact immutable quotation", hit.quote in details.GetValue())
+                check("details contain the exact immutable quotation", expected_hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
                 # NVDA reports only a character count for selections >=512.
                 # Select the actual quotation with native keys, then use its
@@ -470,7 +520,7 @@ def main():
                 try:
                     clipboard = wx.TextDataObject()
                     check("native copy publishes the exact source quotation",
-                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == hit.quote)
+                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == expected_hit.quote)
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
@@ -536,6 +586,13 @@ def main():
     except BaseException:
         report["failures"].append(traceback.format_exc())
     finally:
+        reader = state.pop("native_reader", None)
+        if reader is not None:
+            try:
+                reader.close()
+            except BaseException:
+                report["failures"].append("Native reading key cleanup failed:\n" + traceback.format_exc())
+        report["keyboard_events"] = actions
         if process is not None:
             try:
                 stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
