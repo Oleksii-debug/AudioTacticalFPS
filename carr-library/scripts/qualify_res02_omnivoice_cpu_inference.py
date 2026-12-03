@@ -78,6 +78,7 @@ CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 32),
     ('tests/reader/test_res02_omnivoice_reader_probe.py', 26),
     ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 36),
+    ('tests/packaging/test_res02_omnivoice_two_cpu.py', 12),
 )
 
 
@@ -112,7 +113,7 @@ def validate_reference_run(value):
 
 def validate_reference_artifact(value):
     require(type(value) is dict and type(value.get('id')) is int
-            and type(value.get('size_in_bytes')) is int
+            and type(value.get('size_in_bytes')) is int and type(value.get('digest')) is str
             and (value['id'], value['size_in_bytes'],
                  value.get('digest', '').removeprefix('sha256:')) == REFERENCE_ARTIFACT
             and value.get('digest') == 'sha256:' + REFERENCE_ARTIFACT[2]
@@ -1268,6 +1269,33 @@ def qualify(args):
     return report
 
 
+
+def resource_contract_verdict(raw):
+    text = raw.decode('utf-8', 'strict')
+    pattern = (r'^PASS: tests/operations/test_resources\.py: junit_passed=([1-9][0-9]*), '
+               r'failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([0-9]+\.[0-9]{2})\r?$')
+    matches = re.findall(pattern, text, flags=re.MULTILINE)
+    require(len(matches) == 1
+            and len(re.findall(r'^(?:PASS|FAIL): tests/operations/test_resources\.py:', text, flags=re.MULTILINE)) == 1,
+            'Require the one complete historical resource-broker module without failures or skips.')
+    return dict(module='tests/operations/test_resources.py', passed=int(matches[0][0]),
+                failed=0, skipped=0, pytest_exit=0, elapsed_seconds=matches[0][1])
+
+
+def resource_contracts(admitted, output):
+    runner = admitted.product / 'carr-library/scripts/ci_check.py'
+    suite = admitted.product / 'carr-library/tests/operations/test_resources.py'
+    runner_source = reader.checked_source(admitted.product, runner)
+    suite_source = reader.checked_source(admitted.product, suite)
+    result, command = owned_command([sys.executable, '-I', '-B', '-X', 'utf8',
+        str(runner), '--jobs', '1', 'tests/operations/test_resources.py'],
+        output=output, label='historical-resource-broker-contracts', watch=(),
+        seconds=600, check=lambda: False)
+    verdict = resource_contract_verdict(result.stdout)
+    return dict(source_product=CONSUMER, runner_source=runner_source, suite_source=suite_source,
+                result=verdict, command=command, current_product_broker_claim='NOT_MADE')
+
+
 def contracts(args):
     admitted = binding(args.product, args.control_commit)
     output = producer.new_directory(args.output, (admitted.product, admitted.control))
@@ -1286,6 +1314,11 @@ def contracts(args):
     if (not result.wasSuccessful() or result.skipped
             or result.testsRun != sum(row['expected'] for row in inventory)):
         first = RuntimeError('Every complete source contract is required without skips.')
+    resource_evidence = None
+    try:
+        resource_evidence = resource_contracts(admitted, output)
+    except BaseException as error:
+        first = retain(first, error, 'Complete historical resource-broker contracts also failed')
     source = None
     try:
         source = models._readmit(admitted)
@@ -1293,7 +1326,8 @@ def contracts(args):
         first = retain(first, error, 'Post-contract source admission also failed')
     receipt = dict(schema=1, status='FAIL' if first else 'PASS',
         scope='complete source contracts only', source=source,
-        modules=inventory, tests=result.testsRun, failures=len(result.failures),
+        modules=inventory, resource_broker_contracts=resource_evidence,
+        tests=result.testsRun, failures=len(result.failures),
         errors=len(result.errors), skips=len(result.skipped),
         native_inference='NOT_RUN', producer_artifact_acquisition='NOT_RUN',
         application_build_install='NOT_RUN')
