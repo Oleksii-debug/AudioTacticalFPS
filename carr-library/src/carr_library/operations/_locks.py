@@ -188,8 +188,8 @@ class NativeLock:
                     info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
                     unchanged = ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
                                  and info.st_size == held.st_size == 0)
-                except (OSError, ValueError):
-                    unchanged = False
+                except (OSError, ValueError) as exc:
+                    raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.') from exc
                 if not unchanged:
                     raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.')
             except BaseException:
