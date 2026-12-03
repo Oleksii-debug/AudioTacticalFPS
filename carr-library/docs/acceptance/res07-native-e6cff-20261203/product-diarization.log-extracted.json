@@ -1,0 +1,144 @@
+{
+  "asr_inference": "NOT_RUN",
+  "cases": [
+    {
+      "asr_inference": "NOT_RUN",
+      "duration_ms": 30000,
+      "elapsed_seconds": 2.375,
+      "export_files": 6,
+      "functional_execution": "PASS",
+      "input_project_unchanged": true,
+      "intervals": 15,
+      "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+      "media_unchanged": true,
+      "name": "ami-public",
+      "native_observation_sha256": "332f1af759273c809e7c936f18dd22a5cb8c05ad7e7fb5f7867730701f66c84e",
+      "project_sha256": "d459805526e36450220a8f9f07012a39eaacd1e0362d39f58a536e47468c4253",
+      "runtime": {
+        "decoded_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+        "engine": "nemo-diarization",
+        "executable_sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e",
+        "manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf",
+        "model_id": "nvidia/Nemotron-3-Diarization",
+        "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+        "protocol": "nemo-speech-diarize/1",
+        "rttm_sha256": "cbcbc789c80d88a9bb13d9dade59a3d5df64ee75fa66ce5b7a4fa0ad1a58c244"
+      },
+      "save_reopen_export": "PASS",
+      "silence_control": false,
+      "silence_no_intervals": null,
+      "speakers": [
+        "speaker_1",
+        "speaker_2",
+        "speaker_3"
+      ],
+      "status": "PASS",
+      "synthetic_timed_text": true
+    },
+    {
+      "asr_inference": "NOT_RUN",
+      "duration_ms": 5000,
+      "elapsed_seconds": 1.218999999999994,
+      "export_files": 6,
+      "functional_execution": "PASS",
+      "input_project_unchanged": true,
+      "intervals": 0,
+      "media_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+      "media_unchanged": true,
+      "name": "silence-control",
+      "native_observation_sha256": "c78962e6fb7ebb44ebf97772e4ffad6863abdb5034fc5f56428c07282e619d3e",
+      "project_sha256": "5b1a4d372e3640ad0cc1312c0ae3deb81b001ea7dfa316a9d6ef422fe35d1457",
+      "runtime": {
+        "decoded_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+        "engine": "nemo-diarization",
+        "executable_sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e",
+        "manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf",
+        "model_id": "nvidia/Nemotron-3-Diarization",
+        "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+        "protocol": "nemo-speech-diarize/1",
+        "rttm_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "save_reopen_export": "PASS",
+      "silence_control": true,
+      "silence_no_intervals": true,
+      "speakers": [],
+      "status": "PASS",
+      "synthetic_timed_text": true
+    }
+  ],
+  "elapsed_total_seconds": 6.640999999999963,
+  "firewall_after": {
+    "enforced": true,
+    "observed": {
+      "profiles_enabled": [
+        true,
+        true,
+        true
+      ],
+      "program": "D:\\a\\_temp\\res07-native-diar-work\\product-pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+      "rule_active": true,
+      "service_running": true
+    },
+    "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"
+  },
+  "firewall_before": {
+    "enforced": true,
+    "observed": {
+      "profiles_enabled": [
+        true,
+        true,
+        true
+      ],
+      "program": "D:\\a\\_temp\\res07-native-diar-work\\product-pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+      "rule_active": true,
+      "service_running": true
+    },
+    "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"
+  },
+  "general_acceptance": "NOT_CERTIFIED",
+  "listening": "NOT_RUN",
+  "mode": "source",
+  "native_inference": "ACTUAL_NATIVE_MODEL",
+  "original_qualification_pack_unchanged": true,
+  "os_network_isolation": true,
+  "os_network_isolation_scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY",
+  "phase": "complete",
+  "product_manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf",
+  "product_runtime_unchanged": true,
+  "quality_gate": "NOT_DEFINED",
+  "schema": "res07-native-product-diarization/1",
+  "scope": "Actual source-loaded product service on one public English AMI crop and one synthetic silence control; timed text is synthetic, not ASR.",
+  "source": {
+    "commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+    "driver_sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb",
+    "mode": "source",
+    "modules": {
+      "carr-library/src/carr_library/audio/capture_process.py": {
+        "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+      },
+      "carr-library/src/carr_library/audio/media_worker.py": {
+        "git_blob": "7a9b12c5bdd3d391fd3bbf7072bf34e8dc157127",
+        "sha256": "e5fd89fad3f6cda43e0863046f0199a025db301d0d4e34f858bfa37e093a93c7"
+      },
+      "carr-library/src/carr_library/audio/model_manifest.py": {
+        "git_blob": "ceb3b7b29f7d4df4c93b6461eaaa892bbc15c032",
+        "sha256": "5b496eb9e76b5fc4023d8ed699f69de8afa617ed5dfac6026b4242a5c3a4f27c"
+      },
+      "carr-library/src/carr_library/transcription_diarization.py": {
+        "git_blob": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+        "sha256": "509615f40e8d84c6f80f589b074fbec269fc2267e6b19921f73831a9006c57d2"
+      },
+      "carr-library/src/carr_library/transcription_subtitles.py": {
+        "git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+        "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b"
+      }
+    }
+  },
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "status": "PASS",
+  "synthetic_timed_text": true,
+  "ukrainian_quality": "NOT_RUN"
+}

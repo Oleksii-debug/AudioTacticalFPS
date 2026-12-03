@@ -1,0 +1,160 @@
+{
+  "schema": "res07-final-native-diarization-completion/1",
+  "status": "DONE_NATIVE_AND_SOURCE_PRODUCT_DIARIZATION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+    "tree": "58ca2e9eead43b476586833b800a9d31a1caf6c0",
+    "branch": "resonance/res14-owner-local-final-20261203",
+    "workflow_path": ".github/workflows/res07-native-diarization.yml",
+    "workflow_blob": "6996774147df872b278c8570ffc203197b9c9556",
+    "product_probe_sha256": "aac9f43f2c96bc9bccb92f330966902e8820207903d259c97235d5c08a0e07bb",
+    "actual_product_modules": {
+      "carr-library/src/carr_library/audio/capture_process.py": {
+        "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+      },
+      "carr-library/src/carr_library/audio/media_worker.py": {
+        "git_blob": "7a9b12c5bdd3d391fd3bbf7072bf34e8dc157127",
+        "sha256": "e5fd89fad3f6cda43e0863046f0199a025db301d0d4e34f858bfa37e093a93c7"
+      },
+      "carr-library/src/carr_library/audio/model_manifest.py": {
+        "git_blob": "ceb3b7b29f7d4df4c93b6461eaaa892bbc15c032",
+        "sha256": "5b496eb9e76b5fc4023d8ed699f69de8afa617ed5dfac6026b4242a5c3a4f27c"
+      },
+      "carr-library/src/carr_library/transcription_diarization.py": {
+        "git_blob": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+        "sha256": "509615f40e8d84c6f80f589b074fbec269fc2267e6b19921f73831a9006c57d2"
+      },
+      "carr-library/src/carr_library/transcription_subtitles.py": {
+        "git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+        "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b"
+      }
+    }
+  },
+  "primary": {
+    "run_id": 47106488081,
+    "job_id": 144253566779,
+    "attempt": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47106488081/job/144253566779",
+    "conclusion": "success",
+    "all_steps": "completed/success",
+    "native_report_line": 381,
+    "product_report_line": 447,
+    "outcome_report_line": 505
+  },
+  "source_tests": {
+    "complete_modules": 2,
+    "passed": 32,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": {
+      "scripts/qualification/res07/test_native_diarization_probe.py": 21,
+      "scripts/qualification/res07/test_product_diarization_probe.py": 11
+    },
+    "execution": "Unchanged full unittest discovery commands in the native Windows job."
+  },
+  "accepted": {
+    "native_model_inference": "PASS",
+    "source_loaded_product_service": "PASS",
+    "product_manifest_sha256": "f398b5f9d7614b91ab369a0eb9c1f3007354a5488c916ad299217d05e54691bf",
+    "qualification_pack_manifest_sha256": "5c48789ed98e48c49adf36c2f23f254910e9c400b1d01148a5ecbf7a198e6219",
+    "executable_sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e",
+    "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+    "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+    "ami": {
+      "duration_ms": 30000,
+      "intervals": 15,
+      "speakers": 3,
+      "export_files": 6,
+      "save_reopen_export": "PASS"
+    },
+    "silence": {
+      "duration_ms": 5000,
+      "intervals": 0,
+      "export_files": 6,
+      "save_reopen_export": "PASS"
+    },
+    "original_media_and_projects_unchanged": true,
+    "product_runtime_unchanged": true,
+    "qualification_pack_unchanged": true,
+    "firewall_scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY",
+    "native_firewall_before_after": true,
+    "product_firewall_before_after": true
+  },
+  "quality": {
+    "der": 0.33704445334401284,
+    "measurement_scope": "MEASURED_SINGLE_PUBLIC_ENGLISH_CROP",
+    "quality_gate": "NOT_DEFINED",
+    "general_acceptance": "NOT_CERTIFIED",
+    "ukrainian_quality": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "asr_inference": "NOT_RUN",
+    "synthetic_timed_text": true
+  },
+  "artifact": {
+    "id": 15720687230,
+    "name": "res07-native-diarization-e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+    "bytes": 541845,
+    "sha256": "900e86738ee57c211a068e37edecdb0c379e4ac798d86b61a14d022b69e7e142",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47106488081/artifacts/15720687230",
+    "upload_outcome": "success",
+    "digest_evidence": "Primary upload log and GitHub artifact API agree.",
+    "independent_archive_download": "NOT_RUN",
+    "expired_at_metadata_capture": false
+  },
+  "evidence": {
+    "branch": "evidence/res07-native-e6cff-20261203",
+    "directory": "carr-library/docs/acceptance/res07-native-e6cff-20261203",
+    "files": [
+      {
+        "name": "job-144253566779.log",
+        "representation": "COMPLETE_DECODED_PRIMARY_JOB_LOG_UTF8",
+        "bytes": 60124,
+        "sha256": "ef469d0164a155cabe7318661f0e2785ea92f53665a77fe9d08d1482188765b3",
+        "git_blob": "16cbc11080ad83bd7926bc7862e0b2c2e89c142a"
+      },
+      {
+        "name": "native-diarization.log-extracted.json",
+        "representation": "LOG_EXTRACTED_JSON_NOT_ORIGINAL_ARTIFACT_BYTES",
+        "primary_line": 381,
+        "bytes": 5064,
+        "sha256": "bbfbe0fc464fa47869e0b2338f6ce350ba77a5ab175373db913e7b706f7eb577",
+        "git_blob": "690121bf26cbb66f7bd9cf275d82ca1c3dac23a9"
+      },
+      {
+        "name": "product-diarization.log-extracted.json",
+        "representation": "LOG_EXTRACTED_JSON_NOT_ORIGINAL_ARTIFACT_BYTES",
+        "primary_line": 447,
+        "bytes": 6053,
+        "sha256": "95a4fe1d63ea001b56e53cc3c66551ad4b4a0c9d21984f01524daa1721262d15",
+        "git_blob": "47c244c8639d1f5d96ee4ce44cbe1b160a5dc7d1"
+      },
+      {
+        "name": "outcome.log-extracted.json",
+        "representation": "LOG_EXTRACTED_JSON_NOT_ORIGINAL_ARTIFACT_BYTES",
+        "primary_line": 505,
+        "bytes": 264,
+        "sha256": "dad07a00f7cbf7eea740f6dc40c4b1f609cb5a1bca8e6b3bfed5a698e70a6802",
+        "git_blob": "a0818272c12d3860408aad5020f56566dd5ccc1c"
+      },
+      {
+        "name": "artifacts-api.json",
+        "representation": "PRIMARY_GITHUB_ARTIFACT_METADATA_NOT_DOWNLOAD_VERIFIED",
+        "bytes": 823,
+        "sha256": "4fd49fee4b6a9c921fe41a0a461867f5cb72b4900c0aabb23d71daf54f981665",
+        "git_blob": "4e5a03471b7e1ed4a68fc87e7499e14c48f27004"
+      }
+    ]
+  },
+  "boundaries": {
+    "full_product": "NOT_QUALIFIED_BY_THIS_RECORD",
+    "installed_core": "NOT_RUN",
+    "owner_archive_c387": "NOT_EXECUTED; remains archive-verified PREPARED. This actual product proof binds f398 only, with the same pinned executable/model inputs.",
+    "original_artifact_member_bytes": "Not recovered. The two reports and outcome are explicitly log-extracted JSON, not claimed to be original artifact-member bytes.",
+    "archive_digest": "API/upload-declared only; archive bytes were not downloaded.",
+    "hardware": "AVX and AVX2 observed; complete x86-64-v3 compatibility was not certified.",
+    "network": "Observed primary executable rules only, not a full process-tree network sandbox."
+  }
+}
