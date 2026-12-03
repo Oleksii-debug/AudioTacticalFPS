@@ -26,7 +26,7 @@ jobs:
           import ast, json, pathlib, re, subprocess
           root = pathlib.Path.cwd()
           assert subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip() == "47616c6d0940060fe7286db22a475fbfc279778b"
-          paths = subprocess.check_output(["rg", "--files", "carr-library/src", "carr-library/tests", "carr-library/scripts", "carr-library/packaging", "-g", "*.py"], text=True).splitlines()
+          paths = [name for name in subprocess.check_output(["git", "ls-files", "--", "carr-library/src", "carr-library/tests", "carr-library/scripts", "carr-library/packaging"], text=True).splitlines() if name.endswith(".py")]
           rows, writers = [], []
           for name in sorted(paths):
               source = (root / name).read_text(encoding="utf-8-sig")
