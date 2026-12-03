@@ -1,0 +1,67 @@
+{
+  "schema": "res05-public-metadata-ci-observation/1",
+  "status": "DONE",
+  "scope": "Original public metadata acquisition and exact source-input equality; no wheel/model payload acquisition or native inference.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "workflow": {
+    "source_commit": "02fa8ba6aaeaf640b32bca5b5bbde2f281415522",
+    "branch": "evidence/res05-input-recovery-20261203",
+    "path": ".github/workflows/res05-input-recovery.yml",
+    "run_id": 47058147466,
+    "job_id": 144086625478,
+    "event": "push",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T09:38:34Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47058147466"
+  },
+  "committed_product_source": "80a59192dce94451c50c45b02bb50f84013b6c7d",
+  "existing_source_evidence": "8ee7a9ddfefe48a46d4e2f590bc802619503b375",
+  "verification": "All three original RES05_METADATA_FILE base64 values exactly equal the UTF-8 bytes independently recovered and readback-verified in the existing Git blobs. Byte sizes and SHA256 were independently recomputed.",
+  "outputs": [
+    {
+      "name": "recovered-wheel-metadata.json",
+      "bytes": 56832,
+      "sha256": "0282906391146700b86ec5ca97ce82d2342faa686eb682be6784a57ddbe08a7d",
+      "git_blob": "5060649b1f909efa4d54dbd8aa2e9810068856e8",
+      "base64_exact_match": true
+    },
+    {
+      "name": "MUSICGEN_MODEL_CARD.md",
+      "bytes": 12309,
+      "sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d",
+      "git_blob": "39a8aedec12016f9d880ff296fd473f6119d621f",
+      "base64_exact_match": true
+    },
+    {
+      "name": "candidate-source-lock.json",
+      "bytes": 12721,
+      "sha256": "81af1ee32d98657d3d9b0f78c6eb7ec923e974f36a79764e1dc0ce26f1e38fea",
+      "git_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+      "base64_exact_match": true
+    }
+  ],
+  "original_result": {
+    "actual_windows_qualification": "NOT_RUN",
+    "candidate_lock_blob": "e7178bdb89143ab50c8c053ac87068ae65fc2c06",
+    "card_bytes": 12309,
+    "exact_previous_lock_bytes": false,
+    "previous_observed_lock_blob": "7c90f15690b8de735986dd20b25d5904ead98e0b",
+    "scope": "Public metadata recovery only; original byte/hash equality still requires source admission.",
+    "status": "PASS",
+    "wheel_bytes": 236069254,
+    "wheel_count": 29
+  },
+  "primary_log": {
+    "path": "ci-ubuntu-47058147466.log",
+    "bytes": 138643,
+    "sha256": "dfe9a02a8f7e88f7f234fcefc90141eda899765f7ab6d2c7c1b7bf54e21f8feb",
+    "git_blob": "973bdff0e972c20182923d7196703dbbc0f92aee",
+    "format": "Decoded GitHub primary job log preserved byte-for-byte as returned, encoded as UTF-8; no line-ending normalization."
+  },
+  "windows_qualified": false,
+  "actual_windows_model_inference": "NOT_RUN",
+  "installed_core_acceptance": "NOT_RUN",
+  "wheel_model_audio_payloads_downloaded_by_this_recovery": false,
+  "previously_lost_lock_identity_claimed": false,
+  "workflow_or_product_mutation": false
+}
