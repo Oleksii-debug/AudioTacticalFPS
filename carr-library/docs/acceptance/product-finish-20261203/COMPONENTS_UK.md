@@ -44,3 +44,12 @@
 `DONE` — сім повних модулів, 286 PASS без помилок або пропусків у [run 47017606466](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606466), job `143950929409`, source `26e812883ec7062a570c5d9ecd07f6daeac26969`. Серед них 35 випадків повного `test_local_native_setup.py`, включно із сімома перевірками точного Unicode-шляху й відмови від чужого/порожнього/надмірного shortcut-результату.
 
 [Квитанція](native-setup-source-26e.json) містить кожний фактичний підсумок. Вона також зберігає окремий native FAIL: ZIP-імпорт `carr_library.storage` до offline pip. Нативну інсталяцію й фактичний IShellLinkW-ярлик на цьому старому head не оголошено успішними. Виправлення двох package markers і реальний isolated-wheel regression з `47aa40b` мають власне нове приймання.
+
+
+## Повторне фактичне Windows-оновлення core-18 на 26e
+
+`DONE` — точний [run 47017606432](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606432), job `143950930142`, source `26e812883ec7062a570c5d9ecd07f6daeac26969`: вісім повних source-модулів, 266 PASS без помилок або пропусків. Справжні Inno install A→B, Windows registration/Vault, live-app exclusion, full-wrapper rollback, backup/restore, update, Repair, Uninstall та збереження джерел користувача — PASS. Незмінний A: `665acf2c1fdb5a30a05ef31c482eb02dcaf1e141`.
+
+[Квитанція](managed-update-26e-native.json) містить первинний native report, вісім source-підсумків та metadata оригінального artifact `15683522334`: 85 378 байтів, SHA-256 `fc7ec919a6cd1fda1edb4f17132b0dab9542ef1fbea8e7325c7379c7a2a9ae5b`. Прочитано фактичний job log і GitHub metadata; окремий локальний byte-audit ZIP не заявлено.
+
+Прийнято саме core-18 `665acf2→26e`. Цей результат не підміняє приймання повного owner/audio-successor пакета, пізнішого зведеного source або NVDA. Первинні `NOT_RUN`, `NOT_CLAIMED` та `NOT_CONFIGURED` у звіті збережено.
