@@ -1109,6 +1109,10 @@ class VoiceRegistry:
                 staged, seen = [], set()
                 for voice in _invoke(engine.voices, cancelled=cancelled):
                     _cancelled(cancelled)
+                    # Match the existing SAPI catalogue ceiling and reject the
+                    # entire adapter snapshot, never truncate voice choices.
+                    if len(staged) >= 4096:
+                        raise ValueError('The local engine voice inventory exceeds its budget.')
                     if (not isinstance(voice, Voice) or voice.engine != engine.id
                             or not isinstance(voice.id, str)
                             or not voice.id.startswith(engine.id + ':')
@@ -1126,6 +1130,11 @@ class VoiceRegistry:
                             or any(not isinstance(control, str) or not control.strip() for control in voice.controls)
                             or not all(isinstance(value, str) for value in (voice.reason, voice.license, voice.revision))):
                         raise ValueError('The local engine returned invalid voice metadata.')
+                    # Reject unpaired UTF-16 surrogates before publishing UI or
+                    # JSON metadata. Keep valid supplementary and combining text.
+                    for field in (voice.id, voice.name, voice.reason, voice.license,
+                                  voice.revision, *voice.languages, *voice.controls):
+                        field.encode('utf-8')
                     seen.add(voice.id)
                     staged.append(voice)
                 _cancelled(cancelled)

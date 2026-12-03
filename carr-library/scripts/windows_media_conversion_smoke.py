@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
@@ -21,9 +22,35 @@ import wave
 NATIVE_FORMATS = ('flac', 'wav', 'mp3', 'opus', 'm4a')
 
 
-def run_native(source=None, output_format='flac'):
+def make_video_fixture(ffmpeg, root):
+    first, second = root / 'first.wav', root / 'second.wav'
+    expected = struct.pack('<h', -2000) * 6000
+    for path, pcm in ((first, struct.pack('<h', 1000) * 3000), (second, expected)):
+        with wave.open(str(path), 'wb') as output:
+            output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            output.writeframes(pcm)
+    original = root / 'Відео дві доріжки Ω.mkv'
+    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-n',
+                    '-f', 'lavfi', '-i', 'color=c=black:s=32x32:r=20:d=0.25',
+                    '-i', str(first), '-i', str(second), '-map', '0:v:0',
+                    '-map', '1:a:0', '-map', '2:a:0', '-c:v', 'ffv1', '-c:a', 'pcm_s16le',
+                    '-metadata:s:a:0', 'title=Перша Ω', '-metadata:s:a:1', 'title=Друга Ω',
+                    '-metadata:s:a:0', 'language=eng', '-metadata:s:a:1', 'language=ukr',
+                    str(original)], check=True, capture_output=True, timeout=20)
+    return original, expected
+
+
+def decode_pcm(ffmpeg, path, stream='0:a:0'):
+    return subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-i', str(path),
+                           '-map', stream, '-f', 's16le', '-c:a', 'pcm_s16le', 'pipe:1'],
+                          check=True, capture_output=True, timeout=20).stdout
+
+
+def run_native(source=None, output_format='flac', video=False):
     if output_format not in NATIVE_FORMATS:
         raise ValueError('Unsupported native smoke format.')
+    if video and output_format != 'flac':
+        raise ValueError('The video signal-identity probe requires the FLAC profile.')
     rate = 48000 if output_format == 'opus' else 24000
     lossless = output_format in ('flac', 'wav')
     bits = 24 if lossless else 16
@@ -79,16 +106,23 @@ def run_native(source=None, output_format='flac'):
 
     with TemporaryDirectory(prefix='carr-native-media-') as temporary:
         root = Path(temporary).resolve()
-        original = root / 'Незмінний оригінал Ω.wav'
-        with wave.open(str(original), 'wb') as output:
-            output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
-            output.writeframes(struct.pack('<h', 1000) * 6000)
+        ffmpeg = resolve_ffmpeg()
+        if video:
+            original, expected_pcm = make_video_fixture(ffmpeg, root)
+            check('fixture has two independently distinguishable audio signals',
+                  decode_pcm(ffmpeg, original, '0:1') == struct.pack('<h', 1000) * 3000
+                  and decode_pcm(ffmpeg, original, '0:2') == expected_pcm)
+        else:
+            original = root / 'Незмінний оригінал Ω.wav'
+            with wave.open(str(original), 'wb') as output:
+                output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+                output.writeframes(struct.pack('<h', 1000) * 6000)
         original_bytes = original.read_bytes()
         library = LibraryApp(root / 'library')
         library.create_workspace('Synthetic native media')
         broker = ResourceBroker.for_app(library.root, limits=ResourceLimits(cpu_slots=2,
             memory_bytes=1024**3, disk_bytes=128 * 1024**2, min_free_disk_bytes=0))
-        service = MediaConversionService(library.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+        service = MediaConversionService(library.root, ffmpeg=ffmpeg, broker=broker)
         frame = wx.Frame(None, title='Synthetic native media workflow')
         frame.library, frame.cancel_event = library, Event()
         frame.working = frame._closing = False
@@ -186,6 +220,23 @@ def run_native(source=None, output_format='flac'):
                           Path(view.setup.inspections[0].path).name == original.name and
                           view.setup.inspections[0].streams[0].sample_rate == 24000)
                     check('inspection does not silently prepare or start', not service.jobs())
+                    if video:
+                        streams = view.setup.inspections[0].streams
+                        check('only the two audio tracks are selectable; video index zero is excluded',
+                              [stream.index for stream in streams] == [1, 2]
+                              and view.stream.GetCount() == 2)
+                        check('audio track titles and languages are retained in native choices',
+                              'Перша Ω' in view.stream.GetString(0) and 'eng' in view.stream.GetString(0)
+                              and 'Друга Ω' in view.stream.GetString(1) and 'ukr' in view.stream.GetString(1))
+                        check('multi-track input has no implicit choice or prepare admission',
+                              view.stream.GetSelection() == -1 and not view.setup.choices
+                              and not view.buttons['prepare'].IsEnabled()
+                              and not view.buttons['all_single'].IsEnabled())
+                        press(view, 'apply')
+                        check('applying without a selected audio track cannot prepare a job',
+                              not view.setup.choices and not view.buttons['prepare'].IsEnabled()
+                              and not service.jobs())
+                        view.stream.SetSelection(1)
                     view.fields['format'].SetSelection(ui._CHOICES['format'].index(output_format))
                     view.fields['pcm_bits'].SetSelection(ui._CHOICES['pcm_bits'].index(bits))
                     view.fields['sample_rate'].SetSelection(ui._CHOICES['sample_rate'].index(rate))
@@ -200,6 +251,9 @@ def run_native(source=None, output_format='flac'):
                           == (output_format, bits, rate, 1)
                           and (lossless or preset.bitrate_kbps == 128)
                           and preset.title == 'Результат Україна Ω')
+                    if video:
+                        check('explicit second audio track is frozen by absolute stream index',
+                              view.setup.frozen_choices()[0].stream_index == 2)
                     state['phase'] = 2
                     press(view, 'prepare')
                 elif state['phase'] == 2:
@@ -210,6 +264,10 @@ def run_native(source=None, output_format='flac'):
                     check('prepared title and source preserve exact Unicode',
                           view.title.GetValue() == 'Конвертація Україна Ω'
                           and original.name in view.source_list.GetString(0))
+                    if video:
+                        check('prepared definition and locked native choice retain second soundtrack',
+                              view.definition['inputs'][0]['stream_index'] == 2
+                              and view.stream.GetSelection() == 1 and not view.stream.IsEnabled())
                     state['phase'] = 3
                     press(view, 'start')
                 elif state['phase'] == 3:
@@ -240,6 +298,12 @@ def run_native(source=None, output_format='flac'):
                           and original.read_bytes() == original_bytes
                           and not broker.snapshot()['leases'])
                     identity = view.current_job
+                    if video:
+                        exported = service.export(identity, root / 'Витяг Ω')
+                        check('exported FLAC contains exactly the selected second soundtrack samples',
+                              decode_pcm(ffmpeg, exported / state['output']['path']) == expected_pcm
+                              and state['output']['decoded_frames'] == 6000
+                              and original.read_bytes() == original_bytes)
                     press(view, 'new')
                     check('New unlocks controls without changing the saved complete job',
                           view.current_job is None and all(control.IsEnabled() for control in view.fields.values())
@@ -282,6 +346,9 @@ def run_native(source=None, output_format='flac'):
                 nvda='NOT_RUN', physical_keyboard='NOT_RUN',
                 execution_mode='installed' if source is None else 'source',
                 output_format=output_format, output=state['output'],
+                input_kind='two-audio-track-video' if video else 'single-track-wav',
+                selected_stream_index=2 if video else 0,
+                exact_selected_signal='PASS' if video else 'NOT_APPLICABLE',
                 expected_source_frames_at_output_rate=expected_frames,
                 exact_lossless_frames='PASS' if lossless else 'NOT_APPLICABLE',
                 scope='Actual Windows media controls, synthetic PCM conversion and lifecycle.')
@@ -293,6 +360,8 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--format', choices=NATIVE_FORMATS, default='flac',
                         help='Existing output profile for this isolated native round trip.')
+    parser.add_argument('--video', action='store_true',
+                        help='Use a synthetic video with two distinguishable audio tracks (FLAC only).')
     parser.add_argument('--source', type=Path,
                         help='Explicit carr-library checkout; the default tests the installed package.')
     options = parser.parse_args()
@@ -306,7 +375,7 @@ def main():
             parser.error('--source must name the carr-library checkout.')
         sys.path.insert(0, str(source))
     try:
-        result = run_native(source, options.format)
+        result = run_native(source, options.format, options.video)
     except Exception:
         result = {'status': 'FAIL', 'error': traceback.format_exc(),
                   'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
