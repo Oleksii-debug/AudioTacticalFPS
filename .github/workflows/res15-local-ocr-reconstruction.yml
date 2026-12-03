@@ -56,7 +56,7 @@ jobs:
           python -m pip install --only-binary=:all: pytest==9.0.2
       - name: Verify local reconstruction without native binaries or application build
         run: |
-          python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_local_ocr_reconstruction.py --junitxml=local-reconstruction.xml
+          python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_local_ocr_reconstruction.py tests/packaging/test_res10_private_package.py --junitxml=local-reconstruction.xml
           python -B scripts/res15_check_junit.py local-reconstruction.xml
       - name: Require Save All queue recovery with exact source dependencies
         run: |
