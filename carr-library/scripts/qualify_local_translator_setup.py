@@ -22,8 +22,8 @@ import time
 import tomllib
 
 CONFIG = json.loads(r'''{
-  "source_commit": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
-  "source_tree": "e2610ed5e72017d185da8003bbdcaa13bf2bb850",
+  "source_commit": "5c855dcea6b536aba860f6406bc1a40c2091b66a",
+  "source_tree": "d66875c0eb761bd78e2ccbdb79e16acde2b7f5d0",
   "required": {
     "carr-library/packaging/SetupLocalTranslator.cmd": "8f058527087fc73a0662f7a4d9f8489378ff59be",
     "carr-library/packaging/StartLocalTranslator.cmd": "9fd67a9a70353f7e6bbc47697fc52bc54d85a4d3",
@@ -34,7 +34,7 @@ CONFIG = json.loads(r'''{
     "carr-library/packaging/build_windows_bundle.py": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
     "carr-library/tests/test_installed_setup.py": "d78d63d155fdd802a75675d3daa6e7b6f547dd01",
     "carr-library/tests/ui/test_engine_settings.py": "f25104d587066227f2363f76c6929a96c30aba98",
-    "carr-library/tests/packaging/test_windows_bundle.py": "043c56d5506634ef6357f5159fea53aea5dc9e24",
+    "carr-library/tests/packaging/test_windows_bundle.py": "a54c44499b7aa6c3abd03913df95996b4ae29534",
     "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py": "b07f27cff37d36ccb1121afbf6a070cce0768498",
     "carr-library/scripts/windows_installed_desktop_smoke.py": "fe4e1554cdcb5bfc6766b8f8cad0827ce25e1d7b",
     "carr-library/packaging/setup_local_translation.py": "279adfef1273ae235ee08fec734e109b2f327541",
@@ -55,7 +55,7 @@ CONFIG = json.loads(r'''{
     "carr-library/src/carr_library/ui/api_connection_labels.py": "6cc85430618b9f677ef9cb48d7bcd26a4ff20179",
     "carr-library/tests/ui/test_api_connections_locale.py": "42e2cf63ef58bd4e419ba3bf34f83593b9a6db19",
     "carr-library/packaging/hymt3-setup/source-lock.json": "66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04",
-    "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py": "b4c418d3b1dbe452b55331459410aa16089c80f2",
+    "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py": "98dc65388291654d73cf77a4cad95cbbda89f59a",
     "carr-library/src/carr_library/audio/kx47_omnivoice.py": "cad7b67d3a0f89a6c19a46731a008e3bc7bfae28",
     "carr-library/packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json": "e1362df8ba374b35b1bcdf967b7102419c3132c2",
     "carr-library/packaging/setup_omnivoice_cpu.py": "09f658b118968c62e6fe3862ef3234f2395c9e76",
@@ -306,10 +306,27 @@ class Commands:
             for path in (stdout_path, stderr_path):
                 if path.is_file():
                     with path.open("rb") as stream:
-                        stream.seek(max(0, path.stat().st_size - 12000))
-                        tail = stream.read(12000).decode("utf-8", errors="replace")
-                    print(json.dumps({"failed_command": label, "log": path.name, "tail": tail},
-                                     ensure_ascii=True), flush=True)
+                        size = os.fstat(stream.fileno()).st_size
+                        payload = stream.read(min(size, 1024 * 1024))
+                        truncated = size > len(payload)
+                        tail = b""
+                        if truncated:
+                            stream.seek(max(len(payload), size - 12000))
+                            tail = stream.read(12000)
+                    text = payload.decode("utf-8", errors="replace")
+                    chunks = [text[index:index + 8192]
+                              for index in range(0, len(text), 8192)] or [""]
+                    print(json.dumps({"failed_command": label, "log": path.name,
+                        "original_bytes": size, "emitted_prefix_bytes": len(payload),
+                        "prefix_sha256": hashlib.sha256(payload).hexdigest(),
+                        "truncated": truncated, "chunks": len(chunks)}, ensure_ascii=True), flush=True)
+                    for index, chunk in enumerate(chunks):
+                        print(json.dumps({"failed_command": label, "log": path.name,
+                            "chunk": index, "text": chunk}, ensure_ascii=True), flush=True)
+                    if truncated:
+                        print(json.dumps({"failed_command": label, "log": path.name,
+                            "tail": tail.decode("utf-8", errors="replace")},
+                            ensure_ascii=True), flush=True)
             raise
         finally:
             row["elapsed_seconds"] = round(time.monotonic() - started, 3)
