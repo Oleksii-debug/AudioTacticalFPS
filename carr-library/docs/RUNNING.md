@@ -30,9 +30,12 @@ source package and existing research data remain unchanged. The setup command
 also accepts exact previously downloaded inputs; see
 [local native setup](LOCAL_NATIVE_SETUP.md).
 
-After installation, open `ResearchLibrary.cmd`; its normal launch uses the
-Ukrainian interface. `ResearchLibrary.exe`, when included, also opens in Ukrainian.
-For English, run `ResearchLibrary.cmd --ui-language en`. The terminal stays visible
+After installation, open `ResearchLibrary.cmd` or the included native
+`ResearchLibrary.exe`. A new preference profile starts in Ukrainian; both
+launchers preserve the interface language you subsequently save in
+**Options → Interface language**. For a one-session English override, run
+`ResearchLibrary.cmd --ui-language en`. The override does not replace the
+saved choice. The terminal stays visible
 if startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
@@ -77,10 +80,28 @@ The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd
 to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
 external destination. Only explicit confirmation starts preparation. This flow
 keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+models. The shipped interactive command also activates the verified runtime in
+the application's saved local preferences. Restart an already running program
+to load that selection and retain the whole runtime directory with its notices.
+The command-line helper's explicit `--activate` option provides the same action;
+preparation without that option leaves preferences unchanged. Existing runtimes
+can also be selected through **Audio Studio → Production → Choose FFmpeg
+executable**. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+
+## Managed local English/Ukrainian translation
+
+Open the Translation workspace and choose **Set up local translator...**.
+After explicit consent, setup downloads and verifies the owner-local MADLAD
+model and inference components outside the application and library. Start the
+saved runtime, return to Translation, fetch its language inventory and choose
+English to Ukrainian or Ukrainian to English. Closing the main Translation
+workspace stops its owned server while retaining prepared files and accepted
+results. The model has known language errors; review its output against the
+original. See [the Ukrainian setup guide](LOCAL_TRANSLATION_SETUP_UK.md) for
+keyboard steps, resource needs, resume and recovery. The Windows package includes
+the same guide as **LOCAL_TRANSLATION_SETUP_UK.txt**. See
+[the local protocol guide](LOCAL_TRANSLATION_ADAPTER.md) for separately managed
+LibreTranslate-compatible servers.
 
 ## Installation from a source checkout
 
