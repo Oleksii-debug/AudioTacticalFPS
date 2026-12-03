@@ -1,0 +1,66 @@
+{
+  "schema": "resonance-scoped-source-qualification-v1",
+  "status": "DONE",
+  "scope": "Ship the owned local translation setup guide in the sealed Windows bundle and update entry-point instructions.",
+  "source_commit": "db81efcd1337aafee13a2eedaa0e75d071d5db8a",
+  "source_tree": "5abd8c1229dd14d8803d56191662b95623c5e0bb",
+  "base_commit": "eda9ec2627285b5c9cc26033f19d55aab1b28df5",
+  "recorded_at_utc": "2026-12-03T02:57:03.831926+00:00",
+  "validation": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. /workspace/scratch/2c4d37d21fca/runtime-final/bin/python -B scripts/ci_check.py --jobs 2 tests/packaging/test_windows_bundle.py",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "complete_test_files": 1,
+    "junit_passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "subtests_reported_separately": 8,
+    "source_execution_only": true
+  },
+  "identities": {
+    "carr-library/docs/RUNNING.md": {
+      "bytes": 32745,
+      "sha256": "d8825e042a03911401ddcdc8c3169318ed8cc298d45d61daaf9bf20916acfa0a",
+      "git_blob": "c0c367a9ed65b7f2d3f1e2c0fa873024b8d2d721"
+    },
+    "carr-library/docs/LOCAL_TRANSLATION_ADAPTER.md": {
+      "bytes": 4610,
+      "sha256": "5bed54becae8d1c0e43c7b4b6479258fda35a33ac83d8664bf52f662738815f0",
+      "git_blob": "ab0e3fec3e568d220cf46dc150aa4b7c1bd4ca4f"
+    },
+    "carr-library/docs/LOCAL_TRANSLATION_SETUP_UK.md": {
+      "bytes": 9523,
+      "sha256": "cadcdcba6d15893d39ba145da86b4c9b9104500e9adbaa078ce17ade69ba36a0",
+      "git_blob": "17c1ab3e003e2cd2e480839d524c7370c470b162"
+    },
+    "carr-library/packaging/build_windows_bundle.py": {
+      "bytes": 51944,
+      "sha256": "346c7930b4e0a6aa21caa7d6c47f8b6fce4279028ee73de5912cde92c33f193c",
+      "git_blob": "b06e9487c20cd8f0e9fc88db71a9843eb237751d"
+    },
+    "carr-library/tests/packaging/test_windows_bundle.py": {
+      "bytes": 27545,
+      "sha256": "b1275b854c0f12008fe44190ac1a7e7b18113620b7e6d003ce9a5cd4eabe87ff",
+      "git_blob": "95caea7f1a0743822898abfbc0de61fce649cd97"
+    },
+    "carr-library/scripts/ci_check.py": {
+      "bytes": 17933,
+      "sha256": "6f0c85a1b68a1b0abd7279b2ea6f87991b879e09c6f1ef06522fd9bf259b5c17",
+      "git_blob": "67040641bca70f7dcaa75b9c1e83bd305e929f6c"
+    }
+  },
+  "log": {
+    "path": "windows-bundle-source.log",
+    "sha256": "b4aca27aeb98359b6e8c33eebd841673e35c01916e33cdf3509160d036cbdb1e",
+    "bytes": 5763
+  },
+  "scope_limits": {
+    "actual_final_bundle_build": "NOT_RUN",
+    "actual_final_bundle_installation": "NOT_RUN",
+    "actual_managed_model_execution": "NOT_RUN by this receipt",
+    "human_nvda_or_braille": "NOT_RUN",
+    "professional_translation_quality": "Known material model errors; not accepted by this receipt",
+    "public_signed_distribution": "NOT_RUN"
+  }
+}
