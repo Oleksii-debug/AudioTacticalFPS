@@ -107,6 +107,40 @@ class Owner:
         return True
 
 
+class ResponseFixture:
+    def __init__(self, status, *, headers=None, raw=b""):
+        self.status, self.headers, self.raw = status, headers or {}, raw
+        self.reads = []
+
+    def getheader(self, name):
+        return self.headers.get(name)
+
+    def read(self, *args, **kwargs):
+        self.reads.append((args, kwargs))
+        return self.raw
+
+
+class ConnectionFixture:
+    def __init__(self, response):
+        self.response = response
+        self.requests, self.headers, self.closed = [], [], False
+
+    def request(self, *args, **kwargs):
+        self.requests.append((args, kwargs))
+
+    def putrequest(self, *args, **kwargs):
+        self.requests.append((args, kwargs))
+
+    def putheader(self, *args):
+        self.headers.append(args)
+
+    def getresponse(self):
+        return self.response
+
+    def close(self):
+        self.closed = True
+
+
 class RelayBoundaryContracts(unittest.TestCase):
     def test_context_rejects_cross_run_repository_and_branch_identity(self):
         self.assertEqual(relay.validate_context(context()), context())
@@ -359,6 +393,150 @@ class RelayBoundaryContracts(unittest.TestCase):
         self.assertEqual(relay.safe_code(relay.RelayError("private signed transfer contents")),
                          "bounded_transport_or_input_failure")
 
+    def test_http_observer_preserves_original_403_without_body_read_or_retry(self):
+        response = ResponseFixture(403, headers={"X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "2000000000", "Retry-After": "30"},
+            raw=b'{"message":"API rate limit exceeded for private-detail"}')
+        connection = ConnectionFixture(response)
+        api = publisher.GitHub(relay.APPLICATION_REPOSITORY, "synthetic-private-token")
+        api._connection = lambda _host: connection
+        rows = []
+        relay.observe_http(api, rows)
+        with self.assertRaisesRegex(publisher.DeliveryError, "http_403") as failure:
+            api.get("/releases/42")
+        self.assertEqual(len(connection.requests), 1)
+        self.assertEqual(response.reads, [])
+        self.assertTrue(connection.closed)
+        self.assertEqual(rows[0]["category"], "release_metadata")
+        self.assertTrue(rows[0]["authenticated"])
+        self.assertEqual(rows[0]["status"], 403)
+        self.assertEqual(rows[0]["rate_headers"]["X-RateLimit-Remaining"], "0")
+        self.assertIsNone(rows[0]["message"])
+        self.assertEqual(rows[0]["message_source"], "BODY_NOT_READ")
+        self.assertEqual(relay.failed_http(failure.exception, publisher, rows)["status"], 403)
+        self.assertNotIn("synthetic-private-token", json.dumps(rows))
+        self.assertNotIn("/releases/42", json.dumps(rows))
+
+    def test_http_observer_keeps_anonymous_404_gate_and_only_fixed_message_prefix(self):
+        raw = b'{"message":"Not Found private-detail","body":"must-not-be-retained"}'
+        response = ResponseFixture(404, raw=raw)
+        connection = ConnectionFixture(response)
+        api = publisher.GitHub(relay.APPLICATION_REPOSITORY, "synthetic-private-token")
+        api._connection = lambda _host: connection
+        rows = []
+        relay.observe_http(api, rows)
+        api.hidden("/releases/42")
+        self.assertFalse(rows[0]["authenticated"])
+        self.assertEqual(rows[0]["status"], 404)
+        self.assertEqual(rows[0]["message"], "Not Found")
+        self.assertEqual(response.reads, [((8192,), {})])
+        self.assertNotIn("private-detail", json.dumps(rows))
+        self.assertNotIn("must-not-be-retained", json.dumps(rows))
+        self.assertTrue(connection.closed)
+
+    def test_http_observer_preserves_streamed_request_and_response_without_private_names(self):
+        raw = b'{"private_asset_body":"never-recorded"}'
+        response = ResponseFixture(201, raw=raw)
+        connection, rows = ConnectionFixture(response), []
+        observed = relay.ObservedConnection(connection, "uploads.github.com", rows)
+        path = "/repos/" + relay.APPLICATION_REPOSITORY + "/releases/42/assets?name=private-file.zip"
+        observed.putrequest("POST", path)
+        observed.putheader("Authorization", "Bearer synthetic-private-token")
+        observed.putheader("Content-Type", "application/octet-stream")
+        self.assertEqual(observed.getresponse().read(8192), raw)
+        self.assertEqual(connection.requests, [(("POST", path), {})])
+        self.assertEqual(connection.headers[0], ("Authorization", "Bearer synthetic-private-token"))
+        self.assertEqual(rows[0]["category"], "release_asset_upload")
+        self.assertTrue(rows[0]["authenticated"])
+        for private in ("private-file.zip", "synthetic-private-token", "never-recorded"):
+            self.assertNotIn(private, json.dumps(rows))
+
+    def test_http_observer_limits_headers_and_never_exposes_unknown_server_message(self):
+        response = ResponseFixture(403, headers={"X-RateLimit-Remaining": "private-token",
+            "X-RateLimit-Reset": "arbitrary-value", "Retry-After": "Thu, 03 Dec 2026 16:00:00 GMT"})
+        self.assertEqual(relay.rate_headers(response),
+                         {"X-RateLimit-Remaining": None, "X-RateLimit-Reset": None,
+                          "Retry-After": "Thu, 03 Dec 2026 16:00:00 GMT"})
+        self.assertIsNone(relay.error_message(b'{"message":"unknown private server text"}'))
+        self.assertIsNone(relay.error_message(b"x" * 8193))
+        self.assertEqual(relay.error_message(b'{"message":"API rate limit exceeded for private-ip"}'),
+                         "API rate limit exceeded")
+
+    def test_original_http_failure_snapshot_is_not_replaced_by_cleanup_requests(self):
+        row = dict(category="release_metadata", method="GET", authenticated=False, status=403,
+                   rate_headers={"X-RateLimit-Remaining": "0"}, message=None)
+        rows = [row]
+        self.assertIsNone(relay.failed_http(relay.RelayError("packet_timeout"), publisher, rows))
+        self.assertIsNone(relay.failed_http(publisher.DeliveryError("http_404"), publisher, rows))
+        retained = relay.failed_http(publisher.DeliveryError("http_403"), publisher, rows)
+        rows.append({**row, "status": 404})
+        self.assertEqual(retained["status"], 403)
+        self.assertIsNot(retained, row)
+
+    def test_http_observer_keeps_only_the_last_128_bounded_metadata_records(self):
+        rows = []
+        for _ in range(130):
+            connection = relay.ObservedConnection(ConnectionFixture(ResponseFixture(404)),
+                                                   "api.github.com", rows)
+            connection.request("GET", "/repos/" + relay.APPLICATION_REPOSITORY + "/releases/42",
+                               headers={"Accept": "application/json"})
+            connection.getresponse()
+        self.assertEqual(len(rows), 128)
+        self.assertTrue(all(row["category"] == "release_metadata" and row["status"] == 404 for row in rows))
+
+    def test_session_ready_quota_uses_only_latest_anonymous_api_headers_without_private_data(self):
+        self.assertIsNone(relay.last_anonymous_api_request([]))
+        rows, responses, connections = [], [], []
+        routes = (
+            ("api.github.com", False, "53"),
+            ("api.github.com", False, "52"),
+            ("api.github.com", True, "4998"),
+            ("github.com", False, "51"),
+            ("uploads.github.com", False, "50"),
+        )
+        for host, authenticated, remaining in routes:
+            response = ResponseFixture(404, headers={"X-RateLimit-Remaining": remaining,
+                "X-RateLimit-Reset": "1796316875"}, raw=b"private response body")
+            connection = ConnectionFixture(response)
+            observed = relay.ObservedConnection(connection, host, rows)
+            headers = {"Authorization": "Bearer private-token"} if authenticated else {}
+            observed.request("GET", "/repos/" + relay.APPLICATION_REPOSITORY +
+                             "/releases/42?private=signed-value", headers=headers)
+            observed.getresponse()
+            responses.append(response)
+            connections.append(connection)
+        rows.append({**rows[1], "status": None})
+        rows[1]["unexpected_private_key"] = "private-key"
+        ready = relay.public_record("SESSION_READY", context())
+        ready["last_anonymous_api_request"] = relay.last_anonymous_api_request(rows)
+        projected = ready["last_anonymous_api_request"]
+        self.assertEqual(projected["rate_headers"]["X-RateLimit-Remaining"], "52")
+        self.assertEqual(projected["rate_headers"]["X-RateLimit-Reset"], "1796316875")
+        self.assertTrue(projected["api_request"])
+        self.assertIs(projected["authenticated"], False)
+        self.assertEqual(projected["status"], 404)
+        self.assertEqual(set(projected), {"category", "method", "api_request", "authenticated",
+                                         "status", "observed_at_unix", "rate_headers"})
+        self.assertTrue(all(not response.reads for response in responses))
+        self.assertTrue(all(len(connection.requests) == 1 for connection in connections))
+        for private in ("private", "signed-value", "Bearer", "github.com", "key_hex", "nonce_hex"):
+            self.assertNotIn(private, json.dumps(ready))
+        state = dict(id=42, tag="resonance-owner-fixed", container_commit="b" * 40)
+        before = dict(name="Resonance owner handoff", prerelease=True)
+        session = dict(schema=relay.SESSION_SCHEMA, context=context(),
+                       key_hex="00" * 32, nonce_hex="11" * 24)
+        update = relay.session_patch(state, session, before, anonymous_api=projected)
+        self.assertEqual(update["name"], "Resonance owner handoff | BEFORE_FINAL_GUARD "
+                         "remaining=52 reset=1796316875 observed=" + str(projected["observed_at_unix"]))
+        self.assertEqual(json.loads(update["body"]), session)
+        self.assertNotIn("key_hex", update["name"])
+        self.assertEqual(relay.session_budget_name({"rate_headers": {
+            "X-RateLimit-Remaining": "private-token", "X-RateLimit-Reset": "signed-url"},
+            "observed_at_unix": True}),
+            "Resonance owner handoff | BEFORE_FINAL_GUARD remaining=unknown reset=unknown observed=unknown")
+        projected["rate_headers"]["X-RateLimit-Remaining"] = "0"
+        self.assertEqual(rows[1]["rate_headers"]["X-RateLimit-Remaining"], "52")
+
     def test_session_patch_retains_every_private_draft_identity_field(self):
         state = dict(id=42, tag="resonance-owner-fixed", container_commit="b" * 40)
         before = dict(id=42, tag_name=state["tag"], target_commitish=state["container_commit"],
@@ -372,7 +550,8 @@ class RelayBoundaryContracts(unittest.TestCase):
         self.assertEqual(body["target_commitish"], state["container_commit"])
         self.assertIs(body["draft"], True)
         self.assertIs(body["prerelease"], True)
-        self.assertEqual(body["name"], before["name"])
+        self.assertEqual(body["name"], "Resonance owner handoff | BEFORE_FINAL_GUARD "
+                         "remaining=unknown reset=unknown observed=unknown")
         self.assertEqual(body["make_latest"], "false")
         self.assertEqual(json.loads(body["body"]), session)
         with self.assertRaisesRegex(relay.RelayError, "session_release_metadata"):
@@ -499,6 +678,7 @@ class RelayBoundaryContracts(unittest.TestCase):
                         patch.object(relay.sys, "flags", flags), \
                         patch.object(relay.sys, "dont_write_bytecode", True), \
                         patch.object(relay, "load_bound_tools", return_value=(fake, Owner())), \
+                        patch.object(relay, "observe_http", side_effect=lambda api, _rows: api), \
                         patch.object(relay.shutil, "which", return_value=sys.executable), \
                         patch.object(relay, "receive_packet", side_effect=failure), \
                         patch.object(relay.signal, "signal"), patch.object(relay.signal, "setitimer"), \

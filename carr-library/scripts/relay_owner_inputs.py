@@ -262,6 +262,156 @@ def load_bound_tools(commit):
     return publisher, capture_process
 
 
+def http_category(host, method, path):
+    """Only closed route labels enter diagnostics; no URLs, query or asset names."""
+    path = path.partition("?")[0]
+    base = "/repos/" + APPLICATION_REPOSITORY
+    if host == "github.com":
+        return "anonymous_release_download"
+    if host == "uploads.github.com":
+        return "release_asset_upload"
+    if path == base:
+        return "repository_metadata"
+    if path.startswith(base + "/commits/"):
+        return "container_commit"
+    if path.startswith(base + "/git/commits/"):
+        return "application_commit"
+    if path.startswith(base + "/git/ref/heads/"):
+        return "packet_branch"
+    if path.startswith(base + "/contents/"):
+        return "packet_file"
+    if path == base + "/releases":
+        return "release_create"
+    if path.startswith(base + "/releases/assets/"):
+        return "release_asset_metadata"
+    if re.fullmatch(re.escape(base) + r"/releases/[0-9]+/assets", path):
+        return "release_asset_inventory"
+    if re.fullmatch(re.escape(base) + r"/releases/[0-9]+", path):
+        return "release_metadata"
+    return "other_github_request"
+
+
+def rate_headers(response):
+    values = {}
+    for name in ("X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After"):
+        value = response.getheader(name)
+        valid = type(value) is str and re.fullmatch(r"[0-9]{1,12}", value)
+        if name == "Retry-After" and type(value) is str:
+            valid = valid or re.fullmatch(
+                r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} "
+                r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) "
+                r"[0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT", value)
+        values[name] = value if valid else None
+    return values
+
+
+def error_message(raw):
+    # Fixed recognized prefixes only, never arbitrary server text or identifiers.
+    if type(raw) is not bytes or len(raw) > 8192:
+        return None
+    try:
+        value = json.loads(raw).get("message")
+    except (ValueError, UnicodeError, AttributeError):
+        return None
+    if type(value) is not str:
+        return None
+    for prefix in ("Not Found", "Bad credentials", "Resource not accessible by integration",
+                   "Resource not accessible by personal access token", "Forbidden",
+                   "API rate limit exceeded", "You have exceeded a secondary rate limit",
+                   "This API request has been rate limited"):
+        if value == prefix or value.startswith(prefix + " ") or value.startswith(prefix + "."):
+            return prefix
+    return None
+
+
+class ObservedResponse:
+    def __init__(self, response, row):
+        self.response, self.row = response, row
+
+    def __getattr__(self, name):
+        return getattr(self.response, name)
+
+    def read(self, *args, **kwargs):
+        raw = self.response.read(*args, **kwargs)
+        # Only observe bytes the unchanged publisher itself asks to read.
+        # In particular, a failed status check never triggers an extra body read.
+        if self.row["status"] is not None and self.row["status"] >= 400:
+            self.row["message"] = error_message(raw)
+            self.row["message_source"] = "ORIGINAL_CALLER_READ"
+        return raw
+
+
+class ObservedConnection:
+    def __init__(self, connection, host, rows):
+        self.connection, self.host, self.rows = connection, host, rows
+        self.method, self.path, self.authenticated = "UNKNOWN", "", False
+
+    def __getattr__(self, name):
+        return getattr(self.connection, name)
+
+    def request(self, method, path, *args, **kwargs):
+        self.method, self.path = method, path
+        headers = kwargs.get("headers", args[1] if len(args) > 1 else {})
+        self.authenticated = any(str(name).casefold() == "authorization" for name in headers)
+        return self.connection.request(method, path, *args, **kwargs)
+
+    def putrequest(self, method, path, *args, **kwargs):
+        self.method, self.path, self.authenticated = method, path, False
+        return self.connection.putrequest(method, path, *args, **kwargs)
+
+    def putheader(self, name, *values):
+        if name.casefold() == "authorization":
+            self.authenticated = True
+        return self.connection.putheader(name, *values)
+
+    def getresponse(self):
+        row = {"category": http_category(self.host, self.method, self.path),
+               "method": self.method if self.method in ("GET", "POST", "PATCH", "DELETE") else "OTHER",
+               "api_request": self.host == "api.github.com",
+               "authenticated": self.authenticated, "status": None,
+               "rate_headers": {name: None for name in
+                                ("X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After")},
+               "message": None, "message_source": "BODY_NOT_READ",
+               "observed_at_unix": int(time.time())}
+        self.rows.append(row)
+        if len(self.rows) > 128:
+            del self.rows[0]
+        response = self.connection.getresponse()
+        row.update(status=response.status, rate_headers=rate_headers(response))
+        return ObservedResponse(response, row)
+
+
+def observe_http(api, rows):
+    original = api._connection
+
+    def connection(host):
+        return ObservedConnection(original(host), host, rows)
+
+    api._connection = connection
+    return api
+
+
+def failed_http(error, publisher, rows):
+    if isinstance(error, publisher.DeliveryError):
+        match = re.fullmatch(r"http_([0-9]{3})", str(error))
+        if match and rows and rows[-1]["status"] == int(match[1]):
+            return dict(rows[-1])
+    return None
+
+
+def last_anonymous_api_request(rows):
+    """Return already observed API quota only; no request or response body read."""
+    for row in reversed(rows):
+        if (row.get("api_request") is True and row.get("authenticated") is False
+                and type(row.get("status")) is int):
+            value = {key: row[key] for key in
+                     ("category", "method", "api_request", "authenticated", "status",
+                      "observed_at_unix")}
+            value["rate_headers"] = dict(row["rate_headers"])
+            return value
+    return None
+
+
 def api_optional(api, publisher, suffix):
     try:
         return api.get(suffix)
@@ -285,11 +435,26 @@ def delete_session(api, publisher, state):
     require(api_optional(api, publisher, suffix) is None, "session_delete_unconfirmed")
 
 
-def session_patch(state, session, before):
+def session_budget_name(observation):
+    """Safe pre-final-guard quota metadata on the already required private PATCH."""
+    observation = observation or {}
+    headers = observation.get("rate_headers") or {}
+
+    def number(value):
+        return value if type(value) is str and re.fullmatch(r"[0-9]{1,12}", value) else "unknown"
+
+    observed = observation.get("observed_at_unix")
+    observed = str(observed) if type(observed) is int and 0 <= observed < 10**12 else "unknown"
+    return ("Resonance owner handoff | BEFORE_FINAL_GUARD remaining="
+            + number(headers.get("X-RateLimit-Remaining")) + " reset="
+            + number(headers.get("X-RateLimit-Reset")) + " observed=" + observed)
+
+
+def session_patch(state, session, before, *, anonymous_api=None):
     require(before.get("name") == "Resonance owner handoff" and before.get("prerelease") is True,
             "session_release_metadata")
     return {"tag_name": state["tag"], "target_commitish": state["container_commit"],
-            "name": before["name"], "draft": True, "prerelease": True,
+            "name": session_budget_name(anonymous_api), "draft": True, "prerelease": True,
             "make_latest": "false", "body": json_bytes(session).decode("ascii")}
 
 
@@ -432,13 +597,15 @@ def materialize_files(owner, publisher, private, helpers, files, diagnostics):
     return publisher.read_manifest(input_root, manifest, APPLICATION_COMMIT)
 
 
-def diagnostic_rows(publisher, private, diagnostics, code, stage, *, metadata_rows=(), cleanup_code=None):
+def diagnostic_rows(publisher, private, diagnostics, code, stage, *, metadata_rows=(), cleanup_code=None, http_rows=()):
     path = private / "relay-diagnostics.zip"
     with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("failure.json", json_bytes(
             {"status": "FAIL", "code": code, "stage": stage, "cleanup_code": cleanup_code}))
         if metadata_rows:
             archive.writestr("session-metadata.json", json_bytes(list(metadata_rows)))
+        if http_rows:
+            archive.writestr("http-metadata.json", json_bytes(list(http_rows)))
         for entry in diagnostics:
             # Only explicitly registered stdout/stderr. Never include stdin,
             # decrypted objects, helper sources or session-key material.
@@ -470,14 +637,16 @@ def main():
     os.environ.pop("GITHUB_TOKEN", None)
     require(type(token) is str and len(token) >= 20, "token_missing")
     publisher, owner = load_bound_tools(commit)
-    api = publisher.GitHub(APPLICATION_REPOSITORY, token)
+    http_rows = []
+    api = observe_http(publisher.GitHub(APPLICATION_REPOSITORY, token), http_rows)
     if args.cleanup_known_orphan:
         try:
             result = cleanup_known_orphan(api, publisher)
         except Exception as error:
             print(json.dumps({"status": "KNOWN_SESSION_CLEANUP_FAILED",
                               "release_id": KNOWN_ORPHAN["id"],
-                              "code": safe_code(error, publisher)}, sort_keys=True), flush=True)
+                              "code": safe_code(error, publisher),
+                              "failed_request": failed_http(error, publisher, http_rows)}, sort_keys=True), flush=True)
             return 1
         print(json.dumps(result, sort_keys=True), flush=True)
         return 0
@@ -493,6 +662,7 @@ def main():
     key_state, delivery_state, diagnostic_state = {}, {}, {}
     context, diagnostics, metadata_rows = None, [], []
     session_deleted, code, cleanup_code, stage = False, None, None, "session"
+    primary_http, cleanup_http = None, None
     key, nonce = bytearray(), bytearray()
 
     def watchdog(_number, _frame):
@@ -531,7 +701,8 @@ def main():
                 publisher.draft_identity(before, key_state)
                 metadata_rows.append(session_metadata("before_patch", before))
                 reply = api.request("PATCH", api.base + suffix,
-                                    body=session_patch(key_state, session, before))
+                                    body=session_patch(key_state, session, before,
+                                        anonymous_api=last_anonymous_api_request(http_rows)))
                 metadata_rows.append(session_metadata("patch_reply", reply))
                 after = api.get(suffix)
                 metadata_rows.append(session_metadata("after_get", after))
@@ -540,7 +711,9 @@ def main():
                 guard_session(api, publisher, key_state)
                 require(decode(after["body"].encode("utf-8"), MAX_PACKET) == session,
                         "session_body_changed")
-                print(json.dumps(public_record("SESSION_READY", context)), flush=True)
+                ready = public_record("SESSION_READY", context)
+                ready["last_anonymous_api_request"] = last_anonymous_api_request(http_rows)
+                print(json.dumps(ready), flush=True)
                 stage = "packet"
                 packet, packet_identity = receive_packet(api, publisher, context)
                 stage = "decrypt"
@@ -569,6 +742,7 @@ def main():
                 stage = "complete"
             except BaseException as error:
                 code = safe_code(error, publisher)
+                primary_http = failed_http(error, publisher, http_rows)
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)
                 cleanup_expired = [False]
@@ -586,14 +760,16 @@ def main():
                     try:
                         delete_session(api, publisher, key_state)
                         session_deleted = True
-                    except BaseException:
+                    except BaseException as error:
                         cleanup_code = "session_cleanup_unconfirmed"
+                        cleanup_http = failed_http(error, publisher, http_rows)
                         if code is None:
                             code = cleanup_code
                 if code is not None and key_state.get("id") and not cleanup_expired[0]:
                     try:
                         rows = diagnostic_rows(publisher, private, diagnostics, code, stage,
-                                               metadata_rows=metadata_rows, cleanup_code=cleanup_code)
+                                               metadata_rows=metadata_rows, cleanup_code=cleanup_code,
+                                               http_rows=http_rows)
                         publisher.publish(api, APPLICATION_COMMIT, rows, run_id, attempt,
                                           remember(diagnostic_state), probe_only=False,
                                           application_repository=APPLICATION_REPOSITORY)
@@ -602,7 +778,8 @@ def main():
                 signal.setitimer(signal.ITIMER_REAL, 0)
             if code is not None:
                 print(json.dumps({"status": "RELAY_FAILED", "code": code, "stage": stage,
-                    "cleanup_code": cleanup_code, "run_id": run_id, "run_attempt": attempt, "source": APPLICATION_COMMIT,
+                    "cleanup_code": cleanup_code, "failed_request": primary_http,
+                    "cleanup_failed_request": cleanup_http, "run_id": run_id, "run_attempt": attempt, "source": APPLICATION_COMMIT,
                     "session_release_id": key_state.get("id"),
                     "session_deleted": session_deleted,
                     "input_release_id": delivery_state.get("id"),
