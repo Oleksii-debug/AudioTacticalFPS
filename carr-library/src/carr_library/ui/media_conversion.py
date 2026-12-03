@@ -658,12 +658,29 @@ class MediaConversionDialog:
     def export(self, event=None):
         if self.current_job is None or self.summary is None:
             return
+        identity, summary = self.current_job, self.summary
+        generation = self.session.generation
+
+        def guard():
+            self.session.guard()
+            if (self.session.busy or self.session.close_requested
+                    or self.session.generation != generation
+                    or self.current_job != identity or self.summary is not summary):
+                raise InterruptedError('The selected media job changed. Open export again.')
+
+        try:
+            guard()
+            if summary['completed'] != summary['total']:
+                raise ValueError('Verify all media outputs before exporting.')
+        except Exception as error:
+            self.report(_error_text(error))
+            return
         chooser = self.wx.DirDialog(self.dialog, 'Choose the parent of a new export folder',
             style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)
         try:
             if chooser.ShowModal() != self.wx.ID_OK:
                 return
-            self.session.guard()
+            guard()
             parent = local_path(chooser.GetPath(), exists=True)
             parent_info = regular(parent, directory=True)
             parent_identity = (parent_info.st_dev, parent_info.st_ino)
@@ -677,15 +694,16 @@ class MediaConversionDialog:
         try:
             if name_dialog.ShowModal() != self.wx.ID_OK:
                 return
+            guard()
             from ..audio.paths import filename_component
             name = filename_component(name_dialog.GetValue())
             destination = Path(parent) / name
-            identity = self.current_job
+            guard()
             self.session.submit('Exporting independent verified audio files',
                 lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
                                             parent_identity=parent_identity),
                 lambda path: self.report('Verified audio and provenance exported to the selected new folder.'),
-                kind='export', total=self.summary['total'])
+                kind='export', total=summary['total'])
         except Exception as error:
             self.report(_error_text(error))
         finally:
