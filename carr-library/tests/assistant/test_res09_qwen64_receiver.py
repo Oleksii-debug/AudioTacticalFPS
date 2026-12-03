@@ -194,6 +194,35 @@ class ReceiverContracts(unittest.TestCase):
         self.assertIs(caught.exception, failure)
         self.assertEqual(events, ['entered', 'settled'])
 
+    def test_pending_corpus_owner_settles_before_server_scope_unwinds(self):
+        from carr_library.audio.capture_types import AudioCleanupPending
+        from carr_library.audio.cleanup import CleanupOwner
+        setup, events = self.owner()
+        def settle():
+            events.append('corpus_settled')
+            return True
+        owner = CleanupOwner(settle)
+        failure = AudioCleanupPending('Synthetic pending corpus child', cleanup_owner=owner)
+        def pending():
+            raise failure
+        with self.assertRaises(AudioCleanupPending) as caught:
+            receiver.run_owned_corpus(setup, pending, dict(output=str(self.root)), self.root / 'runtime')
+        self.assertIs(caught.exception, failure)
+        self.assertTrue(owner.quiescent_event.is_set())
+        self.assertEqual(events, ['entered', 'corpus_settled', 'settled'])
+
+    def test_callback_error_remains_primary_when_server_diagnostics_also_fail(self):
+        setup, events = self.owner()
+        failure = RuntimeError('first corpus failure')
+        def fail():
+            raise failure
+        with patch.object(Path, 'write_bytes', side_effect=OSError('diagnostic disk failure')):
+            with self.assertRaises(RuntimeError) as caught:
+                receiver.run_owned_corpus(setup, fail, dict(output=str(self.root)), self.root / 'runtime')
+        self.assertIs(caught.exception, failure)
+        self.assertEqual(events, ['entered', 'settled'])
+        self.assertIn('diagnostic disk failure', failure.__notes__[0])
+
     def test_wrong_owner_or_duplicate_callback_never_starts_a_second_probe(self):
         for options, expected_calls in ((dict(bad_identity=True), 0), (dict(twice=True), 1)):
             with self.subTest(options=options):
@@ -227,4 +256,4 @@ if __name__ == '__main__':
         del sys.argv[index:index + 2]
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(ReceiverContracts)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    raise SystemExit(0 if result.wasSuccessful() and not result.skipped and result.testsRun == 15 else 1)
+    raise SystemExit(0 if result.wasSuccessful() and not result.skipped and result.testsRun == 17 else 1)

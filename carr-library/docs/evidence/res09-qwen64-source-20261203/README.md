@@ -26,11 +26,11 @@ archive, its complete native inventory, two Qwen2.5-7B Q4_K_M GGUF shards and
 notices. It owns the fixed numeric-loopback listener and retains verified files
 until its actual native process family settles. Its callback runs the full probe
 in a separate owned child with a 7200-second execution limit. Callback failure
-still unwinds the existing server owner. The complete Windows job has a 200-minute
+first settles any retained corpus cleanup owner, then unwinds the existing server owner; a secondary cleanup/diagnostic failure cannot replace the original probe failure. The complete Windows job has a 200-minute
 bound, with a 140-minute runtime step so ordinary setup, native cleanup and artifact
 preservation are separate from the 7200-second inference allowance.
 
-Raw GET/POST responses, exact originals, translated/structured exports, both
+The exact prepared runtime manifest, raw GET/POST responses, exact originals, translated/structured exports, both
 32-case review sheets, request/source/response hashes, actual per-direction and
 whole-run times, native token counts and the original bounded server diagnostics
 are retained. No model weights or temporary library are uploaded. The existing
@@ -44,7 +44,7 @@ application, or an operating-system network sandbox.
 
 ## Source contracts
 
-The new 15-method receiver module uses visibly synthetic wire fixtures and the real
+The new 17-method receiver module uses visibly synthetic wire fixtures and the real
 unchanged corpus/capture functions. It rejects partial/four-case reports, missing
 or reordered directions, changed source/export/review/raw responses, a false
 quality claim, duplicate callback/incorrect owner and unsettled cleanup. It also

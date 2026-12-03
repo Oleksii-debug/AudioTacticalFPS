@@ -1,4 +1,4 @@
-"""Run the frozen 64-pair public Qwen corpus against one owned pinned runtime.
+"""Run 64 public Qwen translations from 32 pairs against one owned pinned runtime.
 
 No application installation, distribution build, credentials or private library
 are used. APPLICATION_PATH_PASS is deliberately not a linguistic quality verdict.
@@ -214,25 +214,46 @@ def evidence_inventory(root):
 
 
 def run_owned_corpus(setup, invoke, report, runtime):
-    """The existing launcher retains its native family through callback failure."""
+    """Retain both child and server ownership through every callback failure."""
+    from carr_library.audio.capture_process import wait_for_cleanup
+    from carr_library.audio.capture_types import AudioCleanupPending
     stopped = Event()
     entered = False
+    callback_failure = None
     def ready(info):
-        nonlocal entered
-        require(not entered, 'The owned server callback ran more than once.')
-        entered = True
-        require(type(info.get('pid')) is int and info['pid'] > 0
-                and info.get('endpoint') == setup.ENDPOINT
-                and info.get('model_alias') == setup.MODEL
-                and info.get('source_lock_sha256') == setup.LOCK_SHA256,
-                'The runtime owner differs from the exact prepared runtime.')
-        report['owned_server'] = info
+        nonlocal entered, callback_failure
         try:
+            require(not entered, 'The owned server callback ran more than once.')
+            entered = True
+            require(type(info.get('pid')) is int and info['pid'] > 0
+                    and info.get('endpoint') == setup.ENDPOINT
+                    and info.get('model_alias') == setup.MODEL
+                    and info.get('source_lock_sha256') == setup.LOCK_SHA256,
+                    'The runtime owner differs from the exact prepared runtime.')
+            report['owned_server'] = info
             invoke()
+        except BaseException as error:
+            callback_failure = error
+            if isinstance(error, AudioCleanupPending):
+                # This operation worker must not release the server/runtime
+                # scopes while its actual corpus child still owns resources.
+                try:
+                    wait_for_cleanup(error)
+                except BaseException as secondary:
+                    error.add_note('Corpus cleanup wait also reported: ' + str(secondary))
+            raise
         finally:
             stopped.set()
-    result = setup.run(runtime / setup.MANIFEST, cancelled=stopped.is_set, on_ready=ready,
-                       diagnostics=lambda raw: (Path(report['output']) / 'owned-server.log').write_bytes(raw))
+    try:
+        result = setup.run(runtime / setup.MANIFEST, cancelled=stopped.is_set, on_ready=ready,
+            diagnostics=lambda raw: (Path(report['output']) / 'owned-server.log').write_bytes(raw))
+    except BaseException as secondary:
+        if callback_failure is not None and secondary is not callback_failure:
+            callback_failure.add_note('Server cleanup or diagnostics also failed: ' + str(secondary))
+            raise callback_failure from secondary
+        raise
+    if callback_failure is not None:
+        raise callback_failure
     require(entered and stopped.is_set() and result == dict(
         status='STOPPED', endpoint=setup.ENDPOINT, owned_family_stopped=True),
         'The pinned native server family did not complete and settle.')
@@ -259,7 +280,10 @@ def run_worker(args, product, control):
         print(json.dumps(summary, ensure_ascii=True))
     except BaseException as error:
         if args.output.is_dir():
-            save(args.output / 'worker-error.json', dict(type=type(error).__name__, message=str(error)))
+            try:
+                save(args.output / 'worker-error.json', dict(type=type(error).__name__, message=str(error)))
+            except BaseException as secondary:
+                error.add_note('Worker error record also failed: ' + str(secondary))
         raise
 
 
@@ -292,7 +316,9 @@ def run_runtime(args, product, control):
         before = monotonic()
         report['preparation'] = setup.prepare(runtime)
         report['preparation_seconds'] = round(monotonic() - before, 3)
-        report['runtime_manifest_sha256'] = digest((runtime / setup.MANIFEST).read_bytes())
+        manifest = (runtime / setup.MANIFEST).read_bytes()
+        (args.output / 'runtime-manifest.json').write_bytes(manifest)
+        report['runtime_manifest_sha256'] = digest(manifest)
         from carr_library.audio.capture_process import run_process
         from carr_library.audio.capture_types import AudioBudget
         def invoke():
