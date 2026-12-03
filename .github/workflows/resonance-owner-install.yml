@@ -152,6 +152,8 @@ jobs:
           '@
             & $installed -I -B -c $activationCheck (Join-Path $work 'local-install-receipt.json') 2>&1 | Tee-Object 'owner-install-results/automatic-audio-activation.json'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_audio_smoke.py 2>&1 | Tee-Object 'owner-install-results/native-sapi-studio-production.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'owner-install-results/native-media-conversion.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
@@ -172,10 +174,10 @@ jobs:
           if ((Get-FileHash (Join-Path $base 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $original.manifest_sha256) { throw 'The transferable base changed during local setup.' }
           $output = Join-Path $env:RUNNER_TEMP 'Resonance-Windows-Delivery'
           "RESONANCE_OWNER_DELIVERY=$output" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
+          python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain verified owner installation files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
