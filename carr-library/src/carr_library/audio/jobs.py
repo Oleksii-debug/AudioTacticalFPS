@@ -132,8 +132,8 @@ def _windows_descriptor(path, access, *, directory=False, share=0x7):
         os.set_inheritable(descriptor, False)
         return descriptor
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Windows native descriptor', close=os.close):
+            raise
 
 
 def _open_posix_regular(path):
@@ -145,8 +145,8 @@ def _open_posix_regular(path):
             raise ValueError('Expected a regular local audio file.')
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='POSIX input descriptor', close=os.close):
+            raise
 
 
 def _open_json_file(path):
@@ -158,8 +158,8 @@ def _open_json_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='JSON input descriptor', close=os.close):
+            raise
 
 
 def _open_payload_file(path):
@@ -177,8 +177,8 @@ def _open_payload_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Payload input descriptor', close=os.close):
+            raise
 
 
 def read_json_bytes(path, *, limit=65536):
