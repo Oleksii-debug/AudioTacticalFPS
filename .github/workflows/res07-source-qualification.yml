@@ -28,6 +28,12 @@ on:
       - 'carr-library/tests/packaging/test_supplied_asr_companion.py'
       - 'carr-library/tests/packaging/test_nemo_diarization_package.py'
       - 'carr-library/tests/storage/*transcription*.py'
+      - 'carr-library/tests/storage/test_res11_bibliographic_edition_compat.py'
+      - 'carr-library/tests/storage/test_academic_edition_backup.py'
+      - 'carr-library/tests/storage/test_backup_pending_integration.py'
+      - 'carr-library/tests/storage/test_canonical_common_backup.py'
+      - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
+      - 'carr-library/tests/storage/test_academic_migration.py'
       - 'carr-library/tests/assistant/*transcription*.py'
       - 'carr-library/tests/ui/*transcription*.py'
       - 'carr-library/pyproject.toml'
@@ -214,6 +220,10 @@ jobs:
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
           python -m pytest -q -rs --junitxml=ci-results/res07-source/recovery.xml tests/storage/test_transcription_backup.py tests/storage/test_res12_transcription_admission.py tests/storage/test_res12_transcription_crash_links.py tests/assistant/test_transcription_tool.py tests/assistant/test_res07_assistant_checkpoint.py
+      - name: Verify current and historical library schemas with retained transcription jobs
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
+        run: |
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/receiver-retained-jobs.xml tests/storage/test_res11_bibliographic_edition_compat.py tests/storage/test_academic_edition_backup.py tests/storage/test_legacy_transcription_recovery.py tests/storage/test_backup_pending_integration.py tests/storage/test_canonical_common_backup.py tests/storage/test_res12_real_complete_graph.py tests/storage/test_academic_migration.py
       - name: Exercise accessible presentation lifecycle (synthetic service)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
