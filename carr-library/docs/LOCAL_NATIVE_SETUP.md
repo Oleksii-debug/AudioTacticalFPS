@@ -4,14 +4,21 @@
 готуються на вашому комп'ютері перед першим встановленням. Потрібне інтернет-з'єднання
 для двох зафіксованих файлів загальним розміром 1 342 993 байти.
 
-1. Розпакуйте весь комплект у нову папку.
+1. Розпакуйте весь комплект у нову папку. Якщо він має два ZIP-архіви
+   Application і Sources, розпакуйте обидва в ту саму папку: поруч із
+   `Install.cmd` має лежати `ocr-corresponding-source.tar`. Сам `.tar`
+   розпаковувати не потрібно.
 2. У Провіднику відкрийте `SetupLocalNative.cmd` клавішею Enter. Python на комп'ютері
    встановлювати окремо не потрібно. Попередньо запускати `Install.cmd` не потрібно.
 3. Прочитайте шлях нової папки. Для підтвердження введіть `YES` і натисніть Enter.
    Інша відповідь скасовує дію до завантаження й створення файлів.
 4. Після повідомлення «Підготовлено» відкрийте надрукований повний шлях до
    **нового** `Install.cmd`. Дочекайтеся успішного встановлення.
-5. Запускайте `ResearchLibrary.cmd --ui-language uk` із нової папки.
+5. Запускайте `ResearchLibrary.cmd` із нової папки або `ResearchLibrary.exe`,
+   якщо він входить до комплекту. Перший запуск без збереженого вибору
+   використовує українську мову; наступні враховують вибір у меню
+   «Параметри», «Мова інтерфейсу». Для одного запуску українською можна
+   вказати `ResearchLibrary.cmd --ui-language uk`.
 
 Початковий комплект не змінюється. Підготовка створює незалежну нову папку,
 зберігає оригінальні ліцензії й не встановлює програму автоматично. Папка з
@@ -39,7 +46,10 @@ only the pinned C++ archive and a temporary decompressor wheel, 1,342,993 bytes
 in total. It checks every input and creates a new independent local bundle.
 
 After **Prepared**, open the exact new `Install.cmd` path printed by the tool.
-Then launch `ResearchLibrary.cmd --ui-language en` from that new folder. The
+Then launch `ResearchLibrary.cmd` or the included `ResearchLibrary.exe` from
+that new folder. The first launch defaults to Ukrainian; subsequent launches
+use the saved interface language. Use Options → Interface language to keep
+English, or `ResearchLibrary.cmd --ui-language en` for one launch. The
 transferred core is unchanged, and no application is installed automatically.
 Original component licenses remain present. The completed local folder is not
 cleared for redistribution. Set up optional FFmpeg separately after installation

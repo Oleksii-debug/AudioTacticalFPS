@@ -1,8 +1,26 @@
-# Local FFmpeg FULL setup
+# Локальне налаштування аудіо / Local FFmpeg FULL setup
+
+Після успішного встановлення програми відкрийте **SetupLocalAudio.cmd**
+у її робочій папці клавішею Enter. Прочитайте шлях нової зовнішньої папки,
+розмір завантаження й контрольну суму. Для підготовки введіть **YES**
+латинськими літерами та натисніть Enter. Інша відповідь скасовує підготовку.
+
+Після успіху звичайний запуск цього помічника запам'ятовує перевірений FFmpeg
+у налаштуваннях комп'ютера. Програма використовуватиме його без повторного
+вибору файла. Зберігайте створену папку повністю, разом із ffmpeg, ffprobe,
+ffplay та ліцензіями. Помічник не встановлює голосів чи моделей і не змінює
+бібліотеку. Підготовлений аудіокомпонент залишається поза комплектом програми.
+
+Для вже завантаженого точного архіву або іншої нової папки використовуйте
+параметри **--archive** і **--output**, як у прикладі нижче. Без локального
+архіву підготовка потребує інтернету. Після читання результату натисніть
+Enter, щоб закрити вікно помічника.
+
+## English
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks or the application's dependency lock files.
 
 After installing the application, open **Audio Studio → Production → Set up
 local audio** or run **SetupLocalAudio.cmd** in the application folder. Review

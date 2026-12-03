@@ -378,7 +378,76 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused, *, local_native=False):
+def _full_start_here(application_name, source_name, reused, *, spelling, audio_setup):
+    source_note = ("Архів джерел використано повторно: візьміть його з попереднього місця "
+                   "разом з архівом програми.\n" if reused else "")
+    spelling_note = ("Додано модуль перевірки орфографії; сумісний словник вибирається окремо.\n"
+                     if spelling else "")
+    audio_note = (
+        "АУДІО: ОДНОРАЗОВЕ НАЛАШТУВАННЯ\n\n"
+        "Після встановлення відкрийте SetupLocalAudio.cmd у НОВІЙ папці програми. "
+        "Він покаже розмір завантаження FFmpeg, контрольну суму та нову зовнішню папку. "
+        "Для підготовки введіть YES і натисніть Enter. Після успішної перевірки програма "
+        "запам'ятає цей аудіокомпонент на цьому комп'ютері; вибирати ffmpeg.exe вручну "
+        "для звичайного запуску не потрібно. Збережіть створену зовнішню папку повністю. "
+        "Цей крок потребує мережі, якщо ви не вказали точний уже завантажений архів. "
+        "Він не встановлює голосових моделей. Докладніше: LOCAL_AUDIO_SETUP.txt.\n\n"
+        if audio_setup else "")
+    return (
+        "РЕЗОНАНС — ПОВНИЙ КОМПЛЕКТ ДЛЯ WINDOWS X64\n\n"
+        "Цей комплект містить власний Python, локальну модель MiniLM для семантичного "
+        "пошуку, рушій і моделі OCR та запуск ResearchLibrary.exe. "
+        "Модель пошуку вже є в комплекті й не завантажується під час запуску.\n"
+        + spelling_note + "\n"
+        "ПЕРШЕ ВСТАНОВЛЕННЯ\n\n"
+        "1. Потрібні обидва ZIP-архіви:\n"
+        + application_name + "\n" + source_name + "\n" + source_note + "\n"
+        "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
+        "Вони мають утворити спільну папку Universal-Research-Library. "
+        "У ній повинні бути Install.cmd та ocr-corresponding-source.tar. "
+        "Не розпаковуйте сам файл .tar і не запускайте програму з ZIP.\n\n"
+        "3. У цій папці виділіть SetupLocalNative.cmd і натисніть Enter. "
+        "Прочитайте шлях НОВОЇ папки, яку запропонує помічник. "
+        "Для завантаження й підготовки Microsoft C++ компонентів введіть YES "
+        "латинськими літерами та натисніть Enter. Окремий Python встановлювати не потрібно. "
+        "Початковий комплект залишається незміненим. "
+        "Без інтернету можна використати точні файли за інструкцією LOCAL_NATIVE_SETUP.txt.\n\n"
+        "4. Після повідомлення «Підготовлено» перейдіть до НОВОЇ папки, яку назвав "
+        "помічник. У Провіднику шлях можна ввести після Alt+D і підтвердити Enter. "
+        "Саме в новій папці відкрийте Install.cmd клавішею Enter й дочекайтеся "
+        "успішного завершення. Підготовка попереднього кроку не запускає встановлення. "
+        "Після неї Install.cmd працює з компонентами комплекту без мережі.\n\n"
+        "5. У новій папці запустіть CheckInstallation.cmd. Якщо він повідомляє про "
+        "помилку, збережіть її текст; завершення вікна саме по собі не означає успіху. "
+        "Для роботи відкривайте ResearchLibrary.exe або ResearchLibrary.cmd з цієї ж папки.\n\n"
+        "МОВА Й ПЕРШІ ДІЇ\n\n"
+        "Перший запуск без збереженого вибору відкриває український інтерфейс. "
+        "Далі програма використовує мову, вибрану в меню «Параметри» / Options, "
+        "«Мова інтерфейсу…» / Interface language. "
+        "Для одного запуску українською можна виконати ResearchLibrary.cmd --ui-language uk; "
+        "це не змінює збереженого вибору.\n\n"
+        "F1 відкриває клавіатурну довідку. Tab і Shift+Tab переміщують фокус, "
+        "стрілки змінюють вибір, Enter підтверджує, Escape закриває діалог. "
+        "Ctrl+N створює бібліотеку, Ctrl+I імпортує документ, Ctrl+R відкриває вибрану "
+        "книгу, Ctrl+Alt+F відкриває пошук у вибраних бібліотеках. "
+        "Для вже наявних даних виберіть відкриття наявної папки бібліотеки. "
+        "Докладні команди: START_UK.txt і START_V3_UK.txt у папці програми.\n\n"
+        + audio_note +
+        "Зберігайте документи й резервні копії окремо від папки програми. "
+        "Перед оновленням створіть резервну копію, розпакуйте новий комплект в іншу "
+        "папку та повторіть підготовку й встановлення.\n\n"
+        "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
+        "Ліцензії та відповідні вихідні коди OCR входять до комплекту. "
+        "Підготовлені на цьому комп'ютері Microsoft C++ і FFmpeg компоненти "
+        "призначені для локального використання; їх підготовка не надає дозволу "
+        "на подальше розповсюдження.\n")
+
+
+def _start_here(application_name, source_name, reused, *, local_native=False,
+                full_profile=False, spelling=False, audio_setup=False):
+    if full_profile:
+        return _full_start_here(application_name, source_name, reused,
+                                spelling=spelling, audio_setup=audio_setup)
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
     installation = ("запустіть SetupLocalNative.cmd. Перегляньте й підтвердьте підготовку "
@@ -511,8 +580,13 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
                                  "native_execution": "NOT_RUN", "model_inference": "NOT_RUN", "nvda": "NOT_RUN"}}
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
+        full_profile = local_native and all(data.get(flag) is True for flag in
+            ("bundled_python", "bundled_model", "bundled_ocr", "bundled_launcher"))
         instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None, local_native=local_native).encode("utf-8")
+                                       source_companion is not None, local_native=local_native,
+                                       full_profile=full_profile,
+                                       spelling="spelling-component.json" in data["files"],
+                                       audio_setup="SetupLocalAudio.cmd" in data["files"]).encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp
