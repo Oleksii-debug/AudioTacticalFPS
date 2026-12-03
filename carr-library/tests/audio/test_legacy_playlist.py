@@ -188,9 +188,14 @@ def test_unrepresentable_original_width_is_preserved_and_requires_explicit_conve
 
 
 def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tmp_path):
-    app, source, original, old = _fixture(tmp_path)
-    archive = tmp_path / 'canonical backup'
-    create_backup(app, archive)
+    from tests.storage.test_legacy_state_portability import (
+        historical_catalog_v5, assert_v5_snapshot)
+
+    with historical_catalog_v5():
+        app, source, original, old = _fixture(tmp_path)
+        archive = tmp_path / 'canonical backup'
+        create_backup(app, archive)
+    assert_v5_snapshot(app, archive)
     metadata = json.loads((archive / 'manifest.json').read_bytes())
     entries = []
     for name in (NAME, old['items'][0]['filename']):

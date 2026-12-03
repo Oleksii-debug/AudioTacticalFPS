@@ -134,16 +134,46 @@ def test_legacy_complete_marker_is_upgraded_only_by_verified_exact_resume(render
     assert json.loads(marker.read_text(encoding='utf-8'))['plan_sha256'] == resumed['plan_sha256']
 
 
-def test_conflicting_complete_plan_binding_is_never_silently_repaired(rendered):
+@pytest.mark.parametrize('plan_hash', ('0' * 64, None, True))
+def test_conflicting_complete_plan_binding_is_never_silently_repaired(rendered, plan_hash):
     _, studio, tone, service, result = rendered
     marker = Path(result['manifest'])
     saved = json.loads(marker.read_text(encoding='utf-8'))
-    saved['plan_sha256'] = '0' * 64
+    saved['plan_sha256'] = plan_hash
     atomic_json(marker, saved)
     before = marker.read_bytes()
     with pytest.raises(ValueError, match='different typed-plan'):
         render_project(studio.plan(), studio.output_dir, engine=tone, ffmpeg=service.ffmpeg)
     assert marker.read_bytes() == before and len(tone.calls) == 2
+    assert not (studio.output_dir / 'quarantine').exists()
+
+
+def test_cancel_after_conflicting_plan_read_preserves_completed_output(rendered, monkeypatch):
+    from carr_library.audio import production
+    from carr_library.audio.jobs import RenderCancelled
+    _, studio, tone, service, result = rendered
+    marker = Path(result['manifest'])
+    saved = json.loads(marker.read_text(encoding='utf-8'))
+    saved['plan_sha256'] = '0' * 64
+    atomic_json(marker, saved)
+    before = {path: path.read_bytes() for path in marker.parent.iterdir()}
+    original_read = production._read_json
+    stopped = False
+
+    def read_then_stop(path, *args, **kwargs):
+        nonlocal stopped
+        value = original_read(path, *args, **kwargs)
+        if Path(path) == marker:
+            stopped = True
+        return value
+
+    monkeypatch.setattr(production, '_read_json', read_then_stop)
+    with pytest.raises(RenderCancelled):
+        render_project(studio.plan(), studio.output_dir, engine=tone, ffmpeg=service.ffmpeg,
+                       cancelled=lambda: stopped)
+    assert stopped and len(tone.calls) == 2
+    assert {path: path.read_bytes() for path in marker.parent.iterdir()} == before
+    assert not (studio.output_dir / 'quarantine').exists()
 
 
 @pytest.mark.parametrize('change', ['plan', 'line', 'sample', 'audio'], ids=[
