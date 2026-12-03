@@ -123,10 +123,101 @@ def test_local_package_field_has_a_real_preceding_native_label(language):
         cancelled=lambda: False, report=Mock(), profile_ready=Mock(), profile_store=Mock())
     assert type(children[0]) is Static and children[1] is controls.folder
     assert children[0].label == controls.folder.name == t("Installed local translation package")
-    assert list(controls.buttons) == ["install", "choose", "start", "stop"]
+    assert list(controls.buttons) == ["install", "import_package", "choose", "start", "stop"]
     assert [button.name for button in controls.buttons.values()] == [
-        t("Install local translation package..."), t("Choose installed local translator..."),
+        t("Install local translator..."), t("Import downloaded translation package..."),
+        t("Choose installed local translator..."),
         t("Start local translator"), t("Stop local translator")]
     controls.controls()
-    assert all(controls.buttons[name].enabled for name in ("install", "choose", "start"))
+    assert all(controls.buttons[name].enabled for name in ("install", "import_package", "choose", "start"))
     assert not controls.buttons["stop"].enabled
+
+
+def _action_controls(*, accepted=True):
+    controls = object.__new__(LocalTranslationControls)
+    choices, queued = [], []
+    class Consent:
+        def __init__(self, parent, message, caption, style):
+            choices.append(("consent", message, caption, style))
+        def ShowModal(self): return 1 if accepted else 0
+        def Destroy(self): choices.append(("destroy-consent",))
+    controls.wx = SimpleNamespace(MessageDialog=Consent, ID_YES=1,
+        YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8,
+        CallAfter=lambda fn, *args: queued.append((fn, args)))
+    controls.dialog = object()
+    controls.t = lambda value, **values: value.format(**values)
+    controls.busy = lambda: False
+    controls.closing = lambda: False
+    controls.owner = None
+    controls.cancelled = lambda: False
+    controls.report = Mock()
+    controls.begin = Mock(return_value=True)
+    controls._selected = Mock()
+    controls._destination = Mock(return_value=Path("/chosen/new-translator"))
+    return controls, choices, queued
+
+
+def test_primary_setup_requires_real_confirmation_before_any_worker(monkeypatch):
+    controls, choices, queued = _action_controls(accepted=False)
+    from carr_library.ui import local_translation
+    acquisition = Mock()
+    monkeypatch.setattr(local_translation.runtime, "acquire_companion", acquisition)
+    controls.install()
+    assert len(choices) == 2 and choices[0][0] == "consent"
+    assert choices[0][-1] & controls.wx.NO_DEFAULT
+    assert "3 GB" in choices[0][1] and "7 GiB" in choices[0][1]
+    controls._destination.assert_not_called()
+    controls.begin.assert_not_called()
+    acquisition.assert_not_called()
+    assert queued == []
+
+
+def test_primary_setup_runs_first_party_recipe_on_existing_worker(monkeypatch):
+    controls, choices, queued = _action_controls()
+    from carr_library.ui import local_translation
+    receipt = {"root": "/chosen/new-translator", "status": "INSTALLED", "runtime_started": False}
+    acquisition = Mock(return_value=receipt)
+    monkeypatch.setattr(local_translation.runtime, "acquire_companion", acquisition)
+    controls.install()
+    acquisition.assert_not_called()  # event handler schedules; no model I/O on GUI thread
+    label, work, complete = controls.begin.call_args.args
+    assert label == "Preparing the local translator from verified original inputs"
+    result = work()
+    acquisition.assert_called_once_with(Path("/chosen/new-translator"),
+        approved=True, cancelled=controls.cancelled, progress=controls._progress)
+    complete(result)
+    controls._selected.assert_called_once_with(receipt)
+    assert controls.owner is None and queued == []
+    assert choices[-1] == ("destroy-consent",)
+
+
+def test_cancelled_destination_does_not_schedule_acquisition():
+    controls, choices, _ = _action_controls()
+    controls._destination.return_value = None
+    controls.install()
+    controls.begin.assert_not_called()
+    assert choices[-1] == ("destroy-consent",)
+
+
+def test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window():
+    controls, _, queued = _action_controls()
+    active, closing = [True], [False]
+    controls.busy = lambda: active[0]
+    controls.closing = lambda: closing[0]
+    row = {"phase": "download", "received_bytes": 1572864, "file_index": 2, "file_count": 14}
+    controls._progress(row)
+    controls.report.assert_not_called()
+    row["received_bytes"] = 0  # callback holds its independent actual observation
+    fn, args = queued.pop()
+    fn(*args)
+    assert controls.report.call_args.args == (
+        "Downloading local translator: file 2 of 14; 1.5 MiB received.",)
+    controls.report.reset_mock()
+    controls._progress({"phase": "assembling"})
+    closing[0] = True
+    fn, args = queued.pop()
+    fn(*args)
+    controls.report.assert_not_called()
+    closing[0], active[0] = False, False
+    controls._display_progress({"phase": "installed"})
+    controls.report.assert_not_called()

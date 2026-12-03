@@ -909,6 +909,32 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         translation_setup / "madlad_companion_delivery.py")
         for name in ("madlad_companion.py", "windows_companion_process.py"):
             shutil.copyfile(regular(HERE.parent / "scripts" / name), translation_setup / name)
+        # First-party setup keeps the original builder layout. The application
+        # admits every shipped byte and then uses the same qualified builder;
+        # no downloaded runtime, wheel or model is part of this public bundle.
+        translation_sources = [
+            "packaging/" + name for name in (
+                "build_madlad_companion.py", "build_supplied_asr_companion.py",
+                "build_windows_bundle.py", "prepare_native_runtime.py",
+                "windows-python.json", "madlad-owner-inputs.json",
+                "windows-madlad-cp311.lock")]
+        translation_sources += ["scripts/" + name for name in (
+            "prepare_supplied_asr.py", "madlad_companion.py",
+            "windows_companion_process.py", "res09_madlad_diagnostic.py")]
+        translation_sources += ["packaging/native-runtime/" + name
+                                for name in ("source-lock.json", "pe-compatibility.json", "README.txt")]
+        translation_sources += ["packaging/runtime-notices/" + path.name
+                                for path in sorted((HERE / "runtime-notices").iterdir())]
+        translation_inputs = json.loads((HERE / "madlad-owner-inputs.json").read_text(encoding="utf-8"))
+        translation_sources += ["src/carr_library/" + name
+                                for name in translation_inputs["support_blobs"]]
+        for name in translation_sources:
+            relative = Path(name)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError("The reviewed translation setup source path is invalid.")
+            target = translation_setup / "builder" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(regular(HERE.parent / relative), target)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP.txt"),
                         staged / "LOCAL_TRANSLATION_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")

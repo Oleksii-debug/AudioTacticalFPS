@@ -123,6 +123,12 @@ def install_companion(parts_manifest, destination, *, cancelled=lambda: False):
     return {**report, **chosen}
 
 
+def acquire_companion(destination, *, approved=False, cancelled=lambda: False, progress=lambda row: None):
+    """Prepare the current qualified profile from its fixed original public inputs."""
+    from .local_translation_setup import prepare
+    return prepare(destination, approved=approved, cancelled=cancelled, progress=progress)
+
+
 def ensure_profile(store, ready):
     """Create or reuse one exact local profile without changing other accounts."""
     checksum = _qualified(ready["manifest_sha256"])
@@ -301,21 +307,39 @@ class TranslationOwner:
 
 
 def main(argv=None):
-    """Interactive shipped setup; installation itself uses the same GUI backend."""
+    """Interactive first-party setup; offline package import is optional."""
     import argparse
-    parser = argparse.ArgumentParser(description="Install the qualified local translation package.")
-    parser.add_argument("--input", type=Path)
+    from .local_translation_setup import progress_message
+    parser = argparse.ArgumentParser(description="Install the qualified local translator.")
+    parser.add_argument("--input", type=Path, help="Optional offline madlad-parts.json.")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--download", action="store_true")
+    parser.add_argument("--accept-runtime-and-model-licenses", action="store_true")
     parser.add_argument("--interactive", action="store_true")
     args = parser.parse_args(argv)
+    if args.input is not None and args.download:
+        parser.error("Choose either first-party download or offline package import.")
     if args.interactive:
-        if args.input is None:
-            args.input = Path(input("Шлях до madlad-parts.json: ").strip().strip('"'))
         if args.output is None:
             args.output = Path(input("Нова окрема папка перекладача: ").strip().strip('"'))
-    if args.input is None or args.output is None:
-        parser.error("--input and --output are required")
-    result = install_companion(args.input, args.output)
+        if args.input is None:
+            print("Програма завантажить приблизно 3 ГБ перевірених компонентів і моделі MADLAD.")
+            print("Потрібно щонайменше 7 ГіБ вільного місця. Текст бібліотеки не надсилається.")
+            print("Оригінальні ліцензії зберігаються в пакеті; модель має відомі мовні помилки.")
+            accepted = input("Установити для локального використання на цих умовах? [так/ні]: ").strip().casefold()
+            if accepted not in ("так", "т", "yes", "y"):
+                print("Установлення скасовано.")
+                return 1
+            args.download = args.accept_runtime_and_model_licenses = True
+    if args.output is None:
+        parser.error("--output is required")
+    if args.input is not None:
+        result = install_companion(args.input, args.output)
+    elif args.download and args.accept_runtime_and_model_licenses:
+        result = acquire_companion(args.output, approved=True,
+            progress=lambda row: print(progress_message(row), flush=True))
+    else:
+        parser.error("Approve --download --accept-runtime-and-model-licenses or supply --input.")
     print(json.dumps(result, ensure_ascii=True, indent=2))
     print("Локальний перекладач вибрано. Відкрийте переклад у Резонансі й натисніть «Запустити локальний перекладач».")
     return 0

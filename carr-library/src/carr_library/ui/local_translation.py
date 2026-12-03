@@ -81,7 +81,8 @@ class LocalTranslationControls:
         self.folder = field("Installed local translation package", style=wx.TE_READONLY)
         row = wx.WrapSizer(wx.HORIZONTAL)
         self.buttons = {}
-        for name, label in (("install", "Install local translation package..."),
+        for name, label in (("install", "Install local translator..."),
+                            ("import_package", "Import downloaded translation package..."),
                             ("choose", "Choose installed local translator..."),
                             ("start", "Start local translator"),
                             ("stop", "Stop local translator")):
@@ -108,7 +109,7 @@ class LocalTranslationControls:
     def controls(self):
         enabled = not self.busy() and not self.closing()
         owned = self.has_owner()
-        for name in ("install", "choose", "start"):
+        for name in ("install", "import_package", "choose", "start"):
             self.buttons[name].Enable(enabled and not owned)
         self.buttons["stop"].Enable(enabled and owned)
 
@@ -132,7 +133,53 @@ class LocalTranslationControls:
         self.refresh()
         self.report(self.t("Selected local translation package: {path}", path=result["root"]))
 
+    def _destination(self):
+        wx = self.wx
+        target = wx.DirDialog(self.dialog,
+            self.t("Choose a parent folder for a NEW local translator installation"),
+            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+        try:
+            if target.ShowModal() != wx.ID_OK:
+                return None
+            parent = Path(target.GetPath())
+        finally:
+            target.Destroy()
+        from uuid import uuid4
+        return parent / ("Resonance-Translation-" + uuid4().hex[:8])
+
+    def _display_progress(self, row):
+        if self.busy() and not self.closing():
+            from ..local_translation_setup import progress_message
+            self.report(progress_message(row, translate=self.t))
+
+    def _progress(self, row):
+        self.wx.CallAfter(self._display_progress, dict(row))
+
     def install(self, event=None):
+        if self.busy() or self.closing() or self.has_owner():
+            return
+        wx = self.wx
+        message = self.t(
+            "Download about 3 GB of verified runtime components and the MADLAD model? "
+            "Preparation needs at least 7 GiB of free space and creates a new separate folder. "
+            "Your library text is not sent. Original component licenses are retained for local use. "
+            "The model has known translation errors; review translated content.")
+        consent = wx.MessageDialog(self.dialog, message, self.t("Install local translator"),
+            style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+        try:
+            if consent.ShowModal() != wx.ID_YES:
+                return
+        finally:
+            consent.Destroy()
+        destination = self._destination()
+        if destination is None:
+            return
+        self.begin("Preparing the local translator from verified original inputs",
+            lambda: runtime.acquire_companion(destination, approved=True,
+                cancelled=self.cancelled, progress=self._progress),
+            lambda result: self._selected(result))
+
+    def import_package(self, event=None):
         if self.busy() or self.closing() or self.has_owner():
             return
         wx = self.wx
@@ -145,17 +192,9 @@ class LocalTranslationControls:
             parts = Path(source.GetPath())
         finally:
             source.Destroy()
-        target = wx.DirDialog(self.dialog,
-            self.t("Choose a parent folder for a NEW local translator installation"),
-            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
-        try:
-            if target.ShowModal() != wx.ID_OK:
-                return
-            parent = Path(target.GetPath())
-        finally:
-            target.Destroy()
-        from uuid import uuid4
-        destination = parent / ("Resonance-Translation-" + uuid4().hex[:8])
+        destination = self._destination()
+        if destination is None:
+            return
         self.begin("Installing the local translator from verified parts",
             lambda: runtime.install_companion(parts, destination, cancelled=self.cancelled),
             lambda result: self._selected(result))

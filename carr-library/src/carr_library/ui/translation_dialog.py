@@ -261,26 +261,27 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             else:
                 report(str(error))
         def worker_settled():
-            # A changed/closing frame may suppress its ordinary result callback.
-            # Worker completion still settles this modal's owned cleanup.
-            if close_guard.closing:
-                settle()
-                close_guard.settled()
-        def guarded_operation():
+            # Registered on the actual Future after the frame's result callback.
+            # Its normal apply gets first refusal; a suppressed result or a
+            # cancellation before operation entry still releases this modal.
+            settle()
+        def completion_fallback(future):
             try:
-                if settled or not alive or cancel.is_set():
-                    raise InterruptedError('Translation operation cancelled before execution.')
-                return operation()
-            finally:
-                try:
-                    wx.CallAfter(worker_settled)
-                except RuntimeError:
-                    pass
+                wx.CallAfter(worker_settled)
+            except RuntimeError:
+                pass
+        def guarded_operation():
+            if settled or not alive or cancel.is_set():
+                raise InterruptedError('Translation operation cancelled before execution.')
+            return operation()
         try:
             started = frame.run_job(t(label), guarded_operation, done=finish, failed=failed)
         except Exception as error:
             failed(error)
             return False
+        add_done_callback = getattr(started, 'add_done_callback', None)
+        if callable(add_done_callback):
+            add_done_callback(completion_fallback)
         if started is False or (not getattr(frame, 'working', False) and not settled):
             settle()
             return False

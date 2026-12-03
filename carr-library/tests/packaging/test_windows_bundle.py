@@ -106,6 +106,22 @@ class WindowsBundleTests(unittest.TestCase):
             "tools/translation-setup/madlad_companion.py": ROOT / "scripts/madlad_companion.py",
             "tools/translation-setup/windows_companion_process.py": ROOT / "scripts/windows_companion_process.py",
         }
+        builder_sources = [
+            "packaging/build_madlad_companion.py", "packaging/build_supplied_asr_companion.py",
+            "packaging/build_windows_bundle.py", "packaging/prepare_native_runtime.py",
+            "packaging/windows-python.json", "packaging/madlad-owner-inputs.json",
+            "packaging/windows-madlad-cp311.lock", "scripts/prepare_supplied_asr.py",
+            "scripts/madlad_companion.py", "scripts/windows_companion_process.py",
+            "scripts/res09_madlad_diagnostic.py",
+            "packaging/native-runtime/source-lock.json", "packaging/native-runtime/pe-compatibility.json",
+            "packaging/native-runtime/README.txt",
+        ]
+        admitted = json.loads((ROOT / "packaging/madlad-owner-inputs.json").read_bytes())
+        builder_sources += ["src/carr_library/" + name for name in admitted["support_blobs"]]
+        builder_sources += ["packaging/runtime-notices/" + path.name
+                            for path in (ROOT / "packaging/runtime-notices").iterdir()]
+        expected.update({"tools/translation-setup/builder/" + name: ROOT / name
+                         for name in builder_sources})
         for name, source in expected.items():
             raw = (self.output / name).read_bytes()
             self.assertEqual(raw, source.read_bytes(), name)
