@@ -234,16 +234,27 @@ class ExportDestination:
         return None if self.state is None else self.state[-1].hex()
 
 
-def _export_paths(path, private_root):
+def validate_export_path_syntax(path):
+    """Check the original filename spelling before optional suffix handling.
+
+    This performs no filesystem inspection and grants no overwrite approval.
+    Callers must pass the raw picker string before constructing a Path, which
+    would discard a terminal dot component. Admission still checks the final
+    destination through capture_export_destination and the publisher.
+    """
     raw_path = os.fspath(path)
     # Path discards a terminal dot component, which can turn a directory
     # spelling into authority to inspect or overwrite its preceding filename.
     if (not isinstance(raw_path, str) or not raw_path
             or raw_path.replace('\\', '/').rsplit('/', 1)[-1] in ('', '.', '..')):
         raise ValueError('Choose an export filename, not an empty path or folder.')
-    requested = Path(raw_path).absolute()
+    requested = Path(raw_path)
     _filename(requested.name)
-    return requested, Path(private_root).absolute()
+    return requested
+
+
+def _export_paths(path, private_root):
+    return validate_export_path_syntax(path).absolute(), Path(private_root).absolute()
 
 
 def capture_export_destination(path, *, private_root, cancelled=lambda: False):

@@ -14,7 +14,8 @@ from ..application import LibraryApp
 from ..extract.document_formats import file_dialog_wildcard, supported_formats_text
 from ..catalog.read_views import active_collections
 from ..citations.anchors import format_citation
-from ..research.export_file import write_export, write_binary_export, export_completion
+from ..research.export_file import (write_export, write_binary_export, export_completion,
+                                    validate_export_path_syntax)
 from .export_destination import approve_export_destination
 from ..reader.source_file import prepare_source_file, launch_source_file
 from .source_launch import call_on_ui
@@ -1428,7 +1429,7 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                path = Path(dialog.GetPath())
+                path = validate_export_path_syntax(dialog.GetPath())
                 selected = dialog.GetFilterIndex()
                 if not 0 <= selected < len(formats):
                     raise ValueError('Choose an export format.')
