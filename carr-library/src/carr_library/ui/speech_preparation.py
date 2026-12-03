@@ -193,7 +193,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 panel.SetSizer(box)
                 layout = wx.BoxSizer(wx.VERTICAL)
                 layout.Add(panel, 1, wx.EXPAND)
-                row = wx.BoxSizer(wx.HORIZONTAL)
+                row = wx.WrapSizer(wx.HORIZONTAL)
                 self.buttons = {}
                 for key, label, callback in (('preview', '&Preview', self.on_preview),
                         ('stress', 'Suggest Ukrainian stress...', self.on_stress),
