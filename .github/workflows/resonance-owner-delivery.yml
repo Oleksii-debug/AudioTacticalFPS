@@ -1,26 +1,28 @@
-name: Resonance complete Windows package
+name: Resonance complete Windows package / Windows 2025
 
 on:
   push:
-    branches: ['resonance/owner-delivery-*', 'resonance/final-product-20261203']
+    branches: ['delivery/resonance-owner-windows2025-578a909']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: resonance-complete-delivery-${{ github.sha }}
+  group: resonance-complete-delivery-windows2025-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   complete-package:
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 75
     defaults:
       run:
         shell: pwsh
         working-directory: carr-library
     env:
+      PRODUCT_SOURCE_COMMIT: '578a9091d3faf6b6f04ff3ed11699261656d0014'
+      PRODUCT_SOURCE_TREE: '45f81b51ac136be54258ed519e510659b3fd3675'
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -39,7 +41,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -59,7 +61,23 @@ jobs:
           New-Item -ItemType Directory $evidence, $wheels, $application | Out-Null
           "DELIVERY_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "DELIVERY_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong checkout.' }
+          if ((git rev-parse HEAD).Trim() -ne $env:PRODUCT_SOURCE_COMMIT) { throw 'Wrong checkout.' }
+          if ((git rev-parse HEAD:carr-library).Trim() -ne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong product tree.' }
+          $platform = Get-CimInstance -ClassName Win32_OperatingSystem
+          [ordered]@{
+            schema = 1
+            source_commit = $env:PRODUCT_SOURCE_COMMIT
+            source_product_tree = $env:PRODUCT_SOURCE_TREE
+            workflow_commit = $env:GITHUB_SHA
+            runner_label = 'windows-2025'
+            runner_os = $env:RUNNER_OS
+            runner_arch = $env:RUNNER_ARCH
+            image_os = $env:ImageOS
+            image_version = $env:ImageVersion
+            operating_system = $platform.Caption
+            operating_system_version = $platform.Version
+            operating_system_build = $platform.BuildNumber
+          } | ConvertTo-Json | Out-File (Join-Path $evidence 'source-and-runner.json') -Encoding utf8
           git diff --exit-code HEAD -- .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pytest==9.0.2
@@ -148,7 +166,7 @@ jobs:
           $app = @(Get-ChildItem -LiteralPath (Join-Path $work 'application') -Filter '*.whl')
           if ($app.Count -ne 1) { throw 'Expected one application wheel.' }
           $core = Join-Path $work 'Universal-Research-Library'
-          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $app[0].FullName --wheelhouse (Join-Path $work 'wheelhouse') --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir (Join-Path $work 'model/minilm') --model-manifest (Join-Path $work 'model/minilm-manifest.json') --ocr-dir (Join-Path $work 'ocr') --ocr-source-archive (Join-Path $work 'ocr-corresponding-source.tar') --launcher-dir (Join-Path $work 'launcher') --spellcheck-wheel (Join-Path $work 'spelling/spylls-0.1.7+carr.1-py2.py3-none-any.whl') --source-commit $env:GITHUB_SHA --output $core 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'complete-package-build.txt')
+          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $app[0].FullName --wheelhouse (Join-Path $work 'wheelhouse') --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir (Join-Path $work 'model/minilm') --model-manifest (Join-Path $work 'model/minilm-manifest.json') --ocr-dir (Join-Path $work 'ocr') --ocr-source-archive (Join-Path $work 'ocr-corresponding-source.tar') --launcher-dir (Join-Path $work 'launcher') --spellcheck-wheel (Join-Path $work 'spelling/spylls-0.1.7+carr.1-py2.py3-none-any.whl') --source-commit $env:PRODUCT_SOURCE_COMMIT --output $core 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'complete-package-build.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $core 'bundle-manifest.json') (Join-Path $env:DELIVERY_EVIDENCE 'package-manifest.json')
           "DELIVERY_CORE=$core" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
@@ -158,7 +176,7 @@ jobs:
         env:
           CARR_DISPOSABLE_WINDOWS_CI: '1'
         run: |
-          python -I -B -X utf8 scripts/ci_prepare_microsoft_runtime.py --output (Join-Path $env:DELIVERY_EVIDENCE 'microsoft-prerequisite') --source-commit $env:GITHUB_SHA
+          python -I -B -X utf8 scripts/ci_prepare_microsoft_runtime.py --output (Join-Path $env:DELIVERY_EVIDENCE 'microsoft-prerequisite') --source-commit $env:PRODUCT_SOURCE_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run shipped Setup and actual installed application with network blocked
@@ -203,7 +221,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $env:DELIVERY_EVIDENCE 'installed-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-ocr-controls.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $target --source-commit $env:GITHUB_SHA --report (Join-Path $env:DELIVERY_EVIDENCE 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-desktop.txt')
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $target --source-commit $env:PRODUCT_SOURCE_COMMIT --report (Join-Path $env:DELIVERY_EVIDENCE 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-desktop.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $nativeEntry = Start-Process -FilePath (Join-Path $target 'ResearchLibrary.exe') -ArgumentList '--self-test' -WorkingDirectory $target -PassThru -Wait
             if ($nativeEntry.ExitCode -ne 0) { throw ('Native launcher self-test failed: ' + $nativeEntry.ExitCode) }
@@ -272,7 +290,7 @@ jobs:
         run: |
           $core = $env:DELIVERY_CORE
           $archives = Join-Path $env:DELIVERY_WORK 'verified archives'
-          python -I -B -X utf8 packaging/create_delivery.py --bundle $core --source-commit $env:GITHUB_SHA --output $archives 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'delivery-creation.txt')
+          python -I -B -X utf8 packaging/create_delivery.py --bundle $core --source-commit $env:PRODUCT_SOURCE_COMMIT --output $archives 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'delivery-creation.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $archives 'delivery-verification.json') $env:DELIVERY_EVIDENCE
           $verify = @'
@@ -333,7 +351,7 @@ jobs:
           (evidence / 'complete-package-qualification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(report, indent=2))
           '@
-          $verify | python -I -B -X utf8 - $core (Join-Path $env:DELIVERY_WORK 'Встановлення Resonance Україна') $env:DELIVERY_EVIDENCE $env:GITHUB_SHA
+          $verify | python -I -B -X utf8 - $core (Join-Path $env:DELIVERY_WORK 'Встановлення Resonance Україна') $env:DELIVERY_EVIDENCE $env:PRODUCT_SOURCE_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD -- .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -341,7 +359,7 @@ jobs:
       - name: Upload the complete one-extraction Windows product
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Resonance-Windows-x64-${{ github.sha }}
+          name: Resonance-Windows-x64-${{ env.PRODUCT_SOURCE_COMMIT }}-windows2025
           path: ${{ env.DELIVERY_CORE }}/
           include-hidden-files: true
           compression-level: 0
@@ -352,7 +370,7 @@ jobs:
         if: ${{ always() && env.DELIVERY_EVIDENCE != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-complete-package-evidence-${{ github.sha }}
+          name: resonance-complete-package-evidence-${{ env.PRODUCT_SOURCE_COMMIT }}-windows2025
           path: |
             ${{ env.DELIVERY_EVIDENCE }}/*.json
             ${{ env.DELIVERY_EVIDENCE }}/*.txt
