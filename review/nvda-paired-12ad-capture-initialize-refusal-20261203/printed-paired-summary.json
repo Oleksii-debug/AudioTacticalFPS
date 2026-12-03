@@ -1,0 +1,41 @@
+{
+  "status": "FAIL",
+  "source_commit": "12ad79ef57a065c240b5d62b43af11bceaa8d151",
+  "diagnostic": "SIMULTANEOUS_OWNED_RENDER_AND_CAPTURE",
+  "product_nvda_acceptance": "NOT_RUN",
+  "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC",
+  "owned_nvda_pid": 2104,
+  "queued_speech": null,
+  "nvda_shutdown": {
+    "status": "PASS",
+    "owned_pid": 2104,
+    "forced_termination": false,
+    "window_handle": 459230,
+    "request": "WM_QUIT to owned PID window",
+    "exit_code": 0
+  },
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 624, in _capture_session\n    with backend:\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 408, in __enter__\n    self._call(self.client, 3, (I32, U32, I64, I64, PTR, PTR),\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 193, in _call\n    require(code in allowed, operation + \" failed: HRESULT 0x%08X\" % code)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 44, in require\n    raise CaptureError(message)\n_resonance_paired_windows_wasapi_capture.CaptureError: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 552, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 522, in run\n    raise errors[0]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 488, in run\n    streams.finish(report[\"streams\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 306, in finish\n    raise errors[0]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 480, in run\n    streams.start()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 214, in start\n    raise ended[0][\"error\"]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 165, in _run\n    row[\"core\"] = capture._capture_session(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 743, in _capture_session\n    raise CaptureError(\"WASAPI capture did not qualify: \" + str(exc), evidence) from exc\n_resonance_paired_windows_wasapi_capture.CaptureError: WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\nStream completion evidence also refused: The real stream or its native/file cleanup did not complete.\nfinal paired topology: AssertionError: The complete owned paired topology/properties changed during the observation.\noriginal transcript/profile: AssertionError: The private NVDA profile changed during the observation.\n",
+  "streams": {
+    "render_loopback": {
+      "observation": "COMPLETE",
+      "signal_observation": "NO_PACKETS",
+      "strict_capture_status": "FAIL",
+      "endpoint_id": "{0.0.0.00000000}.{63bad50e-8600-4280-ba2b-19cb7608c43f}",
+      "wav": {
+        "bytes": 80,
+        "sha256": "05777c6b80a1c345d0a5f566a864c03130d352722b8247b2b51e14a4a7ba7bd2"
+      }
+    },
+    "paired_capture": {
+      "observation": null,
+      "signal_observation": null,
+      "strict_capture_status": null,
+      "endpoint_id": "{0.0.1.00000000}.{513d781d-0292-46e2-bd53-1c72daa8e749}",
+      "wav": null
+    }
+  },
+  "report": {
+    "bytes": 1675970,
+    "sha256": "5f8d3df105f226c8dd2e9ab4b5b982b9a5bce563de8e4ce97429592bc198f1bb"
+  }
+}
