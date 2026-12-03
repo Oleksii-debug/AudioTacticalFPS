@@ -1,6 +1,6 @@
 """Exercise the exact MusicGen probe helpers against real Windows common dialogs.
 
-Only synthetic owned files and wx dialogs are used. No application, installer,
+Only synthetic owned files, wx dialogs and a benign owned Python child are used. No application, installer,
 model, generation, downloaded archive member or user library is executed.
 A successful result qualifies these helper interactions only.
 """
@@ -22,9 +22,9 @@ import time
 import traceback
 import zipfile
 
-PROBE_BLOB = "92e97d2d438e6529a01ae99fd4310945bed5c60e"
-BASE_SOURCE = "90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6"
-MODES = ("open", "save", "folder", "chain", "cleanup-file", "cleanup-folder", "save-default")
+PROBE_BLOB = "1dd37a20c176d62b66832636258b6a99a4b7ee82"
+BASE_SOURCE = "db4b882a6962107161ed6bfa4c7ad1ffe6775e39"
+MODES = ("open", "save", "folder", "chain", "cleanup-file", "cleanup-folder", "save-default", "owned-worker")
 CHILD_SECONDS = 120
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = ROOT / "scripts/windows_musicgen_setup_smoke.py"
@@ -65,7 +65,134 @@ def checked_probe():
     return module, before
 
 
+def owned_worker(work, output):
+    """Run one benign real Windows JobProcess through the exact observed alias."""
+    probe, before = checked_probe()
+    from carr_library.audio import capture_process, engines, windows_job
+
+    state = {
+        "schema": "res05-native-owned-launch-case/1", "status": "FAIL",
+        "mode": "owned-worker", "source_commit": os.environ.get("GITHUB_SHA"),
+        "base_source": BASE_SOURCE, "helper": before,
+        "scope": "actual Windows owned-process observer with a benign Python child",
+        "product_execution": "NOT_RUN", "model_execution": "NOT_RUN",
+        "installer_execution": "NOT_RUN", "physical_keyboard": "NOT_RUN",
+        "errors": [], "cleanup_finished": False,
+    }
+    modules = {
+        "capture_process": (capture_process, "f55ee680c0d1e0924f030c60e1532dcd14670da6"),
+        "engines": (engines, "dcc94b74cb4462f15cd8c6f66054440e13ac396c"),
+        "windows_job": (windows_job, "64953a31f6949c9f85ff5a2c6426f6126715e473"),
+    }
+    observer = None
+    original = engines.start_owned_process
+    audit_calls = []
+    accepted = False
+    try:
+        require(original is capture_process.start_owned_process,
+                "The actual engine launch alias differs from its native-owned factory.")
+        state["production_modules"] = {}
+        for name, (module, expected) in modules.items():
+            source = ROOT / "src/carr_library/audio" / (name + ".py")
+            installed = Path(module.__file__).resolve(strict=True)
+            actual = identity(installed)
+            require(actual == identity(source) and actual["git_blob"] == expected,
+                    "The actual installed native owner differs from the pinned source: " + name)
+            state["production_modules"][name] = {"source": str(source), "installed": str(installed), **actual}
+
+        executable = Path(sys.executable).resolve(strict=True)
+        cwd = executable.parent.parent.resolve(strict=True)
+        worker = (
+            "import json, os, sys\n"
+            "incoming = sys.stdin.buffer.read(4097)\n"
+            "print(json.dumps({'pid': os.getpid(), 'parent_pid': os.getppid(), "
+            "'executable': sys.executable, 'cwd': os.getcwd(), 'argv': sys.argv, "
+            "'stdin': incoming.decode('ascii'), 'isolated': sys.flags.isolated, "
+            "'dont_write_bytecode': sys.dont_write_bytecode, "
+            "'offline': os.environ.get('HF_HUB_OFFLINE'), "
+            "'pythonpath': os.environ.get('PYTHONPATH')}, sort_keys=True), flush=True)\n"
+        )
+        command = [str(executable), "-I", "-B", "-u", "-c", worker]
+        environment = {key: value for key, value in os.environ.items()
+                       if key.casefold() != "pythonpath"}
+        environment["HF_HUB_OFFLINE"] = "1"
+        marker = b"res05-owned-native-observer\n"
+        incoming_path, outgoing_path, errors_path = (work / name for name in
+            ("owned-input.txt", "owned-output.json", "owned-stderr.txt"))
+        incoming_path.write_bytes(marker)
+
+        def audit(event, values):
+            if event == "subprocess.Popen":
+                audit_calls.append(event)
+
+        sys.addaudithook(audit)
+        observer = probe.MusicGenLaunchObserver(engines, lambda: (executable, worker))
+        with incoming_path.open("rb") as incoming, outgoing_path.open("x+b") as outgoing, errors_path.open("x+b") as errors:
+            process = engines.start_owned_process(command, stdin_file=incoming,
+                stdout=outgoing, stderr=errors, env=environment, cwd=str(cwd))
+            try:
+                state["returned_process_type"] = type(process).__module__ + "." + type(process).__qualname__
+                state["returned_process_pid"] = process.pid
+                require(isinstance(process, windows_job.JobProcess),
+                        "The real Windows launch did not return its actual JobProcess owner.")
+                state["child_exit"] = process.wait(timeout=15)
+            finally:
+                state["cleanup_return"] = capture_process.stop_owned_process(process)
+                state["family_quiescent"] = getattr(process, "_carr_family_quiescent", False)
+                state["cleanup_finished"] = state["cleanup_return"] is True and state["family_quiescent"] is True
+            outgoing.flush()
+            errors.flush()
+            outgoing.seek(0)
+            errors.seek(0)
+            raw, stderr = outgoing.read(65537), errors.read(65537)
+        require(len(raw) <= 65536 and len(stderr) <= 65536,
+                "The benign native child exceeded its bounded output allowance.")
+        state["stdout"] = identity(outgoing_path)
+        state["stderr"] = identity(errors_path)
+        state["child"] = child_result = json.loads(raw)
+        state["subprocess_popen_audit_events"] = len(audit_calls)
+        observer.verify(state)
+        require(state["cleanup_finished"] and state["child_exit"] == 0 and not stderr,
+                "The actual native child did not exit cleanly and settle its owned family.")
+        require(child_result["pid"] == process.pid == observer.launches[0]["pid"]
+                and child_result["parent_pid"] == os.getpid(),
+                "The observer's PID differs from the returned owner or actual native child.")
+        require(Path(child_result["executable"]).resolve(strict=True) == executable
+                and Path(child_result["cwd"]).resolve(strict=True) == cwd
+                and child_result["argv"] == ["-c"]
+                and child_result["stdin"] == marker.decode("ascii")
+                and child_result["isolated"] == 1 and child_result["dont_write_bytecode"] is True
+                and child_result["offline"] == "1" and not child_result["pythonpath"],
+                "The real child did not receive the exact isolated launch, streams, cwd and environment.")
+        require(not audit_calls,
+                "The actual native-owned route unexpectedly passed through subprocess.Popen.")
+        for name, (module, _) in modules.items():
+            require(identity(Path(module.__file__)) == {
+                key: state["production_modules"][name][key] for key in ("bytes", "sha256", "git_blob")},
+                "An actual production module changed during the native preflight: " + name)
+        accepted = True
+    except BaseException:
+        state["errors"].append(traceback.format_exc())
+    finally:
+        if observer is not None:
+            try:
+                observer.record(state)
+                observer.close()
+            except BaseException:
+                state["errors"].append(traceback.format_exc())
+        state["original_alias_restored"] = engines.start_owned_process is original
+        state["subprocess_popen_audit_events"] = len(audit_calls)
+        state["helper_after"] = identity(PROBE)
+        if accepted and not state["errors"] and state["original_alias_restored"] and state["helper_after"] == before:
+            state["status"] = "PASS"
+        save(output, state)
+        print("RES05_PICKER_CASE_RESULT " + json.dumps(state, ensure_ascii=False, sort_keys=True), flush=True)
+    return 0 if state["status"] == "PASS" else 1
+
+
 def child(mode, work, output):
+    if mode == "owned-worker":
+        return owned_worker(work, output)
     probe, before = checked_probe()
     # Match run_ui(): COM is first imported on the GUI thread, before the MTA observer.
     import comtypes.client

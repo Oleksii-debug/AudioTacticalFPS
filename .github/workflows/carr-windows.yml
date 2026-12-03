@@ -28,7 +28,7 @@ jobs:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 150
+    timeout-minutes: 180
     defaults:
       run:
         shell: pwsh
@@ -937,7 +937,7 @@ jobs:
           Get-Content (Join-Path $launcherOutput 'windows-probe.json')
 
       - name: Build, install and exercise the complete bundle with runtime egress blocked
-        timeout-minutes: 60
+        timeout-minutes: 90
         run: |
           $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
           $wheelhouse = Join-Path $bundleWork 'wheelhouse'
@@ -1785,13 +1785,23 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install the actual local speech and conversion tools required by portable acceptance
+        timeout-minutes: 5
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg pandoc tesseract-ocr tesseract-ocr-eng
+          # The hosted Azure mirror consumed almost the complete job budget.
+          # Use its existing official fallback without changing Ubuntu trust or suites.
+          if [ -f /etc/apt/apt-mirrors.txt ] && grep -Eq '^http://azure\.archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)' /etc/apt/apt-mirrors.txt; then
+            grep -Eq '^https?://archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)' /etc/apt/apt-mirrors.txt
+            sudo sed -i -E '\#^http://azure\.archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)#d' /etc/apt/apt-mirrors.txt
+          fi
+          apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          sudo apt-get "${apt_network[@]}" update -qq
+          sudo apt-get "${apt_network[@]}" install -y --no-install-recommends ffmpeg pandoc tesseract-ocr tesseract-ocr-eng
           ffmpeg -hide_banner -version
+          ffprobe -hide_banner -version
           pandoc --version
           tesseract --version
+          tesseract --list-langs | grep -Fx eng
       - name: Install the existing portable dependency profile and record source identity
         run: |
           set -euo pipefail
