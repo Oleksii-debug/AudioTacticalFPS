@@ -235,3 +235,92 @@ def test_openalex_cli_missing_consent_still_precedes_any_library_or_network(monk
         main(['--lookup-doi', '10.5555/example', '--workspace', 'one', '--doi-provider', 'openalex'])
     assert result.value.code == 2
     assert 'explicit --allow-online-doi' in capsys.readouterr().err
+
+
+@pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+@pytest.mark.parametrize('lookup', ('doi', 'isbn', 'isbn-selected'))
+def test_cli_unicode_metadata_survives_strict_redirected_console(encoding, lookup, monkeypatch):
+    """Exercise the real printer, including ISBN's early-return output branch."""
+    import argparse
+    import io
+    import sys
+
+    from carr_library.acquisition.cli import add_arguments, validate_arguments
+    from carr_library.acquisition.models import MetadataPreview
+    from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+
+    title = 'Українська бібліографія — Prameň & AT&T 📚'
+    authors = ('Олексій Коваль', 'Ján Šimek')
+    abstract = 'Перший рядок.\nDruhý riadok — точний текст.'
+    warning = 'Перевірте вибране видання й сторінки.'
+    provider_bytes = json.dumps({'title': title, 'private': 'RAW-CONSOLE-NOT-EXPORTED'},
+                               ensure_ascii=False).encode('utf-8')
+    metadata = MetadataPreview(provider='crossref', doi='10.5555/console',
+        title=title, authors=authors, abstract=abstract, language='uk',
+        isbn=('9780306406157',), source_url='https://doi.org/10.5555/console',
+        raw_json=provider_bytes)
+    preview = AcquisitionPreview('PRIVATE-CONSOLE-TOKEN', 'selected', metadata.doi,
+        metadata, (metadata,), (), (warning,), '2026-12-03T00:00:00Z')
+    isbn_result = IsbnSearchPreview('9780306406157', 1, (preview,))
+    mode = 'doi' if lookup == 'doi' else 'isbn'
+    identifier = metadata.doi if mode == 'doi' else '0306406152'
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--workspace', dest='workspaces', action='append')
+    add_arguments(parser, parser.add_mutually_exclusive_group())
+    arguments = ['--lookup-' + mode, identifier, '--allow-online-' + mode,
+                 '--workspace', 'selected']
+    if lookup == 'isbn-selected':
+        arguments.extend(('--isbn-select-doi', metadata.doi))
+    args = parser.parse_args(arguments)
+    validate_arguments(parser, args)
+    calls = []
+
+    class App:
+        def lookup_doi(self, workspace, doi, **options):
+            assert mode == 'doi'
+            calls.append(('doi', workspace, doi, options))
+            return preview
+
+        def lookup_isbn(self, workspace, isbn, **options):
+            assert mode == 'isbn'
+            calls.append(('isbn', workspace, isbn, options))
+            return isbn_result
+
+        def save_doi_reference(self, *args, **kwargs):
+            raise AssertionError('Console preview must not save a reference.')
+
+        def acquire_doi_source(self, *args, **kwargs):
+            raise AssertionError('Console preview must not download a source.')
+
+    buffer = io.BytesIO()
+    with io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n') as console:
+        with monkeypatch.context() as patch:
+            patch.setattr(sys, 'stdout', console)
+            assert run(App(), args) == 0
+        console.flush()
+        encoded = buffer.getvalue()
+
+    assert encoded.isascii()
+    output = json.loads(encoded.decode(encoding))
+    previews = ([output['preview']] if mode == 'doi'
+                else output['isbn_search']['previews'])
+    assert len(previews) == 1
+    decoded = previews[0]
+    assert decoded['metadata']['title'] == title
+    assert decoded['metadata']['authors'] == list(authors)
+    assert decoded['metadata']['abstract'] == abstract
+    assert decoded['metadata']['language'] == 'uk'
+    assert decoded['metadata']['raw_sha256'] == metadata.raw_sha256
+    assert decoded['provider_records'] == [decoded['metadata']]
+    assert decoded['warnings'] == [warning]
+    if lookup == 'isbn-selected':
+        assert output['preview'] == decoded
+    elif mode == 'isbn':
+        assert 'preview' not in output
+    options = {'online_allowed': True}
+    if mode == 'doi':
+        options.update(providers=('crossref',), unpaywall_email='')
+    assert calls == [(mode, 'selected', identifier, options)]
+    for private in (b'raw_json', b'RAW-CONSOLE-NOT-EXPORTED', b'PRIVATE-CONSOLE-TOKEN'):
+        assert private not in encoded
+    assert metadata.raw_json == provider_bytes
