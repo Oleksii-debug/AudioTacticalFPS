@@ -103,32 +103,36 @@ def _inventory(library, *, check=lambda: None):
     for index in range(total):
         check()
         value = _Caps()
-        if caps(index, ctypes.byref(value), ctypes.sizeof(value)) != 0:
-            raise RuntimeError('A playback device changed or could not be inspected. Reload devices.')
+        status = caps(index, ctypes.byref(value), ctypes.sizeof(value))
         check()
+        if status != 0:
+            raise RuntimeError('A playback device changed or could not be inspected. Reload devices.')
         name = _text(bytes(value.name), 'playback device name')
         size = ctypes.c_uint32()
         check()
-        if message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACESIZE, ctypes.addressof(size), 0) != 0:
-            raise RuntimeError('Windows could not identify a playback device. Reload devices.')
+        status = message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACESIZE, ctypes.addressof(size), 0)
         check()
+        if status != 0:
+            raise RuntimeError('Windows could not identify a playback device. Reload devices.')
         interface = ''
         if size.value:
             if size.value < 2 or size.value > MAX_INTERFACE_BYTES or size.value % 2:
                 raise RuntimeError('Windows returned an invalid playback interface size.')
             buffer = ctypes.create_string_buffer(size.value)
             check()
-            if message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACE,
-                       ctypes.addressof(buffer), size.value) != 0:
-                raise RuntimeError('A playback device changed during identification. Reload devices.')
+            status = message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACE,
+                             ctypes.addressof(buffer), size.value)
             check()
+            if status != 0:
+                raise RuntimeError('A playback device changed during identification. Reload devices.')
             interface = _text(buffer.raw, 'playback interface')
         result.append(PlaybackDevice(index, name, interface, value.manufacturer,
                                      value.product, value.driver, value.channels))
     check()
-    if count() != total:
-        raise RuntimeError('The playback device inventory changed. Reload devices.')
+    final_total = count()
     check()
+    if final_total != total:
+        raise RuntimeError('The playback device inventory changed. Reload devices.')
     identities = [row.interface for row in result if row.selectable]
     if len(set(identities)) != len(identities):
         raise RuntimeError('Windows returned ambiguous playback device identities.')
