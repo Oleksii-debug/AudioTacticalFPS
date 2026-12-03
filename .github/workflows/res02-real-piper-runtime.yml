@@ -1,11 +1,11 @@
 name: RES-02 real registered Ukrainian Piper runtime
 on:
   push:
-    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203]
+    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203, resonance/piper-runtime-reader-136d694]
 permissions:
   contents: read
 concurrency:
-  group: res02-piper-f1c8c1b5571a6af9199716b653fc20662f468d69
+  group: res02-piper-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   native:
@@ -15,7 +15,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      QUALIFICATION_SHA: 9dfc8b87e363c694185e92fa494c8a18801b9d46
+      QUALIFICATION_SHA: ${{ github.ref_name == 'resonance/piper-runtime-qualification-f1c8c1-20261203' && '9dfc8b87e363c694185e92fa494c8a18801b9d46' || github.sha }}
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -65,6 +65,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m unittest discover -s diagnostic/carr-library/tests/packaging -p test_windows_bundle.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'sealed-setup-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate the synthetic reader PCM evidence contract
+        if: github.ref_name == 'resonance/piper-runtime-reader-136d694'
+        run: |
+          python -B -m unittest discover -s diagnostic/carr-library/tests/reader -p test_res02_piper_reader_probe.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-evidence-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the explicit public model and complete private Windows runtime
         env:
           HF_HUB_OFFLINE: '0'
@@ -82,10 +87,18 @@ jobs:
         run: |
           python -B diagnostic/carr-library/scripts/res02_piper_runtime_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'inference.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual registered Piper across imported reader source, stop and reopen
+        if: github.ref_name == 'resonance/piper-runtime-reader-136d694'
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python -B diagnostic/carr-library/scripts/res02_piper_reader_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'reader-inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-inference.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res02-real-piper-9dfc8b-${{ github.run_id }}
+          name: res02-real-piper-${{ env.QUALIFICATION_SHA }}-${{ github.run_id }}
           path: piper-runtime-evidence/
           if-no-files-found: warn
           retention-days: 14
