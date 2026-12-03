@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "unchanged-product-alternate-windows-run",
+  "observed_at_utc": "2026-12-03 03:31:19 UTC",
+  "source_sha": "34b68a1ea01348eaab619537da1308158777699b",
+  "product_tree": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+  "workflow_commit": "0a419b7110c1b28c3a0c4d26833ce710e51870ea",
+  "workflow_blob": "092f11563ba85900ade8cc12933bf7513de1fe71",
+  "review_blob": "3fe613a622e12952babe47e18f27c7fca60bc801",
+  "branch": "delivery/resonance-windows2025-20261203-0f16",
+  "run_id": 47027939200,
+  "job_id": 143985418361,
+  "runner_label": "windows-2025",
+  "status": "queued",
+  "conclusion": null,
+  "primary_fallback": {
+    "run_id": 47019807588,
+    "workflow_commit": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+    "runner_label": "windows-2022",
+    "unchanged": true
+  },
+  "reason": "The existing Windows job remained queued for over an hour. A later standard Ubuntu22 job started while earlier Ubuntu24 and Windows22 jobs remained queued; runner-pool delay is a possible explanation, not established causation. One alternative standard Windows x64 pool is used to complete the same required qualification.",
+  "changes": [
+    "Push branch trigger only",
+    "Independent concurrency group suffix only",
+    "Standard runner label windows-2022 to windows-2025 only"
+  ],
+  "unchanged": [
+    "Frozen product source and full product subtree",
+    "All scripts, test selections and assertions",
+    "158-or-more installed cases, complete module accounting and no skips",
+    "Actual EN and UK NVDA text probes with twelve speech assertions each",
+    "Transfer/archive/inventory/licensing gates",
+    "Installation, active outbound firewall, real model and native controls",
+    "Artifact publication only after the complete actual qualification succeeds"
+  ],
+  "selection": "Only a full actual PASS with its exact product artifact is eligible for delivery. Source review and queued state are not runtime acceptance."
+}

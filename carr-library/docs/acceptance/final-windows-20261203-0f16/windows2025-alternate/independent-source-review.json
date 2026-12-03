@@ -1,0 +1,56 @@
+{
+  "schema": "resonance.windows-runner-alternate.independent-review.v1",
+  "reviewer": "/root/workspace_recovery",
+  "decision": "APPROVED_ROUTING_ONLY_SOURCE_CHANGE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline": {
+    "commit": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+    "tree": "04e4b6acc8361af45e1bbbaf91ad2b50a345ca85",
+    "workflow_blob": "a33140c8fad386f72cff5452e98c67b173e0cffc"
+  },
+  "candidate": {
+    "commit": "0a419b7110c1b28c3a0c4d26833ce710e51870ea",
+    "parent": "b7aa478e0dd7bd30fadd4ea8da00904a7f8f11d7",
+    "tree": "d94c7537f6f9e478085a133343403ca1f354b2c5",
+    "path": ".github/workflows/res11-transferable-qualification.yml",
+    "workflow_blob": "092f11563ba85900ade8cc12933bf7513de1fe71"
+  },
+  "independently_verified": {
+    "github_compare_commits": 1,
+    "changed_paths": 1,
+    "additions": 3,
+    "deletions": 3,
+    "changes": [
+      {
+        "field": "on.push.branches",
+        "before": "delivery/resonance-windows-20261203-0f16",
+        "after": "delivery/resonance-windows2025-20261203-0f16"
+      },
+      {
+        "field": "concurrency.group",
+        "before": "res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b",
+        "after": "res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b-windows2025"
+      },
+      {
+        "field": "jobs.transferable-research.runs-on",
+        "before": "windows-2022",
+        "after": "windows-2025"
+      }
+    ],
+    "complete_reverse_replacement_byte_equals_baseline": true,
+    "source_sha_unchanged": "34b68a1ea01348eaab619537da1308158777699b",
+    "product_tree_unchanged": "4cf78bb3735e0b151f4f31332633c05d364db05d",
+    "tree_binding": "Read the prepared candidate Git tree; its carr-library entry is the exact unchanged product tree.",
+    "unchanged": "All other bytes, including Python and PowerShell, permissions, timeouts, source checks, transfer gates, installed module/case checks, EN/UK NVDA assertions and qualified-only artifact publication.",
+    "concurrency": "The new group differs from the original, so its cancel-in-progress setting does not cancel the original Windows2022 fallback."
+  },
+  "boundaries": {
+    "test_weakening": false,
+    "product_recut": false,
+    "reviewer_new_test_or_ci_launch": "NOT_RUN",
+    "candidate_windows_execution": "NOT_RUN_AT_REVIEW",
+    "candidate_installed_product_acceptance": "NOT_CLAIMED",
+    "receiver_source": "UNCHANGED a518ecb063723c994b1bad48be30d75d75ee0bc4",
+    "receiver_run_binding": "UNCHANGED primary47019807588/headb7aa until an actually qualified run is selected."
+  }
+}
