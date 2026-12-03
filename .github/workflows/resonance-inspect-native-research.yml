@@ -1,7 +1,7 @@
-name: Inspect original native research speech evidence
+name: Inspect original installed landing NVDA timeout evidence
 on:
   push:
-    branches: [resonance/inspect-native-research-20261203-764ac38]
+    branches: [resonance/inspect-native476-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15722279408
-          EXPECTED_SIZE = 164694
-          EXPECTED_SHA = "e38e1ef4487a1cfb2f5261b23e294837bd533097ea514028dc7e7f36f38a6d67"
-          SOURCE = "2513b4d7170eaaf636c2f99df62770e5c9113ffa"
+          ARTIFACT_ID = 15731888822
+          EXPECTED_SIZE = 131069
+          EXPECTED_SHA = "308ac8a9acd84957bed1b69c1f99b091a887a57140d2af2f4d0a92ead4a39744"
+          SOURCE = "ebb36ff5b522624f000cabe6b03ef29c9576b524"
           
           def require(value, message):
               if not value:
@@ -109,20 +109,21 @@ jobs:
                   data = archive.read(entry)
                   require(len(data) == entry.file_size, "Truncated evidence member.")
                   files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-                  if entry.filename.startswith("native-gate-nvda-research-en/") and name.suffix in (".json", ".jsonl", ".log"):
+                  if entry.filename.startswith("native-gate-nvda") and name.suffix in (".json", ".txt", ".log"):
                       value = data.decode("utf-8-sig")
                       require(len(data) <= 1024**2,
                               "The selected original speech report exceeds its read-only output bound.")
                       retained[entry.filename] = value
               print("NATIVE_RESEARCH_ORIGINAL_INVENTORY " + json.dumps(files, sort_keys=True), flush=True)
-              require(any(name.endswith("/result.json") for name in retained),
-                      "The original failed research result is missing.")
-              require(any(name.endswith("resonance-speech.jsonl") for name in retained),
-                      "The original generated-speech events are missing.")
+              require("native-gate-nvda.json" in retained,
+                      "The original failed landing result is missing.")
+              require("native-gate-nvda-nvda.log" in retained
+                      and "native-gate-nvda-application-process.log" in retained,
+                      "The original NVDA or application child log is missing.")
               print("NATIVE_RESEARCH_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47107579789,
+                  "original_qualification_commit": SOURCE, "original_run": 47122625973,
                   "original_status": "FAIL", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
