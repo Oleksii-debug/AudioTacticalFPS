@@ -1,0 +1,77 @@
+name: RES-09 actual pinned Qwen translation
+on:
+  push:
+    branches: [resonance/qwen-translation-qualification-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res09-qwen-translation-20261203
+  cancel-in-progress: true
+jobs:
+  local-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      QUALIFICATION_SHA: aed97772a227c4b3132bde36b2f9b37557f462da
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.QUALIFICATION_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact product source and existing pinned application dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p qwen-translation-evidence
+          test "$(git -C product rev-parse HEAD)" = "$QUALIFICATION_SHA"
+          git -C product rev-parse HEAD HEAD^{tree} > qwen-translation-evidence/product-source.txt
+          git -C diagnostic rev-parse HEAD HEAD^{tree} > qwen-translation-evidence/diagnostic-source.txt
+          python -m py_compile diagnostic/carr-library/scripts/res09_qwen_ci_controller.py product/carr-library/scripts/res09_qwen_runtime_probe.py
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('product/carr-library/pyproject.toml').read_text())['project']
+          subprocess.run([sys.executable, '-m', 'pip', '--isolated', 'install',
+                          *project['dependencies'], *project['optional-dependencies']['sync'],
+                          *project['optional-dependencies']['trusted-client'], 'pytest==9.0.2'], check=True)
+          PY
+          python -m pip check
+          python -m pip freeze > qwen-translation-evidence/python-dependencies.txt
+          python --version > qwen-translation-evidence/python-version.txt
+          uname -a > qwen-translation-evidence/system.txt
+      - name: Exercise native discovery and preservation controls before model download
+        run: |
+          set -euo pipefail
+          cd product/carr-library
+          python -m pytest -q --import-mode=importlib tests/loopback/test_translation_qwen_adapter.py --junitxml="$GITHUB_WORKSPACE/qwen-translation-evidence/protocol.xml" 2>&1 | tee "$GITHUB_WORKSPACE/qwen-translation-evidence/protocol.txt"
+      - name: Run owned real CPU translation on the unchanged public64-case corpus
+        run: |
+          set -euo pipefail
+          python -B diagnostic/carr-library/scripts/res09_qwen_ci_controller.py \
+            --product "$GITHUB_WORKSPACE/product" --source-commit "$QUALIFICATION_SHA" \
+            --assets "$RUNNER_TEMP/res09-qwen-pinned-assets" \
+            --output "$GITHUB_WORKSPACE/qwen-translation-evidence/actual" \
+            2>&1 | tee "$GITHUB_WORKSPACE/qwen-translation-evidence/controller.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res09-real-qwen-aed-${{ github.run_id }}
+          path: qwen-translation-evidence/
+          if-no-files-found: error
+          retention-days: 14
