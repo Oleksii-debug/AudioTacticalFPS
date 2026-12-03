@@ -127,9 +127,9 @@ jobs:
               before = {p.name:p.read_bytes() for p in package.iterdir()}
               environment = dict(os.environ, TEMP=str(cache), TMP=str(cache))
               command = pathlib.Path(os.environ['SystemRoot'])/'System32/cmd.exe'
-              with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output:
-                  incoming.write(b'NO\r\n\r\n')
-                  incoming.seek(0)
+              incoming_path = temporary/'decline-input.txt'
+              incoming_path.write_bytes(b'NO\r\n\r\n')
+              with incoming_path.open('rb') as incoming, tempfile.TemporaryFile() as output:
                   process = start_owned_process([str(command), '/d', '/v:on', '/c', '.\\SetupResonance.cmd', '--english'],
                       cwd=package, env=environment, stdin_file=incoming, stdout=output, stderr=output)
                   try:
@@ -250,9 +250,9 @@ jobs:
               before = {p.name:p.read_bytes() for p in package.iterdir()}
               environment = dict(os.environ, TEMP=str(cache), TMP=str(cache))
               command = pathlib.Path(os.environ['SystemRoot'])/'System32/cmd.exe'
-              with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output:
-                  incoming.write(b'NO\r\n\r\n')
-                  incoming.seek(0)
+              incoming_path = temporary/'decline-input.txt'
+              incoming_path.write_bytes(b'NO\r\n\r\n')
+              with incoming_path.open('rb') as incoming, tempfile.TemporaryFile() as output:
                   process = start_owned_process([str(command), '/d', '/v:on', '/c', '.\\SetupResonance.cmd', '--english'],
                       cwd=package, env=environment, stdin_file=incoming, stdout=output, stderr=output)
                   try:
