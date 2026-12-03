@@ -44,6 +44,37 @@ def _regular(path, *, directory=False):
     return value
 
 
+def _same_request(value, expected):
+    # This isolated worker is also executed directly with -I. Keep the
+    # descriptor boundary independent of application package imports.
+    fields = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
+    return (stat.S_ISREG(value.st_mode) and value.st_nlink == 1
+            and not getattr(value, 'st_file_attributes', 0) & 0x400
+            and all(getattr(value, key) == getattr(expected, key) for key in fields))
+
+
+def _read_request(request, expected):
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NONBLOCK', 0)
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0))
+    descriptor = os.open(request, flags)
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    with stream:
+        if not _same_request(os.fstat(stream.fileno()), expected):
+            raise ValueError('Speech request changed while opening.')
+        raw = stream.read(_MAX_REQUEST + 1)
+        if len(raw) > _MAX_REQUEST:
+            raise ValueError('Speech request budget exceeded.')
+        if (len(raw) != expected.st_size
+                or not _same_request(os.fstat(stream.fileno()), expected)
+                or not _same_request(_regular(request), expected)):
+            raise ValueError('Speech request changed while reading.')
+    return raw
+
+
 def _validate(data, directory):
     if not isinstance(data, dict) or type(data.get('version')) is not int or data['version'] != 1:
         raise ValueError('Unsupported native speech request.')
@@ -145,12 +176,16 @@ def _operate(data, phase):
         speaker.AudioOutputStream = stream
         phase[0] = 'selecting-voice'
         speaker.Voice = selected
+        if str(speaker.Voice.Id) != data['token']:
+            raise ValueError('Native speech did not select the requested voice.')
         speaker.Rate = data['rate']
         speaker.Volume = data['volume']
         phase[0] = 'synthesizing'
         # SVSFIsNotXML=16; SVSFNLPSpeakPunc=64. No XML interpretation or URLs.
         flags = 16 | (64 if data['punctuation'] else 0)
         speaker.Speak(data['text'], flags)
+        if str(speaker.Voice.Id) != data['token']:
+            raise ValueError('Native speech voice changed during synthesis.')
         phase[0] = 'closing-audio-stream'
     finally:
         if opened:
@@ -172,15 +207,14 @@ def main(argv=None):
             return 2
         for parent in reversed((request.parent, *request.parent.parents)):
             _regular(parent, directory=True)
-        if _regular(request).st_size > _MAX_REQUEST:
+        expected = _regular(request)
+        if expected.st_size > _MAX_REQUEST:
             return 2
     except (OSError, ValueError):
         return 2
     phase = ['validating-request']
     try:
-        raw = request.read_bytes()
-        if len(raw) > _MAX_REQUEST:
-            raise ValueError('Speech request budget exceeded.')
+        raw = _read_request(request, expected)
         data = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
                           parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
         result = _operate(_validate(data, request.parent), phase)

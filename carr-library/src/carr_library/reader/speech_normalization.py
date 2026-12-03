@@ -114,7 +114,23 @@ def _edit_enabled(edit, options):
 
 
 def validate_preview(preview):
-    """Rebuild the exact source-bound proposal before the controller accepts it."""
+    """Admit only the exact deterministic proposal for the reviewed profile.
+
+    Digests bind bytes, not the meaning of the selected locale, number style
+    or read/skip controls. Replay finite speech rules at admission; stress
+    remains separately validated against its original lexical characters.
+    """
+    _validate_preview_structure(preview)
+    if preview.options.mode == 'speech':
+        expected = prepare_speech(preview.source, preview.options)
+        if (preview.text, preview.edits, preview.notices) != (
+                expected.text, expected.edits, expected.notices):
+            raise ValueError('The speech proposal no longer matches the selected rules. Preview it again.')
+    return preview
+
+
+def _validate_preview_structure(preview):
+    """Check exact spans, bounds and digests without recursively replaying rules."""
     if not isinstance(preview, SpeechPreview) or not isinstance(preview.options, SpeechOptions):
         raise ValueError('Preview the current speech preparation before applying it.')
     _text(preview.source, MAX_STRESS_PREVIEW_CHARACTERS
@@ -727,6 +743,6 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
     check()
     preview = SpeechPreview(sha256(text.encode('utf-8')).hexdigest(), sha256(result.encode('utf-8')).hexdigest(),
                             text, result, options, tuple(edits), tuple(sorted(notices)))
-    validated = validate_preview(preview)
+    validated = _validate_preview_structure(preview)
     check()
     return validated
