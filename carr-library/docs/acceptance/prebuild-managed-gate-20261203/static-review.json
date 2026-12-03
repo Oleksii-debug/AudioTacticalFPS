@@ -1,0 +1,64 @@
+{
+  "schema": "resonance-prebuild-managed-gate-review/1",
+  "status": "STATIC_AND_API_SCHEMA_REVIEW_PASS_EXECUTION_PENDING",
+  "based_on_commit": "849a501bdd563b4ecff18e72e54eb7425051619f",
+  "reviewed_tree": "d9237729a1d7e3224230accc154a84b3ea3085a9",
+  "helper_blob": "bda03c623adeef9fb4828f155bfe9e9e5715ee11",
+  "tests_blob": "68411e63052dcd0c0e6f105e821013235c28e6b0",
+  "workflow_blob": "3523dc7c8acebecb51b5f81d122289872ee5b7c0",
+  "qualification": {
+    "run": 47044628955,
+    "attempt": 1,
+    "head": "9a83204d008a5c5dc6089048b2345e848cb3daf8",
+    "branch": "res09/managed-windows-finalization-20261203",
+    "workflow_id": 439088813,
+    "required_terminal_conclusion": "success",
+    "required_named_steps": 9,
+    "required_original_artifacts": 2,
+    "observed_state_at_review": "QUEUED"
+  },
+  "checkout_binding": {
+    "src": "f3b33108f500ee0342c8ccfaffd505448d40eb3e",
+    "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "packaging": "6327c0bcd79b79995be9acca68c59f1f9249a213",
+    "tree_files": 635,
+    "explicit_additional_files": 10,
+    "checked_out_files": 645,
+    "qualified_workflow_blob": "4b33c96fcc4359f4994b71612fe46b3b907db662",
+    "rechecked_after_wait": true
+  },
+  "order": [
+    "mandatory complete current source and managed loopback modules",
+    "all4 EN/UK source/isolated-wheel actual NVDA reader scenarios",
+    "strict9-case gate contract module",
+    "exact Windows model SUCCESS, original64-row audit and source byte binding",
+    "existing model preparation and native/final constructors"
+  ],
+  "complete_current_modules": {
+    "reader": 41,
+    "translation_setup_ui": 11,
+    "nvda_observation": 18,
+    "managed_loopback": 54,
+    "gate_contracts": 9
+  },
+  "workflow_inverse": "Removing only the added13-line gate and read-only actions permission exactly reproduces c1d8a4034e8132c3a9d8d9be26692f635f77af20.",
+  "auxiliary_native_constructor": "still needs successful integrated-desktop; no always/continue-on-error bypass",
+  "bounded_wait_seconds": 900,
+  "step_timeout_minutes": 17,
+  "whole_job_timeout_minutes_unchanged": 180,
+  "timing_risk": "A maximum wait leaves165 minutes of the unchanged180-minute job budget for all other steps; timeout fails before construction.",
+  "branch_enqueue_policy": "A candidate may enter the queue before separate runs finish because its own current source/NVDA gates and this exact model gate must all succeed before final construction. This replaces only the earlier routing receipt's stricter queue-timing condition, not the user's build-after-testing restriction.",
+  "scope_limits": {
+    "new_python_tests": "NOT_RUN",
+    "actual_nvda": "PENDING",
+    "windows_model": "PENDING",
+    "application_build": "NOT_RUN",
+    "professional_quality": "FAIL_UNCHANGED",
+    "human_review": "NOT_RUN"
+  },
+  "reviewers": [
+    "root",
+    "final_evidence",
+    "translation_finish"
+  ]
+}
