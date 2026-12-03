@@ -1186,5 +1186,5 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
     else:
         notices.append({'engine': 'piper', 'available': False, 'reason': 'No verified local Piper voice is configured.'})
     notices.append({'engine': 'sapi4', 'available': False,
-                    'reason': 'Legacy SAPI 4 requires a separately validated 32-bit helper; it is not yet supported.'})
+                    'reason': 'SAPI 4 needs an explicitly verified installed 32-bit voice. Open Local engine profiles, then Review installed SAPI 4. No voice is selected automatically.'})
     return VoiceRegistry(engines, notices=notices)

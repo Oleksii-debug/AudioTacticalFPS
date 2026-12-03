@@ -20,7 +20,7 @@ def view_fixture(tmp_path):
     for name in ('list', 'name', 'details', 'status'):
         setattr(view, name, Control(''))
     view.buttons = {name: Control() for name in
-        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}
+        ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}
     view.session = TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock())
     def finish():
@@ -207,3 +207,18 @@ def test_component_launcher_failure_is_reported_in_ukrainian_without_success(tmp
     message = frame.report.call_args.args[0]
     assert 'Не вдалося' in message and 'Відновіть програму' in message
     assert 'Opening' not in message and 'Відкриваємо' not in message
+
+
+def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch):
+    from carr_library.ui import sapi4_setup
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    show = Mock()
+    monkeypatch.setattr(sapi4_setup, 'show_sapi4_setup', show)
+    view.refresh()
+    show.assert_not_called()
+    view.sapi4()
+    show.assert_called_once_with(view.frame, parent=view.dialog, store=view.store)
+    view.session.busy = True
+    view.sapi4()
+    assert show.call_count == 1
