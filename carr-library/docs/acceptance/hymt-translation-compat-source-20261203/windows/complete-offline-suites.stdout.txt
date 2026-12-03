@@ -1,0 +1,249 @@
+RUN: required suite: tests/assistant/test_translation.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 41 items
+
+tests/assistant/test_translation.py::test_opening_preview_and_submit_never_send_selected_text PASSED [  2%]
+tests/assistant/test_translation.py::test_typed_translation_never_writes_generic_assistant_checkpoint PASSED [  4%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[xx-uk] PASSED [  7%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-xx] PASSED [  9%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-en] PASSED [ 12%]
+tests/assistant/test_translation.py::test_preview_requires_exact_profile_language_inventory PASSED [ 14%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[text] PASSED [ 17%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[target] PASSED [ 19%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[profile] PASSED [ 21%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[calls] PASSED [ 24%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[mode] PASSED [ 26%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[currency] PASSED [ 29%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[loopback] PASSED [ 31%]
+tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill PASSED [ 34%]
+tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests PASSED [ 36%]
+tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call PASSED [ 39%]
+tests/assistant/test_translation.py::test_uncertain_charge_survives_restart_without_automatic_retry PASSED [ 41%]
+tests/assistant/test_translation.py::test_lost_paid_output_checkpoint_blocks_rebilling PASSED [ 43%]
+tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 46%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-renamed] PASSED [ 48%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-removed] PASSED [ 51%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[ledger-replaced] PASSED [ 53%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[root-moved] PASSED [ 56%]
+tests/assistant/test_translation.py::test_unknown_pending_intent_without_ledger_never_restarts_silently PASSED [ 58%]
+tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative PASSED [ 60%]
+tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding PASSED [ 63%]
+tests/assistant/test_translation.py::test_pure_snapshot_validation_and_same_owner_lock_reuse PASSED [ 65%]
+tests/assistant/test_translation.py::test_snapshot_cannot_borrow_another_threads_live_job_guard PASSED [ 68%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[extra-field] PASSED [ 70%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[source] PASSED [ 73%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash] PASSED [ 75%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[budget-type] PASSED [ 78%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[pending-index] PASSED [ 80%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early] PASSED [ 82%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret] PASSED [ 85%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order] PASSED [ 87%]
+tests/assistant/test_translation.py::test_snapshot_rejects_unknown_files_and_traversal PASSED [ 90%]
+tests/assistant/test_translation.py::test_chunking_and_integer_allocations_preserve_all_unicode PASSED [ 92%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent] PASSED [ 95%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[accepted-output] PASSED [ 97%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[ledger-read] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-eiyul2j2\junit.xml -
+============================= slowest 5 durations =============================
+0.83s call     tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill
+0.41s call     tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call
+0.33s call     tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent]
+0.33s call     tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative
+0.32s call     tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order]
+============================= 41 passed in 11.88s =============================
+PASS: tests/assistant/test_translation.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.66
+RUN: required suite: tests/assistant/test_translation_advanced.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/assistant/test_translation_advanced.py::test_new_schema_preserves_immutable_source_and_old_namespace PASSED [  5%]
+tests/assistant/test_translation_advanced.py::test_directional_inventory_is_not_expanded_by_preview[both-wrong-direction] PASSED [ 11%]
+tests/assistant/test_translation_advanced.py::test_directional_inventory_is_not_expanded_by_preview[unsupported-target] PASSED [ 17%]
+tests/assistant/test_translation_advanced.py::test_directional_inventory_is_not_expanded_by_preview[unsupported-source] PASSED [ 23%]
+tests/assistant/test_translation_advanced.py::test_cache_cannot_keep_old_fingerprint_but_change_project PASSED [ 29%]
+tests/assistant/test_translation_advanced.py::test_paused_accepted_chunks_survive_exact_token_renewal_without_rebilling PASSED [ 35%]
+tests/assistant/test_translation_advanced.py::test_replacing_account_cannot_reuse_a_queued_remote_approval PASSED [ 41%]
+tests/assistant/test_translation_advanced.py::test_uncertain_request_is_attention_and_never_resubmitted PASSED [ 47%]
+tests/assistant/test_translation_advanced.py::test_whitespace_has_no_false_model_or_glossary_receipt PASSED [ 52%]
+tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[glossary] PASSED [ 58%]
+tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[model-receipt] PASSED [ 64%]
+tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[glossary-receipt] PASSED [ 70%]
+tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[schema] PASSED [ 76%]
+tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[profile-version] PASSED [ 82%]
+tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[new-field] PASSED [ 88%]
+tests/assistant/test_translation_advanced.py::test_complete_backup_restore_exports_offline_and_pending_permission_stays_old PASSED [ 94%]
+tests/assistant/test_translation_advanced.py::test_basic_and_advanced_cache_names_keep_the_existing_shared_namespace PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-6rgdy1_v\junit.xml -
+============================= slowest 5 durations =============================
+1.97s call     tests/assistant/test_translation_advanced.py::test_complete_backup_restore_exports_offline_and_pending_permission_stays_old
+1.25s call     tests/assistant/test_translation_advanced.py::test_paused_accepted_chunks_survive_exact_token_renewal_without_rebilling
+0.28s call     tests/assistant/test_translation_advanced.py::test_whitespace_has_no_false_model_or_glossary_receipt
+0.27s call     tests/assistant/test_translation_advanced.py::test_uncertain_request_is_attention_and_never_resubmitted
+0.26s call     tests/assistant/test_translation_advanced.py::test_job_versions_cannot_smuggle_or_rebind_accepted_advanced_results[profile-version]
+============================= 17 passed in 9.30s ==============================
+PASS: tests/assistant/test_translation_advanced.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.92
+RUN: required suite: tests/assistant/test_translation_structure.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export PASSED [  5%]
+tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls PASSED [ 11%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[text] PASSED [ 17%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[heading-level] PASSED [ 23%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[literal-receipt] PASSED [ 29%]
+tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[context] PASSED [ 35%]
+tests/assistant/test_translation_structure.py::test_library_batch_preserves_selected_order_and_revalidates_original_authority PASSED [ 41%]
+tests/assistant/test_translation_structure.py::test_current_metadata_change_requires_recapture_before_structured_submission PASSED [ 47%]
+tests/assistant/test_translation_structure.py::test_source_structure_and_literal_budget_are_checked_before_combined_allocation PASSED [ 52%]
+tests/assistant/test_translation_structure.py::test_fence_like_line_with_info_does_not_resume_translation_inside_code PASSED [ 58%]
+tests/assistant/test_translation_structure.py::test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_request PASSED [ 64%]
+tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections PASSED [ 70%]
+tests/assistant/test_translation_structure.py::test_structured_schema_cannot_drop_source_context_after_library_revocation PASSED [ 76%]
+tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[title] PASSED [ 82%]
+tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[source-kind] PASSED [ 88%]
+tests/assistant/test_translation_structure.py::test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts PASSED [ 94%]
+tests/assistant/test_translation_structure.py::test_observer_exception_cannot_relabel_or_repeat_durable_structured_output PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-3ta7zold\junit.xml -
+============================= slowest 5 durations =============================
+1.06s call     tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls
+1.03s call     tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections
+1.02s call     tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export
+1.00s call     tests/assistant/test_translation_structure.py::test_observer_exception_cannot_relabel_or_repeat_durable_structured_output
+0.98s call     tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[literal-receipt]
+============================= 17 passed in 13.99s =============================
+PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.59
+RUN: required suite: tests/storage/test_translation_structure_backup.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/storage/test_translation_structure_backup.py::test_complete_structured_backup_restores_exact_sources_and_offline_exports_only PASSED [ 33%]
+tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[metadata] PASSED [ 66%]
+tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[workspace] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-yn3auozk\junit.xml -
+============================= slowest 5 durations =============================
+3.47s call     tests/storage/test_translation_structure_backup.py::test_complete_structured_backup_restores_exact_sources_and_offline_exports_only
+0.65s call     tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[metadata]
+0.62s call     tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[workspace]
+0.18s setup    tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[workspace]
+0.14s setup    tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[metadata]
+============================== 3 passed in 5.95s ==============================
+PASS: tests/storage/test_translation_structure_backup.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.58
+RUN: required suite: tests/operations/test_facade.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/operations/test_facade.py::test_actual_assistant_and_import_batch_share_view_without_running_sources PASSED [  7%]
+tests/operations/test_facade.py::test_render_counter_does_not_use_scene_count_as_a_denominator PASSED [ 15%]
+tests/operations/test_facade.py::test_actual_asr_control_uses_stop_flag_without_verifying_missing_inputs_or_loading_model PASSED [ 23%]
+tests/operations/test_facade.py::test_asr_status_from_another_run_does_not_supply_progress PASSED [ 30%]
+tests/operations/test_facade.py::test_prepared_asr_is_recorded_without_creating_execution_or_claiming_completion PASSED [ 38%]
+tests/operations/test_facade.py::test_translation_uses_pure_validator_without_provider_or_credential_construction PASSED [ 46%]
+tests/operations/test_facade.py::test_restored_assistant_is_inert_and_completed_rows_are_only_observations PASSED [ 53%]
+tests/operations/test_facade.py::test_actual_prepared_document_request_is_visible_but_its_source_is_never_read PASSED [ 61%]
+tests/operations/test_facade.py::test_malformed_or_aliased_checkpoint_cannot_hide_another_valid_job PASSED [ 69%]
+tests/operations/test_facade.py::test_discovery_counts_non_job_entries_and_honours_cancel_and_byte_budget PASSED [ 76%]
+tests/operations/test_facade.py::test_resource_view_exposes_reservations_without_private_paths_or_native_tokens PASSED [ 84%]
+tests/operations/test_facade.py::test_scope_rebinding_and_unknown_ids_are_rejected_without_new_stores PASSED [ 92%]
+tests/operations/test_facade.py::test_recording_dashboard_reads_only_typed_receipt_and_redacts_capture_metadata PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-u5dxbul5\junit.xml -
+============================= slowest 5 durations =============================
+1.00s call     tests/operations/test_facade.py::test_actual_assistant_and_import_batch_share_view_without_running_sources
+0.63s call     tests/operations/test_facade.py::test_recording_dashboard_reads_only_typed_receipt_and_redacts_capture_metadata
+0.37s call     tests/operations/test_facade.py::test_resource_view_exposes_reservations_without_private_paths_or_native_tokens
+0.30s call     tests/operations/test_facade.py::test_restored_assistant_is_inert_and_completed_rows_are_only_observations
+0.26s call     tests/operations/test_facade.py::test_actual_asr_control_uses_stop_flag_without_verifying_missing_inputs_or_loading_model
+============================= 13 passed in 4.06s ==============================
+PASS: tests/operations/test_facade.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.66
+RUN: required suite: tests/assistant/test_res09_probe_export_binding.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/assistant/test_res09_probe_export_binding.py::test_exact_all_exports PASSED [  4%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[bilingual] PASSED [  9%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[html] PASSED [ 13%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[narration_text] PASSED [ 18%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[narration_source] PASSED [ 22%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[narration_hash] PASSED [ 27%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[narration_edit] PASSED [ 31%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[section_shift] PASSED [ 36%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[profile_model] PASSED [ 40%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[profile_endpoint] PASSED [ 45%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[profile_provider] PASSED [ 50%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[structure_hash] PASSED [ 54%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[chunk_hash] PASSED [ 59%]
+tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[chunk_order] PASSED [ 63%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[endpoint-get] PASSED [ 68%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[endpoint-post] PASSED [ 72%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[fingerprint-get] PASSED [ 77%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[fingerprint-post] PASSED [ 81%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[provider-get] PASSED [ 86%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[provider-post] PASSED [ 90%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[local-get] PASSED [ 95%]
+tests/assistant/test_res09_probe_export_binding.py::test_counter_binds_exact_selected_profile[local-post] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-lsu4lf_4\junit.xml -
+============================= slowest 5 durations =============================
+0.01s setup    tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[bilingual]
+0.01s setup    tests/assistant/test_res09_probe_export_binding.py::test_exact_all_exports
+0.01s setup    tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[structure_hash]
+0.01s setup    tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[html]
+0.01s setup    tests/assistant/test_res09_probe_export_binding.py::test_rehashed_export_cannot_pass_acceptance[chunk_order]
+============================= 22 passed in 0.24s ==============================
+PASS: tests/assistant/test_res09_probe_export_binding.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81
+RUN: required suite: tests/storage/test_schema_boundary.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\hymt-translation-compat-Windows\source-env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/storage/test_schema_boundary.py::test_reopen_rejects_drift[DROP TRIGGER revision_bu] PASSED [ 11%]
+tests/storage/test_schema_boundary.py::test_reopen_rejects_drift[DROP TRIGGER indexed_ai] PASSED [ 22%]
+tests/storage/test_schema_boundary.py::test_reopen_rejects_drift[CREATE TABLE unknown_extension(id INTEGER)] PASSED [ 33%]
+tests/storage/test_schema_boundary.py::test_same_name_changed_trigger PASSED [ 44%]
+tests/storage/test_schema_boundary.py::test_live_drift_rejected[check] PASSED [ 55%]
+tests/storage/test_schema_boundary.py::test_live_drift_rejected[rebuild] PASSED [ 66%]
+tests/storage/test_schema_boundary.py::test_live_drift_rejected[backup] PASSED [ 77%]
+tests/storage/test_schema_boundary.py::test_live_drift_rejected[publish] PASSED [ 88%]
+tests/storage/test_schema_boundary.py::test_clean_snapshot_and_historical_quote PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-3olz1j_q\junit.xml -
+============================= slowest 5 durations =============================
+0.12s call     tests/storage/test_schema_boundary.py::test_clean_snapshot_and_historical_quote
+0.10s call     tests/storage/test_schema_boundary.py::test_same_name_changed_trigger
+0.09s call     tests/storage/test_schema_boundary.py::test_reopen_rejects_drift[DROP TRIGGER indexed_ai]
+0.09s call     tests/storage/test_schema_boundary.py::test_reopen_rejects_drift[CREATE TABLE unknown_extension(id INTEGER)]
+0.08s call     tests/storage/test_schema_boundary.py::test_live_drift_rejected[check]
+============================== 9 passed in 0.92s ==============================
+PASS: tests/storage/test_schema_boundary.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.49
+Required suites complete: 7; passed=7; failed=0
