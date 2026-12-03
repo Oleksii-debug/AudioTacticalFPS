@@ -103,6 +103,24 @@ def test_builder_seals_only_first_party_setup_sources_and_pins(base):
     assert (base / "Install.cmd").read_bytes() == (ROOT / "packaging/Install.cmd").read_bytes()
 
 
+def test_base_seals_existing_transcription_helpers_without_private_assets(base):
+    manifest = json.loads((base / "bundle-manifest.json").read_bytes())
+    prefix = "tools/transcription-setup/"
+    names = {"prepare_supplied_asr.py", "supplied_asr_v43_bridge.py"}
+    assert {path.name for path in (base / prefix).iterdir()} == names
+    assert {name for name in manifest["files"] if name.startswith(prefix)} == {
+        prefix + name for name in names}
+    for name in names:
+        source = ROOT / "scripts" / name
+        assert (base / prefix / name).read_bytes() == source.read_bytes()
+        assert manifest["files"][prefix + name] == digest(source)
+    load("create_delivery")._require_transferable_runtime_inventory(manifest)
+    installer.verify(base)
+    (base / prefix / "supplied_asr_v43_bridge.py").write_bytes(b"changed helper")
+    with pytest.raises(ValueError, match="checksum"):
+        installer.verify(base)
+
+
 def test_plan_and_declined_consent_create_nothing(base, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(setup, "HERE", base / "tools/install-setup")
     output = tmp_path / "never-created"

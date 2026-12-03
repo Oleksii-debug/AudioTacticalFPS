@@ -869,6 +869,13 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             install_setup / "native-runtime" / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_INSTALL_SETUP_UK.md"),
                         staged / "LOCAL_INSTALL_SETUP_UK.txt")
+        # Ship the existing first-party transcription preparation sources only.
+        # The supplied private worker, interpreter and models stay owner-local.
+        transcription_setup = staged / "tools" / "transcription-setup"
+        transcription_setup.mkdir(parents=True)
+        for name in ("prepare_supplied_asr.py", "supplied_asr_v43_bridge.py"):
+            shutil.copyfile(regular(HERE.parent / "scripts" / name),
+                            transcription_setup / name)
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
