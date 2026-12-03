@@ -17,7 +17,7 @@ from .studio_dialog_language import dialog_translator
 
 MAX_PREVIEW_CHARACTERS = 2_000_000
 PROVIDERS = (('crossref', 'Crossref'), ('europe_pmc', 'Europe PMC'),
-             ('unpaywall', 'Unpaywall'))
+             ('unpaywall', 'Unpaywall'), ('openalex', 'OpenAlex'))
 
 
 def _value(value, translate=None):

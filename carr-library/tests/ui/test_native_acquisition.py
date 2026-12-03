@@ -231,6 +231,7 @@ def test_initial_controls_are_named_focused_and_offline_without_jobs(module, set
     assert form.online.GetValue() is False and form.rights.GetValue() is False
     assert form.providers['crossref'].GetValue() is True
     assert not form.providers['europe_pmc'].GetValue() and not form.providers['unpaywall'].GetValue()
+    assert not form.providers['openalex'].GetValue()
     assert not form.email.enabled and not form.save_button.enabled and not form.apply_button.enabled
     assert not form.download_button.enabled and not form.cancel_button.enabled
     assert form.close_button.enabled and form.escape_id == module.wx.ID_CANCEL
@@ -863,7 +864,7 @@ def test_ukrainian_initial_dialog_keeps_doi_consent_off_and_provider_identity(mo
     assert form.status.GetValue().startswith('Офлайн.')
     assert [label for _, label in form.tabs.pages] == ['Попередній перегляд метаданих', 'Завантажити джерело']
     assert form.collection.items == ['Поточна бібліотека; без колекції', 'Original & collection']
-    assert list(form.providers) == ['crossref', 'europe_pmc', 'unpaywall']
+    assert list(form.providers) == ['crossref', 'europe_pmc', 'unpaywall', 'openalex']
     assert not form.online.GetValue() and not form.rights.GetValue()
     assert not form.download_button.enabled and not form.save_button.enabled
     assert not form.lookup()
@@ -981,6 +982,7 @@ def test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existi
     result = _bind_isbn_ui_library(library)
     form.isbn.SetValue('ISBN-10: 0-306-40615-2')
     form.email.SetValue('UNSELECTED-PRIVATE@example.org')
+    form.providers['openalex'].SetValue(True)
     assert not form.lookup_isbn() and frame.jobs == library.calls == []
     form.online.SetValue(True)
     assert form.lookup_isbn() and not library.calls
@@ -1395,3 +1397,44 @@ def test_native_choice_default_selection_is_cleared_before_authorizing_isbn_resu
     assert form.isbn_matches.GetSelection() == -1
     assert form.preview is None and not form.save_button.enabled
     assert not form.on_isbn_selected()
+
+
+@pytest.mark.parametrize('language,expected_name', [('en', 'Query OpenAlex'), ('uk', 'Запит до OpenAlex')])
+def test_openalex_checkbox_is_passive_optional_and_uses_existing_explicit_consent(module, tmp_path, language, expected_name):
+    library = Library(tmp_path)
+    frame = Host(library, module.wx)
+    frame.ui_language = language
+    form = module.AcquisitionDialog(frame, 'a')
+    assert form.providers['openalex'].name == expected_name
+    assert form.providers['openalex'].label == 'OpenAlex' and not form.providers['openalex'].GetValue()
+    form.doi.SetValue('10.1234/reading')
+    form.providers['crossref'].SetValue(False)
+    form.providers['openalex'].SetValue(True)
+    form.on_request_changed()
+    form.email.SetValue('UNSELECTED-PRIVATE@example.org')
+    assert not form.lookup() and not frame.jobs and not library.calls
+    form.online.SetValue(True)
+    form.on_online_changed()
+    assert not library.calls
+    assert form.lookup()
+    frame.finish()
+    kind, workspace, args, options = library.calls[0]
+    assert (kind, workspace, args) == ('lookup', 'a', ('10.1234/reading',))
+    assert options['providers'] == ('openalex',) and options['unpaywall_email'] == ''
+    assert options['online_allowed'] is True
+    assert len(library.calls) == 1 and form.preview is library.preview
+
+
+def test_changing_openalex_choice_revokes_a_queued_doi_preview(setup):
+    form, frame, library = setup
+    form.doi.SetValue('10.1234/reading')
+    form.online.SetValue(True)
+    assert form.lookup()
+    frame.work()
+    form.providers['openalex'].SetValue(True)
+    form.on_request_changed()
+    while frame.wx.callbacks:
+        frame.wx.callbacks.pop(0)()
+    assert form.preview is None and not form.save_button.enabled
+    assert library.calls[0][3]['providers'] == ('crossref',)
+    assert len(library.calls) == 1

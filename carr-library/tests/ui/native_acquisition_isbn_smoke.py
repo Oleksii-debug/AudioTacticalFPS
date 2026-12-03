@@ -1,13 +1,15 @@
 """Native DOI/ISBN acquisition with exact source and independent accessibility APIs.
 
 The real application, SQLite, dialog and worker run against one controlled
-Crossref response. Only the HTTP boundary is replaced; no public API is called.
+Crossref response and one explicitly selected OpenAlex singleton. Only the HTTP
+boundary is replaced; no public API is called.
 This gate records real UIA/MSAA and native keys, not speech or manual acceptance.
 """
 import argparse
 import ctypes
 from hashlib import sha256
 import importlib.metadata
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -23,6 +25,8 @@ ISBN_INPUT = '0-306-40615-2'
 ISBN = '9780306406157'
 SELECTED_DOI = '10.1234/isbn-native-chapter'
 SELECTED_TITLE = 'Розділ & AT&T — Prameň {literal}'
+OPENALEX_DOI = '10.1234/openalex-native'
+OPENALEX_TITLE = 'OpenAlex — джерело & {literal}'
 EXPECTED = {
     'en': {
         'isbn': 'ISBN-10 or ISBN-13 for exact Crossref lookup',
@@ -58,12 +62,17 @@ def run(args, report):
     require(head == args.source_commit, 'The checkout must match the requested source.')
     sys.path[:0] = [str(CHECKOUT / 'src'), str(CHECKOUT), str(Path(__file__).resolve().parent)]
     import wx
+    import bootstrap
     from carr_library import application
     from carr_library.acquisition import models, providers, service
     from carr_library.research.academic_library import AcademicLibrary
     from carr_library.ui import acquisition_dialog, desktop_app
     from probe_literature_matrix_providers import observe, ROLES
     from native_federated_provider_smoke import validate_rows
+    origin_path = CHECKOUT / 'scripts/windows_nvda_reader_smoke.py'
+    spec = importlib.util.spec_from_file_location('isbn_probe_source_origins', origin_path)
+    source_origins = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(source_origins)
 
     gui = wx.App(False)
     loop = wx.GUIEventLoop()
@@ -142,6 +151,16 @@ def run(args, report):
         require(consent.allowed is True and consent.purpose == 'metadata', 'Explicit metadata consent required.')
         def request(value, *, cancelled):
             require(not cancelled(), 'A revoked request cannot contact the controlled provider.')
+            if value.provider == 'openalex':
+                require(value.endpoint ==
+                        'https://api.openalex.org/works/https://doi.org/10.1234%2Fopenalex-native'
+                        and value.query == (), 'OpenAlex must receive only one exact keyless DOI singleton.')
+                requests.append(dict(provider=value.provider, endpoint=value.endpoint, query=value.query))
+                return json.dumps(dict(id='https://openalex.org/W123456789',
+                    doi='https://doi.org/' + OPENALEX_DOI, title=OPENALEX_TITLE,
+                    display_name=OPENALEX_TITLE, type='article', publication_year=2024,
+                    language='uk', authorships=[], locations=[], locations_count=0),
+                    ensure_ascii=False).encode('utf-8')
             require(value.provider == 'crossref' and value.endpoint == 'https://api.crossref.org/works'
                     and value.query == (('filter', 'isbn:' + ISBN), ('rows', '10')),
                     'The only request must be exact, bounded Crossref ISBN lookup.')
@@ -232,6 +251,57 @@ def run(args, report):
                         and references[0].title == SELECTED_TITLE and references[0].item_type == form.preview.metadata.item_type
                         and len(requests) == 1)
                 report['saved_reference_id'] = references[0].id
+                tab_to(form.doi)
+                owned_foreground()
+                require(simulator.Text(OPENALEX_DOI), 'Windows refused native DOI text input.')
+                report['keyboard_events'].append(dict(text=OPENALEX_DOI))
+                pump(lambda: form.doi.GetValue() == OPENALEX_DOI)
+                tab_to(form.providers['crossref'])
+                press(wx.WXK_SPACE)
+                pump(lambda: not form.providers['crossref'].GetValue())
+                tab_to(form.providers['openalex'])
+                press(wx.WXK_SPACE)
+                pump(lambda: form.providers['openalex'].GetValue())
+                checked('explicitly selecting OpenAlex alone performs no HTTP request', len(requests) == 1)
+                target = dict(control='openalex', hwnd=int(form.providers['openalex'].GetHandle()),
+                              expected_name='OpenAlex', expected_uia_role=ROLES['check'][0],
+                              expected_msaa_role=ROLES['check'][1], expected_focus=True)
+                observation = dict(state='explicit optional OpenAlex choice', targets=[target], rows=[], status='FAIL')
+                report['native_providers'].append(observation)
+                remaining = min(15.0, deadline - monotonic())
+                require(remaining > 0, 'No time remains for the actual OpenAlex checkbox observation.')
+                observation['rows'] = observe(gui, [target], remaining)
+                require(not failures, '\n'.join(failures))
+                validate_rows([target], observation['rows'])
+                checked('actual MSAA exposes the checked optional OpenAlex provider',
+                        bool(observation['rows'][0]['msaa']['state'] & 0x10))
+                checked('provider observation preserves OpenAlex keyboard focus',
+                        wx.Window.FindFocus() is form.providers['openalex'])
+                observation['status'] = 'PASS'
+                tab_to(form.lookup_button)
+                press(wx.WXK_RETURN)
+                pump(lambda: wx.Window.FindFocus() is form.status)
+                checked('the DOI lookup still refuses HTTP after prior consent was revoked',
+                        len(requests) == 1 and not form.pending and form.preview is None)
+                tab_to(form.online)
+                press(wx.WXK_SPACE)
+                pump(lambda: form.online.GetValue())
+                checked('renewing consent does not itself query the selected DOI provider', len(requests) == 1)
+                tab_to(form.lookup_button)
+                press(wx.WXK_RETURN)
+                pump(lambda: not form.pending and form.preview is not None
+                     and form.preview.metadata.provider == 'openalex'
+                     and wx.Window.FindFocus() is form.metadata_preview)
+                checked('explicit DOI lookup queries only the selected keyless OpenAlex singleton',
+                        len(requests) == 2 and [row['provider'] for row in requests] == ['crossref', 'openalex']
+                        and form.preview.doi == OPENALEX_DOI
+                        and OPENALEX_TITLE in form.metadata_preview.GetValue()
+                        and not form.rights.GetValue() and not form.download_button.IsEnabled())
+                with library.read(workspace) as db:
+                    remaining_references = AcademicLibrary(db, workspace).list()
+                checked('reviewing OpenAlex metadata does not automatically save or replace a reference',
+                        len(remaining_references) == 1
+                        and remaining_references[0].id == report['saved_reference_id'])
                 press(wx.WXK_ESCAPE)
                 pump(lambda: not form.IsModal())
             except BaseException:
@@ -255,7 +325,7 @@ def run(args, report):
                 original.read_bytes() == original_bytes and frame.active == host_scope)
         report['original_source_sha256'] = sha256(original_bytes).hexdigest()
         report['requests'] = requests
-        report['source_module_sha256'] = {}
+        report['git_verified_module_sha256'] = {}
         for module in (application, models, providers, service, acquisition_dialog, desktop_app):
             path = Path(module.__file__).resolve(strict=True)
             require(path.is_relative_to(CHECKOUT / 'src/carr_library'), 'A production module came from outside source.')
@@ -264,24 +334,24 @@ def run(args, report):
                                                 args.source_commit + ':' + relative],
                                                cwd=CHECKOUT, timeout=10)
             require(path.read_bytes() == expected, 'Loaded production bytes differ from the requested Git commit.')
-            report['source_module_sha256'][module.__name__] = sha256(expected).hexdigest()
-        origins = {}
-        for name, module in tuple(sys.modules.items()):
-            if name in ('carr_library', 'bootstrap') or name.startswith(('carr_library.', 'bootstrap.')):
-                filename = getattr(module, '__file__', None)
-                require(filename is not None, 'A source package omitted its origin: ' + name)
-                path = Path(filename).resolve(strict=True)
-                root = CHECKOUT / ('bootstrap' if name == 'bootstrap' or name.startswith('bootstrap.') else 'src/carr_library')
-                require(path.is_relative_to(root), 'A source or bootstrap module came from another installation.')
-                origins[name] = str(path)
-        report['module_origins'] = origins
+            report['git_verified_module_sha256'][module.__name__] = sha256(expected).hexdigest()
+        report['source_module_sha256'] = source_origins.module_origins('source', required_modules=(
+            'bootstrap', 'carr_library.application', 'carr_library.acquisition.models',
+            'carr_library.acquisition.providers', 'carr_library.acquisition.service',
+            'carr_library.ui.acquisition_dialog', 'carr_library.ui.desktop_app'))
+        report['validated_namespace_origins'] = {
+            name: [str(Path(path).resolve()) for path in module.__path__]
+            for name, module in tuple(sys.modules.items())
+            if (name in ('carr_library', 'bootstrap') or name.startswith(('carr_library.', 'bootstrap.')))
+            and getattr(module, '__file__', None) is None}
+        report['source_origin_helper_sha256'] = sha256(origin_path.read_bytes()).hexdigest()
         report['provider_helpers_sha256'] = {
             name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
             for name in ('probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py',
                          'native_federated_provider_smoke.py')}
-        require(len(report['native_providers']) == 2
+        require(len(report['native_providers']) == 3
                 and all(row['status'] == 'PASS' for row in report['native_providers']),
-                'Both actual provider observations must pass.')
+                'Every actual provider observation must pass.')
         report['status'] = 'PASS'
     finally:
         try:
