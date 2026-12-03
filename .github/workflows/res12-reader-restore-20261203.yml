@@ -1,0 +1,93 @@
+name: RES12 shared reader and restore writer exact-source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-reader-restore-20261203.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        target: [reader, restore]
+        include:
+          - target: reader
+            sha: 8ed2e19b60f8ec801ca41614d296158779974cec
+            baseline: f04727e128196ac31fcb18ea2dd2b49b31c5e5e2
+            test: tests/audio/test_res12_reader_close.py
+            test_blob: a79f74a0fe3529c060e5312c7a779bac40fec464
+          - target: restore
+            sha: 8730b1b2698353c41610fa1e88fd83c181d08168
+            baseline: 38d14c5d481c64aaa10f0046cc41093bd0fe82b0
+            test: tests/storage/test_res12_restore_writer_close.py
+            test_blob: b86d8d64a8ab4b7118c2661c36f1012a6809e854
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      TARGET: ${{ matrix.target }}
+      EXACT_SHA: ${{ matrix.sha }}
+      BASELINE: ${{ matrix.baseline }}
+      TEST_FILE: ${{ matrix.test }}
+      TEST_BLOB: ${{ matrix.test_blob }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SHA"
+          test "$(git hash-object "$TEST_FILE")" = "$TEST_BLOB"
+          if [[ "$TARGET" == reader ]]; then
+            test "$(git hash-object src/carr_library/audio/jobs.py)" = 31a86519d43f46efdaabf42241ae81f088baef4d
+          else
+            test "$(git hash-object src/carr_library/library_backup.py)" = 2828d5106743081f7b9bafb4baee863b1bf83ef0
+            test "$(git hash-object src/carr_library/backup_files.py)" = fc2ef14dbc6db252d3bd9a34c5456807b08e8c41
+          fi
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Run exact candidate and negative control
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q "$TEST_FILE" --junitxml=candidate.xml
+          if [[ "$TARGET" == reader ]]; then
+            git restore --source="$BASELINE" -- src/carr_library/audio/jobs.py
+            test "$(git hash-object src/carr_library/audio/jobs.py)" = caf17087c45921044c027f4c232c02c8b8845299
+          else
+            git restore --source="$BASELINE" -- src/carr_library/library_backup.py src/carr_library/backup_files.py
+            test "$(git hash-object src/carr_library/library_backup.py)" = c6b481a4f1edb349571b12bba39640f0fda11816
+            test "$(git hash-object src/carr_library/backup_files.py)" = fa2508198d9fcba91f410a909fa7f6f0cc9fcada
+          fi
+          status=0
+          python -m pytest -ra -q "$TEST_FILE" --junitxml=baseline.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          reader = os.environ['TARGET'] == 'reader'
+          windows = os.name == 'nt'
+          total = 14 if reader else 13
+          skips = 0 if reader else (5 if windows else 1)
+          if reader:
+              expected = {f'test_read_close_primary[{mode}-{kind}]' for mode in ('read_close','short_close','stop_close') for kind in ('payload','json')}
+          else:
+              expected = {f'test_database_restore_writer_close[{mode}]' for mode in ('write_close','flush_close','sync_close','stop_close')}
+              if not windows:
+                  expected |= {f'test_shared_directory_sync_close[{mode}]' for mode in ('sync_close','stop_close')}
+          for report, failures in [('candidate.xml', set()), ('baseline.xml', expected)]:
+              cases = ET.parse(report).findall('.//testcase')
+              actual = {c.attrib['name'] for c in cases if c.find('failure') is not None}
+              assert len(cases) == total and actual == failures, (report, len(cases), actual)
+              assert not any(c.find('error') is not None for c in cases)
+              assert sum(c.find('skipped') is not None for c in cases) == skips
+              print(report, 'PASS', total-len(failures)-skips, 'expected FAIL', len(failures), 'SKIP', skips)
+          PY
