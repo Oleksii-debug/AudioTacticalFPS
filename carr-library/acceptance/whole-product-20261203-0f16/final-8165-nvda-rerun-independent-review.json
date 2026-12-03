@@ -1,0 +1,100 @@
+{
+  "schema": "res02-full-nvda-rerun-independent-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "files": {
+    "helper": {
+      "blob": "7a6294bd959e58bb36e5292ec9b277c81cd165b8",
+      "bytes": 6924,
+      "sha256": "fecac553866c354903dd2bdb3a9b69d0c3d7d1b357446f3d9f1cfaa46b73663b"
+    },
+    "workflow": {
+      "blob": "de4ed326e0fbcd2dbeeba463565388afd19fa2d1",
+      "bytes": 2200,
+      "sha256": "8a6524457990ae743597d824b9a4b8c14975f3bebe2887573540740cd49e37e5"
+    }
+  },
+  "target": {
+    "run_id": 47223651735,
+    "source": "816536c0bd69af53e38300d38fb120150e289d31",
+    "tree": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "workflow": ".github/workflows/res02-actual-nvda.yml",
+    "prior_attempt": 1,
+    "original_jobs": {
+      "144672128267": {
+        "locale": "uk",
+        "conclusion": "success"
+      },
+      "144672128873": {
+        "locale": "en",
+        "conclusion": "failure"
+      }
+    },
+    "original_outcome": "10edd9dc65f0b82a969ae146094a067ae4a91c25"
+  },
+  "source_review": {
+    "complete_helper_and_workflow_read": true,
+    "local_bytes_git_hash_verified": true,
+    "fixed_repository_api_origin": true,
+    "only_post_call": "POST /repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47223651735/rerun",
+    "admission": [
+      "exact owned helper push branch and helper attempt1",
+      "helper hash checked externally and internally before action",
+      "target repository/run/path/push/source/branch exact",
+      "target completed failure attempt1",
+      "exact two terminal job IDs, names, conclusions, head and attempt",
+      "source Git commit and tree exact",
+      "source branch still points to admitted source",
+      "target identity/status/attempt rechecked immediately before POST"
+    ],
+    "transport": [
+      "NoRedirect denies redirects",
+      "ProxyHandler({}) avoids environmental proxies",
+      "fixed HTTPS api.github.com origin and fixed call paths",
+      "20-second network timeout and 2MiB response read cap",
+      "no POST loop or retry, including after uncertain network outcome",
+      "token supplied only as request Authorization header; never included in evidence/prints"
+    ],
+    "scope": "One full workflow rerun request; both locale matrix jobs must execute and no product/assertion/deadline is changed",
+    "request_result": "201 means request accepted only; after metadata permits observed attempt1 or2 without claiming new execution success",
+    "failure": "Any failure returns nonzero, preserves post_attempted and observed post status when available, never retries POST",
+    "workflow": {
+      "permissions": {
+        "contents": "read",
+        "actions": "write"
+      },
+      "job_minutes": 5,
+      "request_step_minutes": 3,
+      "concurrency_cancel": false,
+      "token_scope": "Only request step",
+      "metadata_evidence": "Original admitted responses and execution report retained"
+    },
+    "receiver_compatibility": {
+      "wrapper": "fc69498af50ccb1ba17eaf0b737edb753283f611",
+      "function": "run_snapshot",
+      "current_attempt_endpoint": "/actions/runs/{run_id}/attempts/{run.run_attempt}/jobs",
+      "both_locale_names_still_required": true,
+      "carr_artifact_attempt_is_separately_bound": true
+    },
+    "blockers": []
+  },
+  "primary_api_reference": {
+    "url": "https://docs.github.com/en/rest/actions/workflow-runs#re-run-a-workflow",
+    "independently_opened": true,
+    "method": "POST",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/rerun",
+    "required_permission": "Actions write",
+    "successful_response": 201
+  },
+  "limits": {
+    "helper_executed_by_reviewer": false,
+    "POST_performed_by_reviewer": false,
+    "refs_changed_by_reviewer": false,
+    "extra_tests": "NOT_RUN",
+    "new_native_result": "NOT_RUN_BY_REVIEWER",
+    "old_failure": "PRESERVED",
+    "final_product": "NOT_QUALIFIED_BY_THIS_REVIEW"
+  }
+}
