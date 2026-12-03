@@ -94,6 +94,43 @@ def trace_native_ui(event, **values):
         ensure_ascii=False, sort_keys=True), flush=True)
 
 
+class PeriodicTraceback:
+    """Dump from a Python thread holding the GIL, not the native timer walker.
+
+    The external process deadline still handles a GIL deadlock. The ordinary
+    Python call avoids walking concurrently changing frames without the GIL.
+    """
+    def __init__(self, *, interval=120, dump_limit=20, file=None):
+        require(math.isfinite(interval) and interval > 0, "Use a positive traceback interval.")
+        require(type(dump_limit) is int and 0 < dump_limit <= 20,
+                "Keep periodic tracebacks within the original twenty-dump allowance.")
+        self.interval, self.dump_limit = interval, dump_limit
+        self.file = sys.stderr if file is None else file
+        self.stop_event, self.errors = threading.Event(), []
+        self.thread = threading.Thread(target=self._run, name="musicgen-traceback-watchdog", daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        for number in range(1, self.dump_limit + 1):
+            if self.stop_event.wait(self.interval):
+                return
+            try:
+                trace_native_ui("traceback-watchdog-dump-begin", dump=number)
+                faulthandler.dump_traceback(file=self.file, all_threads=True)
+                trace_native_ui("traceback-watchdog-dump-complete", dump=number)
+            except BaseException:
+                self.errors.append(traceback.format_exc())
+                trace_native_ui("traceback-watchdog-error", traceback=self.errors[-1])
+                return
+
+    def close(self):
+        self.stop_event.set()
+        self.thread.join(timeout=10)
+        require(not self.thread.is_alive(), "The owned traceback watcher did not stop.")
+        require(not self.errors, "The owned traceback watcher failed: " + "\n".join(self.errors))
+        trace_native_ui("traceback-watchdog-cancelled")
+
+
 class CleanupOwnedModals:
     """Unwind one owned modal only after the inner ShowModal has returned."""
     def __init__(self, wx, frame, finish, failed, *, native_picker=lambda: None):
@@ -988,12 +1025,11 @@ def main():
               "physical_keyboard": "NOT_RUN", "nvda": "NOT_RUN", "listening": "NOT_RUN",
               "multi_hour_neural_generation": "NOT_RUN", "native_egress_measurement": "NOT_MEASURED"}
     native_handle = None
-    traceback_watchdog_started = False
+    traceback_watchdog = None
     try:
         # The parent owns this stderr log and the existing hard process deadline.
         # At most 20 periodic dumps fit inside the 2460-second setup allowance.
-        faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)
-        traceback_watchdog_started = True
+        traceback_watchdog = PeriodicTraceback()
         trace_native_ui("probe-begin", phase=args.phase)
         require(sys.platform == "win32" and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
                 "Use native Windows installed Python with -I -B -X utf8.")
@@ -1034,9 +1070,11 @@ def main():
     except BaseException as error:
         report.update(status="FAIL", error=type(error).__name__ + ": " + str(error), traceback=traceback.format_exc())
     finally:
-        if traceback_watchdog_started:
-            faulthandler.cancel_dump_traceback_later()
-            trace_native_ui("traceback-watchdog-cancelled")
+        if traceback_watchdog is not None:
+            try:
+                traceback_watchdog.close()
+            except BaseException as error:
+                report.update(status="FAIL", traceback_watchdog_error=type(error).__name__ + ": " + str(error))
         if native_handle is not None:
             try:
                 native_handle.close()
