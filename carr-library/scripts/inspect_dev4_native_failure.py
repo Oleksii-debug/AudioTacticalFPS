@@ -173,22 +173,23 @@ def main():
     STAGE = "serialize_report"
     body = json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)
     require(len(body.encode("utf-8")) <= 58000)
-    tag = "resonance-owner-"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]+"-"+secrets.token_hex(4)
     STAGE = "create_private_report"
-    created = api.create({"tag_name":tag,"target_commitish":args.qualification_commit,
-        "name":"Resonance private original dev4 failure inspection","body":body,
-        "draft":True,"prerelease":True,"make_latest":"false","generate_release_notes":False})
-    expected = {"id":created["id"],"tag":tag,"container_commit":args.qualification_commit}
+    state = publisher.publish(api,
+        "52d8e377992ac68c86cf598cdc3f69d15e66c726", [],
+        os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+        lambda value: None, application_repository=REPO)
+    require(state["status"] == "PASS" and state["assets"] == [] and state["probe_only"] is False)
     STAGE = "verify_private_report"
-    publisher.draft_identity(created,expected)
-    api.hidden("/releases/"+str(created["id"]))
-    again = api.get("/releases/"+str(created["id"]))
-    publisher.draft_identity(again,expected)
-    require(again["body"] == body and again.get("assets") == [])
+    # Reuse the proven default-branch container and anonymous visibility probe.
+    # Actual application and qualification identities remain in the report body.
+    body_sha = base.append_private_body(api,publisher,state,report)
+    again = api.get("/releases/"+str(state["id"]))
+    publisher.draft_identity(again,state)
+    require(again.get("assets") == [])
     STAGE = "private_guard_final"
     guard(api,publisher)
-    print(json.dumps({"status":"PRIVATE_DEV4_FAILURE_INSPECTED","release_id":created["id"],
-        "files_verified":report["verified_files"],"body_sha256":hashlib.sha256(body.encode("utf-8")).hexdigest(),
+    print(json.dumps({"status":"PRIVATE_DEV4_FAILURE_INSPECTED","release_id":state["id"],
+        "files_verified":report["verified_files"],"body_sha256":body_sha,
         "payload_execution":"NOT_RUN","original_diagnostic_release_unchanged":True}))
 
 
