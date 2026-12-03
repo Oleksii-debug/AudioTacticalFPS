@@ -1,0 +1,122 @@
+{
+  "completed_required_modules": [
+    {
+      "failed": 0,
+      "module": "tests/audio/test_res12_storage_boundaries.py",
+      "passed": 17,
+      "skipped": 0,
+      "verdict": "PASS"
+    },
+    {
+      "failed": 0,
+      "module": "tests/audio/test_res12_storage_directory_identity.py",
+      "passed": 12,
+      "skipped": 0,
+      "verdict": "PASS"
+    },
+    {
+      "failed": 0,
+      "module": "tests/audio/test_res12_storage_recheck.py",
+      "passed": 11,
+      "skipped": 0,
+      "verdict": "PASS"
+    },
+    {
+      "failed": 0,
+      "module": "tests/audio/test_speech_pcm_container_contract.py",
+      "passed": 149,
+      "skipped": 0,
+      "verdict": "PASS"
+    },
+    {
+      "failed": 0,
+      "module": "tests/audio/test_res12_audio_snapshot_reads.py",
+      "passed": 18,
+      "skipped": 0,
+      "verdict": "PASS"
+    },
+    {
+      "failed": 0,
+      "module": "tests/audio/test_res12_real_export_recovery.py",
+      "passed": 15,
+      "skipped": 0,
+      "verdict": "PASS"
+    },
+    {
+      "failed": 0,
+      "module": "tests/audio/test_res08_real_disk_full.py",
+      "passed": 11,
+      "skipped": 0,
+      "verdict": "PASS"
+    }
+  ],
+  "files": {
+    "enospc.txt": {
+      "bytes": 2525,
+      "sha256": "5a48c9b2a90252141d7368709e072fa66878d92419ffa379d2a00c526dd1daa7"
+    },
+    "ffmpeg-version.txt": {
+      "bytes": 1838,
+      "sha256": "5b320c97f515e79171f10a2147d875ffb6b14bd2b25681047b73c46fe0a527ee"
+    },
+    "packages.json": {
+      "bytes": 2462,
+      "sha256": "92c4bfeab85886ff532f6c8d0e34162be95897e80f42bd4f9c44a019ec4a8334"
+    },
+    "playback-posix.json": {
+      "bytes": 512,
+      "sha256": "3aa885adc583d30130560bc15a536ffe37d91ff908f7f6c718f83a1ce530006d",
+      "value": {
+        "failed": 0,
+        "junit_sha256": "aa4601559102385b657d804770392481ce2fb7a4f6a579390fa72d03fb451e49",
+        "module": "tests/audio/test_res08_playback_source.py",
+        "other_platform_functions": "Required in the other job; not counted as pass here",
+        "passed": 208,
+        "pytest_exit": 0,
+        "selected_functions": [
+          "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker",
+          "tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback"
+        ],
+        "skipped": 0
+      }
+    },
+    "posix.txt": {
+      "bytes": 36461,
+      "sha256": "0ffe3101bd7ad7be9747d61f6a219f6b78882cf786602285580705bf54f8acf8"
+    },
+    "source.json": {
+      "bytes": 1260,
+      "sha256": "419b50e8ba81b365dcbb9f7c734df54d4e409e83367f01daaa3384e785b8885f",
+      "value": {
+        "application_bytes": "EXACT_E6",
+        "application_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+        "controller_commit": "6290472b89bba117798eb06d531b64b658e5520a",
+        "fixture_delta": {
+          "carr-library/tests/audio/test_res01_copy_enrollment.py": {
+            "cases": 17,
+            "new": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+            "old": "39aa301608104d4d0ea60e3cf63f6197088e06c0"
+          },
+          "carr-library/tests/audio/test_res03_master_playback_preflight.py": {
+            "cases": 658,
+            "new": "7f091d379dc2335a1a340b61e4b792d5c51e9d02",
+            "old": "b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902"
+          },
+          "carr-library/tests/audio/test_res04_output_inventory.py": {
+            "cases": 51,
+            "new": "d6b17322703f3d1052a8ef3ff358532fb9c54c33",
+            "old": "8668851a5ea3381369bb3362c1c2b975f5487b3c"
+          }
+        },
+        "production_source_tree": "8cddc655cee20cf5d246d6939104ef3881f4ee99",
+        "required_runner_sha256": "02b264fbf272a3ca445a2f540dec7b201d7064b37577a6fe5e2b1d9eba0f0b7c",
+        "schema": "resonance-audio-remaining-source/1",
+        "scope": "93 remaining or corrected modules, with explicit POSIX/Windows partition",
+        "selection_origin": "Verified f830 cancelled-run report 6ffe84ea78f4ec34e834a85137a0826e5d6f757b",
+        "test_import_mode": "importlib"
+      }
+    }
+  },
+  "schema": "resonance-audio-remaining-job-evidence/1",
+  "scope": "Only explicitly selected remaining cases; original f830 remains cancelled"
+}

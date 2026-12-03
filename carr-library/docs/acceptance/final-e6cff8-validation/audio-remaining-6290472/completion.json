@@ -1,0 +1,809 @@
+{
+  "schema": "resonance-audio-remaining-93-completion/1",
+  "status": "DONE_SCOPE_OBSERVATION_WITH_ONE_FAILED_FIXTURE",
+  "application_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "application_source_tree": "8cddc655cee20cf5d246d6939104ef3881f4ee99",
+  "controller_commit": "6290472b89bba117798eb06d531b64b658e5520a",
+  "controller_tree": "577e5faf5ab920e9406576fb0648caaab3dfec77",
+  "controller_branch": "qualification/audio-e6-remaining-20261203",
+  "run_id": 47139974288,
+  "workflow_blob": "99a8ab1c94e9989d1103a98308a45943fd762cd4",
+  "run_conclusion": "failure",
+  "scope_mapping_blob": "50d5b556ffb3f77385f0bed70bfb3836a1539a78",
+  "trigger_projection_blob": "07723581412f385f435d643a32307d847d61851a",
+  "fixture_delta": {
+    "carr-library/tests/audio/test_res01_copy_enrollment.py": {
+      "cases": 17,
+      "new": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+      "old": "39aa301608104d4d0ea60e3cf63f6197088e06c0"
+    },
+    "carr-library/tests/audio/test_res03_master_playback_preflight.py": {
+      "cases": 658,
+      "new": "7f091d379dc2335a1a340b61e4b792d5c51e9d02",
+      "old": "b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902"
+    },
+    "carr-library/tests/audio/test_res04_output_inventory.py": {
+      "cases": 51,
+      "new": "d6b17322703f3d1052a8ef3ff358532fb9c54c33",
+      "old": "8668851a5ea3381369bb3362c1c2b975f5487b3c"
+    }
+  },
+  "application_bytes": "EXACT_E6_SRC_AND_ALL_OTHER_APPLICATION_PATHS",
+  "tests": {
+    "distinct_modules": 93,
+    "passed": 3530,
+    "failed": 1,
+    "skipped": 0,
+    "full_module_results": [
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res01_copy_enrollment.py",
+        "passed": 17,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res04_output_inventory.py",
+        "passed": 51,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res03_master_playback_preflight.py",
+        "passed": 658,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_aac_timescale.py",
+        "passed": 22,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_cancel_boundaries.py",
+        "passed": 193,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_cleanup_timeout.py",
+        "passed": 23,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_close_admission.py",
+        "passed": 36,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_command_admission.py",
+        "passed": 8,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_aiff_short_extent.py",
+        "passed": 19,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_counter_epochs.py",
+        "passed": 16,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_declared_extent.py",
+        "passed": 40,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_duration_disclosure.py",
+        "passed": 18,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_export_stop.py",
+        "passed": 22,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_legacy_pcm_and_pin.py",
+        "passed": 29,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_converter_owner_roundtrip.py",
+        "passed": 55,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_aac_mov_timescale.py",
+        "passed": 200,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_mp3_extent.py",
+        "passed": 35,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_ogg_extent.py",
+        "passed": 21,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_queue_admission.py",
+        "passed": 24,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_queue_files.py",
+        "passed": 7,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_player_state_commit.py",
+        "passed": 20,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_lossless_source_frames.py",
+        "passed": 229,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_queue_replace_guard.py",
+        "passed": 11,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_starting_observer.py",
+        "passed": 7,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_queue_process_crash.py",
+        "passed": 20,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_stop_admission.py",
+        "passed": 32,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_stream_evidence.py",
+        "passed": 21,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_terminal_commands.py",
+        "passed": 68,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_thread_start_failure.py",
+        "passed": 16,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_windows_payload_authority.py",
+        "passed": 8,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_audio_inventory.py",
+        "passed": 11,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_backup_metadata_admission.py",
+        "passed": 4,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_cache_io_failure.py",
+        "passed": 27,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_chunk_admission.py",
+        "passed": 18,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_chunk_recovery.py",
+        "passed": 21,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_chunk_rollback_owner.py",
+        "passed": 5,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_chunk_rollback_primary.py",
+        "passed": 4,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_manifest_close.py",
+        "passed": 2,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_media_admission.py",
+        "passed": 18,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_media_graph.py",
+        "passed": 11,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_media_processor_admission.py",
+        "passed": 24,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_short_lossless_resampling.py",
+        "passed": 250,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_owned_stage_cleanup.py",
+        "passed": 12,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_media_recovery.py",
+        "passed": 3,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_owned_stage_stream.py",
+        "passed": 10,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_publication_admission.py",
+        "passed": 14,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_publication_copy.py",
+        "passed": 13,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_publication_json.py",
+        "passed": 16,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_publication_digest.py",
+        "passed": 44,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_restore_metadata_binding.py",
+        "passed": 7,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_admission.py",
+        "passed": 26,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_stereo_stream_identity.py",
+        "passed": 10,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_metadata_routes.py",
+        "passed": 16,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_metadata_stop.py",
+        "passed": 32,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_restore_route.py",
+        "passed": 5,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_stage_cleanup.py",
+        "passed": 3,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_native_stamp.py",
+        "passed": 24,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_snapshot_stage_ownership.py",
+        "passed": 8,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_restore_tree_integrity.py",
+        "passed": 26,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_stage_close.py",
+        "passed": 14,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 1,
+        "module": "tests/audio/test_res12_uncertain_receipt.py",
+        "passed": 4,
+        "skipped": 0,
+        "verdict": "FAIL"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_windows_directory_identity.py",
+        "passed": 6,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res15_music_filter_compat.py",
+        "passed": 7,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res15_combined_encoder.py",
+        "passed": 14,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res15_segment_geometry.py",
+        "passed": 23,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_written_snapshot.py",
+        "passed": 40,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_subprocess_environment.py",
+        "passed": 3,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_studio_clip_output_settings.py",
+        "passed": 17,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voice_reference_admission.py",
+        "passed": 68,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voice_reference_pcm_quality.py",
+        "passed": 15,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_ci_scope.py",
+        "passed": 3,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_complete_pcm.py",
+        "passed": 50,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_contour_binding.py",
+        "passed": 11,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voice_profiles.py",
+        "passed": 26,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_contour_seal.py",
+        "passed": 21,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_corpus_pcm.py",
+        "passed": 21,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_duplicate_labels.py",
+        "passed": 21,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voice_profile_exchange.py",
+        "passed": 13,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_export_contract.py",
+        "passed": 35,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_measurement.py",
+        "passed": 28,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_measurement_fence.py",
+        "passed": 8,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_vorbis_preflight.py",
+        "passed": 20,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_session_identity.py",
+        "passed": 4,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_voiceworkshop_review.py",
+        "passed": 23,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_storage_boundaries.py",
+        "passed": 17,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_storage_directory_identity.py",
+        "passed": 12,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_storage_recheck.py",
+        "passed": 11,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_speech_pcm_container_contract.py",
+        "passed": 149,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_audio_snapshot_reads.py",
+        "passed": 18,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res12_real_export_recovery.py",
+        "passed": 15,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res08_real_disk_full.py",
+        "passed": 11,
+        "skipped": 0,
+        "verdict": "PASS"
+      }
+    ],
+    "mixed_platform_module": {
+      "module": "tests/audio/test_res08_playback_source.py",
+      "passed": 210,
+      "failed": 0,
+      "skipped": 0,
+      "functions": [
+        {
+          "job": 144372469021,
+          "failed": 0,
+          "junit_sha256": "a787df749eee3fe9d4346ed4c8f71804d6dc19f8c10da055a3236f8928eefd1d",
+          "module": "tests/audio/test_res08_playback_source.py",
+          "other_platform_functions": "Required in the other job; not counted as pass here",
+          "passed": 2,
+          "pytest_exit": 0,
+          "selected_functions": [
+            "tests/audio/test_res08_playback_source.py::test_windows_payload_handle_excludes_writers_until_stop"
+          ],
+          "skipped": 0
+        },
+        {
+          "job": 144372469595,
+          "failed": 0,
+          "junit_sha256": "aa4601559102385b657d804770392481ce2fb7a4f6a579390fa72d03fb451e49",
+          "module": "tests/audio/test_res08_playback_source.py",
+          "other_platform_functions": "Required in the other job; not counted as pass here",
+          "passed": 208,
+          "pytest_exit": 0,
+          "selected_functions": [
+            "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker",
+            "tests/audio/test_res08_playback_source.py::test_unchanged_source_keeps_bounded_playback"
+          ],
+          "skipped": 0
+        }
+      ]
+    },
+    "fully_passing_modules": 92
+  },
+  "jobs": [
+    {
+      "job_id": 144372469021,
+      "raw_job_log_blob": "d656f0cb8875771e5e96926bc93ed54dafa76aef",
+      "raw_job_log_bytes": 760779,
+      "raw_job_log_sha256": "497ea850d9c6fde6c02c73edd49a083d04af95a61cecf984bf4d28bbc961636b",
+      "original_report_blob": "9a561fd8d36ab25dd530fc12787c1bb02bb9bc65",
+      "original_report_bytes": 16841,
+      "original_report_sha256": "0991f08fedcbb7c3218ef1158fbc84de07518f0f0c8e79c709b16fe2bfc40e3c",
+      "representation": "EXACT_ORIGINAL_REPORT_BYTES_RECONSTRUCTED_FROM_BOUNDED_BASE64_AND_SHA256_VERIFIED",
+      "conclusion": "failure",
+      "full_modules": 85,
+      "passed": 3087,
+      "failed": 1,
+      "skipped": 0,
+      "mixed_windows_passed": 2
+    },
+    {
+      "job_id": 144372469595,
+      "raw_job_log_blob": "34dcd61e53898cb528c71c2c2a24f0237222a8fe",
+      "raw_job_log_bytes": 218248,
+      "raw_job_log_sha256": "5c702e00141fa738c0c3513233d2db33c27c26228585f28093e9cecc5316b4c1",
+      "original_report_blob": "90bafb331c0da5fe88ede1ce99c1d340e9c0f8a3",
+      "original_report_bytes": 4177,
+      "original_report_sha256": "52949233dbe327df35891489822bde6536054b396da1228e7def048ca2018056",
+      "representation": "EXACT_ORIGINAL_REPORT_BYTES_RECONSTRUCTED_FROM_BOUNDED_BASE64_AND_SHA256_VERIFIED",
+      "conclusion": "success",
+      "full_modules": 7,
+      "passed": 233,
+      "failed": 0,
+      "skipped": 0,
+      "mixed_posix_passed": 208
+    }
+  ],
+  "corrected_three_full_modules": {
+    "status": "DONE",
+    "passed": 726,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res01_copy_enrollment.py",
+        "passed": 17,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res04_output_inventory.py",
+        "passed": 51,
+        "skipped": 0,
+        "verdict": "PASS"
+      },
+      {
+        "failed": 0,
+        "module": "tests/audio/test_res03_master_playback_preflight.py",
+        "passed": 658,
+        "skipped": 0,
+        "verdict": "PASS"
+      }
+    ]
+  },
+  "remaining_failure": {
+    "module": "tests/audio/test_res12_uncertain_receipt.py",
+    "case": "test_stop_before_receipt_cleans_uncommitted_payload",
+    "original_test_blob": "7c53ee579384933796b0ee37ef9d0c4995729eaa",
+    "production_jobs_blob": "caf17087c45921044c027f4c232c02c8b8845299",
+    "actual_primary": "AssertionError: an uncommitted cache WAV remains after RenderCancelled; test module 4 passed, 1 failed.",
+    "cause": "Test wrapper discards the actual publish_new ownership return; unchanged production deliberately refuses to delete files when ownership is None.",
+    "corrected_test_blob": "6a10876da8376ef0b6ed622e9a6d93ffe95f0d44",
+    "delta": "Return original publication ownership after setting the same stopped flag; all five test cases and assertions unchanged.",
+    "new_execution_status": "PENDING_SEPARATE_FULL_FIVE_CASE_GATE",
+    "next_controller_commit": "60a5083096cf752b7006881f999db569cf438a21",
+    "next_run_id": 47142254714,
+    "overlapping_passes_to_deduplicate": 4,
+    "eventual_composite_passed_only_if_all_five_pass": 3531
+  },
+  "boundaries": [
+    "Original f830 run47113372124 remains CANCELLED after its 90-minute job limit.",
+    "This run does not convert the previous 250 skipped or 117 unparsed ended outcomes into pass.",
+    "Previously accepted Windows241/assistant123 and Linux194 module scopes remain separate and require explicit intersection mapping.",
+    "No application build/install, model acquisition or private user data; Windows pinned separate FFmpeg and Linux actual FFmpeg only.",
+    "Windows test isolation is canonical Python offline/owned-child; no new kernel-deny claim. Linux ENOSPC uses the existing private tmpfs namespace."
+  ],
+  "peer_review": {
+    "fixture_and_controller": "release_audit independently accepted exact99a8/50d5/077235 before execution; subsequent ownership-return6a108 independently accepted.",
+    "scope": "Actual terminal observations above; failed job remains failed."
+  }
+}
