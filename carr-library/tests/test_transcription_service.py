@@ -117,6 +117,18 @@ prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
 model = {name[len(prefix):]: checksum for name, checksum in manifest['files'].items() if name.startswith(prefix)}
 model_sha = digest(canonical(model).encode('utf-8'))
 mode = (Path(__file__).parent / 'behavior.txt').read_text(encoding='ascii')
+if mode == 'unicode_diagnostics':
+    import locale
+    text = config['job_name'] + ' / ' + config['inputs'][0]['relative']
+    # This is the real redirected stream. No reconfigure/codec substitution
+    # hides the Windows legacy-codepage failure exercised by this peer.
+    print(text, flush=True)
+    # The observation is test tooling, outside both the sealed runtime and
+    # the managed job's strict retained inventory.
+    write(Path(__file__).parent.parent / (job.name + '.unicode-streams.json'), dict(
+        text=text, isolated=sys.flags.isolated, ignore_environment=sys.flags.ignore_environment,
+        utf8_mode=sys.flags.utf8_mode, stdout_encoding=sys.stdout.encoding,
+        locale_encoding=locale.getencoding()))
 protocol = 'supplied-whisper-v43-hardened-1'
 status = dict(protocol=protocol, run_id=config['run_id'], state='processing', done=0,
               failed=0, total=len(config['inputs']), active_files=[])
@@ -492,6 +504,32 @@ def test_actual_child_exit_and_complete_receipt_accept_all_selected_formats(
     copied = app.reading_copy(identity, result['outputs'][0]['path'])
     assert copied.original_path and copied.current_text.startswith('Synthetic protocol text;')
     assert copied.source_location is None
+
+
+def test_real_isolated_child_preserves_unicode_diagnostics_with_legacy_stream_environment(
+        prepared_environment, real_protocol_child, monkeypatch):
+    # -I deliberately ignores these ambient settings. On legacy Windows the
+    # production launcher must select UTF-8 itself before the first log print.
+    monkeypatch.setenv('PYTHONUTF8', '0')
+    monkeypatch.setenv('PYTHONIOENCODING', 'cp1252')
+    app, manifest, source, settings = prepared_environment('unicode_diagnostics')
+    title = 'Розпізнавання українського запису 🧪'
+    expected = title + ' / ' + source.name
+    with pytest.raises(UnicodeEncodeError):
+        expected.encode('cp1252')
+    identity = app.prepare([source], manifest, settings, title=title)
+    original = source.read_bytes()
+    result = app.run(identity, manifest, timeout=10)
+    observation = read_json(manifest.parent.parent / (identity + '.unicode-streams.json'))
+    assert observation['text'] == expected
+    assert observation['isolated'] == observation['ignore_environment'] == 1
+    assert observation['utf8_mode'] == 1
+    assert observation['stdout_encoding'].lower().replace('-', '') == 'utf8'
+    assert observation['locale_encoding']
+    assert result['input_count'] == result['output_count'] == 1
+    assert read_json(app._job(identity) / 'execution.json')['exit_code'] == 0
+    assert app.completed(identity)['completion_sha256'] == result['completion_sha256']
+    assert source.read_bytes() == original
 
 
 @pytest.mark.parametrize('mode', ['zero_only', 'nonzero', 'tamper'])
