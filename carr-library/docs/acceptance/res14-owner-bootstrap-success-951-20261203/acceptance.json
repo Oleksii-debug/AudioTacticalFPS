@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "evidence_kind": "DERIVED scope receipt; original captures and original binder excerpt are retained separately",
+  "status": "PASS",
+  "bootstrap_source_commit": "95152916283d8e31bffe38d33904031b058c2bd9",
+  "bootstrap_tree": "ae7ce3229e69c5b9d96d2e6d813a906b60c0e2bb",
+  "application_source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+  "application_tree": "b4f4193c48ca139a1ac6a7812dc67226df32ad97",
+  "owner_run": 47115821671,
+  "owner_job": 144286409331,
+  "owner_run_conclusion": "success",
+  "owner_updated_at": "2026-12-03T13:49:28Z",
+  "application_qualification_run": 47107258303,
+  "windows_source_suite": {
+    "path": "tests/packaging/test_owner_bootstrap.py",
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 2.77,
+    "strict_seconds": 3.19
+  },
+  "installed_semantic_suite": {
+    "path": "tests/e2e/test_semantic_runtime.py",
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 5.74,
+    "strict_seconds": 7.2
+  },
+  "actual_unicode_shortcut": {
+    "status": "PASS",
+    "actual_shell_launch": "PASS",
+    "reader": "IShellLinkW/IPersistFile",
+    "helper_sha256": "06c6f087737366255c98ba32bf0d69fc2d92f9e2c5b74773f98338de89afa9ae"
+  },
+  "actual_desktop": {
+    "status": "PASS",
+    "module_count": 265,
+    "source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+    "manifest_sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b"
+  },
+  "actual_semantic_outer_cmd": {
+    "status": "PASS",
+    "source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+    "installed_module_count": 56,
+    "observed": {
+      "query": "How did trains link manufacturing towns?",
+      "quote": "Залізниця з’єднувала промислові міста.",
+      "reason": "Local multilingual MiniLM and BM25 (RRF); quotation verification is separate.",
+      "verified": true,
+      "selected_edition_only": true,
+      "stdout_sha256": "587f61e2fc6de163f8477bf79e598f9a24777fd4c53832b5788b6d5b527477ca",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_seconds": 3.4840000000000373
+    },
+    "bundle_manifest_sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b",
+    "model_revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+    "sealed_bundle_unchanged": true,
+    "external_model_unchanged": true
+  },
+  "gates": {
+    "owner_cmd": "PASS",
+    "installed_launchers": "PASS",
+    "installed_desktop": "PASS",
+    "persistent_native_audio": "PASS",
+    "unchanged_handoff": "PASS",
+    "ukrainian_voice_registration": "PASS",
+    "three_speaker_synthesis": "PASS",
+    "windows_bootstrap_source": "PASS",
+    "declined_cmd_consent": "PASS",
+    "start_menu_shortcut": "PASS",
+    "exact_piper_crt": "PASS",
+    "outer_semantic_launcher": "PASS",
+    "installed_semantic_suite": "PASS"
+  },
+  "prior_voice_profile": "PRESERVED_UNCHANGED",
+  "handoff_file_count": 12,
+  "first_party_artifact": {
+    "id": 15729450536,
+    "name": "resonance-owner-setup-95152916283d8e31bffe38d33904031b058c2bd9-app-dd8a0e0cb69b77332df775fb854232e89c971c67",
+    "size_in_bytes": 2944503,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15729450536",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15729450536/zip",
+    "expired": false,
+    "created_at": "2026-12-03T13:49:21Z",
+    "expires_at": "2026-12-10T13:49:19Z",
+    "updated_at": "2026-12-03T13:49:21Z",
+    "digest": "sha256:98e861470a5520b4d5374c35e03610a0ddd765676bd95235177f212adad8c14e",
+    "workflow_run": {
+      "id": 47115821671,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res14-owner-bootstrap-qualified-e28-20261203",
+      "head_sha": "95152916283d8e31bffe38d33904031b058c2bd9"
+    }
+  },
+  "raw_log": {
+    "file": "owner-job.original.log",
+    "utf8_bytes": 180998,
+    "first_timestamp": "2026-12-03T13:42:58.9131906Z",
+    "last_timestamp": "2026-12-03T13:49:26.0182841Z"
+  },
+  "binder": {
+    "original_excerpt": "bootstrap-binder.original.log",
+    "original_log_line": 1257,
+    "derived_json": "bootstrap-binder.derived.json",
+    "derivation": "Remove the GitHub log timestamp from the one observed JSON line, parse JSON, serialize with two-space indentation. The derived file is not claimed to be original artifact bytes."
+  },
+  "boundaries": {
+    "ubuntu_matrix": "PENDING after source promotion; not part of this Windows result",
+    "third_party_handoff": "NONE",
+    "physical_listening": "NOT_RUN",
+    "signed_release": "NOT_CLAIMED",
+    "local_flat_handoff_verification": "NOT_RUN; executor unavailable",
+    "library_delivery": "PENDING; owned by root",
+    "historical_failures": "Preserved in separate evidence branches; this result is for exact 951 owner run only"
+  }
+}

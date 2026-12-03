@@ -1,0 +1,1381 @@
+﻿2026-12-03T13:42:58.9131906Z Current runner version: '2.338.2'
+2026-12-03T13:42:58.9147738Z ##[group]Runner Image Provisioner
+2026-12-03T13:42:58.9148323Z Hosted Compute Agent
+2026-12-03T13:42:58.9148667Z Version: 20261111.635
+2026-12-03T13:42:58.9149048Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T13:42:58.9149538Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T13:42:58.9149949Z Worker ID: {ccca79d3-40e0-489f-8ba9-2f9df87bdc99}
+2026-12-03T13:42:58.9150387Z Region: centralus
+2026-12-03T13:42:58.9150718Z Cloud: Azure
+2026-12-03T13:42:58.9151044Z ##[endgroup]
+2026-12-03T13:42:58.9151832Z ##[group]Operating System
+2026-12-03T13:42:58.9152206Z Microsoft Windows Server 2022
+2026-12-03T13:42:58.9152577Z 10.0.20348
+2026-12-03T13:42:58.9152893Z Datacenter
+2026-12-03T13:42:58.9153250Z ##[endgroup]
+2026-12-03T13:42:58.9153582Z ##[group]Runner Image
+2026-12-03T13:42:58.9153938Z Image: windows-2022
+2026-12-03T13:42:58.9154258Z Version: 20261123.376.1
+2026-12-03T13:42:58.9155259Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T13:42:58.9156249Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T13:42:58.9156846Z ##[endgroup]
+2026-12-03T13:42:58.9157605Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T13:42:58.9159555Z Actions: read
+2026-12-03T13:42:58.9159953Z Contents: read
+2026-12-03T13:42:58.9160303Z Metadata: read
+2026-12-03T13:42:58.9160628Z ##[endgroup]
+2026-12-03T13:42:58.9162032Z Secret source: Actions
+2026-12-03T13:42:58.9162552Z Cache mode: write
+2026-12-03T13:42:58.9162985Z Prepare workflow directory
+2026-12-03T13:42:58.9507607Z Prepare all required actions
+2026-12-03T13:42:58.9557496Z Getting action download info
+2026-12-03T13:42:59.3199598Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T13:42:59.3975866Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T13:42:59.4932725Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-03T13:42:59.9408057Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T13:43:00.1535208Z Complete job name: Actual owner CMD / separately qualified application
+2026-12-03T13:43:00.3205149Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T13:43:00.3206452Z with:
+2026-12-03T13:43:00.3206925Z   ref: 95152916283d8e31bffe38d33904031b058c2bd9
+2026-12-03T13:43:00.3207402Z   persist-credentials: false
+2026-12-03T13:43:00.3207797Z   path: bootstrap-source
+2026-12-03T13:43:00.3208240Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:00.3211469Z   token: ***
+2026-12-03T13:43:00.3211841Z   ssh-strict: true
+2026-12-03T13:43:00.3212212Z   ssh-user: git
+2026-12-03T13:43:00.3212529Z   clean: true
+2026-12-03T13:43:00.3212901Z   sparse-checkout-cone-mode: true
+2026-12-03T13:43:00.3213312Z   fetch-depth: 1
+2026-12-03T13:43:00.3214037Z   fetch-tags: false
+2026-12-03T13:43:00.3214462Z   show-progress: true
+2026-12-03T13:43:00.3214887Z   lfs: false
+2026-12-03T13:43:00.3215322Z   submodules: false
+2026-12-03T13:43:00.3215671Z   set-safe-directory: true
+2026-12-03T13:43:00.3216060Z   allow-unsafe-pr-checkout: false
+2026-12-03T13:43:00.3216878Z env:
+2026-12-03T13:43:00.3217335Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:00.3217875Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:00.3218267Z   PYTHONUTF8: 1
+2026-12-03T13:43:00.3218604Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:00.3218975Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:00.3219398Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:00.3219802Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:00.3220148Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:00.3222215Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:00.3222658Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:00.3223043Z ##[endgroup]
+2026-12-03T13:43:00.4354209Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:00.4355541Z ##[group]Getting Git version info
+2026-12-03T13:43:00.4356174Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source'
+2026-12-03T13:43:00.5059054Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T13:43:00.8015190Z git version 2.56.1.windows.1
+2026-12-03T13:43:00.8044457Z ##[endgroup]
+2026-12-03T13:43:00.8057688Z Temporarily overriding HOME='D:\a\_temp\db30ec9e-14f0-489b-9366-055e85e3ffc8' before making global git config changes
+2026-12-03T13:43:00.8059179Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:43:00.8066570Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source
+2026-12-03T13:43:00.8597262Z ##[group]Determining repository object format
+2026-12-03T13:43:00.8599016Z ##[endgroup]
+2026-12-03T13:43:00.8599830Z ##[group]Initializing the repository
+2026-12-03T13:43:00.8605979Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source
+2026-12-03T13:43:00.9176449Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/
+2026-12-03T13:43:00.9205615Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:00.9714411Z ##[endgroup]
+2026-12-03T13:43:00.9716479Z ##[group]Disabling automatic garbage collection
+2026-12-03T13:43:00.9718697Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T13:43:00.9935774Z ##[endgroup]
+2026-12-03T13:43:00.9936476Z ##[group]Setting up auth
+2026-12-03T13:43:00.9936899Z Removing SSH command configuration
+2026-12-03T13:43:00.9943976Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:43:01.0158945Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T13:43:02.2895947Z Removing HTTP extra header
+2026-12-03T13:43:02.2905838Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:43:02.3125386Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T13:43:02.7372766Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:43:02.7382286Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:43:02.7604215Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T13:43:03.1642897Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T13:43:03.1874743Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path D:\a\_temp\git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:03.2097825Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path D:\a\_temp\git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:03.2392013Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/bootstrap-source/.git.path /github/runner_temp/git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:03.2625041Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path /github/runner_temp/git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:03.2836471Z ##[endgroup]
+2026-12-03T13:43:03.2837479Z ##[group]Fetching the repository
+2026-12-03T13:43:03.2845388Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 95152916283d8e31bffe38d33904031b058c2bd9
+2026-12-03T13:43:05.3294235Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:05.3294806Z  * branch            95152916283d8e31bffe38d33904031b058c2bd9 -> FETCH_HEAD
+2026-12-03T13:43:05.3327799Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 95152916283d8e31bffe38d33904031b058c2bd9^{object}
+2026-12-03T13:43:05.3576665Z 95152916283d8e31bffe38d33904031b058c2bd9
+2026-12-03T13:43:05.3601229Z ##[endgroup]
+2026-12-03T13:43:05.3601703Z ##[group]Determining the checkout info
+2026-12-03T13:43:05.3602284Z ##[endgroup]
+2026-12-03T13:43:05.3608102Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T13:43:05.3860625Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T13:43:05.4079980Z ##[group]Checking out the ref
+2026-12-03T13:43:05.4080561Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 95152916283d8e31bffe38d33904031b058c2bd9
+2026-12-03T13:43:05.8098587Z Note: switching to '95152916283d8e31bffe38d33904031b058c2bd9'.
+2026-12-03T13:43:05.8100483Z 
+2026-12-03T13:43:05.8101735Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T13:43:05.8102193Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T13:43:05.8102598Z state without impacting any branches by switching back to a branch.
+2026-12-03T13:43:05.8103038Z 
+2026-12-03T13:43:05.8103220Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T13:43:05.8103609Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T13:43:05.8103806Z 
+2026-12-03T13:43:05.8103926Z   git switch -c <new-branch-name>
+2026-12-03T13:43:05.8104084Z 
+2026-12-03T13:43:05.8104164Z Or undo this operation with:
+2026-12-03T13:43:05.8104308Z 
+2026-12-03T13:43:05.8105092Z   git switch -
+2026-12-03T13:43:05.8105265Z 
+2026-12-03T13:43:05.8105433Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T13:43:05.8105675Z 
+2026-12-03T13:43:05.8105905Z HEAD is now at 9515291 Seed the owner preservation fixture through the production data-folder API
+2026-12-03T13:43:05.8203395Z ##[endgroup]
+2026-12-03T13:43:05.8532232Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T13:43:05.8731108Z 95152916283d8e31bffe38d33904031b058c2bd9
+2026-12-03T13:43:05.8759798Z ##[group]Removing auth
+2026-12-03T13:43:05.8760164Z Removing SSH command configuration
+2026-12-03T13:43:05.8768621Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:43:05.8984170Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T13:43:06.2938470Z Removing HTTP extra header
+2026-12-03T13:43:06.2945649Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:43:06.3172328Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T13:43:06.7156097Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:43:06.7163303Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:43:06.7354421Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path
+2026-12-03T13:43:06.7355441Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path
+2026-12-03T13:43:06.7356024Z includeif.gitdir:/github/workspace/bootstrap-source/.git.path
+2026-12-03T13:43:06.7356522Z includeif.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path
+2026-12-03T13:43:06.7386192Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path
+2026-12-03T13:43:06.7582665Z D:\a\_temp\git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:06.7610714Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git.path D\:\\a\\_temp\\git\-credentials\-373ea548\-28b0\-4485\-a93d\-c5619845e53d\.config
+2026-12-03T13:43:06.7832325Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path
+2026-12-03T13:43:06.8019754Z D:\a\_temp\git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:06.8048861Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/bootstrap-source/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-373ea548\-28b0\-4485\-a93d\-c5619845e53d\.config
+2026-12-03T13:43:06.8265706Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/bootstrap-source/.git.path
+2026-12-03T13:43:06.8454511Z /github/runner_temp/git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:06.8478591Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/bootstrap-source/.git.path \/github\/runner_temp\/git\-credentials\-373ea548\-28b0\-4485\-a93d\-c5619845e53d\.config
+2026-12-03T13:43:06.8699953Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path
+2026-12-03T13:43:06.8892746Z /github/runner_temp/git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config
+2026-12-03T13:43:06.8917603Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/bootstrap-source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-373ea548\-28b0\-4485\-a93d\-c5619845e53d\.config
+2026-12-03T13:43:06.9136344Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T13:43:07.3971685Z Removing credentials config 'D:\a\_temp\git-credentials-373ea548-28b0-4485-a93d-c5619845e53d.config'
+2026-12-03T13:43:07.3981117Z ##[endgroup]
+2026-12-03T13:43:07.4281707Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T13:43:07.4282136Z with:
+2026-12-03T13:43:07.4282398Z   python-version: 3.11
+2026-12-03T13:43:07.4282648Z   architecture: x64
+2026-12-03T13:43:07.4282880Z   check-latest: false
+2026-12-03T13:43:07.4284856Z   token: ***
+2026-12-03T13:43:07.4285168Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T13:43:07.4285539Z   update-environment: true
+2026-12-03T13:43:07.4285786Z   allow-prereleases: false
+2026-12-03T13:43:07.4286006Z   freethreaded: false
+2026-12-03T13:43:07.4286225Z env:
+2026-12-03T13:43:07.4286465Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:07.4286744Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:07.4286988Z   PYTHONUTF8: 1
+2026-12-03T13:43:07.4287170Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:07.4287560Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:07.4287824Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:07.4288172Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:07.4288411Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:07.4288677Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:07.4288937Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:07.4289155Z ##[endgroup]
+2026-12-03T13:43:07.5326348Z ##[group]Installed versions
+2026-12-03T13:43:07.5424537Z Successfully set up CPython (3.11.9)
+2026-12-03T13:43:07.5425322Z ##[endgroup]
+2026-12-03T13:43:07.5601294Z ##[group]Run New-Item -ItemType Directory -Force owner-source-results | Out-Null
+2026-12-03T13:43:07.5602230Z [36;1mNew-Item -ItemType Directory -Force owner-source-results | Out-Null[0m
+2026-12-03T13:43:07.5602751Z [36;1mpython -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0[0m
+2026-12-03T13:43:07.5603194Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:07.5603501Z [36;1m$code = @'[0m
+2026-12-03T13:43:07.5603878Z [36;1mimport hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys[0m
+2026-12-03T13:43:07.5604231Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T13:43:07.5604564Z [36;1mhead = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()[0m
+2026-12-03T13:43:07.5604942Z [36;1massert head == os.environ['GITHUB_SHA'][0m
+2026-12-03T13:43:07.5605309Z [36;1massert not list(m.distributions(name='universal-research-library'))[0m
+2026-12-03T13:43:07.5605856Z [36;1mselected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',[0m
+2026-12-03T13:43:07.5606341Z [36;1m            'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',[0m
+2026-12-03T13:43:07.5606820Z [36;1m            'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',[0m
+2026-12-03T13:43:07.5607322Z [36;1m            'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',[0m
+2026-12-03T13:43:07.5607819Z [36;1m            'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',[0m
+2026-12-03T13:43:07.5608314Z [36;1m            'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',[0m
+2026-12-03T13:43:07.5608712Z [36;1m            'scripts/ci_check.py'][0m
+2026-12-03T13:43:07.5608980Z [36;1mfiles = {}[0m
+2026-12-03T13:43:07.5609200Z [36;1mfor name in selected:[0m
+2026-12-03T13:43:07.5609490Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T13:43:07.5609904Z [36;1m    actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()[0m
+2026-12-03T13:43:07.5610410Z [36;1m    expected = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/' + name], text=True).strip()[0m
+2026-12-03T13:43:07.5610837Z [36;1m    assert actual == expected, name[0m
+2026-12-03T13:43:07.5611186Z [36;1m    files[name] = dict(git_blob=actual, sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-03T13:43:07.5611697Z [36;1mrecord = dict(bootstrap_commit=head, files=files, python=sys.version, pytest=m.version('pytest'),[0m
+2026-12-03T13:43:07.5612238Z [36;1m              actual_windows_bootstrap='NOT_RUN', product_installation='NOT_RUN')[0m
+2026-12-03T13:43:07.5612782Z [36;1m(root / 'owner-source-results/source.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())[0m
+2026-12-03T13:43:07.5613193Z [36;1m'@[0m
+2026-12-03T13:43:07.5613404Z [36;1mpython -B -c $code[0m
+2026-12-03T13:43:07.5613716Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:07.5614284Z [36;1mpython -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py 2>&1 | Tee-Object owner-source-results/strict-source.txt[0m
+2026-12-03T13:43:07.5614844Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:07.5761869Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:07.5762255Z env:
+2026-12-03T13:43:07.5762527Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:07.5763446Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:07.5763764Z   PYTHONUTF8: 1
+2026-12-03T13:43:07.5763979Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:07.5764234Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:07.5764499Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:07.5764768Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:07.5764999Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:07.5765237Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:07.5765461Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:07.5766829Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:07.5767354Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:07.5767755Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:07.5768105Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:07.5768489Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:07.5768804Z ##[endgroup]
+2026-12-03T13:43:11.8265357Z Collecting pytest==9.0.2
+2026-12-03T13:43:11.9732027Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T13:43:12.0337166Z Collecting filelock==3.29.0
+2026-12-03T13:43:12.0475511Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T13:43:12.1069021Z Collecting platformdirs==4.10.0
+2026-12-03T13:43:12.1219813Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T13:43:12.1674773Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T13:43:12.1810838Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T13:43:12.2356825Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T13:43:12.2496207Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T13:43:12.2977536Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T13:43:12.3111903Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T13:43:12.3537195Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T13:43:12.3672350Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T13:43:12.4186251Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T13:43:12.4321146Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T13:43:12.4638583Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T13:43:12.5317646Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T13:43:12.5586091Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T13:43:12.5869773Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T13:43:12.6135062Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T13:43:12.6462194Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T13:43:12.6733616Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T13:43:12.7022448Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T13:43:12.7407327Z    ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-03T13:43:12.9396337Z Installing collected packages: pygments, pluggy, platformdirs, packaging, iniconfig, filelock, colorama, pytest
+2026-12-03T13:43:14.8560861Z 
+2026-12-03T13:43:14.8570151Z Successfully installed colorama-0.4.6 filelock-3.29.0 iniconfig-2.3.1 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-03T13:43:15.4022225Z RUN: required suite: tests/packaging/test_owner_bootstrap.py
+2026-12-03T13:43:18.4954354Z ============================= test session starts =============================
+2026-12-03T13:43:18.4957050Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-03T13:43:18.4958479Z cachedir: .pytest_cache
+2026-12-03T13:43:18.4960172Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source\carr-library
+2026-12-03T13:43:18.4961643Z configfile: pyproject.toml
+2026-12-03T13:43:18.4963088Z collecting ... collected 78 items
+2026-12-03T13:43:18.4964370Z 
+2026-12-03T13:43:18.4966326Z tests/packaging/test_owner_bootstrap.py::test_default_is_read_only_without_loading_inputs_or_downloading PASSED [  1%]
+2026-12-03T13:43:18.4967887Z tests/packaging/test_owner_bootstrap.py::test_complete_source_only_package_and_generated_launcher_are_bound PASSED [  2%]
+2026-12-03T13:43:18.4970998Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[setup_owner.py] PASSED [  3%]
+2026-12-03T13:43:18.4974195Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[owner-bootstrap-tools.json] PASSED [  5%]
+2026-12-03T13:43:18.4975099Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[OWNER_SETUP.txt] PASSED [  6%]
+2026-12-03T13:43:18.4975849Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[core-bundle-manifest.json] PASSED [  7%]
+2026-12-03T13:43:18.4977981Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[universal_research_library-1.0-py3-none-any.whl] PASSED [  8%]
+2026-12-03T13:43:18.4980008Z tests/packaging/test_owner_bootstrap.py::test_changed_first_party_input_never_passes_admission[SetupResonance.cmd] PASSED [ 10%]
+2026-12-03T13:43:18.4981673Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[missing] PASSED [ 11%]
+2026-12-03T13:43:18.4982672Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[extra] PASSED [ 12%]
+2026-12-03T13:43:18.4983834Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[boolean-schema] PASSED [ 14%]
+2026-12-03T13:43:18.4985554Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[foreign-repo] PASSED [ 15%]
+2026-12-03T13:43:18.4987921Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-core] PASSED [ 16%]
+2026-12-03T13:43:18.4991186Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-local] PASSED [ 17%]
+2026-12-03T13:43:18.4992498Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[wrong-tools] PASSED [ 19%]
+2026-12-03T13:43:18.4994593Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-commit] PASSED [ 20%]
+2026-12-03T13:43:18.4995462Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[bad-bootstrap] PASSED [ 21%]
+2026-12-03T13:43:18.4996519Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[native-payload] PASSED [ 23%]
+2026-12-03T13:43:18.4997908Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[boolean-size] PASSED [ 24%]
+2026-12-03T13:43:18.4998939Z tests/packaging/test_owner_bootstrap.py::test_recipe_cannot_broaden_the_qualified_owner_package[unsafe-name] PASSED [ 25%]
+2026-12-03T13:43:18.5000859Z tests/packaging/test_owner_bootstrap.py::test_wrong_bootstrap_source_refuses_to_act_as_package_entrypoint PASSED [ 26%]
+2026-12-03T13:43:18.5001806Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[http://github.com/file] PASSED [ 28%]
+2026-12-03T13:43:18.5002867Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://foreign.invalid/file] PASSED [ 29%]
+2026-12-03T13:43:18.5003880Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://user@github.com/file] PASSED [ 30%]
+2026-12-03T13:43:18.5004765Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://github.com:444/file] PASSED [ 32%]
+2026-12-03T13:43:18.5005608Z tests/packaging/test_owner_bootstrap.py::test_tool_download_rejects_unreviewed_transport_or_authority[https://github.com/file#fragment] PASSED [ 33%]
+2026-12-03T13:43:18.5006751Z tests/packaging/test_owner_bootstrap.py::test_private_signed_release_asset_redirect_remains_usable PASSED [ 34%]
+2026-12-03T13:43:18.5007709Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[../outside] PASSED [ 35%]
+2026-12-03T13:43:18.5009179Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[/absolute] PASSED [ 37%]
+2026-12-03T13:43:18.5011907Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/../escape] PASSED [ 38%]
+2026-12-03T13:43:18.5012908Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd\\git.exe] PASSED [ 39%]
+2026-12-03T13:43:18.5014639Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/NUL] PASSED [ 41%]
+2026-12-03T13:43:18.5015675Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/alias. ] PASSED [ 42%]
+2026-12-03T13:43:18.5016960Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_rejects_unsafe_windows_paths[cmd/file:stream] PASSED [ 43%]
+2026-12-03T13:43:18.5018720Z tests/packaging/test_owner_bootstrap.py::test_git_extraction_retains_original_licenses_without_executing PASSED [ 44%]
+2026-12-03T13:43:18.5020097Z tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[case-alias] PASSED [ 46%]
+2026-12-03T13:43:18.5021364Z tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[symlink] PASSED [ 47%]
+2026-12-03T13:43:18.5022406Z tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[oversize] PASSED [ 48%]
+2026-12-03T13:43:18.5023180Z tests/packaging/test_owner_bootstrap.py::test_environment_is_child_only_and_drops_ambient_credentials_and_python PASSED [ 50%]
+2026-12-03T13:43:18.5023935Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[existing] PASSED [ 51%]
+2026-12-03T13:43:18.5024788Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[package-child] PASSED [ 52%]
+2026-12-03T13:43:18.5026925Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[work-child] PASSED [ 53%]
+2026-12-03T13:43:18.5028841Z tests/packaging/test_owner_bootstrap.py::test_existing_or_overlapping_output_preserves_inputs[parent] PASSED [ 55%]
+2026-12-03T13:43:18.5031248Z tests/packaging/test_owner_bootstrap.py::test_owned_child_is_stopped_before_diagnostics_are_released[False] PASSED [ 56%]
+2026-12-03T13:43:18.5032616Z tests/packaging/test_owner_bootstrap.py::test_owned_child_is_stopped_before_diagnostics_are_released[True] PASSED [ 57%]
+2026-12-03T13:43:18.5034322Z tests/packaging/test_owner_bootstrap.py::test_launcher_uses_only_system_first_stage_and_never_weakens_policy PASSED [ 58%]
+2026-12-03T13:43:18.5036509Z tests/packaging/test_owner_bootstrap.py::test_generator_loading_staged_admission_preserves_exact_inventory PASSED [ 60%]
+2026-12-03T13:43:18.5037900Z tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library PASSED [ 61%]
+2026-12-03T13:43:18.5038982Z tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[False] PASSED [ 62%]
+2026-12-03T13:43:18.5041087Z tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True] PASSED [ 64%]
+2026-12-03T13:43:18.5043174Z tests/packaging/test_owner_bootstrap.py::test_invalid_existing_owner_voice_is_reported_without_replacing_user_choice PASSED [ 65%]
+2026-12-03T13:43:18.5044648Z tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[False] PASSED [ 66%]
+2026-12-03T13:43:18.5045601Z tests/packaging/test_owner_bootstrap.py::test_owner_voice_uses_the_same_saved_or_default_library_as_desktop[True] PASSED [ 67%]
+2026-12-03T13:43:18.5048133Z tests/packaging/test_owner_bootstrap.py::test_owner_voice_cannot_register_into_temporary_setup_data PASSED [ 69%]
+2026-12-03T13:43:18.5049301Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_is_complete_deterministic_and_preserves_originals PASSED [ 70%]
+2026-12-03T13:43:18.5051934Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[model] PASSED [ 71%]
+2026-12-03T13:43:18.5053334Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[dll] PASSED [ 73%]
+2026-12-03T13:43:18.5054292Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[notice] PASSED [ 74%]
+2026-12-03T13:43:18.5055255Z tests/packaging/test_owner_bootstrap.py::test_piper_crt_rejects_changed_inputs_before_publishing_local_manifest[extra] PASSED [ 75%]
+2026-12-03T13:43:18.5057664Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_preserves_quoted_percent_and_unicode_paths PASSED [ 76%]
+2026-12-03T13:43:18.5058619Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[different-parent] PASSED [ 78%]
+2026-12-03T13:43:18.5060794Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[quote] PASSED [ 79%]
+2026-12-03T13:43:18.5062452Z tests/packaging/test_owner_bootstrap.py::test_local_semantic_launcher_refuses_paths_that_change_batch_meaning[newline] PASSED [ 80%]
+2026-12-03T13:43:18.5063298Z tests/packaging/test_owner_bootstrap.py::test_shortcut_admission_retains_exact_completed_installation PASSED [ 82%]
+2026-12-03T13:43:18.5065238Z tests/packaging/test_owner_bootstrap.py::test_shortcut_refuses_unbound_installation_inputs_before_native_use[launcher] PASSED [ 83%]
+2026-12-03T13:43:18.5066397Z tests/packaging/test_owner_bootstrap.py::test_shortcut_refuses_unbound_installation_inputs_before_native_use[retained_receipt] PASSED [ 84%]
+2026-12-03T13:43:18.5068223Z tests/packaging/test_owner_bootstrap.py::test_shortcut_refuses_unbound_installation_inputs_before_native_use[manifest] PASSED [ 85%]
+2026-12-03T13:43:18.5069901Z tests/packaging/test_owner_bootstrap.py::test_shortcut_refuses_unbound_installation_inputs_before_native_use[marker] PASSED [ 87%]
+2026-12-03T13:43:18.5071507Z tests/packaging/test_owner_bootstrap.py::test_shortcut_refuses_unbound_installation_inputs_before_native_use[source_commit] PASSED [ 88%]
+2026-12-03T13:43:18.5072929Z tests/packaging/test_owner_bootstrap.py::test_shortcut_refuses_unbound_installation_inputs_before_native_use[different_same_bytes_launcher] PASSED [ 89%]
+2026-12-03T13:43:18.5074452Z tests/packaging/test_owner_bootstrap.py::test_shortcut_guard_rejects_actual_ansi_failure_shapes[transliterated_target] PASSED [ 91%]
+2026-12-03T13:43:18.5075361Z tests/packaging/test_owner_bootstrap.py::test_shortcut_guard_rejects_actual_ansi_failure_shapes[empty_target] PASSED [ 92%]
+2026-12-03T13:43:18.5076139Z tests/packaging/test_owner_bootstrap.py::test_shortcut_guard_rejects_actual_ansi_failure_shapes[working_directory] PASSED [ 93%]
+2026-12-03T13:43:18.5077014Z tests/packaging/test_owner_bootstrap.py::test_shortcut_guard_rejects_actual_ansi_failure_shapes[nonempty_arguments] PASSED [ 94%]
+2026-12-03T13:43:18.5077918Z tests/packaging/test_owner_bootstrap.py::test_shortcut_guard_rejects_actual_ansi_failure_shapes[lost_description] PASSED [ 96%]
+2026-12-03T13:43:18.5078815Z tests/packaging/test_owner_bootstrap.py::test_shortcut_requires_saved_hresult_including_positive_s_false[1] PASSED [ 97%]
+2026-12-03T13:43:18.5080109Z tests/packaging/test_owner_bootstrap.py::test_shortcut_requires_saved_hresult_including_positive_s_false[-2147467259] PASSED [ 98%]
+2026-12-03T13:43:18.5080990Z tests/packaging/test_owner_bootstrap.py::test_shortcut_mode_cannot_start_a_download_in_the_same_invocation PASSED [100%]
+2026-12-03T13:43:18.5082876Z 
+2026-12-03T13:43:18.5084142Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-kndbdror\junit.xml -
+2026-12-03T13:43:18.5086789Z ============================= slowest 5 durations =============================
+2026-12-03T13:43:18.5087634Z 0.33s call     tests/packaging/test_owner_bootstrap.py::test_git_archive_rejects_ambiguous_or_nonregular_inventory[oversize]
+2026-12-03T13:43:18.5090057Z 0.28s call     tests/packaging/test_owner_bootstrap.py::test_piper_crt_is_complete_deterministic_and_preserves_originals
+2026-12-03T13:43:18.5091092Z 0.24s setup    tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library
+2026-12-03T13:43:18.5091837Z 0.20s call     tests/packaging/test_owner_bootstrap.py::test_new_owner_voice_preserves_other_profile_and_existing_library
+2026-12-03T13:43:18.5094257Z 0.09s call     tests/packaging/test_owner_bootstrap.py::test_same_owner_voice_preserves_previous_path_name_and_enabled_choice[True]
+2026-12-03T13:43:18.5095301Z ============================= 78 passed in 2.77s ==============================
+2026-12-03T13:43:18.5863541Z PASS: tests/packaging/test_owner_bootstrap.py: junit_passed=78, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.19
+2026-12-03T13:43:18.5864542Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T13:43:18.6420913Z ##[group]Run $text = Get-Content -LiteralPath packaging/SetupResonance.cmd.in -Raw -Encoding UTF8
+2026-12-03T13:43:18.6421534Z [36;1m$text = Get-Content -LiteralPath packaging/SetupResonance.cmd.in -Raw -Encoding UTF8[0m
+2026-12-03T13:43:18.6422044Z [36;1m$line = @($text -split "\r?\n" | Where-Object { $_ -like '*powershell.exe* -NoLogo -NoProfile -Command *' })[0m
+2026-12-03T13:43:18.6422594Z [36;1mif ($line.Count -ne 1 -or $line[0] -notmatch '-Command "(.*)"$') { throw 'Expected one fixed PowerShell bootstrap command.' }[0m
+2026-12-03T13:43:18.6422980Z [36;1m$tokens = $null[0m
+2026-12-03T13:43:18.6423187Z [36;1m$errors = $null[0m
+2026-12-03T13:43:18.6423576Z [36;1m[System.Management.Automation.Language.Parser]::ParseInput($Matches[1], [ref]$tokens, [ref]$errors) | Out-Null[0m
+2026-12-03T13:43:18.6424115Z [36;1mif ($errors.Count -ne 0) { $errors | Format-List; throw 'The Windows launcher is not valid PowerShell.' }[0m
+2026-12-03T13:43:18.6449415Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:18.6449706Z env:
+2026-12-03T13:43:18.6449949Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:18.6450238Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:18.6450452Z   PYTHONUTF8: 1
+2026-12-03T13:43:18.6450660Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:18.6450853Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:18.6451076Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:18.6451286Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:18.6451759Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:18.6451962Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:18.6452160Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:18.6452400Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.6452769Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:18.6453111Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.6453427Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.6453723Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.6454007Z ##[endgroup]
+2026-12-03T13:43:18.9391875Z ##[group]Run $code = @'
+2026-12-03T13:43:18.9392333Z [36;1m$code = @'[0m
+2026-12-03T13:43:18.9392650Z [36;1mimport hashlib, json, os, pathlib, sys, tempfile, time[0m
+2026-12-03T13:43:18.9393000Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T13:43:18.9393408Z [36;1msys.path.insert(0, str(root/'src'))[0m
+2026-12-03T13:43:18.9393855Z [36;1mfrom carr_library.audio.capture_process import start_owned_process, stop_owned_process[0m
+2026-12-03T13:43:18.9394606Z [36;1mwith tempfile.TemporaryDirectory(prefix='owner-consent-', dir=os.environ['RUNNER_TEMP']) as temporary:[0m
+2026-12-03T13:43:18.9395150Z [36;1m    temporary = pathlib.Path(temporary)[0m
+2026-12-03T13:43:18.9395472Z [36;1m    package = temporary/'Setup 100% ! Ω'[0m
+2026-12-03T13:43:18.9395816Z [36;1m    package.mkdir()[0m
+2026-12-03T13:43:18.9396123Z [36;1m    cache = temporary/'empty-temporary'[0m
+2026-12-03T13:43:18.9396417Z [36;1m    cache.mkdir()[0m
+2026-12-03T13:43:18.9396910Z [36;1m    source = b'raise AssertionError("Declined setup must never execute Python")\n'[0m
+2026-12-03T13:43:18.9397346Z [36;1m    (package/'setup_owner.py').write_bytes(source)[0m
+2026-12-03T13:43:18.9397909Z [36;1m    recipe = dict(files={'setup_owner.py': dict(bytes=len(source), sha256=hashlib.sha256(source).hexdigest())},[0m
+2026-12-03T13:43:18.9398561Z [36;1m        python=dict(url='https://github.com/unused/synthetic-no-download.tar.gz', bytes=1, sha256='0'*64))[0m
+2026-12-03T13:43:18.9399115Z [36;1m    raw = (json.dumps(recipe)+'\n').encode()[0m
+2026-12-03T13:43:18.9399467Z [36;1m    (package/'owner-bootstrap.json').write_bytes(raw)[0m
+2026-12-03T13:43:18.9399867Z [36;1m    template = (root/'packaging/SetupResonance.cmd.in').read_bytes()[0m
+2026-12-03T13:43:18.9400483Z [36;1m    (package/'SetupResonance.cmd').write_bytes(template.replace(b'__RECIPE_SHA256__', hashlib.sha256(raw).hexdigest().encode()))[0m
+2026-12-03T13:43:18.9401085Z [36;1m    before = {p.name:p.read_bytes() for p in package.iterdir()}[0m
+2026-12-03T13:43:18.9401529Z [36;1m    environment = dict(os.environ, TEMP=str(cache), TMP=str(cache))[0m
+2026-12-03T13:43:18.9402018Z [36;1m    command = pathlib.Path(os.environ['SystemRoot'])/'System32/cmd.exe'[0m
+2026-12-03T13:43:18.9402418Z [36;1m    incoming_path = temporary/'decline-input.txt'[0m
+2026-12-03T13:43:18.9402783Z [36;1m    incoming_path.write_bytes(b'NO\r\n\r\n')[0m
+2026-12-03T13:43:18.9403199Z [36;1m    with incoming_path.open('rb') as incoming, tempfile.TemporaryFile() as output:[0m
+2026-12-03T13:43:18.9403770Z [36;1m        process = start_owned_process([str(command), '/d', '/v:on', '/c', '.\\SetupResonance.cmd', '--english'],[0m
+2026-12-03T13:43:18.9404353Z [36;1m            cwd=package, env=environment, stdin_file=incoming, stdout=output, stderr=output)[0m
+2026-12-03T13:43:18.9404796Z [36;1m        try:[0m
+2026-12-03T13:43:18.9405090Z [36;1m            deadline = time.monotonic()+30[0m
+2026-12-03T13:43:18.9405425Z [36;1m            while process.poll() is None:[0m
+2026-12-03T13:43:18.9405833Z [36;1m                if time.monotonic()>deadline or os.fstat(output.fileno()).st_size>65536:[0m
+2026-12-03T13:43:18.9406334Z [36;1m                    raise RuntimeError('Declined CMD exceeded its bounded source probe.')[0m
+2026-12-03T13:43:18.9406717Z [36;1m                time.sleep(.05)[0m
+2026-12-03T13:43:18.9406987Z [36;1m        finally:[0m
+2026-12-03T13:43:18.9407300Z [36;1m            stop_owned_process(process)[0m
+2026-12-03T13:43:18.9407606Z [36;1m        output.seek(0)[0m
+2026-12-03T13:43:18.9407919Z [36;1m        text = output.read(65537).decode('utf-8', 'replace')[0m
+2026-12-03T13:43:18.9408305Z [36;1m        assert len(text)<=65536 and process.returncode==0, text[0m
+2026-12-03T13:43:18.9408778Z [36;1m    assert 'Cancelled.' in text and '1/9.' not in text, text[0m
+2026-12-03T13:43:18.9409207Z [36;1m    assert {p.name:p.read_bytes() for p in package.iterdir()}==before[0m
+2026-12-03T13:43:18.9410846Z [36;1m    assert not list(cache.iterdir())[0m
+2026-12-03T13:43:18.9411402Z [36;1mrecord = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'], native_cmd_consent='DECLINED',[0m
+2026-12-03T13:43:18.9411974Z [36;1m              payload_download='NOT_STARTED', product_installation='NOT_RUN', synthetic_inputs=True)[0m
+2026-12-03T13:43:18.9412626Z [36;1m(root/'owner-source-results/windows-consent.json').write_bytes((json.dumps(record,indent=2)+'\n').encode())[0m
+2026-12-03T13:43:18.9413186Z [36;1m'@[0m
+2026-12-03T13:43:18.9413421Z [36;1mpython -B -c $code[0m
+2026-12-03T13:43:18.9413732Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:18.9443157Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:18.9443504Z env:
+2026-12-03T13:43:18.9443839Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:18.9444178Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:18.9444461Z   PYTHONUTF8: 1
+2026-12-03T13:43:18.9444709Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:18.9444970Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:18.9445265Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:18.9445518Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:18.9445776Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:18.9446036Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:18.9446271Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:18.9446624Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.9447042Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:18.9447497Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.9447899Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.9448270Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:18.9448609Z ##[endgroup]
+2026-12-03T13:43:24.6002986Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T13:43:24.6003581Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T13:43:24.6003923Z [36;1mNew-Item -ItemType Directory -Force bootstrap-results | Out-Null[0m
+2026-12-03T13:43:24.6004297Z [36;1m$hostPython = Join-Path $env:pythonLocation 'python.exe'[0m
+2026-12-03T13:43:24.6004755Z [36;1m$helper = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source/carr-library/packaging/setup_owner.py'[0m
+2026-12-03T13:43:24.6005254Z [36;1m$root = Join-Path $env:RUNNER_TEMP ('Резонанс Unicode Ω ' + [Guid]::NewGuid().ToString('N'))[0m
+2026-12-03T13:43:24.6005840Z [36;1m$programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs,[Environment+SpecialFolderOption]::Create)[0m
+2026-12-03T13:43:24.6006471Z [36;1m$shortcut = Join-Path $programs ('Резонанс Unicode Ω diagnostic ' + [Guid]::NewGuid().ToString('N') + '.lnk')[0m
+2026-12-03T13:43:24.6007140Z [36;1mif ((Test-Path -LiteralPath $root) -or (Test-Path -LiteralPath $shortcut)) { throw 'Unicode shortcut fixture already exists.' }[0m
+2026-12-03T13:43:24.6007642Z [36;1mNew-Item -ItemType Directory -Path $root | Out-Null[0m
+2026-12-03T13:43:24.6008036Z [36;1m$created = (Get-Item -LiteralPath $root).CreationTimeUtc.Ticks[0m
+2026-12-03T13:43:24.6008368Z [36;1m$stageDir = Join-Path $root 'stage'[0m
+2026-12-03T13:43:24.6008666Z [36;1mNew-Item -ItemType Directory -Path $stageDir | Out-Null[0m
+2026-12-03T13:43:24.6009000Z [36;1m$stage = Join-Path $stageDir 'owner-start-menu.lnk'[0m
+2026-12-03T13:43:24.6009408Z [36;1m$before = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/unicode-shortcut-before.json'[0m
+2026-12-03T13:43:24.6009926Z [36;1m$report = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/unicode-shortcut-regression.json'[0m
+2026-12-03T13:43:24.6010303Z [36;1m$published = $false[0m
+2026-12-03T13:43:24.6010589Z [36;1m$shortcutCreated = $null[0m
+2026-12-03T13:43:24.6010850Z [36;1m$child = $null[0m
+2026-12-03T13:43:24.6011076Z [36;1m$create = @'[0m
+2026-12-03T13:43:24.6011342Z [36;1mimport hashlib, importlib.util, json, os, pathlib, sys[0m
+2026-12-03T13:43:24.6011674Z [36;1mpath, root, stage, report = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T13:43:24.6012063Z [36;1mspec = importlib.util.spec_from_file_location('unicode_shortcut_fixture', path)[0m
+2026-12-03T13:43:24.6012454Z [36;1mhelper = importlib.util.module_from_spec(spec)[0m
+2026-12-03T13:43:24.6012829Z [36;1mexec(compile(path.read_bytes(), str(path), 'exec'), helper.__dict__)[0m
+2026-12-03T13:43:24.6013158Z [36;1mtarget = root / 'Запуск Ω.cmd'[0m
+2026-12-03T13:43:24.6013943Z [36;1mraw = (b'@echo off\r\nsetlocal DisableDelayedExpansion\r\nchcp 65001 >nul\r\n'[0m
+2026-12-03T13:43:24.6014455Z [36;1m       b'> "%~dp0launched.txt" echo RESONANCE_UNICODE_SHORTCUT_LAUNCHED\r\n'[0m
+2026-12-03T13:43:24.6014849Z [36;1m       b'> "%~dp0working-directory.txt" cd\r\nexit /b 0\r\n')[0m
+2026-12-03T13:43:24.6015137Z [36;1mwith target.open('xb') as stream:[0m
+2026-12-03T13:43:24.6015382Z [36;1m    stream.write(raw)[0m
+2026-12-03T13:43:24.6015681Z [36;1mvalues = helper._write_windows_shortcut(stage, target)[0m
+2026-12-03T13:43:24.6016017Z [36;1mresult = dict(status='STAGED', source_commit=os.environ['GITHUB_SHA'],[0m
+2026-12-03T13:43:24.6016437Z [36;1m              helper_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),[0m
+2026-12-03T13:43:24.6016812Z [36;1m              target=str(target), target_sha256=hashlib.sha256(raw).hexdigest(),[0m
+2026-12-03T13:43:24.6017205Z [36;1m              stage_sha256=values['shortcut_sha256'], native=values)[0m
+2026-12-03T13:43:24.6017514Z [36;1mwith report.open('xb') as stream:[0m
+2026-12-03T13:43:24.6017856Z [36;1m    stream.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))[0m
+2026-12-03T13:43:24.6018565Z [36;1m'@[0m
+2026-12-03T13:43:24.6018774Z [36;1m$verify = @'[0m
+2026-12-03T13:43:24.6019042Z [36;1mimport hashlib, importlib.util, json, os, pathlib, sys[0m
+2026-12-03T13:43:24.6020645Z [36;1mpath, root, shortcut, before, report = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T13:43:24.6021012Z [36;1mproof = json.loads(before.read_bytes())[0m
+2026-12-03T13:43:24.6021326Z [36;1massert proof['source_commit'] == os.environ['GITHUB_SHA'][0m
+2026-12-03T13:43:24.6021694Z [36;1massert hashlib.sha256(path.read_bytes()).hexdigest() == proof['helper_sha256'][0m
+2026-12-03T13:43:24.6022136Z [36;1mspec = importlib.util.spec_from_file_location('unicode_shortcut_observer', path)[0m
+2026-12-03T13:43:24.6022568Z [36;1mhelper = importlib.util.module_from_spec(spec)[0m
+2026-12-03T13:43:24.6022957Z [36;1mexec(compile(path.read_bytes(), str(path), 'exec'), helper.__dict__)[0m
+2026-12-03T13:43:24.6023298Z [36;1mtarget = pathlib.Path(proof['target'])[0m
+2026-12-03T13:43:24.6023565Z [36;1massert target == root / 'Запуск Ω.cmd'[0m
+2026-12-03T13:43:24.6023841Z [36;1mvalues = helper._read_windows_shortcut(shortcut)[0m
+2026-12-03T13:43:24.6024217Z [36;1mhelper._require_shortcut_values(values, target)[0m
+2026-12-03T13:43:24.6024620Z [36;1massert values['shortcut_sha256'] == proof['stage_sha256'][0m
+2026-12-03T13:43:24.6025075Z [36;1massert hashlib.sha256(target.read_bytes()).hexdigest() == proof['target_sha256'][0m
+2026-12-03T13:43:24.6025614Z [36;1massert (root/'launched.txt').read_bytes() == b'RESONANCE_UNICODE_SHORTCUT_LAUNCHED\r\n'[0m
+2026-12-03T13:43:24.6026174Z [36;1mworking = (root/'working-directory.txt').read_text(encoding='utf-8').rstrip('\r\n')[0m
+2026-12-03T13:43:24.6026679Z [36;1massert os.path.normcase(working) == os.path.normcase(str(root))[0m
+2026-12-03T13:43:24.6027165Z [36;1mresult = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'],[0m
+2026-12-03T13:43:24.6027580Z [36;1m              helper_sha256=proof['helper_sha256'], actual_shell_launch='PASS',[0m
+2026-12-03T13:43:24.6027987Z [36;1m              target=str(target), shortcut=str(shortcut), working_directory=working,[0m
+2026-12-03T13:43:24.6028358Z [36;1m              native=values, target_sha256=proof['target_sha256'],[0m
+2026-12-03T13:43:24.6028749Z [36;1m              marker_sha256=hashlib.sha256((root/'launched.txt').read_bytes()).hexdigest())[0m
+2026-12-03T13:43:24.6029099Z [36;1mwith report.open('xb') as stream:[0m
+2026-12-03T13:43:24.6029451Z [36;1m    stream.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))[0m
+2026-12-03T13:43:24.6029957Z [36;1mprint(json.dumps(result, ensure_ascii=False))[0m
+2026-12-03T13:43:24.6030243Z [36;1m'@[0m
+2026-12-03T13:43:24.6030481Z [36;1mtry {[0m
+2026-12-03T13:43:24.6030798Z [36;1m  & $hostPython -I -B -X utf8 -c $create $helper $root $stage $before[0m
+2026-12-03T13:43:24.6031480Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'The explicit Unicode writer or fresh staged reader failed.' }[0m
+2026-12-03T13:43:24.6031979Z [36;1m  [IO.File]::Move($stage,$shortcut)[0m
+2026-12-03T13:43:24.6032266Z [36;1m  $published = $true[0m
+2026-12-03T13:43:24.6032637Z [36;1m  $shortcutCreated = (Get-Item -LiteralPath $shortcut -Force).CreationTimeUtc.Ticks[0m
+2026-12-03T13:43:24.6033108Z [36;1m  $child = Start-Process -FilePath $shortcut -WindowStyle Hidden -PassThru[0m
+2026-12-03T13:43:24.6033517Z [36;1m  if ($null -eq $child) { throw 'The shell did not return an owned dummy process.' }[0m
+2026-12-03T13:43:24.6034025Z [36;1m  if (!$child.WaitForExit(15000)) { throw 'The owned Unicode shortcut launch timed out.' }[0m
+2026-12-03T13:43:24.6034560Z [36;1m  if ($child.ExitCode -ne 0) { throw 'The Unicode shortcut dummy returned a failure.' }[0m
+2026-12-03T13:43:24.6035091Z [36;1m  & $hostPython -I -B -X utf8 -c $verify $helper $root $shortcut $before $report[0m
+2026-12-03T13:43:24.6035694Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'The actual Unicode shortcut launch did not preserve its exact paths and bytes.' }[0m
+2026-12-03T13:43:24.6036326Z [36;1m} finally {[0m
+2026-12-03T13:43:24.6036572Z [36;1m  if ($null -ne $child) {[0m
+2026-12-03T13:43:24.6036816Z [36;1m    try {[0m
+2026-12-03T13:43:24.6037450Z [36;1m      if (!$child.HasExited) {[0m
+2026-12-03T13:43:24.6037711Z [36;1m        $child.Kill($true)[0m
+2026-12-03T13:43:24.6038078Z [36;1m        if (!$child.WaitForExit(5000)) { throw 'The owned shortcut process did not stop; fixture retained.' }[0m
+2026-12-03T13:43:24.6038514Z [36;1m      }[0m
+2026-12-03T13:43:24.6038788Z [36;1m    } finally { $child.Dispose() }[0m
+2026-12-03T13:43:24.6039055Z [36;1m  }[0m
+2026-12-03T13:43:24.6039279Z [36;1m  if ($published) {[0m
+2026-12-03T13:43:24.6039544Z [36;1m    $item = Get-Item -LiteralPath $shortcut -Force[0m
+2026-12-03T13:43:24.6040263Z [36;1m    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $item.CreationTimeUtc.Ticks -ne $shortcutCreated) { throw 'The owned shortcut identity changed; retained.' }[0m
+2026-12-03T13:43:24.6040937Z [36;1m    Remove-Item -LiteralPath $shortcut -Force[0m
+2026-12-03T13:43:24.6041209Z [36;1m  }[0m
+2026-12-03T13:43:24.6041479Z [36;1m  $item = Get-Item -LiteralPath $root -Force[0m
+2026-12-03T13:43:24.6042041Z [36;1m  if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $item.CreationTimeUtc.Ticks -ne $created) { throw 'The owned Unicode fixture identity changed; retained.' }[0m
+2026-12-03T13:43:24.6042634Z [36;1m  Remove-Item -LiteralPath $root -Recurse -Force[0m
+2026-12-03T13:43:24.6042914Z [36;1m}[0m
+2026-12-03T13:43:24.6069582Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:24.6069943Z env:
+2026-12-03T13:43:24.6070234Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:24.6070538Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:24.6070763Z   PYTHONUTF8: 1
+2026-12-03T13:43:24.6070951Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:24.6071168Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:24.6071406Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:24.6071647Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:24.6071842Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:24.6072099Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:24.6072295Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:24.6072549Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:24.6072902Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:24.6073242Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:24.6073570Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:24.6073903Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:24.6074229Z ##[endgroup]
+2026-12-03T13:43:25.2361971Z {"status": "PASS", "source_commit": "95152916283d8e31bffe38d33904031b058c2bd9", "helper_sha256": "06c6f087737366255c98ba32bf0d69fc2d92f9e2c5b74773f98338de89afa9ae", "actual_shell_launch": "PASS", "target": "D:\\a\\_temp\\Резонанс Unicode Ω 66173533acd1426686b432387cee42fd\\Запуск Ω.cmd", "shortcut": "C:\\Users\\runneradmin\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Резонанс Unicode Ω diagnostic c505b3f33d6749deafd0da5f3b057c26.lnk", "working_directory": "D:\\a\\_temp\\Резонанс Unicode Ω 66173533acd1426686b432387cee42fd", "native": {"TargetPath": "D:\\a\\_temp\\Резонанс Unicode Ω 66173533acd1426686b432387cee42fd\\Запуск Ω.cmd", "WorkingDirectory": "D:\\a\\_temp\\Резонанс Unicode Ω 66173533acd1426686b432387cee42fd", "Arguments": "", "Description": "Резонанс / Resonance", "reader": "IShellLinkW/IPersistFile", "shortcut_sha256": "400cbc1cd2a130d7286b5c2405f2ed37cf5ffb63f2f1c0c05ef0c32506ba4b46"}, "target_sha256": "542130ad3aef268fee88b4063b49e67280f72a9c59d9384d3fee1b72b17f923f", "marker_sha256": "44a7963590dbf9ca1464e844acea6e0bcb0ba67c3efd83a2a70e3a355121c216"}
+2026-12-03T13:43:25.3018144Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T13:43:25.3018494Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T13:43:25.3019005Z [36;1mif ($env:APPLICATION_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:QUALIFICATION_RUN -notmatch '^[0-9]+$') { throw 'Exact application SHA and numeric qualification run are required.' }[0m
+2026-12-03T13:43:25.3019708Z [36;1m$headers = @{ Authorization = 'Bearer ' + $env:GH_READ_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }[0m
+2026-12-03T13:43:25.3020269Z [36;1m$api = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY + '/actions/runs/' + $env:QUALIFICATION_RUN[0m
+2026-12-03T13:43:25.3020624Z [36;1m$wait = [Diagnostics.Stopwatch]::StartNew()[0m
+2026-12-03T13:43:25.3020832Z [36;1mwhile ($true) {[0m
+2026-12-03T13:43:25.3021049Z [36;1m  $remaining = [Math]::Floor(3600 - $wait.Elapsed.TotalSeconds)[0m
+2026-12-03T13:43:25.3021486Z [36;1m  if ($remaining -lt 1) { throw 'The exact application qualification did not finish within 60 minutes.' }[0m
+2026-12-03T13:43:25.3021861Z [36;1m  $requestTimeout = [int][Math]::Min(30, $remaining)[0m
+2026-12-03T13:43:25.3022171Z [36;1m  $run = Invoke-RestMethod -Uri $api -Headers $headers -TimeoutSec $requestTimeout[0m
+2026-12-03T13:43:25.3022624Z [36;1m  if ($wait.Elapsed.TotalSeconds -ge 3600) { throw 'The exact application qualification did not finish within 60 minutes.' }[0m
+2026-12-03T13:43:25.3023532Z [36;1m  if ($run.id -ne [long]$env:QUALIFICATION_RUN -or $run.head_sha -cne $env:APPLICATION_SHA -or $run.path -cne '.github/workflows/res14-owner-local-package.yml' -or $run.repository.full_name -cne $env:GITHUB_REPOSITORY) { throw 'The selected application run identity changed while waiting.' }[0m
+2026-12-03T13:43:25.3024394Z [36;1m  Write-Host ('Exact application qualification status: ' + $run.status + '; conclusion: ' + $run.conclusion)[0m
+2026-12-03T13:43:25.3024737Z [36;1m  if ($run.status -eq 'completed') {[0m
+2026-12-03T13:43:25.3025074Z [36;1m    if ($run.conclusion -ne 'success') { throw 'The exact application qualification completed without success.' }[0m
+2026-12-03T13:43:25.3025387Z [36;1m    break[0m
+2026-12-03T13:43:25.3025504Z [36;1m  }[0m
+2026-12-03T13:43:25.3025885Z [36;1m  if ($run.status -notin @('queued', 'pending', 'in_progress') -or $null -ne $run.conclusion) { throw 'The exact application qualification cannot be admitted or awaited.' }[0m
+2026-12-03T13:43:25.3026374Z [36;1m  $delay = [Math]::Min(15, 3600 - $wait.Elapsed.TotalSeconds)[0m
+2026-12-03T13:43:25.3026713Z [36;1m  if ($delay -le 0) { throw 'The exact application qualification did not finish within 60 minutes.' }[0m
+2026-12-03T13:43:25.3027076Z [36;1m  Start-Sleep -Milliseconds ([int][Math]::Ceiling($delay * 1000))[0m
+2026-12-03T13:43:25.3027292Z [36;1m}[0m
+2026-12-03T13:43:25.3028031Z [36;1mif ($run.head_sha -cne $env:APPLICATION_SHA -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.path -cne '.github/workflows/res14-owner-local-package.yml' -or $run.repository.full_name -cne $env:GITHUB_REPOSITORY) { throw 'The selected run is not successful exact owner-local Windows qualification.' }[0m
+2026-12-03T13:43:25.3029039Z [36;1m$name = 'res14-owner-local-package-evidence-' + $env:APPLICATION_SHA[0m
+2026-12-03T13:43:25.3029413Z [36;1m$items = (Invoke-RestMethod -Uri ($api + '/artifacts?per_page=100') -Headers $headers).artifacts[0m
+2026-12-03T13:43:25.3029803Z [36;1m$selected = @($items | Where-Object { $_.name -ceq $name -and -not $_.expired })[0m
+2026-12-03T13:43:25.3030561Z [36;1mif ($selected.Count -ne 1 -or $selected[0].size_in_bytes -gt 134217728 -or $selected[0].workflow_run.id -ne [long]$env:QUALIFICATION_RUN -or $selected[0].workflow_run.head_sha -cne $env:APPLICATION_SHA) { throw 'One bounded exact first-party evidence artifact is required.' }[0m
+2026-12-03T13:43:25.3031290Z [36;1mNew-Item -ItemType Directory -Force bootstrap-results | Out-Null[0m
+2026-12-03T13:43:25.3033176Z [36;1m[ordered]@{ application_sha=$env:APPLICATION_SHA; run_id=$run.id; run_attempt=$run.run_attempt; artifact_id=$selected[0].id; artifact_digest=$selected[0].digest; status='ADMITTED_SUCCESSFUL_APPLICATION_RUN' } | ConvertTo-Json | Set-Content bootstrap-results/application-run.json -Encoding utf8[0m
+2026-12-03T13:43:25.3059246Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:25.3059470Z env:
+2026-12-03T13:43:25.3059640Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:25.3059854Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:25.3059996Z   PYTHONUTF8: 1
+2026-12-03T13:43:25.3060121Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:25.3060262Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:25.3060423Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:25.3060574Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:25.3060698Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:25.3060851Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:25.3060981Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:25.3061160Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:25.3061445Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:25.3061733Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:25.3061991Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:25.3062254Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:25.3064429Z   GH_READ_TOKEN: ***
+2026-12-03T13:43:25.3064562Z ##[endgroup]
+2026-12-03T13:43:26.2951192Z Exact application qualification status: completed; conclusion: success
+2026-12-03T13:43:26.7620570Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T13:43:26.7621504Z with:
+2026-12-03T13:43:26.7621763Z   ref: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:26.7622089Z   persist-credentials: false
+2026-12-03T13:43:26.7622371Z   path: qualified-application
+2026-12-03T13:43:26.7622590Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:26.7624881Z   token: ***
+2026-12-03T13:43:26.7625044Z   ssh-strict: true
+2026-12-03T13:43:26.7625213Z   ssh-user: git
+2026-12-03T13:43:26.7625368Z   clean: true
+2026-12-03T13:43:26.7625537Z   sparse-checkout-cone-mode: true
+2026-12-03T13:43:26.7625741Z   fetch-depth: 1
+2026-12-03T13:43:26.7625895Z   fetch-tags: false
+2026-12-03T13:43:26.7626061Z   show-progress: true
+2026-12-03T13:43:26.7626223Z   lfs: false
+2026-12-03T13:43:26.7626365Z   submodules: false
+2026-12-03T13:43:26.7626550Z   set-safe-directory: true
+2026-12-03T13:43:26.7626737Z   allow-unsafe-pr-checkout: false
+2026-12-03T13:43:26.7626965Z env:
+2026-12-03T13:43:26.7627173Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:26.7627432Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:26.7627618Z   PYTHONUTF8: 1
+2026-12-03T13:43:26.7627965Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:26.7628146Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:26.7628343Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:26.7628535Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:26.7628697Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:26.7628883Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:26.7629037Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:26.7629251Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:26.7629600Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:26.7629937Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:26.7630236Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:26.7630541Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:26.7630786Z ##[endgroup]
+2026-12-03T13:43:26.8626186Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:26.8630114Z ##[group]Getting Git version info
+2026-12-03T13:43:26.8630655Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\qualified-application'
+2026-12-03T13:43:26.9229368Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T13:43:26.9428701Z git version 2.56.1.windows.1
+2026-12-03T13:43:26.9456071Z ##[endgroup]
+2026-12-03T13:43:26.9465946Z Temporarily overriding HOME='D:\a\_temp\533806d1-d741-4fa5-ab62-ce8d01a5ed84' before making global git config changes
+2026-12-03T13:43:26.9466444Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:43:26.9473480Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualified-application
+2026-12-03T13:43:26.9685976Z ##[group]Determining repository object format
+2026-12-03T13:43:26.9687510Z ##[endgroup]
+2026-12-03T13:43:26.9687798Z ##[group]Initializing the repository
+2026-12-03T13:43:26.9693893Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\qualified-application
+2026-12-03T13:43:26.9919982Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git/
+2026-12-03T13:43:26.9946902Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:27.0164215Z ##[endgroup]
+2026-12-03T13:43:27.0164496Z ##[group]Disabling automatic garbage collection
+2026-12-03T13:43:27.0170485Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T13:43:27.0377874Z ##[endgroup]
+2026-12-03T13:43:27.0378168Z ##[group]Setting up auth
+2026-12-03T13:43:27.0378589Z Removing SSH command configuration
+2026-12-03T13:43:27.0386581Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:43:27.0600684Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T13:43:27.4717609Z Removing HTTP extra header
+2026-12-03T13:43:27.4726090Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:43:27.4990332Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T13:43:27.9247863Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:43:27.9258962Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:43:27.9488151Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T13:43:28.4167292Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T13:43:28.4418760Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git.path D:\a\_temp\git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:28.4646003Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git/worktrees/*.path D:\a\_temp\git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:28.4883479Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualified-application/.git.path /github/runner_temp/git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:28.5111966Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualified-application/.git/worktrees/*.path /github/runner_temp/git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:28.5330839Z ##[endgroup]
+2026-12-03T13:43:28.5331312Z ##[group]Fetching the repository
+2026-12-03T13:43:28.5345265Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:30.1324878Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:30.1326103Z  * branch            dd8a0e0cb69b77332df775fb854232e89c971c67 -> FETCH_HEAD
+2026-12-03T13:43:30.1362843Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet dd8a0e0cb69b77332df775fb854232e89c971c67^{object}
+2026-12-03T13:43:30.1572124Z dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:30.1595053Z ##[endgroup]
+2026-12-03T13:43:30.1595430Z ##[group]Determining the checkout info
+2026-12-03T13:43:30.1595938Z ##[endgroup]
+2026-12-03T13:43:30.1603969Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T13:43:30.1851238Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T13:43:30.2095617Z ##[group]Checking out the ref
+2026-12-03T13:43:30.2102217Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:30.6398389Z Note: switching to 'dd8a0e0cb69b77332df775fb854232e89c971c67'.
+2026-12-03T13:43:30.6398801Z 
+2026-12-03T13:43:30.6399437Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T13:43:30.6400085Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T13:43:30.6401435Z state without impacting any branches by switching back to a branch.
+2026-12-03T13:43:30.6401740Z 
+2026-12-03T13:43:30.6401953Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T13:43:30.6402407Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T13:43:30.6402632Z 
+2026-12-03T13:43:30.6402767Z   git switch -c <new-branch-name>
+2026-12-03T13:43:30.6402923Z 
+2026-12-03T13:43:30.6403050Z Or undo this operation with:
+2026-12-03T13:43:30.6403214Z 
+2026-12-03T13:43:30.6403278Z   git switch -
+2026-12-03T13:43:30.6403391Z 
+2026-12-03T13:43:30.6403540Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T13:43:30.6403763Z 
+2026-12-03T13:43:30.6403952Z HEAD is now at dd8a0e0 fix(audio): preserve Windows Piper Unicode paths
+2026-12-03T13:43:30.6455096Z ##[endgroup]
+2026-12-03T13:43:30.6727155Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T13:43:30.6936135Z dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:30.6962513Z ##[group]Removing auth
+2026-12-03T13:43:30.6963103Z Removing SSH command configuration
+2026-12-03T13:43:30.6971472Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:43:30.7197349Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T13:43:31.1246012Z Removing HTTP extra header
+2026-12-03T13:43:31.1254335Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:43:31.1484951Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T13:43:31.5478451Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:43:31.5485438Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:43:31.5681423Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git.path
+2026-12-03T13:43:31.5682090Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git/worktrees/*.path
+2026-12-03T13:43:31.5682608Z includeif.gitdir:/github/workspace/qualified-application/.git.path
+2026-12-03T13:43:31.5683048Z includeif.gitdir:/github/workspace/qualified-application/.git/worktrees/*.path
+2026-12-03T13:43:31.5710172Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git.path
+2026-12-03T13:43:31.5904388Z D:\a\_temp\git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:31.5932756Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git.path D\:\\a\\_temp\\git\-credentials\-41ec662d\-69d4\-4634\-bf27\-e034a23dd6c2\.config
+2026-12-03T13:43:31.6153463Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git/worktrees/*.path
+2026-12-03T13:43:31.6345136Z D:\a\_temp\git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:31.6373337Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualified-application/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-41ec662d\-69d4\-4634\-bf27\-e034a23dd6c2\.config
+2026-12-03T13:43:31.6604585Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualified-application/.git.path
+2026-12-03T13:43:31.6798157Z /github/runner_temp/git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:31.6828853Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualified-application/.git.path \/github\/runner_temp\/git\-credentials\-41ec662d\-69d4\-4634\-bf27\-e034a23dd6c2\.config
+2026-12-03T13:43:31.7114956Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualified-application/.git/worktrees/*.path
+2026-12-03T13:43:31.7305132Z /github/runner_temp/git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config
+2026-12-03T13:43:31.7332928Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualified-application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-41ec662d\-69d4\-4634\-bf27\-e034a23dd6c2\.config
+2026-12-03T13:43:31.7550205Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T13:43:32.1589822Z Removing credentials config 'D:\a\_temp\git-credentials-41ec662d-69d4-4634-bf27-e034a23dd6c2.config'
+2026-12-03T13:43:32.1599240Z ##[endgroup]
+2026-12-03T13:43:32.1829373Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-03T13:43:32.1829916Z with:
+2026-12-03T13:43:32.1830199Z   name: res14-owner-local-package-evidence-dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:32.1830522Z   path: qualified-evidence
+2026-12-03T13:43:32.1830684Z   run-id: 47107258303
+2026-12-03T13:43:32.1832708Z   github-token: ***
+2026-12-03T13:43:32.1832867Z   merge-multiple: false
+2026-12-03T13:43:32.1833050Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:43:32.1833239Z env:
+2026-12-03T13:43:32.1833420Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:32.1833662Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:32.1833826Z   PYTHONUTF8: 1
+2026-12-03T13:43:32.1833973Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:32.1834127Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:32.1834302Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:32.1834494Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:32.1834674Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:32.1834826Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:32.1834966Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:32.1835144Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:32.1835441Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:32.1835745Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:32.1836020Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:32.1836293Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:32.1836497Z ##[endgroup]
+2026-12-03T13:43:32.3095046Z Downloading single artifact
+2026-12-03T13:43:32.3160310Z (node:5196) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T13:43:32.3160937Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T13:43:32.3708990Z (node:5196) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T13:43:32.7592592Z Preparing to download the following artifacts:
+2026-12-03T13:43:32.7593251Z - res14-owner-local-package-evidence-dd8a0e0cb69b77332df775fb854232e89c971c67 (ID: 15723432404, Size: 3304623, Expected Digest: sha256:117d85cb2233ef112e5b24af36554e02feb0390952ad097cba79e833c802514e)
+2026-12-03T13:43:32.7618948Z Downloading artifact '15723432404' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-03T13:43:33.1505912Z Redirecting to blob download url: https://productionresultssa1.blob.core.windows.net/actions-results/3ba405ea-9c73-8fa7-8514-e7ed70298209/workflow-job-run-c6bc8460-3a6e-5b87-9490-782965b8cd0f/artifacts/f04cbdff61bbd8d080275b27d383235e40db1fd04942e23f86e507eb855770fb.zip
+2026-12-03T13:43:33.1506957Z Starting download of artifact to: D:\a\AudioTacticalFPS\AudioTacticalFPS\qualified-evidence
+2026-12-03T13:43:33.3058527Z (node:5196) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-03T13:43:33.5520295Z SHA256 digest of downloaded artifact is 117d85cb2233ef112e5b24af36554e02feb0390952ad097cba79e833c802514e
+2026-12-03T13:43:33.5520766Z Artifact download completed successfully.
+2026-12-03T13:43:33.5520994Z Total of 1 artifact(s) downloaded
+2026-12-03T13:43:33.5526809Z Download artifact has finished successfully
+2026-12-03T13:43:33.5773509Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T13:43:33.5774067Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T13:43:33.5774386Z [36;1m$application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application'[0m
+2026-12-03T13:43:33.5774764Z [36;1m$bootstrap = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source'[0m
+2026-12-03T13:43:33.5775577Z [36;1mif ((git -C $application rev-parse HEAD).Trim() -cne $env:APPLICATION_SHA -or (git -C $bootstrap rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'A source checkout differs from its selected commit.' }[0m
+2026-12-03T13:43:33.5776606Z [36;1m$tools = Get-Content -LiteralPath (Join-Path $bootstrap 'carr-library/packaging/owner-bootstrap-tools.json') -Raw | ConvertFrom-Json[0m
+2026-12-03T13:43:33.5777219Z [36;1m$buildLock = Join-Path $env:RUNNER_TEMP 'owner-builder.lock'[0m
+2026-12-03T13:43:33.5777766Z [36;1m[IO.File]::WriteAllText($buildLock, $tools.packaging.requirement + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))[0m
+2026-12-03T13:43:33.5778329Z [36;1mpython -m pip install --no-deps --only-binary=:all: --require-hashes -r $buildLock[0m
+2026-12-03T13:43:33.5778700Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:33.5779208Z [36;1m$pin = (Get-Content -LiteralPath (Join-Path $application 'carr-library/packaging/windows-python.json') -Raw | ConvertFrom-Json).download[0m
+2026-12-03T13:43:33.5779964Z [36;1m$archive = Join-Path $env:RUNNER_TEMP 'owner-python.tar.gz'[0m
+2026-12-03T13:43:33.5780760Z [36;1m& (Join-Path $env:SystemRoot 'System32/curl.exe') -q --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 300 --max-filesize 536870912 --output $archive $pin.url[0m
+2026-12-03T13:43:33.5781711Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:33.5782235Z [36;1mif ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned local Python archive differs.' }[0m
+2026-12-03T13:43:33.5783079Z [36;1m$wheels = @(Get-ChildItem -LiteralPath qualified-evidence -Filter 'universal_research_library-*-py3-none-any.whl' -File)[0m
+2026-12-03T13:43:33.5783658Z [36;1mif ($wheels.Count -ne 1) { throw 'Expected one first-party qualified wheel.' }[0m
+2026-12-03T13:43:33.5784044Z [36;1m$package = Join-Path $env:GITHUB_WORKSPACE 'owner-package'[0m
+2026-12-03T13:43:33.5785213Z [36;1mpython -B (Join-Path $bootstrap 'carr-library/packaging/build_owner_bootstrap.py') --application-repository $application --source-commit $env:APPLICATION_SHA --wheel $wheels[0].FullName --evidence (Join-Path $env:GITHUB_WORKSPACE 'qualified-evidence') --python-archive $archive --output $package 2>&1 | Tee-Object bootstrap-results/generator.txt[0m
+2026-12-03T13:43:33.5786275Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:33.5787691Z [36;1mGet-ChildItem -LiteralPath $package -File | ForEach-Object { [ordered]@{ name=$_.Name; bytes=$_.Length; sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() } } | ConvertTo-Json | Set-Content bootstrap-results/package-before.json -Encoding utf8[0m
+2026-12-03T13:43:33.5819628Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:33.5819898Z env:
+2026-12-03T13:43:33.5820107Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:33.5820372Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:33.5820558Z   PYTHONUTF8: 1
+2026-12-03T13:43:33.5820703Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:33.5821134Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:33.5821333Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:33.5821512Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:33.5821671Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:33.5821847Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:33.5822008Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:33.5822216Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:33.5824208Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:33.5824764Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:33.5825081Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:33.5825386Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:33.5825629Z ##[endgroup]
+2026-12-03T13:43:34.7837920Z Requirement already satisfied: packaging==26.4 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (from -r D:\a\_temp\owner-builder.lock (line 1)) (26.4)
+2026-12-03T13:43:47.9650510Z {
+2026-12-03T13:43:47.9653739Z   "schema": 1,
+2026-12-03T13:43:47.9655273Z   "status": "PREPARED_FOR_BOOTSTRAP_QUALIFICATION",
+2026-12-03T13:43:47.9656893Z   "source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+2026-12-03T13:43:47.9658741Z   "bootstrap_source_commit": "95152916283d8e31bffe38d33904031b058c2bd9",
+2026-12-03T13:43:47.9659505Z   "recipe_sha256": "a3fe79ab191da139b5f5b26870be8b04363c0683e817b8fe7f755d1eb1e891c7",
+2026-12-03T13:43:47.9661587Z   "output": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\owner-package",
+2026-12-03T13:43:47.9663190Z   "first_party_wheel_sha256": "19fed668440097220f67cec6691709058f99b0caf82e5551161abb1633631150",
+2026-12-03T13:43:47.9664361Z   "native_runtime_transfer": false,
+2026-12-03T13:43:47.9665932Z   "actual_windows_bootstrap": "NOT_RUN"
+2026-12-03T13:43:47.9667023Z }
+2026-12-03T13:43:48.0203818Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T13:43:48.0204198Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T13:43:48.0204520Z [36;1m$env:RESONANCE_OWNER_OUTPUT = Join-Path $env:RUNNER_TEMP 'Resonance Owner Application Ω'[0m
+2026-12-03T13:43:48.0204906Z [36;1m$env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'Резонанс Owner Profile Ω'[0m
+2026-12-03T13:43:48.0205215Z [36;1m$env:TEMP = Join-Path $env:RUNNER_TEMP 'resonance-owner-temp'[0m
+2026-12-03T13:43:48.0205450Z [36;1m$env:TMP = $env:TEMP[0m
+2026-12-03T13:43:48.0205694Z [36;1mNew-Item -ItemType Directory $env:LOCALAPPDATA, $env:TEMP | Out-Null[0m
+2026-12-03T13:43:48.0205952Z [36;1m$preserve = @'[0m
+2026-12-03T13:43:48.0206105Z [36;1mimport json, os, pathlib[0m
+2026-12-03T13:43:48.0206327Z [36;1mfrom platformdirs import user_config_path, user_data_path[0m
+2026-12-03T13:43:48.0206684Z [36;1mlibrary = user_data_path('Universal Research Library', appauthor=False, roaming=False)[0m
+2026-12-03T13:43:48.0207172Z [36;1msettings = user_config_path('Universal Research Library', appauthor=False, roaming=False) / 'settings.json'[0m
+2026-12-03T13:43:48.0207551Z [36;1mregistry = library / 'state/audio/engines.json'[0m
+2026-12-03T13:43:48.0207762Z [36;1massert library.is_absolute()[0m
+2026-12-03T13:43:48.0207988Z [36;1mif os.path.lexists(settings) or os.path.lexists(registry):[0m
+2026-12-03T13:43:48.0208410Z [36;1m    raise AssertionError('The pre-install preservation fixture requires an untouched default library and saved selection.')[0m
+2026-12-03T13:43:48.0208808Z [36;1mregistry.parent.mkdir(parents=True)[0m
+2026-12-03T13:43:48.0209092Z [36;1mrow = dict(id='1'*32, name='Synthetic pre-existing disabled choice', engine='piper',[0m
+2026-12-03T13:43:48.0209483Z [36;1m           manifest_path=str(library.parent/'inert-existing-runtime'/'manifest.json'),[0m
+2026-12-03T13:43:48.0209783Z [36;1m           manifest_sha256='2'*64, enabled=False)[0m
+2026-12-03T13:43:48.0209998Z [36;1mwith registry.open('xb') as stream:[0m
+2026-12-03T13:43:48.0210324Z [36;1m    stream.write((json.dumps(dict(schema=2, library_root=str(library), profiles=[row]))+'\n').encode())[0m
+2026-12-03T13:43:48.0210790Z [36;1mpathlib.Path('bootstrap-results/prior-profile.json').write_bytes((json.dumps(row)+'\n').encode())[0m
+2026-12-03T13:43:48.0211115Z [36;1minfo = library.stat()[0m
+2026-12-03T13:43:48.0211384Z [36;1mfixture = dict(library=str(library), preferences=str(settings), profile_id=row['id'],[0m
+2026-12-03T13:43:48.0211761Z [36;1m               saved_selection='ABSENT', library_identity=[info.st_dev, info.st_ino])[0m
+2026-12-03T13:43:48.0212207Z [36;1mpathlib.Path('bootstrap-results/prior-profile-location.json').write_bytes((json.dumps(fixture)+'\n').encode())[0m
+2026-12-03T13:43:48.0212570Z [36;1mprint(json.dumps(fixture))[0m
+2026-12-03T13:43:48.0212731Z [36;1m'@[0m
+2026-12-03T13:43:48.0212866Z [36;1mpython -B -c $preserve[0m
+2026-12-03T13:43:48.0213109Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:48.0213553Z [36;1mRemove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue[0m
+2026-12-03T13:43:48.0213902Z [36;1m$env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot[0m
+2026-12-03T13:43:48.0214178Z [36;1mPush-Location owner-package[0m
+2026-12-03T13:43:48.0214348Z [36;1mtry {[0m
+2026-12-03T13:43:48.0214771Z [36;1m  & (Join-Path $env:SystemRoot 'System32/cmd.exe') /d /c '.\SetupResonance.cmd' --yes 2>&1 | Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-cmd.txt')[0m
+2026-12-03T13:43:48.0215268Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:48.0215487Z [36;1m} finally { Pop-Location }[0m
+2026-12-03T13:43:48.0215935Z [36;1mif (!(Test-Path -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -PathType Leaf)) { throw 'Owner setup did not publish its local completion receipt.' }[0m
+2026-12-03T13:43:48.0217535Z [36;1mCopy-Item -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -Destination bootstrap-results/owner-installation.json[0m
+2026-12-03T13:43:48.0218230Z [36;1m$ownerReceipt = Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-installation.json') -Raw -Encoding UTF8 | ConvertFrom-Json[0m
+2026-12-03T13:43:48.0218785Z [36;1m$shortcutReceipt = $env:RESONANCE_OWNER_OUTPUT + '-shortcut.json'[0m
+2026-12-03T13:43:48.0219243Z [36;1mif (!(Test-Path -LiteralPath $shortcutReceipt -PathType Leaf)) { throw 'The owner CMD did not publish its Start Menu receipt.' }[0m
+2026-12-03T13:43:48.0219776Z [36;1mCopy-Item -LiteralPath $shortcutReceipt -Destination bootstrap-results/start-menu-shortcut.json[0m
+2026-12-03T13:43:48.0220248Z [36;1m$shortcut = Get-Content -LiteralPath $shortcutReceipt -Raw -Encoding UTF8 | ConvertFrom-Json[0m
+2026-12-03T13:43:48.0220660Z [36;1m$programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)[0m
+2026-12-03T13:43:48.0221490Z [36;1mif ($shortcut.status -ne 'CREATED' -or $shortcut.source_commit -cne $env:APPLICATION_SHA -or $shortcut.launcher -ine $ownerReceipt.launcher -or $shortcut.launcher_sha256 -cne $ownerReceipt.launcher_sha256) { throw 'The Start Menu receipt differs from this owner installation.' }[0m
+2026-12-03T13:43:48.0222698Z [36;1mif ([IO.Path]::GetDirectoryName($shortcut.shortcut) -ine $programs -or [IO.Path]::GetExtension($shortcut.shortcut) -ine '.lnk' -or !(Test-Path -LiteralPath $shortcut.shortcut -PathType Leaf)) { throw 'The shortcut is not in the actual per-user Programs folder.' }[0m
+2026-12-03T13:43:48.0223696Z [36;1mif ([IO.Path]::GetFileNameWithoutExtension($shortcut.shortcut) -cne 'Резонанс (Resonance)') { throw 'The fresh installation shortcut must have the ordinary product name.' }[0m
+2026-12-03T13:43:48.0224161Z [36;1m$readShortcut = @'[0m
+2026-12-03T13:43:48.0224346Z [36;1mimport importlib.util, json, pathlib, sys[0m
+2026-12-03T13:43:48.0224571Z [36;1mpath = pathlib.Path(sys.argv[1]).absolute()[0m
+2026-12-03T13:43:48.0224858Z [36;1mspec = importlib.util.spec_from_file_location('owner_shortcut_reader', path)[0m
+2026-12-03T13:43:48.0225153Z [36;1mhelper = importlib.util.module_from_spec(spec)[0m
+2026-12-03T13:43:48.0225425Z [36;1mexec(compile(path.read_bytes(), str(path), 'exec'), helper.__dict__)[0m
+2026-12-03T13:43:48.0225685Z [36;1mhelper._admit(path.parent)[0m
+2026-12-03T13:43:48.0225990Z [36;1mprint(json.dumps(helper._read_windows_shortcut(pathlib.Path(sys.argv[2])), ensure_ascii=False))[0m
+2026-12-03T13:43:48.0226288Z [36;1m'@[0m
+2026-12-03T13:43:48.0226521Z [36;1m$shortcutPython = Join-Path $env:RESONANCE_OWNER_OUTPUT '.venv/Scripts/python.exe'[0m
+2026-12-03T13:43:48.0227406Z [36;1m$nativeShortcut = & $shortcutPython -I -B -X utf8 -c $readShortcut (Join-Path $env:GITHUB_WORKSPACE 'owner-package/setup_owner.py') $shortcut.shortcut[0m
+2026-12-03T13:43:48.0227908Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:43:48.0228200Z [36;1m$resolved = $nativeShortcut | ConvertFrom-Json[0m
+2026-12-03T13:43:48.0229111Z [36;1mif ($resolved.TargetPath -ine $ownerReceipt.launcher -or $resolved.WorkingDirectory -ine [IO.Path]::GetDirectoryName($ownerReceipt.launcher) -or $resolved.Arguments -ne '') { throw 'The actual Start Menu shortcut does not resolve to the exact model-enabled launcher.' }[0m
+2026-12-03T13:43:48.0230429Z [36;1m[ordered]@{ status='PASS'; source_commit=$env:APPLICATION_SHA; shortcut=$shortcut.shortcut; target=$resolved.TargetPath; working_directory=$resolved.WorkingDirectory; known_programs=$programs } | ConvertTo-Json | Set-Content bootstrap-results/start-menu-validation.json -Encoding utf8[0m
+2026-12-03T13:43:48.0231404Z [36;1m"OWNER_APPLICATION=$env:RESONANCE_OWNER_OUTPUT" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T13:43:48.0232002Z [36;1m"OWNER_PROFILE=$env:LOCALAPPDATA" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T13:43:48.0256360Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:43:48.0257037Z env:
+2026-12-03T13:43:48.0257237Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:43:48.0257462Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:43:48.0257620Z   PYTHONUTF8: 1
+2026-12-03T13:43:48.0257759Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:43:48.0257914Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:43:48.0258071Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:43:48.0258235Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:43:48.0258463Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:48.0258630Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:43:48.0258777Z   DO_NOT_TRACK: 1
+2026-12-03T13:43:48.0258966Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:48.0259267Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:43:48.0259564Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:48.0259839Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:48.0260108Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:43:48.0260334Z ##[endgroup]
+2026-12-03T13:43:48.2779013Z {"library": "C:\\Users\\runneradmin\\AppData\\Local\\Universal Research Library", "preferences": "C:\\Users\\runneradmin\\AppData\\Local\\Universal Research Library\\settings.json", "profile_id": "11111111111111111111111111111111", "saved_selection": "ABSENT", "library_identity": [2695480082, 4503599627489097]}
+2026-12-03T13:43:48.6104917Z Резонанс: встановлення на цьому пристрої. Потрібні інтернет і 4 ГіБ вільного місця.
+2026-12-03T13:43:48.6108889Z Завантаження: точні Python, Git, бібліотеки, OCR, Windows runtime, FFmpeg, Piper і українська модель CC0 і MiniLM для пошуку (Apache-2.0). Поточні програми й документи залишаться на місці.
+2026-12-03T13:43:48.6330857Z 1/9. Завантажуємо й перевіряємо Python.
+2026-12-03T13:43:50.1171501Z 2/9. Готуємо тимчасовий інструмент перевірки джерел.
+2026-12-03T13:43:54.9685163Z 3/9. Завантажуємо точні компоненти підготовки.
+2026-12-03T13:43:57.3678622Z 4/9. Готуємо програму та OCR за перевіреним інвентарем.
+2026-12-03T13:45:58.3787054Z 5/9. Готуємо локальні Windows-бібліотеки.
+2026-12-03T13:46:17.2558672Z 6/9. Встановлюємо та перевіряємо програму.
+2026-12-03T13:46:39.4591659Z 7/9. Готуємо локальний FFmpeg для студії й плеєра.
+2026-12-03T13:46:56.2007256Z 8/9. Готуємо три українські голоси Piper.
+2026-12-03T13:47:38.8495595Z 9/9. Готуємо локальну модель змістового пошуку MiniLM.
+2026-12-03T13:48:25.1492999Z Готово. Запуск програми:
+2026-12-03T13:48:25.1498690Z D:\a\_temp\Resonance Owner Application Ω-start.cmd
+2026-12-03T13:48:27.0068509Z Для наступного запуску знайдіть Резонанс у меню Пуск.
+2026-12-03T13:48:28.5710213Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T13:48:28.5710834Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T13:48:28.5711128Z [36;1m$env:LOCALAPPDATA = $env:OWNER_PROFILE[0m
+2026-12-03T13:48:28.5711536Z [36;1mRemove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue[0m
+2026-12-03T13:48:28.5712036Z [36;1m$application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application/carr-library'[0m
+2026-12-03T13:48:28.5712680Z [36;1m$installed = Join-Path $env:OWNER_APPLICATION '.venv/Scripts/python.exe'[0m
+2026-12-03T13:48:28.5713436Z [36;1m& $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installer_launchers_smoke.py') --bundle $env:OWNER_APPLICATION 2>&1 | Tee-Object bootstrap-results/shipped-launchers.txt[0m
+2026-12-03T13:48:28.5714150Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:28.5715233Z [36;1m& $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installed_desktop_smoke.py') --bundle $env:OWNER_APPLICATION --source-commit $env:APPLICATION_SHA --report (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/installed-desktop.json') 2>&1 | Tee-Object bootstrap-results/installed-desktop.txt[0m
+2026-12-03T13:48:28.5716311Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:28.5716596Z [36;1m$code = @'[0m
+2026-12-03T13:48:28.5716863Z [36;1mimport hashlib, json, os, pathlib, sys, wave[0m
+2026-12-03T13:48:28.5717160Z [36;1mfrom dataclasses import asdict[0m
+2026-12-03T13:48:28.5717430Z [36;1mimport carr_library[0m
+2026-12-03T13:48:28.5717751Z [36;1mfrom carr_library.native_runtime import activate_bundled_runtime[0m
+2026-12-03T13:48:28.5718146Z [36;1mnative_handle = activate_bundled_runtime()[0m
+2026-12-03T13:48:28.5718458Z [36;1mfrom carr_library import preferences[0m
+2026-12-03T13:48:28.5718758Z [36;1mfrom carr_library.audio import runtime[0m
+2026-12-03T13:48:28.5719103Z [36;1mfrom carr_library.audio.capture_process import run_process[0m
+2026-12-03T13:48:28.5719515Z [36;1mfrom carr_library.audio.capture_types import AudioBudget[0m
+2026-12-03T13:48:28.5719915Z [36;1minstalled = pathlib.Path(sys.executable).resolve().parents[1][0m
+2026-12-03T13:48:28.5720297Z [36;1morigin = pathlib.Path(carr_library.__file__).resolve()[0m
+2026-12-03T13:48:28.5720673Z [36;1massert origin.is_relative_to(installed / 'Lib/site-packages')[0m
+2026-12-03T13:48:28.5721085Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-03T13:48:28.5721415Z [36;1massert 'CARR_FFMPEG' not in os.environ[0m
+2026-12-03T13:48:28.5721757Z [36;1massert preferences.selected_interface_language() == 'uk'[0m
+2026-12-03T13:48:28.5722116Z [36;1mselected = preferences.selected_audio_runtime()[0m
+2026-12-03T13:48:28.5722512Z [36;1massert selected is not None and not selected.is_relative_to(installed.parent)[0m
+2026-12-03T13:48:28.5722895Z [36;1mruntime.verify_runtime(selected)[0m
+2026-12-03T13:48:28.5723185Z [36;1mbinary = runtime.resolve_ffmpeg()[0m
+2026-12-03T13:48:28.5723471Z [36;1massert binary == selected / 'ffmpeg.exe'[0m
+2026-12-03T13:48:28.5723770Z [36;1mrecords = {}[0m
+2026-12-03T13:48:28.5724031Z [36;1mfor program in ('ffmpeg', 'ffplay', 'ffprobe'):[0m
+2026-12-03T13:48:28.5724403Z [36;1m    result = run_process([str(selected / (program + '.exe')), '-version'],[0m
+2026-12-03T13:48:28.5724851Z [36;1m        budget=AudioBudget(timeout=30, max_log_bytes=512*1024), owned_tree=True)[0m
+2026-12-03T13:48:28.5725329Z [36;1m    line = (result.stdout + result.stderr).decode('utf-8', 'replace').splitlines()[0][0m
+2026-12-03T13:48:28.5725768Z [36;1m    assert program + ' version ' + runtime.FFMPEG_VERSION in line[0m
+2026-12-03T13:48:28.5726100Z [36;1m    records[program] = line[0m
+2026-12-03T13:48:28.5726549Z [36;1mresult = run_process([str(binary), '-hide_banner', '-nostdin', '-f', 'lavfi',[0m
+2026-12-03T13:48:28.5727000Z [36;1m    '-i', 'sine=frequency=440:duration=0.1', '-f', 'null', '-'],[0m
+2026-12-03T13:48:28.5728891Z [36;1m    budget=AudioBudget(timeout=30, max_log_bytes=512*1024), owned_tree=True)[0m
+2026-12-03T13:48:28.5729347Z [36;1massert result.returncode == 0[0m
+2026-12-03T13:48:28.5729821Z [36;1mowner_receipt = json.loads(pathlib.Path('bootstrap-results/owner-installation.json').read_bytes())[0m
+2026-12-03T13:48:28.5730351Z [36;1mvoice_receipt = owner_receipt['ukrainian_voice'][0m
+2026-12-03T13:48:28.5730841Z [36;1massert voice_receipt['status'] == 'REGISTERED'[0m
+2026-12-03T13:48:28.5731219Z [36;1mcrt = voice_receipt['local_crt'][0m
+2026-12-03T13:48:28.5731735Z [36;1massert crt['status'] == 'PREPARED' and crt['adjacent_dlls'] == ['msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll'][0m
+2026-12-03T13:48:28.5732262Z [36;1mfrom carr_library import native_runtime[0m
+2026-12-03T13:48:28.5732617Z [36;1mvoice_root = pathlib.Path(crt['manifest']).parent[0m
+2026-12-03T13:48:28.5733002Z [36;1mexpected_dlls = dict(native_runtime.HOST_DLLS)[0m
+2026-12-03T13:48:28.5733423Z [36;1mexpected_dlls['msvcp140.dll'] = native_runtime.DLLS['msvcp140.dll'][1][0m
+2026-12-03T13:48:28.5733860Z [36;1mfor name, digest in expected_dlls.items():[0m
+2026-12-03T13:48:28.5734275Z [36;1m    assert hashlib.sha256((voice_root/name).read_bytes()).hexdigest() == digest[0m
+2026-12-03T13:48:28.5734917Z [36;1massert hashlib.sha256((voice_root/'manifest.json').read_bytes()).hexdigest() == crt['original_manifest_sha256'][0m
+2026-12-03T13:48:28.5735459Z [36;1mfrom carr_library.application import LibraryApp[0m
+2026-12-03T13:48:28.5735926Z [36;1mfrom carr_library.runtime_settings import EngineProfileStore, configured_voice_registry[0m
+2026-12-03T13:48:28.5736400Z [36;1mlibrary = pathlib.Path(voice_receipt['library'])[0m
+2026-12-03T13:48:28.5736974Z [36;1mfixture = json.loads(pathlib.Path('bootstrap-results/prior-profile-location.json').read_bytes())[0m
+2026-12-03T13:48:28.5737561Z [36;1massert fixture['saved_selection'] == 'ABSENT' and library.samefile(fixture['library'])[0m
+2026-12-03T13:48:28.5737983Z [36;1minfo = library.stat()[0m
+2026-12-03T13:48:28.5738307Z [36;1massert [info.st_dev, info.st_ino] == fixture['library_identity'][0m
+2026-12-03T13:48:28.5738660Z [36;1mapplication = LibraryApp(library)[0m
+2026-12-03T13:48:28.5738967Z [36;1mstore = EngineProfileStore(application.root)[0m
+2026-12-03T13:48:28.5739390Z [36;1mprior = json.loads(pathlib.Path('bootstrap-results/prior-profile.json').read_bytes())[0m
+2026-12-03T13:48:28.5739815Z [36;1massert prior['id'] == fixture['profile_id'][0m
+2026-12-03T13:48:28.5740164Z [36;1massert asdict(store.snapshot().profile(prior['id'])) == prior[0m
+2026-12-03T13:48:28.5740574Z [36;1mprofile = store.snapshot().profile(voice_receipt['profile_id'])[0m
+2026-12-03T13:48:28.5741063Z [36;1massert profile.manifest_sha256 == voice_receipt['manifest_sha256'] and profile.enabled[0m
+2026-12-03T13:48:28.5741517Z [36;1mregistry = configured_voice_registry(library, ffmpeg=binary)[0m
+2026-12-03T13:48:28.5741976Z [36;1mvoices = [v for v in registry.voices(refresh=True) if v.engine == 'local-' + profile.id][0m
+2026-12-03T13:48:28.5742454Z [36;1massert len(voices) == 3 and all(v.languages == ('uk-UA',) for v in voices)[0m
+2026-12-03T13:48:28.5742911Z [36;1msamples = pathlib.Path(os.environ['RUNNER_TEMP']) / 'Резонанс озвучення Ω'[0m
+2026-12-03T13:48:28.5743258Z [36;1msamples.mkdir()[0m
+2026-12-03T13:48:28.5743491Z [36;1mrendered = [][0m
+2026-12-03T13:48:28.5743758Z [36;1mfor index, voice in enumerate(voices):[0m
+2026-12-03T13:48:28.5744076Z [36;1m    target = samples / ('speaker-' + str(index) + '.wav')[0m
+2026-12-03T13:48:28.5744528Z [36;1m    registry.synthesize('Перевірка українського голосу.', target, voice=voice.id, language='uk-UA')[0m
+2026-12-03T13:48:28.5744957Z [36;1m    with wave.open(str(target), 'rb') as audio:[0m
+2026-12-03T13:48:28.5745384Z [36;1m        assert audio.getnframes() > 0 and audio.getnchannels() == 1 and audio.getsampwidth() == 2[0m
+2026-12-03T13:48:28.5746330Z [36;1m        rendered.append(dict(id=voice.id, frames=audio.getnframes(), rate=audio.getframerate(),[0m
+2026-12-03T13:48:28.5746827Z [36;1m                             sha256=hashlib.sha256(target.read_bytes()).hexdigest()))[0m
+2026-12-03T13:48:28.5747324Z [36;1massert asdict(store.snapshot().profile(prior['id'])) == prior[0m
+2026-12-03T13:48:28.5747742Z [36;1mrecord = dict(status='PASS', source_commit=os.environ['APPLICATION_SHA'],[0m
+2026-12-03T13:48:28.5748255Z [36;1m              installed_origin=str(origin), persistent_selection=str(selected),[0m
+2026-12-03T13:48:28.5748688Z [36;1m              interface_language=preferences.selected_interface_language(),[0m
+2026-12-03T13:48:28.5749135Z [36;1m              ukrainian_speakers=rendered, prior_voice_profile='PRESERVED_UNCHANGED',[0m
+2026-12-03T13:48:28.5749533Z [36;1m              adjacent_piper_dlls=expected_dlls,[0m
+2026-12-03T13:48:28.5749979Z [36;1m              versions=records, actual_synthetic_audio='PASS', physical_listening='NOT_RUN')[0m
+2026-12-03T13:48:28.5750575Z [36;1mpathlib.Path('bootstrap-results/installed-audio.json').write_bytes((json.dumps(record, indent=2) + '\n').encode())[0m
+2026-12-03T13:48:28.5751030Z [36;1m'@[0m
+2026-12-03T13:48:28.5751250Z [36;1m& $installed -I -B -X utf8 -c $code[0m
+2026-12-03T13:48:28.5751559Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:28.5786077Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:48:28.5786460Z env:
+2026-12-03T13:48:28.5786764Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:48:28.5787079Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:48:28.5787318Z   PYTHONUTF8: 1
+2026-12-03T13:48:28.5787522Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:48:28.5787741Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:48:28.5787976Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:48:28.5788208Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:48:28.5788419Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:48:28.5788649Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:48:28.5788878Z   DO_NOT_TRACK: 1
+2026-12-03T13:48:28.5789167Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:28.5789560Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:48:28.5789954Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:28.5790311Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:28.5790776Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:28.5791132Z   OWNER_APPLICATION: D:\a\_temp\Resonance Owner Application Ω
+2026-12-03T13:48:28.5791466Z   OWNER_PROFILE: D:\a\_temp\Резонанс Owner Profile Ω
+2026-12-03T13:48:28.5791744Z ##[endgroup]
+2026-12-03T13:48:33.8123662Z {"status":"PASS","checks":4,"cases":["ResearchLibrary.cmd: incomplete install rejected","CheckInstallation.cmd: incomplete install rejected","ResearchLibrary.cmd: completed install passed","CheckInstallation.cmd: completed install passed"],"nvda":"NOT_RUN"}
+2026-12-03T13:48:35.5720248Z {"status": "PASS", "source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67", "checks": ["real installed main entrypoint", "actual wxMSW event loop", "visible Ukrainian DesktopFrame and menus", "isolated SQLite data and preferences", "exact installed module origins and candidate bytes", "ordinary owned window shutdown", "main returned zero", "SQLite integrity"], "nvda": "NOT_RUN", "native_file_picker": "NOT_RUN", "physical_devices": "NOT_RUN", "manifest_sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b", "interpreter": "D:\\a\\_temp\\Resonance Owner Application \u03a9\\.venv\\Scripts\\python.exe", "window": {"close_requested": true, "destroy_event_id": -31994, "observed_destroy_ids": [-31994], "id": -31994, "hwnd": 196784, "owner_pid": 2912, "live_before_close": true, "main_return_code": 0, "shown": true, "destroy_event_seen": true, "live_after_main": false, "remaining_top_level_windows": 0}, "installed_modules": 265, "source_sha256": {"carr_library.offline_policy": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0", "carr_library": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25", "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a", "carr_library.__main__": "928d5bee70119869037b34a29403799a07661291cb04e32074a65afc50fbfd9b", "carr_library.data_paths": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1", "carr_library.preferences": "6c05bc805fe8d29f67f3a0985657149f935b8760ae04c7b77e3ff14c6c80ec7f", "carr_library.acquisition": "0e9f4679b7c45f3f76cf86ce7adb0b91fa28cf5cf2d3c6b774942e38d5c47977", "carr_library.acquisition.cli": "675aa97e6da1ee2f726abb230705e15ca2303c44565499e834a3d85f9aebf3cf", "carr_library.audio_cli": "26c4d287dd7d39e676ad1037aa1c9440b92788d99691559ef91ada0d061dbeaf", "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e", "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a", "carr_library.catalog._filetype.base": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f", "carr_library.catalog._filetype.archive": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3", "carr_library.catalog.office_archive": "46858ca6721ac0bc650e00dddbde47a1f0d05451c636e59603f3bea5c0a59593", "carr_library.catalog.intake": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72", "carr_library.catalog.membership": "d6fc090fc60a71023becea9ef7ce568302468a33dd39a72713a89cf4c58d30bb", "carr_library.catalog.read_views": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746", "carr_library.catalog.registration": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1", "carr_library.citations.anchors": "f36f7470025c6453607cbb1b87805c0e0c44e27af4d8555b037e9b206406bd60", "carr_library.citations.historical": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e", "carr_library.citations.text_attestation": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2", "carr_library.citations.pdf_review_attestation": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd", "carr_library.citations.printed_label_attestation": "55014b472cbc4bbefbd5f69bb18de8d820068649511f2dc77b8c0e4bbc3ccaab", "carr_library.extract.pinned_tessdata": "02bbfccd560d26c42acfeaf6f0f7798c4a0ec025cf0bc70d2964b9894f2a1735", "carr_library.audio": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f", "carr_library.audio.paths": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308", "carr_library.audio.jobs": "9e866cfd7bbfccf3386729b67bb2e80f2ff588bb4ea269f4e46eae4777bc490f", "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56", "carr_library.extract.ocr_runtime": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8", "carr_library.extract.ocr_process": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e", "carr_library.extract.ocr_model_catalog": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a", "carr_library.extract.language_manager": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f", "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581", "carr_library.storage.research_schema": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90", "carr_library.storage.academic_schema": "5778ff82886c7346c1a17581e31cba59329fd0e38891d815d6e4287df03475b2", "carr_library.storage.revisions": "7b9970da5e58ce2df1d2d04c4347bc150cedc49c7ac329c6f03de88a443d81cd", "carr_library.ingest.pipeline": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865", "carr_library.extract.document_formats": "96dcec60e3091c454607fbf0fb42bc80f4d1a16e4993436297ab62339737336c", "carr_library.ingest.retained_assets": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7", "carr_library.ingest.writer_guard": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c", "carr_library.reader.context": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9", "carr_library.research.topic_tree": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7", "carr_library.research.evidence_export": "248d65aa34169aef64c127c58cc88d3c1656b313b9051da133c1a5096b76a29a", "carr_library.research.anchored_export": "90bc77bc3a7966554dc1d260813dfeecc391aeedb35fc4074674b51a59c541d0", "carr_library.research.span_snapshot": "c35123a4688d08403f2bce6b5126b40a89970574c4aff77dcef25b39e6db0559", "carr_library.research.saved_evidence": "3af260abd9a6c69e3c2f8199162c85852bb06b95932c9f689a93f275ad9948ce", "carr_library.research.topic_search": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085", "carr_library.research.saved_topic_query": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e", "carr_library.search.literal": "a4d6ffc95dd405fec02ad847a8d335c31e5a52dc83fe06bfa1010de7cb5c69eb", "carr_library.search.thematic": "262340eab21d2fb9b2b620d74216b433134aae67f98eaadc5b87140b35e22f1b", "carr_library.application": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b", "carr_library.backup_files": "56865e367342a44c89b3822dadf7517fe2ad2da4054d6ba426910f3377e68af0", "carr_library.research.academic_library": "0d9061a8441e5fd245c2c847ce01d580abb2890179cd67915ccb9856a2c820a0", "carr_library.ui": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "carr_library.research.export_file": "ad529fec14e7f84eceab11919651184faabde2f758604e77a085adfe286b4fe4", "carr_library.ui.studio_dialog_language": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b", "carr_library.ui.export_destination": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952", "carr_library.ingest.streamed_text": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84", "carr_library.reader.source_file": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c", "carr_library.ui.source_launch": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d", "carr_library.citations.csl": "03407f5f78fbc2b4ff37aed4d21cd19c12336c7130a3ee571f1497276af26fcb", "carr_library.ui._vendor.wx_grid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "carr_library.ui._vendor.wx_grid.model": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace", "carr_library.ui.search_labels": "8cc28e5191909789c57a6e93004b9c69e855c2e5617a2c10c6c07ddad1fc6de7", "carr_library.ui.search_model": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73", "carr_library.ui._vendor.wx_grid.grid": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff", "carr_library.ui.search_panel": "158e6e0ec04f56cb63f74922a852aa908a242347078f55cdd88f95ddd1da8d88", "carr_library.ui.page_context_dialog": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6", "carr_library.ui.paged_search_panel": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9", "carr_library.ui.catalog_panel": "9782ca4502fcd9ee649ff8e9a14a550f0ed4b99829c3aec447fe475ea087e70e", "carr_library.ui.topic_panel": "babc00b200f0ac56d5fb14102f6fcdbf24fd931fa02fd96410a628a2ea98c9b9", "carr_library.ui.evidence_panel": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28", "carr_library.ui.scope_bindings": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8", "carr_library.ui.workspace_shell": "36c92e95caed1a8c84c2c505040fea2b6bc816511b0f1d80e0c7e4f151bf936f", "carr_library.ui.catalog_metadata_dialog": "5c685114241e00b16021a266f7239541d30a9abaf7b69c11c100401f67eba11f", "carr_library.ui.catalog_tools_dialog": "1c8f6571248c879f58faa08d50d62c7843a04f34060235dd9f6769523c5d48ce", "carr_library.ui.desktop_evidence_panel": "625b36c885e78f780f84de5cd784b6c06744d22d77da1b8ae879589949ca1f54", "carr_library.ui.research_actions": "a3dc3bc6189d0789c2f8a1f52b9eb0822145e58a06efc60a3ddc467e2d4f4678", "carr_library.ui.source_review": "f383f47ce12a8cd2caab657f33494322d9242ec7ef10a0b9d0cda0384b664185", "carr_library.research._vendor_rispy.config": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73", "carr_library.catalog._rispy_parser": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d", "carr_library.catalog.ris_preview": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf", "carr_library.catalog.reference_exchange": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf", "carr_library.ui.academic_actions": "30e091ba0c8edc34da8772c825f5756f6a6c41348d5fe5746980b86436cc8dae", "carr_library.ui.notebook_search": "e33db7cdad41674251e6f2d68d35d7b7df4cd56b805de297523afe247610782d", "carr_library.research.topic_literature_matrix": "5ca49d0bf68dbaba32e3a9569fe27aa5da07fd708715659dbf2cbc04e8f2f7cd", "carr_library.research.outline_export": "44c9791cce5b0dbcf3b17f17899eea56a1eb3d28697df57aecd613b2c275e11c", "carr_library.ui.literature_matrix": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5", "carr_library.ui.academic_tools": "be81814141d18320e2e316654e771085c0a72ddfb42efad9c84364c2ad36c7c3", "carr_library.reader.reading_state": "6d8aeba239c4e542c8d7b9d7686d57ae1d5352e7bb5594c87892cec2f6ac0f7b", "carr_library.reader.reading_desk": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f", "carr_library.ui.reading_desk": "65eeda218e073609ee09a56c0b02158f7628e7febbab638a566bd33676d6dbc7", "carr_library.catalog.insights": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc", "carr_library.ui.catalog_insights_actions": "3b84d199b7301b617d835126244f320c3884874e8485ec88a3228e0f404d9396", "carr_library.extract.epub_ordered": "716337dd7de8e64c2ea0e120fe147c653984bdfe2891c2723b143db446772f16", "carr_library.reader.ebook": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591", "carr_library.reader.ebook_contents": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d", "carr_library.ui.ebook_locale": "a83337c151896da6bafc6118d14ef9db85ee866295675437c14942b6b14488ec", "carr_library.ui.ebook_model": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461", "carr_library.ui.ebook_dialog": "aea57d98abbd24cd191a4f2d0199800a81b808fe6e908e5d767ca472c9d11686", "carr_library.ui.ebook_reader": "a7b08161c0a4e62d72fb3040e8cd6398b9cd190dce1378b5f94a5105b8f5d91d", "carr_library.ui.ebook_actions": "35d8ecec3bee5bbd336329593e00a4961695c4556b33ff0ffa63003be15f4af7", "carr_library.audio.models": "c45d55c3dc1d850af4b7d35b6859527758d176d030ef02b84d35be0dac991c16", "carr_library.audio.mp3_gapless": "06fc807c9de3b3d66c60a594d43a7060972e7bbdf1a187b0a8e15a1913185f11", "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb", "carr_library.audio.capture_process": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6", "carr_library.audio.ffmpeg": "d0e34b1ddc36948f739e16c29d4366c16770c16292a1189b26fc5f4875d5f725", "carr_library.audio.model_manifest": "0ac8cde5cc96dbb3dae29dea8df46c4812992e654ad6eedc78b158b8511de1e7", "carr_library.audio.playback": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23", "carr_library.audio.player": "966f98aaf3b91726c8b5dd1c73d7d264a81b71b2c171e91b3e7876c5bbf5cea7", "carr_library.operations.models": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6", "carr_library.operations._state": "e0930053ed5e38aa43bd3620e1258a53305ea4bfa39a98923b8cefac7df0153f", "carr_library.operations._locks": "6b2df1be2f194a7ec27157e46223243b0b9815959c0d978a9a43895411188b1e", "carr_library.operations.broker": "49f3ec1ef2125a1de2c35a5b9a68cdfedba4ade4f5b6d7b9f24353eb0297a8f8", "carr_library.operations.facade": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893", "carr_library.operations": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7", "carr_library.audio.runtime": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6", "carr_library.audio.playback_processing": "8206d3c3bc276e62544d6d81448003a587c8bf6db4e40eae761d2b8991129625", "carr_library.audio.publishing": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533", "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2", "carr_library.reader.media_overlay": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091", "carr_library.reader.publication_state": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815", "carr_library.ui.publication_labels": "96f0e31ea89a83705c27ed1fe72e752ebb795c9394b0cb4197ead63446465b4e", "carr_library.ui.media_overlay_dialog": "75f11b976c66c6bee5c3c80e91ab0a485e6eb9398a316d00259b60f98feb2d68", "carr_library.search.federated": "302056cff36df42f58dddcef0ee89c66e17194ff0dc48f0a9f39041fe188af9d", "carr_library.ui.federated_search": "7656e44b727200b8659e98b93b9597031286e440eb5d255dd11caff1de7abe1c", "carr_library.research.query_manager": "f92ef0c3a354499cac438a6012eaca74eb5d2d17bc0c6e41a5418e3d08ab03ca", "carr_library.ui.saved_search_labels": "01aa9237ddcf3e7192267c80aa62660244cf376ddfc67730041f0a0a47edcd7c", "carr_library.ui.query_manager": "b7c51f839f8f97217d265d28f0dd27a8a506fb69d9352282caa5eaff4ebecb02", "carr_library.reader.narration_text": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18", "carr_library.ui.studio_labels": "2039eff5ee5bbd8d270777b1bbefbddf6a5852e2b0591d2096da0e0d79af3d0b", "carr_library.audio.managed": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045", "carr_library.audio.studio_document": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414", "carr_library.ui.audio_studio": "b78a66b029644f4274a4b76c8757ff5b726f9f7043e55b64e76e490603ebbdc2", "carr_library.reader.legacy_reading": "cbbd321133c1656b732eeee6ab186f96c6aba4c421e3d0161524a091835e4501", "carr_library.reader.book_source": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e", "carr_library.audio.book_plan": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756", "carr_library.audio.book_batch": "6666648e03199c69458347f53df3fc898f9d9febb41ca4a1d866c415b4207748", "carr_library.audio.book_store": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07", "carr_library.audio.dordiai_discovery": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759", "carr_library.audio.engines": "8501454feafef5f3aebcfe00451ca318d00b5c982152639ca6a60c6e641caa23", "carr_library.audio.export_measurement": "ba69b039b910d2fab84ff4f1e072c9698682310d624e9dd78246cedbdc29efc0", "carr_library.audio.peak_guard": "ca31db270a4ae5d8e138da5dfa6d558fde296d9c8b4a5d110d2a025d4720554b", "carr_library.audio.production_markers": "9245df72ed08cfd556dc5c0c00734e949f06a3c2846ef6759b46e5649c69a492", "carr_library.audio.production": "715bdd4c79c0b171433fed303558e87a2088bfae7660085155612ca0e09e8e4b", "carr_library.audio.book_export": "0475d1db6ccfd487af38e098bdb6ff0e40237acdcdf98bbf03bb4b18f1f0e420", "carr_library.audio.book_audio": "03276803c3becb550fa38adf35e0b2bc22b4708ad9c505127a084ea0caaafa56", "carr_library.ui.book_batch_dialog": "47ee491ccd0cc6494ed3d1df806ecf759663f335e82fc9fe71e647508851edaa", "carr_library.audio.recording": "63066d79bd6a23ddec9650ab474960eebb50551a9c06815996e2290a741de611", "carr_library.progress": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4", "carr_library.progress_audio": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f", "carr_library.ui.progress_labels": "f532c38e59405a99b5cbcf3cdf7614cecba683d9dfab24b6b13031e370ff4409", "carr_library.ui.operation_progress": "77801eb93b811505db06f29cad641d6514f46cf66e2b188fe652ead05d4f5d1a", "carr_library.ui.recording_dialog": "538ba6670f50bb1a4f6958fb92ca6b199020d6f10e0b9c544b38e50d961c3052", "carr_library.providers": "913b0657ea2b048da9450eb7db7940c938d29bab93dbca6cc6d947c86ef170ad", "carr_library.ui.api_connections": "4a1b1059acf8e61da033275aca93211807e3a271d8a8e6b7dfa0e60b8fa594cf", "carr_library.ui.acquisition_labels": "7156e99c6cc68f488f9a50b5ea624a63d32d218290584b9fbb8505b115ba5a9c", "carr_library.ui.acquisition_dialog": "fecef20508f9cea973e84256e8a6b0583daa39ae050f3fb31d46889adf3805f4", "carr_library.ui.assistant_dialog": "4256cb54f4b1f87525c8f69f3a7acb7beed44e20b7e516bee9d8c15bf9c3e5ab", "carr_library.ui.portable_sync": "3c560106c555420ae07600ab7d147c9cbd9e3fe4eaa1afe01ba846587bee1eb8", "carr_library.ingest.restore": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d", "carr_library.ingest.bundle": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008", "carr_library.ingest.catalog_asset_copy": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0", "carr_library.backup_capacity": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5", "carr_library.audio.cleanup": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e", "carr_library.audio.voice_profiles": "884bd78f2665977b57f925501bcc19aec2674ef90fc9811035d49c0d0fa16382", "carr_library.audio.voice_profile_backup": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725", "carr_library.backup_legacy_state": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8", "carr_library.audio.legacy_playlist_state": "41ced6e132599cf3264d75e18e26e5b4917e7b52a0c009de944a45bc648deefa", "carr_library.backup_historical": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa", "carr_library.legacy_transcription_values": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81", "carr_library.legacy_transcription_schema": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4", "carr_library.legacy_transcription": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54", "carr_library.operations.policy_backup": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c", "carr_library.audio.recording_backup": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4", "carr_library.audio.media_types": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9", "carr_library.audio.media_worker": "e5fd89fad3f6cda43e0863046f0199a025db301d0d4e34f858bfa37e093a93c7", "carr_library.audio.media_conversion": "01b6eb0e4f630d335c15a93ace42b6119e2fa6a8109dcb56a2fbb4ef49d2cf82", "carr_library.audio.media_backup": "9b7d752ccc9024aed3358ea49acb8eb3d1a66b44ae84729286d0e3358df871a8", "carr_library.storage.schema_identity": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0", "carr_library.reader.appearance": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2", "carr_library.operations.admission": "bd1fa54fcc3a29c661af1ecdf00b9e2c50183b2cb27fd0885f4cd1be47700627", "carr_library.reader.language_routing": "e80ab51927f238c6d05a5d9dd05b404526f82006b89c25faf019dc96714cebe2", "carr_library.reader.live_speech": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8", "carr_library.reader.narration": "26ae0829f7aa07b5bea1d496c48a60cc7b0b14ddf0e38e9bafbcb1905ccf36dd", "carr_library.keybindings": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6", "carr_library.ui.command_registry": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015", "carr_library.keyboard_preferences": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b", "carr_library.legacy_ui_preferences": "869d39d0758cda2a6364170d145bfb5866d08e8b550ea87c015991cab8c60c7b", "carr_library.evidence_drafts": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab", "carr_library.assistant.models": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40", "carr_library.assistant.planner": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94", "carr_library.assistant.backup_receipt": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336", "carr_library.assistant.local_tools": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d", "carr_library.assistant.schedule_model": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e", "carr_library.assistant.validation": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004", "carr_library.assistant.state": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec", "carr_library.assistant.service": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14", "carr_library.assistant": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f", "carr_library.assistant.templates": "9ec2f805189b48c3d6008d6b89a5e1294adfe311f1636b4301934520f0c68e63", "carr_library.assistant.snapshots": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051", "carr_library.library_backup": "819452e18942db6c799e32d38b21f511cc33ed3f508358454fec0ba1015787e0", "carr_library.ingest.batch_scan": "cb4099d60b9811c97191b4d7c90a31813974b1e733b2828ca67ca275c695713d", "carr_library.ingest.worker": "00d76afe2317130ab2b339ec1e39d480e09c95d03298bfff4556f0f69569df18", "carr_library.ingest.batches": "cc85b231b1360875774f869f1de46980b3c68537e294271d8fb525d682cc567e", "carr_library.ingest.source_profiles": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b", "carr_library.pending_backup": "725eec3aed432257d3eb533b6a0c96048e0e3963831199bcd63874206433e440", "carr_library.file_publication": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3", "carr_library.sync": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9", "carr_library.sync.vault": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861", "carr_library.incremental_backup": "c6a2ab58cae52ad7deea327eb71e78f6c76c60f37b7355f8de3a180ea4f72aea", "carr_library.ui.backup_dialog_labels": "8c6e7b2bff05f3f6fcfed80e1170c69a1a171cd8b42f7eb131de39e681aee7c9", "carr_library.ui.incremental_backup_dialog": "25483620249b4f2c8a786d08b960c5804388d161c38f4fba60608203ccff1b4f", "carr_library.language_qualification.catalog": "55185c16306043843d0be8876bef83b95e4b9196c68d521bc4656456acfd8161", "carr_library.language_qualification": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955", "carr_library.ui.language_matrix_labels": "05384177d78512e706523e8c5febd63e608721bd426016adb68a94f49a01a44e", "carr_library.ui.language_matrix": "5e99ee32821a7f973c1bf39b0fa219953ec533c753144bfee8a8b415250fcb33", "carr_library.assistant.translation_state": "a04f4d68cbfb11ec490129095215bebf71639a68299d2c162484550437d70723", "carr_library.assistant.translation_structure": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3", "carr_library.assistant.translation": "d99b2fa505c7f3aec2b015f074b509a8b0353f511c1eb94eae01fb47ceab6833", "carr_library.ui.translation_labels": "02dc050ca2bb2f0c09f7b4384f1ab9eab41b905fd27afd5559424a792e602743", "carr_library.ui.translation_dialog": "ea5971b4ec120a7f4d1772fe1449edd9bd043c75ad5ff5baf8eaeb29949531cc", "carr_library.conversion.models": "b59cc89a5363304c2490fc2e3cbad7eacc271b41b7bcc7b3134b4fe063c57384", "carr_library.conversion.office_profile": "659887801d35fafa5e2971018cc44c791375be2ae62d097095b625f1efe824f1", "carr_library.conversion.office": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde", "carr_library.conversion.calibre": "0d5229a9b5ac2fb4ada279fb42a313f5c680b29bfd6a1714b2c798781f4e3219", "carr_library.conversion.capabilities": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80", "carr_library.conversion.service": "214db9a8063ee7d99baf196cb09605072f698d8fda238c71e03f12c4b71f5212", "carr_library.conversion": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f", "carr_library.ui.document_conversion": "9e747ec66991cc01f83a1f34caa4b3ca499d6f1751d359532a93a26d893a654c", "carr_library.transcription_receipt": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e", "carr_library.transcription_state": "6bb23073f4d69916f9a51d724c347fd6a4a563b5fc93d937a26e474da11c14d0", "carr_library.transcription_service": "91e8c7adca01c13d9a96ad4b792a9128c154d9607d447d8dc92d3a70796c86de", "carr_library.ui.transcription_dialog": "c7f908335bcbb1d02659fe55c3a9e05bfbf6faf32f659d69847a13b6e4b80971", "carr_library.ui.media_conversion": "c8a43cfbd04091753077ff8ff025140f0cbd1008c001ba74fde197b129129488", "carr_library.runtime_settings": "3e769cff827511fb0a0b0c366a5b178bff80c57d350975fa50ae7219bebbdc42", "carr_library.ui.engine_settings_labels": "8bbca92b58d1b420d175d0234e00b192d9c637ce16563c4825bab22f6a8c7b35", "carr_library.ui.engine_settings": "7eadab27e716aee23f5f361e7d8e82169c26eb8a57829112614f52cccf9bcd44", "carr_library.ui.operations_labels": "601b7c453a99b52222a50bcd3c6603788f0596d6f9f253f5c343ce816af8ddee", "carr_library.ui.operations_dialog": "c28e9d19209e06c2e2fa1c73d1a8d1d124e5d83b794b092ff83921339a6b6b74", "carr_library.ui.narration_editor": "7938ede6fef2a698e958667b808c5a96570421c247c059a7a302b9fb5fe5c95a", "carr_library.ui.reading_import": "e27d79bd5b88161ef6710f39acc02ed6b23f43b957b270c89cb472e56c4aea21", "carr_library.security": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f", "carr_library.delivery_contract": "436b48ec584f7a9554d5fa7ce35fa4d4d48bc44a7ef5245a4b772137f275d4be", "carr_library.security._files": "9033bc64aa1541afe8f6e40d7bf7bdba136ef2d07e61023f64a51f8f7da989cd", "carr_library.security.credentials": "4c5961bb5e012ea13fe7e2cdd38c9e9a088f4610cde4140ce38f8ecf67b01ff9", "carr_library.security.anchors": "d422bde50316f8ea4eacbc8cb138d77803b3708fdfa722a7a3817bdbc112445c", "carr_library.security.entitlements": "1b0ab8374d667c6d742acb3848f4606fe150fdaaab02d9ee8c0cb658ebc8ba79", "carr_library.security.boundary": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec", "carr_library.security.updates": "f0e830ae5d0b5e133f38e579a45f1fe875060219675032057496064a97d226af", "carr_library.security.controller": "0ecc23fbae2e033595ceae7af9334566d9054115eb8f9a5cc34bf2e045955d5e", "carr_library.security.refresh": "e6303372e263de5c778133b8b3998f8bdade685ddec036b333627c058f5da3f4", "carr_library.ui.builtin_keyboard_commands": "a4b92618a143f40bcc06049d89655cf232a50d1dd132cd2bbe25288e21a5a786", "carr_library.ui.menu_localization": "9fdf58925471a1c5d6b83715ad612b6ba75dbcf0d0b4076440d49bdf1eec8d62", "carr_library.ui.keyboard_labels": "639c6139c604e40763f93061b5e1a0989f7d7489aae3b40f3dee52afe79d72d3", "carr_library.ui.keyboard_settings": "730b7cfe6e7e97b13d0fccc63a75b1e62f52042d45e7c3da343d06e1b8b26e8d", "carr_library.ui.trust_status": "fae3d81eced64b4ad729a23023edbfb8d550398dcbfa7a49a50c121ffe0eca9e", "carr_library.ui.desktop_app": "3fe1a8dc0881e0cefd9d1b52ace99c073e9fb34fe183dedf4487456773f0fc86", "carr_library.research.bibliography_file": "d1595d4c39d6c25ccae43523a334c151dc5b106e8784cd7d4ae735d9386622ec", "carr_library.catalog.ris_apply": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203", "carr_library.ui.bibliography_import": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b", "carr_library.catalog.quality": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab", "carr_library.ui.catalog_quality": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7", "carr_library.ui.productivity": "54acc155afd45d18007c7bdabd9921b84b364cfc706023f73cdf916d252682ab", "carr_library.ui.save_all": "554d82d1266eeaa0369147f1082855a7443ce839d9a442272afc16bc613bd107"}}
+2026-12-03T13:48:57.6103507Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T13:48:57.6104007Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T13:48:57.6104308Z [36;1m$env:LOCALAPPDATA = $env:OWNER_PROFILE[0m
+2026-12-03T13:48:57.6104713Z [36;1mRemove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue[0m
+2026-12-03T13:48:57.6105226Z [36;1m$application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application/carr-library'[0m
+2026-12-03T13:48:57.6105720Z [36;1m$bootstrap = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-source/carr-library'[0m
+2026-12-03T13:48:57.6106208Z [36;1m$installed = Join-Path $env:OWNER_APPLICATION '.venv/Scripts/python.exe'[0m
+2026-12-03T13:48:57.6106672Z [36;1m$evidence = Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results'[0m
+2026-12-03T13:48:57.6107206Z [36;1m$receipt = Get-Content -LiteralPath (Join-Path $evidence 'owner-installation.json') -Raw | ConvertFrom-Json[0m
+2026-12-03T13:48:57.6108022Z [36;1mif ($receipt.semantic.status -ne 'PASS' -or $receipt.semantic.inference -ne 'PASS') { throw 'The local semantic preparation did not complete.' }[0m
+2026-12-03T13:48:57.6108633Z [36;1m$env:CARR_TEST_MODEL_DIR = $receipt.semantic.directory[0m
+2026-12-03T13:48:57.6109035Z [36;1m# Test tooling is added only after the actual production install,[0m
+2026-12-03T13:48:57.6109479Z [36;1m# launchers, desktop, persistent FFmpeg and three speakers passed.[0m
+2026-12-03T13:48:57.6109934Z [36;1m# This disposable environment is never part of the handoff artifact.[0m
+2026-12-03T13:48:57.6110369Z [36;1m$testWheels = Join-Path $env:RUNNER_TEMP 'owner-semantic-test-wheels'[0m
+2026-12-03T13:48:57.6110980Z [36;1mpython -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2[0m
+2026-12-03T13:48:57.6111407Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:57.6111898Z [36;1m& $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links $testWheels pytest==9.0.2[0m
+2026-12-03T13:48:57.6112383Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:57.6113184Z [36;1m$programs = @($installed, (Join-Path $env:OWNER_APPLICATION '.venv/Scripts/pythonw.exe'), (Join-Path $env:OWNER_APPLICATION 'runtime/python.exe'), (Join-Path $env:OWNER_APPLICATION 'runtime/pythonw.exe'))[0m
+2026-12-03T13:48:57.6113854Z [36;1m$rules = @()[0m
+2026-12-03T13:48:57.6114059Z [36;1mtry {[0m
+2026-12-03T13:48:57.6114556Z [36;1m  if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline semantic qualification requires enabled firewall profiles.' }[0m
+2026-12-03T13:48:57.6115140Z [36;1m  foreach ($program in $programs) {[0m
+2026-12-03T13:48:57.6115619Z [36;1m    if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected installed interpreter is missing.' }[0m
+2026-12-03T13:48:57.6116162Z [36;1m    $name = 'res14-owner-semantic-' + [Guid]::NewGuid().ToString('N')[0m
+2026-12-03T13:48:57.6116814Z [36;1m    New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null[0m
+2026-12-03T13:48:57.6117367Z [36;1m    $rules += $name[0m
+2026-12-03T13:48:57.6117750Z [36;1m    $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)[0m
+2026-12-03T13:48:57.6118253Z [36;1m    $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)[0m
+2026-12-03T13:48:57.6119134Z [36;1m    if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The selected interpreter outbound block is not active.' }[0m
+2026-12-03T13:48:57.6119938Z [36;1m  }[0m
+2026-12-03T13:48:57.6120311Z [36;1m  $programs | ConvertTo-Json | Set-Content (Join-Path $evidence 'semantic-blocked-programs.json')[0m
+2026-12-03T13:48:57.6122798Z [36;1m  & $installed -I -B -X utf8 (Join-Path $bootstrap 'scripts/windows_owner_semantic_smoke.py') --receipt (Join-Path $evidence 'owner-installation.json') --report (Join-Path $evidence 'installed-semantic.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-semantic.txt')[0m
+2026-12-03T13:48:57.6123730Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:57.6124032Z [36;1m  Push-Location $application[0m
+2026-12-03T13:48:57.6124274Z [36;1m  try {[0m
+2026-12-03T13:48:57.6124825Z [36;1m    & $installed -I -B -X utf8 scripts/ci_check.py --installed tests/e2e/test_semantic_runtime.py 2>&1 | Tee-Object (Join-Path $evidence 'installed-semantic-suite.txt')[0m
+2026-12-03T13:48:57.6125445Z [36;1m    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:48:57.6125732Z [36;1m  } finally { Pop-Location }[0m
+2026-12-03T13:48:57.6125973Z [36;1m} finally {[0m
+2026-12-03T13:48:57.6126347Z [36;1m  foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }[0m
+2026-12-03T13:48:57.6126746Z [36;1m}[0m
+2026-12-03T13:48:57.6154975Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:48:57.6155302Z env:
+2026-12-03T13:48:57.6155559Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:48:57.6155875Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:48:57.6156110Z   PYTHONUTF8: 1
+2026-12-03T13:48:57.6156314Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:48:57.6156545Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:48:57.6156799Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:48:57.6157046Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:48:57.6157405Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:48:57.6157672Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:48:57.6157897Z   DO_NOT_TRACK: 1
+2026-12-03T13:48:57.6158173Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:57.6158578Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:48:57.6158977Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:57.6159332Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:57.6159681Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:48:57.6160035Z   OWNER_APPLICATION: D:\a\_temp\Resonance Owner Application Ω
+2026-12-03T13:48:57.6160396Z   OWNER_PROFILE: D:\a\_temp\Резонанс Owner Profile Ω
+2026-12-03T13:48:57.6160667Z ##[endgroup]
+2026-12-03T13:48:58.7581278Z Collecting pytest==9.0.2
+2026-12-03T13:48:58.7602533Z   Using cached pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T13:48:58.7684432Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T13:48:58.7703482Z   Using cached colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T13:48:58.7758432Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T13:48:58.7778493Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T13:48:58.7849214Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T13:48:58.7869198Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T13:48:58.7924505Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T13:48:58.7943227Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T13:48:58.8033609Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T13:48:58.8052669Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T13:48:58.8108207Z Using cached pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T13:48:58.8128977Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T13:48:58.8160399Z Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T13:48:58.8177980Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T13:48:58.8194926Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T13:48:58.8212758Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T13:48:58.8625947Z Saved d:\a\_temp\owner-semantic-test-wheels\pytest-9.0.2-py3-none-any.whl
+2026-12-03T13:48:58.8634873Z Saved d:\a\_temp\owner-semantic-test-wheels\pluggy-1.7.0-py3-none-any.whl
+2026-12-03T13:48:58.8642491Z Saved d:\a\_temp\owner-semantic-test-wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-03T13:48:58.8650557Z Saved d:\a\_temp\owner-semantic-test-wheels\iniconfig-2.3.1-py3-none-any.whl
+2026-12-03T13:48:58.8660788Z Saved d:\a\_temp\owner-semantic-test-wheels\packaging-26.4-py3-none-any.whl
+2026-12-03T13:48:58.8676284Z Saved d:\a\_temp\owner-semantic-test-wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-03T13:48:58.8678242Z Successfully downloaded pytest pluggy colorama iniconfig packaging pygments
+2026-12-03T13:49:00.0929751Z Looking in links: d:\a\_temp\owner-semantic-test-wheels
+2026-12-03T13:49:00.1092030Z Processing D:\a\_temp\owner-semantic-test-wheels\pytest-9.0.2-py3-none-any.whl
+2026-12-03T13:49:00.1157367Z Requirement already satisfied: colorama>=0.4 in D:\a\_temp\Resonance Owner Application Ω\.venv\Lib\site-packages (from pytest==9.0.2) (0.4.6)
+2026-12-03T13:49:00.1168299Z Processing D:\a\_temp\owner-semantic-test-wheels\iniconfig-2.3.1-py3-none-any.whl (from pytest==9.0.2)
+2026-12-03T13:49:00.1191065Z Requirement already satisfied: packaging>=22 in D:\a\_temp\Resonance Owner Application Ω\.venv\Lib\site-packages (from pytest==9.0.2) (26.4)
+2026-12-03T13:49:00.1201401Z Processing D:\a\_temp\owner-semantic-test-wheels\pluggy-1.7.0-py3-none-any.whl (from pytest==9.0.2)
+2026-12-03T13:49:00.1224345Z Requirement already satisfied: pygments>=2.7.2 in D:\a\_temp\Resonance Owner Application Ω\.venv\Lib\site-packages (from pytest==9.0.2) (2.21.0)
+2026-12-03T13:49:00.2255216Z Installing collected packages: pluggy, iniconfig, pytest
+2026-12-03T13:49:00.4806953Z 
+2026-12-03T13:49:00.4827992Z Successfully installed iniconfig-2.3.1 pluggy-1.7.0 pytest-9.0.2
+2026-12-03T13:49:11.2563681Z {"schema": 1, "status": "PASS", "source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67", "bundle_manifest_sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b", "launcher_sha256": "6fd65305842105129713503ede388bda651d4523f8055fe2b33281ce47523fe8", "model_manifest_sha256": "5803e37c35491491a1bb0ab3f8b39e3dfe88f22bc521e09739fb3a945430c95a", "model_revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0", "installed_module_sha256": {"carr_library.offline_policy": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0", "carr_library": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25", "carr_library.audio": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f", "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e", "carr_library.audio.paths": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308", "carr_library.audio.jobs": "9e866cfd7bbfccf3386729b67bb2e80f2ff588bb4ea269f4e46eae4777bc490f", "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a", "carr_library.catalog._filetype.base": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f", "carr_library.catalog._filetype.archive": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3", "carr_library.catalog.office_archive": "46858ca6721ac0bc650e00dddbde47a1f0d05451c636e59603f3bea5c0a59593", "carr_library.catalog.intake": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72", "carr_library.catalog.membership": "d6fc090fc60a71023becea9ef7ce568302468a33dd39a72713a89cf4c58d30bb", "carr_library.catalog.read_views": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746", "carr_library.catalog.registration": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1", "carr_library.citations.anchors": "f36f7470025c6453607cbb1b87805c0e0c44e27af4d8555b037e9b206406bd60", "carr_library.citations.historical": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e", "carr_library.citations.text_attestation": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2", "carr_library.citations.pdf_review_attestation": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd", "carr_library.citations.printed_label_attestation": "55014b472cbc4bbefbd5f69bb18de8d820068649511f2dc77b8c0e4bbc3ccaab", "carr_library.extract.pinned_tessdata": "02bbfccd560d26c42acfeaf6f0f7798c4a0ec025cf0bc70d2964b9894f2a1735", "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56", "carr_library.extract.ocr_runtime": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8", "carr_library.extract.ocr_process": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e", "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a", "carr_library.extract.ocr_model_catalog": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a", "carr_library.extract.language_manager": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f", "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581", "carr_library.storage.research_schema": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90", "carr_library.storage.academic_schema": "5778ff82886c7346c1a17581e31cba59329fd0e38891d815d6e4287df03475b2", "carr_library.storage.revisions": "7b9970da5e58ce2df1d2d04c4347bc150cedc49c7ac329c6f03de88a443d81cd", "carr_library.ingest.pipeline": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865", "carr_library.extract.document_formats": "96dcec60e3091c454607fbf0fb42bc80f4d1a16e4993436297ab62339737336c", "carr_library.ingest.retained_assets": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7", "carr_library.ingest.writer_guard": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c", "carr_library.reader.context": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9", "carr_library.research.topic_tree": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7", "carr_library.research.evidence_export": "248d65aa34169aef64c127c58cc88d3c1656b313b9051da133c1a5096b76a29a", "carr_library.research.anchored_export": "90bc77bc3a7966554dc1d260813dfeecc391aeedb35fc4074674b51a59c541d0", "carr_library.research.span_snapshot": "c35123a4688d08403f2bce6b5126b40a89970574c4aff77dcef25b39e6db0559", "carr_library.research.saved_evidence": "3af260abd9a6c69e3c2f8199162c85852bb06b95932c9f689a93f275ad9948ce", "carr_library.research.topic_search": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085", "carr_library.research.saved_topic_query": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e", "carr_library.search.literal": "a4d6ffc95dd405fec02ad847a8d335c31e5a52dc83fe06bfa1010de7cb5c69eb", "carr_library.search.thematic": "262340eab21d2fb9b2b620d74216b433134aae67f98eaadc5b87140b35e22f1b", "carr_library.data_paths": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1", "carr_library.application": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b", "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb", "carr_library.audio.capture_process": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6", "carr_library.search.semantic_windows": "dd3bf7fc736d3fc4ce044cfc6c46c38e267a89823cbe75c76cb74c0cacb5843f", "carr_library.semantic": "3781b2ae99a822c527e462f3defb69eb8c8b18bb6cd359267e9ea4f5e973471a", "carr_library.__main__": "928d5bee70119869037b34a29403799a07661291cb04e32074a65afc50fbfd9b", "carr_library.backup_files": "56865e367342a44c89b3822dadf7517fe2ad2da4054d6ba426910f3377e68af0", "carr_library.research.academic_library": "0d9061a8441e5fd245c2c847ce01d580abb2890179cd67915ccb9856a2c820a0", "carr_library.ingest.streamed_text": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84", "carr_library.ingest.worker": "00d76afe2317130ab2b339ec1e39d480e09c95d03298bfff4556f0f69569df18", "carr_library.audio.windows_job": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"}, "installed_record_and_source": "PASS", "actual_outer_cmd": "PASS", "actual_semantic_inference": "PASS", "sealed_bundle_unchanged": true, "bundled_model": false, "external_model_unchanged": true, "offline_environment": {"ORT_DISABLE_TELEMETRY": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "DO_NOT_TRACK": "1"}, "observed": {"query": "How did trains link manufacturing towns?", "quote": "\u0417\u0430\u043b\u0456\u0437\u043d\u0438\u0446\u044f \u0437\u2019\u0454\u0434\u043d\u0443\u0432\u0430\u043b\u0430 \u043f\u0440\u043e\u043c\u0438\u0441\u043b\u043e\u0432\u0456 \u043c\u0456\u0441\u0442\u0430.", "reason": "Local multilingual MiniLM and BM25 (RRF); quotation verification is separate.", "verified": true, "selected_edition_only": true, "stdout_sha256": "587f61e2fc6de163f8477bf79e598f9a24777fd4c53832b5788b6d5b527477ca", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "elapsed_seconds": 3.4840000000000373}, "nvda": "NOT_RUN", "physical_listening": "NOT_RUN"}
+2026-12-03T13:49:11.5013211Z RUN: required suite: tests/e2e/test_semantic_runtime.py
+2026-12-03T13:49:18.6975217Z PASS: isolated installed package bytes match this exact source checkout; 452 declared Python files
+2026-12-03T13:49:18.6976869Z ============================= test session starts =============================
+2026-12-03T13:49:18.6978816Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Resonance Owner Application \u03a9\\.venv\\Scripts\\python.exe
+2026-12-03T13:49:18.6980064Z cachedir: .pytest_cache
+2026-12-03T13:49:18.6981216Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\qualified-application\carr-library
+2026-12-03T13:49:18.6982671Z configfile: pyproject.toml
+2026-12-03T13:49:18.6984642Z collecting ... collected 10 items
+2026-12-03T13:49:18.6987343Z 
+2026-12-03T13:49:18.6989266Z tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage PASSED [ 10%]
+2026-12-03T13:49:18.6992206Z tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes PASSED [ 20%]
+2026-12-03T13:49:18.6994252Z tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[complete] PASSED [ 30%]
+2026-12-03T13:49:18.6995735Z tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[paged] PASSED [ 40%]
+2026-12-03T13:49:18.6996877Z tests/e2e/test_semantic_runtime.py::test_long_source_tail_is_not_silently_truncated PASSED [ 50%]
+2026-12-03T13:49:18.6997930Z tests/e2e/test_semantic_runtime.py::test_overlong_query_has_explicit_lexical_fallback PASSED [ 60%]
+2026-12-03T13:49:18.6999092Z tests/e2e/test_semantic_runtime.py::test_manifest_cannot_approve_another_model PASSED [ 70%]
+2026-12-03T13:49:18.7000326Z tests/e2e/test_semantic_runtime.py::test_linked_model_directory_is_rejected PASSED [ 80%]
+2026-12-03T13:49:18.7001192Z tests/e2e/test_semantic_runtime.py::test_actual_persistent_embeddings_reopen_without_reinference PASSED [ 90%]
+2026-12-03T13:49:18.7002151Z tests/e2e/test_semantic_runtime.py::test_actual_semantic_snapshot_survives_concurrent_membership_revocation PASSED [100%]
+2026-12-03T13:49:18.7003345Z 
+2026-12-03T13:49:18.7003859Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-gfvdqcx9\junit.xml -
+2026-12-03T13:49:18.7004641Z ============================= slowest 5 durations =============================
+2026-12-03T13:49:18.7006035Z 2.30s setup    tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage
+2026-12-03T13:49:18.7007166Z 0.68s call     tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes
+2026-12-03T13:49:18.7008150Z 0.59s call     tests/e2e/test_semantic_runtime.py::test_actual_semantic_snapshot_survives_concurrent_membership_revocation
+2026-12-03T13:49:18.7009219Z 0.51s call     tests/e2e/test_semantic_runtime.py::test_long_source_tail_is_not_silently_truncated
+2026-12-03T13:49:18.7010813Z 0.42s call     tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[paged]
+2026-12-03T13:49:18.7011331Z ============================= 10 passed in 5.74s ==============================
+2026-12-03T13:49:18.7054794Z PASS: tests/e2e/test_semantic_runtime.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.20
+2026-12-03T13:49:18.7055800Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T13:49:19.1836333Z ##[group]Run $code = @'
+2026-12-03T13:49:19.1836820Z [36;1m$code = @'[0m
+2026-12-03T13:49:19.1837097Z [36;1mimport hashlib, importlib.util, json, os, pathlib[0m
+2026-12-03T13:49:19.1837425Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-03T13:49:19.1837713Z [36;1mpackage = root / 'owner-package'[0m
+2026-12-03T13:49:19.1838174Z [36;1mbefore = json.loads((root / 'bootstrap-results/package-before.json').read_text(encoding='utf-8-sig'))[0m
+2026-12-03T13:49:19.1838867Z [36;1mactual = {p.name: dict(bytes=p.stat().st_size, sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in package.iterdir()}[0m
+2026-12-03T13:49:19.1839444Z [36;1massert actual == {r['name']: {k:r[k] for k in ('bytes','sha256')} for r in before}[0m
+2026-12-03T13:49:19.1839833Z [36;1mscript = package / 'setup_owner.py'[0m
+2026-12-03T13:49:19.1840214Z [36;1mspec = importlib.util.spec_from_file_location('owner_admission', script)[0m
+2026-12-03T13:49:19.1840688Z [36;1msetup = importlib.util.module_from_spec(spec)[0m
+2026-12-03T13:49:19.1841076Z [36;1mexec(compile(script.read_bytes(), str(script), 'exec'), setup.__dict__)[0m
+2026-12-03T13:49:19.1841442Z [36;1m_, recipe, _, _ = setup._admit(package)[0m
+2026-12-03T13:49:19.1842023Z [36;1minstalled = json.loads((root / 'bootstrap-results/owner-installation.json').read_bytes())[0m
+2026-12-03T13:49:19.1842691Z [36;1massert installed['status'] == 'INSTALLED' and installed['source_commit'] == recipe['source_commit'] == os.environ['APPLICATION_SHA'][0m
+2026-12-03T13:49:19.1843318Z [36;1massert recipe['bootstrap_source_commit'] == os.environ['GITHUB_SHA'][0m
+2026-12-03T13:49:19.1843881Z [36;1msource_receipt = json.loads((root/'bootstrap-source/carr-library/owner-source-results/source.json').read_bytes())[0m
+2026-12-03T13:49:19.1844564Z [36;1mconsent = json.loads((root/'bootstrap-source/carr-library/owner-source-results/windows-consent.json').read_bytes())[0m
+2026-12-03T13:49:19.1845115Z [36;1massert source_receipt['bootstrap_commit'] == os.environ['GITHUB_SHA'][0m
+2026-12-03T13:49:19.1845580Z [36;1massert consent['status'] == 'PASS' and consent['source_commit'] == os.environ['GITHUB_SHA'][0m
+2026-12-03T13:49:19.1846168Z [36;1massert consent['native_cmd_consent'] == 'DECLINED' and consent['payload_download'] == 'NOT_STARTED'[0m
+2026-12-03T13:49:19.1846713Z [36;1massert installed['core_manifest_sha256'] == recipe['core_manifest_sha256'][0m
+2026-12-03T13:49:19.1847183Z [36;1massert installed['installed_manifest_sha256'] == recipe['local_manifest_sha256'][0m
+2026-12-03T13:49:19.1847637Z [36;1massert installed['audio_preparation'] == 'PREPARED_AND_SELECTED'[0m
+2026-12-03T13:49:19.1847992Z [36;1massert installed['ui_language'] == 'uk'[0m
+2026-12-03T13:49:19.1848336Z [36;1massert installed['ukrainian_voice']['status'] == 'REGISTERED'[0m
+2026-12-03T13:49:19.1848807Z [36;1massert installed['semantic']['status'] == 'PASS' and installed['semantic']['inference'] == 'PASS'[0m
+2026-12-03T13:49:19.1849411Z [36;1massert hashlib.sha256(pathlib.Path(installed['launcher']).read_bytes()).hexdigest() == installed['launcher_sha256'][0m
+2026-12-03T13:49:19.1850033Z [36;1mdesktop = json.loads((root / 'bootstrap-results/installed-desktop.json').read_bytes())[0m
+2026-12-03T13:49:19.1850541Z [36;1maudio = json.loads((root / 'bootstrap-results/installed-audio.json').read_bytes())[0m
+2026-12-03T13:49:19.1851039Z [36;1msemantic = json.loads((root / 'bootstrap-results/installed-semantic.json').read_bytes())[0m
+2026-12-03T13:49:19.1851631Z [36;1mshortcut = json.loads((root / 'bootstrap-results/start-menu-validation.json').read_text(encoding='utf-8-sig'))[0m
+2026-12-03T13:49:19.1852221Z [36;1massert shortcut['status'] == 'PASS' and shortcut['source_commit'] == recipe['source_commit'][0m
+2026-12-03T13:49:19.1852737Z [36;1massert os.path.normcase(shortcut['target']) == os.path.normcase(installed['launcher'])[0m
+2026-12-03T13:49:19.1854582Z [36;1massert desktop['status'] == 'PASS' and audio['status'] == 'PASS' and audio['interface_language'] == 'uk'[0m
+2026-12-03T13:49:19.1855148Z [36;1massert semantic['status'] == 'PASS' and semantic['source_commit'] == recipe['source_commit'][0m
+2026-12-03T13:49:19.1855687Z [36;1massert len(audio['ukrainian_speakers']) == 3 and audio['prior_voice_profile'] == 'PRESERVED_UNCHANGED'[0m
+2026-12-03T13:49:19.1856218Z [36;1mresult = dict(schema=1, status='PASS', bootstrap_source_commit=os.environ['GITHUB_SHA'],[0m
+2026-12-03T13:49:19.1856782Z [36;1m    application_source_commit=recipe['source_commit'], qualification_run=int(os.environ['QUALIFICATION_RUN']),[0m
+2026-12-03T13:49:19.1857390Z [36;1m    recipe_sha256=hashlib.sha256((package/'owner-bootstrap.json').read_bytes()).hexdigest(),[0m
+2026-12-03T13:49:19.1857960Z [36;1m    core_manifest_sha256=recipe['core_manifest_sha256'], local_manifest_sha256=recipe['local_manifest_sha256'],[0m
+2026-12-03T13:49:19.1858498Z [36;1m    owner_cmd='PASS', installed_launchers='PASS', installed_desktop='PASS',[0m
+2026-12-03T13:49:19.1858967Z [36;1m    persistent_native_audio='PASS', unchanged_handoff='PASS', handoff_files=actual,[0m
+2026-12-03T13:49:19.1859529Z [36;1m    ukrainian_voice_registration='PASS', three_speaker_synthesis='PASS', prior_voice_profile='PRESERVED_UNCHANGED',[0m
+2026-12-03T13:49:19.1860197Z [36;1m    windows_bootstrap_source='PASS', declined_cmd_consent='PASS', start_menu_shortcut='PASS',[0m
+2026-12-03T13:49:19.1860745Z [36;1m    exact_piper_crt='PASS', outer_semantic_launcher='PASS', installed_semantic_suite='PASS',[0m
+2026-12-03T13:49:19.1861256Z [36;1m    third_party_handoff='NONE', physical_listening='NOT_RUN', signed_release='NOT_CLAIMED')[0m
+2026-12-03T13:49:19.1861851Z [36;1m(root/'bootstrap-results/bootstrap-qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())[0m
+2026-12-03T13:49:19.1862339Z [36;1mprint(json.dumps(result))[0m
+2026-12-03T13:49:19.1862579Z [36;1m'@[0m
+2026-12-03T13:49:19.1862786Z [36;1mpython -B -c $code[0m
+2026-12-03T13:49:19.1863067Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T13:49:19.1891718Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T13:49:19.1892053Z env:
+2026-12-03T13:49:19.1892320Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:49:19.1892654Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:49:19.1892893Z   PYTHONUTF8: 1
+2026-12-03T13:49:19.1893095Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:49:19.1893323Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:49:19.1893577Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:49:19.1893845Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:49:19.1894058Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:49:19.1894284Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:49:19.1894500Z   DO_NOT_TRACK: 1
+2026-12-03T13:49:19.1894762Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.1895157Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:49:19.1895563Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.1895937Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.1896311Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.1896701Z   OWNER_APPLICATION: D:\a\_temp\Resonance Owner Application Ω
+2026-12-03T13:49:19.1897049Z   OWNER_PROFILE: D:\a\_temp\Резонанс Owner Profile Ω
+2026-12-03T13:49:19.1897709Z ##[endgroup]
+2026-12-03T13:49:19.4810925Z {"schema": 1, "status": "PASS", "bootstrap_source_commit": "95152916283d8e31bffe38d33904031b058c2bd9", "application_source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67", "qualification_run": 47107258303, "recipe_sha256": "a3fe79ab191da139b5f5b26870be8b04363c0683e817b8fe7f755d1eb1e891c7", "core_manifest_sha256": "e84cfc86bb96c48b01e7537dce054885f157548396820dddb268d8b6fb16f9ff", "local_manifest_sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b", "owner_cmd": "PASS", "installed_launchers": "PASS", "installed_desktop": "PASS", "persistent_native_audio": "PASS", "unchanged_handoff": "PASS", "handoff_files": {"core-bundle-manifest.json": {"bytes": 542271, "sha256": "e84cfc86bb96c48b01e7537dce054885f157548396820dddb268d8b6fb16f9ff"}, "core-installation-binding.json": {"bytes": 810, "sha256": "9e60753ceb494292b62e79c34fa8f541c56cb433dc039ca4ddd8eb23d5ebfacd"}, "local-bundle-manifest.json": {"bytes": 543308, "sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b"}, "native-runtime-manifest.json": {"bytes": 987, "sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948"}, "owner-bootstrap-tools.json": {"bytes": 1500, "sha256": "b5c1fe109cff2752e04cc30c4496a9d907522905633c559bc8cabe0ff609bbbb"}, "owner-bootstrap.json": {"bytes": 2666, "sha256": "a3fe79ab191da139b5f5b26870be8b04363c0683e817b8fe7f755d1eb1e891c7"}, "OWNER_SETUP.txt": {"bytes": 5482, "sha256": "c0918d63b4f355eb73f77b17c855dc995abeeeb0262359e6fbf45ebc06e7479b"}, "SetupResonance.cmd": {"bytes": 7793, "sha256": "fcf1fc8f8f26e1cdf71feb819a1bda4c645f2895c2ff761d804b02c4bcef5e3a"}, "SetupResonance.cmd.in": {"bytes": 7746, "sha256": "e874c40ef9d89dda731735defc91cde884ab73677b64b289d088e3498f0ca8c1"}, "setup_owner.py": {"bytes": 54096, "sha256": "06c6f087737366255c98ba32bf0d69fc2d92f9e2c5b74773f98338de89afa9ae"}, "universal_research_library-0.2.0.dev3-py3-none-any.whl": {"bytes": 2576207, "sha256": "19fed668440097220f67cec6691709058f99b0caf82e5551161abb1633631150"}, "windows-qualification.json": {"bytes": 579, "sha256": "a302f91b0b4decfefd969f6e40a3972b0252ed039531c118e70077728d2a1c99"}}, "ukrainian_voice_registration": "PASS", "three_speaker_synthesis": "PASS", "prior_voice_profile": "PRESERVED_UNCHANGED", "windows_bootstrap_source": "PASS", "declined_cmd_consent": "PASS", "start_menu_shortcut": "PASS", "exact_piper_crt": "PASS", "outer_semantic_launcher": "PASS", "installed_semantic_suite": "PASS", "third_party_handoff": "NONE", "physical_listening": "NOT_RUN", "signed_release": "NOT_CLAIMED"}
+2026-12-03T13:49:19.5765613Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T13:49:19.5766269Z with:
+2026-12-03T13:49:19.5766891Z   name: resonance-owner-setup-95152916283d8e31bffe38d33904031b058c2bd9-app-dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:49:19.5767750Z   path: owner-package/*
+bootstrap-results/bootstrap-qualification.json
+
+2026-12-03T13:49:19.5768263Z   if-no-files-found: error
+2026-12-03T13:49:19.5768582Z   retention-days: 7
+2026-12-03T13:49:19.5768862Z   compression-level: 6
+2026-12-03T13:49:19.5769161Z   overwrite: false
+2026-12-03T13:49:19.5769456Z   include-hidden-files: false
+2026-12-03T13:49:19.5769784Z   archive: true
+2026-12-03T13:49:19.5770051Z env:
+2026-12-03T13:49:19.5770399Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:49:19.5770842Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:49:19.5771171Z   PYTHONUTF8: 1
+2026-12-03T13:49:19.5771460Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:49:19.5771888Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:49:19.5772237Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:49:19.5772574Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:49:19.5772912Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:49:19.5773251Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:49:19.5773555Z   DO_NOT_TRACK: 1
+2026-12-03T13:49:19.5773948Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.5774558Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:49:19.5775123Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.5775634Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.5776159Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:19.5776679Z   OWNER_APPLICATION: D:\a\_temp\Resonance Owner Application Ω
+2026-12-03T13:49:19.5777174Z   OWNER_PROFILE: D:\a\_temp\Резонанс Owner Profile Ω
+2026-12-03T13:49:19.5777559Z ##[endgroup]
+2026-12-03T13:49:19.7295292Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T13:49:19.7297409Z The least common ancestor is D:\a\AudioTacticalFPS\AudioTacticalFPS. This will be the root directory of the artifact
+2026-12-03T13:49:19.7297969Z With the provided path, there will be 13 files uploaded
+2026-12-03T13:49:19.7301745Z Artifact name is valid!
+2026-12-03T13:49:19.7303132Z Root directory input is valid!
+2026-12-03T13:49:20.0084991Z Uploading artifact: resonance-owner-setup-95152916283d8e31bffe38d33904031b058c2bd9-app-dd8a0e0cb69b77332df775fb854232e89c971c67.zip
+2026-12-03T13:49:20.0115524Z Beginning upload of artifact content to blob storage
+2026-12-03T13:49:20.7429139Z Uploaded bytes 2944503
+2026-12-03T13:49:20.7846251Z Finished uploading artifact content to blob storage!
+2026-12-03T13:49:20.7847522Z SHA256 digest of uploaded artifact is 98e861470a5520b4d5374c35e03610a0ddd765676bd95235177f212adad8c14e
+2026-12-03T13:49:20.7848545Z Finalizing artifact upload
+2026-12-03T13:49:21.2541536Z Artifact resonance-owner-setup-95152916283d8e31bffe38d33904031b058c2bd9-app-dd8a0e0cb69b77332df775fb854232e89c971c67 successfully finalized. Artifact ID 15729450536
+2026-12-03T13:49:21.2543131Z Artifact resonance-owner-setup-95152916283d8e31bffe38d33904031b058c2bd9-app-dd8a0e0cb69b77332df775fb854232e89c971c67 has been successfully uploaded! Final size is 2944503 bytes. Artifact ID is 15729450536
+2026-12-03T13:49:21.2547641Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47115821671/artifacts/15729450536
+2026-12-03T13:49:21.2813093Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T13:49:21.2813612Z with:
+2026-12-03T13:49:21.2814009Z   name: res14-owner-bootstrap-evidence-95152916283d8e31bffe38d33904031b058c2bd9-1
+2026-12-03T13:49:21.2814634Z   path: bootstrap-results/*.json
+bootstrap-results/*.txt
+bootstrap-source/carr-library/owner-source-results/*
+
+2026-12-03T13:49:21.2815116Z   if-no-files-found: warn
+2026-12-03T13:49:21.2815362Z   retention-days: 7
+2026-12-03T13:49:21.2815627Z   compression-level: 6
+2026-12-03T13:49:21.2815856Z   overwrite: false
+2026-12-03T13:49:21.2816092Z   include-hidden-files: false
+2026-12-03T13:49:21.2816340Z   archive: true
+2026-12-03T13:49:21.2816602Z env:
+2026-12-03T13:49:21.2816921Z   APPLICATION_SHA: dd8a0e0cb69b77332df775fb854232e89c971c67
+2026-12-03T13:49:21.2817281Z   QUALIFICATION_RUN: 47107258303
+2026-12-03T13:49:21.2817535Z   PYTHONUTF8: 1
+2026-12-03T13:49:21.2817747Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:49:21.2818065Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:49:21.2818331Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T13:49:21.2818587Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:49:21.2818823Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:49:21.2819098Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T13:49:21.2819333Z   DO_NOT_TRACK: 1
+2026-12-03T13:49:21.2819615Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:21.2820037Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T13:49:21.2820489Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:21.2820871Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:21.2821250Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T13:49:21.2821671Z   OWNER_APPLICATION: D:\a\_temp\Resonance Owner Application Ω
+2026-12-03T13:49:21.2822027Z   OWNER_PROFILE: D:\a\_temp\Резонанс Owner Profile Ω
+2026-12-03T13:49:21.2822314Z ##[endgroup]
+2026-12-03T13:49:21.4350701Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T13:49:21.4352822Z The least common ancestor is D:\a\AudioTacticalFPS\AudioTacticalFPS. This will be the root directory of the artifact
+2026-12-03T13:49:21.4353853Z With the provided path, there will be 23 files uploaded
+2026-12-03T13:49:21.4357209Z Artifact name is valid!
+2026-12-03T13:49:21.4358270Z Root directory input is valid!
+2026-12-03T13:49:21.6954765Z Uploading artifact: res14-owner-bootstrap-evidence-95152916283d8e31bffe38d33904031b058c2bd9-1.zip
+2026-12-03T13:49:21.6984341Z Beginning upload of artifact content to blob storage
+2026-12-03T13:49:21.9792013Z Uploaded bytes 48899
+2026-12-03T13:49:22.0292056Z Finished uploading artifact content to blob storage!
+2026-12-03T13:49:22.0292904Z SHA256 digest of uploaded artifact is 6061d56413d639d90cf53a17f65f548e3e089726ed57ca45b9ebfd0ffd840432
+2026-12-03T13:49:22.0293618Z Finalizing artifact upload
+2026-12-03T13:49:22.4785102Z Artifact res14-owner-bootstrap-evidence-95152916283d8e31bffe38d33904031b058c2bd9-1 successfully finalized. Artifact ID 15729990160
+2026-12-03T13:49:22.4786067Z Artifact res14-owner-bootstrap-evidence-95152916283d8e31bffe38d33904031b058c2bd9-1 has been successfully uploaded! Final size is 48899 bytes. Artifact ID is 15729990160
+2026-12-03T13:49:22.4791106Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47115821671/artifacts/15729990160
+2026-12-03T13:49:22.5186668Z Post job cleanup.
+2026-12-03T13:49:22.6948550Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T13:49:22.7188949Z git version 2.56.1.windows.1
+2026-12-03T13:49:22.7244313Z Temporarily overriding HOME='D:\a\_temp\ff7f7997-5e71-4ebf-bd79-e0d23d3b2901' before making global git config changes
+2026-12-03T13:49:22.7245768Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:49:22.7254266Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualified-application
+2026-12-03T13:49:22.7504759Z Removing SSH command configuration
+2026-12-03T13:49:22.7513537Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:49:22.7764612Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T13:49:23.2237883Z Removing HTTP extra header
+2026-12-03T13:49:23.2247404Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:49:23.2500816Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T13:49:23.6933017Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:49:23.6944254Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:49:23.7200766Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T13:49:24.1876921Z Post job cleanup.
+2026-12-03T13:49:24.3314760Z Post job cleanup.
+2026-12-03T13:49:24.5016434Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T13:49:24.5254323Z git version 2.56.1.windows.1
+2026-12-03T13:49:24.5301668Z Temporarily overriding HOME='D:\a\_temp\3da2c373-fa1b-4593-b22a-f43624a7cc21' before making global git config changes
+2026-12-03T13:49:24.5302423Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:49:24.5311019Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\bootstrap-source
+2026-12-03T13:49:24.5557656Z Removing SSH command configuration
+2026-12-03T13:49:24.5565810Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:49:24.5818197Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T13:49:25.0057069Z Removing HTTP extra header
+2026-12-03T13:49:25.0067282Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:49:25.0322311Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T13:49:25.4750112Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:49:25.4761002Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:49:25.5016996Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T13:49:25.9621988Z Cleaning up orphan processes
+2026-12-03T13:49:26.0182841Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
