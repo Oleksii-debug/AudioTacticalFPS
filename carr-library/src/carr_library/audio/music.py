@@ -793,7 +793,62 @@ def _validate_fluidsynth_output(result, raw, *, runtime_version, frames, sample_
 
 
 _ACESTEP_WORKER = r'''
-import contextlib, json, os, pathlib, shutil, sys, wave
+import contextlib, json, os, pathlib, sys, wave
+def export_pcm16(candidate, output):
+    # The reviewed upstream soundfile backend writes FLOAT WAV from float32
+    # tensors. Keep that source intact and convert only at this PCM boundary.
+    import numpy as np
+    import soundfile as sf
+    output = pathlib.Path(output)
+    if output.parent.resolve() != stage or output.name != 'selected.wav':
+        raise RuntimeError('ACE-Step PCM output must use the owned staging file')
+    created = False
+    identity = None
+    try:
+        with open(candidate, 'rb') as original:
+            header = original.read(12)
+            if (len(header) != 12 or header[:4] != b'RIFF' or header[8:] != b'WAVE'
+                    or int.from_bytes(header[4:8], 'little') + 8 != os.fstat(original.fileno()).st_size):
+                raise RuntimeError('ACE-Step returned an incomplete RIFF WAV')
+            original.seek(0)
+            with sf.SoundFile(original, mode='r') as source:
+                if (source.format != 'WAV' or source.subtype not in ('PCM_16', 'FLOAT')
+                        or source.channels not in (1, 2) or not 8000 <= source.samplerate <= 192000
+                        or source.frames <= 0 or source.frames * source.channels * 2 + 44 > 128 * 1024**2):
+                    raise RuntimeError('ACE-Step output must be bounded PCM16 or float32 mono/stereo WAV')
+                expected = (source.frames, source.samplerate, source.channels)
+                with open(output, 'xb') as destination:
+                    created = True
+                    stat = os.fstat(destination.fileno())
+                    identity = (stat.st_dev, stat.st_ino)
+                    with sf.SoundFile(destination, mode='w', samplerate=source.samplerate,
+                                      channels=source.channels, format='WAV', subtype='PCM_16') as converted:
+                        copied = 0
+                        while copied < source.frames:
+                            block = source.read(min(65536, source.frames - copied),
+                                                dtype='float32', always_2d=True)
+                            if (not len(block) or not np.isfinite(block).all()
+                                    or (block < -1.0).any() or (block > 1.0).any()):
+                                raise RuntimeError('ACE-Step audio is incomplete, nonfinite or would clip at the PCM boundary')
+                            converted.write(block)
+                            copied += len(block)
+                        if copied != source.frames or len(source.read(1, dtype='float32')):
+                            raise RuntimeError('ACE-Step sample count changed during PCM conversion')
+        with wave.open(str(output), 'rb') as converted:
+            actual = (converted.getnframes(), converted.getframerate(), converted.getnchannels())
+            if converted.getsampwidth() != 2 or actual != expected:
+                raise RuntimeError('ACE-Step PCM conversion changed frames, rate or channels')
+        return {'engine': 'ace-step', 'frames': expected[0],
+                'sample_rate': expected[1], 'channels': expected[2]}
+    except BaseException:
+        if created:
+            try:
+                stat = output.lstat()
+                if (stat.st_dev, stat.st_ino) == identity:
+                    output.unlink()
+            except FileNotFoundError:
+                pass
+        raise
 job = json.loads(sys.stdin.buffer.read())
 stage = pathlib.Path(job['stage']).resolve()
 def audit(event, args):
@@ -861,12 +916,7 @@ with contextlib.redirect_stdout(sys.stderr):
             raise RuntimeError('ACE-Step output uses a redirected path')
     if candidate.stat().st_size > 128 * 1024**2:
         raise RuntimeError('ACE-Step output exceeds the selected chunk budget')
-    with wave.open(str(candidate), 'rb') as source:
-        if source.getsampwidth() != 2 or source.getnchannels() not in (1, 2):
-            raise RuntimeError('ACE-Step WAV output must be PCM16 mono or stereo')
-        receipt = {'engine': 'ace-step', 'frames': source.getnframes(),
-                   'sample_rate': source.getframerate(), 'channels': source.getnchannels()}
-    shutil.copyfile(candidate, job['output'])
+    receipt = export_pcm16(candidate, job['output'])
 print(json.dumps(receipt))
 '''
 
