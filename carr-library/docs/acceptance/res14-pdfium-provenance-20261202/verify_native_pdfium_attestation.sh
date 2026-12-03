@@ -1,4 +1,5 @@
 set -euo pipefail
+python -m unittest -v test_verify_native_pdfium_receipt.py
 curl --fail --location --retry 2 --max-time 120 --max-filesize 65536 \
   'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7999/pdfium-attestation.json' \
   --output pdfium-attestation.json
@@ -15,6 +16,8 @@ policy=(--repo bblanchon/pdfium-binaries
 gh attestation verify pdfium-win-x64.tgz "${policy[@]}" --format json > native-attestation-verification.json
 cp pdfium-win-x64.tgz modified-native.tgz
 printf '\000' >> modified-native.tgz
+python verify_native_pdfium_receipt.py native-attestation-verification.json \
+  --original pdfium-win-x64.tgz --modified modified-native.tgz > native-attestation-receipt.json
 if gh attestation verify modified-native.tgz "${policy[@]}" > native-attestation-negative.log 2>&1; then
   echo 'ERROR: changed artifact accepted by attestation verifier' >&2
   exit 1
@@ -22,3 +25,7 @@ else
   status=$?
   printf 'Changed artifact rejected, exit status %s\n' "$status" | tee -a native-attestation-negative.log
 fi
+
+# Positive control after rejection: a generic verifier error alone is insufficient.
+gh attestation verify pdfium-win-x64.tgz "${policy[@]}" --format json > native-attestation-positive-control.json
+python verify_native_pdfium_receipt.py native-attestation-positive-control.json > /dev/null
