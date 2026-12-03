@@ -1043,6 +1043,11 @@ def _await_local_llm_headers(sock, active):
 
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
+    def _connect(self, address, port, timeout):
+        connection = http.client.HTTPConnection(address, port, timeout=timeout)
+        connection.connect()
+        return connection
+
     def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
         return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
                           credential_expires_at=credential_expires_at)
@@ -1104,8 +1109,7 @@ class DirectTransport:
             if cancelled():
                 raise ProviderError('Provider operation cancelled before transmission.')
             address = addresses[0]
-            connection = http.client.HTTPConnection(address, port, timeout=active())
-            connection.connect()
+            connection = self._connect(address, port, active())
             active(connection)
             if parts.scheme == 'https':
                 context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

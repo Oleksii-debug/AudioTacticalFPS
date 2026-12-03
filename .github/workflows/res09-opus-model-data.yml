@@ -1,0 +1,121 @@
+name: RES-09 reviewed public OPUS model data
+
+on:
+  workflow_call:
+    inputs:
+      inspect_only:
+        type: boolean
+        default: false
+    outputs:
+      artifact_name:
+        value: ${{ jobs.reproduce.outputs.artifact_name }}
+  workflow_dispatch:
+    inputs:
+      inspect_only:
+        description: Read the original evidence only; no conversion or model delivery
+        type: boolean
+        default: false
+  push:
+    branches: [res09/opus-original-evidence-20261203]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res09-opus-model-data-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  inspect-reference:
+    if: ${{ inputs.inspect_only == true || github.ref_name == 'res09/opus-original-evidence-20261203' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 47029565614
+          name: res09-opus-evidence-ecbc12873332cf7e85e74fb38abcb243533bb2f5
+          path: original-opus-evidence
+      - name: Expose bounded original provenance and application evidence only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-cache-dir ./carr-library
+          python -B carr-library/scripts/res09_opus_delivery_inputs.py inspect-reference --reference original-opus-evidence
+  reproduce:
+    if: ${{ inputs.inspect_only != true && github.ref_name != 'res09/opus-original-evidence-20261203' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    outputs:
+      artifact_name: RES09-qualified-opus-data-${{ github.sha }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require the independent accepted review before acquisition
+        run: |
+          set -euo pipefail
+          python -m pip install --no-cache-dir ./carr-library
+          python -B carr-library/scripts/res09_opus_delivery_inputs.py require-review --receipt carr-library/packaging/translation-quality-review.json
+          test "$(git hash-object carr-library/scripts/res09_opus_inputs.py)" = 95f0f7a9ad42aa4f217eb3f245b0f377a8d505f8
+      - name: Download the original frozen inference evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 47029565614
+          name: res09-opus-evidence-ecbc12873332cf7e85e74fb38abcb243533bb2f5
+          path: original-opus-evidence
+      - name: Admit the original outputs and independent review
+        run: |
+          set -euo pipefail
+          python -B carr-library/scripts/res09_opus_delivery_inputs.py review-reference \
+            --reference original-opus-evidence \
+            --receipt carr-library/packaging/translation-quality-review.json \
+            --independent-review carr-library/docs/acceptance/RES09_OPUS_CPU_20261203.md \
+            --output "$RUNNER_TEMP/reviewed-opus-evidence"
+      - name: Reproduce the exact reviewed CPU conversion
+        run: |
+          set -euo pipefail
+          umask 077
+          stage="$RUNNER_TEMP/opus-delivery-conversion"
+          mkdir -p "$stage/models" "$stage/evidence"
+          echo "RES09_REPRODUCTION=$stage" >> "$GITHUB_ENV"
+          python -B carr-library/scripts/res09_opus_inputs.py acquire --stage "$stage/models" --evidence "$stage/evidence"
+          python -m venv "$stage/converter"
+          "$stage/converter/bin/python" -m pip install --no-cache-dir --report "$stage/evidence/converter-install.json" --extra-index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu ctranslate2==4.9.1 sentencepiece==0.2.3 transformers==4.57.3 safetensors==0.5.3 numpy==2.3.5
+          "$stage/converter/bin/python" -m pip check
+          HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 "$stage/converter/bin/python" -B carr-library/scripts/res09_opus_inputs.py convert --stage "$stage/models" --evidence "$stage/evidence"
+          python -B carr-library/scripts/res09_opus_inputs.py verify --stage "$stage/models" --evidence "$stage/evidence"
+          python -B carr-library/scripts/res09_opus_delivery_inputs.py complete \
+            --stage "$stage/models" --generated "$stage/evidence" \
+            --reviewed "$RUNNER_TEMP/reviewed-opus-evidence" \
+            --producer-commit "$GITHUB_SHA" --output qualified-opus-inputs
+      - name: Retain only reviewed public model data and its exact evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RES09-qualified-opus-data-${{ github.sha }}
+          path: qualified-opus-inputs/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain reproduction diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RES09-opus-reproduction-evidence-${{ github.sha }}
+          path: ${{ env.RES09_REPRODUCTION }}/evidence/
+          if-no-files-found: warn
+          retention-days: 30

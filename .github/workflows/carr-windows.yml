@@ -25,7 +25,7 @@ concurrency:
 jobs:
   integrated-desktop:
     name: Windows x64 / CPython 3.11 / integrated desktop
-    runs-on: windows-2022
+    runs-on: windows-2025
     # Preserve all source, optional-component and installed/native acceptance gates.
     timeout-minutes: 150
     defaults:
@@ -1490,7 +1490,7 @@ jobs:
 
   keyboard-native:
     name: Windows x64 / native commands and draft recovery
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 12
     defaults:
       run:
@@ -1638,7 +1638,7 @@ jobs:
 
   portable-shared-contracts:
     name: Linux / portable shared state and process boundaries
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     defaults:
       run:

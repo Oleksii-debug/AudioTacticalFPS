@@ -1,6 +1,24 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    '&Install local translation...': 'Установити локальний перекладач... (&I)',
+    'Cancelling local translation setup. This window will retain any prepared runtime path after cleanup. Close it after the operation settles.':
+        'Скасування встановлення локального перекладача. Після завершення очищення це вікно збереже шлях до вже підготовленого середовища, якщо воно є. Закрийте вікно після завершення операції.',
+    'Reviewing bundled local translation models': 'Перевірка моделей локального перекладу з пакета',
+    'Review local translation setup': 'Перевірте встановлення локального перекладача',
+    'Preparing local translation for this library': 'Підготовка локального перекладу для цієї бібліотеки',
+    'The prepared translation profile is no longer available.': 'Підготовлений профіль перекладу більше недоступний.',
+    'English–Ukrainian local translation is prepared and selected for this library.':
+        'Локальний переклад між англійською та українською підготовлено та вибрано для цієї бібліотеки.',
+    'Install the reviewed local translator for this library?\n'
+    'This downloads its runtime, accepts the included model/runtime licenses, '
+    'registers it for the current library and checks its local language list. '
+    'No selected text is sent.\nLibrary: {library}\nNew runtime folder: {output}':
+        'Установити перевірений локальний перекладач для цієї бібліотеки?\n'
+        'Програма завантажить рушій, прийме зазначені ліцензії моделей і рушія, '
+        'зареєструє його для поточної бібліотеки та перевірить локальний перелік мов. '
+        'Вибраний текст не передається.\nБібліотека: {library}\nНова папка рушія: {output}',
+    'Local translation en&gine...': 'Локальний руші&й перекладу...',
     'Translation — selected text derivatives': 'Переклад — похідні версії вибраного тексту',
     'Translation workspace': 'Робоче вікно перекладу',
     'Translation &connection; Google Basic, Advanced or local':

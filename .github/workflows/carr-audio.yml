@@ -28,7 +28,7 @@ jobs:
     # This additional source-only event has its own focused job below. Every
     # previously supported push, pull request and dispatch keeps the full job.
     if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/resonance/res02-controls-')) }}
-    runs-on: windows-2022
+    runs-on: windows-2025
     # The complete native audio selection outgrew the former 40-minute job.
     # Retain every test and each per-process timeout; budget the complete run.
     timeout-minutes: 90
@@ -195,7 +195,7 @@ jobs:
   windows-reader-source:
     name: Windows / reader controls / actual SAPI / exact source
     if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/resonance/res02-controls-') }}
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 20
     defaults:
       run:

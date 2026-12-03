@@ -40,12 +40,14 @@ def extract_toolchain(archive: Path, target: Path, expected: dict):
         with zipfile.ZipFile(stream) as packed:
             seen = set()
             for entry in packed.infolist():
-                name = entry.filename
+                # ZipInfo normalizes Windows separators and truncates NULs.
+                # Admit the original archive spelling before extraction.
+                name = entry.orig_filename
                 path = PurePosixPath(name)
                 key = name.rstrip("/").casefold()
                 canonical = path.as_posix() + ("/" if entry.is_dir() else "")
                 kind = stat.S_IFMT(entry.external_attr >> 16)
-                if (not path.parts or path.is_absolute() or "\\" in name or
+                if (name != entry.filename or not path.parts or path.is_absolute() or "\\" in name or
                         name != canonical or any(part in (".", "..") or ":" in part or
                         part.rstrip(" .") != part for part in path.parts) or
                         kind not in (0, stat.S_IFREG, stat.S_IFDIR) or key in seen):
@@ -55,9 +57,15 @@ def extract_toolchain(archive: Path, target: Path, expected: dict):
             packed.extractall(target)
 
 
-def assemble(work: Path, commit: str):
+def assemble(work: Path, commit: str, *, translation_models=None, translation_evidence=None):
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
+    if (translation_models is None) != (translation_evidence is None):
+        raise ValueError("Supply both qualified translation models and their reviewed evidence.")
+    if translation_models is not None:
+        translation_setup = load("owner_translation_review", HERE / "setup_local_translation.py")
+        translation_setup.inspect_qualified_inputs(translation_models, translation_evidence,
+            expected_review=HERE / "translation-quality-review.json")
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()
@@ -120,6 +128,9 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     repacker.repack(upstream, spelling_wheel)
 
     base = work / "transfer-base"
+    translation_options = (["--translation-models", translation_models,
+                            "--translation-evidence", translation_evidence]
+                           if translation_models is not None else [])
     existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
                   "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
                   "--sbom", HERE / "windows-semantic-sbom.cdx.json",
@@ -127,7 +138,7 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                   "--model-dir", model, "--model-manifest", model_manifest,
                   "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
                   "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
-                  "--source-commit", commit, "--output", base)
+                  "--source-commit", commit, "--output", base, *translation_options)
     delivery = load("owner_delivery", HERE / "create_delivery.py")
     manifest_raw = (base / "bundle-manifest.json").read_bytes()
     manifest = delivery._manifest(manifest_raw, commit)
@@ -135,12 +146,18 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     delivery._trusted_verify(base, manifest_bytes=manifest_raw)
     required = ("SetupOnThisPC.cmd", "tools/install-setup/setup_local_install.py",
                 "tools/install-setup/local-install-helper.lock.json")
+    if translation_models is not None:
+        required += ("SetupLocalTranslation.cmd", "tools/translation-setup/setup_local_translation.py",
+                     "tools/translation-setup/opus/models/en-uk/model.bin",
+                     "tools/translation-setup/opus/models/uk-en/model.bin")
     if not all(name in manifest["files"] for name in required):
         raise ValueError("Owner-local installation sources are missing from the sealed base.")
     receipt = {"schema": 1, "status": "ASSEMBLED_NOT_QUALIFIED", "source_commit": commit,
                "bundle": str(base), "manifest_sha256": existing.digest(base / "bundle-manifest.json"),
                "source_wheel": str(wheels[0]), "local_native_runtime": "NOT_TRANSFERRED",
-               "local_audio_runtime": "NOT_TRANSFERRED"}
+               "local_audio_runtime": "NOT_TRANSFERRED",
+               "translation_models": "INCLUDED" if translation_models is not None else "NOT_INCLUDED",
+               "local_translation_runtime": "OWNER_LOCAL_SETUP" if translation_models is not None else "NOT_INCLUDED"}
     (work / "assembly.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return receipt
 
@@ -149,8 +166,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--translation-models", type=Path)
+    parser.add_argument("--translation-evidence", type=Path)
     args = parser.parse_args(argv)
-    print(json.dumps(assemble(args.work, args.source_commit), sort_keys=True))
+    print(json.dumps(assemble(args.work, args.source_commit,
+        translation_models=args.translation_models, translation_evidence=args.translation_evidence), sort_keys=True))
 
 
 if __name__ == "__main__":

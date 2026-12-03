@@ -37,3 +37,10 @@
 [Квитанція](managed-update-6fb-native.json) зберігає фактичний native report, кожний source-підсумок та metadata оригінального evidence artifact `15680298529`: 85 177 байтів, SHA-256 `9d6034a53e9b7dfc2a3e7c36683044a326a5bc134ce279dbc70fd761d9b63879`. Це дані GitHub про артефакт; окремий локальний byte-audit ZIP тут не заявлено.
 
 Цей PASS закриває саме core-18 managed scope. Повний owner/audio-successor комплект і пізніша зведена ревізія мають окреме приймання. Фактичний report зберігає `NVDA NOT_RUN`, `Authenticode NOT_CLAIMED` і `production publisher NOT_CONFIGURED`.
+
+
+## Windows source-контракти пакування на 26e
+
+`DONE` — сім повних модулів, 286 PASS без помилок або пропусків у [run 47017606466](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606466), job `143950929409`, source `26e812883ec7062a570c5d9ecd07f6daeac26969`. Серед них 35 випадків повного `test_local_native_setup.py`, включно із сімома перевірками точного Unicode-шляху й відмови від чужого/порожнього/надмірного shortcut-результату.
+
+[Квитанція](native-setup-source-26e.json) містить кожний фактичний підсумок. Вона також зберігає окремий native FAIL: ZIP-імпорт `carr_library.storage` до offline pip. Нативну інсталяцію й фактичний IShellLinkW-ярлик на цьому старому head не оголошено успішними. Виправлення двох package markers і реальний isolated-wheel regression з `47aa40b` мають власне нове приймання.

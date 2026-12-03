@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   setup-contracts:
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 30
     defaults:
       run:
@@ -53,7 +53,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force artifacts/owner-local-setup | Out-Null
-          python -B -m pytest -q tests/packaging/test_local_install_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_runtime.py tests/packaging/test_local_audio_setup.py --junitxml=artifacts/owner-local-setup/contracts.xml 2>&1 | Tee-Object artifacts/owner-local-setup/contracts.log
+          python -B -m pytest -q tests/packaging/test_local_install_setup.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_runtime.py tests/packaging/test_local_audio_setup.py --junitxml=artifacts/owner-local-setup/contracts.xml 2>&1 | Tee-Object artifacts/owner-local-setup/contracts.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git rev-parse HEAD | Set-Content artifacts/owner-local-setup/source-commit.txt
           'This gate uses synthetic native bytes for composition and a real Windows JobProcess test. Complete installed-product acceptance is a separate workflow.' | Set-Content artifacts/owner-local-setup/scope.txt

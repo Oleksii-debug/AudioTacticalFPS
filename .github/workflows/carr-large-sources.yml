@@ -40,16 +40,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             txt: 257
             pdf: 129
-          - os: windows-2022
+          - os: windows-2025
             txt: 257
             pdf: 129
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             txt: 2048
             pdf: 2048
-          - os: windows-2022
+          - os: windows-2025
             txt: 2048
             pdf: 2048
     defaults:
@@ -104,7 +104,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [ubuntu-26.04, windows-2025]
     defaults:
       run:
         working-directory: carr-library

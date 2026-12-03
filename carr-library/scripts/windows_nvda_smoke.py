@@ -338,7 +338,13 @@ def run_language(args, output, language):
         owner_probe.require_live_member(app, app_pid)
         require(receipt.get('version') == PIN['version']
                 and receipt['target_pid'] == app_pid and receipt.get('synthesizer') == 'espeak',
-                'The actual owned NVDA version or active speech synthesizer is unexpected.')
+                'The actual owned NVDA version or active speech synthesizer is unexpected. '
+                + json.dumps({
+                    'expected': {'version': PIN['version'], 'synthesizer': 'espeak',
+                                 'target_pid': app_pid},
+                    'observed': {key: receipt.get(key) for key in
+                                 ('version', 'synthesizer', 'target_pid')},
+                }, ensure_ascii=True, sort_keys=True))
         owner_probe.atomic_state(private / 'start.json',
                                  dict(nvda_pid=nvda_pid, app_pid=app_pid, nonce=nonce))
         require(app.wait(timeout=200) == 0, 'The installed keyboard/NVDA child failed; inspect its report.')
