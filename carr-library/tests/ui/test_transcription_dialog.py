@@ -562,18 +562,19 @@ def test_declining_recognition_package_keeps_existing_selection_and_submits_noth
     case.select.assert_not_called()
 
 
-def test_native_recognition_consent_defaults_to_no_and_releases_the_dialog(tmp_path, monkeypatch):
-    from carr_library.ui import studio_dialog_language
+@pytest.mark.parametrize('answer,approved', [(0, False), (8, True)])
+def test_native_recognition_consent_uses_the_real_button_helper_and_defaults_to_no(tmp_path, answer, approved):
     view, _ = view_fixture(tmp_path)
     view.dialog = object()
     view.wx.YES_NO, view.wx.NO_DEFAULT, view.wx.ICON_QUESTION, view.wx.ID_YES = 1, 2, 4, 8
-    prompt = SimpleNamespace(ShowModal=lambda: 0, Destroy=Mock())
+    view.wx.ID_OK, view.wx.ID_CANCEL = 10, 11
+    # The actual helper is imported and called; only wx's native boundary is inert.
+    find = Mock(return_value=None)
+    prompt = SimpleNamespace(ShowModal=lambda: answer, FindWindow=find, Destroy=Mock())
     view.wx.MessageDialog = Mock(return_value=prompt)
-    localize = Mock()
-    monkeypatch.setattr(studio_dialog_language, 'localize_dialog_buttons', localize)
-    assert view._package_consent('Local recognition package') is False
+    assert view._package_consent('Local recognition package') is approved
     assert view.wx.MessageDialog.call_args.kwargs['style'] == 7
-    localize.assert_called_once_with(prompt, view.frame, view.wx)
+    assert [call.args for call in find.call_args_list] == [(10,), (11,)]
     prompt.Destroy.assert_called_once()
 
 

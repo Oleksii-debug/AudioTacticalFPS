@@ -444,7 +444,7 @@ class TranscriptionDialog:
             self.controls()
 
     def _package_consent(self, message):
-        from .studio_dialog_language import localize_dialog_buttons
+        from .research_actions import localize_dialog_buttons
         wx = self.wx
         confirmation = wx.MessageDialog(self.dialog, self._t(message),
             self._t('Local recognition package'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
