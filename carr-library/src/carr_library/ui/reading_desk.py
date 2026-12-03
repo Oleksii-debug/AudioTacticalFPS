@@ -425,6 +425,18 @@ class ReadingDialog:
         self.status.SetFocus()
 
     def manage_bookmarks(self, event=None):
+        def continue_after_modal(accepted):
+            # A nested modal can outlive the reader or its original scope.
+            # Recheck before another dialog or a new operation clears cancellation.
+            if self.closed:
+                return False
+            self.controller.check()
+            if not accepted:
+                self.status.ChangeValue('Bookmark management cancelled. No bookmark action was performed.')
+                self.text.SetFocus()
+                return False
+            return True
+
         def choose(rows):
             if not rows:
                 shortcut = self.keyboard.shortcut('reader.bookmark_add') if hasattr(self, 'keyboard') else 'Ctrl+B'
@@ -434,21 +446,19 @@ class ReadingDialog:
             labels = [f'{item.label}; {item.location.kind.replace("_", " ")} '
                       f'{item.location.index}; source revision {item.location.revision[:12]}' for item in rows]
             index = self.dialogs.choose(self.dialog, 'Page bookmarks', 'Choose a bookmark.', labels)
-            if index is None:
-                self.text.SetFocus()
+            if not continue_after_modal(index is not None):
                 return
             item = _chosen(index, rows)
             action = self.dialogs.choose(self.dialog, 'Bookmark action', item.label,
                                          ('Open bookmark', 'Rename bookmark', 'Delete bookmark'))
-            if action is None:
-                self.text.SetFocus()
+            if not continue_after_modal(action is not None):
                 return
             _chosen(action, (0, 1, 2))
             if action == 0:
                 self._run('Opening bookmarked source', lambda: self.controller.open_bookmark(item), self._page)
             elif action == 1:
                 label = self.dialogs.text(self.dialog, 'Rename bookmark', 'Bookmark name', item.label)
-                if label is not None:
+                if continue_after_modal(label is not None):
                     self._run('Renaming bookmark', lambda: self.controller.rename_bookmark(item, label),
                               lambda _: self._message('Bookmark renamed.'))
             else:
@@ -459,7 +469,7 @@ class ReadingDialog:
                     accepted = confirmation.ShowModal() == self.wx.ID_YES
                 finally:
                     confirmation.Destroy()
-                if accepted:
+                if continue_after_modal(accepted):
                     self._run('Deleting bookmark', lambda: self.controller.delete_bookmark(item),
                               lambda _: self._message('Bookmark deleted. Source text is unchanged.'))
         self._run('Loading page bookmarks', self.controller.bookmarks, choose)
