@@ -1,4 +1,4 @@
-# Universal Research Library
+# Resonance / Резонанс
 
 An offline desktop research library with separate workspaces, books and
 collections, literal and thematic search, source context, saved evidence, notes,
@@ -11,7 +11,27 @@ The prepared Windows bundle is for your private installation. Its Microsoft
 runtime terms are included; publishing or redistributing that binary package
 requires the applicable Microsoft redistribution grant.
 
-## Windows offline package
+## Standard Windows installation
+
+Extract `managed-update.zip` and run `ResonanceSetup.exe`. Setup installs for
+the current user, normally under `%LOCALAPPDATA%\Programs\Resonance`, and adds
+**Resonance**, **Repair Resonance** and **Uninstall Resonance** to the Start
+menu. Open **Resonance** after installation. The installed application files
+live in the `app` subdirectory; personal libraries remain separate.
+
+If setup reports that the Microsoft Visual C++ x64 runtime is missing, use the
+official Microsoft link shown in that error, install or repair the prerequisite,
+and run `ResonanceSetup.exe` again. Setup checks this before creating or changing
+the target installation. The [standard installer guide](../packaging/windows_installer/README.md)
+explains matching-version repair and the owned-file uninstall checks.
+
+Open **Options → Interface language... → Українська** to choose Ukrainian.
+The choice is saved for subsequent launches. In Ukrainian, that menu is
+**Параметри → Мова інтерфейсу...**. Without a saved choice, startup uses English.
+An explicit `--ui-language` argument affects that launch and does not replace
+the stored choice.
+
+## Portable Windows offline package
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
@@ -66,10 +86,13 @@ The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd
 to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
 external destination. Only explicit confirmation starts preparation. This flow
 keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+models. After successful verification, the command saves the selected runtime
+for future launches. Reopen Audio Studio or restart the application to use it,
+and retain the whole runtime directory with its notices. If the preference
+could not be saved, setup reports that outcome and retains the verified files;
+choose the reported executable through **Audio Studio → Production → Choose
+FFmpeg executable**. Existing runtimes can be selected through the same action.
+See [local audio setup](LOCAL_AUDIO_SETUP.md).
 
 ## Installation from a source checkout
 

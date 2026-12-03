@@ -24,8 +24,11 @@ From an installed application directory:
     .venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --output C:\LocalRuntimes\FFmpeg-Reviewed
 
 This prints a plan. Add --interactive to require YES or --download to explicitly
-download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
-form and accepts --output and --archive arguments.
+download and prepare without a prompt. SetupLocalAudio.cmd uses
+--interactive --activate: the reviewed plan includes remembering the verified
+runtime for subsequent application launches. The command accepts --output and
+--archive arguments. For direct Python invocation, add --activate explicitly
+if the verified runtime should also become the saved audio selection.
 
 To reuse the exact already-downloaded archive without any network access:
 
@@ -37,11 +40,16 @@ LOCALAPPDATA\Resonance\runtimes. It checks the space needed for the archive,
 independent preparation, final retained files and a free-space reserve.
 
 Setup creates no model or voice registrations and never changes a library.
-When byte verification succeeds, open **Audio Studio → Production → Choose
-FFmpeg executable** and choose runtime\ffmpeg.exe in the reported directory.
-FFprobe remains beside it; retain the whole directory, including licenses and
-documentation. Existing application runtime checks still apply when audio is
-actually used.
+When SetupLocalAudio.cmd completes verification and saves the audio selection,
+reopen Audio Studio or restart the application. It will use the verified
+runtime from the saved location. FFprobe remains beside FFmpeg; retain the whole
+directory, including licenses and documentation. Existing application runtime
+checks still apply when audio is actually used.
+
+If saving the preference fails, setup reports failure and retains the verified
+runtime. Open **Audio Studio → Production → Choose FFmpeg executable** and
+choose runtime\ffmpeg.exe in the reported directory. The same manual selection
+applies when using the Python helper without --activate.
 
 ## Boundaries and failure recovery
 
