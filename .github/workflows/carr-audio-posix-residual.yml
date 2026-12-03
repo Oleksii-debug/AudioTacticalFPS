@@ -1,0 +1,376 @@
+name: Remaining POSIX audio cases on frozen final source
+on:
+  push:
+    branches: ['qualification/audio-posix-62c-residual-20261203']
+    paths:
+      - '.github/workflows/carr-audio-posix-residual.yml'
+      - '.github/qualification/audio-posix-62c-selection.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audio-posix-62c-residual-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  remaining-posix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: product
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: FluidSynth/fluidsynth
+          ref: 8a76c4f8c1cfa1476bbb3106dbfae5a6fc047fff
+          path: upstream-fluid
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+      - name: Admit the exact final source, original skipped nodes and upstream license
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          repo = root.parent
+          plan_path = repo / ".github/qualification/audio-posix-62c-selection.json"
+          data = plan_path.read_bytes()
+          def blob(data):
+              return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+          assert blob(data) == "423d6886fba8f64a157875640a087d88240c4e59"
+          assert hashlib.sha256(data).hexdigest() == "de06c5f23a104d086e8246f889d3944fedfc9561db47872135b7d5479916ccaf"
+          plan = json.loads(data)
+          assert plan["schema"] == "resonance-audio-posix-residual-selection/1"
+          base = "62c396a1c1af69085c65035ac886a73ff7db4ca6"
+          def git(*args, cwd=repo):
+              return subprocess.check_output(["git", *args], cwd=cwd, timeout=10)
+          head = git("rev-parse", "HEAD").decode().strip()
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", "HEAD^").decode().strip() == base
+          changed = set(git("diff", "--name-only", base, head).decode().splitlines())
+          assert changed == {".github/workflows/carr-audio-posix-residual.yml",
+                             ".github/qualification/audio-posix-62c-selection.json"}, changed
+          assert git("diff", "--name-only").strip() == b""
+          assert plan["application_commit"] == base
+          carr_tree = git("rev-parse", "HEAD:carr-library").decode().strip()
+          source_tree = git("rev-parse", "HEAD:carr-library/src").decode().strip()
+          assert carr_tree == plan["application_carr_tree"] == git("rev-parse", base + ":carr-library").decode().strip()
+          assert source_tree == plan["application_src_tree"] == git("rev-parse", base + ":carr-library/src").decode().strip()
+          assert len(plan["groups"]) == 17
+          nodes = [node for group in plan["groups"] for node in group["nodes"]]
+          assert len(nodes) == len(set(nodes)) == plan["required_count"] == 311
+          assert plan["physical_windows_separate"]["node"] not in nodes
+          for group in plan["groups"]:
+              path = root / group["module"]
+              assert path.is_file() and not path.is_symlink()
+              raw = path.read_bytes()
+              assert blob(raw) == group["source_blob"]
+              assert raw == git("show", base + ":carr-library/" + group["module"])
+              assert all(node.startswith(group["module"] + "::") for node in group["nodes"])
+          for item in plan["source_inputs"].values():
+              path = root / item["path"]
+              assert path.is_file() and not path.is_symlink()
+              assert blob(path.read_bytes()) == item["blob"]
+              if "sha256" in item:
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"]
+          upstream = repo.parent / "upstream-fluid"
+          pin = plan["fixtures"]["fluidsynth"]
+          assert git("rev-parse", "HEAD", cwd=upstream).decode().strip() == pin["commit"]
+          assert git("rev-parse", "HEAD^{tree}", cwd=upstream).decode().strip() == pin["tree"]
+          assert git("diff", "--name-only", cwd=upstream).strip() == b""
+          license_bytes = (upstream / "LICENSE").read_bytes()
+          assert blob(license_bytes) == pin["license_blob"]
+          assert hashlib.sha256(license_bytes).hexdigest() == pin["license_sha256"]
+          assert b"GNU LESSER GENERAL PUBLIC LICENSE" in license_bytes
+          assert b"Version 2.1" in license_bytes
+          assert blob((upstream / "CMakeLists.txt").read_bytes()) == pin["cmake_blob"]
+          result = {"schema": "resonance-audio-posix-source/1", "status": "PASS",
+                    "application_commit": base, "controller_commit": head,
+                    "application_carr_tree": carr_tree, "production_source_tree": source_tree,
+                    "selection_blob": blob(data), "selection_sha256": hashlib.sha256(data).hexdigest(),
+                    "selected_cases": 311, "selected_modules": 17,
+                    "application_and_tests": "EXACT_FINAL_62C", "test_changes": "NONE",
+                    "upstream_fixture": pin,
+                    "scope": "Only the remaining named original skips; no product build/install"}
+          out = root / "audio-posix-results"
+          out.mkdir()
+          (out / "source.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(result, ensure_ascii=True))
+          PY
+      - name: Prepare existing source dependencies and the hash-pinned MIDI oracle
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json, pathlib, subprocess, sys, tomllib
+          root = pathlib.Path.cwd()
+          project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+          subprocess.check_call([sys.executable, "-m", "pip", "install",
+              *project["dependencies"], *project["optional-dependencies"]["test"],
+              *project["optional-dependencies"]["sync"]])
+          assert not list(metadata.distributions(name=project["name"]))
+          oracle_lock = root / "audio-posix-results/mido-test-only.lock"
+          oracle_lock.write_text("mido==1.3.3 --hash=sha256:01033c9b10b049e4436fca2762194ca839b09a4334091dd3c34e7f4ae674fd8a\n", encoding="utf-8")
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
+                                 "--no-deps", "--require-hashes", "-r", str(oracle_lock)])
+          assert metadata.version("mido") == "1.3.3"
+          assert metadata.metadata("mido")["License"] == "MIT"
+          PY
+          python -m pip check
+          python -m pip list --format=json > audio-posix-results/packages.json
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev ffmpeg
+          dpkg-query -W build-essential cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev ffmpeg > audio-posix-results/system-packages.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          ffmpeg -version > audio-posix-results/ffmpeg-version.txt
+          ffplay -version > audio-posix-results/ffplay-version.txt
+      - name: Build only the original pinned public FluidSynth qualification fixture
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/audio-posix-fluid-build"
+          cmake -S "$GITHUB_WORKSPACE/upstream-fluid" -B "$build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_INSTALL_LIBDIR=lib/x86_64-linux-gnu \
+            -Denable-network=OFF -Denable-dbus=OFF -Denable-systemd=OFF \
+            -Denable-alsa=OFF -Denable-pulseaudio=OFF -Denable-pipewire=OFF \
+            -Denable-jack=OFF -Denable-sdl2=OFF -Denable-sdl3=OFF \
+            -Denable-ladspa=OFF -Denable-libinstpatch=OFF -Denable-readline=OFF \
+            -Denable-libsndfile=ON -Denable-aufile=ON -Denable-openmp=OFF \
+            2>&1 | tee audio-posix-results/fluidsynth-configure.txt
+          cmake --build "$build" --parallel 2 2>&1 | tee audio-posix-results/fluidsynth-build.txt
+          sudo cmake --install "$build" 2>&1 | tee audio-posix-results/fluidsynth-install.txt
+          sudo ldconfig
+          cmake --version > audio-posix-results/cmake-version.txt
+          cc --version > audio-posix-results/compiler-version.txt
+          fluidsynth --version > audio-posix-results/fluidsynth-version.txt 2>&1
+          sudo install -D -m 0644 "$GITHUB_WORKSPACE/upstream-fluid/LICENSE" /usr/share/doc/libfluidsynth3/copyright
+          python - <<'PY'
+          import ctypes, hashlib, json, pathlib, re, shutil, subprocess
+          root = pathlib.Path.cwd()
+          plan = json.loads((root.parent / ".github/qualification/audio-posix-62c-selection.json").read_text(encoding="utf-8"))
+          cli = pathlib.Path(shutil.which("fluidsynth") or "/missing").resolve(strict=True)
+          library = pathlib.Path("/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4")
+          assert library.is_file() and not library.is_symlink()
+          assert pathlib.Path("/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3").resolve(strict=True) == library
+          version = subprocess.check_output([str(cli), "--version"], text=True, timeout=15)
+          versions = re.findall(r"(?<![\d.])2\.\d+\.\d+(?![\d.])", version)
+          assert versions and set(versions) == {"2.4.4"}, version
+          dll = ctypes.CDLL(str(library))
+          dll.fluid_version_str.restype = ctypes.c_char_p
+          assert dll.fluid_version_str().decode("ascii") == "2.4.4"
+          license_path = pathlib.Path("/usr/share/doc/libfluidsynth3/copyright")
+          assert hashlib.sha256(license_path.read_bytes()).hexdigest() == plan["fixtures"]["fluidsynth"]["license_sha256"]
+          paths = {"fluidsynth": cli, "library": library, "license": license_path,
+                   "ffmpeg": pathlib.Path(shutil.which("ffmpeg")).resolve(),
+                   "ffplay": pathlib.Path(shutil.which("ffplay")).resolve()}
+          record = {"schema": "resonance-audio-posix-native-fixture/1",
+                    "source_commit": plan["fixtures"]["fluidsynth"]["commit"],
+                    "source_tree": plan["fixtures"]["fluidsynth"]["tree"],
+                    "version": "2.4.4", "build_scope": "EPHEMERAL_TEST_FIXTURE_NOT_PRODUCT_PAYLOAD",
+                    "files": {key: {"path": str(path), "bytes": path.stat().st_size,
+                              "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for key, path in paths.items()},
+                    "rights": "Original pinned LGPL source; no runtime or audio upload"}
+          (root / "audio-posix-results/native-fixture.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, ensure_ascii=True))
+          PY
+      - name: Admit only the two existing reviewed TimGM fixture members
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/audio-posix-font"
+          mkdir "$fixture"
+          FIXTURE_DIR="$fixture" python - <<'PY'
+          import hashlib, json, os, pathlib, urllib.parse, urllib.request
+          root = pathlib.Path.cwd()
+          plan = json.loads((root.parent / ".github/qualification/audio-posix-62c-selection.json").read_text(encoding="utf-8"))
+          pin = plan["fixtures"]["soundfont"]
+          class ExactHost(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  parsed = urllib.parse.urlsplit(newurl)
+                  if parsed.scheme != "https" or parsed.hostname != "deb.debian.org" or parsed.username or parsed.password or parsed.port not in (None, 443):
+                      raise ValueError("Unexpected fixture redirect")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), ExactHost())
+          with opener.open(pin["url"], timeout=60) as response:
+              assert response.status == 200
+              data = response.read(pin["archive_bytes"] + 1)
+          assert len(data) == pin["archive_bytes"]
+          assert hashlib.sha256(data).hexdigest() == pin["archive_sha256"]
+          with (pathlib.Path(os.environ["FIXTURE_DIR"]) / "font.deb").open("xb") as stream:
+              stream.write(data)
+          PY
+          python -B scripts/extract_res05_soundfont.py "$fixture/font.deb" "$fixture/members"
+          sudo install -D -m 0644 "$fixture/members/usr/share/sounds/sf2/TimGM6mb.sf2" /usr/share/sounds/sf2/TimGM6mb.sf2
+          sudo install -D -m 0644 "$fixture/members/usr/share/doc/timgm6mb-soundfont/copyright" /usr/share/doc/timgm6mb-soundfont/copyright
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path.cwd()
+          plan = json.loads((root.parent / ".github/qualification/audio-posix-62c-selection.json").read_text(encoding="utf-8"))
+          pin = plan["fixtures"]["soundfont"]
+          observed = {}
+          for name, path, count, sha in (
+              ("font", "/usr/share/sounds/sf2/TimGM6mb.sf2", pin["font_bytes"], pin["font_sha256"]),
+              ("license", "/usr/share/doc/timgm6mb-soundfont/copyright", pin["license_bytes"], pin["license_sha256"])):
+              data = pathlib.Path(path).read_bytes()
+              assert len(data) == count and hashlib.sha256(data).hexdigest() == sha
+              observed[name] = {"bytes": count, "sha256": sha, "path": path}
+          record = {"schema": "resonance-audio-posix-font-fixture/1", "archive": pin, "members": observed,
+                    "scope": "Existing GPL-2.0-only private synthetic fixture; no asset or generated audio upload"}
+          (root / "audio-posix-results/font-fixture.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, ensure_ascii=True))
+          PY
+      - name: Require exactly the 311 remaining cases under the existing owned child and a fresh network namespace
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          parent_netns="$(readlink /proc/self/ns/net)"
+          python_executable="$(command -v python)"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" \
+            PYTHONPATH="$PWD/src:$PWD" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 \
+            PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+            HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 \
+            RES05_NATIVE_FIXTURES=1 CARR_FFMPEG="$CARR_FFMPEG" \
+            AUDIO_PARENT_NETNS="$parent_netns" "$python_executable" -B -X utf8 - <<'PY' 2>&1 | tee audio-posix-results/selected-tests.txt
+          import hashlib, importlib.metadata as metadata, json, os, pathlib, re, runpy, socket, subprocess, sys
+          import xml.etree.ElementTree as ET
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          root = pathlib.Path.cwd()
+          out = root / "audio-posix-results"
+          plan = json.loads((root.parent / ".github/qualification/audio-posix-62c-selection.json").read_text(encoding="utf-8"))
+          netns = os.readlink("/proc/self/ns/net")
+          assert os.getuid() != 0 and netns != os.environ["AUDIO_PARENT_NETNS"]
+          assert {name for _, name in socket.if_nameindex()} == {"lo"}
+          status = pathlib.Path("/proc/self/status").read_text()
+          assert re.search(r"^CapEff:\s*0+$", status, re.M)
+          routes = pathlib.Path("/proc/net/route").read_text().splitlines()[1:]
+          assert all(line.split()[1] != "00000000" for line in routes if line.split())
+          with socket.socket() as probe:
+              probe.settimeout(1)
+              assert probe.connect_ex(("198.51.100.1", 443)) != 0
+          assert not list(metadata.distributions(name="universal-research-library"))
+          assert metadata.version("mido") == "1.3.3"
+          import carr_library
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / "src")
+          namespace = {"schema": "resonance-audio-posix-isolation/1", "status": "PASS",
+                       "namespace": netns, "parent_namespace": os.environ["AUDIO_PARENT_NETNS"],
+                       "uid": os.getuid(), "interfaces": ["lo"], "effective_capabilities": 0,
+                       "default_ipv4_route": False, "external_numeric_connect": "DENIED",
+                       "scope": "Inherited by all owned pytest/native children; no physical audio-device claim"}
+          (out / "isolation.json").write_text(json.dumps(namespace, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(namespace))
+          runner = root / "scripts/ci_check.py"
+          assert hashlib.sha256(runner.read_bytes()).hexdigest() == plan["source_inputs"]["required_runner"]["sha256"]
+          checked = runpy.run_path(str(runner))
+          assert checked["SUITE_TIMEOUT_SECONDS"] == 600
+          def one(group):
+              module, nodes = group["module"], group["nodes"]
+              report = out / (pathlib.Path(module).stem + ".xml")
+              env = dict(os.environ)
+              env["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root)))
+              command = [sys.executable, "-B", "-X", "utf8", "-c",
+                         "REQUIRE_ALL_COLLECTED = True\n" + checked["PYTEST_CHILD"],
+                         "offline", "source", str(root), "-o", "addopts=", "-o", "xfail_strict=true",
+                         "-o", "faulthandler_timeout=120", "--import-mode=importlib", "-vv",
+                         "--durations=5", "--junitxml", str(report), "--", *nodes]
+              result = {"module": module, "required": len(nodes), "required_nodes": nodes,
+                        "test_blob": group["source_blob"], "status": "FAIL"}
+              try:
+                  code = checked["_run_test_process"](command, env=env, cwd=root,
+                                                      timeout=checked["SUITE_TIMEOUT_SECONDS"])
+                  cases = list(ET.parse(report).iter("testcase"))
+                  failed = sum(any(case.find(key) is not None for key in ("failure", "error")) for case in cases)
+                  skipped = sum(case.find("skipped") is not None for case in cases)
+                  observed = [case.get("classname").replace(".", "/") + ".py::" + case.get("name") for case in cases]
+                  result.update(pytest_exit=code, collected=len(cases), failed=failed, skipped=skipped,
+                                passed=len(cases)-failed-skipped, observed_nodes=observed,
+                                junit_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
+                  assert code == 0 and len(cases) == len(nodes) and failed == skipped == 0, result
+                  assert len(observed) == len(set(observed)) and set(observed) == set(nodes), result
+                  result["status"] = "PASS"
+              except Exception as exc:
+                  result["error"] = type(exc).__name__ + ": " + str(exc)[:4000]
+              (out / (pathlib.Path(module).stem + ".json")).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+              print("REQUIRED_NODE_GROUP " + json.dumps(result, ensure_ascii=True), flush=True)
+              return result
+          results = []
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              futures = [pool.submit(one, group) for group in plan["groups"]]
+              for future in as_completed(futures):
+                  results.append(future.result())
+          results.sort(key=lambda item: item["module"])
+          passed = sum(item.get("passed", 0) for item in results)
+          success = (len(results) == 17 and all(item["status"] == "PASS" for item in results) and passed == 311)
+          summary = {"schema": "resonance-audio-posix-residual-result/1",
+                     "status": "PASS" if success else "FAIL",
+                     "application_commit": plan["application_commit"],
+                     "production_source_tree": plan["application_src_tree"],
+                     "required_cases": 311, "passed": passed,
+                     "failed": sum(item.get("failed", 0) for item in results),
+                     "skipped": sum(item.get("skipped", 0) for item in results),
+                     "module_results": results, "isolation": namespace,
+                     "scope": "Only the exact original skipped node IDs; no prior scope, product build or physical Windows device claim"}
+          (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+          print("AUDIO_POSIX_SUMMARY " + json.dumps(summary, ensure_ascii=True), flush=True)
+          if not success:
+              raise SystemExit(1)
+          PY
+      - name: Preserve bounded original text evidence without runtime, font or audio payloads
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, hashlib, json, pathlib, stat
+          root = pathlib.Path.cwd() / "audio-posix-results"
+          record = {"schema": "resonance-audio-posix-primary-evidence/1",
+                    "files": {}, "records": {},
+                    "scope": "Original source/toolchain/result JSON and bounded diagnostic text only; no runtime, SoundFont or generated audio"}
+          if root.is_dir() and not root.is_symlink():
+              total = 0
+              for path in sorted(root.iterdir()):
+                  info = path.lstat()
+                  if not stat.S_ISREG(info.st_mode) or path.is_symlink() or info.st_nlink != 1:
+                      raise ValueError("Evidence must be an ordinary unlinked file")
+                  if path.suffix not in {".json", ".txt", ".xml", ".lock"}:
+                      raise ValueError("Unexpected evidence member")
+                  if info.st_size > 4 * 1024 * 1024:
+                      raise ValueError("Evidence file exceeds bound")
+                  data = path.read_bytes()
+                  total += len(data)
+                  if total > 12 * 1024 * 1024:
+                      raise ValueError("Evidence total exceeds bound")
+                  record["files"][path.name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  if path.suffix == ".json":
+                      record["records"][path.name] = json.loads(data)
+                  elif path.name in {"selected-tests.txt", "fluidsynth-configure.txt", "fluidsynth-build.txt", "fluidsynth-install.txt"}:
+                      record["files"][path.name]["tail_utf8"] = data[-32768:].decode("utf-8", "replace")
+                  elif path.suffix == ".txt":
+                      record["files"][path.name]["original_utf8"] = data.decode("utf-8")
+          raw = (json.dumps(record, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          assert len(raw) <= 2 * 1024 * 1024
+          print("AUDIO_POSIX_BYTES=" + str(len(raw)))
+          print("AUDIO_POSIX_SHA256=" + hashlib.sha256(raw).hexdigest())
+          encoded = base64.b64encode(raw).decode("ascii")
+          for index, offset in enumerate(range(0, len(encoded), 16384)):
+              print("AUDIO_POSIX_BASE64_" + str(index) + "=" + encoded[offset:offset + 16384])
+          print("AUDIO_POSIX_BASE64_END")
+          PY
