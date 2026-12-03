@@ -163,3 +163,56 @@ def test_restore_archive_read_close(snapshot, tmp_path, monkeypatch, member_name
     if dual_fault:
         assert any('close also failed' in note for note in primary.__notes__)
     _assert_retry(snapshot, target, before)
+
+
+@pytest.mark.parametrize('close_archive', [False, True], ids=['member', 'archive'])
+@pytest.mark.parametrize('dual_fault', [True, False], ids=['dual', 'close-only'])
+def test_written_snapshot_verification_close(snapshot, tmp_path, monkeypatch, close_archive, dual_fault):
+    _, source, _ = snapshot
+    target = tmp_path / 'second-snapshot.zip'
+    before = _fingerprints(snapshot)
+    primary = OSError(errno.EIO, 'injected completed ZIP verification read fault')
+    secondary = OSError(errno.EIO, 'injected completed ZIP verification close fault')
+    read, close = zipfile.ZipExtFile.read, zipfile.ZipExtFile.close
+    archive_close = zipfile.ZipFile.close
+    closed, injected = [], []
+    member_name = 'studio/project.json'
+
+    def fail_read(member, *args, **kwargs):
+        if dual_fault and member.name == member_name:
+            injected.append(member_name)
+            raise primary
+        return read(member, *args, **kwargs)
+
+    def fail_close(member):
+        active = not member.closed and member.name == member_name
+        close(member)
+        if active and not close_archive:
+            closed.append(member_name)
+            raise secondary
+
+    def fail_archive_close(value):
+        active = value.fp is not None and value.mode == 'r'
+        archive_close(value)
+        if active and close_archive:
+            closed.append(member_name)
+            raise secondary
+
+    with monkeypatch.context() as m:
+        m.setattr(zipfile.ZipExtFile, 'read', fail_read)
+        m.setattr(zipfile.ZipExtFile, 'close', fail_close)
+        m.setattr(zipfile.ZipFile, 'close', fail_archive_close)
+        with pytest.raises(OSError) as exc:
+            backup.backup_project(source, target, project_dir=tmp_path / 'audio')
+    assert exc.value is (primary if dual_fault else secondary)
+    assert closed == [member_name]
+    assert injected == ([member_name] if dual_fault else [])
+    if dual_fault:
+        assert any('close also failed' in note for note in primary.__notes__)
+    assert not target.exists()
+    assert not list(tmp_path.glob('.audio-snapshot-*'))
+    assert _fingerprints(snapshot) == before
+    backup.backup_project(source, target, project_dir=tmp_path / 'audio')
+    with zipfile.ZipFile(target) as verified:
+        assert verified.testzip() is None
+    assert _fingerprints(snapshot) == before
