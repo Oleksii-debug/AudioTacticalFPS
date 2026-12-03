@@ -1,4 +1,4 @@
-# Genuine schema-5 bridge: retained native mutex correction
+# Genuine schema-5 bridge: retained native ownership corrections
 
 This source receiver qualifies the corrected schema-5 bridge on Linux and
 Windows. It does not build or install the application, invoke the installed
@@ -33,9 +33,9 @@ recorded.
 
 ## Corrected immutable A
 
-- Commit: 038c431f11e17dbeeac30828cb62c4e8dda2d27c.
-- Full tree: 0bfe5795c48d9e40255a92c5a754cac8dbcbee90.
-- Application source tree: e3c397688e5ccca99ea3b7b57822920f0be74f0e.
+- Commit: 86444b62b6fcbece9c836be0f68c2a75dcf7d96f.
+- Full tree: e756486cf7c81db38cf0375faff328a426d312f0.
+- Application source tree: d381bbcd701684cfc287d2328245109f2c7318fa.
 - Canonical SQLite schema remains 5, fingerprint
   c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220.
 - This is a child of the genuine-A b49f26d console correction. No schema-6
@@ -57,16 +57,49 @@ preparation oracle excludes only the already-defined empty root mutexes before
 reading all other bytes. The free-space fixture freezes only its scoped
 disk-space observation; the real same-volume reservation assertions remain.
 
+## Installer child ownership backport
+
+Source inspection of the genuine A bridge found the same concrete acquisition
+gap addressed in current-B candidate 4fb660: run_process acquired a real child
+before its initial clock read and reader setup entered the cleanup scope.
+WindowsBundleAdapter._run_owned uses that function for both installer and
+staged-health processes. A failure in that gap could let paired program/data
+ownership unwind before the family was settled.
+
+Commit 86444b is a two-file child of the exact mutex correction 038c431f.
+It ports only acquisition/cleanup/error ownership and the identical six
+real-child regression cases from 4fb660. A's older progress implementation,
+ordinary updater and canonical schema are preserved. The new startup cases
+have independent emergency cleanup even when exercising the old defect;
+Windows owned mode uses the actual native JobProcess.
+
+The three complete existing companion modules cover reader admission, retained
+locks, family cleanup, adapter descendants and inherited subprocess environment.
+They use controlled actual Python children and require no model, audio device
+or native FFmpeg executable.
+
+Current-B 4fb660 is source-reviewed; no current-B runtime result is transferred
+to this A commit. The original 44-module control 89f664/run 47080944549 remains
+an independent outcome on A038c. This candidate does not cancel or relabel it.
+Only root publication may supersede its branch after independent review.
+
 ## Qualification receiver
 
-The new source manifest contains the complete original 43 A modules plus
-tests/security/test_schema_transition_snapshot_mutex.py. The driver checks
-all 44 full-module verdicts, positive case counts, zero failures/skips and an
+The new source manifest preserves all 44 modules selected by control 89f664,
+including the complete original 43 A modules and the new mutex module. It adds
+these four full companion modules:
+
+- tests/audio/test_capture_startup_ownership.py.
+- tests/audio/test_capture_ownership.py.
+- tests/audio/test_owned_audio_processes.py.
+- tests/audio/test_subprocess_environment.py.
+
+The driver checks all 48 full-module verdicts, positive case counts, zero failures/skips and an
 unchanged exact source checkout before success. It records original logs,
 runtime and dependency identities and an explicit completed result; a partial
 run cannot become PASS.
 
-The driver is a bounded copy of the already-executed source driver. Its changes
+The driver retains the bounded copy of the already-executed source driver. Its changes
 select only A5 and the new manifest, require isolated/no-bytecode/UTF-8 mode,
 use explicit UTF-8 in the child command, and keep final console JSON ASCII-safe.
 The original control, its manifest and its driver remain unchanged.
@@ -91,7 +124,7 @@ installation or repeated large-handoff job.
 
 ## Status
 
-The production correction has completed independent source review. This receiver
-is ready for independent review. Python/YAML parsing
+The empty-mutex correction has completed independent source review. The capture
+backport and updated receiver are ready for independent review. Python/YAML parsing
 and the new Linux/Windows runs remain NOT_RUN while the executor is unavailable.
 The old A31 and B254 observed results do not qualify the corrected A commit.

@@ -1,4 +1,4 @@
-"""Qualify the complete frozen genuine-A5 mutex correction without installing the app."""
+"""Qualify the complete frozen genuine-A5 native ownership fixes without installing the app."""
 from __future__ import annotations
 
 import argparse

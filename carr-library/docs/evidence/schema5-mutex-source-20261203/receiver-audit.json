@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "kind": "carr-schema5-mutex-source-receiver-audit",
-  "control_parent": "4c25b7d29b8bb6ff38b06b4f456a4713f9c29acb",
-  "control_parent_tree": "7a159ffd7a397a3e5c22935d3cda4e8c19fef170",
+  "kind": "carr-schema5-native-ownership-source-receiver-audit",
+  "control_parent": "89f664d9bdea7dc03ac9930dfd038f4cabaff0c1",
+  "control_parent_tree": "913ac72c88143584c0e7df48f59c921da06fc605",
   "proposed_branch": "verification/res11-schema5-native-mutex-20261203",
   "source": {
-    "commit": "038c431f11e17dbeeac30828cb62c4e8dda2d27c",
-    "tree": "0bfe5795c48d9e40255a92c5a754cac8dbcbee90",
-    "source_tree": "e3c397688e5ccca99ea3b7b57822920f0be74f0e",
+    "commit": "86444b62b6fcbece9c836be0f68c2a75dcf7d96f",
+    "tree": "e756486cf7c81db38cf0375faff328a426d312f0",
+    "source_tree": "d381bbcd701684cfc287d2328245109f2c7318fa",
     "schema": 5,
-    "module_count": 44
+    "module_count": 48
   },
   "inherited_workflow_count": 52,
   "inherited_workflows": [
@@ -743,5 +743,26 @@
     "linux": "CPython 3.11.18, actions/python-versions",
     "windows": "CPython 3.11.9, actions/python-versions",
     "isolation": "fresh third-party venv, -I -B -X utf8 source driver, exact observed runtime in receipt"
+  },
+  "previous_correction": {
+    "control": "89f664d9bdea7dc03ac9930dfd038f4cabaff0c1",
+    "source": "038c431f11e17dbeeac30828cb62c4e8dda2d27c",
+    "run": "47080944549",
+    "evidence_rule": "Keep the original44-module outcome on its exact original source; do not infer a new result or cancel it in this candidate."
+  },
+  "capture_backport": {
+    "source_review": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "current_b_runtime_acceptance": "NOT_INFERRED",
+    "production_blob": "93d40438c16d2f7d66c5a45795de0db4f29d5e46",
+    "identical_startup_regression_blob": "18c6fa2e0b12b21360f74e11c7ee4c662a48772b",
+    "preserves": "Genuine A progress parsing, every other helper function, updater and schema.",
+    "required_full_modules": [
+      "tests/audio/test_capture_startup_ownership.py",
+      "tests/audio/test_capture_ownership.py",
+      "tests/audio/test_owned_audio_processes.py",
+      "tests/audio/test_subprocess_environment.py"
+    ],
+    "dependencies": "Existing stdlib/filelock/pytest closure; synthetic actual Python children, no model, driver or native FFmpeg requirement.",
+    "boundary": "Installer and staged-health calls must retain the child family from the first post-launch operation."
   }
 }
