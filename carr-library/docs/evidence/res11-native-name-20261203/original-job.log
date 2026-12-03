@@ -1,0 +1,779 @@
+﻿2026-12-03T11:17:03.7716813Z Current runner version: '2.338.2'
+2026-12-03T11:17:03.7740087Z ##[group]Runner Image Provisioner
+2026-12-03T11:17:03.7740898Z Hosted Compute Agent
+2026-12-03T11:17:03.7741424Z Version: 20261111.635
+2026-12-03T11:17:03.7741960Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:17:03.7742609Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:17:03.7743184Z Worker ID: {3993f001-3771-4a72-80b1-f59ac0d5f8d1}
+2026-12-03T11:17:03.7743762Z Region: westus3
+2026-12-03T11:17:03.7744223Z Cloud: Azure
+2026-12-03T11:17:03.7744691Z ##[endgroup]
+2026-12-03T11:17:03.7745757Z ##[group]Operating System
+2026-12-03T11:17:03.7746344Z Microsoft Windows Server 2022
+2026-12-03T11:17:03.7746835Z 10.0.20348
+2026-12-03T11:17:03.7747280Z Datacenter
+2026-12-03T11:17:03.7747718Z ##[endgroup]
+2026-12-03T11:17:03.7748157Z ##[group]Runner Image
+2026-12-03T11:17:03.7748682Z Image: windows-2022
+2026-12-03T11:17:03.7749181Z Version: 20261123.376.1
+2026-12-03T11:17:03.7750598Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T11:17:03.7751974Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T11:17:03.7752820Z ##[endgroup]
+2026-12-03T11:17:03.7753786Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:17:03.7755460Z Contents: read
+2026-12-03T11:17:03.7755927Z Metadata: read
+2026-12-03T11:17:03.7756381Z ##[endgroup]
+2026-12-03T11:17:03.7758211Z Secret source: Actions
+2026-12-03T11:17:03.7758934Z Cache mode: write
+2026-12-03T11:17:03.7759509Z Prepare workflow directory
+2026-12-03T11:17:03.8229218Z Prepare all required actions
+2026-12-03T11:17:03.8299956Z Getting action download info
+2026-12-03T11:17:04.3363383Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:17:04.4162329Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:17:04.5207282Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:17:04.7116541Z Complete job name: native-providers
+2026-12-03T11:17:04.8484104Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T11:17:04.8485283Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T11:17:04.8608135Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:17:04.8609166Z env:
+2026-12-03T11:17:04.8609637Z   PYTHONUTF8: 1
+2026-12-03T11:17:04.8610119Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:17:04.8611188Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:17:04.8611799Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:17:04.8612390Z   PYTHONPATH: src;.
+2026-12-03T11:17:04.8612880Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:17:04.8613403Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:04.8614010Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:17:04.8614614Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:17:04.8615505Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:04.8616094Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:17:04.8616664Z   DO_NOT_TRACK: 1
+2026-12-03T11:17:04.8617142Z   OMP_NUM_THREADS: 1
+2026-12-03T11:17:04.8617731Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:17:04.8618249Z   MKL_NUM_THREADS: 1
+2026-12-03T11:17:04.8618911Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:04.8619633Z ##[endgroup]
+2026-12-03T11:17:05.5993671Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:17:05.5995597Z with:
+2026-12-03T11:17:05.5996728Z   ref: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:05.5998485Z   persist-credentials: false
+2026-12-03T11:17:05.5999847Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:17:05.6008118Z   token: ***
+2026-12-03T11:17:05.6008983Z   ssh-strict: true
+2026-12-03T11:17:05.6009847Z   ssh-user: git
+2026-12-03T11:17:05.6011030Z   clean: true
+2026-12-03T11:17:05.6013705Z   sparse-checkout-cone-mode: true
+2026-12-03T11:17:05.6014804Z   fetch-depth: 1
+2026-12-03T11:17:05.6015669Z   fetch-tags: false
+2026-12-03T11:17:05.6016551Z   show-progress: true
+2026-12-03T11:17:05.6017426Z   lfs: false
+2026-12-03T11:17:05.6018257Z   submodules: false
+2026-12-03T11:17:05.6019143Z   set-safe-directory: true
+2026-12-03T11:17:05.6020172Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:17:05.6021173Z env:
+2026-12-03T11:17:05.6022073Z   PYTHONUTF8: 1
+2026-12-03T11:17:05.6022948Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:17:05.6023859Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:17:05.6024927Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:17:05.6026012Z   PYTHONPATH: src;.
+2026-12-03T11:17:05.6026900Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:17:05.6027804Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:05.6028806Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:17:05.6029883Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:17:05.6030828Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:05.6031862Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:17:05.6032912Z   DO_NOT_TRACK: 1
+2026-12-03T11:17:05.6033795Z   OMP_NUM_THREADS: 1
+2026-12-03T11:17:05.6034718Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:17:05.6035719Z   MKL_NUM_THREADS: 1
+2026-12-03T11:17:05.6036941Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:05.6038187Z ##[endgroup]
+2026-12-03T11:17:05.7487034Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:17:05.7489964Z ##[group]Getting Git version info
+2026-12-03T11:17:05.7491445Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T11:17:05.8309831Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T11:17:05.8613987Z git version 2.56.1.windows.1
+2026-12-03T11:17:05.8655129Z ##[endgroup]
+2026-12-03T11:17:05.8664360Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\b29e5b93-4ebf-4cd1-a091-2bc58d23a33d\.gitconfig'
+2026-12-03T11:17:05.8684735Z Temporarily overriding HOME='D:\a\_temp\b29e5b93-4ebf-4cd1-a091-2bc58d23a33d' before making global git config changes
+2026-12-03T11:17:05.8687329Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:17:05.8694884Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:17:05.8989829Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T11:17:05.8993931Z ##[group]Determining repository object format
+2026-12-03T11:17:05.8996438Z ##[endgroup]
+2026-12-03T11:17:05.8998215Z ##[group]Initializing the repository
+2026-12-03T11:17:05.9007595Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:17:05.9595073Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T11:17:05.9638866Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:17:06.0182755Z ##[endgroup]
+2026-12-03T11:17:06.0185874Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:17:06.0189462Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T11:17:06.0495490Z ##[endgroup]
+2026-12-03T11:17:06.0497558Z ##[group]Setting up auth
+2026-12-03T11:17:06.0499059Z Removing SSH command configuration
+2026-12-03T11:17:06.0510504Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:17:06.0814951Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:17:07.2356058Z Removing HTTP extra header
+2026-12-03T11:17:07.2368507Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:17:07.2669427Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:17:07.7484834Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:17:07.7496393Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:17:07.7798325Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:17:08.3614735Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T11:17:08.3925915Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:08.4221830Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:08.4601524Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:08.4918503Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:08.5213403Z ##[endgroup]
+2026-12-03T11:17:08.5214242Z ##[group]Fetching the repository
+2026-12-03T11:17:08.5226249Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:11.3880754Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:17:11.3882487Z  * branch            e367cb97c7045b1c5c0c7fd7ce9135e32188d89b -> FETCH_HEAD
+2026-12-03T11:17:11.3926552Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet e367cb97c7045b1c5c0c7fd7ce9135e32188d89b^{object}
+2026-12-03T11:17:11.4251273Z e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:11.4284116Z ##[endgroup]
+2026-12-03T11:17:11.4285003Z ##[group]Determining the checkout info
+2026-12-03T11:17:11.4285939Z ##[endgroup]
+2026-12-03T11:17:11.4293252Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T11:17:11.4627166Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:17:11.4915132Z ##[group]Checking out the ref
+2026-12-03T11:17:11.4923282Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:12.1503804Z Note: switching to 'e367cb97c7045b1c5c0c7fd7ce9135e32188d89b'.
+2026-12-03T11:17:12.1504548Z 
+2026-12-03T11:17:12.1505003Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:17:12.1506622Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:17:12.1507507Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:17:12.1507871Z 
+2026-12-03T11:17:12.1508966Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:17:12.1509552Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:17:12.1509892Z 
+2026-12-03T11:17:12.1510067Z   git switch -c <new-branch-name>
+2026-12-03T11:17:12.1510312Z 
+2026-12-03T11:17:12.1510479Z Or undo this operation with:
+2026-12-03T11:17:12.1510686Z 
+2026-12-03T11:17:12.1510835Z   git switch -
+2026-12-03T11:17:12.1510967Z 
+2026-12-03T11:17:12.1511221Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:17:12.1511718Z 
+2026-12-03T11:17:12.1512186Z HEAD is now at e367cb9 Observe literal query Name and Value independently after scope clear and workspace replacement
+2026-12-03T11:17:12.1648426Z ##[endgroup]
+2026-12-03T11:17:12.2074785Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T11:17:12.2354139Z e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:12.2391241Z ##[group]Removing auth
+2026-12-03T11:17:12.2391730Z Removing SSH command configuration
+2026-12-03T11:17:12.2400577Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:17:12.2699347Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:17:12.7425548Z Removing HTTP extra header
+2026-12-03T11:17:12.7435671Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:17:12.7743444Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:17:13.2428099Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:17:13.2437238Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:17:13.2701802Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:17:13.2703261Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:17:13.2704198Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:17:13.2704908Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:17:13.2740784Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:17:13.2999100Z D:\a\_temp\git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:13.3038202Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-c6ef268e\-38c0\-4a90\-b503\-a01ebbdaab91\.config
+2026-12-03T11:17:13.3342322Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:17:13.3621144Z D:\a\_temp\git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:13.3662864Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-c6ef268e\-38c0\-4a90\-b503\-a01ebbdaab91\.config
+2026-12-03T11:17:13.3964801Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:17:13.4218750Z /github/runner_temp/git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:13.4254720Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c6ef268e\-38c0\-4a90\-b503\-a01ebbdaab91\.config
+2026-12-03T11:17:13.4552160Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:17:13.4808184Z /github/runner_temp/git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config
+2026-12-03T11:17:13.4847841Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c6ef268e\-38c0\-4a90\-b503\-a01ebbdaab91\.config
+2026-12-03T11:17:13.5142227Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:17:13.9761349Z Removing credentials config 'D:\a\_temp\git-credentials-c6ef268e-38c0-4a90-b503-a01ebbdaab91.config'
+2026-12-03T11:17:13.9771670Z ##[endgroup]
+2026-12-03T11:17:14.0089168Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:17:14.0089690Z with:
+2026-12-03T11:17:14.0090001Z   python-version: 3.11
+2026-12-03T11:17:14.0090303Z   architecture: x64
+2026-12-03T11:17:14.0090573Z   check-latest: false
+2026-12-03T11:17:14.0093380Z   token: ***
+2026-12-03T11:17:14.0093755Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:17:14.0094215Z   update-environment: true
+2026-12-03T11:17:14.0094520Z   allow-prereleases: false
+2026-12-03T11:17:14.0094802Z   freethreaded: false
+2026-12-03T11:17:14.0095094Z env:
+2026-12-03T11:17:14.0095497Z   PYTHONUTF8: 1
+2026-12-03T11:17:14.0095774Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:17:14.0096091Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:17:14.0096442Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:17:14.0096771Z   PYTHONPATH: src;.
+2026-12-03T11:17:14.0097038Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:17:14.0097430Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:14.0097744Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:17:14.0098067Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:17:14.0098363Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:14.0098692Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:17:14.0099023Z   DO_NOT_TRACK: 1
+2026-12-03T11:17:14.0099283Z   OMP_NUM_THREADS: 1
+2026-12-03T11:17:14.0099550Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:17:14.0099853Z   MKL_NUM_THREADS: 1
+2026-12-03T11:17:14.0100230Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:14.0100670Z ##[endgroup]
+2026-12-03T11:17:14.1486172Z ##[group]Installed versions
+2026-12-03T11:17:14.1594397Z Successfully set up CPython (3.11.9)
+2026-12-03T11:17:14.1595445Z ##[endgroup]
+2026-12-03T11:17:14.1860765Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:17:14.1861461Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:17:14.1861981Z [36;1mNew-Item -ItemType Directory -Force res11-provider-results | Out-Null[0m
+2026-12-03T11:17:14.1862466Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-03T11:17:14.1862951Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }[0m
+2026-12-03T11:17:14.1863571Z [36;1m$sha | Set-Content res11-provider-results/tested-commit.txt[0m
+2026-12-03T11:17:14.1864140Z [36;1mgit rev-parse HEAD:carr-library/src | Set-Content res11-provider-results/source-tree.txt[0m
+2026-12-03T11:17:14.1864683Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1865356Z [36;1m$inventory = git status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml[0m
+2026-12-03T11:17:14.1866109Z [36;1m$status = $LASTEXITCODE[0m
+2026-12-03T11:17:14.1866576Z [36;1m@($inventory) | Set-Content -Encoding utf8 res11-provider-results/source-before.txt[0m
+2026-12-03T11:17:14.1867243Z [36;1mif ($status -ne 0 -or $inventory) { throw 'Executable source inventory changed before provider preparation.' }[0m
+2026-12-03T11:17:14.1867878Z [36;1m$venv = Join-Path $env:RUNNER_TEMP 'res11-provider-venv'[0m
+2026-12-03T11:17:14.1868328Z [36;1mpython -B -X utf8 -m venv $venv[0m
+2026-12-03T11:17:14.1868715Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1869130Z [36;1m$python = Join-Path $venv 'Scripts/python.exe'[0m
+2026-12-03T11:17:14.1869688Z [36;1m& $python -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T11:17:14.1870278Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1870864Z [36;1m& $python -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-03T11:17:14.1872137Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1872521Z [36;1m& $python -B -X utf8 -m pip check[0m
+2026-12-03T11:17:14.1872882Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1874930Z [36;1m& $python -B -X utf8 -c "import carr_library,bootstrap,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-provider-results/source-runtime.json[0m
+2026-12-03T11:17:14.1877019Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1877575Z [36;1m& $python -B -X utf8 -m pip list --format=json | Set-Content res11-provider-results/dependencies.json[0m
+2026-12-03T11:17:14.1878139Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:14.1878641Z [36;1m"CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T11:17:14.1948650Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:17:14.1949120Z env:
+2026-12-03T11:17:14.1949394Z   PYTHONUTF8: 1
+2026-12-03T11:17:14.1949674Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:17:14.1949994Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:17:14.1950378Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:17:14.1950770Z   PYTHONPATH: src;.
+2026-12-03T11:17:14.1951051Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:17:14.1951323Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:14.1951659Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:17:14.1951979Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:17:14.1952283Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:14.1954107Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:17:14.1954487Z   DO_NOT_TRACK: 1
+2026-12-03T11:17:14.1954782Z   OMP_NUM_THREADS: 1
+2026-12-03T11:17:14.1955073Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:17:14.1955376Z   MKL_NUM_THREADS: 1
+2026-12-03T11:17:14.1955723Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:14.1956165Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:14.1956693Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:17:14.1957204Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:14.1957715Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:14.1958197Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:14.1958567Z ##[endgroup]
+2026-12-03T11:17:21.5276985Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T11:17:21.7018844Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T11:17:21.8252559Z      -------------------------------------- 325.6/325.6 kB 2.9 MB/s eta 0:00:00
+2026-12-03T11:17:21.8605047Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T11:17:21.8661237Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:17:21.9629133Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T11:17:21.9682846Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T11:17:22.3066035Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T11:17:22.3134591Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T11:17:22.3840410Z      ---------------------------------------- 4.0/4.0 MB 64.9 MB/s eta 0:00:00
+2026-12-03T11:17:22.6908162Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T11:17:22.6989116Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T11:17:22.8674276Z      --------------------------------------- 12.6/12.6 MB 65.1 MB/s eta 0:00:00
+2026-12-03T11:17:23.1521754Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T11:17:23.1619768Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T11:17:23.2753086Z      ---------------------------------------- 7.3/7.3 MB 66.7 MB/s eta 0:00:00
+2026-12-03T11:17:23.3308169Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T11:17:23.3357159Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T11:17:23.3935540Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T11:17:23.3985522Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T11:17:23.4180860Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-12-03T11:17:23.5772891Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T11:17:23.5830723Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T11:17:23.7647053Z      ---------------------------------------- 3.9/3.9 MB 22.5 MB/s eta 0:00:00
+2026-12-03T11:17:23.7984476Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T11:17:23.8035237Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T11:17:23.8211621Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-03T11:17:23.8560989Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T11:17:23.8608523Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T11:17:23.8762485Z      ---------------------------------------- 45.6/45.6 kB 2.4 MB/s eta 0:00:00
+2026-12-03T11:17:23.9237682Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T11:17:23.9290795Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T11:17:24.1729917Z      --------------------------------------- 16.5/16.5 MB 46.7 MB/s eta 0:00:00
+2026-12-03T11:17:24.2217580Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T11:17:24.2270812Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T11:17:24.2431752Z      ---------------------------------------- 50.1/50.1 kB 2.7 MB/s eta 0:00:00
+2026-12-03T11:17:24.2733716Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T11:17:24.2781176Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T11:17:24.2951478Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-03T11:17:24.3336205Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T11:17:24.3408654Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T11:17:24.3594386Z      ------------------------------------- 401.4/401.4 kB 24.4 MB/s eta 0:00:00
+2026-12-03T11:17:24.6056912Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T11:17:24.6108814Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T11:17:24.6711806Z      ---------------------------------------- 3.8/3.8 MB 61.5 MB/s eta 0:00:00
+2026-12-03T11:17:24.8020099Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T11:17:24.8081365Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T11:17:24.8261122Z      ------------------------------------- 185.1/185.1 kB 11.7 MB/s eta 0:00:00
+2026-12-03T11:17:24.8534418Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T11:17:24.8579033Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T11:17:24.8717095Z      ---------------------------------------- 62.6/62.6 kB 3.5 MB/s eta 0:00:00
+2026-12-03T11:17:25.0754396Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T11:17:30.7843639Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T11:17:32.2653558Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T11:17:32.4318145Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T11:17:32.5631344Z      -------------------------------------- 374.8/374.8 kB 2.6 MB/s eta 0:00:00
+2026-12-03T11:17:32.5946660Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T11:17:32.5997654Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T11:17:32.6365985Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T11:17:32.6410149Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T11:17:32.6966308Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T11:17:32.7043984Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T11:17:32.7334152Z      ---------------------------------------- 1.3/1.3 MB 77.5 MB/s eta 0:00:00
+2026-12-03T11:17:32.7721380Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T11:17:32.7766573Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:17:32.9532940Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T11:17:32.9584533Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T11:17:32.9862940Z      ------------------------------------- 876.3/876.3 kB 27.1 MB/s eta 0:00:00
+2026-12-03T11:17:33.0281444Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T11:17:33.0332575Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T11:17:33.0821754Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T11:17:33.0868771Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:17:33.1050150Z      -------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-03T11:17:33.2956707Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T11:17:33.2957550Z   Attempting uninstall: setuptools
+2026-12-03T11:17:33.3034131Z     Found existing installation: setuptools 65.5.0
+2026-12-03T11:17:33.3382304Z     Uninstalling setuptools-65.5.0:
+2026-12-03T11:17:33.3973373Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T11:17:35.1689035Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T11:17:35.7268345Z No broken requirements found.
+2026-12-03T11:17:36.0037488Z {"source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\__init__.py", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "application_installed": false}
+2026-12-03T11:17:36.5299845Z ##[group]Run & $env:CARR_SOURCE_PYTHON -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
+2026-12-03T11:17:36.5302021Z [36;1m& $env:CARR_SOURCE_PYTHON -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt[0m
+2026-12-03T11:17:36.5303372Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:17:36.5336623Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:17:36.5337866Z env:
+2026-12-03T11:17:36.5338247Z   PYTHONUTF8: 1
+2026-12-03T11:17:36.5338526Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:17:36.5338806Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:17:36.5339100Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:17:36.5339416Z   PYTHONPATH: src;.
+2026-12-03T11:17:36.5339666Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:17:36.5339917Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:36.5340222Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:17:36.5340540Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:17:36.5340837Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:17:36.5341127Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:17:36.5341400Z   DO_NOT_TRACK: 1
+2026-12-03T11:17:36.5341660Z   OMP_NUM_THREADS: 1
+2026-12-03T11:17:36.5341925Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:17:36.5342197Z   MKL_NUM_THREADS: 1
+2026-12-03T11:17:36.5342520Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:17:36.5342939Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:36.5343456Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:17:36.5343917Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:36.5344355Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:36.5344781Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:17:36.5345219Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:17:36.5345620Z ##[endgroup]
+2026-12-03T11:17:36.9413190Z RUN: required suite: tests/ui/test_search_panel_accessibility.py
+2026-12-03T11:17:36.9415819Z RUN: required suite: tests/ui/test_res11_exact_edition_search.py
+2026-12-03T11:17:38.2529152Z ============================= test session starts =============================
+2026-12-03T11:17:38.2532424Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:17:38.2535459Z cachedir: .pytest_cache
+2026-12-03T11:17:38.2538117Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T11:17:38.2540241Z configfile: pyproject.toml
+2026-12-03T11:17:38.2542677Z collecting ... collected 58 items
+2026-12-03T11:17:38.2544646Z 
+2026-12-03T11:17:38.2548234Z tests/ui/test_search_panel_accessibility.py::test_readable_details_preserve_source_metadata_and_quote PASSED [  1%]
+2026-12-03T11:17:38.2553365Z tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[en] PASSED [  3%]
+2026-12-03T11:17:38.2556216Z tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[uk] PASSED [  5%]
+2026-12-03T11:17:38.2558910Z tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[unknown] PASSED [  6%]
+2026-12-03T11:17:38.2562412Z tests/ui/test_search_panel_accessibility.py::test_details_localize_only_headings_and_keep_exact_copy_payload[None] PASSED [  8%]
+2026-12-03T11:17:38.2567499Z tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en] PASSED [ 10%]
+2026-12-03T11:17:38.2568982Z tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk] PASSED [ 12%]
+2026-12-03T11:17:38.2570960Z tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown] PASSED [ 13%]
+2026-12-03T11:17:38.2572415Z tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None] PASSED [ 15%]
+2026-12-03T11:17:38.2575361Z tests/ui/test_search_panel_accessibility.py::test_selection_loss_clears_details PASSED [ 17%]
+2026-12-03T11:17:38.2576381Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-True-quote] PASSED [ 18%]
+2026-12-03T11:17:38.2577852Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-True-citation] PASSED [ 20%]
+2026-12-03T11:17:38.2579503Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-False-quote] PASSED [ 22%]
+2026-12-03T11:17:38.2580867Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[en-False-citation] PASSED [ 24%]
+2026-12-03T11:17:38.2582316Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-True-quote] PASSED [ 25%]
+2026-12-03T11:17:38.2583545Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-True-citation] PASSED [ 27%]
+2026-12-03T11:17:38.2584828Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-False-quote] PASSED [ 29%]
+2026-12-03T11:17:38.2585901Z tests/ui/test_search_panel_accessibility.py::test_clipboard_status_and_exact_payload[uk-False-citation] PASSED [ 31%]
+2026-12-03T11:17:38.2588631Z tests/ui/test_search_panel_accessibility.py::test_flush_exception_closes_clipboard PASSED [ 32%]
+2026-12-03T11:17:38.2589993Z tests/ui/test_search_panel_accessibility.py::test_search_details_without_selection_event_and_repeated_search PASSED [ 34%]
+2026-12-03T11:17:38.2591922Z tests/ui/test_search_panel_accessibility.py::test_more_return_refreshes_details_without_selection_event[en] PASSED [ 36%]
+2026-12-03T11:17:38.2593589Z tests/ui/test_search_panel_accessibility.py::test_more_return_refreshes_details_without_selection_event[uk] PASSED [ 37%]
+2026-12-03T11:17:38.2596006Z tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[en] PASSED [ 39%]
+2026-12-03T11:17:38.2597876Z tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[uk] PASSED [ 41%]
+2026-12-03T11:17:38.2599907Z tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[unsupported] PASSED [ 43%]
+2026-12-03T11:17:38.2602025Z tests/ui/test_search_panel_accessibility.py::test_workspace_status_uses_locale_without_changing_scope[None] PASSED [ 44%]
+2026-12-03T11:17:38.2603609Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-0-en] PASSED [ 46%]
+2026-12-03T11:17:38.2604970Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-0-uk] PASSED [ 48%]
+2026-12-03T11:17:38.2608064Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-1-en] PASSED [ 50%]
+2026-12-03T11:17:38.2610696Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-1-uk] PASSED [ 51%]
+2026-12-03T11:17:38.2612713Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-0-en] PASSED [ 53%]
+2026-12-03T11:17:38.2614176Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-0-uk] PASSED [ 55%]
+2026-12-03T11:17:38.2616777Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-1-en] PASSED [ 56%]
+2026-12-03T11:17:38.2618005Z tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[1-1-uk] PASSED [ 58%]
+2026-12-03T11:17:38.2619537Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[query-en] PASSED [ 60%]
+2026-12-03T11:17:38.2622491Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[query-uk] PASSED [ 62%]
+2026-12-03T11:17:38.2624425Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[failed-en] PASSED [ 63%]
+2026-12-03T11:17:38.2626064Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[failed-uk] PASSED [ 65%]
+2026-12-03T11:17:38.2627625Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[empty-en] PASSED [ 67%]
+2026-12-03T11:17:38.2628775Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[empty-uk] PASSED [ 68%]
+2026-12-03T11:17:38.2631327Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[context-en] PASSED [ 70%]
+2026-12-03T11:17:38.2634694Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[context-uk] PASSED [ 72%]
+2026-12-03T11:17:38.2637212Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[source-en] PASSED [ 74%]
+2026-12-03T11:17:38.2638703Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[source-uk] PASSED [ 75%]
+2026-12-03T11:17:38.2640993Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[clipboard-en] PASSED [ 77%]
+2026-12-03T11:17:38.2642765Z tests/ui/test_search_panel_accessibility.py::test_fixed_status_translates_after_the_intended_handler_path[clipboard-uk] PASSED [ 79%]
+2026-12-03T11:17:38.2644268Z tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[True-en] PASSED [ 81%]
+2026-12-03T11:17:38.2647442Z tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[True-uk] PASSED [ 82%]
+2026-12-03T11:17:38.2650084Z tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[False-en] PASSED [ 84%]
+2026-12-03T11:17:38.2651603Z tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[False-uk] PASSED [ 86%]
+2026-12-03T11:17:38.2653006Z tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[None-en] PASSED [ 87%]
+2026-12-03T11:17:38.2654367Z tests/ui/test_search_panel_accessibility.py::test_search_details_distinguish_integrity_from_factual_support[None-uk] PASSED [ 89%]
+2026-12-03T11:17:38.2655828Z tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[-en-Unknown edition] PASSED [ 91%]
+2026-12-03T11:17:38.2659459Z tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [ 93%]
+2026-12-03T11:17:38.2661867Z tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[  -en-Unknown edition] PASSED [ 94%]
+2026-12-03T11:17:38.2663786Z tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[  -uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [ 96%]
+2026-12-03T11:17:38.2666173Z tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-en-Unknown edition] PASSED [ 98%]
+2026-12-03T11:17:38.2668512Z tests/ui/test_search_panel_accessibility.py::test_search_details_unknown_edition_keeps_citation_unchanged[None-uk-\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0435 \u0432\u0438\u0434\u0430\u043d\u043d\u044f] PASSED [100%]
+2026-12-03T11:17:38.2672080Z 
+2026-12-03T11:17:38.2673104Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-3lhbcf5y\junit.xml -
+2026-12-03T11:17:38.2673935Z ============================= slowest 5 durations =============================
+2026-12-03T11:17:38.2675255Z 0.05s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]
+2026-12-03T11:17:38.2676564Z 0.05s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]
+2026-12-03T11:17:38.2677798Z 0.05s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]
+2026-12-03T11:17:38.2679046Z 0.04s call     tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]
+2026-12-03T11:17:38.2680493Z 0.02s setup    tests/ui/test_search_panel_accessibility.py::test_search_locale_keeps_query_and_machine_mode_tokens[0-1-uk]
+2026-12-03T11:17:38.2681419Z ============================= 58 passed in 0.78s ==============================
+2026-12-03T11:17:38.2682463Z PASS: tests/ui/test_search_panel_accessibility.py: junit_passed=58, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.31
+2026-12-03T11:17:38.2683424Z RUN: required suite: tests/ui/test_accessibility_provider_values.py
+2026-12-03T11:17:38.8728579Z ============================= test session starts =============================
+2026-12-03T11:17:38.8731995Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:17:38.8733753Z cachedir: .pytest_cache
+2026-12-03T11:17:38.8735540Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T11:17:38.8737375Z configfile: pyproject.toml
+2026-12-03T11:17:38.8739390Z collecting ... collected 19 items
+2026-12-03T11:17:38.8740890Z 
+2026-12-03T11:17:38.8744499Z tests/ui/test_accessibility_provider_values.py::test_multiline_stops_at_first_observed_native_value[0-\u041e\u043f\u0438\u0441 & {literal}\r\nSecond line] PASSED [  5%]
+2026-12-03T11:17:38.8746534Z tests/ui/test_accessibility_provider_values.py::test_multiline_stops_at_first_observed_native_value[1-\u041e\u043f\u0438\u0441 & {literal}\r\nSecond line] PASSED [ 10%]
+2026-12-03T11:17:38.8748042Z tests/ui/test_accessibility_provider_values.py::test_multiline_stops_at_first_observed_native_value[2-\u041e\u043f\u0438\u0441 & {literal}\r\nSecond line] PASSED [ 15%]
+2026-12-03T11:17:38.8749401Z tests/ui/test_accessibility_provider_values.py::test_multiline_stops_at_first_observed_native_value[0-] PASSED [ 21%]
+2026-12-03T11:17:38.8750564Z tests/ui/test_accessibility_provider_values.py::test_all_unavailable_patterns_never_manufacture_a_value PASSED [ 26%]
+2026-12-03T11:17:38.8752327Z tests/ui/test_accessibility_provider_values.py::test_native_errors_stop_fallback_even_after_an_unavailable_pattern[0] PASSED [ 31%]
+2026-12-03T11:17:38.8754569Z tests/ui/test_accessibility_provider_values.py::test_native_errors_stop_fallback_even_after_an_unavailable_pattern[1] PASSED [ 36%]
+2026-12-03T11:17:38.8756090Z tests/ui/test_accessibility_provider_values.py::test_over_limit_values_stop_fallback_without_claiming_complete_text[0] PASSED [ 42%]
+2026-12-03T11:17:38.8757465Z tests/ui/test_accessibility_provider_values.py::test_over_limit_values_stop_fallback_without_claiming_complete_text[1] PASSED [ 47%]
+2026-12-03T11:17:38.8758676Z tests/ui/test_accessibility_provider_values.py::test_singleline_value_route_preserves_the_existing_response_contract PASSED [ 52%]
+2026-12-03T11:17:38.8760794Z tests/ui/test_accessibility_provider_values.py::test_unsupported_api_is_retained_before_trying_the_next_real_interface PASSED [ 57%]
+2026-12-03T11:17:38.8762956Z tests/ui/test_accessibility_provider_values.py::test_native_reset_phases_use_fresh_rows_and_independent_literal_expectations[en-Search words or phrase] PASSED [ 63%]
+2026-12-03T11:17:38.8765398Z tests/ui/test_accessibility_provider_values.py::test_native_reset_phases_use_fresh_rows_and_independent_literal_expectations[uk-\u041f\u043e\u0448\u0443\u043a\u043e\u0432\u0456 \u0441\u043b\u043e\u0432\u0430 \u0430\u0431\u043e \u0444\u0440\u0430\u0437\u0430] PASSED [ 68%]
+2026-12-03T11:17:38.8767573Z tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[clear-uia-name] PASSED [ 73%]
+2026-12-03T11:17:38.8769171Z tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[clear-msaa-value] PASSED [ 78%]
+2026-12-03T11:17:38.8770658Z tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[workspace-uia-value] PASSED [ 84%]
+2026-12-03T11:17:38.8772246Z tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[workspace-msaa-name] PASSED [ 89%]
+2026-12-03T11:17:38.8773624Z tests/ui/test_accessibility_provider_values.py::test_selected_observation_alone_or_missing_reordered_failed_resets_are_incomplete PASSED [ 94%]
+2026-12-03T11:17:38.8775061Z tests/ui/test_accessibility_provider_values.py::test_reset_watchdog_failure_retains_rows_without_resuming_or_claiming_completion PASSED [100%]
+2026-12-03T11:17:38.8776066Z 
+2026-12-03T11:17:38.8778880Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-prpkg6r0\junit.xml -
+2026-12-03T11:17:38.8781370Z ============================= slowest 5 durations =============================
+2026-12-03T11:17:38.8784437Z 0.02s setup    tests/ui/test_accessibility_provider_values.py::test_native_reset_phases_use_fresh_rows_and_independent_literal_expectations[uk-\u041f\u043e\u0448\u0443\u043a\u043e\u0432\u0456 \u0441\u043b\u043e\u0432\u0430 \u0430\u0431\u043e \u0444\u0440\u0430\u0437\u0430]
+2026-12-03T11:17:38.8786654Z 0.01s setup    tests/ui/test_accessibility_provider_values.py::test_native_reset_phases_use_fresh_rows_and_independent_literal_expectations[en-Search words or phrase]
+2026-12-03T11:17:38.8788314Z 0.01s setup    tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[clear-msaa-value]
+2026-12-03T11:17:38.8790029Z 0.01s setup    tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[clear-uia-name]
+2026-12-03T11:17:38.8791597Z 0.01s setup    tests/ui/test_accessibility_provider_values.py::test_stale_native_name_or_value_after_scope_change_cannot_be_a_pass[workspace-uia-value]
+2026-12-03T11:17:38.8792639Z ============================= 19 passed in 0.23s ==============================
+2026-12-03T11:17:38.8793801Z PASS: tests/ui/test_accessibility_provider_values.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+2026-12-03T11:17:38.8795757Z RUN: required suite: tests/ui/test_literal_static_text.py
+2026-12-03T11:17:39.4505101Z ============================= test session starts =============================
+2026-12-03T11:17:39.4506501Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:17:39.4507573Z cachedir: .pytest_cache
+2026-12-03T11:17:39.4508195Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T11:17:39.4509493Z configfile: pyproject.toml
+2026-12-03T11:17:39.4510011Z collecting ... collected 24 items
+2026-12-03T11:17:39.4510296Z 
+2026-12-03T11:17:39.4511309Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\u041e\u0434\u043d\u0430\u043a\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430 \u2014 Prame\u0148 & AT&T] PASSED [  4%]
+2026-12-03T11:17:39.4520508Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[AT&T & Q&&A & {title}] PASSED [  8%]
+2026-12-03T11:17:39.4522518Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[Leading &A; second &B; trailing &] PASSED [ 12%]
+2026-12-03T11:17:39.4524205Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\U0001f600 & \U0001d11e & \u0414\u0436\u0435\u0440\u0435\u043b\u043e] PASSED [ 16%]
+2026-12-03T11:17:39.4525970Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[&] PASSED [ 20%]
+2026-12-03T11:17:39.4527673Z tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[] PASSED [ 25%]
+2026-12-03T11:17:39.4528973Z tests/ui/test_literal_static_text.py::test_same_native_label_is_updated_and_reset_without_replacing_or_reordering_it PASSED [ 29%]
+2026-12-03T11:17:39.4530453Z tests/ui/test_literal_static_text.py::test_mismatched_complete_native_text_is_an_error_not_a_fallback PASSED [ 33%]
+2026-12-03T11:17:39.4531569Z tests/ui/test_literal_static_text.py::test_native_style_and_operation_failures_are_not_hidden PASSED [ 37%]
+2026-12-03T11:17:39.4532714Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[owner] PASSED [ 41%]
+2026-12-03T11:17:39.4533957Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[change_style] PASSED [ 45%]
+2026-12-03T11:17:39.4535253Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[change_text] PASSED [ 50%]
+2026-12-03T11:17:39.4536427Z tests/ui/test_literal_static_text.py::test_native_failures_propagate_without_claiming_a_name[read_text] PASSED [ 54%]
+2026-12-03T11:17:39.4537564Z tests/ui/test_literal_static_text.py::test_other_ports_keep_the_existing_wx_literal_behavior PASSED [ 58%]
+2026-12-03T11:17:39.4538667Z tests/ui/test_literal_static_text.py::test_control_doubles_never_become_claimed_native_windows PASSED [ 62%]
+2026-12-03T11:17:39.4539898Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[None] PASSED [ 66%]
+2026-12-03T11:17:39.4541205Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[1] PASSED [ 70%]
+2026-12-03T11:17:39.4542557Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[NUL\x00title] PASSED [ 75%]
+2026-12-03T11:17:39.4543897Z tests/ui/test_literal_static_text.py::test_invalid_native_strings_are_rejected_before_changing_logical_label[\ud800] PASSED [ 79%]
+2026-12-03T11:17:39.4545211Z tests/ui/test_literal_static_text.py::test_native_wrapper_accepts_only_owned_static_on_the_current_ui_thread PASSED [ 83%]
+2026-12-03T11:17:39.4546426Z tests/ui/test_literal_static_text.py::test_native_zero_result_is_checked_with_real_last_error_contract PASSED [ 87%]
+2026-12-03T11:17:39.4547577Z tests/ui/test_literal_static_text.py::test_style_refresh_preserves_size_position_order_and_activation PASSED [ 91%]
+2026-12-03T11:17:39.4548796Z tests/ui/test_literal_static_text.py::test_native_readback_uses_complete_utf16_length_and_rejects_truncation PASSED [ 95%]
+2026-12-03T11:17:39.4549993Z tests/ui/test_literal_static_text.py::test_windows_control_double_does_not_import_optional_wx PASSED [100%]
+2026-12-03T11:17:39.4550587Z 
+2026-12-03T11:17:39.4550983Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-9g52415j\junit.xml -
+2026-12-03T11:17:39.4551780Z ============================= slowest 5 durations =============================
+2026-12-03T11:17:39.4553128Z 0.00s call     tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\u041e\u0434\u043d\u0430\u043a\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430 \u2014 Prame\u0148 & AT&T]
+2026-12-03T11:17:39.4555649Z 0.00s setup    tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\u041e\u0434\u043d\u0430\u043a\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430 \u2014 Prame\u0148 & AT&T]
+2026-12-03T11:17:39.4557672Z 0.00s setup    tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[\U0001f600 & \U0001d11e & \u0414\u0436\u0435\u0440\u0435\u043b\u043e]
+2026-12-03T11:17:39.4559196Z 0.00s setup    tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[]
+2026-12-03T11:17:39.4560619Z 0.00s setup    tests/ui/test_literal_static_text.py::test_exact_literal_reaches_native_text_without_changing_wx_text_or_handle[&]
+2026-12-03T11:17:39.4561546Z ============================= 24 passed in 0.19s ==============================
+2026-12-03T11:17:39.4562441Z PASS: tests/ui/test_literal_static_text.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+2026-12-03T11:17:39.4563416Z RUN: required suite: tests/ui/test_accessible_edit_name.py
+2026-12-03T11:17:40.0018910Z ============================= test session starts =============================
+2026-12-03T11:17:40.0020100Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:17:40.0021001Z cachedir: .pytest_cache
+2026-12-03T11:17:40.0022309Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T11:17:40.0023069Z configfile: pyproject.toml
+2026-12-03T11:17:40.0023672Z collecting ... collected 21 items
+2026-12-03T11:17:40.0024044Z 
+2026-12-03T11:17:40.0025373Z tests/ui/test_accessible_edit_name.py::test_real_vtable_uses_both_literal_property_ids_and_exact_windows_widths PASSED [  4%]
+2026-12-03T11:17:40.0027063Z tests/ui/test_accessible_edit_name.py::test_only_a_new_apartment_is_balanced_including_s_false[0] PASSED [  9%]
+2026-12-03T11:17:40.0028148Z tests/ui/test_accessible_edit_name.py::test_only_a_new_apartment_is_balanced_including_s_false[1] PASSED [ 14%]
+2026-12-03T11:17:40.0029216Z tests/ui/test_accessible_edit_name.py::test_admission_failure_never_sets_names_and_balances_only_owned_resources[apartment] PASSED [ 19%]
+2026-12-03T11:17:40.0030321Z tests/ui/test_accessible_edit_name.py::test_admission_failure_never_sets_names_and_balances_only_owned_resources[initialize] PASSED [ 23%]
+2026-12-03T11:17:40.0031624Z tests/ui/test_accessible_edit_name.py::test_admission_failure_never_sets_names_and_balances_only_owned_resources[create] PASSED [ 28%]
+2026-12-03T11:17:40.0032843Z tests/ui/test_accessible_edit_name.py::test_admission_failure_never_sets_names_and_balances_only_owned_resources[null-interface] PASSED [ 33%]
+2026-12-03T11:17:40.0034111Z tests/ui/test_accessible_edit_name.py::test_second_property_failure_clears_both_and_preserves_first_cleanup_error PASSED [ 38%]
+2026-12-03T11:17:40.0035152Z tests/ui/test_accessible_edit_name.py::test_successful_annotation_does_not_hide_a_final_release_failure PASSED [ 42%]
+2026-12-03T11:17:40.0036287Z tests/ui/test_accessible_edit_name.py::test_foreign_thread_process_class_and_invalid_handles_never_reach_com PASSED [ 47%]
+2026-12-03T11:17:40.0037363Z tests/ui/test_accessible_edit_name.py::test_update_reset_and_destruction_use_one_binding_without_changing_query_or_focus PASSED [ 52%]
+2026-12-03T11:17:40.0038558Z tests/ui/test_accessible_edit_name.py::test_replaced_handle_is_refused_before_logical_or_native_update PASSED [ 57%]
+2026-12-03T11:17:40.0039588Z tests/ui/test_accessible_edit_name.py::test_destruction_keeps_first_failure_and_never_reuses_the_handle PASSED [ 61%]
+2026-12-03T11:17:40.0040435Z tests/ui/test_accessible_edit_name.py::test_owner_refusal_precedes_wx_mutation PASSED [ 66%]
+2026-12-03T11:17:40.0041232Z tests/ui/test_accessible_edit_name.py::test_invalid_names_do_not_touch_wx_or_native_state[None] PASSED [ 71%]
+2026-12-03T11:17:40.0042107Z tests/ui/test_accessible_edit_name.py::test_invalid_names_do_not_touch_wx_or_native_state[1] PASSED [ 76%]
+2026-12-03T11:17:40.0043361Z tests/ui/test_accessible_edit_name.py::test_invalid_names_do_not_touch_wx_or_native_state[NUL\x00name] PASSED [ 80%]
+2026-12-03T11:17:40.0044463Z tests/ui/test_accessible_edit_name.py::test_invalid_names_do_not_touch_wx_or_native_state[\ud800] PASSED [ 85%]
+2026-12-03T11:17:40.0045939Z tests/ui/test_accessible_edit_name.py::test_other_ports_and_control_doubles_require_no_optional_native_dependency[linux-None] PASSED [ 90%]
+2026-12-03T11:17:40.0047958Z tests/ui/test_accessible_edit_name.py::test_other_ports_and_control_doubles_require_no_optional_native_dependency[win32-None] PASSED [ 95%]
+2026-12-03T11:17:40.0049385Z tests/ui/test_accessible_edit_name.py::test_other_ports_and_control_doubles_require_no_optional_native_dependency[win32-loaded_wx2] PASSED [100%]
+2026-12-03T11:17:40.0049916Z 
+2026-12-03T11:17:40.0050171Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-c8k_zmpk\junit.xml -
+2026-12-03T11:17:40.0050758Z ============================= slowest 5 durations =============================
+2026-12-03T11:17:40.0051372Z 0.00s call     tests/ui/test_accessible_edit_name.py::test_real_vtable_uses_both_literal_property_ids_and_exact_windows_widths
+2026-12-03T11:17:40.0052138Z 0.00s setup    tests/ui/test_accessible_edit_name.py::test_real_vtable_uses_both_literal_property_ids_and_exact_windows_widths
+2026-12-03T11:17:40.0052936Z 0.00s call     tests/ui/test_accessible_edit_name.py::test_foreign_thread_process_class_and_invalid_handles_never_reach_com
+2026-12-03T11:17:40.0053743Z 0.00s setup    tests/ui/test_accessible_edit_name.py::test_admission_failure_never_sets_names_and_balances_only_owned_resources[initialize]
+2026-12-03T11:17:40.0054564Z 0.00s call     tests/ui/test_accessible_edit_name.py::test_second_property_failure_clears_both_and_preserves_first_cleanup_error
+2026-12-03T11:17:40.0055227Z ============================= 21 passed in 0.17s ==============================
+2026-12-03T11:17:40.0055803Z PASS: tests/ui/test_accessible_edit_name.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+2026-12-03T11:19:35.1961127Z ============================= test session starts =============================
+2026-12-03T11:19:35.1962837Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:19:35.1964172Z cachedir: .pytest_cache
+2026-12-03T11:19:35.1964767Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T11:19:35.1966770Z configfile: pyproject.toml
+2026-12-03T11:19:35.1968020Z collecting ... collected 31 items
+2026-12-03T11:19:35.1968644Z 
+2026-12-03T11:19:35.1969982Z tests/ui/test_res11_exact_edition_search.py::test_catalog_action_uses_exact_edition_and_preserves_query_and_filters[en] PASSED [  3%]
+2026-12-03T11:19:35.1971336Z tests/ui/test_res11_exact_edition_search.py::test_catalog_action_uses_exact_edition_and_preserves_query_and_filters[uk] PASSED [  6%]
+2026-12-03T11:19:35.1972788Z tests/ui/test_res11_exact_edition_search.py::test_selected_query_updates_and_resets_the_same_native_label[clear-en] PASSED [  9%]
+2026-12-03T11:19:35.1974135Z tests/ui/test_res11_exact_edition_search.py::test_selected_query_updates_and_resets_the_same_native_label[clear-uk] PASSED [ 12%]
+2026-12-03T11:19:35.1975444Z tests/ui/test_res11_exact_edition_search.py::test_selected_query_updates_and_resets_the_same_native_label[library-en] PASSED [ 16%]
+2026-12-03T11:19:35.1977210Z tests/ui/test_res11_exact_edition_search.py::test_selected_query_updates_and_resets_the_same_native_label[library-uk] PASSED [ 19%]
+2026-12-03T11:19:35.1978529Z tests/ui/test_res11_exact_edition_search.py::test_literal_source_title_does_not_become_a_native_mnemonic[en] PASSED [ 22%]
+2026-12-03T11:19:35.1979839Z tests/ui/test_res11_exact_edition_search.py::test_literal_source_title_does_not_become_a_native_mnemonic[uk] PASSED [ 25%]
+2026-12-03T11:19:35.1981113Z tests/ui/test_res11_exact_edition_search.py::test_selected_edition_remains_exact_across_next_previous_and_research_scope PASSED [ 29%]
+2026-12-03T11:19:35.1982975Z tests/ui/test_res11_exact_edition_search.py::test_clear_scope_withdraws_pending_result_and_allows_other_edition PASSED [ 32%]
+2026-12-03T11:19:35.1984723Z tests/ui/test_res11_exact_edition_search.py::test_library_change_clears_exact_scope_and_old_cursor PASSED [ 35%]
+2026-12-03T11:19:35.1985902Z tests/ui/test_res11_exact_edition_search.py::test_every_search_mode_passes_the_explicit_source_id[phrase] PASSED [ 38%]
+2026-12-03T11:19:35.1987218Z tests/ui/test_res11_exact_edition_search.py::test_every_search_mode_passes_the_explicit_source_id[word] PASSED [ 41%]
+2026-12-03T11:19:35.1989298Z tests/ui/test_res11_exact_edition_search.py::test_every_search_mode_passes_the_explicit_source_id[terms] PASSED [ 45%]
+2026-12-03T11:19:35.1991300Z tests/ui/test_res11_exact_edition_search.py::test_every_search_mode_passes_the_explicit_source_id[thematic] PASSED [ 48%]
+2026-12-03T11:19:35.1992387Z tests/ui/test_res11_exact_edition_search.py::test_every_search_mode_passes_the_explicit_source_id[semantic] PASSED [ 51%]
+2026-12-03T11:19:35.1993535Z tests/ui/test_res11_exact_edition_search.py::test_every_search_mode_passes_the_explicit_source_id[advanced] PASSED [ 54%]
+2026-12-03T11:19:35.1994384Z tests/ui/test_res11_exact_edition_search.py::test_changed_catalog_row_requires_fresh_selection_without_switching_views PASSED [ 58%]
+2026-12-03T11:19:35.1995221Z tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[busy] PASSED [ 61%]
+2026-12-03T11:19:35.1996048Z tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[missing] PASSED [ 64%]
+2026-12-03T11:19:35.1996868Z tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[unready] PASSED [ 67%]
+2026-12-03T11:19:35.1997709Z tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[library-swapped] PASSED [ 70%]
+2026-12-03T11:19:35.1998606Z tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[selection-swapped] PASSED [ 74%]
+2026-12-03T11:19:35.1999458Z tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[topic-revoked] PASSED [ 77%]
+2026-12-03T11:19:35.2000269Z tests/ui/test_res11_exact_edition_search.py::test_busy_clear_does_not_change_the_current_search_or_query PASSED [ 80%]
+2026-12-03T11:19:35.2001014Z tests/ui/test_res11_exact_edition_search.py::test_scope_summary_preserves_source_metadata_literally[en] PASSED [ 83%]
+2026-12-03T11:19:35.2001750Z tests/ui/test_res11_exact_edition_search.py::test_scope_summary_preserves_source_metadata_literally[uk] PASSED [ 87%]
+2026-12-03T11:19:35.2002539Z tests/ui/test_res11_exact_edition_search.py::test_missing_title_has_readable_localized_query_name[en-Not specified] PASSED [ 90%]
+2026-12-03T11:19:35.2003495Z tests/ui/test_res11_exact_edition_search.py::test_missing_title_has_readable_localized_query_name[uk-\u041d\u0435 \u0437\u0430\u0437\u043d\u0430\u0447\u0435\u043d\u043e] PASSED [ 93%]
+2026-12-03T11:19:35.2004477Z tests/ui/test_res11_exact_edition_search.py::test_new_command_has_stable_identity_without_taking_existing_shortcuts PASSED [ 96%]
+2026-12-03T11:19:35.2005270Z tests/ui/test_res11_exact_edition_search.py::test_existing_custom_keymap_survives_addition_unchanged PASSED [100%]
+2026-12-03T11:19:35.2005694Z 
+2026-12-03T11:19:35.2005968Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-psqbi51v\junit.xml -
+2026-12-03T11:19:35.2006520Z ============================= slowest 5 durations =============================
+2026-12-03T11:19:35.2007183Z 4.21s setup    tests/ui/test_res11_exact_edition_search.py::test_catalog_action_uses_exact_edition_and_preserves_query_and_filters[en]
+2026-12-03T11:19:35.2008017Z 4.08s setup    tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[busy]
+2026-12-03T11:19:35.2009973Z 3.99s setup    tests/ui/test_res11_exact_edition_search.py::test_selected_query_updates_and_resets_the_same_native_label[clear-en]
+2026-12-03T11:19:35.2011040Z 3.94s setup    tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[missing]
+2026-12-03T11:19:35.2012247Z 3.92s setup    tests/ui/test_res11_exact_edition_search.py::test_failed_catalog_handoff_preserves_the_existing_scope[unready]
+2026-12-03T11:19:35.2013081Z ======================= 31 passed in 117.72s (0:01:57) ========================
+2026-12-03T11:19:35.2214568Z PASS: tests/ui/test_res11_exact_edition_search.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=118.30
+2026-12-03T11:19:35.2216601Z Required suites complete: 5; passed=5; failed=0
+2026-12-03T11:19:35.2959490Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:19:35.2960045Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:19:35.2960454Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-03T11:19:35.2960828Z [36;1m$outcomes = @()[0m
+2026-12-03T11:19:35.2961142Z [36;1mforeach ($language in @('en','uk')) {[0m
+2026-12-03T11:19:35.2961639Z [36;1m  foreach ($probe in @('native_res11_exact_edition_smoke','native_res11_academic_edition_smoke')) {[0m
+2026-12-03T11:19:35.2962224Z [36;1m    $log = "res11-provider-results/$probe-$language.txt"[0m
+2026-12-03T11:19:35.2962578Z [36;1m    $code = 1[0m
+2026-12-03T11:19:35.2962845Z [36;1m    $exception = $null[0m
+2026-12-03T11:19:35.2963153Z [36;1m    try {[0m
+2026-12-03T11:19:35.2963673Z [36;1m      & $env:CARR_SOURCE_PYTHON -B -X utf8 "tests/ui/$probe.py" --language $language --timeout 90 2>&1 | Tee-Object $log[0m
+2026-12-03T11:19:35.2964211Z [36;1m      $code = $LASTEXITCODE[0m
+2026-12-03T11:19:35.2964602Z [36;1m    } catch {[0m
+2026-12-03T11:19:35.2964915Z [36;1m      $exception = $_.Exception.ToString()[0m
+2026-12-03T11:19:35.2965301Z [36;1m      $exception | Tee-Object -FilePath $log -Append[0m
+2026-12-03T11:19:35.2965636Z [36;1m    }[0m
+2026-12-03T11:19:35.2966209Z [36;1m    $outcomes += [ordered]@{ probe = $probe; language = $language; exit_code = $code; exception = $exception; log = $log }[0m
+2026-12-03T11:19:35.2966727Z [36;1m  }[0m
+2026-12-03T11:19:35.2966973Z [36;1m}[0m
+2026-12-03T11:19:35.2967429Z [36;1m$outcomes | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 res11-provider-results/flow-outcomes.json[0m
+2026-12-03T11:19:35.2968166Z [36;1mif ($outcomes.Count -ne 4 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {[0m
+2026-12-03T11:19:35.2968978Z [36;1m  throw 'At least one required native provider flow did not complete successfully; all independent outcomes are preserved.'[0m
+2026-12-03T11:19:35.2969576Z [36;1m}[0m
+2026-12-03T11:19:35.3005606Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:19:35.3006012Z env:
+2026-12-03T11:19:35.3006273Z   PYTHONUTF8: 1
+2026-12-03T11:19:35.3006542Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:19:35.3006839Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:19:35.3007173Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:19:35.3007467Z   PYTHONPATH: src;.
+2026-12-03T11:19:35.3007731Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:19:35.3007987Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:19:35.3008297Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:19:35.3008607Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:19:35.3008898Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:19:35.3009224Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:19:35.3009555Z   DO_NOT_TRACK: 1
+2026-12-03T11:19:35.3009859Z   OMP_NUM_THREADS: 1
+2026-12-03T11:19:35.3010120Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:19:35.3010374Z   MKL_NUM_THREADS: 1
+2026-12-03T11:19:35.3010745Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:19:35.3011180Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:35.3011641Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:19:35.3012128Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:35.3012558Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:35.3013043Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:35.3013490Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:19:35.3013875Z ##[endgroup]
+2026-12-03T11:19:42.8774602Z {"status": "PASS", "language": "en", "checks": ["new command takes no existing shortcut", "initial exact-edition filter clear", "localized scope native control", "scope is keyboard focusable", "localized clear native control", "catalog selection focused before menu action", "keyboard target is a concrete enabled native command", "command belongs to one top-level menu", "Research preserves the same R menu mnemonic in this locale", "Alt+R opened the actual Research menu", "keyboard target occurs once in a bounded traversable menu", "native highlight reached the exact command using Home and Down", "Return closed the Research menu after keyboard selection", "keyboard menu invocation selects exact catalog identity", "selection switches to Search and focuses query", "typed query preserved", "metadata summary retained", "clear enabled after selection", "query native caption names selected source", "query native label preserves the complete literal title", "scope has a native handle for independent provider observation", "query has a native handle for independent provider observation", "clear has a native handle for independent provider observation", "provider observation runs once for this flow", "scope provider response is for the requested native handle", "scope UIA exposes the exact localized name, role and focus", "scope MSAA exposes the exact localized name, role and focus", "scope MSAA exposes the actual read-only state", "scope UIA preserves every attempted value API without hiding errors", "scope uia returns a complete value through the requested API", "scope uia exposes the complete literal display value", "scope msaa returns a complete value through the requested API", "scope msaa exposes the complete literal display value", "query provider response is for the requested native handle", "query UIA exposes the exact localized name, role and focus", "query MSAA exposes the exact localized name, role and focus", "query MSAA exposes the actual read-only state", "query uia returns a complete value through the requested API", "query uia exposes the complete literal display value", "query msaa returns a complete value through the requested API", "query msaa exposes the complete literal display value", "clear provider response is for the requested native handle", "clear UIA exposes the exact localized name, role and focus", "clear MSAA exposes the exact localized name, role and focus", "provider observation preserves the selected-source query focus", "Shift+Tab reaches the clear-edition control", "Tab returns from clear-edition control to query", "selected first page has 100 exact source excerpts", "unselected twin excluded", "next page available for selected edition", "selected next page has remaining five excerpts", "selected final page complete", "clear focuses query and resets exact source", "clear invalidates all prior result pages", "clear disabled and original query label restored", "query reset observations follow selection, clear and workspace order", "clear leaves the query focused before provider observation", "clear query has an owned native handle for fresh observation", "clear provider observation runs once", "query provider response is for the requested native handle", "query UIA exposes the exact localized name, role and focus", "query MSAA exposes the exact localized name, role and focus", "query MSAA exposes the actual read-only state", "query uia returns a complete value through the requested API", "query uia exposes the complete literal display value", "query msaa returns a complete value through the requested API", "query msaa exposes the complete literal display value", "clear provider observation preserves query focus", "cleared scope reaches both originals with identical metadata", "foreign workspace never included", "source may be selected again", "new library starts without previous exact-edition filter", "query reset observations follow selection, clear and workspace order", "workspace leaves the query focused before provider observation", "workspace query has an owned native handle for fresh observation", "workspace provider observation runs once", "query provider response is for the requested native handle", "query UIA exposes the exact localized name, role and focus", "query MSAA exposes the exact localized name, role and focus", "query MSAA exposes the actual read-only state", "query uia returns a complete value through the requested API", "query uia exposes the complete literal display value", "query msaa returns a complete value through the requested API", "query msaa exposes the complete literal display value", "workspace provider observation preserves query focus", "original source bytes unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_menu": "Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed", "native_menu_events": {"opened": true, "closed": true, "highlights": [-31970, -31969, -31968]}, "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "NOT_RUN", "native_providers": {"status": "PASS", "rows": [{"control": "scope", "hwnd": 131710, "language": "en", "expected_name": "Selected edition for search", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "multiline", "value_required": true, "expected_value": "Однакова назва — Prameň & AT&T\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified", "expected_focus": false, "expected_readonly": true, "uia": {"result": "OBSERVED", "name": "Selected edition for search", "role": 50004, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified", "complete": true, "utf16_units": 106, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified", "complete": true, "utf16_units": 106, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Selected edition for search", "role": 42, "state": 1048640, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified", "complete": true, "utf16_units": 106, "limit": 16384}}}, {"control": "query", "hwnd": 131772, "language": "en", "expected_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}}, {"control": "clear", "hwnd": 131704, "language": "en", "expected_name": "Clear selected edition", "expected_uia_role": 50000, "expected_msaa_role": 43, "value_pattern": "value", "value_required": false, "expected_value": null, "expected_focus": false, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Clear selected edition", "role": 50000, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "UNAVAILABLE", "method": "IUIAutomationValuePattern.CurrentValue", "reason": "The provider returned no value or requested pattern."}}, "msaa": {"result": "OBSERVED", "name": "Clear selected edition", "role": 43, "state": 1048576, "value_observation": {"result": "UNAVAILABLE", "method": "IAccessible.accValue(CHILDID_SELF)", "reason": "The provider returned no value or requested pattern."}}}], "targets": [{"control": "scope", "hwnd": 131710, "language": "en", "expected_name": "Selected edition for search", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "multiline", "value_required": true, "expected_value": "Однакова назва — Prameň & AT&T\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified", "expected_focus": false, "expected_readonly": true}, {"control": "query", "hwnd": 131772, "language": "en", "expected_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false}, {"control": "clear", "hwnd": 131704, "language": "en", "expected_name": "Clear selected edition", "expected_uia_role": 50000, "expected_msaa_role": 43, "value_pattern": "value", "value_required": false, "expected_value": null, "expected_focus": false, "expected_readonly": false}], "followups": [{"phase": "clear", "status": "PASS", "rows": [{"control": "query", "hwnd": 131772, "language": "en", "expected_name": "Search words or phrase", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Search words or phrase", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Search words or phrase", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}}], "targets": [{"control": "query", "hwnd": 131772, "language": "en", "expected_name": "Search words or phrase", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false}]}, {"phase": "workspace", "status": "PASS", "rows": [{"control": "query", "hwnd": 197198, "language": "en", "expected_name": "Search words or phrase", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Search words or phrase", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Search words or phrase", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}}], "targets": [{"control": "query", "hwnd": 197198, "language": "en", "expected_name": "Search words or phrase", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "", "expected_focus": true, "expected_readonly": false}]}], "value_normalization": "CRLF to LF for the multiline source summary only; no trimming", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN"}, "provider_helpers_sha256": {"probe_literature_matrix_providers.py": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd", "probe_catalog_quality_providers.py": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b"}, "probe_sha256": "15ab3e47ad801cbeaf378adc92517e194c8733985bce10397553789a28f01395", "source_sha256": {"desktop_app": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02", "edition_search": "9c761fc6c1c7983e978be3da5edf441cbd29c956b9d39ca90449a461a14b0123", "search_panel": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e", "accessible_edit_name": "e3762fd5e529f86a29cc2e3ca776d849e0aadf55e88983bb181192deb9f1eda6", "literal_static_text": "70c6096009bdd9b605b950310b62f9a2b6aee475d1a793bc5d7740ce3e0bd89f"}}
+2026-12-03T11:19:45.6469780Z {"status": "PASS", "language": "en", "checks": ["new reference starts with title keyboard focus", "publication edition has its localized native accessible name", "publication edition follows its associated native static label", "From book copies the explicitly selected publication edition", "changing the local source link keeps publication text independent", "native edition control accepts keyboard focus", "edition has a native handle for independent provider observation", "year has a native handle for independent provider observation", "provider observation runs once for this flow", "edition provider response is for the requested native handle", "edition UIA exposes the exact localized name, role and focus", "edition MSAA exposes the exact localized name, role and focus", "edition MSAA exposes the actual read-only state", "edition uia returns a complete value through the requested API", "edition uia exposes the complete literal display value", "edition msaa returns a complete value through the requested API", "edition msaa exposes the complete literal display value", "year provider response is for the requested native handle", "year UIA exposes the exact localized name, role and focus", "year MSAA exposes the exact localized name, role and focus", "year MSAA exposes the actual read-only state", "year uia returns a complete value through the requested API", "year uia exposes the complete literal display value", "year msaa returns a complete value through the requested API", "year msaa exposes the complete literal display value", "provider observation preserves the publication-edition focus", "Shift+Tab reaches publication year", "Tab returns to publication edition", "invalid save keeps edition and notes with focus on readable status", "asynchronous save prevents conflicting edition edits", "native dialog finished with an explicit successful save", "real native form saved publication edition and independent source link", "native Save ran outside the wx UI thread", "reopened native editor restores publication edition and personal notes", "declined discard retains the edited edition and readable status focus", "native dialog finished with an explicit successful save", "updated publication edition survives application reopen", "reference details and list distinguish publication edition in selected language", "native import opens with focus on selectable references", "preview list distinguishes publications that have the same title", "native selection presents exact publication edition without moving focus", "viewing import metadata saves no reference", "native dialog finished with an explicit successful save", "only the explicitly checked edition is imported without a source link", "text export retains public edition and excludes private notes", "ris export retains public edition and excludes private notes", "bibtex export retains public edition and excludes private notes", "csl-json export retains public edition and excludes private notes", "csv export retains public edition and excludes private notes", "all original catalog metadata remains unchanged", "all retained original source bytes remain unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_events": "Production button/list handlers via native command events", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "NOT_RUN", "native_providers": {"status": "PASS", "rows": [{"control": "edition", "hwnd": 262776, "language": "en", "expected_name": "Publication edition as printed; leave empty if unknown", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2-ге, виправлене; Revised {literal}", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Publication edition as printed; leave empty if unknown", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "2-ге, виправлене; Revised {literal}", "complete": true, "utf16_units": 35, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Publication edition as printed; leave empty if unknown", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "2-ге, виправлене; Revised {literal}", "complete": true, "utf16_units": 35, "limit": 16384}}}, {"control": "year", "hwnd": 262780, "language": "en", "expected_name": "Publication year as printed; leave empty if unknown", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2026", "expected_focus": false, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Publication year as printed; leave empty if unknown", "role": 50004, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "2026", "complete": true, "utf16_units": 4, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Publication year as printed; leave empty if unknown", "role": 42, "state": 1048576, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "2026", "complete": true, "utf16_units": 4, "limit": 16384}}}], "targets": [{"control": "edition", "hwnd": 262776, "language": "en", "expected_name": "Publication edition as printed; leave empty if unknown", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2-ге, виправлене; Revised {literal}", "expected_focus": true, "expected_readonly": false}, {"control": "year", "hwnd": 262780, "language": "en", "expected_name": "Publication year as printed; leave empty if unknown", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2026", "expected_focus": false, "expected_readonly": false}], "value_normalization": "CRLF to LF for the multiline source summary only; no trimming", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN"}, "provider_helpers_sha256": {"probe_literature_matrix_providers.py": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd", "probe_catalog_quality_providers.py": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b"}, "probe_sha256": "445a44342a0860954e8bdc6b028771e87e263f5ea45c69488aee2c1b948b56b6", "source_sha256": {"academic_library_dialog": "2438f0c8a8163b98aa2363549dfc0aa714abfac714e9ef100481596741c079bb"}}
+2026-12-03T11:19:52.6111798Z {"status": "PASS", "language": "uk", "checks": ["new command takes no existing shortcut", "initial exact-edition filter clear", "localized scope native control", "scope is keyboard focusable", "localized clear native control", "catalog selection focused before menu action", "keyboard target is a concrete enabled native command", "command belongs to one top-level menu", "Research preserves the same R menu mnemonic in this locale", "Alt+R opened the actual Research menu", "keyboard target occurs once in a bounded traversable menu", "native highlight reached the exact command using Home and Down", "Return closed the Research menu after keyboard selection", "keyboard menu invocation selects exact catalog identity", "selection switches to Search and focuses query", "typed query preserved", "metadata summary retained", "clear enabled after selection", "query native caption names selected source", "query native label preserves the complete literal title", "scope has a native handle for independent provider observation", "query has a native handle for independent provider observation", "clear has a native handle for independent provider observation", "provider observation runs once for this flow", "scope provider response is for the requested native handle", "scope UIA exposes the exact localized name, role and focus", "scope MSAA exposes the exact localized name, role and focus", "scope MSAA exposes the actual read-only state", "scope UIA preserves every attempted value API without hiding errors", "scope uia returns a complete value through the requested API", "scope uia exposes the complete literal display value", "scope msaa returns a complete value through the requested API", "scope msaa exposes the complete literal display value", "query provider response is for the requested native handle", "query UIA exposes the exact localized name, role and focus", "query MSAA exposes the exact localized name, role and focus", "query MSAA exposes the actual read-only state", "query uia returns a complete value through the requested API", "query uia exposes the complete literal display value", "query msaa returns a complete value through the requested API", "query msaa exposes the complete literal display value", "clear provider response is for the requested native handle", "clear UIA exposes the exact localized name, role and focus", "clear MSAA exposes the exact localized name, role and focus", "provider observation preserves the selected-source query focus", "Shift+Tab reaches the clear-edition control", "Tab returns from clear-edition control to query", "selected first page has 100 exact source excerpts", "unselected twin excluded", "next page available for selected edition", "selected next page has remaining five excerpts", "selected final page complete", "clear focuses query and resets exact source", "clear invalidates all prior result pages", "clear disabled and original query label restored", "query reset observations follow selection, clear and workspace order", "clear leaves the query focused before provider observation", "clear query has an owned native handle for fresh observation", "clear provider observation runs once", "query provider response is for the requested native handle", "query UIA exposes the exact localized name, role and focus", "query MSAA exposes the exact localized name, role and focus", "query MSAA exposes the actual read-only state", "query uia returns a complete value through the requested API", "query uia exposes the complete literal display value", "query msaa returns a complete value through the requested API", "query msaa exposes the complete literal display value", "clear provider observation preserves query focus", "cleared scope reaches both originals with identical metadata", "foreign workspace never included", "source may be selected again", "new library starts without previous exact-edition filter", "query reset observations follow selection, clear and workspace order", "workspace leaves the query focused before provider observation", "workspace query has an owned native handle for fresh observation", "workspace provider observation runs once", "query provider response is for the requested native handle", "query UIA exposes the exact localized name, role and focus", "query MSAA exposes the exact localized name, role and focus", "query MSAA exposes the actual read-only state", "query uia returns a complete value through the requested API", "query uia exposes the complete literal display value", "query msaa returns a complete value through the requested API", "query msaa exposes the complete literal display value", "workspace provider observation preserves query focus", "original source bytes unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_menu": "Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed", "native_menu_events": {"opened": true, "closed": true, "highlights": [-31970, -31969, -31968]}, "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "NOT_RUN", "native_providers": {"status": "PASS", "rows": [{"control": "scope", "hwnd": 328280, "language": "uk", "expected_name": "Вибране видання для пошуку", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "multiline", "value_required": true, "expected_value": "Однакова назва — Prameň & AT&T\nАвтори: Не зазначено\nВидання: 2026; мова: uk; том: Не зазначено", "expected_focus": false, "expected_readonly": true, "uia": {"result": "OBSERVED", "name": "Вибране видання для пошуку", "role": 50004, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Однакова назва — Prameň & AT&T\r\nАвтори: Не зазначено\r\nВидання: 2026; мова: uk; том: Не зазначено", "complete": true, "utf16_units": 96, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Однакова назва — Prameň & AT&T\r\nАвтори: Не зазначено\r\nВидання: 2026; мова: uk; том: Не зазначено", "complete": true, "utf16_units": 96, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Вибране видання для пошуку", "role": 42, "state": 1048640, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Однакова назва — Prameň & AT&T\r\nАвтори: Не зазначено\r\nВидання: 2026; мова: uk; том: Не зазначено", "complete": true, "utf16_units": 96, "limit": 16384}}}, {"control": "query", "hwnd": 393766, "language": "uk", "expected_name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}}, {"control": "clear", "hwnd": 459358, "language": "uk", "expected_name": "Зняти обмеження за вибраним виданням", "expected_uia_role": 50000, "expected_msaa_role": 43, "value_pattern": "value", "value_required": false, "expected_value": null, "expected_focus": false, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Зняти обмеження за вибраним виданням", "role": 50000, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "UNAVAILABLE", "method": "IUIAutomationValuePattern.CurrentValue", "reason": "The provider returned no value or requested pattern."}}, "msaa": {"result": "OBSERVED", "name": "Зняти обмеження за вибраним виданням", "role": 43, "state": 1048576, "value_observation": {"result": "UNAVAILABLE", "method": "IAccessible.accValue(CHILDID_SELF)", "reason": "The provider returned no value or requested pattern."}}}], "targets": [{"control": "scope", "hwnd": 328280, "language": "uk", "expected_name": "Вибране видання для пошуку", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "multiline", "value_required": true, "expected_value": "Однакова назва — Prameň & AT&T\nАвтори: Не зазначено\nВидання: 2026; мова: uk; том: Не зазначено", "expected_focus": false, "expected_readonly": true}, {"control": "query", "hwnd": 393766, "language": "uk", "expected_name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false}, {"control": "clear", "hwnd": 459358, "language": "uk", "expected_name": "Зняти обмеження за вибраним виданням", "expected_uia_role": 50000, "expected_msaa_role": 43, "value_pattern": "value", "value_required": false, "expected_value": null, "expected_focus": false, "expected_readonly": false}], "followups": [{"phase": "clear", "status": "PASS", "rows": [{"control": "query", "hwnd": 393766, "language": "uk", "expected_name": "Пошукові слова або фраза", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Пошукові слова або фраза", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Пошукові слова або фраза", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Railway", "complete": true, "utf16_units": 7, "limit": 16384}}}], "targets": [{"control": "query", "hwnd": 393766, "language": "uk", "expected_name": "Пошукові слова або фраза", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "Railway", "expected_focus": true, "expected_readonly": false}]}, {"phase": "workspace", "status": "PASS", "rows": [{"control": "query", "hwnd": 524916, "language": "uk", "expected_name": "Пошукові слова або фраза", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Пошукові слова або фраза", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Пошукові слова або фраза", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "", "complete": true, "utf16_units": 0, "limit": 16384}}}], "targets": [{"control": "query", "hwnd": 524916, "language": "uk", "expected_name": "Пошукові слова або фраза", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "", "expected_focus": true, "expected_readonly": false}]}], "value_normalization": "CRLF to LF for the multiline source summary only; no trimming", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN"}, "provider_helpers_sha256": {"probe_literature_matrix_providers.py": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd", "probe_catalog_quality_providers.py": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b"}, "probe_sha256": "15ab3e47ad801cbeaf378adc92517e194c8733985bce10397553789a28f01395", "source_sha256": {"desktop_app": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02", "edition_search": "9c761fc6c1c7983e978be3da5edf441cbd29c956b9d39ca90449a461a14b0123", "search_panel": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e", "accessible_edit_name": "e3762fd5e529f86a29cc2e3ca776d849e0aadf55e88983bb181192deb9f1eda6", "literal_static_text": "70c6096009bdd9b605b950310b62f9a2b6aee475d1a793bc5d7740ce3e0bd89f"}}
+2026-12-03T11:19:55.3705877Z {"status": "PASS", "language": "uk", "checks": ["new reference starts with title keyboard focus", "publication edition has its localized native accessible name", "publication edition follows its associated native static label", "From book copies the explicitly selected publication edition", "changing the local source link keeps publication text independent", "native edition control accepts keyboard focus", "edition has a native handle for independent provider observation", "year has a native handle for independent provider observation", "provider observation runs once for this flow", "edition provider response is for the requested native handle", "edition UIA exposes the exact localized name, role and focus", "edition MSAA exposes the exact localized name, role and focus", "edition MSAA exposes the actual read-only state", "edition uia returns a complete value through the requested API", "edition uia exposes the complete literal display value", "edition msaa returns a complete value through the requested API", "edition msaa exposes the complete literal display value", "year provider response is for the requested native handle", "year UIA exposes the exact localized name, role and focus", "year MSAA exposes the exact localized name, role and focus", "year MSAA exposes the actual read-only state", "year uia returns a complete value through the requested API", "year uia exposes the complete literal display value", "year msaa returns a complete value through the requested API", "year msaa exposes the complete literal display value", "provider observation preserves the publication-edition focus", "Shift+Tab reaches publication year", "Tab returns to publication edition", "invalid save keeps edition and notes with focus on readable status", "asynchronous save prevents conflicting edition edits", "native dialog finished with an explicit successful save", "real native form saved publication edition and independent source link", "native Save ran outside the wx UI thread", "reopened native editor restores publication edition and personal notes", "declined discard retains the edited edition and readable status focus", "native dialog finished with an explicit successful save", "updated publication edition survives application reopen", "reference details and list distinguish publication edition in selected language", "native import opens with focus on selectable references", "preview list distinguishes publications that have the same title", "native selection presents exact publication edition without moving focus", "viewing import metadata saves no reference", "native dialog finished with an explicit successful save", "only the explicitly checked edition is imported without a source link", "text export retains public edition and excludes private notes", "ris export retains public edition and excludes private notes", "bibtex export retains public edition and excludes private notes", "csl-json export retains public edition and excludes private notes", "csv export retains public edition and excludes private notes", "all original catalog metadata remains unchanged", "all retained original source bytes remain unchanged"], "errors": [], "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator", "native_events": "Production button/list handlers via native command events", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN", "installed_package": "NOT_RUN", "native_providers": {"status": "PASS", "rows": [{"control": "edition", "hwnd": 590430, "language": "uk", "expected_name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2-ге, виправлене; Revised {literal}", "expected_focus": true, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "2-ге, виправлене; Revised {literal}", "complete": true, "utf16_units": 35, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "2-ге, виправлене; Revised {literal}", "complete": true, "utf16_units": 35, "limit": 16384}}}, {"control": "year", "hwnd": 524886, "language": "uk", "expected_name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2026", "expected_focus": false, "expected_readonly": false, "uia": {"result": "OBSERVED", "name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий", "role": 50004, "enabled": true, "focusable": true, "has_focus": false, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "2026", "complete": true, "utf16_units": 4, "limit": 16384}}, "msaa": {"result": "OBSERVED", "name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий", "role": 42, "state": 1048576, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "2026", "complete": true, "utf16_units": 4, "limit": 16384}}}], "targets": [{"control": "edition", "hwnd": 590430, "language": "uk", "expected_name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2-ге, виправлене; Revised {literal}", "expected_focus": true, "expected_readonly": false}, {"control": "year", "hwnd": 524886, "language": "uk", "expected_name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий", "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "value", "value_required": true, "expected_value": "2026", "expected_focus": false, "expected_readonly": false}], "value_normalization": "CRLF to LF for the multiline source summary only; no trimming", "nvda": "NOT_RUN", "manual_keyboard": "NOT_RUN"}, "provider_helpers_sha256": {"probe_literature_matrix_providers.py": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd", "probe_catalog_quality_providers.py": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b"}, "probe_sha256": "445a44342a0860954e8bdc6b028771e87e263f5ea45c69488aee2c1b948b56b6", "source_sha256": {"academic_library_dialog": "2438f0c8a8163b98aa2363549dfc0aa714abfac714e9ef100481596741c079bb"}}
+2026-12-03T11:19:55.5115174Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T11:19:55.5115783Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T11:19:55.5116448Z [36;1m$inventory = git status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml[0m
+2026-12-03T11:19:55.5117058Z [36;1m$status = $LASTEXITCODE[0m
+2026-12-03T11:19:55.5117507Z [36;1m@($inventory) | Set-Content -Encoding utf8 res11-provider-results/source-after.txt[0m
+2026-12-03T11:19:55.5118193Z [36;1mif ($status -ne 0 -or $inventory) { throw 'Executable source inventory changed during provider qualification.' }[0m
+2026-12-03T11:19:55.5118888Z [36;1mgit diff --exit-code | Tee-Object res11-provider-results/source-diff-after.txt[0m
+2026-12-03T11:19:55.5119639Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:19:55.5120028Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-03T11:19:55.5120689Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Checkout changed during provider qualification.' }[0m
+2026-12-03T11:19:55.5121405Z [36;1mgit rev-parse HEAD:carr-library/src | Set-Content res11-provider-results/source-tree-after.txt[0m
+2026-12-03T11:19:55.5121941Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:19:55.5122588Z [36;1m& $env:CARR_SOURCE_PYTHON -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"[0m
+2026-12-03T11:19:55.5123269Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T11:19:55.5157581Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T11:19:55.5158034Z env:
+2026-12-03T11:19:55.5158277Z   PYTHONUTF8: 1
+2026-12-03T11:19:55.5158536Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:19:55.5158836Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:19:55.5159152Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:19:55.5159478Z   PYTHONPATH: src;.
+2026-12-03T11:19:55.5159737Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:19:55.5159986Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:19:55.5160290Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:19:55.5160582Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:19:55.5160856Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:19:55.5161137Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:19:55.5161410Z   DO_NOT_TRACK: 1
+2026-12-03T11:19:55.5161699Z   OMP_NUM_THREADS: 1
+2026-12-03T11:19:55.5161957Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:19:55.5162230Z   MKL_NUM_THREADS: 1
+2026-12-03T11:19:55.5162547Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:19:55.5162962Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:55.5163458Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:19:55.5163917Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:55.5164341Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:55.5164816Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:55.5165250Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:19:55.5165649Z ##[endgroup]
+2026-12-03T11:19:56.0993813Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T11:19:56.0994387Z with:
+2026-12-03T11:19:56.0994831Z   name: res11-accessibility-providers-e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:19:56.0995328Z   path: carr-library/res11-provider-results/
+2026-12-03T11:19:56.0995666Z   if-no-files-found: error
+2026-12-03T11:19:56.0995990Z   retention-days: 7
+2026-12-03T11:19:56.0996269Z   compression-level: 6
+2026-12-03T11:19:56.0996659Z   overwrite: false
+2026-12-03T11:19:56.0996937Z   include-hidden-files: false
+2026-12-03T11:19:56.0997225Z   archive: true
+2026-12-03T11:19:56.0997552Z env:
+2026-12-03T11:19:56.0997806Z   PYTHONUTF8: 1
+2026-12-03T11:19:56.0998083Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:19:56.0998384Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:19:56.0998692Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:19:56.0999034Z   PYTHONPATH: src;.
+2026-12-03T11:19:56.0999300Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:19:56.0999718Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:19:56.1000032Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T11:19:56.1000343Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:19:56.1000661Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:19:56.1000973Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:19:56.1001324Z   DO_NOT_TRACK: 1
+2026-12-03T11:19:56.1001588Z   OMP_NUM_THREADS: 1
+2026-12-03T11:19:56.1001856Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:19:56.1002166Z   MKL_NUM_THREADS: 1
+2026-12-03T11:19:56.1002699Z   EXPECTED_SOURCE: e367cb97c7045b1c5c0c7fd7ce9135e32188d89b
+2026-12-03T11:19:56.1003161Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:56.1003649Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T11:19:56.1004135Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:56.1004658Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:56.1005119Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T11:19:56.1005608Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-provider-venv\Scripts\python.exe
+2026-12-03T11:19:56.1006006Z ##[endgroup]
+2026-12-03T11:19:56.2746506Z With the provided path, there will be 11 files uploaded
+2026-12-03T11:19:56.2751337Z Artifact name is valid!
+2026-12-03T11:19:56.2752880Z Root directory input is valid!
+2026-12-03T11:19:56.6096145Z Uploading artifact: res11-accessibility-providers-e367cb97c7045b1c5c0c7fd7ce9135e32188d89b.zip
+2026-12-03T11:19:56.6131162Z Beginning upload of artifact content to blob storage
+2026-12-03T11:19:56.9108325Z Uploaded bytes 15516
+2026-12-03T11:19:56.9673252Z Finished uploading artifact content to blob storage!
+2026-12-03T11:19:56.9674941Z SHA256 digest of uploaded artifact is 11a8a2e915127baf747851f2f7959967140e4f26bb089312b272d6b6adfd2cdb
+2026-12-03T11:19:56.9675865Z Finalizing artifact upload
+2026-12-03T11:19:57.4790696Z Artifact res11-accessibility-providers-e367cb97c7045b1c5c0c7fd7ce9135e32188d89b successfully finalized. Artifact ID 15713230264
+2026-12-03T11:19:57.4792039Z Artifact res11-accessibility-providers-e367cb97c7045b1c5c0c7fd7ce9135e32188d89b has been successfully uploaded! Final size is 15516 bytes. Artifact ID is 15713230264
+2026-12-03T11:19:57.4797254Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47082485831/artifacts/15713230264
+2026-12-03T11:19:57.5102871Z Post job cleanup.
+2026-12-03T11:19:57.6732317Z Post job cleanup.
+2026-12-03T11:19:57.8529580Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T11:19:57.8819418Z git version 2.56.1.windows.1
+2026-12-03T11:19:57.8871145Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\ddee6335-9614-4624-a5a8-db9d305a2c09\.gitconfig'
+2026-12-03T11:19:57.8891268Z Temporarily overriding HOME='D:\a\_temp\ddee6335-9614-4624-a5a8-db9d305a2c09' before making global git config changes
+2026-12-03T11:19:57.8892535Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:19:57.8904109Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T11:19:57.9199641Z Removing SSH command configuration
+2026-12-03T11:19:57.9210525Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:19:57.9512866Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T11:19:58.4636010Z Removing HTTP extra header
+2026-12-03T11:19:58.4647287Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:19:58.4958101Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T11:19:58.9777986Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:19:58.9791452Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:19:59.0114023Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T11:19:59.5189048Z Cleaning up orphan processes

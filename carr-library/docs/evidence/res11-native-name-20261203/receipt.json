@@ -1,0 +1,316 @@
+{
+  "schema": "res11-native-name-observation/1",
+  "status": "ACTUAL_WINDOWS_SOURCE_AND_NATIVE_PROVIDER_PASS",
+  "source_commit": "e367cb97c7045b1c5c0c7fd7ce9135e32188d89b",
+  "source_tree": "c46fc892410d558874b3edd0a1b7d6b0c20e03b5",
+  "run_id": 47082485831,
+  "job_id": 144169771221,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47082485831",
+  "workflow": ".github/workflows/res11-accessibility-provider-runtime.yml",
+  "event": "push",
+  "created_at": "2026-12-03T10:05:04Z",
+  "updated_at": "2026-12-03T11:20:02Z",
+  "original_log": {
+    "file": "original-job.log",
+    "bytes": 123496,
+    "sha256": "336e9e2468109b3562214b49648dc529eb0eb45d50911ca4e753eb125e89fde1",
+    "preserved": "exact decoded connector text including original BOM and CRLF"
+  },
+  "native_log_rows": {
+    "file": "native-rows.from-original-log.jsonl",
+    "count": 4,
+    "bytes": 40785,
+    "sha256": "9db9feea3c53bf2bd2340cb9449ff96ed46c0f04679e9e61a9a9a07b7830b7f1",
+    "transformation": "Remove only the GitHub timestamp prefix from each complete native PASS JSON line; retain JSON text"
+  },
+  "source_suites": [
+    {
+      "path": "tests/ui/test_search_panel_accessibility.py",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.31
+    },
+    {
+      "path": "tests/ui/test_accessibility_provider_values.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.61
+    },
+    {
+      "path": "tests/ui/test_literal_static_text.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.58
+    },
+    {
+      "path": "tests/ui/test_accessible_edit_name.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.55
+    },
+    {
+      "path": "tests/ui/test_res11_exact_edition_search.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 118.3
+    }
+  ],
+  "passed": 153,
+  "failed": 0,
+  "skipped": 0,
+  "flows": [
+    {
+      "language": "en",
+      "flow": "selected-edition",
+      "status": "PASS",
+      "checks": 86,
+      "errors": [],
+      "provider_status": "PASS",
+      "providers": [
+        {
+          "control": "scope",
+          "expected_name": "Selected edition for search",
+          "uia_name": "Selected edition for search",
+          "msaa_name": "Selected edition for search",
+          "expected_value": "Однакова назва — Prameň & AT&T\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified",
+          "uia_value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified",
+          "msaa_value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified",
+          "expected_focus": false,
+          "uia_focus": false
+        },
+        {
+          "control": "query",
+          "expected_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T",
+          "uia_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T",
+          "msaa_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T",
+          "expected_value": "Railway",
+          "uia_value": "Railway",
+          "msaa_value": "Railway",
+          "expected_focus": true,
+          "uia_focus": true
+        },
+        {
+          "control": "clear",
+          "expected_name": "Clear selected edition",
+          "uia_name": "Clear selected edition",
+          "msaa_name": "Clear selected edition",
+          "expected_value": null,
+          "expected_focus": false,
+          "uia_focus": false
+        }
+      ],
+      "followups": [
+        {
+          "phase": "clear",
+          "status": "PASS",
+          "rows": [
+            {
+              "control": "query",
+              "expected_name": "Search words or phrase",
+              "uia_name": "Search words or phrase",
+              "msaa_name": "Search words or phrase",
+              "expected_value": "Railway",
+              "uia_value": "Railway",
+              "msaa_value": "Railway",
+              "expected_focus": true,
+              "uia_focus": true
+            }
+          ]
+        },
+        {
+          "phase": "workspace",
+          "status": "PASS",
+          "rows": [
+            {
+              "control": "query",
+              "expected_name": "Search words or phrase",
+              "uia_name": "Search words or phrase",
+              "msaa_name": "Search words or phrase",
+              "expected_value": "",
+              "uia_value": "",
+              "msaa_value": "",
+              "expected_focus": true,
+              "uia_focus": true
+            }
+          ]
+        }
+      ],
+      "nvda": "NOT_RUN",
+      "installed_package": "NOT_RUN"
+    },
+    {
+      "language": "en",
+      "flow": "academic-edition",
+      "status": "PASS",
+      "checks": 51,
+      "errors": [],
+      "provider_status": "PASS",
+      "providers": [
+        {
+          "control": "edition",
+          "expected_name": "Publication edition as printed; leave empty if unknown",
+          "uia_name": "Publication edition as printed; leave empty if unknown",
+          "msaa_name": "Publication edition as printed; leave empty if unknown",
+          "expected_value": "2-ге, виправлене; Revised {literal}",
+          "uia_value": "2-ге, виправлене; Revised {literal}",
+          "msaa_value": "2-ге, виправлене; Revised {literal}",
+          "expected_focus": true,
+          "uia_focus": true
+        },
+        {
+          "control": "year",
+          "expected_name": "Publication year as printed; leave empty if unknown",
+          "uia_name": "Publication year as printed; leave empty if unknown",
+          "msaa_name": "Publication year as printed; leave empty if unknown",
+          "expected_value": "2026",
+          "uia_value": "2026",
+          "msaa_value": "2026",
+          "expected_focus": false,
+          "uia_focus": false
+        }
+      ],
+      "followups": [],
+      "nvda": "NOT_RUN",
+      "installed_package": "NOT_RUN"
+    },
+    {
+      "language": "uk",
+      "flow": "selected-edition",
+      "status": "PASS",
+      "checks": 86,
+      "errors": [],
+      "provider_status": "PASS",
+      "providers": [
+        {
+          "control": "scope",
+          "expected_name": "Вибране видання для пошуку",
+          "uia_name": "Вибране видання для пошуку",
+          "msaa_name": "Вибране видання для пошуку",
+          "expected_value": "Однакова назва — Prameň & AT&T\nАвтори: Не зазначено\nВидання: 2026; мова: uk; том: Не зазначено",
+          "uia_value": "Однакова назва — Prameň & AT&T\r\nАвтори: Не зазначено\r\nВидання: 2026; мова: uk; том: Не зазначено",
+          "msaa_value": "Однакова назва — Prameň & AT&T\r\nАвтори: Не зазначено\r\nВидання: 2026; мова: uk; том: Не зазначено",
+          "expected_focus": false,
+          "uia_focus": false
+        },
+        {
+          "control": "query",
+          "expected_name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T",
+          "uia_name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T",
+          "msaa_name": "Пошукові слова або фраза у вибраному виданні: Однакова назва — Prameň & AT&T",
+          "expected_value": "Railway",
+          "uia_value": "Railway",
+          "msaa_value": "Railway",
+          "expected_focus": true,
+          "uia_focus": true
+        },
+        {
+          "control": "clear",
+          "expected_name": "Зняти обмеження за вибраним виданням",
+          "uia_name": "Зняти обмеження за вибраним виданням",
+          "msaa_name": "Зняти обмеження за вибраним виданням",
+          "expected_value": null,
+          "expected_focus": false,
+          "uia_focus": false
+        }
+      ],
+      "followups": [
+        {
+          "phase": "clear",
+          "status": "PASS",
+          "rows": [
+            {
+              "control": "query",
+              "expected_name": "Пошукові слова або фраза",
+              "uia_name": "Пошукові слова або фраза",
+              "msaa_name": "Пошукові слова або фраза",
+              "expected_value": "Railway",
+              "uia_value": "Railway",
+              "msaa_value": "Railway",
+              "expected_focus": true,
+              "uia_focus": true
+            }
+          ]
+        },
+        {
+          "phase": "workspace",
+          "status": "PASS",
+          "rows": [
+            {
+              "control": "query",
+              "expected_name": "Пошукові слова або фраза",
+              "uia_name": "Пошукові слова або фраза",
+              "msaa_name": "Пошукові слова або фраза",
+              "expected_value": "",
+              "uia_value": "",
+              "msaa_value": "",
+              "expected_focus": true,
+              "uia_focus": true
+            }
+          ]
+        }
+      ],
+      "nvda": "NOT_RUN",
+      "installed_package": "NOT_RUN"
+    },
+    {
+      "language": "uk",
+      "flow": "academic-edition",
+      "status": "PASS",
+      "checks": 51,
+      "errors": [],
+      "provider_status": "PASS",
+      "providers": [
+        {
+          "control": "edition",
+          "expected_name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме",
+          "uia_name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме",
+          "msaa_name": "Видання публікації як в оригіналі; залиште порожнім, якщо невідоме",
+          "expected_value": "2-ге, виправлене; Revised {literal}",
+          "uia_value": "2-ге, виправлене; Revised {literal}",
+          "msaa_value": "2-ге, виправлене; Revised {literal}",
+          "expected_focus": true,
+          "uia_focus": true
+        },
+        {
+          "control": "year",
+          "expected_name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий",
+          "uia_name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий",
+          "msaa_name": "Рік публікації як у виданні; залиште порожнім, якщо невідомий",
+          "expected_value": "2026",
+          "uia_value": "2026",
+          "msaa_value": "2026",
+          "expected_focus": false,
+          "uia_focus": false
+        }
+      ],
+      "followups": [],
+      "nvda": "NOT_RUN",
+      "installed_package": "NOT_RUN"
+    }
+  ],
+  "artifact": {
+    "id": 15713230264,
+    "name": "res11-accessibility-providers-e367cb97c7045b1c5c0c7fd7ce9135e32188d89b",
+    "size_in_bytes": 15516,
+    "digest": "sha256:11a8a2e915127baf747851f2f7959967140e4f26bb089312b272d6b6adfd2cdb",
+    "metadata_only": true,
+    "archive_downloaded": false
+  },
+  "boundaries": {
+    "nvda": "NOT_RUN",
+    "manual_keyboard": "NOT_RUN",
+    "installed_application": "NOT_RUN",
+    "minilm": "NOT_RUN_IN_THIS_JOB",
+    "entire_product": "NOT_CLAIMED"
+  }
+}
