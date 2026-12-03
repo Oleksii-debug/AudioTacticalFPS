@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from ..citations.anchors import Locator
 from .research_schema import RESEARCH_SCHEMA
-from .academic_schema import ACADEMIC_SCHEMA
+from .academic_schema import ACADEMIC_SCHEMA, ACADEMIC_EDITION_SCHEMA
 
 SCHEMA = '''
 CREATE TABLE revision(id TEXT PRIMARY KEY, workspace TEXT NOT NULL, edition TEXT NOT NULL,
@@ -132,10 +132,11 @@ WHEN EXISTS(SELECT 1 FROM import_publication WHERE revision=NEW.revision)
 BEGIN SELECT RAISE(ABORT,'import publication already exists'); END;
 '''
 SCHEMA_V5 = SCHEMA_V4.replace('PRAGMA user_version=4;', '') + IMPORT_PUBLICATION_SCHEMA + '\nPRAGMA user_version=5;\n'
-CURRENT_SCHEMA_VERSION = 5
+SCHEMA_V6 = SCHEMA_V5.replace('PRAGMA user_version=5;', '') + ACADEMIC_EDITION_SCHEMA + '\nPRAGMA user_version=6;\n'
+CURRENT_SCHEMA_VERSION = 6
 # Compatibility for callers of the pre-merge application API; the DDL is canonical.
 CURRENT_SCHEMA = CURRENT_SCHEMA_VERSION
-SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}
+SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5, 6: SCHEMA_V6}
 
 
 def _schema_signature(db):
@@ -187,15 +188,16 @@ class Storage:
                         if sqlite3.complete_statement(sql):
                             self.db.execute(sql)
                             sql = ''
-                elif (version in (3, 4) and schema_version in (4, 5)
+                elif (version in (3, 4, 5) and schema_version in (4, 5, 6)
                         and version < schema_version):
                     # Validate each exact released layout and its data before
                     # extending it. The existing transaction rolls back the
-                    # entire upgrade, including a chained V3 -> V4 -> V5.
+                    # entire upgrade, including a chained V3 -> V4 -> V5 -> V6.
                     while version < schema_version:
                         self.schema_version = version
                         self._check()
-                        migration = ACADEMIC_SCHEMA if version == 3 else IMPORT_PUBLICATION_SCHEMA
+                        migration = {3: ACADEMIC_SCHEMA, 4: IMPORT_PUBLICATION_SCHEMA,
+                                     5: ACADEMIC_EDITION_SCHEMA}[version]
                         sql = ''
                         for line in migration.splitlines():
                             sql += line + '\n'

@@ -196,6 +196,7 @@ jobs:
             'tests/ingest/test_worker_publication_boundary.py',
             'tests/audio/test_engine_profiles.py',
             'tests/audio/test_dordiai_output_identity.py',
+            'tests/audio/test_dordiai_native_child.py',
             'tests/audio/test_job_integrity.py',
             'tests/storage/test_state_json_reader.py',
             'tests/ui/test_engine_settings.py',
@@ -621,7 +622,10 @@ jobs:
             'tests/reader/test_topic_tree.py',
             'tests/storage/test_backup_schema_identity.py',
             'tests/storage/test_academic_migration.py',
+            'tests/storage/test_academic_edition_backup.py',
+            'tests/storage/test_res11_bibliographic_edition_compat.py',
             'tests/research/test_academic_library.py',
+            'tests/research/test_academic_editions.py',
             'tests/research/test_csl_author_boundaries.py',
             'tests/citations/test_csl.py',
             'tests/citations/test_custom_csl.py',
@@ -689,6 +693,7 @@ jobs:
             'tests/ui/probe_workspace_shell.py',
             'tests/ui/probe_catalog_insights_actions.py',
             'tests/ui/test_academic_library_dialog.py',
+            'tests/ui/test_res11_academic_edition.py',
             'tests/accessibility/test_pr71_catalog_scope_ux.py',
             'tests/ui/test_source_open_handler.py',
             'tests/ui/test_source_launch.py',
@@ -1194,6 +1199,7 @@ jobs:
           # contents reader in this same installed-package/native-runtime process.
           contents_suites = ['tests/reader/test_ebook_contents.py',
                             'tests/audio/test_dordiai_output_identity.py',
+                            'tests/audio/test_dordiai_native_child.py',
                             'tests/search/test_thematic_catalog_handoff.py',
                             'tests/test_transcription_receipt.py',
                             'tests/test_transcription_service.py',
@@ -1299,6 +1305,10 @@ jobs:
                             'tests/citations/test_custom_csl.py',
                             'tests/citations/test_documents.py',
                             'tests/citations/test_bibliography_workbench.py',
+                            'tests/research/test_academic_editions.py',
+                            'tests/storage/test_academic_edition_backup.py',
+                            'tests/storage/test_res11_bibliographic_edition_compat.py',
+                            'tests/ui/test_res11_academic_edition.py',
                             'tests/citations/test_custom_workbench.py',
                             'tests/citations/test_csl_contexts.py',
                             'tests/ui/test_citation_styles_jobs.py',
@@ -1813,6 +1823,10 @@ jobs:
             tests/reader/test_export_publication_boundary.py \
             tests/ui/test_academic_actions.py \
             tests/ui/test_academic_library_dialog.py \
+            tests/ui/test_res11_academic_edition.py \
+            tests/research/test_academic_editions.py \
+            tests/storage/test_academic_edition_backup.py \
+            tests/storage/test_res11_bibliographic_edition_compat.py \
             tests/ui/test_catalog_tools_dialog.py \
             tests/ui/test_reading_desk_actions.py \
             tests/ui/test_import_center.py \
@@ -1829,6 +1843,7 @@ jobs:
             tests/ingest/test_worker_publication_boundary.py \
             tests/audio/test_engine_profiles.py \
             tests/audio/test_dordiai_output_identity.py \
+            tests/audio/test_dordiai_native_child.py \
             tests/audio/test_job_integrity.py \
             tests/storage/test_state_json_reader.py \
             tests/ui/test_engine_settings.py \
