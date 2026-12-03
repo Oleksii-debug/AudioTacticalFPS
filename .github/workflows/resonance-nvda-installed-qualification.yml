@@ -350,18 +350,21 @@ jobs:
           $after = $null
           $primary = $null
           $cleanup = [System.Collections.Generic.List[string]]::new()
-          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          $profilesBefore = @(Get-NetFirewallProfile -PolicyStore PersistentStore -ErrorAction Stop | Select-Object Name, Enabled)
           $originalLocal = $env:LOCALAPPDATA
           $originalOverride = $env:WIN_PD_OVERRIDE_LOCAL_APPDATA
           function Observe-OwnFirewall {
-            if (@(Get-NetFirewallProfile -ErrorAction Stop | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All Windows firewall profiles must remain enabled.' }
+            if ((Get-Service MpsSvc -ErrorAction Stop).Status -ne 'Running') { throw 'Windows Firewall stopped during native qualification.' }
+            $activeProfiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop)
+            $profileNames = @($activeProfiles | ForEach-Object { [string]$_.Name } | Sort-Object)
+            if ($activeProfiles.Count -ne 3 -or @(Compare-Object @('Domain','Private','Public') $profileNames).Count -ne 0 -or @($activeProfiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'All three exact active Windows firewall profiles must remain enabled.' }
             $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
-            if ($active.Count -ne $expectedPrograms.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'The exact application and NVDA outbound rules are not active.' }
+            if ($active.Count -ne $expectedPrograms.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or [string]$_.Profile -cne 'Any' }).Count -ne 0) { throw 'The exact application and NVDA outbound rules are not active.' }
             $observed = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [IO.Path]::GetFullPath($_) })
             if (@(Compare-Object ($expectedPrograms | Sort-Object) ($observed | Sort-Object)).Count -ne 0) { throw 'Firewall program identities differ from the actual bootstrap, installed hosts and NVDA.' }
             $addresses = @($active | Get-NetFirewallAddressFilter -ErrorAction Stop)
             if ($addresses.Count -ne $rules.Count -or @($addresses | Where-Object { (@($_.RemoteAddress) -join ',') -ne 'Any' }).Count -ne 0) { throw 'The owned outbound rule scope changed.' }
-            return @{ profiles=@(Get-NetFirewallProfile | Select-Object Name,Enabled); programs=$observed; rules=$rules; remote_address='Any'; scope='APP_BOOTSTRAP_INSTALLED_INTERPRETERS_AND_OWNED_NVDA' }
+            return @{ profiles=@($activeProfiles | Sort-Object Name | Select-Object Name,Enabled); programs=$observed; rules=$rules; rule_profiles=@($active | Select-Object Name,Profile); remote_address='Any'; scope='APP_BOOTSTRAP_INSTALLED_INTERPRETERS_AND_OWNED_NVDA' }
           }
           $identity = @'
           import hashlib,importlib.util,json,os,pathlib,runpy,struct,sys
