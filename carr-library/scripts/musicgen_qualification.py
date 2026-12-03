@@ -19,7 +19,10 @@ import json
 import math
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:  # Windows has no POSIX getrusage module.
+    resource = None
 import shutil
 import signal
 import subprocess
@@ -106,6 +109,8 @@ def digest(path):
 
 
 def runtime_python(root):
+    if sys.platform == "win32":
+        return root / "runtime" / "python.exe"
     return root / "runtime" / "bin" / "python3.11"
 
 
@@ -114,7 +119,8 @@ def manifest_payload(files):
             "revision": MODEL_REVISION, "license": "CC-BY-NC-4.0", "files": files,
             "license_accepted": True, "trusted_weights": True, "personal_noncommercial": True,
             "settings": {"source_revision": AUDIOCRAFT_REVISION, "device": "cpu",
-                         "python": "runtime/bin/python3.11", "timeout_seconds": 600}}
+                         "python": ("runtime/python.exe" if sys.platform == "win32"
+                                    else "runtime/bin/python3.11"), "timeout_seconds": 600}}
 
 
 def measure_inventory(root, manifest_module):
@@ -147,7 +153,8 @@ def measure_inventory(root, manifest_module):
 def distribution_record_counts(root):
     """Report public package counts, never individual installed machine paths."""
     prefix = root / "runtime"
-    site = prefix / "lib" / "python3.11" / "site-packages"
+    site = (prefix / "Lib" / "site-packages" if sys.platform == "win32"
+            else prefix / "lib" / "python3.11" / "site-packages")
     counts = {}
     total_rows = 0
     csv.field_size_limit(8192)
@@ -192,8 +199,13 @@ def remove_redundant_bytecode(prefix):
 
 def source_modules(args):
     source = args.source_root / "src"
-    sys.path.insert(0, str(source))
+    if not getattr(args, "installed", False):
+        sys.path.insert(0, str(source))
     from carr_library.audio import model_manifest, music
+    if getattr(args, "installed", False):
+        for module in (model_manifest, music):
+            if not Path(module.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
+                raise ValueError("Qualification requires the installed application modules.")
     if music.MUSICGEN_SOURCE != AUDIOCRAFT_REVISION:
         raise ValueError("The reviewed CARR AudioCraft source revision changed.")
     if getattr(model_manifest, "MAX_MODEL_FILES", 0) < 10703:
@@ -218,9 +230,15 @@ def capture_worker(python, code, request, *, root, env, timeout):
     with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
         incoming.write(json.dumps(request).encode("utf-8"))
         incoming.seek(0)
-        process = subprocess.Popen([str(python), "-I", "-B", "-u", "-c", code],
-                                   stdin=incoming, stdout=output, stderr=errors,
-                                   cwd=root, env=env, start_new_session=True)
+        command = [str(python), "-I", "-B", "-u", "-c", code]
+        if sys.platform == "win32":
+            from carr_library.audio.capture_process import start_owned_process, stop_owned_process, wait_for_cleanup
+            from carr_library.audio.capture_types import AudioCleanupPending
+            process = start_owned_process(command, stdin_file=incoming, stdout=output,
+                                          stderr=errors, cwd=root, env=env)
+        else:
+            process = subprocess.Popen(command, stdin=incoming, stdout=output, stderr=errors,
+                                       cwd=root, env=env, start_new_session=True)
         started = time.monotonic()
         try:
             while process.poll() is None:
@@ -242,7 +260,12 @@ def capture_worker(python, code, request, *, root, env, timeout):
                 raise RuntimeError("The existing CARR worker failed qualification.")
             return stdout.decode("utf-8")
         finally:
-            if process.poll() is None:
+            if sys.platform == "win32":
+                try:
+                    stop_owned_process(process)
+                except AudioCleanupPending as error:
+                    wait_for_cleanup(error)
+            elif process.poll() is None:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=5)
 
@@ -507,7 +530,8 @@ def render(args):
         raise ValueError("The adapter did not return genuine nonzero neural output provenance.")
     inventory = manifest.verify(require_complete=True)
     render_elapsed = time.monotonic() - started
-    child_peak_rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    child_peak_rss = (resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+                      if resource is not None else None)
     measurement_started = time.monotonic()
     measurement = measure_generated_pcm(result["path"], ffmpeg=ffmpeg,
                                         expected_sha=result["provenance"]["sha256"])
@@ -524,7 +548,7 @@ def render(args):
           "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,
           "text_encoder_revision": T5_REVISION,
           "installed_versions": {p.metadata["Name"]: p.version for p in importlib.metadata.distributions()},
-          "windows_inference": "NOT_RUN", "listening": "NOT_RUN",
+          "windows_inference": "PASS" if sys.platform == "win32" else "NOT_RUN", "listening": "NOT_RUN",
           "multi_hour_neural_generation": "NOT_RUN", "asset_uploads": "NONE"})
 
 
@@ -535,6 +559,8 @@ def main():
     parser.add_argument("--root", type=Path, required=True, help="Dedicated disposable model/runtime directory.")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--accept-personal-noncommercial", action="store_true")
+    parser.add_argument("--installed", action="store_true",
+                        help="Use the installed application; the caller binds its wheel and complete source inventory.")
     args = parser.parse_args()
     args.source_root, args.root = args.source_root.absolute(), args.root.absolute()
     if args.output is not None:

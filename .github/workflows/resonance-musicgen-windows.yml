@@ -1,49 +1,272 @@
-# Preparation only. Native builds and model acquisition/inference are disabled.
-name: Resonance Windows MusicGen metadata preparation
+name: Resonance isolated Windows MusicGen personal qualification
+run-name: Actual Windows MusicGen two-second inference / ${{ github.sha }}
 on:
   push:
     branches: [resonance/musicgen-windows-f16-20261203-764ac38]
     paths:
       - .github/workflows/resonance-musicgen-windows.yml
-      - carr-library/scripts/qualification/res05/resolve_windows_musicgen_lock.py
-      - carr-library/packaging/musicgen-windows-metadata-inputs.json
+      - carr-library/scripts/musicgen_windows_qualification.py
+      - carr-library/scripts/musicgen_qualification.py
+      - carr-library/packaging/musicgen-windows-qualification-lock.json
   workflow_dispatch:
+    inputs:
+      accept_personal_noncommercial:
+        description: Use the same reviewed six model/tokenizer assets for this personal noncommercial qualification
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
+concurrency:
+  group: resonance-musicgen-windows-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  metadata-only:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  musicgen-windows:
+    if: ${{ github.event_name == 'push' || inputs.accept_personal_noncommercial == true }}
+    runs-on: windows-2022
+    # Existing40min native build +30min model qualification, with5min cleanup.
+    # The production MusicGen worker's600s execution budget is unchanged.
+    timeout-minutes: 75
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
     steps:
       - name: Exact qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          persist-credentials: false
+          ref: ${{ github.sha }}
           path: qualification
-      - name: Exact application lock source
+          persist-credentials: false
+      - name: Separate immutable application source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          persist-credentials: false
+          ref: 79a7a49197f9400184aceb567b2a54c003c2b473
           path: application
-          ref: f16b7772f0e573c315e709bb9557de4efbf745be
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+          persist-credentials: false
+      - name: Native x64 CPython3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
-      - name: Resolve primary metadata without downloading any dependency or model payload
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Reuse the exact native PyAV acquisition and isolated build preparation
+        shell: pwsh
         run: |
-          set -euo pipefail
-          test "$(git -C qualification rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C application rev-parse HEAD)" = f16b7772f0e573c315e709bb9557de4efbf745be
-          test "$(git -C application rev-parse 'HEAD^{tree}')" = 2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a
-          python -I -B -X utf8 qualification/carr-library/scripts/qualification/res05/resolve_windows_musicgen_lock.py \
-            --spec qualification/carr-library/packaging/musicgen-windows-metadata-inputs.json \
-            --core-lock application/carr-library/packaging/windows-cp311.lock \
-            --output "$RUNNER_TEMP/resonance-musicgen-metadata"
-      - name: Retain only candidate lock and metadata receipt
+          python -I -B "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_pyav11_windows.py" prepare --work "$env:RUNNER_TEMP/resonance-musicgen-pyav"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and repair exact PyAV11 with the reviewed SDK
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b %errorlevel%
+          python -I -B "%GITHUB_WORKSPACE%\qualification\carr-library\scripts\qualify_pyav11_windows.py" build --work "%RUNNER_TEMP%\resonance-musicgen-pyav"
+          if errorlevel 1 exit /b %errorlevel%
+      - name: Require real clean-runtime PyAV import and exact PCM/FLAC decoding
+        shell: pwsh
+        run: |
+          python -I -B "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_pyav11_windows.py" qualify --work "$env:RUNNER_TEMP/resonance-musicgen-pyav"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire only pinned dependencies and build the current installed controller
+        shell: pwsh
+        run: |
+          python -I -B -X utf8 "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/musicgen_windows_qualification.py" prepare --work "$env:RUNNER_TEMP/resonance-musicgen-windows" --pyav-work "$env:RUNNER_TEMP/resonance-musicgen-pyav" --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --accept-personal-noncommercial
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build exact source-only dependencies and complete the isolated physical runtime
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b %errorlevel%
+          "%RUNNER_TEMP%\resonance-musicgen-pyav\build-env\Scripts\python.exe" -I -B -X utf8 "%GITHUB_WORKSPACE%\qualification\carr-library\scripts\musicgen_windows_qualification.py" build-runtime --work "%RUNNER_TEMP%\resonance-musicgen-windows" --pyav-work "%RUNNER_TEMP%\resonance-musicgen-pyav" --source-root "%GITHUB_WORKSPACE%\application\carr-library" --accept-personal-noncommercial
+          if errorlevel 1 exit /b %errorlevel%
+      - name: Require stock offline imports and actual CPU Torch attention before acquiring weights
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-windows'
+          $pyav = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-pyav'
+          $env:PATH = (Join-Path $pyav 'sdk/bin') + [IO.Path]::PathSeparator + $env:PATH
+          $controller = Join-Path $work 'controller/Scripts/python.exe'
+          $basePython = (& $controller -I -B -c 'import sys; print(sys._base_executable)').Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @(
+            $controller,
+            $basePython,
+            (Join-Path $work 'model/runtime/python.exe'),
+            (Join-Path $work 'model/runtime/pythonw.exe'),
+            (Join-Path $pyav 'sdk/bin/ffmpeg.exe')
+          ) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path } | Sort-Object -Unique
+          $directions = @('Inbound', 'Outbound')
+          $ownedNames = [System.Collections.Generic.List[string]]::new()
+          $prefix = 'Resonance-MusicGen-' + [guid]::NewGuid().ToString('N')
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            $number = 0
+            foreach ($program in $programs) {
+              foreach ($direction in $directions) {
+                $name = "$prefix-$number-$direction"
+                $ownedNames.Add($name)
+                New-NetFirewallRule -Name $name -DisplayName $name -Direction $direction -Action Block -Enabled True -Profile Any -Program $program | Out-Null
+                $rule = Get-NetFirewallRule -Name $name
+                $filter = Get-NetFirewallApplicationFilter -AssociatedNetFirewallRule $rule
+                if ($rule.Enabled.ToString() -ne 'True' -or $rule.Action.ToString() -ne 'Block' -or $rule.Direction.ToString() -ne $direction -or $filter.Program -ne $program) {
+                  throw 'The exact native executable firewall rule was not applied.'
+                }
+              }
+              $number++
+            }
+            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) {
+              throw 'Offline qualification requires enabled Windows Firewall profiles.'
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name @($ownedNames) -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count * 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Action -ne 'Block' }).Count -ne 0) {
+              throw 'The exact native execution rules are not active.'
+            }
+            foreach ($direction in $directions) {
+              $filters = @($active | Where-Object { $_.Direction.ToString() -eq $direction } | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [IO.Path]::GetFullPath($_) })
+              if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) {
+                throw 'Active offline rules do not cover the exact intended native programs.'
+              }
+            }
+            $firewall = Join-Path $work 'evidence/audit-firewall.json'
+            @{
+              status = 'APPLIED'
+              programs = @($programs)
+              directions = @($directions)
+              profiles_enabled = @($profiles.Name)
+              active_rule_count = $active.Count
+              rule_names = @($ownedNames)
+              source_commit = $env:GITHUB_SHA
+            } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $firewall -Encoding utf8
+            $probe = @'
+          import json, socket, sys
+          try:
+              connection = socket.create_connection(('huggingface.co', 443), timeout=3)
+          except OSError as error:
+              print(json.dumps({'outbound_connection': 'REFUSED_OR_TIMED_OUT', 'exception': type(error).__name__}))
+          else:
+              connection.close()
+              raise SystemExit('The qualified Python executable still has outbound access')
+          '@
+            foreach ($python in @($controller, $basePython, (Join-Path $work 'model/runtime/python.exe'))) {
+              & $python -I -B -c $probe
+              if ($LASTEXITCODE -ne 0) { throw 'The offline Python connection probe failed.' }
+            }
+            & $controller -I -B -X utf8 "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/musicgen_windows_qualification.py" audit --work $work --pyav-work $pyav --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --firewall-report $firewall --accept-personal-noncommercial
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          finally {
+            foreach ($name in $ownedNames) {
+              Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+            }
+            foreach ($profile in $profilesBefore) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop
+            }
+          }
+      - name: Acquire the same six approved local assets and seal the complete manifest
+        shell: pwsh
+        run: |
+          & "$env:RUNNER_TEMP/resonance-musicgen-windows/controller/Scripts/python.exe" -I -B -X utf8 "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/musicgen_windows_qualification.py" assets --work "$env:RUNNER_TEMP/resonance-musicgen-windows" --pyav-work "$env:RUNNER_TEMP/resonance-musicgen-pyav" --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --accept-personal-noncommercial
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Render and measure the actual two-second neural output through current installed bytes
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-windows'
+          $pyav = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-pyav'
+          $env:PATH = (Join-Path $pyav 'sdk/bin') + [IO.Path]::PathSeparator + $env:PATH
+          $controller = Join-Path $work 'controller/Scripts/python.exe'
+          $basePython = (& $controller -I -B -c 'import sys; print(sys._base_executable)').Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @(
+            $controller,
+            $basePython,
+            (Join-Path $work 'model/runtime/python.exe'),
+            (Join-Path $work 'model/runtime/pythonw.exe'),
+            (Join-Path $pyav 'sdk/bin/ffmpeg.exe')
+          ) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path } | Sort-Object -Unique
+          $directions = @('Inbound', 'Outbound')
+          $ownedNames = [System.Collections.Generic.List[string]]::new()
+          $prefix = 'Resonance-MusicGen-' + [guid]::NewGuid().ToString('N')
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            $number = 0
+            foreach ($program in $programs) {
+              foreach ($direction in $directions) {
+                $name = "$prefix-$number-$direction"
+                $ownedNames.Add($name)
+                New-NetFirewallRule -Name $name -DisplayName $name -Direction $direction -Action Block -Enabled True -Profile Any -Program $program | Out-Null
+                $rule = Get-NetFirewallRule -Name $name
+                $filter = Get-NetFirewallApplicationFilter -AssociatedNetFirewallRule $rule
+                if ($rule.Enabled.ToString() -ne 'True' -or $rule.Action.ToString() -ne 'Block' -or $rule.Direction.ToString() -ne $direction -or $filter.Program -ne $program) {
+                  throw 'The exact native executable firewall rule was not applied.'
+                }
+              }
+              $number++
+            }
+            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) {
+              throw 'Offline qualification requires enabled Windows Firewall profiles.'
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name @($ownedNames) -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count * 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Action -ne 'Block' }).Count -ne 0) {
+              throw 'The exact native execution rules are not active.'
+            }
+            foreach ($direction in $directions) {
+              $filters = @($active | Where-Object { $_.Direction.ToString() -eq $direction } | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [IO.Path]::GetFullPath($_) })
+              if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) {
+                throw 'Active offline rules do not cover the exact intended native programs.'
+              }
+            }
+            $firewall = Join-Path $work 'evidence/render-firewall.json'
+            @{
+              status = 'APPLIED'
+              programs = @($programs)
+              directions = @($directions)
+              profiles_enabled = @($profiles.Name)
+              active_rule_count = $active.Count
+              rule_names = @($ownedNames)
+              source_commit = $env:GITHUB_SHA
+            } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $firewall -Encoding utf8
+            $probe = @'
+          import json, socket, sys
+          try:
+              connection = socket.create_connection(('huggingface.co', 443), timeout=3)
+          except OSError as error:
+              print(json.dumps({'outbound_connection': 'REFUSED_OR_TIMED_OUT', 'exception': type(error).__name__}))
+          else:
+              connection.close()
+              raise SystemExit('The qualified Python executable still has outbound access')
+          '@
+            foreach ($python in @($controller, $basePython, (Join-Path $work 'model/runtime/python.exe'))) {
+              & $python -I -B -c $probe
+              if ($LASTEXITCODE -ne 0) { throw 'The offline Python connection probe failed.' }
+            }
+            & $controller -I -B -X utf8 "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/musicgen_windows_qualification.py" render --work $work --pyav-work $pyav --source-root "$env:GITHUB_WORKSPACE/application/carr-library" --firewall-report $firewall --accept-personal-noncommercial
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          finally {
+            foreach ($name in $ownedNames) {
+              Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+            }
+            foreach ($profile in $profilesBefore) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop
+            }
+          }
+      - name: Retain verification evidence without models, runtimes or generated music
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-musicgen-windows-metadata
-          path: ${{ runner.temp }}/resonance-musicgen-metadata/
+          name: musicgen-windows-personal-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/resonance-musicgen-pyav/evidence/
+            ${{ runner.temp }}/resonance-musicgen-windows/evidence/
           if-no-files-found: error
           retention-days: 7
