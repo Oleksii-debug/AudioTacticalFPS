@@ -146,6 +146,7 @@ class PairedStreams:
             self.rows[name] = dict(endpoint_id=endpoint, data_flow=flow,
                 path=self.directory / (name + ".wav"), ready=threading.Event(),
                 done=threading.Event(), thread=None, core=None, error=None,
+                acquisition="NOT_REQUESTED", startup_error=None,
                 ready_at=None, finished_at=None)
         self.started = False
         self.cleanup_wait = dict(deadline_seconds=CLEANUP_DEADLINE_SECONDS,
@@ -189,7 +190,22 @@ class PairedStreams:
         for name, row in self.rows.items():
             row["thread"] = threading.Thread(target=self._run, args=(row,),
                 name="paired-audio-" + name, daemon=False)
-            row["thread"].start()
+            row["acquisition"] = "START_UNCONFIRMED"
+            try:
+                row["thread"].start()
+            except BaseException as primary:
+                row["startup_error"] = primary
+                try:
+                    support = load_source("windows_render_endpoints")
+                    if support._confirmed_thread_creation_failure(row["thread"], primary):
+                        row["acquisition"] = "NOT_ACQUIRED"
+                except BaseException as secondary:
+                    try:
+                        primary.add_note("Native thread acquisition check also failed: " + str(secondary))
+                    except BaseException:
+                        pass
+                raise
+            row["acquisition"] = "STARTED"
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             ended = [row for row in self.rows.values() if row["done"].is_set()]
@@ -210,8 +226,18 @@ class PairedStreams:
         Every join/state/clock probe is inside the interruption retry boundary.
         The CI process/job bound is the outer operational limit, not a settlement.
         """
-        errors, deadline = [], None
-        pending = [name for name, row in self.rows.items() if row["thread"] is not None]
+        errors, deadline, pending = [], None, []
+        for name, row in self.rows.items():
+            if row["thread"] is None:
+                continue
+            if row["startup_error"] is not None:
+                record_problem(errors, name + " native thread startup", row["startup_error"])
+            if row["acquisition"] == "NOT_ACQUIRED":
+                report[name] = dict(endpoint_id=row["endpoint_id"], data_flow=row["data_flow"],
+                    acquisition="NOT_ACQUIRED", observation="NOT_STARTED",
+                    original_error=type(row["startup_error"]).__name__ + ": " + str(row["startup_error"]))
+            else:
+                pending.append(name)
         while True:
             try:
                 self.stop.set()  # signal both before observing/waiting for either
@@ -248,8 +274,10 @@ class PairedStreams:
                     result = dict(endpoint_id=row["endpoint_id"], data_flow=row["data_flow"],
                                   ready_at=row["ready_at"], finished_at=row["finished_at"],
                                   native_worker_settled=True, target_finally_observed=True,
-                                  capture=row["core"])
+                                  acquisition=row["acquisition"], capture=row["core"])
                     report[name] = result
+                    if row["startup_error"] is not None:
+                        result["startup_error"] = type(row["startup_error"]).__name__ + ": " + str(row["startup_error"])
                     if row["error"] is not None:
                         result["original_error"] = type(row["error"]).__name__ + ": " + str(row["error"])
                     try:

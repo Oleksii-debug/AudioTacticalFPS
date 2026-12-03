@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "TARGET_FINALLY_CORRECTION_PREPARED_NOT_EXECUTED",
-  "parent": "7e078a477a64b397ef811bc9103eb45a9d23210a",
+  "status": "THREAD_ACQUISITION_CORRECTION_PREPARED_NOT_EXECUTED",
+  "parent": "9be8d3cc5aa5a2225e0f259446aa9fa51e403647",
   "harness_basis": "5ba1550fa621e0de8e1d5be8691b3e45d4d92359",
   "original_failure": "7eecc41ed3fa7c7d4cdaf1b01f48992fd64a4cf8",
   "original_evidence_commit": "46ed804584ac38145787525e980c4279e37df3ee",
@@ -652,22 +652,38 @@
     "physical_hearing": "NOT_RUN"
   },
   "source_sha256": {
-    "scripts/windows_render_endpoints.py": "d0d50e6580525cd5181abc5796e8bed9e6409ee8238c131af95928f0a82aa656",
+    "scripts/windows_render_endpoints.py": "750d1cc914262030ec4d7f438c7ede105933273638c9f639da6f0d4750038624",
     "scripts/windows_wasapi_capture.py": "137ba7690830a348b2d1f5f4c9df16fe99e7ba5007350a0b4171c0bcaea4556e",
-    "scripts/windows_nvda_paired_audio.py": "d16de332fe09700b9393b1a7de72c954dcb128fd55e0fbb4b686e852e7ed5946",
-    "tests/ui/test_nvda_paired_audio.py": "08ce13220c67ab94ff231926cacf6f3dc9fbec189cb2d33367d4d9774e3164bd"
+    "scripts/windows_nvda_paired_audio.py": "b6a48726a5a239fa3f76b6995309d8dfff50e565b7da84121140847c75fae8c1",
+    "tests/ui/test_nvda_paired_audio.py": "83c67df82a7e07f6e22751a848e7587755551d9af3f9d286b6d20244d3cfc304"
   },
   "required_corrections": [
     "A capture cleanup deadline retains both actual native workers and every enclosing scope until positive thread settlement; late settlement preserves the deadline failure.",
     "All event/state/join/clock probes are inside the retained interruption boundary; default render observer behavior is unchanged.",
     "The opt-in eAll observer also retains its actual COM worker after its deadline.",
     "The new dedicated native branch cannot cancel an active run on a later push.",
-    "A prematurely stopped CPython thread sentinel cannot release an owner; both native target finally events are required. Final timing failure preserves the actual target completion witness and error."
+    "A prematurely stopped CPython thread sentinel cannot release an owner; both native target finally events are required. Final timing failure preserves the actual target completion witness and error.",
+    "Confirmed CPython 3.11 native creation refusal is NOT_ACQUIRED without a fabricated target event; every acquired or uncertain handoff still needs its actual target-finally witness. The original startup error remains primary through late settlement."
   ],
   "completion_authority": {
     "capture": "TARGET_FINALLY_EVENT_AND_SETTLED_THREAD",
     "paired_inventory": "TARGET_FINALLY_EVENT_AND_SETTLED_THREAD",
     "threading_primary_blob": "29b8ec74651d0e92b66f436aaf644a17d773b01a",
     "metadata_failure": "COMPLETION_EVENT_STILL_SET_FAILURE_RETAINED"
+  },
+  "thread_acquisition_authority": {
+    "runtime": "CPYTHON_3_11",
+    "exact_native_error": "RuntimeError: can't start new thread",
+    "native_creation_primary_blob": "625e4e6e775db195c6fb2e4ddb244c36ae594dd6",
+    "thread_handoff_primary_blob": "29b8ec74651d0e92b66f436aaf644a17d773b01a",
+    "checked_under_limbo_lock": [
+      "real_thread",
+      "ident_absent",
+      "started_event_unset",
+      "not_in_limbo"
+    ],
+    "uncertain": "RETAIN_UNTIL_TARGET_FINALLY_AND_THREAD_SETTLEMENT",
+    "contracts": "Real Thread.start with second native creation refusal; real interrupted handoff before bootstrap; existing target-finally and retained-owner cases.",
+    "execution": "NOT_RUN"
   }
 }

@@ -169,6 +169,14 @@ class PairedAudioContracts(unittest.TestCase):
                 with self.subTest(value=value), self.assertRaises(endpoints.InventoryError):
                     endpoints.observe_capture_pair(prepared, selection_policy=value)
             library.assert_not_called()
+        native_error = RuntimeError("can't start new thread")
+        with patch.object(endpoints, "IS_WINDOWS", True), \
+             patch.object(threading, "_start_new_thread", side_effect=native_error), \
+             patch.object(endpoints, "_system_library") as library:
+            with self.assertRaises(RuntimeError) as refused:
+                endpoints.observe_capture_pair(prepared, selection_policy=endpoints.OWNED_SPEAKERS_POLICY)
+            self.assertIs(refused.exception, native_error)
+            library.assert_not_called()
 
     def test_missing_multiple_and_foreign_capture_are_refused_despite_shared_container(self):
         _, original = self.observed()
@@ -552,6 +560,122 @@ class PairedAudioContracts(unittest.TestCase):
             self.assertIs(finished.exception, original)
         self.assertTrue(all(not row["thread"].is_alive() for row in streams.rows.values()))
         self.assertIn("actual native startup failure", report["render_loopback"]["original_error"])
+        # Exercise the real Thread.start cleanup of _limbo when its native
+        # creation primitive refuses the second worker. No done event is invented.
+        refused = RuntimeError("can't start new thread")
+        refused_directory = self.directory / "creation-refused"
+        refused_directory.mkdir()
+        refused_streams = probe.PairedStreams(capture, pair, refused_directory, 123)
+        native_factory = threading._start_new_thread
+        starts, backends, failed, settled = [], [], [], []
+        def refuse_second(function, args):
+            starts.append(function)
+            if len(starts) == 2:
+                raise refused
+            return native_factory(function, args)
+        def acquired_backend(endpoint, *, data_flow):
+            value = FlowBackend(data_flow, zero=data_flow == 0)
+            backends.append(value)
+            return value
+        report = {}
+        with patch.object(threading, "_start_new_thread", side_effect=refuse_second), \
+             patch.object(capture, "_NativeWasapi", side_effect=acquired_backend), \
+             patch.object(FlowBackend, "audio_diagnostics",
+                          return_value={"status": "FIXTURE_NOT_NATIVE"}, create=True):
+            try:
+                refused_streams.start()
+            except BaseException as error:
+                failed.append(error)
+            finally:
+                try:
+                    refused_streams.finish(report)
+                except BaseException as error:
+                    settled.append(error)
+        self.assertEqual(len(starts), 2)
+        self.assertEqual(failed, [refused])
+        self.assertEqual(settled, [refused])
+        acquired = refused_streams.rows["render_loopback"]
+        missing = refused_streams.rows["paired_capture"]
+        self.assertTrue(acquired["done"].is_set())
+        self.assertFalse(acquired["thread"].is_alive())
+        self.assertEqual(len(backends), 1)
+        self.assertTrue(backends[0].cleanup_complete)
+        self.assertTrue(report["render_loopback"]["native_worker_settled"])
+        self.assertEqual(missing["acquisition"], "NOT_ACQUIRED")
+        self.assertIsNone(missing["thread"].ident)
+        self.assertFalse(missing["done"].is_set())
+        self.assertEqual(report["paired_capture"]["observation"], "NOT_STARTED")
+        self.assertNotIn("native_worker_settled", report["paired_capture"])
+        self.assertTrue(refused_streams.cleanup_wait["all_workers_settled"])
+
+        # A native target can exist before Thread._bootstrap sets ident/_started.
+        # Interrupt that real handoff and keep the caller's file open until the
+        # target actually enters, leaves its native/WAV scope and sets done.
+        uncertain_directory = self.directory / "handoff-interrupted"
+        uncertain_directory.mkdir()
+        uncertain = probe.PairedStreams(capture, pair, uncertain_directory, 123)
+        entered, release, exited = threading.Event(), threading.Event(), threading.Event()
+        interrupt = KeyboardInterrupt("native thread handoff interrupted")
+        starts, held, failures, finish_errors, report = [], [], [], [], {}
+        def interrupt_second(function, args):
+            starts.append(function)
+            if len(starts) == 2:
+                def delayed_bootstrap():
+                    entered.set()
+                    release.wait(3)
+                    function(*args)
+                native_factory(delayed_bootstrap, ())
+                raise interrupt
+            return native_factory(function, args)
+        with patch.object(probe, "CLEANUP_DEADLINE_SECONDS", .02), \
+             patch.object(capture, "_NativeWasapi", side_effect=acquired_backend), \
+             patch.object(FlowBackend, "audio_diagnostics",
+                          return_value={"status": "FIXTURE_NOT_NATIVE"}, create=True):
+            with patch.object(threading, "_start_new_thread", side_effect=interrupt_second):
+                try:
+                    uncertain.start()
+                except BaseException as error:
+                    failures.append(error)
+            target = uncertain.rows["paired_capture"]
+            def finish_uncertain():
+                try:
+                    with (uncertain_directory / "held-owner").open("xb") as stream:
+                        held.append(stream)
+                        uncertain.finish(report)
+                except BaseException as error:
+                    finish_errors.append(error)
+                finally:
+                    exited.set()
+            caller = threading.Thread(target=finish_uncertain)
+            caller.start()
+            try:
+                self.assertTrue(entered.wait(1))
+                self.assertEqual(failures, [interrupt])
+                self.assertEqual(target["acquisition"], "START_UNCONFIRMED")
+                self.assertIsNone(target["thread"].ident)
+                self.assertFalse(target["done"].is_set())
+                self.assertFalse(endpoints._confirmed_thread_creation_failure(
+                    target["thread"], RuntimeError("can't start new thread")))
+                deadline = time.monotonic() + 1
+                while not uncertain.cleanup_wait["deadline_exceeded"] and time.monotonic() < deadline:
+                    time.sleep(.005)
+                self.assertTrue(uncertain.cleanup_wait["deadline_exceeded"])
+                self.assertTrue(held and not held[0].closed)
+                self.assertFalse(exited.is_set())
+                self.assertFalse(target["done"].is_set())
+            finally:
+                release.set()
+                caller.join(3)
+            self.assertFalse(caller.is_alive())
+            self.assertEqual(finish_errors, [interrupt])
+            self.assertTrue(any("deadline" in note for note in getattr(interrupt, "__notes__", ())))
+            self.assertTrue(held[0].closed)
+            self.assertTrue(target["done"].is_set())
+            self.assertTrue(report["paired_capture"]["target_finally_observed"])
+            self.assertTrue(report["paired_capture"]["native_worker_settled"])
+            self.assertEqual(report["paired_capture"]["acquisition"], "START_UNCONFIRMED")
+            self.assertTrue(uncertain.cleanup_wait["all_workers_settled"])
+
         # Failure of the final timestamp must not erase the target-finally witness.
         clock_error = RuntimeError("final target clock failed")
         other = probe.PairedStreams(capture, pair, self.directory, 123)

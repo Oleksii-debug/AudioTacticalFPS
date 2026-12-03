@@ -48,13 +48,25 @@ audio PASS. Signal-bearing observations retain their original strict result.
 
 The capture duration is at most 20 seconds and each raw stream at most 16 MiB.
 Both workers are stopped before either is joined. A twelve-second cleanup
-  deadline records failure but retains every enclosing scope until both actual
-  workers settle; later settlement cannot erase that failure. Settlement requires
-  an independent completion event set by each actual target in its finally block,
-  after native cleanup; an interrupted CPython thread sentinel alone is insufficient. The opt-in paired
-  inventory follows the same retained-worker rule. A stuck native call reaches
-  only the outer CI process/job deadline and supplies no completion claim. The complete paired topology
-and properties are re-observed after capture; only the owned NVDA is shut down.
+deadline records failure but retains every enclosing scope until both actual
+workers settle; later settlement cannot erase that failure. Settlement requires
+an independent completion event set by each actual target in its finally block,
+after native cleanup; an interrupted CPython thread sentinel alone is insufficient.
+The opt-in paired inventory follows the same retained-worker rule. A stuck native
+call reaches only the outer CI process/job deadline and supplies no completion
+claim.
+
+A confirmed CPython 3.11 native thread-creation refusal is separately recorded
+as NOT_ACQUIRED / NOT_STARTED. The guard requires the exact native RuntimeError,
+an actual Thread with no permanent identity or started event, and no pending
+handoff in the protected thread registry. It sets no completion event. An
+interrupted or uncertain handoff still requires the target-finally witness,
+even before Thread has recorded an identity. The original startup error remains
+primary after any late settlement; the other actually acquired stream is stopped
+and settled before scopes can close.
+
+The complete paired topology and properties are re-observed after capture;
+only the owned NVDA is shut down.
 The normal preparer then performs its unchanged exact owned-device cleanup.
 An unresolved owner or failed cleanup fails the workflow.
 
@@ -106,3 +118,8 @@ audio backend.
   [interrupted join sentinel handling](https://github.com/python/cpython/blob/v3.11.18/Lib/threading.py)
   (exact blob `29b8ec74651d0e92b66f436aaf644a17d773b01a`). A target-finally event,
   not the sentinel alone, guards release of the diagnostic's enclosing scopes.
+
+- CPython 3.11.18's [native thread creation](https://github.com/python/cpython/blob/v3.11.18/Modules/_threadmodule.c)
+  (exact blob `625e4e6e775db195c6fb2e4ddb244c36ae594dd6`) raises the exact
+  creation RuntimeError only when no native thread was acquired. The reviewed
+  3.11.9 and 3.11.18 Thread.start/limbo code is the same blob named above.

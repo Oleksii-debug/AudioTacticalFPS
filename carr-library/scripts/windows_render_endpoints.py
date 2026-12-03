@@ -491,6 +491,26 @@ class _AllEndpointDiagnosticNative(_PropertyDiagnosticNative):
     data_flow = 2  # EDataFlow.eAll; row() retains each observed 0/1 value.
 
 
+def _confirmed_thread_creation_failure(worker, error):
+    """Confirm CPython 3.11's native creation refusal without using is_alive.
+
+    Thread.start removes a never-created target from _limbo on the exact native
+    RuntimeError. A successful handoff remains in _limbo until bootstrap sets
+    its permanent ident and _started event. Unsupported or uncertain states
+    never authorize releasing a possible native owner.
+    """
+    if (type(error) is not RuntimeError or str(error) != "can't start new thread"
+            or sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 11)
+            or type(worker) is not threading.Thread):
+        return False
+    lock, limbo = getattr(threading, "_active_limbo_lock", None), getattr(threading, "_limbo", None)
+    started = getattr(worker, "_started", None)
+    if lock is None or type(limbo) is not dict or started is None:
+        return False
+    with lock:
+        return worker.ident is None and not started.is_set() and worker not in limbo
+
+
 def _retain_observer_until_settled(worker, completed, seconds):
     """The paired caller keeps its scopes across a late/failed native cleanup."""
     first, deadline, late, notes = None, None, False, 0
@@ -540,9 +560,11 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=F
 
     The deadline bounds native discovery; at most two additional seconds allow
     owned cleanup to finish. Windows cannot interrupt these synchronous calls.
-    If the worker remains alive, raise InventoryCleanupPending and admit no
-    result. The caller must then terminate its owned probe process; it must not
-    touch that worker's COM objects or continue to a capture acceptance claim.
+    In the original render mode, a remaining worker raises InventoryCleanupPending
+    and admits no result; its caller must stop the owned probe process. The
+    opt-in paired diagnostic instead retains its enclosing scopes until its
+    native target-finally witness and settled thread are both observed. Neither
+    path permits another thread to touch that worker's COM objects.
     """
     require(IS_WINDOWS and C.sizeof(PVOID) == 8, "Native inventory requires 64-bit Windows.")
     require(C.sizeof(_GUID) == 16 and C.sizeof(_PropertyKey) == 20
@@ -575,7 +597,31 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=F
         finally:
             completed.set()
     worker = threading.Thread(target=run, name="resonance-render-endpoints", daemon=not all_flows)
-    worker.start()
+    try:
+        worker.start()
+    except BaseException as primary:
+        if not all_flows:
+            raise
+        confirmed = False
+        try:
+            confirmed = _confirmed_thread_creation_failure(worker, primary)
+        except BaseException as secondary:
+            try:
+                primary.add_note("Paired observer creation-state check also failed: " + str(secondary))
+            except BaseException:
+                pass
+        if confirmed:
+            raise
+        # An interrupted handoff may already own native COM. It must provide
+        # its own target-finally witness before the caller can unwind.
+        try:
+            _retain_observer_until_settled(worker, completed, timeout + CLEANUP_WAIT_SECONDS)
+        except BaseException as secondary:
+            try:
+                primary.add_note("Paired observer retained startup cleanup also failed: " + str(secondary))
+            except BaseException:
+                pass
+        raise
     if all_flows:
         try:
             _retain_observer_until_settled(worker, completed, timeout + CLEANUP_WAIT_SECONDS)
