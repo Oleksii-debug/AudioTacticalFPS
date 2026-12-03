@@ -1,0 +1,87 @@
+{
+  "schema": "resonance-sapi4-publisher-inputs-completion/1",
+  "status": "DONE_METADATA_OBSERVATION_ONLY",
+  "source_commit": "7794a8564605763d1b7f25e2a0e84eca00b57ddd",
+  "source_tree": "3097d3e65f5d7738f382356fc3c5481b18a1dc0a",
+  "application_parent": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "application_changes": "NONE",
+  "run": 47126129144,
+  "job": 144322920696,
+  "job_conclusion": "success",
+  "self_checks": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "URL and archive-path refusal, metadata subprocess bounds; no speech engine execution"
+  },
+  "primary": {
+    "path": "job-144322920696.log",
+    "blob": "70b3e78f762c25b3e95f9cf5c64538ee56a5b319",
+    "bytes": 142559,
+    "sha256": "34e8621fb367759a595f058dc3191c91ad474d971228dc2cdac2acf7b7ff34bd"
+  },
+  "original_report": {
+    "path": "publisher-metadata.json",
+    "blob": "0089a0ba14bf6332c4c85c2c118831b943d95fbf",
+    "bytes": 88572,
+    "sha256": "30480e53bcca8f1f9ad8b73a5e64cfbdd2b950dadb47d7fab86c21ef1acb225d",
+    "reconstruction": "Original raw JSON bytes decoded from ordered base64 chunks; length and SHA256 match primary emitted values"
+  },
+  "observations": [
+    {
+      "name": "nuance-runtime",
+      "status": "PUBLISHER_BYTES_OBSERVED",
+      "url": "https://supportcontent.nuance.com/kbfiles/4280-spchapi.exe",
+      "bytes": 847096,
+      "sha256": "7b05a46c786c91492d154683259c229aa9456286f688da18d4016d91625bebcc",
+      "authenticode": "Valid Microsoft Corporation",
+      "archive_members": 20,
+      "license_metadata": {
+        "file": "spchapi.inf",
+        "bytes": 58385,
+        "sha256": "91eab6288811f82b83da589a776242200faaa60d2d1f1b65e7de70a7659ca678",
+        "hash_verified": true,
+        "finding": "Contains installation/registry metadata. No use or redistribution grant was established from this selected text."
+      }
+    },
+    {
+      "name": "microsoft-runtime-historical",
+      "status": "HTTP_404"
+    },
+    {
+      "name": "microsoft-truvoice-historical",
+      "status": "URLERROR_INCOMPLETE",
+      "reason": "The probe did not infer absence, source integrity or licensing from this transport failure."
+    },
+    {
+      "name": "microsoft-sdk-archived-20160418",
+      "status": "HTML_REFUSED_AS_EXECUTABLE_INPUT",
+      "bytes": 9350,
+      "sha256": "30489ac2a71667027e2239b0b61972b5dbef01742e4a67c36d40a6bcde3b9d3f",
+      "content_type": "text/html",
+      "http_status": 200,
+      "capture": "20160418213854"
+    }
+  ],
+  "boundaries": {
+    "installer_execution": "NOT_RUN",
+    "DLL_loading": "NOT_RUN",
+    "synthesis": "NOT_RUN",
+    "redistribution": "NOT_CLEARED",
+    "full_sdk_header_publication": "NONE",
+    "voice_input": "MISSING_QUALIFIED_INPUT",
+    "sdk_input": "NOT_ACQUIRED_IN_THIS_RUN"
+  },
+  "rights_source": {
+    "repository": "MicrosoftDocs/win32",
+    "blob": "baa91a13b027215704a405135d01347a1c8fdaee",
+    "path": "desktop-src/lwef/using-speech-engines-with-microsoft-agent.md",
+    "finding": "Agent-provided engine distribution terms require the Agent API and a visible character, plus the installer addendum. No direct-COM grant is inferred."
+  },
+  "trigger_projection": {
+    "blob": "6987587fc648d9ef716b89a368621dbc5f6ec0b3",
+    "existing_workflows": 58,
+    "existing_admitted": 0,
+    "observed_new_runs": 1
+  }
+}
