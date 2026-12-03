@@ -312,37 +312,59 @@ def _verify_spelling(root, files):
 
 
 def _verify_native_setup(root, files):
-    """Admit the optional source-only bootstrap as one complete sealed tool.
+    """Admit only complete, unambiguous source-only preparation routes.
 
-    Legacy bundles without it remain installable. A partial tool must never
-    look like a usable preparation route on a clean Windows installation.
+    The official installer and private-copy tool have different entrypoints.
+    Older complete private-copy bundles keep their original native-setup path.
     """
-    directory = "tools/native-setup/"
+    original = "tools/native-setup/"
+    copied = "tools/native-copy/"
     support = {
-        "setup_local_native.py", "prepare_native_runtime.py", "add_native_runtime.py",
-        "install_windows.py", "setup-dependencies.json", "native-runtime/source-lock.json",
+        "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py",
+        "setup-dependencies.json", "native-runtime/source-lock.json",
         "native-runtime/pe-compatibility.json", "native-runtime/README.txt",
     }
-    required = {"SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt"} | {
-        directory + name for name in support
-    }
-    folded_required = {name.casefold() for name in required}
-    selected = any(name.casefold() in folded_required or name.casefold().startswith(directory)
-                   for name in files)
-    if not selected:
-        if (os.path.lexists(root / "SetupLocalNative.cmd")
-                or os.path.lexists(root / "LOCAL_NATIVE_SETUP.txt")
-                or os.path.lexists(root / "tools" / "native-setup")):
+    official = {"Setup.cmd", "LOCAL_NATIVE_SETUP.txt", original + "setup_local_native.py"}
+    private_copy = {"SetupLocalNative.cmd", "LOCAL_NATIVE_COPY_SETUP.txt",
+                    copied + "setup_local_native_copy.py"} | {copied + name for name in support}
+    legacy_copy = {"SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt",
+                   original + "setup_local_native.py"} | {original + name for name in support}
+    headers = {"Setup.cmd", "SetupLocalNative.cmd", "LOCAL_NATIVE_SETUP.txt",
+               "LOCAL_NATIVE_COPY_SETUP.txt"}
+    folded_headers = {name.casefold() for name in headers}
+    declared = {name for name in files
+                if name.casefold() in folded_headers
+                or name.casefold().startswith((original, copied))}
+    physical = {name for name in headers if os.path.lexists(root / name)}
+    directories = set()
+    for directory in (original, copied):
+        path = root / directory.rstrip("/")
+        if os.path.lexists(path):
+            directories.add(directory)
+            physical.update(_tree_files(root, path))
+    if not declared:
+        if physical or directories:
             raise ValueError("unannounced local native setup files")
         return
-    if not required.issubset(files):
+    layouts = (
+        (official | private_copy, (copied + "install_windows.py",)),
+        (official, ()),
+        (private_copy, (copied + "install_windows.py",)),
+        (legacy_copy, (original + "install_windows.py",)),
+    )
+    for expected, installers in layouts:
+        if declared != expected:
+            continue
+        expected_directories = {directory for directory in (original, copied)
+                                if any(name.startswith(directory) for name in expected)}
+        if physical != expected or directories != expected_directories:
+            raise ValueError("unexpected local native setup file")
+        if any(files[name] != files["install_windows.py"] for name in installers):
+            raise ValueError("local native setup requires the same sealed installer")
+        return
+    if any(declared < expected for expected, _ in layouts):
         raise ValueError("incomplete local native setup inventory")
-    declared = {name for name in files if name.casefold().startswith(directory)}
-    expected = {directory + name for name in support}
-    if declared != expected or _tree_files(root, root / "tools" / "native-setup") != expected:
-        raise ValueError("unexpected local native setup file")
-    if files[directory + "install_windows.py"] != files["install_windows.py"]:
-        raise ValueError("local native setup requires the same sealed installer")
+    raise ValueError("unexpected local native setup inventory")
 
 
 def verify(root, *, manifest_bytes=None):

@@ -89,7 +89,19 @@ jobs:
 
       - name: Require complete local native setup and unchanged transfer boundaries
         run: |
-          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_local_native_copy.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require supplied ASR companion and diagnostic helper contracts
+        timeout-minutes: 6
+        run: |
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -B scripts/ci_check.py tests/packaging/test_supplied_asr_companion.py 2>&1 | Tee-Object 'ci-results/supplied-asr-companion-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v 2>&1 | Tee-Object 'ci-results/supplied-asr-diagnostic-helper-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
@@ -120,7 +132,7 @@ jobs:
       - name: Require supplied-worker supervision, receipt, recovery and UI contracts
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_timing.py tests/test_res07_timing_cancellation.py tests/test_res07_runtime_finalization.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
@@ -879,7 +891,7 @@ jobs:
           # The exact setup-only decompressor is acquired into a disposable
           # child workspace; it is never part of the application wheel lock.
           $corePython = Join-Path $baseBundle 'runtime/python.exe'
-          $nativeSetup = Join-Path $baseBundle 'tools/native-setup/setup_local_native.py'
+          $nativeSetup = Join-Path $baseBundle 'tools/native-copy/setup_local_native_copy.py'
           & $corePython -I -B -X utf8 $nativeSetup --output $bundle 2>&1 | Tee-Object 'ci-results/local-native-setup-plan.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (Test-Path -LiteralPath $bundle) { throw 'The read-only native setup plan created an output.' }
@@ -1009,7 +1021,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-progress.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_transcription_smoke.py --native --output ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_transcription_smoke.py --native --output ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_legacy_transcription_smoke.py --native --output ci-results/full-bundle-native-legacy-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-transcription.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1166,6 +1178,13 @@ jobs:
                             'tests/test_transcription_service.py',
                             'tests/test_transcription_cli.py',
                             'tests/test_transcription_exports.py',
+                            'tests/test_transcription_subtitles.py',
+                            'tests/test_transcription_subtitle_safety.py',
+                            'tests/test_transcription_timing.py',
+                            'tests/test_res07_timing_cancellation.py',
+                            'tests/test_res07_runtime_finalization.py',
+                            'tests/ui/test_transcription_subtitle_editor.py',
+                            'tests/ui/test_transcription_dialog_language.py',
                             'tests/storage/test_transcription_backup.py',
                             'tests/storage/test_legacy_transcription_recovery.py',
                             'tests/ui/test_legacy_transcription_recovery.py',
@@ -1452,7 +1471,7 @@ jobs:
           $core = Join-Path $work 'core'
           $bundle = Join-Path $work 'prepared'
           $corePython = Join-Path $core 'runtime/python.exe'
-          $helper = Join-Path $core 'tools/native-setup/setup_local_native.py'
+          $helper = Join-Path $core 'tools/native-copy/setup_local_native_copy.py'
           $source = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $before = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash
@@ -1953,7 +1972,7 @@ jobs:
       - name: Exercise installed native transcription settings and cancellation
         timeout-minutes: 3
         run: |
-          & $env:CARR_PYTHON -I -B scripts/windows_transcription_smoke.py --native --output keyboard-results/native-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-transcription.txt'
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/windows_transcription_smoke.py --native --output keyboard-results/native-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-transcription.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON -I -B scripts/windows_legacy_transcription_smoke.py --native --output keyboard-results/native-legacy-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-legacy-transcription.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -2017,6 +2036,14 @@ jobs:
           python -m pip list --format=json > portable-shared-results/installed-packages.json
           python -m compileall -q src tests scripts
           python -I -c "from carr_library.operations import ResourceBroker,OperationFacade; from carr_library.reader.legacy_reading import LegacyReadingStore; from carr_library.runtime_settings import EngineProfileStore; print('Installed shared modules imported successfully.')"
+      - name: Require supplied ASR companion and diagnostic helper contracts
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt
+          python -m pip check
+          python -B scripts/ci_check.py tests/packaging/test_supplied_asr_companion.py 2>&1 | tee portable-shared-results/supplied-asr-companion-contracts.txt
+          python -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v 2>&1 | tee portable-shared-results/supplied-asr-diagnostic-helper-contracts.txt
       - name: Prepare the same optional code-only spelling component
         timeout-minutes: 3
         run: |
@@ -2038,6 +2065,14 @@ jobs:
             tests/test_transcription_service.py \
             tests/test_transcription_cli.py \
             tests/test_transcription_exports.py \
+            tests/test_transcription_subtitles.py \
+            tests/test_transcription_subtitle_safety.py \
+            tests/test_transcription_timing.py \
+            tests/test_res07_timing_cancellation.py \
+            tests/test_res07_runtime_finalization.py \
+            tests/ui/test_transcription_subtitle_editor.py \
+            tests/ui/test_transcription_dialog_language.py \
+            tests/test_transcription_terminal_diagnostics.py \
             tests/storage/test_transcription_backup.py \
             tests/storage/test_legacy_transcription_recovery.py \
             tests/ui/test_legacy_transcription_recovery.py \
@@ -2304,7 +2339,7 @@ jobs:
           $core = Join-Path $work 'core'
           $prepared = Join-Path $work 'prepared'
           $python = Join-Path $core 'runtime/python.exe'
-          $helper = Join-Path $core 'tools/native-setup/setup_local_native.py'
+          $helper = Join-Path $core 'tools/native-copy/setup_local_native_copy.py'
           $sourceManifest = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash
           if (Test-Path (Join-Path $core '.venv')) { throw 'The core was already installed.' }
           & $python -I -B -X utf8 $helper --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-plan.txt

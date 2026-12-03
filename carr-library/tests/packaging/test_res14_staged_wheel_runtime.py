@@ -25,12 +25,14 @@ def layout(tmp_path, monkeypatch):
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
-                 'SetupLocalNative.cmd', 'setup_local_native.py', 'prepare_native_runtime.py',
+                 'Setup.cmd', 'SetupLocalNative.cmd', 'setup_local_native.py',
+                 'setup_local_native_copy.py', 'prepare_native_runtime.py',
                  'add_native_runtime.py', 'setup-dependencies.json'):
         (here / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
-    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
+    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'LOCAL_NATIVE_COPY_SETUP.md',
+                 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'

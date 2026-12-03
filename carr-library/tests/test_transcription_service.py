@@ -121,13 +121,19 @@ protocol = 'supplied-whisper-v43-hardened-1'
 status = dict(protocol=protocol, run_id=config['run_id'], state='processing', done=0,
               failed=0, total=len(config['inputs']), active_files=[])
 write(job / 'job_status.json', status)
+if mode == 'signal_kill':
+    import signal
+    os.kill(os.getpid(), signal.SIGKILL)
+if mode == 'diagnostic_limit':
+    sys.stderr.write('SYNTHETIC-CHILD-OUTPUT-NOT-FOR-RETENTION\n' * 8192)
+    sys.stderr.flush()
 if mode == 'held_status':
     deadline = time.monotonic() + 5
     while not (job / 'status-reader.flag').exists():
         if time.monotonic() >= deadline:
             raise RuntimeError('The synthetic status reader did not reach its barrier.')
         time.sleep(.01)
-if mode == 'wait':
+if mode in ('wait', 'diagnostic_limit'):
     while not (job / 'stop.flag').exists():
         time.sleep(.01)
     status['state'] = 'зупинено'
@@ -159,6 +165,16 @@ for format in ('txt', 'srt', 'vtt', 'json'):
     for number, indices in enumerate(groups):
         relative = 'output-' + str(number) + '.' + format
         data = ('Synthetic protocol text; не реальна транскрипція. ' + str(indices) + '\n').encode('utf-8')
+        if mode in ('timed_json', 'timed_json_edges', 'timed_json_empty') and format == 'json':
+            transcript = dict(text='Добрий день. Hello world.', duration=4.0,
+                segments=[dict(start=0.25, end=1.5, text='Добрий день.'),
+                          dict(start=2.0, end=3.75, text='Hello world.')])
+            if mode == 'timed_json_edges':
+                transcript['segments'][0]['end'] = 0.25
+                transcript['segments'][1]['end'] = 4.75
+            elif mode == 'timed_json_empty':
+                transcript.update(text='', duration=0.0, segments=[])
+            data = json.dumps(transcript, ensure_ascii=False).encode('utf-8')
         (root / relative).write_bytes(data)
         outputs.append(dict(path=relative, format=format, source_indexes=indices,
                             bytes=len(data), sha256=digest(data)))
@@ -485,7 +501,11 @@ def test_exit_zero_alone_or_partial_outputs_never_complete(prepared_environment,
     with pytest.raises((ValueError, RuntimeError, FileNotFoundError)):
         app.run(identity, manifest, timeout=10)
     state = read_json(app._job(identity) / 'execution.json')
-    assert state['state'] == 'failed' and state['exit_code'] is None
+    assert state['state'] == 'failed' and state['exit_code'] == (3 if mode == 'nonzero' else 0)
+    assert state['termination'] == dict(
+        phase='running' if mode == 'nonzero' else 'finalizing',
+        reason='worker_exit' if mode == 'nonzero' else 'finalization_error',
+        exit_observation='before_cleanup')
     assert read_definition(app._job(identity))['inputs'][0]['sha256'] == checksum(source.read_bytes())
     with pytest.raises((ValueError, FileNotFoundError)):
         app.completed(identity)
