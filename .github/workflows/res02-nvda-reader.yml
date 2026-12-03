@@ -96,6 +96,13 @@ jobs:
         run: |
           & $env:NVDA_PRODUCT_PYTHON -I -B scripts/windows_nvda_reader_smoke.py --nvda-receipt nvda-results/nvda-runtime.json --source-commit $env:GITHUB_SHA --mode installed --report nvda-results/installed/result.json 2>&1 | Tee-Object nvda-results/installed-console.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only this run's owned temporary audio endpoint
+        id: audio_cleanup
+        if: ${{ always() }}
+        timeout-minutes: 2
+        run: |
+          & ./scripts/prepare_nvda_acceptance.ps1 -WorkDirectory (Join-Path $env:RUNNER_TEMP 'res02-owned-nvda') -EvidenceDirectory nvda-results -CleanupAudio
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve exact gate outcomes without claiming manual acceptance
         if: ${{ always() }}
         env:
@@ -103,6 +110,7 @@ jobs:
           NVDA_OUTCOME: ${{ steps.nvda.outcome }}
           SOURCE_OUTCOME: ${{ steps.source.outcome }}
           INSTALLED_OUTCOME: ${{ steps.installed.outcome }}
+          AUDIO_CLEANUP_OUTCOME: ${{ steps.audio_cleanup.outcome }}
         run: |
           New-Item -ItemType Directory -Force nvda-results | Out-Null
           [ordered]@{
@@ -111,6 +119,7 @@ jobs:
             pinned_nvda_runtime = $env:NVDA_OUTCOME
             actual_source_nvda = $env:SOURCE_OUTCOME
             actual_installed_nvda = $env:INSTALLED_OUTCOME
+            owned_audio_cleanup = $env:AUDIO_CLEANUP_OUTCOME
             manual_nvda = 'NOT_RUN'
             physical_keyboard = 'NOT_RUN'
             physical_hearing = 'NOT_RUN'
@@ -118,7 +127,7 @@ jobs:
           } | ConvertTo-Json | Set-Content -Encoding utf8 nvda-results/outcomes.json
           git diff --exit-code -- src scripts tests pyproject.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (@($env:PRODUCT_OUTCOME, $env:NVDA_OUTCOME, $env:SOURCE_OUTCOME, $env:INSTALLED_OUTCOME | Where-Object { $_ -cne 'success' }).Count -ne 0) {
+          if (@($env:PRODUCT_OUTCOME, $env:NVDA_OUTCOME, $env:SOURCE_OUTCOME, $env:INSTALLED_OUTCOME, $env:AUDIO_CLEANUP_OUTCOME | Where-Object { $_ -cne 'success' }).Count -ne 0) {
             throw 'Actual source and installed NVDA acceptance both must pass.'
           }
       - name: Expose bounded isolated NVDA diagnostics for failed native runs
