@@ -19,10 +19,37 @@ spec.loader.exec_module(probe)
 
 class RuntimePinTests(unittest.TestCase):
     def receipt(self):
+        work = r'C:\runner\temp\owned'
+        signature = dict(status='Valid', signature_type='Authenticode',
+                         organization='Microsoft Corporation',
+                         subject='CN=Microsoft Windows, O=Microsoft Corporation, C=US',
+                         issuer='CN=Microsoft Code Signing PCA, O=Microsoft Corporation, C=US',
+                         thumbprint='B' * 40)
+        observation = dict(
+            path=r'C:\Program Files (x86)\Windows Kits\10\Tools\10.0.26100.0\x64\devcon.exe',
+            bytes=123456, sha256='c' * 64, machine='x64', original_filename='DEVCON.EXE',
+            file_version='10.0.26100.1', product_version='10.0.26100.1', signature=signature)
+        devcon = dict(schema=1, selection='installed_wdk_x64', source=deepcopy(observation),
+                      copied=deepcopy(observation), used=deepcopy(observation))
+        for phase in ('copied', 'used'):
+            devcon[phase]['path'] = work + r'\audio\devcon-x64.exe'
+        audio = dict(
+            schema=1, status='PASS', preparation='ordinary_signed_scream_4.0_driver',
+            official_source=f'https://github.com/duncanthrax/scream/tree/{probe.SCREAM_COMMIT}',
+            source_commit=probe.SCREAM_COMMIT, license='MS-PL', work_directory=work,
+            initial_state='ABSENT', destination='127.0.0.1:4010', signing_policy='UNCHANGED',
+            physical_hearing='NOT_RUN', run_id='123', run_attempt='1', devcon=devcon,
+            files=[dict(source=f'https://raw.githubusercontent.com/duncanthrax/scream/{probe.SCREAM_COMMIT}/{path}',
+                        bytes=size, sha256=digest) for path, (size, digest) in probe.SCREAM_PINS.items()],
+            signatures=[dict(file=name, status='Valid', subject='Synthetic parser fixture signer',
+                             thumbprint='D' * 40) for name in ('Scream.sys', 'scream.cat')],
+            device_ids=[r'ROOT\MEDIA\0000'],
+            device_status=[dict(PNPDeviceID=r'ROOT\MEDIA\0000', ConfigManagerErrorCode=0)])
         return dict(schema=1, version=probe.VERSION, download_url=probe.ASSET_URL,
                     download_bytes=probe.ASSET_BYTES, download_sha256=probe.ASSET_SHA256,
-                    executable='owned/portable/nvda.exe', executable_sha256='a' * 64,
-                    preparation='official_create_portable_silent', existing_nvda='ABSENT')
+                    executable=work + r'\portable\nvda.exe', executable_sha256='a' * 64,
+                    preparation='official_create_portable_silent', existing_nvda='ABSENT',
+                    audio_endpoint=audio, run_id='123', run_attempt='1')
 
     def test_exact_official_pin_is_admitted(self):
         probe.validate_runtime_receipt(self.receipt())
@@ -35,6 +62,104 @@ class RuntimePinTests(unittest.TestCase):
         for key, value in changes.items():
             with self.subTest(field=key), self.assertRaises(AssertionError):
                 probe.validate_runtime_receipt({**self.receipt(), key: value})
+
+    def test_missing_truncated_or_status_only_audio_is_not_evidence(self):
+        for audio in (None, 'System.Collections.Hashtable', {}, {'status': 'PASS'}):
+            with self.subTest(audio=audio), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt({**self.receipt(), 'audio_endpoint': audio})
+
+    def test_original_scream_pins_signatures_and_attempt_ownership_remain_required(self):
+        for field, value in dict(source_commit='0' * 40, license='unknown',
+                                 initial_state='PRESENT', destination='0.0.0.0:4010',
+                                 signing_policy='DISABLED', run_id='another', run_attempt='2').items():
+            receipt = self.receipt()
+            receipt['audio_endpoint'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for field, value in (('bytes', True), ('bytes', 1), ('sha256', '0' * 64),
+                             ('source', 'https://example.test/Scream.inf')):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['files'][0][field] = value
+            with self.subTest(pin=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for name in ('Scream.sys', 'scream.cat'):
+            receipt = self.receipt()
+            for signature in receipt['audio_endpoint']['signatures']:
+                if signature['file'] == name:
+                    signature['status'] = 'NotSigned'
+            with self.subTest(signature=name), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_no_devcon_phase_can_be_omitted_or_replaced_with_a_pass_flag(self):
+        for phase in ('source', 'copied', 'used'):
+            for value in (None, 'System.Collections.Hashtable', {'status': 'PASS'}):
+                receipt = self.receipt()
+                receipt['audio_endpoint']['devcon'][phase] = value
+                with self.subTest(phase=phase, value=value), self.assertRaises(AssertionError):
+                    probe.validate_runtime_receipt(receipt)
+
+    def test_devcon_requires_x64_microsoft_signature_and_versioned_identity(self):
+        changes = dict(machine='x86', bytes=True, sha256='invalid',
+                       original_filename='other.exe', file_version='', product_version='')
+        for field, value in changes.items():
+            receipt = self.receipt()
+            for phase in ('source', 'copied', 'used'):
+                receipt['audio_endpoint']['devcon'][phase][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for field, value in dict(status='NotSigned', signature_type='None',
+                                 organization='Other Corporation', subject='', issuer='',
+                                 thumbprint='bad').items():
+            receipt = self.receipt()
+            for phase in ('source', 'copied', 'used'):
+                receipt['audio_endpoint']['devcon'][phase]['signature'][field] = value
+            with self.subTest(signature=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_bounded_source_path_owned_copy_and_identical_used_bytes_are_required(self):
+        for phase, field, value in (
+                ('source', 'path', r'C:\arbitrary\devcon.exe'),
+                ('source', 'path', r'\\server\Windows Kits\10\Tools\x64\devcon.exe'),
+                ('copied', 'path', r'C:\runner\temp\another\audio\devcon-x64.exe'),
+                ('used', 'path', r'C:\runner\temp\owned\audio\..\devcon-x64.exe'),
+                ('copied', 'sha256', 'e' * 64),
+                ('used', 'sha256', 'f' * 64),
+                ('used', 'file_version', 'different')):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['devcon'][phase][field] = value
+            with self.subTest(phase=phase, field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_native_endpoint_requires_one_healthy_owned_device(self):
+        for devices, states in (([], []), (['one', 'two'], []),
+                               (['one'], [dict(PNPDeviceID='another', ConfigManagerErrorCode=0)]),
+                               (['one'], [dict(PNPDeviceID='one', ConfigManagerErrorCode=True)]),
+                               (['one'], [dict(PNPDeviceID='one', ConfigManagerErrorCode=10)])):
+            receipt = self.receipt()
+            receipt['audio_endpoint'].update(device_ids=devices, device_status=states)
+            with self.subTest(devices=devices, states=states), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_actual_used_file_readback_rejects_changed_bytes_and_wrong_installed_root(self):
+        # Synthetic bytes exercise the filesystem binding only; these do not
+        # qualify a signature, installed DevCon, driver or native acceptance.
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            work = root / 'owned'
+            path = work / 'audio' / 'devcon-x64.exe'
+            path.parent.mkdir(parents=True)
+            payload = b'parser-only copied-byte fixture'
+            path.write_bytes(payload)
+            receipt = self.receipt()
+            receipt['audio_endpoint']['work_directory'] = str(work)
+            receipt['audio_endpoint']['devcon']['used'].update(
+                path=str(path), bytes=len(payload), sha256=probe.sha256(payload).hexdigest())
+            probe.validate_devcon_files(receipt, root, r'C:\Program Files (x86)')
+            with self.assertRaises(AssertionError):
+                probe.validate_devcon_files(receipt, root, r'C:\Other program files')
+            path.write_bytes(b'X' * len(payload))
+            with self.assertRaises(AssertionError):
+                probe.validate_devcon_files(receipt, root, r'C:\Program Files (x86)')
 
     def test_real_ready_identity_includes_pid_version_profile_and_genuine_synth(self):
         with TemporaryDirectory() as temporary:
