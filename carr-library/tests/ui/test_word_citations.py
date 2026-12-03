@@ -88,6 +88,9 @@ def form(tmp_path, monkeypatch):
     wx.TheClipboard = N(Open=Mock(return_value=True), SetData=Mock(return_value=True), Close=Mock())
     wx.TextDataObject = lambda value: value
     monkeypatch.setitem(sys.modules, 'wx', wx)
+    # This fixture tests controller/approval behavior with fake windows.
+    # Actual MSAA roles, state events and keyboard speech have a native NVDA gate.
+    monkeypatch.setattr(ui, 'install_checked_list_accessibility', lambda control: False)
     library = LibraryApp(tmp_path / 'private')
     workspace = library.create_workspace('Word sources')
     controller = AcademicController(library, workspace)

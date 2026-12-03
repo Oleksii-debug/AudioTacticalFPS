@@ -310,7 +310,8 @@ def test_workspace_language_routes_only_to_registered_live_catalog(ui, registere
     book = NS(SetName=lambda name: None, GetPageCount=lambda: len(pages),
               GetPage=lambda index: pages[index], SetPageText=lambda *args: seen.append(args))
     shell = NS(_shell_text=lambda message: message, scope_caption=Control(), choice=Control(),
-               _shell_rows=[], status=Control(), citation_credit=Control(), _shell_buttons=[],
+               _shell_rows=[], status_caption=Control(), status=Control(),
+               citation_credit=Control(), _shell_buttons=[],
                book=book, _shell_pages=[(p, 'Books and Collections')] if registered else [],
                _shell_status=None, host=Control())
     before = p._selection(), service.reads, p.books.focuses

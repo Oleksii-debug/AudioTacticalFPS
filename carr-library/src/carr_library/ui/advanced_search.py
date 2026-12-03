@@ -75,6 +75,8 @@ def _show_help(wx, parent):
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label='Advanced query syntax and builder help'),
+                   0, wx.EXPAND | wx.ALL, 8)
         reader = wx.TextCtrl(dialog, value=QUERY_HELP, style=wx.TE_MULTILINE | wx.TE_READONLY)
         reader.SetName('Advanced query syntax and builder help')
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)

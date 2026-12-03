@@ -14,17 +14,21 @@ class TopicPanel(wx.Panel):
         self.parents = []
         self.tree = wx.TreeCtrl(self, style=wx.TR_DEFAULT_STYLE | wx.TR_SINGLE)
         self.tree.SetName('Research topics and sections')
+        # Native MSW fields use their preceding static sibling as the label.
+        name_caption = wx.StaticText(self, label='Topic name')
         self.name = wx.TextCtrl(self)
         self.name.SetName('Topic name')
+        destination_caption = wx.StaticText(self, label='Move to parent topic')
         self.destination = wx.Choice(self)
         self.destination.SetName('Move to parent topic')
+        status_caption = wx.StaticText(self, label='Topic operation status')
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
         self.status.SetName('Topic operation status')
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(self.tree, 1, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label='Topic name'))
+        layout.Add(name_caption)
         layout.Add(self.name, 0, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label='Move to parent topic'))
+        layout.Add(destination_caption)
         layout.Add(self.destination, 0, wx.EXPAND)
         for label, handler in [('Create root topic', self.create_root),
                                ('Create child topic', self.create_child),
@@ -37,6 +41,7 @@ class TopicPanel(wx.Panel):
             button = wx.Button(self, label=label)
             button.Bind(wx.EVT_BUTTON, handler)
             layout.Add(button)
+        layout.Add(status_caption)
         layout.Add(self.status, 0, wx.EXPAND)
         self.SetSizer(layout)
         self.refresh()

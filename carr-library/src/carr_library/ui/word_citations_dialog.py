@@ -15,6 +15,7 @@ from ..citations.word_records import canonical
 from ..citations.bibliography_workbench import records_for_style
 from .studio_dialog_language import dialog_translator
 from .word_labels import WORD_UK
+from .checked_list_accessibility import install_checked_list_accessibility
 
 
 def _review_pinpoint_rows(wx, parent, review):
@@ -33,6 +34,7 @@ def _review_pinpoint_rows(wx, parent, review):
         dialog.pinpoints = wx.CheckListBox(dialog, choices=list(review.labels))
         dialog.pinpoints.SetName(tr('Pinpoints individually rechecked against their current sources'))
         dialog.pinpoints.SetMinSize((-1, 160))
+        install_checked_list_accessibility(dialog.pinpoints)
         layout.Add(dialog.pinpoints, 1, wx.EXPAND | wx.ALL, 8)
         dialog.notice = wx.StaticText(dialog,
             label=tr('No items are prechecked. Check every pinpoint only after reviewing its source.'))
@@ -174,6 +176,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             for control in (self.action, self.targets, self.locator_label):
                 control.Bind(wx.EVT_CHOICE, self.invalidate_locator_review)
             self.references.Bind(wx.EVT_CHECKLISTBOX, self.invalidate_locator_review)
+            install_checked_list_accessibility(self.references)
             for control in (self.locator, self.prefix, self.suffix):
                 control.Bind(wx.EVT_TEXT, self.invalidate_locator_review)
             for control in (self.verified, self.suppress_author):

@@ -494,6 +494,8 @@ def _native_types():
             self.entries = wx.CheckListBox(self, choices=labels)
             self.entries.SetName(t('References to import; Space selects or clears an entry'))
             self.entries.Bind(wx.EVT_LISTBOX, self.on_selected)
+            from .checked_list_accessibility import install_checked_list_accessibility
+            install_checked_list_accessibility(self.entries)
             layout.Add(self.entries, 1, wx.EXPAND | wx.ALL, 8)
             selection_buttons = wx.BoxSizer(wx.HORIZONTAL)
             for caption, checked in ((self._t('Select &all'), True), (self._t('&Clear all'), False)):

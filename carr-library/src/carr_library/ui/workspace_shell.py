@@ -62,9 +62,10 @@ class WorkspaceFrame(wx.Frame):
         self.citation_credit = wx.StaticText(self.host, label=ATTRIBUTION)
         self.citation_credit.SetName('Citation processor attribution. ' + ATTRIBUTION.replace('\n', ' '))
         self.layout.Add(self.citation_credit, 0, wx.EXPAND)
+        # MSW uses the preceding static sibling as the native control label.
+        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')
         self.choice = wx.Choice(self.host)
         self.choice.SetName('Library and research topic')
-        self.scope_caption = wx.StaticText(self.host, label='Library and research topic')
         self.layout.Add(self.scope_caption)
         self.layout.Add(self.choice, 0, wx.EXPAND)
         self._shell_buttons = []
@@ -75,8 +76,10 @@ class WorkspaceFrame(wx.Frame):
             button.SetName(label)
             self._shell_buttons.append((button, label))
             self.layout.Add(button)
+        self.status_caption = wx.StaticText(self.host, label='Library operation status')
         self.status = wx.TextCtrl(self.host, style=wx.TE_READONLY)
         self.status.SetName('Library operation status')
+        self.layout.Add(self.status_caption)
         self.layout.Add(self.status, 0, wx.EXPAND)
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.refresh_scopes()
@@ -105,7 +108,9 @@ class WorkspaceFrame(wx.Frame):
                     self.choice.SetString(index, label)
             if self.choice.GetSelection() != selected:
                 self.choice.SetSelection(selected)
-        self.status.SetName(tr('Library operation status'))
+        status_caption = tr('Library operation status')
+        self.status_caption.SetLabel(status_caption)
+        self.status.SetName(status_caption)
         self.citation_credit.SetName(tr('Citation processor attribution. ') + ATTRIBUTION.replace('\n', ' '))
         for button, label in self._shell_buttons:
             caption = tr(label)

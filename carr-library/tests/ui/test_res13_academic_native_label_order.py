@@ -23,6 +23,17 @@ def label_literal(value):
 
 
 @pytest.mark.parametrize('path,caption,target', [
+    ('topic_panel.py', 'Topic name', 'self.name'),
+    ('topic_panel.py', 'Move to parent topic', 'self.destination'),
+    ('topic_panel.py', 'Topic operation status', 'self.status'),
+    ('evidence_panel.py', 'Saved evidence', 'self.items'),
+    ('evidence_panel.py', 'Evidence source page or segment', 'self.page_choice'),
+    ('evidence_panel.py', 'Exact quotation (read only)', 'self.quote'),
+    ('evidence_panel.py', 'Source citation (read only)', 'self.citation'),
+    ('evidence_panel.py', 'Research note (editable)', 'self.note'),
+    ('evidence_panel.py', 'Evidence operation status', 'self.status'),
+    ('workspace_shell.py', 'Library and research topic', 'self.choice'),
+    ('workspace_shell.py', 'Library operation status', 'self.status'),
     ('academic_library_dialog.py', 'Reference save status', 'self.status'),
     ('academic_library_dialog.py', 'References to import; Space selects or clears an entry', 'self.entries'),
     ('academic_library_dialog.py', 'Import preview details and warnings', 'self.details'),
