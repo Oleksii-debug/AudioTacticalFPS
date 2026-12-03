@@ -227,3 +227,59 @@ def test_valid_runtime_and_bundle_manifest(layout):
     assert manifest['files']['python-provenance.json'] == digest(original)
     assert (output / 'python-provenance.json').read_bytes() == original
     assert not (output / '_python-input.tar.gz').exists()
+
+
+# Exact source-to-sealed-payload contract for the mandatory local setup
+# sources introduced after the original synthetic fixture. These are plain
+# test bytes, never downloaded binaries, weights or real notices.
+_SETUP_FILES = (
+    ('packaging/Setup.cmd', 'Setup.cmd'),
+    ('packaging/SetupUkrainianVoices.cmd', 'SetupUkrainianVoices.cmd'),
+    ('packaging/SetupLocalModel.cmd', 'SetupLocalModel.cmd'),
+    ('packaging/StartLocalModel.cmd', 'StartLocalModel.cmd'),
+    ('packaging/setup_local_native.py', 'tools/native-setup/setup_local_native.py'),
+    ('docs/LOCAL_NATIVE_SETUP.md', 'LOCAL_NATIVE_SETUP.txt'),
+    ('packaging/setup_local_piper.py', 'tools/piper-setup/setup_local_piper.py'),
+    ('packaging/prepare_native_runtime.py', 'tools/piper-setup/prepare_native_runtime.py'),
+    ('packaging/native-runtime/source-lock.json', 'tools/piper-setup/native-runtime/source-lock.json'),
+    ('packaging/native-runtime/pe-compatibility.json', 'tools/piper-setup/native-runtime/pe-compatibility.json'),
+    ('packaging/native-runtime/README.txt', 'tools/piper-setup/native-runtime/README.txt'),
+    ('docs/UKRAINIAN_VOICES_SETUP.txt', 'UKRAINIAN_VOICES_SETUP.txt'),
+    ('packaging/setup_local_model.py', 'tools/qwen-setup/setup_local_model.py'),
+    ('packaging/qwen-setup/source-lock.json', 'tools/qwen-setup/source-lock.json'),
+    ('packaging/qwen-setup/LLAMA_LICENSE.txt', 'tools/qwen-setup/LLAMA_LICENSE.txt'),
+    ('packaging/qwen-setup/LLVM_LICENSE.txt', 'tools/qwen-setup/LLVM_LICENSE.txt'),
+    ('packaging/qwen-setup/QWEN_LICENSE.txt', 'tools/qwen-setup/QWEN_LICENSE.txt'),
+    ('packaging/qwen-setup/QWEN_MODEL_CARD.md', 'tools/qwen-setup/QWEN_MODEL_CARD.md'),
+    ('docs/LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_UK.txt'),
+    ('docs/LOCAL_MODEL_SETUP_EN.txt', 'LOCAL_MODEL_SETUP_EN.txt'),
+)
+
+
+def test_required_setup_sources_are_sealed_with_exact_bytes(layout):
+    mod, dep, app, lock, output = layout
+    expected = {}
+    for number, (source, destination) in enumerate(_SETUP_FILES):
+        raw = f'synthetic distinct setup source {number}\n'.encode('utf-8')
+        (mod.HERE.parent / source).write_bytes(raw)
+        expected[destination] = raw
+    receipt = build(layout)
+    manifest_path = output / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for destination, raw in expected.items():
+        assert (output / destination).read_bytes() == raw
+        assert manifest['files'][destination] == digest(raw)
+    assert receipt['manifest_sha256'] == digest(manifest_path.read_bytes())
+
+
+@pytest.mark.parametrize('source,destination', _SETUP_FILES)
+def test_missing_required_setup_source_never_publishes(layout, source, destination):
+    mod, dep, app, lock, output = layout
+    original = dep.read_bytes(), app.read_bytes(), lock.read_bytes()
+    missing = mod.HERE.parent / source
+    missing.unlink()
+    with pytest.raises(FileNotFoundError) as error:
+        build(layout)
+    assert Path(error.value.filename) == missing
+    no_publication(output)
+    assert original == (dep.read_bytes(), app.read_bytes(), lock.read_bytes())
