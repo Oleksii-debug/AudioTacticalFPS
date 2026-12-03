@@ -11,7 +11,7 @@ import re
 from typing import Protocol
 
 from ..providers import WindowsCredentialVault
-from .credentials import anchor_vault_identity, validate_profile_id, validate_reference
+from .credentials import anchor_vault_identity, validate_anchor_context, validate_reference
 from ._files import TrustError, json_bytes, json_value
 
 
@@ -29,7 +29,7 @@ class Anchor:
         if (type(self.sequence) is not int or not 0 <= self.sequence <= 2**53 - 1
                 or type(self.max_utc) is not int or not 0 <= self.max_utc <= 4102444800
                 or (self.digest is not None and
-                    (not isinstance(self.digest, str) or not re.fullmatch('[0-9a-f]{64}', self.digest)))
+                    (type(self.digest) is not str or not re.fullmatch('[0-9a-f]{64}', self.digest)))
                 or ((self.sequence == 0) != (self.digest is None))):
             raise TrustError('Invalid protected state anchor.')
 
@@ -60,12 +60,8 @@ class WindowsVaultAnchor:
     """
     def __init__(self, reference: str, binding: str, *, product: str,
                  profile_id: str, vault=None):
-        if (not isinstance(product, str)
-                or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', product)
-                or not isinstance(binding, str) or not re.fullmatch(r'[0-9a-f]{64}', binding)):
-            raise TrustError('Invalid protected anchor identity.')
+        validate_anchor_context(product, binding)
         try:
-            validate_profile_id(profile_id)
             validate_reference(reference, profile_id)
         except (ValueError, PermissionError):
             raise TrustError('The protected anchor reference belongs to another profile.') from None
@@ -85,8 +81,10 @@ class WindowsVaultAnchor:
 
     def load(self):
         try:
-            raw = self.vault.get(self.vault_reference, self.vault_binding).encode('ascii')
-            value = json_value(raw, maximum=2048)
+            stored = self.vault.get(self.vault_reference, self.vault_binding)
+            if type(stored) is not str or not 0 < len(stored) <= 2048:
+                raise TrustError('Invalid protected client state size or type.')
+            value = json_value(stored.encode('ascii'), maximum=2048)
             if (type(value) is not dict
                     or set(value) != {'version', 'kind', 'product', 'profile_id', 'binding', 'anchor'}
                     or type(value['version']) is not int or value['version'] != 1

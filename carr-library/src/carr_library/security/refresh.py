@@ -120,6 +120,32 @@ class RefreshWorker:
         self._schedule = value
         self._schedule_dirty = False
 
+    def _now(self):
+        try:
+            value = self.clock()
+            if type(value) not in (int, float) or not 0 <= value <= 4102444800:
+                raise ValueError('Invalid UTC clock.')
+            return int(value)
+        except Exception:
+            raise TrustError('The renewal UTC clock is unavailable or invalid.') from None
+
+    def _next_attempt(self, delay):
+        value = self._now() + delay
+        if not 0 <= value <= 4102444800:
+            raise TrustError('The renewal schedule exceeds the supported UTC range.')
+        return value
+
+    def _retry_delay(self, count):
+        try:
+            sample = self.jitter()
+            if type(sample) not in (int, float) or not -float('inf') < sample < float('inf'):
+                raise ValueError('Invalid retry jitter.')
+            jitter = min(1.0, max(0.0, sample))
+        except Exception:
+            raise TrustError('The renewal retry timing is unavailable or invalid.') from None
+        delay = min(3600, 60 * 2 ** min(count - 1, 6))
+        return min(3600, int(delay * (0.8 + 0.4 * jitter)))
+
     def tick(self, *, manual=False, cancelled=lambda: False):
         """Admit one due renewal from a background host or existing user job.
 
@@ -155,7 +181,7 @@ class RefreshWorker:
             if (self._stop.is_set() or admission.is_set() or cancelled()
                     or grant is None or not grant.needs_refresh):
                 return False
-            now = int(self.clock())
+            now = self._now()
             due = self._schedule['next_attempt'] or grant.issued_at + grant.refresh_interval
             if self._schedule['review'] or (not manual and now < due):
                 return False
@@ -222,9 +248,6 @@ class RefreshWorker:
             raw = self.transport.renew(request, cancelled)
             guard()
             grant = self.store.accept(raw, expected_nonce=request.nonce, guard=guard)
-            value = {'version': 1, 'failures': 0, 'next_attempt': int(self.clock()) + (grant.refresh_interval or 0),
-                     'review': False}
-            message = 'The signed entitlement was refreshed without changing accepted terms.'
         except ReviewRequired:
             value = {'version': 1, 'failures': min(32, previous['failures'] + 1),
                      'next_attempt': 0, 'review': True}
@@ -239,12 +262,25 @@ class RefreshWorker:
                 # Transport exceptions may contain credentials; retain only a
                 # fixed diagnostic. Compute backoff from the pre-request state.
                 count = min(32, previous['failures'] + 1)
-                jitter = min(1.0, max(0.0, float(self.jitter())))
-                delay = min(3600, 60 * 2 ** min(count - 1, 6))
-                value = {'version': 1, 'failures': count,
-                         'next_attempt': int(self.clock()) + min(3600, int(delay * (0.8 + 0.4 * jitter))),
+                try:
+                    value = {'version': 1, 'failures': count,
+                             'next_attempt': self._next_attempt(self._retry_delay(count)),
+                             'review': False}
+                    message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
+                except TrustError:
+                    value = pending
+                    message = 'Renewal timing is invalid. Review client settings; the last verified entitlement is retained.'
+        else:
+            # The signed grant may already be committed. A clock failure here
+            # is a scheduling problem, not a failed or cancelled renewal.
+            try:
+                value = {'version': 1, 'failures': 0,
+                         'next_attempt': self._next_attempt(grant.refresh_interval or 0),
                          'review': False}
-                message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
+                message = 'The signed entitlement was refreshed without changing accepted terms.'
+            except TrustError:
+                value = pending
+                message = 'The signed entitlement was refreshed, but renewal timing is invalid. Review client settings.'
         try:
             self._save(value)
         except (TrustError, OSError):
@@ -267,7 +303,7 @@ class RefreshWorker:
             with locked(self.store.root, '.refresh-active.lock'):
                 grant = self.store.current()
                 self._save({'version': 1, 'failures': 0,
-                            'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
+                            'next_attempt': self._next_attempt(grant.refresh_interval if grant and grant.refresh_interval else 0),
                             'review': False})
                 with self._guard:
                     self._last = 'Renewal review acknowledged. The last verified entitlement is retained.'
