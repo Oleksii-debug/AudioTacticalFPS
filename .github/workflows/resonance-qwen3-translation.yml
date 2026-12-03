@@ -49,7 +49,7 @@ jobs:
           echo "Q3_ROOT=$qwen3_stage" >> "$GITHUB_ENV"
           echo "Q3_EVIDENCE=$qwen3_stage/evidence" >> "$GITHUB_ENV"
           python -I -B -c 'import os,sys; print("Q3_BOOTSTRAP="+sys.executable)' >> "$GITHUB_ENV"
-      - name: Admit exact sources and all23 finite contracts before payload acquisition
+      - name: Admit exact sources and all26 finite contracts before payload acquisition
         timeout-minutes: 6
         run: |
           set -euo pipefail
@@ -67,12 +67,12 @@ jobs:
               "carr-library/scripts/qualification/res09/qwen3-base-conversion-inputs.json":"26b573954a5da3ef9cad00c7c4fb6fa1c6972b10",
               "carr-library/scripts/qualification/res09/qwen3-input-metadata.json":"727b238dce7c21bc41f8adad551002d0ec6e55bc",
               "carr-library/scripts/qualification/res09/qwen3-conversion-wheels.lock":"d0a47e3a0e33ed8806ebafbf76712fa8853df672",
-              "carr-library/scripts/qualification/res09/prepare_qwen3_conversion.py":"2a6929f83ab29cb2c705c1b93ac4ed92d1b764c7",
-              "carr-library/scripts/qualification/res09/convert_qwen3_offline.py":"675f666f962b9461772d178d9591006dd7bccf8d",
-              "carr-library/scripts/qualification/res09/own_qwen3_conversion.py":"4e822f9ec58dbe6a3f9c37a88bff3b689ef584f5",
+              "carr-library/scripts/qualification/res09/prepare_qwen3_conversion.py":"11a5f5076f458813138895a463f3c5464fcd7ccc",
+              "carr-library/scripts/qualification/res09/convert_qwen3_offline.py":"b793ffa79f39969debd0602efe4583219da14884",
+              "carr-library/scripts/qualification/res09/own_qwen3_conversion.py":"04f32079fcfdcad2f53c46802de494622757628b",
               "carr-library/scripts/qualification/res09/namespace_qwen3.py":"face0b8695b00551051d5a84f2e891c667ca4357",
-              "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py":"0ac80c4e74ddec41d6e5aed926ac584949a565e6",
-              "carr-library/tests/packaging/test_qwen3_conversion.py":"2f33a63c447eb4fa6964ef68c76dccc9c58efee8",
+              "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py":"b2dd8389936c09e5ccf2bb314c90076ff3ab4c95",
+              "carr-library/tests/packaging/test_qwen3_conversion.py":"e9edc5937e6f57de3f522c300f0ea224ea7c11eb",
           }
           workflow = ".github/workflows/resonance-qwen3-translation.yml"
           assert set(git("diff","--name-status",base,"HEAD","--").splitlines()) == {"A\t"+p for p in (*expected,workflow)}
@@ -95,7 +95,7 @@ jobs:
           before = source_state()
           suite = unittest.TestSuite()
           for index,(path,count) in enumerate((
-              ("carr-library/tests/packaging/test_qwen3_conversion.py",10),
+              ("carr-library/tests/packaging/test_qwen3_conversion.py",13),
               ("carr-library/tests/packaging/test_owner_draft_delivery.py",13),
           )):
               spec = importlib.util.spec_from_file_location("_q3_contract_"+str(index),root/path)
@@ -105,11 +105,11 @@ jobs:
               suite.addTests(selected)
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           after = source_state()
-          assert result.testsRun == 23 and result.wasSuccessful() and not result.skipped and before == after
+          assert result.testsRun == 26 and result.wasSuccessful() and not result.skipped and before == after
           assert not git("diff","--name-only","HEAD","--")
           assert pathlib.Path("/usr/bin/unshare").is_file() and pathlib.Path("/usr/sbin/ip").is_file()
           out=pathlib.Path(os.environ["Q3_EVIDENCE"])/"source-contracts.json"
-          out.write_text(json.dumps({"status":"PASS","tests":23,"source_before":before,"source_after":after},indent=2)+"\n",encoding="utf-8")
+          out.write_text(json.dumps({"status":"PASS","tests":26,"source_before":before,"source_after":after},indent=2)+"\n",encoding="utf-8")
           PY
       - name: Acquire the exact27 converter wheels only
         timeout-minutes: 22

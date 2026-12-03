@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -184,6 +185,72 @@ class Qwen3ConversionContracts(unittest.TestCase):
                 if owner.group_alive(process.pid):
                     os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=5)
+
+    def _ordinary_wheel_fixture(self, root, shape="normal"):
+        wheel_root = root / "wheels"
+        prefix = root / "prefix"
+        site = prefix / "lib/python3.12/site-packages"
+        wheel_root.mkdir()
+        site.mkdir(parents=True)
+        rows, distributions = [], []
+        nested = "pkg00/_vendor/vendor-9.0.dist-info/RECORD"
+        for index in range(27):
+            name, version = "pkg" + str(index).zfill(2), "1.0"
+            record = name + "-" + version + ".dist-info/RECORD"
+            members = {
+                name + "/__init__.py": b"ordinary module\n",
+                name + "-" + version + ".dist-info/METADATA": ("Name: " + name + "\nVersion: 1.0\n").encode(),
+                record: b"generated RECORD excluded from installed comparison\n",
+            }
+            if index == 0:
+                members[nested] = b"vendored,original bytes remain immutable\n"
+                if shape == "missing":
+                    del members[record]
+                elif shape == "foreign":
+                    members["alien-1.0.dist-info/RECORD"] = b"foreign distribution\n"
+            wheel = wheel_root / (name + "-1.0-py3-none-any.whl")
+            with zipfile.ZipFile(wheel, "w") as archive:
+                for relative, raw in members.items():
+                    archive.writestr(relative, raw)
+                    if relative != record and relative != "alien-1.0.dist-info/RECORD":
+                        target = site / relative
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(raw)
+            rows.append({"name": name, "version": version, "filename": wheel.name,
+                         "bytes": wheel.stat().st_size, "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest()})
+            distributions.append(Namespace(metadata={"Name": name}, version=version))
+        return Namespace(wheels=wheel_root), rows, distributions, prefix, site, nested
+
+    def test_complete27_audit_compares_nested_record_as_ordinary_installed_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            args, rows, values, prefix, site, nested = self._ordinary_wheel_fixture(Path(temporary))
+            with patch.object(data.distributions, "distributions", return_value=values):
+                with patch.object(data.sys, "prefix", str(prefix)), patch.object(data.sysconfig, "get_path", return_value=str(site)):
+                    result = data.audit(args, rows)
+            self.assertEqual(27, result["wheel_count"])
+            self.assertEqual(27, result["original_record_members"])
+            matched = [item for item in result["installed_files"] if item["path"].replace("\\", "/").endswith(nested)]
+            self.assertEqual(1, len(matched))
+            self.assertEqual(hashlib.sha256((site / nested).read_bytes()).hexdigest(), matched[0]["sha256"])
+
+    def test_nested_vendored_record_tampering_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            args, rows, values, prefix, site, nested = self._ordinary_wheel_fixture(Path(temporary))
+            original = (site / nested).read_bytes()
+            (site / nested).write_bytes(b"V" + original[1:])
+            with patch.object(data.distributions, "distributions", return_value=values):
+                with patch.object(data.sys, "prefix", str(prefix)), patch.object(data.sysconfig, "get_path", return_value=str(site)):
+                    with self.assertRaisesRegex(RuntimeError, "Installed bytes differ"):
+                        data.audit(args, rows)
+
+    def test_missing_or_foreign_top_level_record_is_rejected(self):
+        for shape in ("missing", "foreign"):
+            with self.subTest(shape=shape), tempfile.TemporaryDirectory() as temporary:
+                args, rows, values, prefix, site, _ = self._ordinary_wheel_fixture(Path(temporary), shape)
+                with patch.object(data.distributions, "distributions", return_value=values):
+                    with patch.object(data.sys, "prefix", str(prefix)), patch.object(data.sysconfig, "get_path", return_value=str(site)):
+                        with self.assertRaisesRegex(RuntimeError, "top-level RECORD"):
+                            data.audit(args, rows)
 
 
 if __name__ == "__main__":
