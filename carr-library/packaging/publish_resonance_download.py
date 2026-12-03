@@ -186,14 +186,14 @@ def publish(client, commit, assets, progress, *, publication_id=None):
     ref_identity(client.json("POST", PREFIX + "/git/refs",
                              {"ref": "refs/heads/" + branch, "sha": artifact_commit}), branch, artifact_commit)
     progress["status"] = "PUBLISHED_AWAITING_PUBLIC_VERIFICATION"
-    ref_identity(client.json("GET", ref_path, anonymous=True), branch, artifact_commit)
-    commit_identity(client.json("GET", PREFIX + "/git/commits/" + artifact_commit, anonymous=True),
+    ref_identity(client.public_json(ref_path), branch, artifact_commit)
+    commit_identity(client.public_json(PREFIX + "/git/commits/" + artifact_commit),
                     artifact_commit, new_tree, base_commit)
     urls = {}
     for name, asset in assets.items():
         url = ("https://raw.githubusercontent.com/" + REPOSITORY + "/" + artifact_commit
                + "/" + folder + "/" + urllib.parse.quote(name, safe=""))
-        client.public_download(url, asset)
+        client.verify_public_download(url, asset)
         urls[name] = url
     progress.update(status="PUBLISHED",
                     artifact_url="https://github.com/" + REPOSITORY + "/tree/" + artifact_commit + "/" + folder,

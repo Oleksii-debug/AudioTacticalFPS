@@ -42,6 +42,9 @@ MAX_JSON = 8 * 1024 * 1024
 MAX_ASSET = 128 * 1024 * 1024
 SOCKET_SECONDS = 30
 READ_SECONDS = 300
+PUBLIC_READ_ATTEMPTS = 5
+PUBLIC_PROPAGATION_SECONDS = 30
+PUBLIC_RETRY_DELAYS = (2, 4, 8, 8)
 SMALL_KIT_FILES = {
     "Install.cmd", "online_setup.py", "START_HERE_UK.txt",
     "support/prepare_windows_ocr.py", "support/windows-ocr.lock.json",
@@ -189,6 +192,29 @@ class GitHub:
         body = product.encoded(payload) if payload is not None else None
         return self._json_request(method, API + path, body=body, content_type="application/json",
                                   anonymous=anonymous, missing_ok=missing_ok)
+
+    def _public_read(self, read):
+        """Retry only a missing anonymous read after the one publication mutation."""
+        deadline = time.monotonic() + PUBLIC_PROPAGATION_SECONDS
+        for attempt in range(PUBLIC_READ_ATTEMPTS):
+            try:
+                return read()
+            except GitHubError as error:
+                if (error.method != "GET" or error.status != 404
+                        or attempt + 1 == PUBLIC_READ_ATTEMPTS):
+                    raise
+                delay = PUBLIC_RETRY_DELAYS[attempt]
+                if time.monotonic() + delay >= deadline:
+                    raise
+                time.sleep(delay)
+                if time.monotonic() >= deadline:
+                    raise
+
+    def public_json(self, path):
+        return self._public_read(lambda: self.json("GET", path, anonymous=True))
+
+    def verify_public_download(self, url, asset):
+        return self._public_read(lambda: self.public_download(url, asset))
 
     def upload(self, upload_url, name, asset):
         url = upload_url + "?" + urllib.parse.urlencode({"name": name})

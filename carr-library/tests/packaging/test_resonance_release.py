@@ -277,7 +277,7 @@ def content_assets():
             "qualification.json": asset(b'{"synthetic":true}'), "START_HERE_UK.txt": asset(b"guide")}
 
 
-class FakeContentGitHub:
+class FakeContentGitHub(publisher.GitHub):
     """An object database with fault injection, never a network client."""
     def __init__(self, *, branch=False, path=False, bad_blob=False, bad_tree=False,
                  bad_parent=False, moved=False, denied=None, truncated=False, public_failure=False):
@@ -489,7 +489,7 @@ def test_raw_download_is_anonymous_and_checks_actual_bytes(bad_bytes):
 
 @pytest.mark.parametrize("public_failure", [False, True])
 def test_source_defined_content_mode_never_calls_release_and_writes_only_verified_result(
-        tmp_path, monkeypatch, content_assets, public_failure, capsys):
+        tmp_path, monkeypatch, content_assets, public_failure, capsys, public_clock):
     client = FakeContentGitHub(public_failure=public_failure)
     monkeypatch.setattr(publisher, "prepare", lambda *args: content_assets)
     monkeypatch.setattr(publisher, "GitHub", lambda token: client)
@@ -538,3 +538,136 @@ def test_tree_hash_matches_real_git_mktree_for_unsorted_names_and_modes(tmp_path
     process = subprocess.run([git, "--git-dir", str(repository), "mktree", "--missing", "-z"],
                               input=encoded, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert process.stdout.decode("ascii").strip() == content_publisher.tree_hash(entries)
+
+
+@pytest.fixture
+def public_clock(monkeypatch):
+    clock = SimpleNamespace(now=0.0, sleeps=[])
+
+    def sleep(seconds):
+        assert 0 < seconds <= 8
+        clock.sleeps.append(seconds)
+        clock.now += seconds
+
+    monkeypatch.setattr(publisher.time, "monotonic", lambda: clock.now)
+    monkeypatch.setattr(publisher.time, "sleep", sleep)
+    return clock
+
+
+def test_content_propagation_retries_only_the_same_post_publication_anonymous_reads(
+        content_assets, monkeypatch, public_clock):
+    client = FakeContentGitHub()
+    original_json, original_download = client.json, client.public_download
+    reads = {}
+
+    def transient_missing(key):
+        reads[key] = reads.get(key, 0) + 1
+        if reads[key] == 1:
+            raise publisher.GitHubError("GET", key, 404)
+
+    def json_read(method, path, payload=None, *, anonymous=False, missing_ok=False):
+        value = original_json(method, path, payload, anonymous=anonymous, missing_ok=missing_ok)
+        if anonymous:
+            assert method == "GET" and payload is None and client.reference is not None
+            transient_missing(path)
+        return value
+
+    def raw_read(url, expected):
+        original_download(url, expected)
+        transient_missing(url)
+
+    monkeypatch.setattr(client, "json", json_read)
+    monkeypatch.setattr(client, "public_download", raw_read)
+    result = content_publisher.publish(client, COMMIT, content_assets, {}, publication_id=PUBLICATION_ID)
+    assert result["status"] == "PUBLISHED"
+    assert len(reads) == 6 and set(reads.values()) == {2}
+    assert public_clock.sleeps == [2] * 6
+    mutations = [event for event in client.events if event[0] == "POST"]
+    assert len(mutations) == 7
+    assert len([event for event in mutations if event[1].endswith("/git/refs")]) == 1
+    assert not any(event[0] in ("PATCH", "DELETE") or "/releases" in event[1] for event in client.events)
+    assert result["source_commit"] == COMMIT and result["artifact_commit"] == ARTIFACT_COMMIT
+
+
+@pytest.mark.parametrize("status,expected_attempts", [(404, 5), (401, 1), (403, 1)])
+def test_public_metadata_propagation_is_bounded_and_never_retries_denial(
+        status, expected_attempts, public_clock):
+    client, requests = publisher.GitHub("public-synthetic-test-token"), []
+    path = content_publisher.PREFIX + "/git/commits/" + ARTIFACT_COMMIT
+
+    def open_request(request, timeout):
+        requests.append(request)
+        raise publisher.urllib.error.HTTPError(request.full_url, status, "synthetic failure", {}, None)
+
+    client.transport = SimpleNamespace(open=open_request)
+    with pytest.raises(publisher.GitHubError) as caught:
+        client.public_json(path)
+    assert caught.value.method == "GET" and caught.value.status == status
+    assert len(requests) == expected_attempts
+    assert {request.full_url for request in requests} == {publisher.API + path}
+    assert all(request.get_method() == "GET" and request.data is None for request in requests)
+    assert all(key.casefold() != "authorization"
+               for request in requests for key, value in request.header_items())
+    assert public_clock.sleeps == ([2, 4, 8, 8] if status == 404 else [])
+
+
+def test_public_propagation_deadline_stops_a_late_missing_response(public_clock):
+    client, requests = publisher.GitHub("public-synthetic-test-token"), []
+    path = content_publisher.PREFIX + "/git/commits/" + ARTIFACT_COMMIT
+
+    def open_request(request, timeout):
+        requests.append(request)
+        public_clock.now += 31
+        raise publisher.urllib.error.HTTPError(request.full_url, 404, "late synthetic failure", {}, None)
+
+    client.transport = SimpleNamespace(open=open_request)
+    with pytest.raises(publisher.GitHubError) as caught:
+        client.public_json(path)
+    assert caught.value.status == 404 and len(requests) == 1 and public_clock.sleeps == []
+
+
+@pytest.mark.parametrize("outcome", ["exact", "changed", "denied", "foreign_redirect"])
+def test_public_raw_propagation_keeps_exact_bytes_origins_and_anonymous_requests(outcome, public_clock):
+    client, requests = publisher.GitHub("public-synthetic-test-token"), []
+    expected = asset(b"exact qualified bytes")
+    url = ("https://raw.githubusercontent.com/" + publisher.REPOSITORY + "/"
+           + ARTIFACT_COMMIT + "/installer.zip")
+
+    class Response:
+        def __init__(self, raw):
+            self.stream = io.BytesIO(raw)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def read1(self, size):
+            return self.stream.read(size)
+
+    def open_request(request, timeout):
+        requests.append(request)
+        if outcome == "denied":
+            raise publisher.urllib.error.HTTPError(request.full_url, 403, "denied", {}, None)
+        if len(requests) == 1:
+            raise publisher.urllib.error.HTTPError(request.full_url, 404, "not propagated", {}, None)
+        if outcome == "foreign_redirect":
+            raise publisher.urllib.error.HTTPError(
+                request.full_url, 302, "foreign", {"Location": "https://elsewhere.invalid/installer.zip"}, None)
+        raw = expected["data"] if outcome == "exact" else b"x" * expected["size"]
+        return Response(raw)
+
+    client.transport = SimpleNamespace(open=open_request)
+    if outcome == "exact":
+        client.verify_public_download(url, expected)
+    elif outcome == "denied":
+        with pytest.raises(publisher.GitHubError) as caught:
+            client.verify_public_download(url, expected)
+        assert caught.value.status == 403
+    else:
+        with pytest.raises(ValueError):
+            client.verify_public_download(url, expected)
+    assert len(requests) == (1 if outcome == "denied" else 2)
+    assert {request.full_url for request in requests} == {url}
+    assert all(request.get_method() == "GET" and request.data is None for request in requests)
+    assert all(key.casefold() != "authorization"
+               for request in requests for key, value in request.header_items())
+    assert public_clock.sleeps == ([] if outcome == "denied" else [2])
