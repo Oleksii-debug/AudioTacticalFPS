@@ -1006,3 +1006,94 @@ def test_qualified_source_has_one_selected_digest(monkeypatch, source, mutation)
     else:
         with pytest.raises(ValueError, match="selected digest"):
             audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [])
+
+
+
+@pytest.mark.parametrize("length", [0, 1, 7, 8])
+@pytest.mark.parametrize("retain", [False, True])
+def test_bounded_snapshot_or_recheck(tmp_path, monkeypatch, length, retain):
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_BYTES", 7)
+    source = tmp_path / "input.whl"
+    raw = b"x" * length
+    source.write_bytes(raw)
+    target = tmp_path / "snapshot.whl"
+    if not 0 < length <= 7:
+        with pytest.raises(ValueError, match="audit byte budget"):
+            audit._copy_wheel_snapshot(source, target if retain else None)
+        assert not target.exists()
+    else:
+        assert audit._copy_wheel_snapshot(source, target if retain else None) == (
+            sha256(raw).hexdigest(), length)
+        if retain:
+            assert target.read_bytes() == raw
+        else:
+            assert not target.exists()
+    assert source.read_bytes() == raw
+
+
+@pytest.mark.parametrize("damage", ["extra", "removed", "wrong-name", "wrong-version", "wrong-target"])
+def test_wheelhouse_preflight_before_any_snapshot(fixture, monkeypatch, damage):
+    lock, sbom, wheels, wheel = fixture
+    if damage == "extra":
+        (wheels / "unexpected.txt").write_text("extra")
+    elif damage == "removed":
+        wheel.unlink()
+    else:
+        replacement = {
+            "wrong-name": "other-1.0-py3-none-any.whl",
+            "wrong-version": "example_fixture-2.0-py3-none-any.whl",
+            "wrong-target": "example_fixture-1.0-cp311-cp311-manylinux_2_17_x86_64.whl",
+        }[damage]
+        wheel.rename(wheels / replacement)
+    def unexpected_copy(*args, **kwargs):
+        pytest.fail("invalid inventory must be rejected before copying any wheel")
+    monkeypatch.setattr(audit, "_copy_wheel_snapshot", unexpected_copy)
+    with pytest.raises(ValueError, match="wheelhouse"):
+        audit.audit(lock, sbom, wheels)
+
+
+def test_duplicate_wheel_identity_preflight(fixture):
+    _, _, wheels, wheel = fixture
+    (wheels / "example_fixture-1.0-1-py3-none-any.whl").write_bytes(wheel.read_bytes())
+    pins = {"example-fixture": ("1.0", set()), "other": ("1.0", set())}
+    with pytest.raises(ValueError, match="wheelhouse identity"):
+        audit._preflight_wheelhouse(wheels, pins)
+
+
+@pytest.mark.parametrize("excess", [False, True])
+def test_notice_scan_bounds_whole_archive_inventory(fixture, monkeypatch, excess):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", 2)
+    if excess:
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr("example_fixture/not-a-notice.py", b"# unrelated")
+        with pytest.raises(ValueError, match="archive-member budget"):
+            audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+    else:
+        _, _, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+        assert len(rows) == 1
+
+
+@pytest.mark.parametrize("mutation", ["unchanged", "grow", "truncate", "same-size"])
+def test_bounded_final_wheel_recheck(fixture, monkeypatch, mutation):
+    lock, sbom, wheels, wheel = fixture
+    raw = wheel.read_bytes()
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_BYTES", len(raw))
+    validate = audit._validate_wheel_license_declaration
+    def mutate(*args, **kwargs):
+        validate(*args, **kwargs)
+        if mutation == "grow":
+            wheel.write_bytes(raw + b"x")
+        elif mutation == "truncate":
+            wheel.write_bytes(b"")
+        elif mutation == "same-size":
+            wheel.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+    monkeypatch.setattr(audit, "_validate_wheel_license_declaration", mutate)
+    if mutation == "unchanged":
+        result = audit.audit(lock, sbom, wheels)
+        assert result["components"][0]["sha256"] == sha256(raw).hexdigest()
+    else:
+        error = "wheel bytes changed" if mutation == "same-size" else "audit byte budget"
+        with pytest.raises(ValueError, match=error):
+            audit.audit(lock, sbom, wheels)
