@@ -675,58 +675,7 @@ function Remove-OwnedVbCableEndpoint($Receipt) {
         if ($request.path -cne $state.request.path -or $request.bytes -ne $state.request.bytes -or
             $request.sha256 -cne $state.request.sha256 -or
             [IO.Path]::GetDirectoryName($request.path) -cne $work -or
-            [IO.Path]::GetFileName($request.path) -cnotmatch '^vbcable-(kernel-[0-3]|install|remove-device|delete-package)\.log\.request\.json    $primary = $null
-    try {
-        if (-not $Receipt.install_started) {
-            Assert-VbCableAbsent (Get-VbCableInventory)
-            $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS_NO_INSTALL' -Force
-            return
-        }
-        if ($null -eq $Receipt.ownership -or @($Receipt.device_ids).Count -ne 1 -or
-            $Receipt.device_ids[0] -cne $Receipt.ownership.device_id -or
-            @($Receipt.initial_device_ids) -ccontains $Receipt.ownership.device_id) {
-            throw 'The partial installation has no complete new-device ownership; retaining it.'
-        }
-        $owned = $Receipt.ownership
-        $actual = Get-VbCableOwnership $owned.device_id -AllowUnhealthy
-        Assert-VbCableOwnershipEqual $owned $actual
-        Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
-        $pnputil = Join-Path $env:SystemRoot 'System32\pnputil.exe'
-        $removed = Invoke-VbCableProcess $pnputil @('/remove-device', $owned.device_id) (Join-Path $work 'vbcable-remove-device.log') 30
-        $Receipt | Add-Member -NotePropertyName device_removal -NotePropertyValue $removed -Force
-        if ($removed.exit_code -ne 0 -or
-            @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPDeviceID -ceq $owned.device_id }).Count -ne 0) {
-            throw 'The exact owned VBCABLE device was not removed normally.'
-        }
-        # Recheck package bytes after device removal, then ask Windows to delete
-        # this one published INF without /force, /uninstall, wildcard or reboot.
-        $package = Get-VbCablePackageEvidence $owned.package.published_inf
-        if ((ConvertTo-Json -InputObject $package -Depth 8 -Compress) -cne
-            (ConvertTo-Json -InputObject $owned.package -Depth 8 -Compress)) { throw 'The owned package changed during cleanup.' }
-        Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
-        $deleted = Invoke-VbCableProcess $pnputil @('/delete-driver', $owned.package.published_inf) (Join-Path $work 'vbcable-delete-package.log') 30
-        $Receipt | Add-Member -NotePropertyName package_removal -NotePropertyValue $deleted -Force
-        if ($deleted.exit_code -ne 0 -or
-            @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $owned.package.published_inf }).Count -ne 0 -or
-            (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') -or
-            (Test-Path -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $owned.driver_key))) {
-            throw 'The exact owned service, software key or package remains; no cleanup PASS is claimed.'
-        }
-        $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
-    } catch {
-        $primary = $_
-        $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'FAIL' -Force
-        $Receipt | Add-Member -NotePropertyName cleanup_error -NotePropertyValue $_.Exception.ToString() -Force
-        throw
-    } finally {
-        try { Save-AudioReceipt $Receipt }
-        catch {
-            if ($null -eq $primary) { throw }
-            Write-Warning ('Saving owned cleanup failure also failed: ' + $_.Exception.Message)
-        }
-    }
-}
-) {
+            [IO.Path]::GetFileName($request.path) -cnotmatch '^vbcable-(kernel-[0-3]|install|remove-device|delete-package)\.log\.request\.json$') {
             throw 'The retained cleanup marker no longer identifies its exact owned command.'
         }
         $response = $request.path.Substring(0, $request.path.Length - '.request.json'.Length) + '.process.json'
