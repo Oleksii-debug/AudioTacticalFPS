@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$DiagnosticRef
 )
 
-# One evaluation on a fresh GitHub-hosted Windows 2022 VM. This helper is not
+# One evaluation on a fresh GitHub-hosted Windows 2025 VM. This helper is not
 # included in any product payload and is not a user-machine installation route.
 # Terms reviewed for this evaluation: https://vb-audio.com/Services/licensing.htm
 # The original package stays in RUNNER_TEMP until the disposable VM is discarded.
@@ -23,8 +23,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw 'The disposable evaluation runner must already be elevated.'
 }
 $os = Get-CimInstance Win32_OperatingSystem
-if ($os.BuildNumber -ne '20348' -or -not [Environment]::Is64BitProcess) {
-    throw 'This evaluation must run on the actual x64 Windows Server 2022 image.'
+if ($os.BuildNumber -ne '26100' -or -not [Environment]::Is64BitProcess) {
+    throw 'This evaluation must run on the actual x64 Windows Server 2025 image.'
 }
 $temp = [IO.Path]::GetFullPath($env:RUNNER_TEMP)
 $report = [IO.Path]::GetFullPath($ReportPath)

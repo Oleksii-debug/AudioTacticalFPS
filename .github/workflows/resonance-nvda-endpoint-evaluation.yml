@@ -1,22 +1,22 @@
-name: One-off signed endpoint evaluation with installed NVDA eSpeak
+name: One-off Windows 2025 signed endpoint evaluation with installed NVDA eSpeak
 
 on:
   push:
-    branches: ['resonance/nvda-endpoint-eval-*']
+    branches: ['resonance/nvda-endpoint-eval-2025-30ef-20261203']
     paths: ['.github/scripts/prepare-nvda-evaluation-endpoint.ps1', '.github/workflows/resonance-nvda-endpoint-evaluation.yml']
 
 permissions:
   contents: read
 
 concurrency:
-  group: resonance-nvda-endpoint-evaluation-${{ github.sha }}
+  group: resonance-nvda-endpoint-evaluation-2025-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   endpoint-evaluation:
-    name: One disposable Windows 2022 endpoint evaluation and real eSpeak observation
+    name: One disposable Windows 2025 endpoint evaluation and real eSpeak observation
     if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push'
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 25
     defaults:
       run:
@@ -34,6 +34,90 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
     steps:
+      - name: Record exact read-only OS and pending operations before all setup
+        working-directory: ${{ runner.temp }}
+        env:
+          EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $state = Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'
+          if (Test-Path -LiteralPath $state) { throw 'The evaluation snapshot directory must be new.' }
+          New-Item -ItemType Directory -Path $state | Out-Null
+          $reader = @'
+          param(
+              [Parameter(Mandatory=$true)][string]$ReportPath,
+              [Parameter(Mandatory=$true)][ValidateSet('before-all-setup','before-endpoint-evaluation')][string]$Phase
+          )
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:EVALUATION_RUNNER_ENVIRONMENT -ne 'github-hosted' -or
+              $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64' -or
+              $env:GITHUB_REPOSITORY -ne 'Oleksii-debug/AudioTacticalFPS' -or
+              $env:GITHUB_EVENT_NAME -ne 'push' -or
+              $env:GITHUB_REF -ne 'refs/heads/resonance/nvda-endpoint-eval-2025-30ef-20261203') {
+              throw 'This read-only snapshot belongs to the disposable Windows 2025 evaluation.'
+          }
+          $stateRoot = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'))
+          $target = [IO.Path]::GetFullPath($ReportPath)
+          if (-not $target.StartsWith($stateRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or
+              (Test-Path -LiteralPath $target)) { throw 'Use a new snapshot in the owned evaluation directory.' }
+          $os = Get-CimInstance Win32_OperatingSystem
+          $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet\Control\Session Manager', $false)
+          if ($null -eq $key) { throw 'The read-only Session Manager key is unavailable.' }
+          try {
+              $exists = @($key.GetValueNames()) -contains 'PendingFileRenameOperations'
+              $kind = $null
+              $values = @()
+              if ($exists) {
+                  $kind = $key.GetValueKind('PendingFileRenameOperations').ToString()
+                  $raw = $key.GetValue('PendingFileRenameOperations', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                  if ($null -ne $raw) { $values = @($raw) }
+              }
+          } finally { $key.Dispose() }
+          if ($values.Count -gt 128) { throw 'Pending operation snapshot exceeds 128 raw entries.' }
+          $total = 0
+          foreach ($value in $values) {
+              if ($value -isnot [string] -or $value.Length -gt 4096) { throw 'Unexpected pending operation value type or length.' }
+              $total += $value.Length
+          }
+          if ($total -gt 32768) { throw 'Pending operation snapshot exceeds its 32K character allowance.' }
+          $pairs = @()
+          for ($index = 0; $index -lt $values.Count; $index += 2) {
+              $destination = $null
+              $complete = $index + 1 -lt $values.Count
+              if ($complete) { $destination = $values[$index + 1] }
+              $pairs += [ordered]@{ index=[int]($index / 2); source=$values[$index]; destination=$destination; complete_pair=$complete }
+          }
+          $markers = @()
+          foreach ($path in @(
+              'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending',
+              'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
+          )) { if (Test-Path -LiteralPath $path) { $markers += $path } }
+          if ($values.Count -gt 0) { $markers += 'Session Manager/PendingFileRenameOperations' }
+          $record = [ordered]@{
+              schema=1; status='RECORDED'; scope='read-only disposable-runner state; no restart or registry mutation'
+              phase=$Phase; observed_utc=[DateTime]::UtcNow.ToString('o')
+              product_commit=$env:PRODUCT_REF; diagnostic_commit=$env:DIAGNOSTIC_REF
+              os=$os.Caption; os_version=$os.Version; os_build=$os.BuildNumber; architecture=$os.OSArchitecture
+              last_boot_utc=$os.LastBootUpTime.ToUniversalTime().ToString('o')
+              image_os=$env:ImageOS; image_version=$env:ImageVersion
+              runner_environment=$env:EVALUATION_RUNNER_ENVIRONMENT
+              pending_markers=$markers
+              pending_file_rename=[ordered]@{ exists=$exists; registry_kind=$kind; raw_values=$values; pairs=$pairs }
+              driver_installation='NOT_RUN_BY_SNAPSHOT'; native_nvda='NOT_RUN_BY_SNAPSHOT'
+          }
+          $json = $record | ConvertTo-Json -Depth 8
+          $bytes = [Text.UTF8Encoding]::new($false).GetBytes($json + [Environment]::NewLine)
+          if ($bytes.Length -gt 512KB) { throw 'Read-only state evidence exceeds its byte allowance.' }
+          $stream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+          try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+          $json
+          '@
+          $script = Join-Path $state 'snapshot.ps1'
+          [IO.File]::WriteAllText($script, $reader, [Text.UTF8Encoding]::new($false))
+          $checksum = (Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant()
+          "ENDPOINT_SNAPSHOT_SHA256=$checksum" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $script -ReportPath (Join-Path $state 'before-all-setup.json') -Phase before-all-setup
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -111,6 +195,10 @@ jobs:
           EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $state = Join-Path $env:RUNNER_TEMP 'resonance-endpoint-state-2025'
+          $snapshot = Join-Path $state 'snapshot.ps1'
+          if ((Get-FileHash -LiteralPath $snapshot -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:ENDPOINT_SNAPSHOT_SHA256) { throw 'The fixed read-only snapshot source changed.' }
+          & $snapshot -ReportPath (Join-Path $state 'before-endpoint-evaluation.json') -Phase before-endpoint-evaluation
           $helper = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
           & $helper -ReportPath (Join-Path (Get-Location) 'nvda-results/endpoint-evaluation.json') -ProductRef $env:PRODUCT_REF -DiagnosticRef $env:DIAGNOSTIC_REF
       - name: Exercise the explicitly selected NVDA observation scope and native keyboard in both locales
@@ -154,10 +242,11 @@ jobs:
           } | ConvertTo-Json | Out-File nvda-results/endpoint-nvda-qualification.json -Encoding utf8
       - name: Expose bounded isolated native diagnostics
         if: always()
+        working-directory: ${{ github.workspace }}
         run: |
           foreach ($language in @('en', 'uk')) {
             foreach ($relative in @('result.json', 'nvda.log', 'profile/resonance-speech.jsonl')) {
-              $diagnostic = Join-Path "nvda-results/$language" $relative
+              $diagnostic = Join-Path "product/carr-library/nvda-results/$language" $relative
               if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
                 [ordered]@{
                   language = $language
@@ -171,8 +260,9 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-nvda-endpoint-evaluation-${{ env.PRODUCT_REF }}-${{ github.sha }}
+          name: resonance-nvda-endpoint-evaluation-2025-${{ env.PRODUCT_REF }}-${{ github.sha }}
           path: |
+            ${{ runner.temp }}/resonance-endpoint-state-2025/*.json
             product/carr-library/nvda-results/*.txt
             product/carr-library/nvda-results/*.json
             product/carr-library/nvda-results/*/result.json
