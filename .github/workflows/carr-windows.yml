@@ -8,7 +8,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-windows.yml
   push:
-    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-complete-*']
+    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-complete-*', 'resonance/final-bundle-20261203']
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
@@ -26,7 +26,7 @@ permissions:
 # Existing qualification branches keep distinct source acceptance runs.
 # This finalization branch replaces only its own obsolete pending candidates.
 concurrency:
-  group: carr-windows-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ (startsWith(github.ref_name, 'resonance/res02-complete-') || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') && github.ref_name || github.event.pull_request.head.sha || github.sha }}-${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') || false }}
+  group: carr-windows-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ (startsWith(github.ref_name, 'resonance/res02-complete-') || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) && github.ref_name || github.event.pull_request.head.sha || github.sha }}-${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) || false }}
   cancel-in-progress: true
 
 jobs:
@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
-      CARR_TRANSFER_FULL_CORE: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') && '1' || '0' }}
+      CARR_TRANSFER_FULL_CORE: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) && '1' || '0' }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -100,7 +100,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require the full transfer relationship and local audio activation contracts
-        if: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         run: |
           & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_core_delivery.py tests/packaging/test_res10_private_package.py tests/packaging/test_local_audio_setup.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -855,7 +855,7 @@ jobs:
           Get-Content (Join-Path $launcherOutput 'windows-probe.json')
 
       - name: Build, install and exercise the complete bundle with runtime egress blocked
-        timeout-minutes: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') && 75 || 60 }}
+        timeout-minutes: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) && 75 || 60 }}
         run: |
           $transferFullCore = $env:CARR_TRANSFER_FULL_CORE -eq '1'
           $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
@@ -1590,7 +1590,7 @@ jobs:
           Copy-Item (Join-Path $compilerRoot 'toolchain-receipt.json') (Join-Path $report 'toolchain-receipt.json')
 
       - name: Assemble the source-qualified full application for transfer
-        if: ${{ !(inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ !(inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         timeout-minutes: 15
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1623,7 +1623,7 @@ jobs:
           "CARR_FULL_DELIVERY_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Qualify the exact transfer payload after explicit local native preparation
-        if: ${{ !(inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ !(inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         timeout-minutes: 25
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1812,7 +1812,7 @@ jobs:
           }
 
       - name: Create the verified full application delivery without local-only runtime payloads
-        if: ${{ !(inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ !(inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         timeout-minutes: 20
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1983,7 +1983,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Make the qualified full application package available to download
-        if: ${{ !(inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ !(inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Resonance-Windows-application-${{ github.sha }}
@@ -1998,7 +1998,7 @@ jobs:
           retention-days: 14
 
       - name: Acquire the pinned NVDA observer for the accepted full installation
-        if: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         timeout-minutes: 5
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2018,7 +2018,7 @@ jobs:
           "CARR_CI_TRANSFER_NVDA_INSTALLER=$installer" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Observe actual NVDA announcements from the same accepted full installation
-        if: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         timeout-minutes: 10
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2089,7 +2089,7 @@ jobs:
           }
 
       - name: Bind and package the exact full transferable core after installed acceptance
-        if: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         timeout-minutes: 15
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2274,7 +2274,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain the qualified full transferable product archives
-        if: ${{ (inputs.transfer_full_core || github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203') }}
+        if: ${{ (inputs.transfer_full_core || (github.ref == 'refs/heads/carr/v3-acceptance-finalization-20261203' || github.ref == 'refs/heads/resonance/final-bundle-20261203')) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: resonance-full-core-${{ github.sha }}-${{ github.run_attempt }}
