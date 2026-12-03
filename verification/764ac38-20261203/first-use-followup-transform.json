@@ -1,0 +1,119 @@
+{
+  "schema": "resonance-first-use-docs-native-label-transform/1",
+  "source_commit": "cdadb8eab8ec2e183822de75ec14ff2df42e1d90",
+  "source_tree": "45fbc89bc3abb013d9fff266d70551a6515d2cd2",
+  "files": [
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "base_blob": "cdeceb0e9e5ff8f3c75374661fdd0f99b4da83a3",
+      "candidate_blob": "211f8f4ad7ba2d133a5e09a606cdab1ef7b0a335",
+      "transformations": [
+        {
+          "label": "Make the official prerequisite-aware Setup entrypoint the primary first-use route",
+          "before": "own Python runtime. Extract the complete package into a new folder, then open\n`Install.cmd`. Installation creates a local\nenvironment inside that folder and uses only included, hash-checked wheels.\nIt does not contact a package index and does not require administrator access.",
+          "after": "own Python runtime. Extract the complete package into a new folder, then open\n`Setup.cmd`. It verifies the package and checks the Microsoft C++ prerequisite\nbefore invoking `Install.cmd`. If the prerequisite is missing, review the\nexplicit download plan and the ordinary Microsoft setup prompts, which may\nrequest administrator permission. See `LOCAL_NATIVE_SETUP.txt` in the package.\nThe application installation creates a local environment inside that folder\nusing only included, hash-checked wheels. This offline application step does\nnot contact a package index and does not require administrator access."
+        },
+        {
+          "label": "Preserve the existing wheel-only variant's supported Install entrypoint",
+          "before": "The smaller wheel-only variant requires CPython 3.11 through the Windows `py`\nlauncher. Its manifest identifies whether Python is included.",
+          "after": "The smaller wheel-only variant requires CPython 3.11 through the Windows `py`\nlauncher and uses `Install.cmd`. Its manifest identifies whether Python is included."
+        },
+        {
+          "label": "Keep the existing separate-copy route and point to its shipped instructions",
+          "before": "When a transferable package includes **SetupLocalNative.cmd** and has no\n`native-runtime` folder, run that command before **Install.cmd**. It uses the\nincluded Python, explains the two small pinned downloads and asks for **YES**.\nIt prepares a complete local copy in a new folder and prints that folder's\n**Install.cmd** path. Continue installation from the new copy. The extracted\nsource package and existing research data remain unchanged. The setup command\nalso accepts exact previously downloaded inputs; see\n[local native setup](LOCAL_NATIVE_SETUP.md).",
+          "after": "For a transferable package without a `native-runtime` folder,\n**SetupLocalNative.cmd** can prepare a separate local copy instead of running\n**Setup.cmd** on the extracted package. Run it before **Install.cmd**. It uses\nthe included Python, explains the two small pinned downloads and asks for\n**YES**. It prints the new folder's **Install.cmd** path; continue installation\nfrom that copy. The extracted source package and existing research data remain\nunchanged. This command also accepts exact previously downloaded inputs; see\n`LOCAL_NATIVE_COPY_SETUP.txt` in the package."
+        },
+        {
+          "label": "Use the same first-use route after an interrupted installation",
+          "before": "a fresh program folder and run `Install.cmd` there. Keep research data in its",
+          "after": "a fresh program folder and repeat the installation steps above. Keep research data in its"
+        },
+        {
+          "label": "Reference the actual shipped local-audio instruction filename",
+          "before": "through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).",
+          "after": "through the same current owner. See `LOCAL_AUDIO_SETUP.txt` in the package."
+        }
+      ],
+      "inverse_restores_base": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "base_blob": "6905ae175d9a805f55caf33b0bb78907d33ed949",
+      "candidate_blob": "a5cfcdd86a9db472b333c0bae6824ab3a12d8074",
+      "transformations": [
+        {
+          "label": "Describe official setup first and keep the separate copy route explicit",
+          "before": "У базовому комплекті без теки native-runtime спочатку запустіть\nSetupLocalNative.cmd. Після підтвердження YES він готує системні бібліотеки\nта нову повну копію програми; її Install.cmd і розташування буде названо\nтекстом. Початкова розпакована тека й особисті дані зберігаються.\nПодальші кроки наведено у LOCAL_NATIVE_SETUP.txt.",
+          "after": "У повному комплекті з вбудованим Python спочатку запустіть Setup.cmd.\nВін перевіряє цілісність програми й потрібні компоненти Microsoft, а після\nуспішної підготовки запускає Install.cmd. Якщо потрібне завантаження,\nпрограма просить явне YES. Ліцензію й дозвіл Windows переглядайте\nу звичайному вікні Microsoft. Подробиці цього шляху — LOCAL_NATIVE_SETUP.txt.\n\nДля окремої підготовки в новій папці в комплекті без native-runtime\nможна використати SetupLocalNative.cmd замість Setup.cmd. Після YES\nвін створює нову повну локальну копію й показує шлях її Install.cmd.\nПочаткова розпакована тека й особисті дані зберігаються.\nПодальші кроки цього окремого шляху — LOCAL_NATIVE_COPY_SETUP.txt."
+        },
+        {
+          "label": "Reference the actual shipped local-audio instruction filename",
+          "before": "Деталі й контрольна сума: LOCAL_AUDIO_SETUP.md.",
+          "after": "Деталі й контрольна сума: LOCAL_AUDIO_SETUP.txt."
+        }
+      ],
+      "inverse_restores_base": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/docs/LOCAL_NATIVE_COPY_SETUP.md",
+      "base_blob": "8fdaab4fcf66858be19cebb98de4bb408133c1c4",
+      "candidate_blob": "167f37587c8b81ce025908ec4e1c68ac052f3457",
+      "transformations": [
+        {
+          "label": "Point to the renamed separate-copy toolkit dependency lock",
+          "before": "`tools/native-setup/setup-dependencies.json`. Its BSD-3-Clause license is retained",
+          "after": "`tools/native-copy/setup-dependencies.json`. Its BSD-3-Clause license is retained"
+        }
+      ],
+      "inverse_restores_base": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "base_blob": "75f72ea6c7d3f91baaf18c2ea4136237958c0ca3",
+      "candidate_blob": "3297b2d705daab21b080cfe3baeee6b0189b0a48",
+      "transformations": [
+        {
+          "label": "Create the translated native manifest review label immediately before its existing field",
+          "before": "        self.details = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY)\n",
+          "after": "        layout.Add(wx.StaticText(window, label=self._text(\n            'Selected manifest identity, license and registration status')), 0, wx.ALL, 5)\n        self.details = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY)\n"
+        },
+        {
+          "label": "Create the translated native operation status label immediately before its existing field",
+          "before": "        self.status = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 80))\n",
+          "after": "        layout.Add(wx.StaticText(window, label=self._text(\n            'Local engine operation progress and errors')), 0, wx.ALL, 5)\n        self.status = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 80))\n"
+        }
+      ],
+      "inverse_restores_base": true,
+      "readback_exact": true
+    }
+  ],
+  "exact_existing_contracts": {
+    "official_setup_launcher_blob": "9fdcf4766b317215442382cea368709d361c4013",
+    "install_launcher_blob": "0c87f92648c72138d5ffce17a14224f71924c4af",
+    "bundle_builder_blob": "fc82c2c0a35e1e3b3d4c80de0c94e747cab2100b",
+    "engine_labels_blob": "5c3a4cab0553ca0f46963ebb4e5e60a42683fbf4"
+  },
+  "source_findings": [
+    "Full Windows bundles use Setup.cmd before Install.cmd; its existing prerequisite prompt/reboot/error behavior is unchanged.",
+    "The existing wheel-only variant remains documented with Install.cmd, because Setup.cmd explicitly requires bundled runtime/python.exe.",
+    "The optional separate-copy setup route remains distinct and links to LOCAL_NATIVE_COPY_SETUP.txt.",
+    "Local-audio instructions use the actual shipped LOCAL_AUDIO_SETUP.txt; the separate-copy dependency lock uses tools/native-copy.",
+    "Exactly four source lines add two existing translated StaticText captions immediately before their original multiline read-only model-review/status controls.",
+    "All prior engine_settings.py source lines, target controls/styles, focusable creation order, registration authority and lifecycle callbacks are unchanged."
+  ],
+  "tests": "No new tests or test changes; existing tests/ui/test_engine_settings.py remains unchanged.",
+  "boundaries": {
+    "python_compile": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "native_msaa": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "runtime_verification": "NOT_RUN",
+    "refs_updated": false
+  },
+  "supersedes_proof_blob": "f96a297ea54cb5f97b1c754c73b908ba065bfa74",
+  "clarification": "The Ukrainian guide explicitly limits Setup.cmd to the complete bundle with embedded Python; the wheel-only Install.cmd route remains documented separately.",
+  "supersedes_start_blob": "6e37b1bdc50631a4734d5139240a854c2c0640d7"
+}

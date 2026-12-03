@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_SOURCE_EQUIVALENCE_PASS_NATIVE_EXECUTION_NOT_RUN",
+  "source_commit": "cdadb8eab8ec2e183822de75ec14ff2df42e1d90",
+  "source_workflow_blob": "362aff72953f6449e77dcf00b38bea28bd3ac78c",
+  "candidate_workflow_blob": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2",
+  "files": [
+    {
+      "path": "carr-library/scripts/ci_windows_full_bundle.ps1",
+      "blob": "9706cdafc71bfe29ccefc876343727b9b1cc58c3",
+      "characters": 73258,
+      "lines": 786,
+      "mode": "100644",
+      "utf8_bytes": 73349
+    },
+    {
+      "path": "carr-library/scripts/ci_windows_create_delivery.ps1",
+      "blob": "15863bb04d8cbef97e7bf239de4e6c4408a6b1c2",
+      "characters": 27619,
+      "lines": 338,
+      "mode": "100644",
+      "utf8_bytes": 27750
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "blob": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2",
+      "characters": 130783,
+      "mode": "100644",
+      "utf8_bytes": 130783
+    }
+  ],
+  "extraction": [
+    {
+      "step": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "script_path": "carr-library/scripts/ci_windows_full_bundle.ps1",
+      "script_blob": "9706cdafc71bfe29ccefc876343727b9b1cc58c3",
+      "deindented_run_characters": 73258,
+      "script_equals_original_yaml_scalar": true,
+      "run_entry": ". ./scripts/ci_windows_full_bundle.ps1",
+      "github_expressions": [],
+      "script_location_or_automatic_parameter_references": [],
+      "removed_only_yaml_indentation": 10,
+      "yaml_clip_final_newline": true
+    },
+    {
+      "step": "Create the verified full application delivery without local-only runtime payloads",
+      "script_path": "carr-library/scripts/ci_windows_create_delivery.ps1",
+      "script_blob": "15863bb04d8cbef97e7bf239de4e6c4408a6b1c2",
+      "deindented_run_characters": 27619,
+      "script_equals_original_yaml_scalar": true,
+      "run_entry": ". ./scripts/ci_windows_create_delivery.ps1",
+      "github_expressions": [],
+      "script_location_or_automatic_parameter_references": [],
+      "removed_only_yaml_indentation": 10,
+      "yaml_clip_final_newline": true
+    }
+  ],
+  "exact_reconstruction_to_source_workflow": true,
+  "remote_readback_all_three_files": true,
+  "remaining_literal_run_blocks": 78,
+  "largest_remaining_run_characters": 19020,
+  "documented_run_limit": 21000,
+  "source_line_endings": {
+    "gitattributes_path": "carr-library/.gitattributes",
+    "blob": "9f82225a0a9443c12c23170c7c4fb71784bbbb39",
+    "rule": "* -text",
+    "preserves_utf8_lf_file_bytes": true
+  },
+  "preserved": [
+    "Same step names/order/timeouts, built-in pwsh and carr-library working directory.",
+    "Same commands, conditions, downloads, source/wheel proofs, firewall rules/restoration and all try/finally blocks.",
+    "Same embedded Python here-strings, installed identity checks, Piper media retention and NVDA delivery validations.",
+    "Dot-sourcing preserves the caller scope and built-in GitHub LASTEXITCODE/stop wrapper.",
+    "No production Python/dependencies/model/55-pin/SBOM inventory change."
+  ],
+  "references": [
+    {
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsrun",
+      "finding": "Run command21,000-character limit; a run step may invoke a checked-in script."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#exit-codes-and-error-action-preference",
+      "finding": "Built-in pwsh prepends ErrorActionPreference stop and appends LASTEXITCODE propagation."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_scripts?view=powershell-7.6",
+      "finding": "Dot sourcing executes commands in the current scope."
+    }
+  ],
+  "validation": {
+    "exact_source_equivalence": "PASS",
+    "published_ref_changes": "NONE",
+    "powershell_parser": "NOT_RUN",
+    "native_runner": "NOT_RUN"
+  },
+  "limitation": "This removes a documented delivery risk; no observed GitHub failure has yet been attributed to the old oversized steps."
+}

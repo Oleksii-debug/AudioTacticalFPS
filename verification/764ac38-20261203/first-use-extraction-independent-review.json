@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-independent-first-use-and-ci-extraction-review/1",
+  "source_commit": "cdadb8eab8ec2e183822de75ec14ff2df42e1d90",
+  "source_tree": "45fbc89bc3abb013d9fff266d70551a6515d2cd2",
+  "author_packet": "c7d639d8a5d8e8c4a3df153fe049e43af9e1a6d9",
+  "reviewed_shipping_files": [
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "base_blob": "cdeceb0e9e5ff8f3c75374661fdd0f99b4da83a3",
+      "candidate_blob": "211f8f4ad7ba2d133a5e09a606cdab1ef7b0a335",
+      "all_transform_preimages_unique": true,
+      "complete_forward_matches_candidate": true,
+      "inverse_recovers_base": true
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "base_blob": "6905ae175d9a805f55caf33b0bb78907d33ed949",
+      "candidate_blob": "a5cfcdd86a9db472b333c0bae6824ab3a12d8074",
+      "all_transform_preimages_unique": true,
+      "complete_forward_matches_candidate": true,
+      "inverse_recovers_base": true
+    },
+    {
+      "path": "carr-library/docs/LOCAL_NATIVE_COPY_SETUP.md",
+      "base_blob": "8fdaab4fcf66858be19cebb98de4bb408133c1c4",
+      "candidate_blob": "167f37587c8b81ce025908ec4e1c68ac052f3457",
+      "all_transform_preimages_unique": true,
+      "complete_forward_matches_candidate": true,
+      "inverse_recovers_base": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "base_blob": "75f72ea6c7d3f91baaf18c2ea4136237958c0ca3",
+      "candidate_blob": "3297b2d705daab21b080cfe3baeee6b0189b0a48",
+      "all_transform_preimages_unique": true,
+      "complete_forward_matches_candidate": true,
+      "inverse_recovers_base": true
+    }
+  ],
+  "shipping_findings": [
+    "The actual bundle builder ships LOCAL_NATIVE_SETUP.txt, LOCAL_NATIVE_COPY_SETUP.txt, LOCAL_AUDIO_SETUP.txt, and tools/native-copy/setup-dependencies.json.",
+    "The actual Setup.cmd requires bundled runtime/python.exe and invokes the official native prerequisite helper, handles reboot/failure, and calls Install.cmd only after success. The revised instructions preserve the wheel-only Install.cmd route.",
+    "The separate-copy setup remains a distinct optional route using its existing YES confirmation and new output directory; neither helper nor launcher is changed.",
+    "The two engine settings StaticTexts use exact existing translated labels immediately before their original multiline read-only fields. All original source lines, focusable creation order and callbacks remain."
+  ],
+  "observed_contract_blobs": {
+    "bundle_builder": "fc82c2c0a35e1e3b3d4c80de0c94e747cab2100b",
+    "setup_cmd": "9fdcf4766b317215442382cea368709d361c4013",
+    "setup_helper": "23e320e961667c60231eb340ca7185dce556eedf",
+    "setup_copy_cmd": "8eab20e433510b83d5257080216e437c72590fdf",
+    "engine_labels": "5c3a4cab0553ca0f46963ebb4e5e60a42683fbf4"
+  },
+  "extraction_author_proof": "ee3468da70861163adc47920fbcf15c819ff8fb9",
+  "extraction": {
+    "source_workflow_blob": "362aff72953f6449e77dcf00b38bea28bd3ac78c",
+    "candidate_workflow_blob": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2",
+    "scripts": [
+      {
+        "path": "carr-library/scripts/ci_windows_full_bundle.ps1",
+        "blob": "9706cdafc71bfe29ccefc876343727b9b1cc58c3",
+        "characters": 73258
+      },
+      {
+        "path": "carr-library/scripts/ci_windows_create_delivery.ps1",
+        "blob": "15863bb04d8cbef97e7bf239de4e6c4408a6b1c2",
+        "characters": 27619
+      }
+    ],
+    "complete_deindented_original_run_bodies_match_scripts": true,
+    "inverse_reconstructs_complete_source_workflow": true,
+    "remaining_literal_run_blocks": 78,
+    "largest_remaining_run_characters": 19020,
+    "step_headers_timeouts_unchanged": true,
+    "default_shell": "pwsh",
+    "default_working_directory": "carr-library",
+    "github_expressions_in_extracted_scripts": [],
+    "script_location_or_automatic_parameter_references": [],
+    "gitattributes_blob": "9f82225a0a9443c12c23170c7c4fb71784bbbb39",
+    "gitattributes_rule": "* -text",
+    "upstream_semantics": [
+      {
+        "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsrun",
+        "finding": "A run command has a 21,000-character limit. Built-in pwsh retains its error preference and LASTEXITCODE wrapper."
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_scripts?view=powershell-7.6",
+        "finding": "Dot sourcing executes the script in the current scope."
+      }
+    ]
+  },
+  "conclusion": "No concrete source-level blocker found in these exact seven candidate paths.",
+  "boundaries": {
+    "python_compile": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "powershell_parser": "NOT_RUN",
+    "native_msaa": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "native_windows_execution": "NOT_RUN",
+    "refs_changed": false
+  },
+  "created_utc": "2026-12-03 06:16:02 UTC"
+}
