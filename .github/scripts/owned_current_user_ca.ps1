@@ -56,7 +56,7 @@ try {
     throw 'Use only the exact new public synthetic certificate.'
   }
   $record.before=@(Read-Roots)
-  $matches=@($record.before | Where-Object {$_.thumbprint -ceq $Thumbprint})
+  $certificateRows=@($record.before | Where-Object {$_.thumbprint -ceq $Thumbprint})
   if ($Mode -ne 'inventory') {
     if ($BaselineSha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'A held baseline digest is required.' }
     $baselineBytes=[IO.File]::ReadAllBytes([IO.Path]::GetFullPath($Baseline))
@@ -71,9 +71,9 @@ try {
     }
     if ($Mode -ceq 'add') {
       Require-Same $record.before $original.roots
-      if ($matches.Count -ne 0) { throw 'Never adopt an existing certificate.' }
-    } elseif ($matches.Count -gt 1 -or
-        ($matches.Count -eq 1 -and $matches[0].sha256 -cne $DerSha256)) {
+      if ($certificateRows.Count -ne 0) { throw 'Never adopt an existing certificate.' }
+    } elseif ($certificateRows.Count -gt 1 -or
+        ($certificateRows.Count -eq 1 -and $certificateRows[0].sha256 -cne $DerSha256)) {
       throw 'Never remove a replaced or ambiguous certificate.'
     }
     # Durable admission evidence is written before the potentially modal native call.
@@ -85,7 +85,7 @@ try {
         throw 'The synthetic thumbprint appeared before the owned add.'
       }
       $store.Add($certificateObject)
-    } elseif ($matches.Count -eq 1) {
+    } elseif ($certificateRows.Count -eq 1) {
       $owned=@($store.Certificates | Where-Object {$_.Thumbprint.ToUpperInvariant() -ceq $Thumbprint})
       if ($owned.Count -ne 1 -or (Hash-Bytes $owned[0].RawData) -cne $DerSha256) {
         throw 'The owned certificate changed before removal.'

@@ -26,7 +26,7 @@ PRODUCT_TREE = "9876c1e935cbf3e73c760da64a07b7027de41523"
 UTILITY_BLOB = "2791de9b993ce9ac3f583e5312af509939dabfb9"
 FIXTURE_BLOB = "ce885b4e18b40af051f1f2b21642021f1e31ac47"
 OWNER_BLOB = "5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27"
-PS_BLOB = "5c9e2312b5e622ff7532ecd09cfaacb1a3c019ce"
+PS_BLOB = "133afa57ac3fd7e9ea87e2cbb3f8b0afc6a5d4ad"
 SUBJECT = "Resonance synthetic local update qualification"
 SCOPE = "CurrentUser/Root"
 MAXIMUM = 1024**2
@@ -99,6 +99,15 @@ def child_receipt(value, mode, pid, expected):
         roots(value["after"])
     return value
 
+
+
+def receipt_summary(path, value):
+    """A failed native call may honestly have no after-inventory yet."""
+    raw = ordinary_bytes(path)
+    return {"file": Path(path).name, "sha256": sha256(raw).hexdigest(),
+        "status": value.get("status"), "before_count": len(value["before"]),
+        "after_count": None if value["after"] is None else len(value["after"]),
+        "native_error": None if value.get("error") is None else str(value["error"])[:4096]}
 
 def displayed_thumbprints(text):
     # Accept only actual displayed hexadecimal digits with spaces/colons.
@@ -348,11 +357,9 @@ def main(args):
                     time.sleep(.02)
                 row["exit_code"] = process.returncode
                 value = child_receipt(json.loads(ordinary_bytes(receipt)), mode, process.pid, expected)
-                row["receipt"] = {"file": receipt.name, "sha256": sha256(ordinary_bytes(receipt)).hexdigest(),
-                    "status": value.get("status"), "before_count": len(value["before"]),
-                    "after_count": len(value["after"])}
+                row["receipt"] = receipt_summary(receipt, value)
                 if process.returncode != 0 or value.get("status") != "PASS":
-                    raise RuntimeError("The actual certificate store operation failed.")
+                    raise RuntimeError("The actual certificate store operation failed: " + str(value.get("error"))[:4096])
                 if consent and not row.get("consent"):
                     row["consent"] = "NO_DIALOG_OBSERVED"
                 row["status"] = "PASS"
@@ -528,12 +535,28 @@ class Contracts(unittest.TestCase):
             admitted_prompt(row, 321, "AB" * 20)
 
 
+    def test_actual_failed_native_receipt_retains_null_after_and_original_error(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "failed-child.json"
+            value = {"status": "FAIL", "before": [], "after": None,
+                     "error": "System.RuntimeException: exact original native refusal"}
+            raw = json.dumps(value).encode("utf-8")
+            path.write_bytes(raw)
+            row = receipt_summary(path, json.loads(ordinary_bytes(path)))
+            self.assertEqual(row["status"], "FAIL")
+            self.assertEqual(row["before_count"], 0)
+            self.assertIsNone(row["after_count"])
+            self.assertEqual(row["native_error"], value["error"])
+            self.assertEqual(row["sha256"], sha256(raw).hexdigest())
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Contracts))
         print(json.dumps({"tests": result.testsRun, "failures": len(result.failures),
             "errors": len(result.errors), "skipped": len(result.skipped)}))
-        raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 16 and not result.skipped else 1)
+        raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 17 and not result.skipped else 1)
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkout", "tooling", "fixture", "powershell", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
