@@ -1,0 +1,42 @@
+{
+  "schema": "res02-nvda-observed-nonce-ascii-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "supersedes_probe": "b27949030ab616eb60c3f5390f5a93270bbd9be0",
+  "supersedes_tests": "78fcfa62c77971571ceffc8a4312fd23cbe7617a",
+  "probe": "f28c8f9f33b9168b132fee16c55a606aa3c16566",
+  "tests": "be4378422702c47d25e684dbfe15a95d86e49d8d",
+  "prior_review": "38d865e9153a731499ae124e7e2a97d8288cfc3b",
+  "probe_delta": {
+    "regex_match_only_ascii_space": true,
+    "compaction_only_ascii_space": true,
+    "negative_nonword_nonwhitespace_delimiter_unchanged": true,
+    "reverse_byte_identity": true
+  },
+  "tests_delta": {
+    "positive_spacing_only_ascii_space": true,
+    "added_negative_method": 1,
+    "negative_separators": [
+      "TAB U+0009",
+      "LF U+000A",
+      "NBSP U+00A0"
+    ],
+    "reverse_byte_identity": true,
+    "total_methods": 27
+  },
+  "unchanged": {
+    "four_original_observed_row_fixtures": true,
+    "old_15_test_methods": true,
+    "steps_36": true,
+    "native_textinfo_exact": true,
+    "freshness_and_owned_pid": true,
+    "single_speech_row": true,
+    "observer_runtime_and_deadlines": true,
+    "production": true
+  },
+  "execution": {
+    "compile": "NOT_RUN",
+    "unit_tests": "NOT_RUN",
+    "native": "NOT_RUN",
+    "historical_failure": "unchanged FAIL"
+  }
+}
