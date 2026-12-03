@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import struct
 import sys
 import time
 import traceback
@@ -189,6 +190,7 @@ def render(args):
         if verify_runtime(args.audio) != audio:
             raise ValueError("The separate original FFmpeg runtime changed.")
         return {"status": "PASS", "product_sha": PRODUCT_SHA, "source": source,
+                "controller_python": sys.version.split()[0],
                 "verified_packaged_python_files": count, "actual_inferences": 1,
                 "actual_worker": observations[0], "elapsed_seconds": time.monotonic() - started,
                 "runtime_manifest_sha256": manifest.manifest_sha256,
@@ -214,8 +216,11 @@ def main(argv=None):
     parser.add_argument("--audio", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
-    if os.name != "nt" or sys.version_info[:3] != (3, 11, 18):
-        parser.error("Use actual Windows CPython 3.11.18 for this qualification.")
+    expected_python = (3, 11, 18) if args.phase == "imports" else (3, 11, 9)
+    if (os.name != "nt" or sys.version_info[:3] != expected_python
+            or struct.calcsize("P") != 8):
+        parser.error("Use the exact Windows x64 interpreter for this phase: "
+                     + ".".join(map(str, expected_python)) + ".")
     try:
         result = native_imports(args) if args.phase == "imports" else render(args)
         if args.phase == "render":

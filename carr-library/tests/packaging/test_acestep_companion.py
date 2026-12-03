@@ -322,3 +322,43 @@ def test_public_observer_preserves_real_owned_exit_and_unicode_bytes(exit_code):
     assert actual["retained_bytes"] == probe.MAX_TAIL
     assert actual["tail_sha256"] == digest(message[-probe.MAX_TAIL:])
     assert actual["stderr_tail"] == message[-probe.MAX_TAIL:].decode("utf-8", "backslashreplace")
+
+
+
+@pytest.mark.parametrize("phase,version,pointer_bytes,platform,allowed", [
+    ("imports", (3, 11, 18), 8, "nt", True),
+    ("imports", (3, 11, 9), 8, "nt", False),
+    ("render", (3, 11, 9), 8, "nt", True),
+    ("render", (3, 11, 18), 8, "nt", False),
+    ("imports", (3, 11, 18), 4, "nt", False),
+    ("render", (3, 11, 9), 4, "nt", False),
+    ("imports", (3, 11, 18), 8, "posix", False),
+    ("render", (3, 11, 9), 8, "posix", False),
+])
+def test_cli_keeps_controller_and_bundled_native_interpreter_roles_distinct(
+        tmp_path, monkeypatch, phase, version, pointer_bytes, platform, allowed):
+    """Exercise CLI admission only; accepted callbacks perform no native work."""
+    probe = load("ace_interpreter_role_contract", "scripts/windows_acestep_qualification.py")
+    monkeypatch.setattr(probe, "os", SimpleNamespace(name=platform))
+    monkeypatch.setattr(probe, "sys", SimpleNamespace(version_info=version))
+    monkeypatch.setattr(probe, "struct", SimpleNamespace(calcsize=lambda format: pointer_bytes))
+    calls = []
+    def entered(actual):
+        calls.append(actual.phase)
+        return {"status": "SYNTHETIC_ROLE_ONLY", "phase": actual.phase}
+    monkeypatch.setattr(probe, "native_imports", entered)
+    monkeypatch.setattr(probe, "render", entered)
+    report = tmp_path / "report.json"
+    arguments = [phase, "--root", str(tmp_path / "native"),
+        "--product", str(tmp_path / "product"), "--report", str(report)]
+    if allowed:
+        assert probe.main(arguments) == 0
+        assert calls == [phase]
+        assert report.exists() is (phase == "render")
+        if report.exists():
+            assert json.loads(report.read_text())["status"] == "SYNTHETIC_ROLE_ONLY"
+    else:
+        with pytest.raises(SystemExit) as rejected:
+            probe.main(arguments)
+        assert rejected.value.code == 2
+        assert calls == [] and not report.exists()
