@@ -233,13 +233,14 @@ def test_an_existing_temporary_target_is_never_overwritten(tmp_path):
     assert original.read_bytes() == b"keep"
 
 
-def test_unlisted_setup_target_code_is_rejected_after_actual_pip(tmp_path, monkeypatch):
+@pytest.mark.parametrize("filename", ["sitecustomize.py", ".no-manifest"])
+def test_unlisted_setup_target_code_is_rejected_after_actual_pip(tmp_path, monkeypatch, filename):
     _path, pin, _files = wheel(tmp_path)
     target = tmp_path / "tools"
     original = install.run_setup
     def changed(*args, **kwargs):
         result = original(*args, **kwargs)
-        (target / "sitecustomize.py").write_text("raise AssertionError('unlisted')", encoding="utf-8")
+        (target / filename).write_text("raise AssertionError('unlisted')", encoding="utf-8")
         return result
     monkeypatch.setattr(install, "run_setup", changed)
     with pytest.raises(ValueError, match="unlisted"):

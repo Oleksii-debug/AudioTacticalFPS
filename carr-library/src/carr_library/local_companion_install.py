@@ -260,7 +260,7 @@ def install_setup_wheels(python, wheel_records, target, *, cancelled=lambda: Fal
         run_setup(command, cwd=target.parent, env=environment, cancelled=cancelled,
                   timeout=180, max_output_bytes=MAX_SETUP_EXPANDED_BYTES,
                   watch=(target,))
-        actual_names = _complete_inventory(target, target / ".no-manifest", cancelled=cancelled)
+        actual_names = _complete_inventory(target, None, cancelled=cancelled)
         if not expected.keys() <= actual_names or actual_names - expected.keys() - generated:
             raise ValueError("The temporary setup target contains unlisted executable input.")
         for name, (checksum, size) in expected.items():
