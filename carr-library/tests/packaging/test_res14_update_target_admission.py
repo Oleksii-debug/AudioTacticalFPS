@@ -29,7 +29,8 @@ def inputs(tmp_path, monkeypatch):
     setup = prepared / 'synthetic.exe'
     setup.write_bytes(SETUP)
     receipt = dict(setup_bytes=len(SETUP), setup_sha256=sha(SETUP), application_version='0.2.0.dev3',
-                   bundle_manifest_sha256='b' * 64, managed_upgrade_protocol=1)
+                   bundle_manifest_sha256='b' * 64, managed_upgrade_protocol=1,
+                   release_status='unsigned-private-candidate', authenticode_verified=False)
     # The upstream setup receipt/compiler admission is intentionally isolated.
     # Exercise the actual target builder and delivery ZIP/filesystem helpers.
     monkeypatch.setattr(target.builder, 'outside_repository', lambda p: Path(p).absolute())
@@ -113,6 +114,8 @@ def test_roundtrip_exact_archive_and_report(inputs):
     assert json.loads((output / 'target-build.json').read_bytes()) == report
     assert report['publisher_authority'] == 'NOT_PROVISIONED'
     assert report['native_update'] == 'NOT_RUN'
+    assert report['setup_release_status'] == 'unsigned-private-candidate'
+    assert report['setup_authenticode_verified'] is False
 
 
 def test_late_cancellation_preserves_inputs_and_allows_retry(tmp_path, monkeypatch, inputs):
