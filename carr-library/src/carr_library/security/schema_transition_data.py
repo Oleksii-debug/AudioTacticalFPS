@@ -193,7 +193,7 @@ def prepare_transition_data(app, review, work_root, *, writer_owner, cancelled=l
         _cancel(cancelled)
         selected_manifest = backup_profile_manifest(backup, digest, lambda: _cancel(cancelled),
                                                     capacity_profile=review.capacity_profile)
-        if verify_backup(backup, digest) != selected_manifest:
+        if verify_backup(backup, digest, cancelled=cancelled) != selected_manifest:
             raise TrustError('The complete backup changed after its selected-profile admission.')
         staged = restore_backup(backup, work / 'staged-data', digest, cancelled=cancelled)
         _cancel(cancelled)

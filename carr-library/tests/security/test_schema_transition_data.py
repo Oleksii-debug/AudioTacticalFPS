@@ -173,3 +173,35 @@ def test_preparation_rejects_a_retargeted_review(transition):
         with pytest.raises(TrustError, match='matching fixed'):
             prepare_transition_data(data.app, forged, work, writer_owner=owner)
     assert not work.exists()
+
+
+def test_full_backup_verification_observes_cancellation_before_reading_the_archive(
+        transition, monkeypatch):
+    from carr_library.security import schema_transition_data as preparation
+
+    data = transition
+    approved_review = review(data)
+    before = tree_bytes(data.app.root)
+    work = work_path(data)
+    stopped, completed = [False], []
+    original = preparation.verify_backup
+
+    def cancel_before_verification(*args, **kwargs):
+        stopped[0] = True
+        result = original(*args, **kwargs)
+        completed.append(result)
+        return result
+
+    monkeypatch.setattr(preparation, 'verify_backup', cancel_before_verification)
+    with writer_lease(data.app.root) as owner:
+        with pytest.raises(InterruptedError):
+            prepare_transition_data(data.app, approved_review, work, writer_owner=owner,
+                                    cancelled=lambda: stopped[0])
+        owner.check(data.app.root)
+    # The actual complete verifier must stop, rather than finish its expensive
+    # work and notice cancellation only before the following restore.
+    assert completed == []
+    assert (work / 'backup-v5/manifest.json').is_file()
+    assert not (work / 'prepared.json').exists()
+    assert not (work / 'staged-data').exists()
+    assert_live_fixture_preserved(data.app.root, before)

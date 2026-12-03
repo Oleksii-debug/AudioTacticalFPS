@@ -13,11 +13,13 @@ qualification.
 """
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import replace
 from hashlib import sha256
 import os
 from pathlib import Path
 import re
+import sqlite3
 import time
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -25,6 +27,7 @@ from uuid import uuid4
 from ..application import LibraryApp
 from ..backup_capacity import capacity
 from ..ingest.writer_guard import writer_lease
+from ..storage.schema_identity import schema_fingerprint
 from ._files import (
     TrustError, directory, file_info, json_bytes, json_value, locked,
     read_bytes, snapshot_reader, sync_directory)
@@ -475,6 +478,37 @@ class ManagedSchemaTransition:
             return _observe_library(self.data, Path(tmp) / 'catalog.sqlite', lambda: False,
                                     capacity_profile=self.capacity_profile)
 
+    def _observe_committed_v6(self):
+        """Validate current V6 through a private copy, preserving closed WAL.
+
+        Recovery accepts later legitimate edition/data edits. It compares no
+        current row or byte with the pre-migration baseline and never opens the
+        live database with SQLite or a V5 application constructor.
+        """
+        before = _database_identity(self.data, capacity_profile=self.capacity_profile)
+        current = _live_image(self.data, lambda: None, capacity_profile=self.capacity_profile)
+        with TemporaryDirectory(prefix='.committed-observation-', dir=self.data.parent) as temporary:
+            copied = Path(temporary) / 'library.sqlite'
+            _copy_database(self.data / 'library.sqlite', copied, current, lambda: None,
+                           capacity_profile=self.capacity_profile)
+            try:
+                with closing(sqlite3.connect(copied.as_uri() + '?mode=ro', uri=True,
+                                             isolation_level=None, timeout=0)) as db:
+                    db.execute('PRAGMA query_only=ON')
+                    db.execute('BEGIN')
+                    if (db.execute('PRAGMA user_version').fetchone()[0] != 6
+                            or schema_fingerprint(db) != DESTINATION_FINGERPRINT
+                            or db.execute('PRAGMA integrity_check').fetchall() != [('ok',)]
+                            or db.execute('PRAGMA foreign_key_check').fetchone()):
+                        raise TrustError('The current committed V6 catalog failed its canonical observation.')
+                    db.rollback()
+            except sqlite3.Error as error:
+                raise TrustError('The committed V6 catalog could not be observed safely.') from error
+        if (_database_identity(self.data, capacity_profile=self.capacity_profile) != before
+                or _live_image(self.data, lambda: None,
+                               capacity_profile=self.capacity_profile) != current):
+            raise TrustError('The committed V6 catalog changed during its private-copy observation.')
+
     def _verify_restored_a(self, state):
         inputs = state['inputs']
         current = self.adapter.verify_current(self.root)
@@ -555,7 +589,7 @@ class ManagedSchemaTransition:
                                                writer_owner=writer, cancelled=cancelled)
             pairing = create_pairing(admitted, prepared, self.root, self.work,
                 proof_sha256=proof_hash, wrapper_sha256=wrapper_hash, adapter=self.adapter,
-                installation_owner=installation, writer_owner=writer)
+                installation_owner=installation, writer_owner=writer, cancelled=cancelled)
             state = self._start(pairing, before, check)
             try:
                 self._event(state, 'activating')
@@ -613,8 +647,7 @@ class ManagedSchemaTransition:
                     raise TrustError('A committed transition cannot be recorded as rolled back.')
                 # New V6 edits are allowed: do not compare to the migration hash
                 # or project old rows against the retained V5 baseline.
-                catalog_snapshot(self.data, 6, lambda: None, require_empty_edition=False,
-                                 capacity_profile=self.capacity_profile)
+                self._observe_committed_v6()
                 if not self.adapter.health(self.root, state['inputs']['stage'], release):
                     raise TrustError('Committed B needs reviewed program recovery; current V6 data was retained.')
                 if state['phase'] == 'complete':

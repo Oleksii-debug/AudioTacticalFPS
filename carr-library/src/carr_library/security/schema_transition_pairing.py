@@ -20,6 +20,7 @@ from .schema_transition_data import PreparedTransitionData, _publish_record, _re
 from .schema_transition_package import require_verified_transition_package
 from .schema_transition_records import _inputs, _separate
 from .schema_transition_snapshot import backup_profile_manifest
+from .updates import _cancel
 
 
 @dataclass(frozen=True)
@@ -31,7 +32,8 @@ class PairedTransition:
 
 def create_pairing(admitted, prepared, program_root, update_work, *,
                    proof_sha256, wrapper_sha256, adapter,
-                   installation_owner, writer_owner):
+                   installation_owner, writer_owner, cancelled=lambda: False):
+    _cancel(cancelled)
     require_verified_transition_package(admitted)
     if (type(prepared) is not PreparedTransitionData
             or not isinstance(adapter, WindowsManagedSetupAdapter)
@@ -70,14 +72,21 @@ def create_pairing(admitted, prepared, program_root, update_work, *,
                                     ('bundle_sha256', 'setup_sha256', 'owner_sha256')}):
             raise TrustError('Program capture and data preparation belong to different transactions.')
         adapter._read_wrapper(program, previous / 'wrapper', wrapper_sha256)
+        def check():
+            _cancel(cancelled)
+            writer_owner.check(live)
+            installation_owner.check(program, True)
+
         selected_manifest = backup_profile_manifest(prepared.backup_root,
-            prepared.backup_manifest_sha256, lambda: writer_owner.check(live),
+            prepared.backup_manifest_sha256, check,
             capacity_profile=admitted.review.capacity_profile)
-        manifest = verify_backup(prepared.backup_root, prepared.backup_manifest_sha256)
+        manifest = verify_backup(prepared.backup_root, prepared.backup_manifest_sha256,
+                                 cancelled=cancelled)
         if manifest != selected_manifest:
             raise TrustError('The paired backup changed after selected-profile admission.')
         if manifest['schema_version'] != 5 or manifest['schema_fingerprint'] != expected['source_fingerprint']:
             raise TrustError('Pairing requires the verified pre-B canonical V5 backup.')
+        check()
         value = dict(schema=1, kind='carr-managed-schema-pairing', phase='PREPARED_V5_ONLY',
             transaction=token, program_root=str(program), update_work=str(work), live_root=str(live),
             prepared=dict(file='prepared.json', sha256=prepared.preparation_manifest_sha256),
@@ -94,6 +103,5 @@ def create_pairing(admitted, prepared, program_root, update_work, *,
                 or loaded['intent']['source_database']['bytes'] != admitted.review.library.database_bytes
                 or loaded['intent']['source_database']['identity'] != list(admitted.review.library.file_identity)):
             raise TrustError('The completed pairing differs from the retained preparation.')
-        writer_owner.check(live)
-        installation_owner.check(program, True)
+        check()
         return PairedTransition(path, digest)

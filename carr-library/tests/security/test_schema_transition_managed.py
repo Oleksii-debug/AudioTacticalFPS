@@ -516,3 +516,56 @@ def test_explicit_large_profile_is_bound_through_package_backup_pairing_and_reco
         data.transition.recover()
     assert data.app.database.read_bytes() == current
     assert transaction.recover()['status'] == 'complete'
+
+
+def test_committed_recovery_accepts_closed_wal_v6_and_retains_every_current_byte(paired, monkeypatch):
+    from carr_library.security import schema_transition_managed as transaction
+
+    data = paired
+    assert data.transition.apply(data.repository.root, data.review)['status'] == 'complete'
+    with closing(sqlite3.connect(data.app.database)) as db, db:
+        assert db.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+        db.execute('UPDATE academic_reference SET edition=?, notes=? WHERE id=?',
+                   ('Later exact edition', 'New private closed-WAL note', data.reference.id))
+    current = data.app.database.read_bytes()
+    assert current[18:20] == b'\x02\x02'
+    assert all(not Path(str(data.app.database) + suffix).exists()
+               for suffix in ('-wal', '-shm', '-journal'))
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Committed recovery must never construct V5 LibraryApp on current V6.')
+
+    monkeypatch.setattr(transaction, 'LibraryApp', forbidden)
+    assert data.reopen_transition().recover()['status'] == 'complete'
+    assert data.app.database.read_bytes() == current
+    assert all(not Path(str(data.app.database) + suffix).exists()
+               for suffix in ('-wal', '-shm', '-journal'))
+    assert not list(data.app.root.parent.glob('.committed-observation-*'))
+    with closing(sqlite3.connect(data.app.database)) as db:
+        assert db.execute('SELECT edition, notes FROM academic_reference WHERE id=?',
+            (data.reference.id,)).fetchone() == ('Later exact edition', 'New private closed-WAL note')
+
+
+def test_pairing_verifier_observes_precommit_cancellation_before_finishing_full_archive(
+        paired, monkeypatch):
+    from carr_library.security import schema_transition_pairing as pairing
+
+    data = paired
+    stopped, completed = [False], []
+    original = pairing.verify_backup
+
+    def cancel_before_verification(*args, **kwargs):
+        stopped[0] = True
+        result = original(*args, **kwargs)
+        completed.append(result)
+        return result
+
+    monkeypatch.setattr(pairing, 'verify_backup', cancel_before_verification)
+    with pytest.raises(InterruptedError):
+        data.transition.apply(data.repository.root, data.review, cancelled=lambda: stopped[0])
+    assert completed == []
+    assert data.adapter.started == data.child.calls == 0
+    assert not data.transition.journal.exists()
+    assert data.app.database.read_bytes() == data.old_database
+    assert data.adapter.maintenance.marker(data.root)['state'] == 'complete'
+    assert not list(data.app.root.parent.glob('.resonance-schema-*/pairing.json'))
