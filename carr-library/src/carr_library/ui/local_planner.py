@@ -416,6 +416,7 @@ def show_local_planner(frame):
                 runtime._cancel(self.stopped)
                 return {"status": "VERIFIED", "outcome": "PROFILE_READY", "profile_id": profile.id}
             def opened(result):
+                runtime._cancel(self.stopped)
                 if self.session.owner is not owner or not owner.running():
                     raise runtime.LocalPlannerUnavailable("Start the owned local planner before translation.")
                 from .translation_dialog import show_translation

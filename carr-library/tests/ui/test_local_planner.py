@@ -439,3 +439,54 @@ def test_cancelled_translation_handoff_does_not_close_or_stop_the_existing_owner
         window.session.owner = None
         window.session.active = None
         window.close()
+
+
+@pytest.mark.parametrize("cancel_source", ["panel", "frame"])
+def test_cancel_after_profile_work_prevents_late_modal_and_keeps_same_owner(
+        tmp_path, monkeypatch, cancel_source):
+    from carr_library.ui import translation_dialog
+    native = _native_window(tmp_path, monkeypatch, "en")
+    window, frame, jobs = native.window, native.frame, Jobs()
+    pin = "a" * 64
+    monkeypatch.setattr(ui.runtime, "QUALIFIED_MANIFESTS", frozenset((pin,)))
+    ready = {"status": "READY", "origin": ui.runtime.ORIGIN, "model_id": ui.runtime.MODEL,
+             "manifest_sha256": pin}
+    process = object()
+    owner = SimpleNamespace(process=process, running=lambda: True, stop=Mock(),
+        translation_profile=lambda store, **kwargs: ui.runtime.ensure_translation_profile(store, ready))
+    window.session.owner = owner
+    def submit(title, operation, done, failed):
+        frame.working = True
+        def complete(result):
+            frame.working = False
+            done(result)
+        def failure(error):
+            frame.working = False
+            failed(error)
+        return jobs.submit(title, operation, complete, failure)
+    frame.run_job.side_effect = submit
+    opened = Mock()
+    monkeypatch.setattr(translation_dialog, "show_translation", opened)
+    try:
+        window.translation()
+        result = jobs.operations[0]()  # real inert profile publication has completed
+        profile, = ui.ProfileStore(tmp_path / "api-connections.json").profiles()
+        assert profile.id == result["profile_id"] and profile.local
+        assert profile.provider == "qwen-local-translation"
+        if cancel_source == "panel":
+            window.cancel()
+        else:
+            frame.cancel_event.set()
+        jobs.futures[0].set_result(result)
+        jobs.pump()
+        assert not frame.working and not window.session.busy
+        assert window.session.owner is owner and owner.process is process
+        assert ui.ProfileStore(tmp_path / "api-connections.json").profiles() == (profile,)
+        assert not (tmp_path / "api-operations.sqlite").exists()
+        assert "cancelled" in window.status.value.lower()
+        owner.stop.assert_not_called()
+        opened.assert_not_called()
+    finally:
+        window.session.owner = None
+        window.session.active = None
+        window.close()
