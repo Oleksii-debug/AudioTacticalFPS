@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "status": "SOURCE_PREPARED_NATIVE_NOT_RUN",
+  "basis": {
+    "product_commit": "ab63415b2c9f9f0500ee587a9a22502c44a39ba3",
+    "failed_control": "f5d2ef79c8f45368ff50d40f6ee256d073a91fd8",
+    "run_id": 47135059423,
+    "job_id": 144354809073
+  },
+  "actual_failure": "Native NVDA saw an ordinary LISTITEM and announced not selected after Space; the strict not checked speech assertion failed.",
+  "change": "Wrap only the owned MSW source checklist with wx.Accessible. Read a fresh standard LISTBOX IAccessible state on each child query; preserve native focus/selection/visibility/availability through explicit wx conversion, add the real IsChecked state and checkbox role, and send the native child state-change event after the existing toggle. Parent hierarchy, labels, selection, native actions, keyboard/controller behavior, and non-MSW controls retain their existing routes.",
+  "ownership": "Only an owned HWND on the current UI thread is queried. CreateStdAccessibleObject, not AccessibleObjectFromWindow, avoids wrapper recursion. Each VARIANT and standard COM proxy is cleared/released before return; the first error survives all cleanup attempts. Destruction clears the exact Python control binding; a reused/replaced HWND is refused.",
+  "qualification": {
+    "new_complete_module": "tests/ui/test_accessible_check_list.py",
+    "planned_cases": 22,
+    "existing_caller_regressions": 2,
+    "source_execution": "NOT_RUN; executor unavailable",
+    "native_execution": "NOT_RUN; the existing checked/unchecked queued-speech oracle remains required"
+  },
+  "primary_sources": [
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/checklst.cpp",
+      "blob": "8f16bdb5f388fcaa323bf8b172dbd95274fe821b"
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/ole/access.cpp",
+      "blob": "79e05cad1d471cefa57ee05fe04f583c63965ba6"
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "include/wx/access.h",
+      "blob": "49489692094483fabbb2016ca8ab858d057cd097"
+    },
+    {
+      "repository": "wxWidgets/Phoenix",
+      "ref": "wxPython-4.2.3",
+      "path": "etg/access.py",
+      "blob": "9b84ceb0d8a44a57026e332dd43a869e3d2dcd68"
+    },
+    {
+      "repository": "microsoft/win32metadata",
+      "path": "generation/WinSDK/RecompiledIdlHeaders/um/oleacc.h",
+      "blob": "179b03fa7f84399055a7e6638b9d2d67c7ac75e6"
+    },
+    {
+      "repository": "microsoft/win32metadata",
+      "path": "generation/WinSDK/RecompiledIdlHeaders/um/oaidl.h",
+      "blob": "305b9c35f8eee608875c1a9aefb6c40ec3fb3c91"
+    }
+  ],
+  "source_scope_error_boundary": "The native toggle is already committed before notification. The original controller options_changed invalidation always runs in finally, including notification failure; if both operations fail, notification remains primary and invalidation is retained as a secondary note. Both existing EN/UK caller cases exercise these actual handler branches."
+}
