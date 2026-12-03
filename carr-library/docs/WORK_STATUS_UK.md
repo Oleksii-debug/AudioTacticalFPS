@@ -11,6 +11,15 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — українські API-діалоги та узгоджене джерело 804
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | UK/EN підписи, підтвердження й доступні назви всього діалогу API-профілів; незмінені provider IDs, endpoint, model та правила згоди | [Донор baf](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/baf7bd739ff5230815257af837099019eb66cba2), [композиція 804](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/80463229c13c0931eccf0f804b134d0b19a0f73a) | Чотири повні UI/API-модулі: 37 PASS + 9 subtests у донорі й повторі 804. Повтор разом із повним companion-модулем дає 70 PASS + 9 subtests, 0 FAIL/SKIP. [Первинні результати та незалежний перегляд](acceptance/composed-source-804-20261203/README_UK.md). Native Windows чотирьох нових профільних діалогів перевіряється окремо. |
+| `DONE` | Приймання зведених бібліографічних видань/історичних копій/доступних пошукових полів; нові модулі включено у всі три належні кінцеві набори | [804](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/80463229c13c0931eccf0f804b134d0b19a0f73a), tree `9914e90e960c959f93e8bb94b15060e4e61afd60` | Сім повних source-модулів: 237 PASS, 0 FAIL/SKIP. Обидві частини desktop merge незалежно звірені. Це не приймання V5→V6 managed update або повного installed-продукту. |
+| `DONE` | Відновлено оголошене ASR build tooling у source-host та точний дозвіл синтетичного Qwen loopback | [804 та докази](acceptance/composed-source-804-20261203/README_UK.md) | Первинні 8 FAIL через відсутній installer збережені; повний companion-модуль повторено успішно. Qwen strict runner: 38 PASS; окрема мережева policy: 3 PASS + 18 subtests. Продуктовий lock і заборона зовнішньої мережі незмінені. |
+| `DONE` | NVDA: кожна прийнята подія мовлення належить фактичному вибраному активному синтезатору | [a27](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a27f9306d89ecbd4e11f5cbd3e120341b9b86cf5), [первинні контракти та before/after](acceptance/nvda-active-synth-20261203/README_UK.md) | 46 source PASS, незалежний перегляд без зауважень. Пізня тиха підміна або відсутній driver відхиляються. Actual Windows, ручне NVDA, слухове приймання й фізичний Брайль не приймаються цими source-перевірками. |
+
 ## 3 грудня 2026 — Dordiai native child і точність вибраного профілю
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
