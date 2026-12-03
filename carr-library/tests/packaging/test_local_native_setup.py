@@ -148,7 +148,13 @@ def core(tmp_path, monkeypatch):
     local.mkdir()
     monkeypatch.setenv('LOCALAPPDATA', str(local))
     monkeypatch.setattr(setup, '_require_windows', lambda *args: None)
-    monkeypatch.setattr(setup, '_shortcut', lambda *args: None)
+    def synthetic_shortcut(target, value, work, verifier):
+        # This explicit source-test double does not claim COM execution.
+        path = work / 'public-nonexecuted-shortcut.lnk'
+        path.write_bytes(b'\x4c\0\0\0' + bytes.fromhex('0114020000000000c000000000000046') + b'\0' * 56)
+        return path
+
+    monkeypatch.setattr(setup, '_shortcut', synthetic_shortcut)
     return SimpleNamespace(root=root, value=value, raw=raw, local=local, tmp=tmp_path)
 
 
@@ -375,8 +381,8 @@ def test_existing_prepare_attach_and_install_composition_preserves_source_and_da
     assert json.loads(report.read_bytes())['original_bundle_unchanged'] is True
     assert json.loads(report.read_bytes())['nvda'] == 'NOT_RUN'
     assert len(json.loads(report.read_bytes())['setup_decoder_pe']) == 2
-    assert json.loads(report.read_bytes())['shortcut_status'] == 'NOT_CREATED'
-    assert json.loads(report.read_bytes())['shortcut_created'] is False
+    assert json.loads(report.read_bytes())['shortcut_status'] == 'PASS'
+    assert json.loads(report.read_bytes())['shortcut_created'] is True
     with pytest.raises(ValueError, match='distribution clearance'):
         delivery._require_transferable_runtime_inventory(actual)
 
@@ -609,3 +615,42 @@ def test_native_shortcut_probe_report_publication_preserves_foreign_report(tmp_p
         probe.write_report(path, {'status': 'PASS'}, verifier)
     assert path.read_bytes() == b'foreign evidence'
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_failed_shortcut_is_not_ready_and_default_retry_uses_a_fresh_preserved_program(
+        synthetic_native, monkeypatch, capsys):
+    fixture, core = synthetic_native, synthetic_native.core
+    data = core.local / 'Universal Research Library'
+    data.mkdir()
+    (data / 'keep.txt').write_bytes(b'owned research data must remain unchanged')
+    successful_shortcut = setup._shortcut
+    monkeypatch.setattr(setup, '_shortcut', lambda *args: None)
+    report = core.tmp / 'setup-after-retry.json'
+    arguments = ['--bundle', str(core.root), '--download',
+                 '--native-archive', str(fixture.archive), '--decoder-wheel', str(fixture.decoder),
+                 '--report', str(report)]
+    assert setup.main(arguments) == 1
+    assert 'Start menu shortcut failed' in capsys.readouterr().err
+    assert not setup._state_path(core.raw).exists() and not report.exists()
+    assert setup._installed(core.root, core.raw, core.value, verifier) is None
+    programs = core.local / 'Programs/Resonance'
+    first, = programs.iterdir()
+    first_manifest = (first / 'bundle-manifest.json').read_bytes()
+    assert (first / '.venv/.installation-complete').is_file()
+    assert setup.main(['--bundle', str(core.root), '--native-launcher', 'launcher-check']) == 10
+    assert len(fixture.commands) == 2
+
+    monkeypatch.setattr(setup, '_shortcut', successful_shortcut)
+    assert setup.main(arguments) == 0
+    target = setup._installed(core.root, core.raw, core.value, verifier)
+    assert target is not None and target != first
+    assert set(programs.iterdir()) == {first, target}
+    assert (first / 'bundle-manifest.json').read_bytes() == first_manifest
+    assert (core.root / 'bundle-manifest.json').read_bytes() == core.raw
+    assert (data / 'keep.txt').read_bytes() == b'owned research data must remain unchanged'
+    result = json.loads(report.read_bytes())
+    assert result['status'] == result['shortcut_status'] == 'PASS'
+    assert result['shortcut_created'] is True and result.get('already_installed') is not True
+    assert result['installed_root'] == str(target)
+    assert result['native_preparation'] == result['offline_install'] == 'PASS'
+    assert len(fixture.commands) == 4

@@ -647,9 +647,16 @@ def _install(root, raw, value, verifier, args):
         verifier.verify(output)
         verifier._file_info(output, output / '.venv/.installation-complete')
         verifier.verify(root, manifest_bytes=raw)
-        _write_state(raw, value, output, verifier)
         shortcut = _shortcut(output, value, work, verifier)
-        shortcut_raw = _shortcut_bytes(shortcut, verifier) if shortcut else None
+        if shortcut is None:
+            raise RuntimeError('Не створено ярлик меню Пуск. Повторіть Install.cmd; за замовчуванням буде створено нову папку. '
+                               'Збережена папка / Start menu shortcut failed; retry Install.cmd to use a new program folder. '
+                               'Retained files: ' + str(output))
+        shortcut_raw = _shortcut_bytes(shortcut, verifier)
+        # A completion marker covers the program files, while this receipt also
+        # promises the user's usable Start-menu entry. A failed shortcut must
+        # not turn the next ordinary installation attempt into a no-op reuse.
+        _write_state(raw, value, output, verifier)
         if args.report:
             _write_json(args.report, dict(
                 schema=1, status='PASS', source_commit=value['source_commit'],
@@ -657,21 +664,15 @@ def _install(root, raw, value, verifier, args):
                 derived_manifest_sha256=attachment['manifest_sha256'], installed_root=str(output),
                 native_archive=native, setup_decoder=DECODER, setup_decoder_pe=decoder_pe,
                 original_bundle_unchanged=True, native_preparation='PASS', offline_install='PASS',
-                installed_payload_integrity='PASS', shortcut=str(shortcut) if shortcut else None,
-                shortcut_status='PASS' if shortcut else 'NOT_CREATED', shortcut_created=shortcut is not None,
-                shortcut_sha256=hashlib.sha256(shortcut_raw).hexdigest() if shortcut_raw else None,
-                shortcut_bytes=len(shortcut_raw) if shortcut_raw else 0,
+                installed_payload_integrity='PASS', shortcut=str(shortcut),
+                shortcut_status='PASS', shortcut_created=True,
+                shortcut_sha256=hashlib.sha256(shortcut_raw).hexdigest(),
+                shortcut_bytes=len(shortcut_raw),
                 setup_logs=str(work), nvda='NOT_RUN', authenticode='NOT_CLAIMED',
                 scope='Owner-local native runtime completion and existing offline installer'))
-    if shortcut:
-        print('Встановлення завершено / Installation complete.')
-    else:
-        print('Програму встановлено, але ярлик меню Пуск не створено. / Program installed; Start menu shortcut was not created.')
+    print('Встановлення завершено / Installation complete.')
     print('Запуск / Open: ' + str(output / 'ResearchLibrary.cmd'))
-    if shortcut:
-        print('Меню Пуск / Start menu: ' + str(shortcut))
-    else:
-        print('Запускайте ResearchLibrary.cmd у початковій папці комплекту. / Use the original ResearchLibrary.cmd.')
+    print('Меню Пуск / Start menu: ' + str(shortcut))
     return output
 
 
