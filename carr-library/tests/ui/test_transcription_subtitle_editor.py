@@ -33,7 +33,7 @@ def dialog_fixture(project, tmp_path):
     dialog.fields = {key: Control('') for key in ('start', 'end', 'speakers', 'text', 'find')}
     dialog.cues, dialog.status = CueList(), Control('')
     dialog.buttons = {key: Control() for key in ('apply', 'split', 'merge', 'undo', 'redo', 'find', 'previous', 'next',
-        'save', 'copy', 'open', 'import', 'export', 'stop', 'close')}
+        'save', 'copy', 'open', 'import', 'detect', 'export', 'stop', 'close')}
     dialog.wx = SimpleNamespace(YES=1, NO=2, YES_NO=4, NO_DEFAULT=8, ICON_QUESTION=16,
                                MessageBox=Mock(return_value=1))
     session.changed = dialog.controls
