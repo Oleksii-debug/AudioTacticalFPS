@@ -1,0 +1,181 @@
+name: One-off signed endpoint evaluation with installed NVDA eSpeak
+
+on:
+  push:
+    branches: ['resonance/nvda-endpoint-eval-*']
+    paths: ['.github/scripts/prepare-nvda-evaluation-endpoint.ps1', '.github/workflows/resonance-nvda-endpoint-evaluation.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-nvda-endpoint-evaluation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  endpoint-evaluation:
+    name: One disposable Windows 2022 endpoint evaluation and real eSpeak observation
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      NVDA_SPEECH_OUTPUT: espeak
+      PRODUCT_REF: '30ef0d74169d8cbf3000e327beaf676cad2116fb'
+      DIAGNOSTIC_REF: ${{ github.sha }}
+      EVALUATION_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_REF }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install this exact application's desktop wheel
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:PRODUCT_REF -notmatch '^[0-9a-f]{40}$') { throw 'The diagnostic must pin one immutable product commit.' }
+          $productCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $productCommit -ne $env:PRODUCT_REF) { throw 'Product checkout identity mismatch.' }
+          $productTree = (git rev-parse 'HEAD^{tree}').Trim()
+          if ($LASTEXITCODE -ne 0 -or $productTree -ne 'fb3e77c78fa0b7f6eaabac2e0811c2ba1421878b') { throw 'Product tree differs from its frozen review.' }
+          $diagnosticCommit = (git -C (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $diagnosticCommit -ne $env:DIAGNOSTIC_REF) { throw 'Diagnostic checkout identity mismatch.' }
+          New-Item -ItemType Directory -Force nvda-results | Out-Null
+          $productCommit | Out-File nvda-results/source-commit.txt -Encoding utf8
+          [ordered]@{
+            product_commit=$productCommit; product_tree=$productTree; diagnostic_commit=$diagnosticCommit
+            scope='one-off endpoint evaluation; exact separately installed product'
+            external_driver='runner only; excluded from product and artifacts'
+          } | ConvertTo-Json | Out-File nvda-results/source-identity.json -Encoding utf8
+          python -m py_compile tests/ui/native_nvda_research_smoke.py tests/ui/nvda_capture_plugin.py tests/ui/test_nvda_observation_contracts.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Out-File nvda-results/installed-dependencies.json -Encoding utf8
+      - name: Require strict observation identity before real NVDA execution
+        run: |
+          python -I -B scripts/ci_check.py --installed tests/ui/test_nvda_observation_contracts.py 2>&1 | Tee-Object nvda-results/observation-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the official pinned portable NVDA without changing machine configuration
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '2026.3.2'
+          $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+          $installer = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.2.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $actual = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected -or (Get-Item $installer).Length -ne 70215952) { throw 'NVDA release identity mismatch.' }
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw 'The official NVDA executable signature is not valid.' }
+          $portable = Join-Path $env:RUNNER_TEMP 'resonance-nvda-portable'
+          if (Test-Path $portable) { throw 'The isolated NVDA target must be new.' }
+          $setup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+          if ($setup.ExitCode -ne 0 -or !(Test-Path (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA creation failed.' }
+          [ordered]@{
+            source_url = $url; version = $version; sha256 = $actual; bytes = 70215952
+            authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+            use = 'isolated acceptance runtime; excluded from product distribution'
+          } | ConvertTo-Json | Out-File nvda-results/nvda-runtime.json -Encoding utf8
+          "RESONANCE_NVDA_ROOT=$portable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          foreach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {
+            Start-Service -Name $service -ErrorAction Stop
+          }
+      - name: Evaluate the pinned signed cable only on this fresh disposable runner
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $helper = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/prepare-nvda-evaluation-endpoint.ps1'
+          & $helper -ReportPath (Join-Path (Get-Location) 'nvda-results/endpoint-evaluation.json') -ProductRef $env:PRODUCT_REF -DiagnosticRef $env:DIAGNOSTIC_REF
+      - name: Exercise the explicitly selected NVDA observation scope and native keyboard in both locales
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Network-isolated acceptance requires enabled firewall profiles.' }
+            foreach ($program in @((Get-Command python).Source, (Join-Path $env:RESONANCE_NVDA_ROOT 'nvda.exe'))) {
+              $rule = 'resonance-nvda-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            foreach ($language in @('en', 'uk')) {
+              python -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            git diff --exit-code HEAD -- .
+            if ($LASTEXITCODE -ne 0) { throw 'The acceptance changed tracked inputs.' }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+          }
+      - name: Bind the actual endpoint and both strict eSpeak observations to their source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $endpoint = Get-Content -LiteralPath nvda-results/endpoint-evaluation.json -Raw | ConvertFrom-Json
+          if ($endpoint.status -ne 'PASS' -or $endpoint.product_commit -ne $env:PRODUCT_REF -or $endpoint.diagnostic_commit -ne $env:DIAGNOSTIC_REF) { throw 'Endpoint evidence does not belong to this evaluation.' }
+          foreach ($language in @('en', 'uk')) {
+            $observed = Get-Content -LiteralPath "nvda-results/$language/result.json" -Raw | ConvertFrom-Json
+            if ($observed.status -ne 'PASS' -or $observed.ui_language -ne $language -or
+                $observed.speech_output -ne 'espeak' -or $observed.requested_synth -ne 'espeak' -or
+                $observed.nvda.synth -ne 'espeak' -or $null -ne $observed.source_override -or
+                $observed.speech_event_count -le 0) { throw 'Both unchanged native probes must observe the real selected eSpeak driver.' }
+          }
+          [ordered]@{
+            status='PASS'; product_commit=$env:PRODUCT_REF; diagnostic_commit=$env:DIAGNOSTIC_REF
+            scope='one-off endpoint evaluation and installed native keyboard/NVDA synthesizer-input observation'
+            locales=@('en','uk'); requested_synth='espeak'; source_override=$false
+            manual_listening='NOT_RUN'; physical_audio='NOT_RUN'
+            ongoing_driver_license='NOT_ESTABLISHED'; driver_in_product=$false
+          } | ConvertTo-Json | Out-File nvda-results/endpoint-nvda-qualification.json -Encoding utf8
+      - name: Expose bounded isolated native diagnostics
+        if: always()
+        run: |
+          foreach ($language in @('en', 'uk')) {
+            foreach ($relative in @('result.json', 'nvda.log', 'profile/resonance-speech.jsonl')) {
+              $diagnostic = Join-Path "nvda-results/$language" $relative
+              if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
+                [ordered]@{
+                  language = $language
+                  observation = $env:NVDA_SPEECH_OUTPUT
+                  diagnostic = $relative
+                  tail = @(Get-Content -LiteralPath $diagnostic -Tail 100)
+                } | ConvertTo-Json -Depth 4
+              }
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-nvda-endpoint-evaluation-${{ env.PRODUCT_REF }}-${{ github.sha }}
+          path: |
+            product/carr-library/nvda-results/*.txt
+            product/carr-library/nvda-results/*.json
+            product/carr-library/nvda-results/*/result.json
+            product/carr-library/nvda-results/*/nvda.log
+            product/carr-library/nvda-results/*/profile/resonance-speech.jsonl
+          if-no-files-found: error
+          retention-days: 7
