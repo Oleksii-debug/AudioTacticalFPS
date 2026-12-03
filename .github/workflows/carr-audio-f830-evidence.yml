@@ -1,0 +1,297 @@
+name: Inspect retained cancelled f830 audio acceptance
+
+on:
+  push:
+    branches: [evidence/audio-f830-cancelled-20261203]
+    paths: [.github/workflows/carr-audio-f830-evidence.yml]
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: audio-f830-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect-existing-evidence:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      EVIDENCE_ROOT: ${{ runner.temp }}/audio-f830-observation
+    steps:
+      - name: Verify original run and artifact identities and read bounded terminal log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, ssl, time, urllib.error, urllib.parse, urllib.request
+          root = pathlib.Path(os.environ["EVIDENCE_ROOT"])
+          root.mkdir()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+          context.load_default_certs()
+          opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=context))
+          token = os.environ.pop("GH_TOKEN")
+          base = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/"
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "Accept-Encoding": "identity"}
+          def read(suffix):
+              req = urllib.request.Request(base + suffix, headers=headers)
+              with opener.open(req, timeout=30) as response:
+                  assert response.status == 200
+                  raw = response.read(512 * 1024 + 1)
+              assert len(raw) <= 512 * 1024
+              return json.loads(raw)
+          run = read("actions/runs/47113372124")
+          assert run["id"] == 47113372124 and run["head_sha"] == "f830e918fd35f9161ceb8db529171049be232e6a"
+          assert run["head_branch"] == "qualification/audio-e6-fixtures-20261203"
+          assert run["status"] == "completed" and run["conclusion"] == "cancelled"
+          job = read("actions/jobs/144277746239")
+          assert job["id"] == 144277746239 and job["run_id"] == run["id"]
+          assert job["head_sha"] == run["head_sha"] and job["status"] == "completed" and job["conclusion"] == "cancelled"
+          artifact = read("actions/artifacts/15733843474")
+          assert artifact["id"] == 15733843474 and artifact["expired"] is False
+          assert artifact["name"] == "carr-audio-f830e918fd35f9161ceb8db529171049be232e6a-1"
+          assert artifact["size_in_bytes"] == 79969
+          assert artifact["digest"] == "sha256:c6d6aa43ff777df8e6af293acbd60a20bfb21ad5e7ddff5cdcedc4f47964dd3e"
+          assert artifact["workflow_run"]["id"] == run["id"] and artifact["workflow_run"]["head_sha"] == run["head_sha"]
+          report = {"source_run": run["id"], "source_job": job["id"], "source_commit": run["head_sha"],
+                    "source_conclusion": run["conclusion"], "job_started_at": job["started_at"],
+                    "job_completed_at": job["completed_at"],
+                    "job_steps": [{k: s.get(k) for k in ("name", "number", "status", "conclusion", "started_at", "completed_at")}
+                                  for s in job["steps"]],
+                    "artifact": {k: artifact[k] for k in ("id", "name", "size_in_bytes", "digest")},
+                    "primary_log": {"status": "NOT_READ"}}
+          check = urllib.parse.urlsplit(job.get("check_run_url", ""))
+          prefix = "/repos/Oleksii-debug/AudioTacticalFPS/check-runs/"
+          if check.scheme == "https" and check.netloc == "api.github.com" and check.path.startswith(prefix):
+              check_id = check.path.removeprefix(prefix)
+              if check_id.isdecimal() and not check.query:
+                  try:
+                      value = read("check-runs/" + check_id)
+                      annotations = read("check-runs/" + check_id + "/annotations?per_page=100")
+                      report["check_result"] = {"id": value["id"], "conclusion": value.get("conclusion"),
+                                                "output": value.get("output"), "annotations": annotations}
+                  except Exception as error:
+                      report["check_result"] = {"status": "UNAVAILABLE", "error_type": type(error).__name__}
+          def download_binary(suffix, filename, limit, *, expected_size=None, expected_hash=None):
+              request = urllib.request.Request(base + suffix, headers=headers)
+              deadline = time.monotonic() + 120
+              response = None
+              destinations = []
+              for attempt in range(4):
+                  try:
+                      response = opener.open(request, timeout=30)
+                      break
+                  except urllib.error.HTTPError as error:
+                      if error.code not in (301, 302, 303, 307, 308):
+                          raise
+                      location = urllib.parse.urljoin(request.full_url, error.headers["Location"])
+                      parsed = urllib.parse.urlsplit(location)
+                      host = parsed.hostname or ""
+                      permitted = (host in ("pipelines.actions.githubusercontent.com", "results-receiver.actions.githubusercontent.com")
+                                   or re.fullmatch(r"productionresultssa\d+\.blob\.core\.windows\.net", host))
+                      assert parsed.scheme == "https" and permitted and parsed.port in (None, 443)
+                      assert parsed.username is None and parsed.password is None and not parsed.fragment
+                      destinations.append({"status": error.code, "host": host})
+                      request = urllib.request.Request(location, headers={"Accept-Encoding": "identity"})
+              assert response is not None, "Evidence redirect limit exceeded"
+              checksum, total = hashlib.sha256(), 0
+              with response, (root / filename).open("xb") as stream:
+                  assert response.status == 200
+                  while True:
+                      assert time.monotonic() <= deadline, "Evidence read deadline exceeded"
+                      block = response.read(1024 * 1024)
+                      if not block:
+                          break
+                      total += len(block)
+                      assert total <= limit, "Known evidence exceeds observation bound"
+                      stream.write(block)
+                      checksum.update(block)
+              assert total > 0
+              if expected_size is not None:
+                  assert total == expected_size, "Original archive byte count differs"
+              if expected_hash is not None:
+                  assert checksum.hexdigest() == expected_hash, "Original archive SHA256 differs"
+              return {"status": "DOWNLOADED", "bytes": total, "sha256": checksum.hexdigest(),
+                      "redirect_hosts": destinations}
+          report["artifact_raw_bytes"] = download_binary(
+              "actions/artifacts/15733843474/zip", "source-artifact.zip", 79969,
+              expected_size=79969, expected_hash="c6d6aa43ff777df8e6af293acbd60a20bfb21ad5e7ddff5cdcedc4f47964dd3e")
+          try:
+              report["primary_log"] = download_binary("actions/jobs/144277746239/logs", "source-job.log", 64 * 1024 * 1024)
+          except Exception as error:
+              report["primary_log"] = {"status": "UNAVAILABLE", "error_type": type(error).__name__,
+                                        "signed_url_and_token": "NOT_PRINTED"}
+          (root / "source-metadata.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({"source_run": run["id"], "source_job": job["id"], "source_commit": run["head_sha"],
+                            "artifact": report["artifact"], "artifact_raw_bytes": report["artifact_raw_bytes"], "primary_log": report["primary_log"]}, sort_keys=True))
+          PY
+
+      - name: Observe original JUnit, exact last-case markers and bounded cancellation context
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, collections, hashlib, io, json, os, pathlib, re, stat, zipfile, xml.etree.ElementTree as ET
+          root = pathlib.Path(os.environ["EVIDENCE_ROOT"]).absolute()
+          meta = json.loads((root / "source-metadata.json").read_bytes())
+          def read_regular(path, limit):
+              for parent in reversed(path.parents):
+                  assert stat.S_ISDIR(parent.lstat().st_mode), "Linked evidence ancestor"
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert 0 < before.st_size <= limit
+              with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+                  actual = os.fstat(stream.fileno())
+                  assert (actual.st_dev, actual.st_ino, actual.st_size) == (before.st_dev, before.st_ino, before.st_size)
+                  raw = stream.read(limit + 1)
+                  after = os.fstat(stream.fileno())
+                  assert len(raw) == before.st_size and (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)
+              assert path.lstat().st_ino == before.st_ino
+              return raw
+          report = {"schema": "resonance-cancelled-audio-source-observation/1", "source": meta,
+                    "scope": "READ_ONLY_ORIGINAL_EVIDENCE_NO_TEST_EXECUTION",
+                    "original_cancelled_job_is_not_green": True, "artifact_inventory": [], "progress": {}, "junit": {}}
+          archive_bytes = read_regular(root / "source-artifact.zip", 79969)
+          assert len(archive_bytes) == 79969
+          assert hashlib.sha256(archive_bytes).hexdigest() == "c6d6aa43ff777df8e6af293acbd60a20bfb21ad5e7ddff5cdcedc4f47964dd3e"
+          archive = zipfile.ZipFile(io.BytesIO(archive_bytes))
+          members = archive.infolist()
+          assert 0 < len(members) <= 1024
+          assert sum(member.file_size for member in members) <= 128 * 1024 * 1024
+          entries = {}
+          folded = set()
+          for member in members:
+              name = member.filename
+              assert member.orig_filename == name and "\\" not in name and not name.startswith("/")
+              clean = name[:-1] if member.is_dir() else name
+              parts = clean.split("/")
+              assert clean and all(part not in ("", ".", "..") for part in parts)
+              assert ":" not in name and not any(ord(char) < 32 for char in name)
+              assert name.casefold() not in folded and not (member.flag_bits & 1)
+              folded.add(name.casefold())
+              kind = stat.S_IFMT(member.external_attr >> 16)
+              assert kind in (0, stat.S_IFREG, stat.S_IFDIR), "Linked or special ZIP member"
+              entries[name] = member
+              report["artifact_inventory"].append({"path": name, "bytes": member.file_size})
+          def read_member(name, limit):
+              info = entries[name]
+              assert not info.is_dir() and 0 < info.file_size <= limit
+              with archive.open(info, "r") as stream:
+                  raw = stream.read(limit + 1)
+              assert len(raw) == info.file_size
+              return raw
+          for name in ("audio-source-last-start.txt", "audio-source-last-end.txt"):
+              if name in entries:
+                  raw = read_member(name, 4096)
+                  report["progress"][name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+                                              "text": raw.decode("utf-8-sig"), "base64": base64.b64encode(raw).decode("ascii")}
+              else:
+                  report["progress"][name] = {"status": "ABSENT"}
+          if "audio-source.xml" in entries:
+              raw = read_member("audio-source.xml", 32 * 1024 * 1024)
+              assert b"<!DOCTYPE" not in raw.upper() and b"<!ENTITY" not in raw.upper()
+              document = ET.fromstring(raw)
+              cases = list(document.iter("testcase"))
+              modules = collections.defaultdict(lambda: collections.Counter())
+              failures = []
+              for case in cases:
+                  classname = case.attrib.get("classname", "")
+                  match = re.match(r"^(tests(?:\.[^.]+)*?\.test_[^.]+)", classname)
+                  module = match.group(1).replace(".", "/") + ".py" if match else classname
+                  outcome = "passed"
+                  found = None
+                  for kind in ("failure", "error", "skipped"):
+                      found = case.find(kind)
+                      if found is not None:
+                          outcome = {"failure": "failed", "error": "errors", "skipped": "skipped"}[kind]
+                          break
+                  modules[module][outcome] += 1
+                  if outcome != "passed":
+                      assert len(failures) < 500
+                      failures.append({"module": module, "name": case.attrib.get("name", "")[:2048],
+                                       "outcome": outcome, "message": (found.attrib.get("message", ""))[:3000],
+                                       "trace": (found.text or "")[:6000]})
+              report["junit"] = {"status": "ORIGINAL_XML_PARSED", "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+                                 "testcase_elements": len(cases), "declared_suites": [s.attrib for s in document.iter("testsuite")],
+                                 "module_counts": dict(sorted(modules.items())), "nonpassing_cases": failures,
+                                 "complete_collected_inventory": "NOT_INFERRED_FROM_INTERRUPTED_RUN"}
+          else:
+              report["junit"] = {"status": "ABSENT_IN_CANCELLED_RUN"}
+          if meta["primary_log"]["status"] == "DOWNLOADED":
+              raw = read_regular(root / "source-job.log", 64 * 1024 * 1024)
+              assert len(raw) == meta["primary_log"]["bytes"] and hashlib.sha256(raw).hexdigest() == meta["primary_log"]["sha256"]
+              text = raw.decode("utf-8")
+              lines = text.splitlines()
+              started = {}
+              ended = {}
+              outcomes = collections.defaultdict(lambda: collections.Counter())
+              failure_lines = []
+              cancellation = collections.deque(maxlen=80)
+              timeout_contexts = collections.deque(maxlen=4)
+              last_markers = collections.deque(maxlen=12)
+              collected = []
+              active = False
+              duplicate_starts = 0
+              for index, original in enumerate(lines):
+                  line = re.sub(r"^\d{4}-\d\d-\d\dT[0-9:.]+Z ", "", original)
+                  match = re.match(r"CASE_START (\d+) (.+)$", line)
+                  if match:
+                      active = True
+                      number = int(match.group(1))
+                      duplicate_starts += int(number in started)
+                      started[number] = match.group(2)
+                      last_markers.append({"line": index + 1, "original": original[:2048]})
+                  match = re.match(r"CASE_END (\d+) ([0-9.]+)s$", line)
+                  if match:
+                      ended[int(match.group(1))] = float(match.group(2))
+                      last_markers.append({"line": index + 1, "original": original[:2048]})
+                  match = re.search(r"collected (\d+) items", line)
+                  if match:
+                      collected.append(int(match.group(1)))
+                  if active:
+                      match = re.match(r"(tests/[^:\s]+\.py)::.*\s(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)(?:\s+\[[^]]+\])?\s*$", line)
+                      if match:
+                          outcomes[match.group(1)][match.group(2)] += 1
+                          if match.group(2) != "PASSED":
+                              assert len(failure_lines) < 500
+                              failure_lines.append({"line": index + 1, "text": original[:3000]})
+                  if re.match(r"Timeout \(", line):
+                      timeout_contexts.append({"line": index + 1, "context": "\n".join(lines[index:index + 100])[:16384]})
+                  if (not line.startswith(("tests/", "CASE_START ", "CASE_END "))
+                          and re.search(r"(job.*(?:exceeded|maximum)|timed out|operation was cancel|cancelled|canceled|Timeout \()", line, re.I)):
+                      cancellation.append({"line": index + 1, "text": original[:3000]})
+              start_counts = collections.Counter(node.split("::", 1)[0] for node in started.values())
+              end_counts = collections.Counter(started[number].split("::", 1)[0] for number in ended if number in started)
+              report["log_observation"] = {
+                  "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "line_count": len(lines),
+                  "collected_counts": collected, "unique_case_starts": len(started), "unique_case_ends": len(ended),
+                  "duplicate_start_markers": duplicate_starts,
+                  "last_markers": list(last_markers), "unended": [{"case": n, "node": node} for n, node in started.items() if n not in ended][-20:],
+                  "per_module_observed_starts": dict(sorted(start_counts.items())),
+                  "per_module_observed_ends": dict(sorted(end_counts.items())),
+                  "per_module_observed_outcomes": dict(sorted(outcomes.items())),
+                  "nonpassing_result_lines": failure_lines, "cancellation_or_timeout_lines": list(cancellation),
+                  "last_timeout_trace_contexts": list(timeout_contexts),
+                  "tail_last_16384_characters": text[-16384:],
+                  "coverage_warning": "Observed progress/outcomes only; module completeness and remaining scopes require exact collection/accepted-suite comparison."
+              }
+          raw = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8")
+          assert len(raw) <= 2 * 1024 * 1024
+          print("AUDIO_OBSERVATION_BYTES=" + str(len(raw)))
+          print("AUDIO_OBSERVATION_SHA256=" + hashlib.sha256(raw).hexdigest())
+          encoded = base64.b64encode(raw).decode("ascii")
+          for index, offset in enumerate(range(0, len(encoded), 16384)):
+              print("AUDIO_OBSERVATION_BASE64_" + str(index) + "=" + encoded[offset:offset + 16384])
+          print("AUDIO_OBSERVATION_BASE64_END")
+          print(json.dumps({"source_run": 47113372124, "source_job": 144277746239,
+                            "source_conclusion": "CANCELLED", "junit_status": report["junit"]["status"],
+                            "log_observation": "AVAILABLE" if "log_observation" in report else "UNAVAILABLE",
+                            "no_tests_executed": True}, sort_keys=True))
+          PY
