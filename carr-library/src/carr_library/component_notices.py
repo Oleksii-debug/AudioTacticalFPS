@@ -18,6 +18,13 @@ MAX_DOCUMENTS = 512
 _METADATA = frozenset({'runtime-sbom.cdx.json', 'application-source.json',
                        'python-provenance.json', 'spelling-component.json'})
 _NOTICE_ROOTS = frozenset({'notices', 'runtime', 'models', 'ocr', 'native-runtime', 'audio-runtime'})
+# Exact original filenames in the sealed OCR license tree, not general suffixes.
+_OCR_LICENSE_NAMES = frozenset({'copying.gplv3', 'copying.gplv2', 'copying.lgplv2.1',
+                                'copying.0bsd', 'copying.lib', 'copying.runtime', 'license.lib'})
+_OCR_NOTICE_PATHS = frozenset({
+    'ocr/licenses/JBIGKIT_GRANT.txt',
+    'ocr/licenses/mingw-w64-ucrt-x86_64-libjpeg-turbo/libjpeg-turbo/README.ijg',
+})
 
 
 @dataclass(frozen=True)
@@ -47,13 +54,15 @@ def _notice_path(name):
         raise ValueError('Invalid component notice path.')
     for part in path.parts:
         component(part)
-    if name in _METADATA:
+    if name in _METADATA or name in _OCR_NOTICE_PATHS:
         return True
     if len(path.parts) < 2 or path.parts[0] not in _NOTICE_ROOTS:
         return False
     # Inspect only text supplied with the bundle, never binaries, archives,
     # models, application scripts or arbitrary files beside the installation.
-    text = path.suffix.casefold() in ('.txt', '.md', '.rst', '.json') or not path.suffix
+    text = (path.suffix.casefold() in ('.txt', '.md', '.rst', '.json') or not path.suffix
+            or (path.parts[:2] == ('ocr', 'licenses')
+                and path.name.casefold() in _OCR_LICENSE_NAMES))
     label = path.name.upper()
     return text and (path.parts[0] == 'notices'
                      or any(token in label for token in ('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'COPYRIGHT')))

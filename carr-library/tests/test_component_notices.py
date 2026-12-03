@@ -2,11 +2,17 @@
 from hashlib import sha256
 import json
 import os
+from pathlib import Path
 
 import pytest
 
 from carr_library import __version__
 from carr_library import component_notices as notices
+
+
+OCR_GRANT = 'ocr/licenses/JBIGKIT_GRANT.txt'
+OCR_IJG = 'ocr/licenses/mingw-w64-ucrt-x86_64-libjpeg-turbo/libjpeg-turbo/README.ijg'
+NOTICE_NAMES = ['notices/LICENSE.txt', 'ocr/licenses/COPYING.LIB', OCR_GRANT, OCR_IJG]
 
 
 @pytest.fixture
@@ -64,15 +70,50 @@ def test_original_text_and_metadata_are_captured_without_opening_runtime_payload
     assert (root / 'notices/wheels/component-LICENSE.txt').read_bytes() == b'\xef\xbb\xbf' + supplied
 
 
+def test_all_locked_ocr_license_names_preserve_original_text_and_identity(bundle):
+    # Read only the existing lock's path inventory. These are authored fixture
+    # bytes, not copied license text or an assembled-package acceptance claim.
+    source = Path(__file__).resolve().parents[1] / 'packaging/windows-ocr.lock.json'
+    lock = json.loads(source.read_text(encoding='utf-8'))
+    names = {'ocr/' + name for name in lock['manifest']['files']
+             if name.startswith('licenses/') and Path(name).name.upper().startswith(
+                 ('COPYING', 'LICENSE', 'LICENCE', 'NOTICE', 'COPYRIGHT'))}
+    assert len(names) == 55
+    # Both additional terms carriers are already sealed in the same OCR lock.
+    assert {OCR_GRANT[4:], OCR_IJG[4:]} <= set(lock['manifest']['files'])
+    names.update((OCR_GRANT, OCR_IJG))
+    supplied = {name: ('Fixture only — Україна\n' + name + '\nClose {value}\n').encode('utf-8')
+                for name in names}
+    excluded = {
+        'ocr/licenses/COPYING.exe': b'not a notice',
+        'ocr/licenses/LICENSE.LIB.dll': b'not a notice',
+        'ocr/licenses/payload.LIB': b'not a known license filename',
+        'ocr/engine/COPYING.LIB': b'outside the sealed OCR license subtree',
+        'ocr/licenses/OTHER_GRANT.txt': b'not an exact preserved notice path',
+        'ocr/licenses/other/README.ijg': b'not an exact preserved notice path',
+        'ocr/licenses/JBIGKIT_GRANT.txt.exe': b'not a notice',
+    }
+    seal, _ = bundle
+    root, _ = seal({**supplied, **excluded})
+    catalog = notices.read_notices()
+    assert {document.path for document in catalog.documents} == names
+    for document in catalog.documents:
+        raw = supplied[document.path]
+        assert document.text == raw.decode('utf-8')
+        assert document.sha256 == sha256(raw).hexdigest()
+        assert (root / document.path).read_bytes() == raw
+
+
 def test_source_installation_has_version_without_invented_notices(tmp_path, monkeypatch):
     monkeypatch.setattr(notices, 'program_directories', lambda: (tmp_path,))
     assert notices.read_notices() == notices.NoticeCatalog(__version__, None, ())
 
 
-def test_changed_notice_is_not_displayed_as_inventory_text(bundle):
+@pytest.mark.parametrize('name', NOTICE_NAMES)
+def test_changed_notice_is_not_displayed_as_inventory_text(bundle, name):
     seal, _ = bundle
-    root, _ = seal({'notices/LICENSE.txt': b'original'})
-    (root / 'notices/LICENSE.txt').write_bytes(b'changed!')
+    root, _ = seal({name: b'original'})
+    (root / name).write_bytes(b'changed!')
     with pytest.raises(ValueError, match='differs'):
         notices.read_notices()
 
@@ -114,18 +155,24 @@ def test_case_aliases_and_multiple_bundle_roots_are_not_guessed(bundle, monkeypa
         notices.read_notices()
 
 
-def test_linked_notice_is_not_followed(bundle):
+@pytest.mark.parametrize('name', NOTICE_NAMES)
+def test_linked_notice_is_not_followed(bundle, name):
     seal, _ = bundle
-    root, _ = seal({'notices/LICENSE.txt': b'original'})
-    os.link(root / 'notices/LICENSE.txt', root / 'alias')
+    root, _ = seal({name: b'original'})
+    os.link(root / name, root / 'alias')
     with pytest.raises(ValueError, match='unlinked'):
         notices.read_notices()
 
 
 @pytest.mark.parametrize('budget', ['MAX_DOCUMENT', 'MAX_TOTAL', 'MAX_DOCUMENTS'])
-def test_notice_budgets_are_enforced_before_returning_a_partial_catalog(bundle, monkeypatch, budget):
+@pytest.mark.parametrize('names', [
+    ('notices/first.txt', 'notices/second.txt'),
+    ('ocr/licenses/COPYING.GPLv3', 'ocr/licenses/LICENSE.LIB'),
+    (OCR_GRANT, OCR_IJG),
+])
+def test_notice_budgets_are_enforced_before_returning_a_partial_catalog(bundle, monkeypatch, budget, names):
     seal, _ = bundle
-    seal({'notices/first.txt': b'12345', 'notices/second.txt': b'67890'})
+    seal({names[0]: b'12345', names[1]: b'67890'})
     monkeypatch.setattr(notices, budget, 1 if budget == 'MAX_DOCUMENTS' else 6)
     if budget == 'MAX_DOCUMENT':
         monkeypatch.setattr(notices, budget, 4)
@@ -134,9 +181,10 @@ def test_notice_budgets_are_enforced_before_returning_a_partial_catalog(bundle, 
 
 
 @pytest.mark.parametrize('body', [b'\xff', b'terms\x00hidden'])
-def test_nontext_notice_is_rejected(bundle, body):
+@pytest.mark.parametrize('name', NOTICE_NAMES)
+def test_nontext_notice_is_rejected(bundle, body, name):
     seal, _ = bundle
-    seal({'notices/LICENSE.txt': body})
+    seal({name: body})
     with pytest.raises(ValueError):
         notices.read_notices()
 
