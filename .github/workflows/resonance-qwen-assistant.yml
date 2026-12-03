@@ -1,5 +1,5 @@
 name: Actual local Qwen assistant cold-model completion
-run-name: Actual assistant stock Qwen / APP48dbc / ${{ github.sha }}
+run-name: Actual assistant stock Qwen / APPe4905 / ${{ github.sha }}
 on:
   push:
     branches: [resonance/qwen-assistant-literal-20261203-764ac38]
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Oleksii-debug/AudioTacticalFPS
-          ref: 48dbc79bbd5cb8ae79513b3678086cc226e58217
+          ref: e4905c260faa22f62659af9239d83ed93b44ef67
           path: application
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,8 +62,8 @@ jobs:
           import ast, hashlib, json, pathlib, subprocess, sys
           root = pathlib.Path(sys.argv[1]).resolve(strict=True)
           qualification, application = root/'qualification', root/'application'
-          app = '48dbc79bbd5cb8ae79513b3678086cc226e58217'
-          tree = '5aee5fec65b968a431dadbba0e6afad493983634'
+          app = 'e4905c260faa22f62659af9239d83ed93b44ef67'
+          tree = '5167966dfd893c51d7c9815320daf45313585af6'
           def git(path, *args):
               return subprocess.check_output(['git','--no-replace-objects','-C',str(path),*args],timeout=20)
           assert git(application,'rev-parse','HEAD').decode().strip() == app
