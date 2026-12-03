@@ -345,3 +345,172 @@ def test_encoded_recipe_revision(format, title):
     plan = replace(plan_for(title, 0, 22050), output_format=format)
     result = production._chapter_metadata_revision(plan)
     assert result == (2 if format == 'mp3' else 1 if title != 'Title' else None)
+
+
+# Reuse the actual two-chapter local FFmpeg fixture from publication acceptance.
+from tests.audio.test_publication import rendered, _export as export_test_book
+
+
+def test_epub_v2_exact_chapter_navigation_and_smil_graph(rendered, tmp_path, monkeypatch):
+    """Actual exported archive; corrupt only XML hierarchy, not PCM or receipts."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-structure.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    assert len(tone.calls) == 2
+    ns = '{' + publishing.XHTML + '}'
+    smil = '{' + publishing.SMIL + '}'
+    textref = '{' + publishing.OPS + '}textref'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('EPUB/nav.xhtml', 'missing-chapter'),
+        ('EPUB/nav.xhtml', 'reversed-chapters'),
+        ('EPUB/nav.xhtml', 'missing-toc'),
+        ('EPUB/overlay.smil', 'nested-sequence'),
+        ('EPUB/overlay.smil', 'wrong-textref'),
+        ('EPUB/overlay.smil', 'wrong-par-id'),
+        ('EPUB/content.xhtml', 'moved-interval'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    if fault in ('missing-chapter', 'reversed-chapters', 'missing-toc'):
+                        body = root.find(ns + 'body')
+                        nav = body.find(ns + 'nav')
+                        listing = nav.find(ns + 'ol')
+                        assert len(listing) >= 3
+                        if fault == 'missing-chapter':
+                            listing.remove(listing[0])
+                        elif fault == 'reversed-chapters':
+                            first = listing[0]
+                            listing.remove(first)
+                            listing.insert(1, first)
+                        else:
+                            body.remove(nav)
+                    elif fault in ('nested-sequence', 'wrong-textref', 'wrong-par-id'):
+                        body = root.find(smil + 'body')
+                        assert len(body) >= 2
+                        if fault == 'nested-sequence':
+                            second = body[1]
+                            body.remove(second)
+                            body[0].append(second)
+                        elif fault == 'wrong-textref':
+                            body[0].set(textref, body[1].get(textref))
+                        else:
+                            body[0][0].set('id', 'wrong-interval')
+                    else:
+                        body = root.find(ns + 'body')
+                        first, second = body.findall(ns + 'section')[:2]
+                        paragraph = next(p for p in first.findall(ns + 'p')
+                                         if any(span.get('id') for span in p.iter(ns + 'span')))
+                        first.remove(paragraph)
+                        second.insert(1, paragraph)
+                    raw = ET.tostring(root, encoding='utf-8', xml_declaration=True)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        # The previous verifier is exactly the current path with the new
+        # v2 structural check removed. Prove the old false acceptance on disk.
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_structure', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted
+        with pytest.raises(ValueError, match='EPUB (navigation|overlay|chapter) structure'):
+            publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('count', [1, 64, 4096])
+def test_daisy_chapter_targets_single_pass(count):
+    from carr_library.audio.daisy import _chapter_targets
+
+    class Counted(list):
+        visits = 0
+
+        def __iter__(self):
+            for row in super().__iter__():
+                self.visits += 1
+                yield row
+
+    chapters = [{'id': f'chapter-{i}', 'title': f'Розділ {i}'} for i in range(count)]
+    rows = Counted({'chapter': ch['id'], 'id': f'line-{i}-{j}'}
+                   for i, ch in enumerate(chapters) for j in range(2))
+    checks = []
+    actual = _chapter_targets({'title': 'Книга', 'chapters': chapters}, rows,
+                              lambda: checks.append(True))
+    assert actual == [('title', 'Книга', 'heading')] + [
+        (ch['id'], ch['title'], f'par-line-{i}-0') for i, ch in enumerate(chapters)]
+    assert rows.visits == 2 * count
+    assert len(checks) == 3 * count
+
+
+@pytest.mark.parametrize('stop_at', [1, 100, 8193, 9000])
+def test_daisy_chapter_target_cancellation(stop_at):
+    from carr_library.audio.daisy import _chapter_targets, AudioCancelled
+
+    chapters = [{'id': f'chapter-{i}', 'title': str(i)} for i in range(4096)]
+    rows = [{'chapter': ch['id'], 'id': f'line-{i}-{j}'}
+            for i, ch in enumerate(chapters) for j in range(2)]
+    checks = 0
+
+    def check():
+        nonlocal checks
+        checks += 1
+        if checks == stop_at:
+            raise AudioCancelled('cancelled')
+
+    with pytest.raises(AudioCancelled):
+        _chapter_targets({'title': 'Book', 'chapters': chapters}, rows, check)
+    assert checks == stop_at
+
+
+@pytest.mark.parametrize('rows,chapters,message', [
+    ([{'id': 'line-1'}], [{'id': 'chapter-1', 'title': 'One'}], 'interval chapter'),
+    ([{'id': 'line-1', 'chapter': []}], [{'id': 'chapter-1', 'title': 'One'}], 'interval chapter'),
+    ([{'id': 'line-1', 'chapter': 'chapter-1'}], [{'id': 'chapter-2', 'title': 'Two'}], 'no measured audio target'),
+    ([{'id': 'line-1', 'chapter': 'chapter-1'}], [None], 'chapter provenance'),
+])
+def test_daisy_chapter_target_invalid_provenance(rows, chapters, message):
+    from carr_library.audio.daisy import _chapter_targets
+    with pytest.raises(ValueError, match=message):
+        _chapter_targets({'title': 'Book', 'chapters': chapters}, rows, lambda: None)
+
+
+def test_daisy_real_archive_cancel_during_chapter_target_index(rendered, tmp_path, monkeypatch):
+    from carr_library.audio import daisy
+    _, _, tone, service, result = rendered
+    output = tmp_path / 'daisy-chapter-index.zip'
+    export_test_book(service, result, output, kind='daisy')
+    accepted = daisy.inspect_daisy(output)
+    original_hash = sha256(output.read_bytes()).hexdigest()
+    original_index = daisy._chapter_targets
+    stop = False
+    checks = 0
+
+    def injected(provenance, intervals, check):
+        def stop_inside_index():
+            nonlocal stop, checks
+            checks += 1
+            if checks == 2:
+                stop = True
+            check()
+        return original_index(provenance, intervals, stop_inside_index)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(daisy, '_chapter_targets', injected)
+        with pytest.raises(daisy.AudioCancelled):
+            daisy.inspect_daisy(output, cancelled=lambda: stop)
+    assert checks == 2
+    assert sha256(output.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(output) == accepted
+    assert len(tone.calls) == 2

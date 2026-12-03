@@ -143,6 +143,27 @@ def parts(project, timeline, provenance, language, creator, publisher, check):
         'styles.css': CSS, 'provenance.json': encode(provenance)}
 
 
+def _chapter_targets(provenance, intervals, check):
+    """Index the first measured interval once; keep cancellation responsive."""
+    first_by_chapter = {}
+    for row in intervals:
+        check()
+        chapter = row.get('chapter')
+        if not isinstance(chapter, str):
+            raise ValueError('Invalid DAISY interval chapter.')
+        first_by_chapter.setdefault(chapter, row['id'])
+    targets = [('title', provenance['title'], 'heading')]
+    for chapter in provenance['chapters']:
+        check()
+        if not isinstance(chapter, dict) or not isinstance(chapter.get('id'), str):
+            raise ValueError('Invalid DAISY chapter provenance.')
+        first = first_by_chapter.get(chapter['id'])
+        if first is None:
+            raise ValueError('DAISY chapter has no measured audio target.')
+        targets.append((chapter['id'], chapter['title'], 'par-' + first))
+    return targets
+
+
 def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
     """Validate this producer's exact bounded profile; never fetch DTD/resources."""
     path = local_path(path, exists=True)
@@ -296,15 +317,11 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
         if len(metadata) != len(metadata_nodes) or any(metadata.get(key) != value for key, value in required.items()):
             raise ValueError('DAISY navigation metadata differs from its publication provenance.')
         navigation = ncc.find(ns + 'body')
-        targets = [('title', provenance['title'], 'heading')]
-        for chapter in provenance['chapters']:
-            first = next((row for row in intervals if row['chapter'] == chapter['id']), None)
-            if first is None:
-                raise ValueError('DAISY chapter has no measured audio target.')
-            targets.append((chapter['id'], chapter['title'], 'par-' + first['id']))
+        targets = _chapter_targets(provenance, intervals, check)
         if navigation is None or len(navigation) != len(targets):
             raise ValueError('DAISY chapter navigation is incomplete.')
         for index, (node, (identity, label, interval)) in enumerate(zip(navigation, targets)):
+            check()
             link = node.find(ns + 'a')
             if (node.tag != ns + ('h1' if index == 0 else 'h2') or node.get('id') != identity
                     or link is None or len(node) != 1 or ''.join(link.itertext()) != label

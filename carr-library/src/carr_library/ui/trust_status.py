@@ -7,6 +7,7 @@ from ..security.controller import TrustController, release_text
 from ..security.refresh import IdleRenewalHost
 from .command_registry import CommandSpec
 from .keyboard_settings import register_menu_command
+from .pdfium_credits import CAPTION as PDFIUM_CREDITS_CAPTION, show_pdfium_credits
 
 
 class GrantReviewDialog(wx.Dialog):
@@ -175,6 +176,15 @@ def install_trust_actions(frame):
     frame.Bind(wx.EVT_MENU, lambda event: show_trust_status(frame), item)
     register_menu_command(frame, CommandSpec('delivery.trust_status',
                           'License and signed updates', 'main', ''), item)
+    # Third-party credits are available independently of any entitlement,
+    # credential lookup, renewal or network connection.
+    credits = menu_bar.GetMenu(help_index).Append(wx.ID_ANY, PDFIUM_CREDITS_CAPTION)
+    def open_credits(event):
+        from .desktop_app import show_text
+        show_pdfium_credits(frame, show_text)
+    frame.Bind(wx.EVT_MENU, open_credits, credits)
+    register_menu_command(frame, CommandSpec('delivery.pdfium_credits',
+                          PDFIUM_CREDITS_CAPTION, 'main', ''), credits)
     frame._trust_actions_installed = True
     controller = getattr(frame, 'trust_controller', None)
     if controller is None or controller.refresh is None:
