@@ -151,14 +151,31 @@ required before this route may be delivered as ready.
   follow-up changes only that parameter's display IDs, retaining its bytes and
   assertions. Subsequent owned-TCP and installed-wheel steps were skipped.
   New setup/UI/quality-gate cases remain unexecuted at this record.
-- Actual model inference and linguistic acceptance: `NOT_RUN` at this record.
-  Original diagnostic run `47017061630` remains preserved. The active-pool
-  alternative is run `47029565614`, source
-  `ecbc12873332cf7e85e74fb38abcb243533bb2f5`, with an exact identical
+- The Linux sibling job `143958705805` of run `47019908926`, at the
+  same exact source `8766a4d9a563ac91e22aa1f32154c9f931a50a37`, completed
+  successfully on 2026-12-03 at 04:18 UTC. It recorded 377 test executions with
+  zero failures or skips, including source and installed-wheel authenticated
+  TCP and actual Python worker cleanup. The scoped source-contract work is
+  DONE for that recorded Linux revision; this does not close the later
+  stdin/HIP_PATH, setup/UI or Windows gates. Exact scope is recorded below.
+- Original real-model diagnostic `47017061630`, source
+  `b3bfffc2c986236ce2e5ed9a577e509666df6ea0`, completed with failure on
+  2026-12-03 at 03:58:47 UTC. Acquisition, conversion, four strict component
+  suites (538 passes), both direct inference smokes and unchanged-model
+  verification passed. The full application probe then failed during its
+  first EN-to-UK resume phase with the gateway's generic ProviderError.
+  Neither direction produced a complete quality or structured-document packet.
+  This is an incomplete application experiment, not a linguistic verdict.
+  Its original logs are preserved in artifact `15682644385` (411,013 bytes,
+  SHA-256 `8e49859239a3c69bb4556d133f62d654212fcd116e01d680c86a948122dbc59e`).
+  The artifact-only reader `47032422146` is pending; no inferred failure cause
+  or inference-code change is claimed here.
+- The workflow-only alternative remains run `47029565614`, source
+  `ecbc12873332cf7e85e74fb38abcb243533bb2f5`, with the exact original
   carr-library tree `89ee219ea711cf413b1962a7e5f2f4af00c688bc`.
-  Only its workflow runner/evidence exposure changed. The pending model receipt
-  points to this actual alternative run; it remains `NOT_REVIEWED`.
-  These diagnostics remain separate from the synthetic contract results.
+  Its execution remains pending in this record. The pending model receipt
+  points to this alternative and stays `NOT_REVIEWED`. No contract success,
+  direct smoke or incomplete application experiment promotes that verdict.
 - Native Windows user/NVDA acceptance and final model bundle delivery:
   `NOT_RUN`.
 - The earlier MADLAD technical completion remains a linguistic `FAIL`; it is
@@ -167,3 +184,62 @@ required before this route may be delivered as ready.
 Do not promote this candidate or mark the broad translation requirement DONE
 until exact-revision workflow results and independent full-corpus review are
 recorded.
+
+## Exact historical Linux contract closure
+
+This section records job [143958705805](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47019908926/job/143958705805)
+at source `8766a4d9a563ac91e22aa1f32154c9f931a50a37`, using workflow blob
+`158a195ab82c34ceb7f1811aac10708c5bc23d94` on Ubuntu 24.04 / Python 3.11.
+The evidence artifact is `15684951606`, named
+`RES09-owned-translation-contracts-ubuntu-24.04-8766a4d9a563ac91e22aa1f32154c9f931a50a37`,
+239,200 bytes, SHA-256
+`fbe8a9eb0f9ff8efc2195959e1bebf4671fabf8dfe707c58796426b6e2079316`.
+
+| Suite under carr-library/tests | Source passes | Installed-wheel passes |
+| --- | ---: | ---: |
+| assistant/test_translation_worker.py | 49 | 49 |
+| assistant/test_translation.py | 41 | — |
+| assistant/test_translation_advanced.py | 17 | — |
+| assistant/test_translation_local_wire.py | 34 | — |
+| assistant/test_res09_local_header_budget.py | 24 | — |
+| audio/test_engine_profiles.py | 38 | — |
+| audio/test_engine_registry_transaction.py | 12 | — |
+| audio/test_model_inventory.py | 7 | — |
+| ui/test_translation_dialog.py | 16 | — |
+| ui/test_translation_locale.py | 6 | 6 |
+| ui/test_res15_translation_lifecycle.py | 16 | — |
+| assistant/test_translation_runtime.py, explicit loopback | 25 | 25 |
+| test_translation_cli.py | — | 12 |
+| Total test executions | 285 | 92 |
+
+Every listed execution had zero failures and zero skips. Dashes identify suites
+not selected for that installed/source step. The actual TCP tests used
+synthetic inference; they proved same-connection mutual authentication and
+denied missing, wrong or malformed client proofs. The actual fixed Python
+worker handled /languages, cancellation and process-family cleanup before
+resource release, with runtime/registration admission doubled by the test.
+No CTranslate2 model was invoked by these process tests.
+
+| Recorded file | Tested blob |
+| --- | --- |
+| assistant/translation_worker.py | `ebc3cabf6f6f323f624353c6bfaacc41bb674101` |
+| assistant/translation_runtime.py | `03fe26174f642ef1c74ed898857816f18b2c8b97` |
+| providers.py | `3303faf0f166420d4fe27d6ebf3d565e1d9a4b58` |
+| assistant/translation.py | `a8386b90d498e9a042820c0d4c9017cf5c109000` |
+| tests/assistant/test_translation_worker.py | `0c446244256b580ad3ba7eb8d589dde73ec7c1f3` |
+| tests/assistant/test_translation_runtime.py | `5467d0b3ab3d70b84a9c147d2f6a99171e40bf67` |
+
+The full-corpus probe blob at this source was
+`48dfc841f65baae52cedc31f51641d00eeddbe2f`; this contract workflow did
+**not** execute that probe.
+
+A direct source comparison with composed revision
+`f57c6d330053e3bddc8c6c2f5fab196874185533` found all of providers.py and
+assistant/translation.py byte-identical. The worker before main(), including
+inference and the mutual-HMAC HTTP server, and the runtime
+_AuthenticatedTransport class are also byte-identical. The runtime changes
+are the argv-to-read-only-stdin secret channel and HIP_PATH removal; the worker
+main() adds bounded stdin admission. Their new assertions, setup/provisioning,
+direct-library UI, newer full-corpus managed probe and Windows execution are
+outside this historical PASS. No whole-file/current-product PASS is transferred
+across those differences.

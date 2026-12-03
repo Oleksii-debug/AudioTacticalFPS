@@ -53,3 +53,23 @@
 [Квитанція](managed-update-26e-native.json) містить первинний native report, вісім source-підсумків та metadata оригінального artifact `15683522334`: 85 378 байтів, SHA-256 `fc7ec919a6cd1fda1edb4f17132b0dab9542ef1fbea8e7325c7379c7a2a9ae5b`. Прочитано фактичний job log і GitHub metadata; окремий локальний byte-audit ZIP не заявлено.
 
 Прийнято саме core-18 `665acf2→26e`. Цей результат не підміняє приймання повного owner/audio-successor пакета, пізнішого зведеного source або NVDA. Первинні `NOT_RUN`, `NOT_CLAIMED` та `NOT_CONFIGURED` у звіті збережено.
+
+
+## Windows OCR на 26e та Linux owned-translation на 8766
+
+`DONE` — [OCR run 47017606444](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606444), job `143950930011`, source `26e812883ec7062a570c5d9ecd07f6daeac26969`: усі 16 source-модулів (1 390 PASS) і 12 installed-модулів (483 PASS), без помилок і пропусків. Два справжні wxMSW прогони дали 28/26 перевірок, порожні errors та однакові SHA-256 шести модулів. [Квитанція](ocr-26e-windows.json) зберігає первинні звіти, кожний підсумок і metadata artifact `15686100046` (35 696 байтів, SHA-256 `c5990466070d04c0a51fdd6d03c18a2ddd1a1732a96598d51f9e2378f4ab0f5c`). Ці шість вихідних файлів окремо звірені з f57; повний f57 package run, ручне NVDA й OCR accuracy цим записом не прийнято.
+
+`DONE` — [Linux run 47019908926](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47019908926), job `143958705805`, source `8766a4d9a563ac91e22aa1f32154c9f931a50a37`: 285 source та 92 installed виконання без помилок і пропусків, включно з окремими source/installed TCP suite. Перевірено 454 installed Python files. [Квитанція](translation-8766-linux.json) та [точний обсяг](../RES09_OWNED_TRANSLATION_20261203.md) зберігають синтетичну межу inference, справжнє завершення власного Python child та відмінності від нового stdin/setup/UI. Artifact `15684951606`: 239 200 байтів, SHA-256 `fbe8a9eb0f9ff8efc2195959e1bebf4671fabf8dfe707c58796426b6e2079316`.
+
+Повторні source/installed результати не підсумовуються як незалежні функції. Обидва записи спираються на прочитані фактичні logs і GitHub artifact metadata; окремий локальний byte-audit ZIP не заявлено. OPUS direct smoke не замінює завершений application probe або незалежний мовний перегляд; поточна квитанція моделей лишається `NOT_REVIEWED`.
+
+
+## Контракти V3, незалежні формати та setup на 26e
+
+`DONE` — [V3 run 47017606396](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606396): на кожній із Linux і Windows завершилися всі 23 source-модулі (524 PASS), 22 installed-модулі (473 PASS) та 2 numeric-loopback модулі (57 PASS), без помилок і пропусків. [Квитанція](v3-contracts-26e.json) зберігає повні module inventories, обидві ОС, їхні точні журнальні підсумки та окремі original artifacts. Це повторені контексти на source `26e812883ec7062a570c5d9ecd07f6daeac26969`, не сума нових функцій і не current-product model/NVDA verdict.
+
+`DONE` — [audiobook run 47017606542](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606542), job `143950930036`: 13 source і 13 installed boundary cases, три справжні EPUB через EPUBCheck 5.3.0, три DAISY через локальні DTD, з окремими invalid EPUB/XHTML controls. [Квитанція](audiobook-validators-26e.json) містить обидва повні первинні native reports і точну metadata artifact `15684036532`. Використано синтетичний PCM та справжній production/FFmpeg path; слухове приймання, reader interoperability, NVDA й повний DAISY rule set залишаються `NOT_RUN`.
+
+`DONE` — [owner-setup source run 47017606407](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47017606407), job `143950929410`: чотири повні модулі, 110 PASS та окремо 12 subtests. [Квитанція](owner-setup-source-26e.json) виділяє справжній ізольований Windows JobProcess і не переносить його PASS на синтетичні native-composition байти, повний owner install, Unicode shortcut або пізніший source.
+
+Усі три записи прив'язані до точного 26e та прочитаних фактичних logs/metadata. ZIP bytes не пройшли окремого локального аудиту в цьому записі. Пізніший зведений пакет має власні gates.

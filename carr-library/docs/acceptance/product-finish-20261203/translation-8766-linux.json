@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Exact 8766 Linux source and installed-wheel contracts, authenticated TCP with synthetic inference and actual Python child cleanup",
+  "source_commit": "8766a4d9a563ac91e22aa1f32154c9f931a50a37",
+  "run_id": 47019908926,
+  "job_id": 143958705805,
+  "platform": "Ubuntu 24.04, CPython 3.11.18",
+  "source_contracts": {
+    "suites": [
+      {
+        "suite": "tests/assistant/test_translation_worker.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/assistant/test_translation.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/assistant/test_translation_local_wire.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/assistant/test_res09_local_header_budget.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/audio/test_engine_registry_transaction.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/audio/test_model_inventory.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/audio/test_engine_profiles.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/ui/test_translation_locale.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res15_translation_lifecycle.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "passed": 260
+  },
+  "source_tcp": {
+    "suites": [
+      {
+        "suite": "tests/assistant/test_translation_runtime.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "passed": 25
+  },
+  "installed_contracts": {
+    "suites": [
+      {
+        "suite": "tests/assistant/test_translation_worker.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/ui/test_translation_locale.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "suite": "tests/test_translation_cli.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "passed": 67
+  },
+  "installed_tcp": {
+    "suites": [
+      {
+        "suite": "tests/assistant/test_translation_runtime.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "passed": 25
+  },
+  "test_executions": 377,
+  "exact_installed_python_files": 454,
+  "actual_model_inference": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "later_stdin_and_setup_and_ui": "NOT_ACCEPTED_BY_THIS_RUN",
+  "counting": "377 test executions across source/installed contexts, not 377 distinct cases or features.",
+  "warning": "One PytestWarning: record_property is incompatible with junit_family xunit2; actual accepted test counts are unaffected.",
+  "artifact": {
+    "id": 15684951606,
+    "name": "RES09-owned-translation-contracts-ubuntu-24.04-8766a4d9a563ac91e22aa1f32154c9f931a50a37",
+    "size_in_bytes": 239200,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15684951606",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15684951606/zip",
+    "expired": false,
+    "created_at": "2026-12-03T04:18:19Z",
+    "expires_at": "2027-01-02T04:18:18Z",
+    "updated_at": "2026-12-03T04:18:19Z",
+    "digest": "sha256:fbe8a9eb0f9ff8efc2195959e1bebf4671fabf8dfe707c58796426b6e2079316",
+    "workflow_run": {
+      "id": 47019908926,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "res09/managed-opus-runtime-20261203",
+      "head_sha": "8766a4d9a563ac91e22aa1f32154c9f931a50a37"
+    }
+  },
+  "artifact_verification": "GitHub metadata and actual decoded job log independently read; separate local ZIP byte audit not claimed.",
+  "source_tree": "65435a6676b72c6d69806dd7b29d5119da2075c4",
+  "tested_blobs": {
+    "carr-library/src/carr_library/assistant/translation_worker.py": "ebc3cabf6f6f323f624353c6bfaacc41bb674101",
+    "carr-library/src/carr_library/assistant/translation_runtime.py": "03fe26174f642ef1c74ed898857816f18b2c8b97",
+    "carr-library/src/carr_library/providers.py": "3303faf0f166420d4fe27d6ebf3d565e1d9a4b58",
+    "carr-library/src/carr_library/assistant/translation.py": "a8386b90d498e9a042820c0d4c9017cf5c109000",
+    "carr-library/tests/assistant/test_translation_worker.py": "0c446244256b580ad3ba7eb8d589dde73ec7c1f3",
+    "carr-library/tests/assistant/test_translation_runtime.py": "5467d0b3ab3d70b84a9c147d2f6a99171e40bf67",
+    ".github/workflows/res09-owned-translation.yml": "158a195ab82c34ceb7f1811aac10708c5bc23d94",
+    "carr-library/scripts/res09_local_runtime_probe.py": "48dfc841f65baae52cedc31f51641d00eeddbe2f"
+  },
+  "execution_qualification": {
+    "tcp": "ACTUAL_LOCAL_TCP_WITH_SYNTHETIC_INFERENCE",
+    "child": "ACTUAL_PYTHON_CHILD_WITH_TEST_DOUBLE_MODEL_AND_REGISTRATION_ADMISSION",
+    "ct2": "NOT_RUN"
+  },
+  "current_source_comparison": {
+    "revision": "f57c6d330053e3bddc8c6c2f5fab196874185533",
+    "unchanged_whole_files": [
+      "carr-library/src/carr_library/providers.py",
+      "carr-library/src/carr_library/assistant/translation.py"
+    ],
+    "unchanged_sections": [
+      "translation_worker.py before main()",
+      "translation_runtime.py _AuthenticatedTransport"
+    ],
+    "excluded_new_changes": [
+      "read-only inherited stdin secret channel",
+      "HIP_PATH sanitization",
+      "setup/provisioning",
+      "direct-library setup UI",
+      "managed full-corpus probe",
+      "Windows execution"
+    ]
+  }
+}
