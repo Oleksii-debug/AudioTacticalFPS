@@ -286,7 +286,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
     # Traverse/read attributes; do not share directory deletion. Keep this pin
     # and its identity checks even though the Win32 request uses an absolute path.
     directory_fd = _windows_descriptor(destination.parent, 0xA0, directory=True, share=0x3)
-    try:
+    with _close_stage_resource(directory_fd, label='JSON publication directory descriptor', close=os.close):
         directory_info = os.fstat(directory_fd)
         if (not stat.S_ISDIR(directory_info.st_mode)
                 or getattr(directory_info, 'st_file_attributes', 0) & 0x400
@@ -294,7 +294,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
             raise ValueError('JSON publication directory changed while opening.')
         # GENERIC_READ | DELETE; rename needs DELETE on the owned staging file.
         source_fd = _windows_descriptor(source, 0x80010000)
-        try:
+        with _close_stage_resource(source_fd, label='JSON publication source descriptor', close=os.close):
             info = os.fstat(source_fd)
             if (not stat.S_ISREG(info.st_mode)
                     or getattr(info, 'st_file_attributes', 0) & 0x400
@@ -336,10 +336,6 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
                     exc.add_note(f'Native JSON rename was unavailable (WinError {error}); '
                                  'the unchanged atomic fallback also failed.')
                     raise
-        finally:
-            os.close(source_fd)
-    finally:
-        os.close(directory_fd)
 
 
 def _json_target_identity(path):
