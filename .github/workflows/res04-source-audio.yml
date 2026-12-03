@@ -1,0 +1,100 @@
+name: RES-04 source-only audio qualification
+
+# These branches deliberately do not match carr/v3-acceptance-* (which
+# compiles and installs the complete desktop). No final app build/install.
+on:
+  push:
+    branches:
+      - 'resonance/res04-reconverge-*'
+      - 'resonance/res04-source-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire test dependencies only; record exact source and runtime
+        run: |
+          set -euo pipefail
+          mkdir -p res04-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD | tee res04-source-results/tested-commit.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = list(dict.fromkeys(config['dependencies'] + config['optional-dependencies']['test']))
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          try:
+              m.distribution(config['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('RES-04 source gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res04-source-results/dependencies.json
+          ffmpeg -version | tee res04-source-results/ffmpeg.txt
+      - name: Strict new recording and output inventory regression
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res04_output_inventory.py \
+            tests/audio/test_res04_recording_reopen.py \
+            tests/audio/test_res04_recording_publication.py \
+            tests/audio/test_res04_completed_output_set.py \
+            tests/audio/test_res04_stage_output_set.py \
+            2>&1 | tee res04-source-results/recording-and-inventory.txt
+      - name: Strict real local DSP and encoding regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 1 \
+            tests/audio/test_res04_encoded_receipt_matrix.py \
+            tests/audio/test_res04_master_blend.py \
+            tests/audio/test_res04_shared_pcm_encoding.py \
+            tests/audio/test_res04_peak_publication.py \
+            tests/audio/test_res04_silent_sidechain_master_matrix.py \
+            tests/audio/test_res04_limiter_file_native.py \
+            2>&1 | tee res04-source-results/native-dsp.txt
+      - name: Full portable source audio inventory (skips remain non-green)
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 1 tests/audio \
+            2>&1 | tee res04-source-results/full-audio.txt
+      - name: Upload source-only evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res04-source-audio-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res04-source-results/
+          if-no-files-found: error
+          retention-days: 7
