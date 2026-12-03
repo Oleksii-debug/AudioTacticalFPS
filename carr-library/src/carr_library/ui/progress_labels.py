@@ -111,6 +111,7 @@ _UK = {
     'Voice checked. Choose OK to save; Cancel keeps the previous settings.': 'Голос перевірено. Натисніть «Гаразд» для збереження або «Скасувати», щоб залишити попередні налаштування.',
     'The library changed while progress settings were open.': 'Бібліотека змінилася, поки налаштування повідомлень були відкриті.',
     'Stopping; waiting for the service result or saved checkpoint.': 'Зупинення; очікування результату служби або збереженої контрольної точки.',
+    'The operation returned its verified result.': 'Отримано перевірений результат операції.',
     'The operation acknowledged cancellation.': 'Операція підтвердила скасування.',
     'The operation saved its paused checkpoint.': 'Операція зберегла контрольну точку призупинення.',
     'The service reported a revised measured work total.': 'Служба повідомила про уточнений виміряний обсяг роботи.',
