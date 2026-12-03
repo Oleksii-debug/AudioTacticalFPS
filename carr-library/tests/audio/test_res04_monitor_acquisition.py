@@ -59,3 +59,46 @@ def test_failed_capture_reader_acquisition(tmp_path, monkeypatch, fault, close_f
     finally:
         for reader in opened:
             reader.raw.close()
+
+
+@pytest.mark.parametrize('rate', [16000, 48000])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_capture_reader_reopens_after_failed_validation_without_losing_pcm(tmp_path, monkeypatch, rate, channels):
+    import struct
+    import wave
+    path = tmp_path / 'capture.wav'
+    frames = 100
+    payload = struct.pack('<h', -1234) * frames * channels
+    with wave.open(str(path), 'wb') as writer:
+        writer.setparams((channels, 2, rate, frames, 'NONE', 'PCM'))
+        writer.writeframes(payload)
+    original = path.read_bytes()
+    readers, blocks = [], []
+    def acquire(_path):
+        reader = path.open('rb')
+        readers.append(reader)
+        return reader
+    def fstat(fd):
+        if len(readers) == 1:
+            raise OSError('first identity inspection failed')
+        return os.fstat(fd)
+    def submit(data):
+        blocks.append(data)
+        return True
+    monkeypatch.setattr(monitor, '_open_json_file', acquire)
+    monkeypatch.setattr(monitor, 'os', SimpleNamespace(fstat=fstat))
+    tap = monitor.RecordingMonitorTap(path, rate, channels, frames, SimpleNamespace(submit=submit))
+    try:
+        with pytest.raises(OSError, match='first identity inspection failed'):
+            tap.poll()
+        assert readers[0].closed and tap.stream is None and not blocks
+        tap.poll()
+        tap.poll()  # A repeated poll must not replay old frames.
+        assert len(readers) == 2 and b''.join(blocks) == payload
+        assert tap.position == tap.submitted_frames == frames and tap.dropped_frames == 0
+        tap.close()
+        assert all(reader.closed for reader in readers)
+        assert path.read_bytes() == original
+    finally:
+        for reader in readers:
+            reader.close()
