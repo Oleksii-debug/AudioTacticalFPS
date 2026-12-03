@@ -1,0 +1,149 @@
+name: Exact CARR inline syntax only
+run-name: CARR inline syntax / e1bcf2c / ${{ github.sha }}
+
+on:
+  push:
+    branches: [diagnostics/res02-carr-inline-syntax-20261203-0f16]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-carr-inline-syntax-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fca5b9d91673840b4692de9b167081b21a7c68ac
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Compile eight Python here-strings and parse all Windows run blocks without executing them
+        shell: python -I -B -X utf8 {0}
+        run: |
+          import collections, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, textwrap
+          SOURCE = 'fca5b9d91673840b4692de9b167081b21a7c68ac'
+          WORKFLOW_BLOB = 'e1bcf2cad2a1307932ff95f09c0730d4b118a586'
+          output = pathlib.Path('inline-syntax-results')
+          output.mkdir()
+          report = dict(schema='res02-carr-inline-syntax/1', status='FAIL',
+                        source_commit=SOURCE, workflow_commit=os.environ['GITHUB_SHA'],
+                        carr_workflow_blob=WORKFLOW_BLOB, python=sys.version,
+                        execution='COMPILE_AND_PARSE_ONLY', python_blocks=[], powershell=None)
+          code = 1
+          try:
+              assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == SOURCE
+              path = pathlib.Path('.github/workflows/carr-windows.yml')
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == WORKFLOW_BLOB
+              source = raw.decode('utf-8')
+              report['workflow_sha256'] = hashlib.sha256(raw).hexdigest()
+              pattern = re.compile(r"^ {10}\$(\w+) = @'\n([\s\S]*?)^ {10}'@\s*$", re.MULTILINE)
+              found = list(pattern.finditer(source))
+              expected = collections.Counter(dict(acquire=2, deriveSbom=1, checkEmbeddedFixtures=1,
+                  runInstalledTests=1, verifyWheel=1, probe=1, deliver=1))
+              assert len(found) == 8 and collections.Counter(row.group(1) for row in found) == expected
+              assert len(re.findall(r"^\s*\$\w+\s*=\s*@'\s*$", source, re.MULTILINE)) == 8
+              for index, match in enumerate(found, 1):
+                  body = textwrap.dedent(match.group(2))
+                  item = dict(index=index, name=match.group(1), source_line=source.count('\n', 0, match.start()) + 1,
+                              lines=len(body.splitlines()), sha256=hashlib.sha256(body.encode()).hexdigest(), status='FAIL')
+                  try:
+                      compile(body, str(path) + ':' + item['name'] + ':' + str(index), 'exec')
+                      item['status'] = 'PASS'
+                  except SyntaxError as error:
+                      item['error'] = dict(type=type(error).__name__, message=error.msg,
+                                           line=error.lineno, offset=error.offset)
+                  report['python_blocks'].append(item)
+              wanted = {'integrated-desktop': 47, 'keyboard-native': 15, 'native-local-preinstall': 11}
+              windows, job, label = [], None, ''
+              lines = source.splitlines()
+              index = 0
+              while index < len(lines):
+                  line = lines[index]
+                  match = re.fullmatch(r'  ([\w-]+):', line)
+                  if match:
+                      job = match.group(1)
+                  if job in wanted:
+                      if line.startswith('      - name: '):
+                          label = line[14:]
+                      if line.startswith('        run:'):
+                          assert line == '        run: |', 'Unexpected Windows run block style'
+                          start = index + 1
+                          end = start
+                          while end < len(lines) and (not lines[end] or lines[end].startswith('          ')):
+                              end += 1
+                          body = '\n'.join(part[10:] for part in lines[start:end])
+                          assert ('$' + '{{') not in body, 'Unresolved workflow interpolation cannot be parsed faithfully'
+                          windows.append(dict(job=job, identity=job + ':' + str(start), name=label,
+                                              source_line=start, source=body,
+                                              sha256=hashlib.sha256(body.encode()).hexdigest()))
+                          index = end - 1
+                  index += 1
+              assert len(windows) == 73 and collections.Counter(row['job'] for row in windows) == wanted
+              parser = r"""
+          $ErrorActionPreference = 'Stop'
+          $rows = @(Get-Content -LiteralPath $env:CARR_INLINE_SYNTAX_INPUT -Raw -Encoding UTF8 | ConvertFrom-Json)
+          $results = @()
+          $failed = $false
+          foreach ($row in $rows) {
+              $tokens = $null
+              $errors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseInput(
+                  [string]$row.source, [string]$row.identity, [ref]$tokens, [ref]$errors)
+              $issues = @()
+              foreach ($error in $errors) {
+                  $issues += [ordered]@{ id=$error.ErrorId; message=$error.Message;
+                      line=$error.Extent.StartLineNumber; column=$error.Extent.StartColumnNumber }
+              }
+              $status = 'PASS'
+              if ($issues.Count -ne 0) { $status = 'FAIL'; $failed = $true }
+              $results += [ordered]@{ job=$row.job; identity=$row.identity; name=$row.name;
+                  source_line=$row.source_line; sha256=$row.sha256; status=$status; errors=$issues }
+          }
+          $status = 'PASS'
+          if ($failed -or $results.Count -ne 73) { $status = 'FAIL' }
+          [ordered]@{schema='res02-powershell-parse-only/1'; status=$status;
+              powershell=$PSVersionTable.PSVersion.ToString(); blocks=$results} | ConvertTo-Json -Depth 8
+          if ($status -ne 'PASS') { exit 1 }
+          """
+              executable = shutil.which('pwsh')
+              assert executable, 'The hosted image must provide PowerShell for its parse-only gate'
+              with tempfile.TemporaryDirectory(prefix='res02-inline-syntax-', dir=os.environ['RUNNER_TEMP']) as temporary:
+                  payload = pathlib.Path(temporary) / 'windows-run-blocks.json'
+                  payload.write_text(json.dumps(windows, ensure_ascii=False), encoding='utf-8')
+                  env = dict(os.environ, CARR_INLINE_SYNTAX_INPUT=str(payload))
+                  parsed = subprocess.run([executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', parser],
+                      env=env, text=True, encoding='utf-8', capture_output=True, timeout=120, check=False)
+                  (output / 'powershell-parser.stdout.json').write_text(parsed.stdout, encoding='utf-8')
+                  (output / 'powershell-parser.stderr.txt').write_text(parsed.stderr, encoding='utf-8')
+                  report['powershell_exit'] = parsed.returncode
+                  report['powershell'] = json.loads(parsed.stdout)
+                  assert parsed.returncode == 0 and report['powershell']['status'] == 'PASS'
+                  assert len(report['powershell']['blocks']) == 73
+                  assert all(row['status'] == 'PASS' and row['errors'] == [] for row in report['powershell']['blocks'])
+              assert all(row['status'] == 'PASS' for row in report['python_blocks'])
+              report['status'] = 'PASS'
+              code = 0
+          except BaseException as error:
+              report['error'] = dict(type=type(error).__name__, message=str(error))
+          finally:
+              rendered = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n'
+              (output / 'inline-syntax.json').write_text(rendered, encoding='utf-8')
+              print(rendered, flush=True)
+          raise SystemExit(code)
+          
+      - name: Retain syntax-only observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-inline-syntax-e1bcf2c-${{ github.run_id }}
+          path: inline-syntax-results/
+          if-no-files-found: error
+          retention-days: 7
