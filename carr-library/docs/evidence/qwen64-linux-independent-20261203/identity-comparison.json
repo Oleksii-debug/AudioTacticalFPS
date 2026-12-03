@@ -1,0 +1,93 @@
+{
+  "schema": "res09-qwen-linux-log-evidence/1",
+  "reviewed_utc_date": "2026-12-03",
+  "source": {
+    "run": 47060104286,
+    "job": 144093176737,
+    "conclusion": "success",
+    "controller_commit": "ef1539b9847b812a84c30269c926474c632182c7",
+    "head_branch": "resonance/qwen-translation-qualification-20261203",
+    "product_commit": "aed97772a227c4b3132bde36b2f9b37557f462da",
+    "workflow": ".github/workflows/res09-real-qwen-translation.yml",
+    "job_log_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47060104286/job/144093176737"
+  },
+  "original_log": {
+    "file": "original-job.log",
+    "utf8_bytes": 105818,
+    "sha256": "310df4a8e0de641ae397516b9352f4a0ee76543049dc8077bdd91500956b64c4",
+    "representation": "Complete decoded GitHub job log returned by fetch_workflow_job_logs; original timestamps and CRLF preserved."
+  },
+  "rows": {
+    "file": "quality-pairs.from-job-log.jsonl",
+    "sha256": "5cd0962f763092ceeb46ac569a17878abe9f28fdd03ced688c313ee63d32f06c",
+    "utf8_bytes": 49656,
+    "rows": 64,
+    "derivation": "For each original log line whose PUBLIC_QUALITY_PAIR JSON has probe=frozen-64, retain the complete JSON substring exactly as logged, removing only the timestamp/marker and CRLF delimiter; join with LF. No field rewriting.",
+    "source_and_derivative_sha256_recomputed": true,
+    "unique_direction_id_pairs": 64,
+    "preliminary_rows_excluded": 2,
+    "source_reference_checklist_parity_with_frozen_windows64": true
+  },
+  "artifact": {
+    "id": 15708800036,
+    "name": "res09-real-qwen-aed-47060104286",
+    "bytes": 230171,
+    "github_reported_sha256": "b900ec772844477d4d7d50b4c28c1749590372df218e75e496867ef9a1adea1a",
+    "download_reference_obtained": true,
+    "zip_bytes_independently_verified": false,
+    "reason": "Executor unavailable; this evidence uses original complete job-log output, not inferred ZIP contents."
+  },
+  "source_contract_results": {
+    "provider_module_cases": 38,
+    "controller_module_cases": 5,
+    "failures": 0,
+    "skips": 0
+  },
+  "source_comparison": {
+    "corpus_inputs_and_references": "EXACT_ALL_64",
+    "corpus_module_old_git_blob": "d77768b0b158f978cb94d514e5902cb31966c126",
+    "corpus_module_new_git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "corpus_module_difference": "Only standalone identifier count boundaries; no cases, reference strings, checklist or source-input changes.",
+    "provider_git_blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    "service_git_blob": "c1da91e5b0098f73cf45fc6b43850d7354a441e0",
+    "state_git_blob": "d97b71f5313c24bff7b9ed8718ef41615c242bd2",
+    "structure_git_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+    "transport_providers_git_blob": "4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4",
+    "probe_git_blob": "6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef",
+    "application_difference": "Within LibraryApp, the method-level difference is lookup_isbn. The application modules are not byte-identical and also differ in top-level maintenance binding code; no whole-module equivalence is claimed. Translation service, state, structure, provider, transport providers and runtime probe are byte-identical.",
+    "whole_product_equivalence_claimed": false,
+    "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+    "model_sha256": [
+      "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+      "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+    ],
+    "linux_runtime_release": "b6000",
+    "linux_runtime_archive_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+    "windows_runtime_archive_is_different": true,
+    "protocol": "qwen2.5-translation-native-chatml/1",
+    "decoding": {
+      "temperature": 0,
+      "seed": 42,
+      "top_k": 1,
+      "top_p": 1,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "cache_prompt": false,
+      "n_predict": 1536
+    },
+    "weight_identity_not_attested_by_http_api": true
+  },
+  "boundaries": {
+    "all64_logged_outputs_independently_read": true,
+    "linguistic_review": "AI_TEXT_REVIEW",
+    "professional_human_review": "NOT_RUN",
+    "professional_quality_acceptance": "NOT_ACCEPTED_MATERIAL_ERRORS_PRESENT",
+    "frozen_windows_run": 47070897675,
+    "windows_results_transferred": false,
+    "installed_desktop": false,
+    "nvda": false,
+    "server_os_egress": "NOT_OS_SANDBOXED",
+    "corpus_prompts_or_thresholds_changed": false,
+    "production_files_changed": false
+  }
+}
