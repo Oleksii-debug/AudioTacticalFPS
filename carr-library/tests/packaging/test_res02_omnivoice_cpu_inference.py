@@ -1,0 +1,509 @@
+"""Portable authenticated-artifact and held-family contracts.
+
+All API responses, PE bytes and native calls in this module are explicit
+synthetic fixtures. Real ZIP, CRC/hash, receipt, file-owner and command-evidence
+code runs unchanged; these cases never qualify a real DLL/model or network.
+"""
+from __future__ import annotations
+from contextlib import ExitStack
+import copy
+from hashlib import sha256
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import tempfile
+from threading import Event
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+import urllib.error
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / 'scripts'
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+import qualify_res02_omnivoice_cpu_inference as probe
+from res02_omnivoice_cpu_abi import expected_layout
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+producer_tests = load('_res02_actual_producer_fixture',
+                      ROOT / 'tests/packaging/test_res02_omnivoice_cpu_producer.py')
+setup = load('_res02_actual_model_file_helpers', ROOT / 'packaging/setup_local_model.py')
+
+
+def original_run():
+    return dict(id=47080579252, run_attempt=1,
+                head_sha='2d31f0970c8c15b4be4ec1b268b86c3e47873d7c',
+                head_branch='verification/res02-omnivoice-cpu-source-20261203',
+                event='push', path='.github/workflows/res02-omnivoice-cpu-source.yml',
+                status='completed', conclusion='success',
+                repository={'full_name': 'Oleksii-debug/AudioTacticalFPS'},
+                head_repository={'full_name': 'Oleksii-debug/AudioTacticalFPS'})
+
+
+def original_artifact(raw=b'synthetic archive'):
+    return dict(id=718, name='res02-omnivoice-cpu-observations-'
+                '2d31f0970c8c15b4be4ec1b268b86c3e47873d7c',
+                expired=False, size_in_bytes=len(raw), digest='sha256:' + sha256(raw).hexdigest(),
+                workflow_run={key: original_run()[key] for key in ('id', 'head_sha', 'head_branch')})
+
+
+class Reply(io.BytesIO):
+    status = 200
+    def __init__(self, raw, url):
+        super().__init__(raw)
+        self.headers, self.url = {}, url
+    def geturl(self):
+        return self.url
+
+
+class TempCase(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve(strict=True)
+
+
+class SourceAndSelectionTests(TempCase):
+    def test_producer_default_is_unchanged_and_consumer_tuple_is_strict(self):
+        self.assertEqual(probe.producer.product_binding(), (
+            '151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1',
+            '8c323afbca5249e9065c9db45b605db93c450c3b',
+            '40a55a68e9c79778dbc0ba639e64a004b87e3378'))
+        self.assertEqual(probe.producer.product_binding(probe.CONSUMER), probe.CONSUMER)
+        for value in (list(probe.CONSUMER), (), probe.CONSUMER[:2],
+                      (*probe.CONSUMER, 'a' * 40), (1, 'a' * 40, 'b' * 40),
+                      ('A' * 40, 'a' * 40, 'b' * 40), ('a' * 39, 'b' * 40, 'c' * 40)):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                probe.producer.product_binding(value)
+
+    def test_plan_is_inert_and_does_not_select_an_executable_from_a_receipt(self):
+        with patch.object(probe, 'binding', side_effect=AssertionError('source admission')):
+            with patch.object(probe, 'ArtifactClient', side_effect=AssertionError('API access')):
+                with patch.object(sys, 'stdout', io.StringIO()) as output:
+                    self.assertEqual(probe.main(['plan']), 0)
+        value = json.loads(output.getvalue())
+        self.assertEqual(value['status'], 'PLAN_ONLY')
+        self.assertEqual(value['producer_attempt'], 1)
+        self.assertEqual(value['native_inference'], 'NOT_RUN')
+        self.assertEqual(value['product_runtime_admission'], 'NOT_GRANTED')
+
+    def test_missing_explicit_selection_refuses_before_source_or_filesystem(self):
+        for selected in (False, None, 1, 'yes'):
+            with self.subTest(selected=selected):
+                with patch.object(probe, 'binding') as admitted:
+                    with self.assertRaisesRegex(ValueError, 'Explicit personal'):
+                        probe.qualify(SimpleNamespace(accept_personal_noncommercial_public=selected))
+                admitted.assert_not_called()
+
+    def test_run_must_be_the_literal_successful_original_attempt(self):
+        self.assertEqual(probe.validate_run(original_run())['status'], 'completed')
+        for key, value in (('head_sha', '0' * 40), ('run_attempt', 2),
+                           ('status', 'in_progress'), ('conclusion', 'failure'),
+                           ('event', 'pull_request'), ('path', 'other.yml'),
+                           ('head_branch', 'other'), ('id', 718),
+                           ('repository', {'full_name': 'unrelated/repo'}),
+                           ('head_repository', {'full_name': 'fork/repo'})):
+            changed = original_run()
+            changed[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                probe.validate_run(changed)
+
+    def test_artifact_must_have_authenticated_finite_digest_and_origin(self):
+        self.assertEqual(probe.validate_artifact(original_artifact())['id'], 718)
+        for key, value in (('id', True), ('expired', True), ('size_in_bytes', 0),
+                           ('size_in_bytes', probe.MAX_ZIP + 1),
+                           ('digest', 'sha256:' + 'A' * 64), ('digest', None),
+                           ('name', 'arbitrary local receipt'),
+                           ('workflow_run', dict(id=999, head_sha=probe.PRODUCER_HEAD,
+                                                 head_branch=probe.PRODUCER_BRANCH))):
+            changed = original_artifact()
+            changed[key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                probe.validate_artifact(changed)
+
+
+class ApiTests(TempCase):
+    def test_token_goes_only_to_github_and_is_not_forwarded_to_blob(self):
+        signed = 'https://owned.blob.core.windows.net/artifacts/original.zip?sig=synthetic'
+        calls = []
+        def open_response(request, timeout):
+            calls.append(request)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(request.full_url, 302, 'Found',
+                                             {'Location': signed}, io.BytesIO())
+            return Reply(b'zip', signed)
+        client = probe.ArtifactClient('explicit-synthetic-token', float('inf'),
+                                      SimpleNamespace(open=open_response))
+        with client.response('/actions/artifacts/718/zip', archive=True) as reply:
+            self.assertEqual(reply.read(), b'zip')
+        self.assertEqual(calls[0].get_header('Authorization'), 'Bearer explicit-synthetic-token')
+        self.assertTrue(calls[0].full_url.startswith('https://api.github.com/repos/'
+                                                   'Oleksii-debug/AudioTacticalFPS/'))
+        self.assertIsNone(calls[1].get_header('Authorization'))
+        self.assertEqual(calls[1].full_url, signed)
+
+    def test_hostile_or_authenticated_nonarchive_redirect_never_receives_token(self):
+        for archive, target in ((True, 'https://attacker.invalid/a'),
+                                (True, 'https://evil.blob.core.windows.net.attacker.invalid/a'),
+                                (True, 'http://x.blob.core.windows.net/a'),
+                                (True, 'https://user@x.blob.core.windows.net/a'),
+                                (False, 'https://x.blob.core.windows.net/a')):
+            calls = []
+            def opening(request, timeout):
+                calls.append(request)
+                raise urllib.error.HTTPError(request.full_url, 302, 'Found',
+                                             {'Location': target}, io.BytesIO())
+            client = probe.ArtifactClient('synthetic', float('inf'), SimpleNamespace(open=opening))
+            with self.subTest(target=target, archive=archive):
+                with self.assertRaises((ValueError, RuntimeError)):
+                    client.response('/actions/artifacts/718/zip', archive=archive)
+            self.assertEqual(len(calls), 1)
+
+    def test_actual_zip_transfer_checks_complete_hash_and_exact_length(self):
+        raw = b'actual bounded synthetic transfer'
+        row = original_artifact(raw)
+        for index, changed in enumerate((None, 'digest', 'short', 'long')):
+            received = raw[:-1] if changed == 'short' else raw + b'x' if changed == 'long' else raw
+            selected = dict(row)
+            if changed == 'digest':
+                selected['digest'] = 'sha256:' + '0' * 64
+            client = probe.ArtifactClient('synthetic', float('inf'))
+            with patch.object(client, 'response', return_value=Reply(received, 'unused')):
+                if changed is None:
+                    value = client.download(selected, self.root / str(index))
+                    self.assertEqual(value['sha256'], sha256(raw).hexdigest())
+                else:
+                    with self.assertRaises(ValueError):
+                        client.download(selected, self.root / str(index))
+
+    def test_duplicate_missing_or_incomplete_artifact_list_refuses_before_download(self):
+        for index, (rows, total) in enumerate((([], 0), ([original_artifact(), original_artifact()], 2),
+                                              ([original_artifact()], 101))):
+            destination = self.root / str(index)
+            destination.mkdir()
+            class Client:
+                def json(self, path):
+                    if '/artifacts?' in path:
+                        return dict(artifacts=rows, total_count=total)
+                    return original_run()
+                download = Mock(side_effect=AssertionError('must not download'))
+            with self.subTest(total=total):
+                with self.assertRaises(ValueError):
+                    probe.acquire_artifact(Client(), destination)
+            Client.download.assert_not_called()
+
+    def test_changed_metadata_or_rerun_refuses_original_receipt(self):
+        for change in ('metadata', 'rerun'):
+            directory = self.root / change
+            directory.mkdir()
+            state = {'runs': 0}
+            class Client:
+                def json(self, path):
+                    if '/artifacts?' in path:
+                        return dict(artifacts=[original_artifact()], total_count=1)
+                    if path == '/actions/artifacts/718':
+                        row = original_artifact()
+                        if change == 'metadata':
+                            row['digest'] = 'sha256:' + '0' * 64
+                        return row
+                    row = original_run()
+                    if path == '/actions/runs/47080579252':
+                        state['runs'] += 1
+                        if change == 'rerun' and state['runs'] == 2:
+                            row['run_attempt'] = 2
+                    return row
+                def download(self, artifact, path):
+                    path.write_bytes(b'synthetic archive')
+                    return dict(bytes=17, sha256='a' * 64)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                probe.acquire_artifact(Client(), directory)
+
+
+class ZipTests(TempCase):
+    def archive(self, entries):
+        path = self.root / ('archive-' + str(len(list(self.root.iterdir()))) + '.zip')
+        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_STORED) as output:
+            for name, data in entries:
+                output.writestr(name, data)
+        return path, probe.file_row(path, probe.MAX_ZIP)
+
+    def expected(self):
+        return [(probe.PREFIX + name, ('synthetic ' + name).encode('ascii'))
+                for name in probe.SELECTED]
+
+    def test_fixed_members_are_extracted_and_every_crc_is_read_without_archived_exe(self):
+        path, row = self.archive(self.expected() + [
+            (probe.PREFIX + 'build-a/abi-layout.exe', b'never execute this archived fixture'),
+            ('omnivoice-cpu-controller-evidence/controller.json', b'{"fixture":true}')])
+        destination = self.root / 'selected'
+        receipt = probe.extract_artifact(path, destination, row)
+        self.assertEqual(set(receipt['selected']), set(probe.SELECTED))
+        self.assertEqual(len(receipt['members']), len(probe.SELECTED) + 2)
+        self.assertTrue(all(x['crc_verified'] for x in receipt['members'].values()))
+        self.assertFalse((destination / 'build-a/abi-layout.exe').exists())
+        self.assertFalse(receipt['extracted_layout_executable'])
+
+    def test_flat_or_missing_member_layout_is_not_guessed(self):
+        for index, entries in enumerate((
+                [(name, b'synthetic') for name in probe.SELECTED],
+                self.expected()[:-1])):
+            path, row = self.archive(entries)
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, 'inventory is missing'):
+                probe.extract_artifact(path, self.root / ('selected-' + str(index)), row)
+
+    def test_unsafe_names_links_and_case_collisions_fail_closed(self):
+        linked = zipfile.ZipInfo('link')
+        linked.create_system = 3
+        linked.external_attr = (stat.S_IFLNK | 0o777) << 16
+        variants = [
+            [('../escape', b'bad')], [('/absolute', b'bad')], [('a\\b', b'bad')],
+            [('CON.txt', b'bad')], [(linked, b'../outside')],
+            [(probe.PREFIX + 'QUALIFICATION.JSON', b'case collision')]]
+        for index, extra in enumerate(variants):
+            path, row = self.archive(self.expected() + extra)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                probe.extract_artifact(path, self.root / ('selected-' + str(index)), row)
+        self.assertFalse((self.root / 'escape').exists())
+
+    def test_authenticated_archive_hash_and_original_crc_are_both_mandatory(self):
+        path, row = self.archive(self.expected())
+        wrong = dict(row, sha256='0' * 64)
+        with self.assertRaisesRegex(ValueError, 'authenticated original'):
+            probe.extract_artifact(path, self.root / 'wrong-digest', wrong)
+        raw = path.read_bytes()
+        payload = b'synthetic qualification.json'
+        self.assertIn(payload, raw)
+        changed = raw.replace(payload, b'Synthetic qualification.json', 1)
+        path.write_bytes(changed)
+        with self.assertRaises(zipfile.BadZipFile):
+            probe.extract_artifact(path, self.root / 'wrong-crc', probe.file_row(path, probe.MAX_ZIP))
+
+
+class ProducerReceiptTests(TempCase):
+    def fixture(self):
+        directory = self.root / 'producer'
+        directory.mkdir()
+        lock = probe.producer.read_json(probe.producer.LOCK_PATH)
+        def source(commit, tree):
+            return dict(commit=commit, tree=tree, files={'synthetic': 'a' * 40}, bytes=1)
+        qualification = dict(schema=1, kind='res02-omnivoice-third-party-cpu-producer',
+            status='THIRD_PARTY_BUILD_AND_NATIVE_ABI_PASS', binary_reproducibility='MATCH',
+            application_build_install='NOT_RUN', model_inference='NOT_RUN',
+            product_profile_admission='NOT_RUN', listening='NOT_RUN',
+            source=dict(control=source(probe.PRODUCER_HEAD, probe.PRODUCER_TREE),
+                        product=source(*probe.PRODUCER_PRODUCT[:2])),
+            source_lock=lock, source_lock_sha256=probe.producer.digest(probe.producer.LOCK_PATH),
+            upstream=source(lock['upstream']['commit'], lock['upstream']['tree']),
+            ggml=source(lock['ggml']['commit'], lock['ggml']['tree']), builds=[])
+        for name in ('build-a', 'build-b'):
+            package = directory / name
+            package.mkdir()
+            (package / 'libomnivoice.dll').write_bytes(producer_tests.pe_image())
+            image = probe.inspect_file(package / 'libomnivoice.dll', exports=True)
+            layout = expected_layout()
+            native = dict(result='NATIVE_ABI_PASS', runtime=image, layout=layout,
+                          version=lock['upstream']['version'], model_inference='NOT_RUN')
+            row = dict(name=name, source=qualification['upstream'], ggml=qualification['ggml'],
+                       artifact=probe.file_row(package / 'libomnivoice.dll', probe.MAX_DLL),
+                       image=image, native=native)
+            qualification['builds'].append(row)
+            for file, value in (('pe-observation.json', image), ('abi-layout.json', layout),
+                                ('native-abi.json', native)):
+                probe.producer.write_json(package / file, value)
+            probe.producer.write_json(directory / (name + '-receipt.json'), row)
+        probe.producer.write_json(directory / 'qualification.json', qualification)
+        return directory, qualification
+
+    def test_original_two_builds_are_bound_to_actual_pe_bytes(self):
+        directory, _ = self.fixture()
+        value = probe.validate_producer(directory)
+        self.assertEqual(value['selected_build'], 'build-a')
+        self.assertEqual(value['builds']['build-a']['artifact'], value['builds']['build-b']['artifact'])
+        self.assertTrue(value['qualification_only'])
+        self.assertFalse(value['product_runtime_admission'])
+
+    def test_changed_second_dll_cannot_reuse_first_build_observation(self):
+        directory, _ = self.fixture()
+        path = directory / 'build-b/libomnivoice.dll'
+        path.write_bytes(path.read_bytes() + b'changed')
+        with self.assertRaisesRegex(ValueError, 'original DLL bytes'):
+            probe.validate_producer(directory)
+
+    def test_wrong_original_source_or_native_layout_cannot_be_relabelled(self):
+        directory, value = self.fixture()
+        path = directory / 'qualification.json'
+        original = path.read_bytes()
+        value['source']['product']['commit'] = probe.CONSUMER[0]
+        path.write_text(json.dumps(value), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'source identity'):
+            probe.validate_producer(directory)
+        path.write_bytes(original)
+        layout = directory / 'build-a/abi-layout.json'
+        layout.write_text('{"synthetic":"wrong layout"}', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Compiled C ABI layout'):
+            probe.validate_producer(directory)
+
+    def test_duplicate_receipt_keys_are_not_silently_overwritten(self):
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            probe.checked_json(b'{"status":"FAIL","status":"PASS"}')
+
+
+class OwnedFamilyTests(TempCase):
+    class Pending(RuntimeError):
+        def __init__(self, owner):
+            super().__init__('synthetic retained native family')
+            self.cleanup_owner = owner
+
+    def helpers(self, run, settle=lambda error: None):
+        return run, settle, SimpleNamespace, self.Pending
+
+    def test_actual_returned_failure_streams_are_retained_before_error_is_raised(self):
+        run = Mock(return_value=SimpleNamespace(stdout=b'original stdout', stderr=b'original stderr',
+                                                elapsed=1.5, returncode=7))
+        with patch.dict(os.environ, {'GH_READ_TOKEN': 'must-not-reach-worker'}):
+            with self.assertRaisesRegex(RuntimeError, 'status 7'):
+                probe.owned_command([sys.executable, 'synthetic'], output=self.root, label='failure',
+                    watch=(), seconds=600, check=lambda: False, helpers=self.helpers(run))
+        self.assertTrue(run.call_args.kwargs['owned_tree'])
+        self.assertTrue(run.call_args.kwargs['allow_failure'])
+        self.assertNotIn('GH_READ_TOKEN', run.call_args.kwargs['env'])
+        self.assertEqual((self.root / 'failure.stdout.log').read_bytes(), b'original stdout')
+        self.assertEqual((self.root / 'failure.stderr.log').read_bytes(), b'original stderr')
+        row = probe.producer.read_json(self.root / 'failure-command.json')
+        self.assertEqual((row['status'], row['owned_family_cleanup']), ('FAIL', 'SETTLED'))
+        self.assertEqual(row['exit_code'], 7)
+
+    def test_native_exit_remains_primary_when_a_diagnostic_file_cannot_be_written(self):
+        (self.root / 'failure.stdout.log').write_bytes(b'another owner')
+        run = Mock(return_value=SimpleNamespace(stdout=b'original stdout', stderr=b'original stderr',
+                                                elapsed=1.5, returncode=7))
+        with self.assertRaisesRegex(RuntimeError, 'status 7') as caught:
+            probe.owned_command([sys.executable, 'synthetic'], output=self.root, label='failure',
+                watch=(), seconds=600, check=lambda: False, helpers=self.helpers(run))
+        self.assertEqual((self.root / 'failure.stdout.log').read_bytes(), b'another owner')
+        self.assertEqual((self.root / 'failure.stderr.log').read_bytes(), b'original stderr')
+        self.assertIn('stdout evidence', '\n'.join(caught.exception.__notes__))
+
+    def test_pending_deadline_keeps_all_real_input_readers_until_positive_settlement(self):
+        path = self.root / 'held.bin'
+        path.write_bytes(b'original owned input')
+        expected = probe.file_row(path, 1024)
+        streams, order, owner = [], [], SimpleNamespace(quiescent_event=Event())
+        original_hold = setup._hold
+        def hold(stack, selected, row, check):
+            stream = original_hold(stack, selected, row, check)
+            streams.append(stream)
+            return stream
+        admitted = SimpleNamespace(setup=SimpleNamespace(_hold=hold))
+        failure = TimeoutError('original command deadline')
+        pending = self.Pending(owner)
+        pending.__cause__ = failure
+        def settle(error):
+            self.assertIs(error, pending)
+            self.assertTrue(streams and all(not item.closed for item in streams))
+            order.append('wait')
+            if len(order) == 1:
+                raise OSError('transient settlement observation')
+            owner.quiescent_event.set()
+        with self.assertRaises(TimeoutError) as caught:
+            with probe.held_files(admitted, {'native': (path, expected)}, lambda: False) as record:
+                probe.owned_command([sys.executable, 'synthetic'], output=self.root, label='pending',
+                    watch=(), seconds=600, check=lambda: False,
+                    helpers=self.helpers(Mock(side_effect=pending), settle))
+        self.assertIs(caught.exception, failure)
+        self.assertEqual(order, ['wait', 'wait'])
+        self.assertTrue(all(item.closed for item in streams))
+        self.assertEqual(record['status'], 'FAIL')
+        row = probe.producer.read_json(self.root / 'pending-command.json')
+        self.assertEqual(row['owned_family_cleanup'], 'SETTLED_AFTER_PENDING')
+        self.assertEqual(row['status'], 'FAIL')
+        self.assertIn('transient settlement', '\n'.join(failure.__notes__))
+
+    def test_original_failure_survives_post_hash_and_close_failures(self):
+        path = self.root / 'held.bin'
+        path.write_bytes(b'original')
+        row = probe.file_row(path, 1024)
+        original = RuntimeError('original native failure')
+        class Owner:
+            def __enter__(self):
+                return self
+            def __exit__(self, *arguments):
+                raise OSError('secondary close')
+        calls = []
+        def hold(stack, *arguments):
+            calls.append(1)
+            if len(calls) == 2:
+                raise OSError('secondary post-hash')
+            return stack.enter_context(Owner())
+        with self.assertRaises(RuntimeError) as caught:
+            with probe.held_files(SimpleNamespace(setup=SimpleNamespace(_hold=hold)),
+                    {'input': (path, row)}, lambda: False):
+                raise original
+        self.assertIs(caught.exception, original)
+        self.assertIn('secondary post-hash', '\n'.join(original.__notes__))
+        self.assertIn('secondary close', '\n'.join(original.__notes__))
+
+    def test_generic_runner_error_cannot_be_reported_as_settled_or_pass(self):
+        original = RuntimeError('source runner refused before result')
+        with self.assertRaises(RuntimeError) as caught:
+            probe.owned_command([sys.executable, 'synthetic'], output=self.root, label='refused',
+                watch=(), seconds=600, check=lambda: False,
+                helpers=self.helpers(Mock(side_effect=original)))
+        self.assertIs(caught.exception, original)
+        row = probe.producer.read_json(self.root / 'refused-command.json')
+        self.assertEqual(row['status'], 'FAIL')
+        self.assertEqual(row['owned_family_cleanup'], 'NOT_CONFIRMED')
+        self.assertEqual(row['diagnostics'], 'NOT_RETURNED')
+
+
+class ChildEvidenceTests(unittest.TestCase):
+    def fixture(self):
+        runtime, reference, request = (dict(bytes=20, sha256='a' * 64),
+                                       dict(bytes=30, sha256='b' * 64),
+                                       dict(bytes=40, sha256='c' * 64))
+        inputs = dict(runtime=runtime, reference=reference, request=request,
+            models={role: {key: row[key] for key in ('bytes', 'sha256')}
+                    for role, row in probe.models.model_rows().items()})
+        artifacts = dict(builds={'build-a': dict(artifact=runtime, image={'fixture': 'PE'},
+                                               layout={'fixture': 'ABI'})})
+        pcm = dict(bytes=44, sha256='d' * 64)
+        receipt = dict(status='NATIVE_CPU_INFERENCE_PASS',
+            runtime_admission='NOT_GRANTED_BY_THIS_OBSERVATION', application_build_install='NOT_RUN',
+            registered_product_adapter='NOT_RUN', reader='NOT_RUN', listening='NOT_RUN',
+            inputs=inputs, inputs_after=copy.deepcopy(inputs), output=dict(pcm),
+            language='uk', native_declared_language_count=646, cpu_budget={'slots': 1}, seconds=2.0,
+            native_abi=dict(result='NATIVE_ABI_PASS', runtime={'fixture': 'PE'}, layout={'fixture': 'ABI'}))
+        return receipt, artifacts, reference, request, pcm
+
+    def test_child_receipt_is_bound_to_parent_inputs_actual_pcm_and_repeated_abi(self):
+        values = self.fixture()
+        self.assertIs(probe.verify_child(*values), values[0])
+
+    def test_partial_changed_or_product_admission_claim_cannot_pass(self):
+        for key, value in (('status', 'PARTIAL'), ('runtime_admission', 'GRANTED'),
+                           ('registered_product_adapter', 'PASS'), ('seconds', float('nan')),
+                           ('seconds', 601), ('cpu_budget', {'slots': 8}),
+                           ('native_declared_language_count', 256), ('language', 'other'),
+                           ('inputs_after', {}), ('output', {'bytes': 44, 'sha256': '0' * 64}),
+                           ('native_abi', {'result': 'NOT_RUN'})):
+            values = self.fixture()
+            values[0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                probe.verify_child(*values)
+
+
+if __name__ == '__main__':
+    unittest.main()

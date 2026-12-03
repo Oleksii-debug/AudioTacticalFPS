@@ -365,5 +365,49 @@ class RealFileContracts(unittest.TestCase):
             worker.reference_pcm(path)
 
 
+
+class PublicRequestContracts(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.path = Path(temporary.name).resolve(strict=True) / 'request.json'
+        self.raw = b'{"transcript":"public reference","text":"public test","language":"uk"}'
+        self.path.write_bytes(self.raw)
+
+    def test_exact_held_public_file_and_original_stdin_are_equivalent(self):
+        import io
+        from unittest.mock import patch
+        expected = {'transcript': 'public reference', 'text': 'public test', 'language': 'uk'}
+        self.assertEqual(worker.read_request(self.path, sha256(self.raw).hexdigest()), expected)
+        with patch.object(worker.sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(self.raw))):
+            self.assertEqual(worker.read_request(), expected)
+
+    def test_changed_request_is_refused_before_json_or_native_work(self):
+        expected = sha256(self.raw).hexdigest()
+        self.path.write_bytes(self.raw.replace(b'public test', b'other test!'))
+        with self.assertRaisesRegex(ValueError, 'held bytes'):
+            worker.read_request(self.path, expected)
+
+    def test_partial_selection_cannot_fall_back_to_another_input(self):
+        import io
+        from unittest.mock import patch
+        stream = io.BytesIO(self.raw)
+        with patch.object(worker.sys, 'stdin', SimpleNamespace(buffer=stream)):
+            with self.assertRaises(ValueError):
+                worker.read_request(request_sha256='a' * 64)
+            with self.assertRaises(ValueError):
+                worker.read_request(self.path)
+        self.assertEqual(stream.tell(), 0)
+
+    def test_request_size_duplicate_keys_and_foreign_fields_are_refused(self):
+        for raw in (b' ' * 16001,
+                    b'{"transcript":"a","transcript":"b","text":"c","language":"uk"}',
+                    b'{"transcript":"a","text":"c","language":"uk","executable":"foreign"}'):
+            with self.subTest(raw=raw[:80]):
+                self.path.write_bytes(raw)
+                with self.assertRaises(ValueError):
+                    worker.read_request(self.path, sha256(raw).hexdigest())
+
+
 if __name__ == '__main__':
     unittest.main()

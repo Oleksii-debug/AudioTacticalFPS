@@ -1,0 +1,706 @@
+"""Qualify one fixed public CPU producer artifact; never grant product runtime authority.
+
+The native DLL is selected only through authenticated immutable Actions provenance.
+No caller-provided receipt, executable, model URL, profile or producer selector exists.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import ExitStack, contextmanager
+from hashlib import sha256
+import importlib.metadata
+import importlib.util
+import io
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import sys
+import time
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import prepare_res02_omnivoice_cpu as producer
+import prepare_res02_omnivoice_models as models
+import res02_omnivoice_reader_probe as reader
+from res02_omnivoice_cpu_abi import verify_layout
+from res02_omnivoice_cpu_pe import inspect_file, require_runtime
+
+REPOSITORY = 'Oleksii-debug/AudioTacticalFPS'
+PRODUCER_RUN = 47080579252
+PRODUCER_ATTEMPT = 1
+PRODUCER_HEAD = '2d31f0970c8c15b4be4ec1b268b86c3e47873d7c'
+PRODUCER_TREE = '3f409e43693ef9d2737bbb2144571c18015db6fe'
+PRODUCER_BRANCH = 'verification/res02-omnivoice-cpu-source-20261203'
+PRODUCER_WORKFLOW = '.github/workflows/res02-omnivoice-cpu-source.yml'
+ARTIFACT_NAME = 'res02-omnivoice-cpu-observations-' + PRODUCER_HEAD
+PRODUCER_PRODUCT = ('151c05e14ad5a0a75da7a3286c5ba9804e9cb3e1',
+                    '8c323afbca5249e9065c9db45b605db93c450c3b',
+                    '40a55a68e9c79778dbc0ba639e64a004b87e3378')
+CONSUMER = ('4fb660975d74a13e4d20b484bfb60d2715fb83b4',
+            'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c',
+            'c0bbd74f553e238af8c39d2030144f75dd8e7620')
+PREFIX = 'omnivoice-cpu-observations/'
+MAX_ZIP = 512 * 1024**2
+MAX_EXPANDED = 512 * 1024**2
+MAX_DLL = 128 * 1024**2
+MAX_JSON = 4 * 1024**2
+MAX_LOG = 4 * 1024**2
+MAX_PCM = 120 * 24000 * 2 + 65536
+SELECTED = ('qualification.json', 'build-a-receipt.json', 'build-b-receipt.json',
+            *(name + '/' + file for name in ('build-a', 'build-b')
+              for file in ('libomnivoice.dll', 'pe-observation.json',
+                           'abi-layout.json', 'native-abi.json')))
+TEXT = 'На горі стоїть ста́рий за́мок. На дверях висить нови́й замо́к.'
+CONTRACTS = (
+    ('tests/packaging/test_res02_omnivoice_cpu_producer.py', 39),
+    ('tests/packaging/test_res02_omnivoice_models.py', 22),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 27),
+    ('tests/reader/test_res02_omnivoice_reader_probe.py', 25),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 25),
+)
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def retain(first, error, label):
+    return models._retain(first, error, label)
+
+
+def error_record(error):
+    return dict(type=type(error).__name__, message=str(error),
+                notes=list(getattr(error, '__notes__', ())))
+
+
+def checked_json(raw, maximum=MAX_JSON):
+    require(len(raw) <= maximum, 'JSON exceeds its finite byte allowance.')
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=producer.unique)
+
+
+def file_row(path, maximum):
+    path = producer.plain(path)
+    size = path.stat().st_size
+    require(0 <= size <= maximum, 'A retained evidence file exceeds its finite bound.')
+    return dict(bytes=size, sha256=producer.digest(path))
+
+
+def binding(product, control_commit):
+    require((models.PRODUCT_COMMIT, models.PRODUCT_TREE, models.PRODUCT_SOURCE) == CONSUMER,
+            'Model and inference consumers must select the same compiled source.')
+    admitted = models._admit(product, control_commit)
+    for name in ('qualify_res02_omnivoice_cpu_inference.py',
+                 'res02_omnivoice_cpu_inference_worker.py'):
+        reader.checked_source(admitted.control, HERE / name)
+    return admitted
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, newurl):
+        return None
+
+
+def artifact_location(value):
+    row = urllib.parse.urlsplit(value)
+    host = (row.hostname or '').lower()
+    require(row.scheme == 'https' and not row.username and not row.password
+            and row.port in (None, 443) and not row.fragment
+            and (host.endswith('.blob.core.windows.net')
+                 or host.endswith('.actions.githubusercontent.com')),
+            'The artifact redirect left the admitted HTTPS blob hosts.')
+    return value
+
+
+class ArtifactClient:
+    """A token is used only at literal GitHub API URLs; never on blob requests."""
+    def __init__(self, token, deadline, opener=None):
+        require(type(token) is str and token and '\r' not in token and '\n' not in token,
+                'An explicit Actions read token is required.')
+        self.token, self.deadline = token, deadline
+        self.opener = opener or urllib.request.build_opener(NoRedirect)
+
+    def check(self):
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError('The original artifact acquisition exceeded its deadline.')
+
+    def response(self, path, archive=False):
+        require(re.fullmatch(r'/actions/(?:runs/\d+(?:/attempts/\d+|/artifacts\?per_page=100)?'
+                             r'|artifacts/\d+(?:/zip)?)', path),
+                'Only fixed repository Actions resources are admitted.')
+        self.check()
+        url = 'https://api.github.com/repos/' + REPOSITORY + path
+        request = urllib.request.Request(url, headers={
+            'Authorization': 'Bearer ' + self.token, 'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28', 'Accept-Encoding': 'identity'})
+        try:
+            response = self.opener.open(request, timeout=30)
+        except urllib.error.HTTPError as error:
+            code = error.code
+            location = error.headers.get('Location', '') if archive else ''
+            error.close()
+            if not archive or code not in (301, 302, 303, 307, 308):
+                raise RuntimeError('The fixed GitHub API request failed with HTTP ' + str(code)) from None
+            target = artifact_location(location)
+            self.check()
+            try:
+                response = self.opener.open(urllib.request.Request(target,
+                    headers={'Accept-Encoding': 'identity'}), timeout=30)
+            except urllib.error.HTTPError as error:
+                code = error.code
+                error.close()
+                raise RuntimeError('The original artifact body failed with HTTP ' + str(code)) from None
+            # NoRedirect also prevents forwarding the signed URL to another host.
+            if response.geturl() != target:
+                response.close()
+                raise ValueError('The artifact body unexpectedly redirected.')
+        if response.status != 200 or response.headers.get('Content-Encoding', 'identity') != 'identity':
+            response.close()
+            raise ValueError('Expected a complete unencoded original response.')
+        return response
+
+    def json(self, path):
+        with producer.closing_primary(self.response(path)) as incoming:
+            data = bytearray()
+            while True:
+                self.check()
+                part = incoming.read(min(65536, MAX_JSON + 1 - len(data)))
+                if not part:
+                    break
+                data.extend(part)
+                require(len(data) <= MAX_JSON, 'Actions metadata exceeded its finite bound.')
+        return checked_json(bytes(data))
+
+    def download(self, artifact, destination):
+        expected_size = artifact['size_in_bytes']
+        checksum = artifact['digest'].removeprefix('sha256:')
+        count, hashed = 0, sha256()
+        with producer.closing_primary(self.response(
+                '/actions/artifacts/' + str(artifact['id']) + '/zip', archive=True)) as incoming:
+            with producer.closing_primary(Path(destination).open('xb')) as output:
+                while True:
+                    self.check()
+                    block = incoming.read(min(1024**2, expected_size + 1 - count))
+                    if not block:
+                        break
+                    count += len(block)
+                    require(count <= expected_size, 'The artifact ZIP exceeds authenticated metadata.')
+                    output.write(block)
+                    hashed.update(block)
+                output.flush()
+                os.fsync(output.fileno())
+        require(count == expected_size and hashed.hexdigest() == checksum,
+                'Original ZIP bytes differ from authenticated Actions metadata.')
+        return dict(bytes=count, sha256=hashed.hexdigest(), authenticated_metadata=True)
+
+
+def validate_run(value):
+    require(type(value) is dict and value.get('id') == PRODUCER_RUN
+            and type(value.get('run_attempt')) is int and value['run_attempt'] == PRODUCER_ATTEMPT
+            and value.get('head_sha') == PRODUCER_HEAD and value.get('head_branch') == PRODUCER_BRANCH
+            and value.get('event') == 'push' and value.get('path') == PRODUCER_WORKFLOW
+            and value.get('status') == 'completed' and value.get('conclusion') == 'success'
+            and value.get('repository', {}).get('full_name') == REPOSITORY
+            and value.get('head_repository', {}).get('full_name') == REPOSITORY,
+            'The one fixed original producer run has not completed successfully.')
+    return value
+
+
+def validate_artifact(value):
+    require(type(value) is dict and type(value.get('id')) is int and value['id'] > 0
+            and value.get('name') == ARTIFACT_NAME and value.get('expired') is False
+            and type(value.get('size_in_bytes')) is int and 0 < value['size_in_bytes'] <= MAX_ZIP
+            and type(value.get('digest')) is str
+            and re.fullmatch(r'sha256:[0-9a-f]{64}', value['digest']) is not None,
+            'The producer artifact identity, lifetime or byte bound differs.')
+    run = value.get('workflow_run', {})
+    require(run.get('id') == PRODUCER_RUN and run.get('head_sha') == PRODUCER_HEAD
+            and run.get('head_branch') == PRODUCER_BRANCH,
+            'The artifact belongs to another run, head or branch.')
+    return value
+
+
+def acquire_artifact(client, output):
+    run = client.json('/actions/runs/' + str(PRODUCER_RUN))
+    producer.write_json(output / 'api-run-original.json', run)
+    validate_run(run)
+    attempt = client.json('/actions/runs/' + str(PRODUCER_RUN)
+                          + '/attempts/' + str(PRODUCER_ATTEMPT))
+    producer.write_json(output / 'api-run-attempt.json', attempt)
+    validate_run(attempt)
+    listed = client.json('/actions/runs/' + str(PRODUCER_RUN) + '/artifacts?per_page=100')
+    producer.write_json(output / 'api-artifacts.json', listed)
+    rows = listed.get('artifacts')
+    require(type(rows) is list and type(listed.get('total_count')) is int
+            and listed['total_count'] == len(rows) <= 100,
+            'The complete bounded producer artifact inventory is required.')
+    selected = [row for row in rows if row.get('name') == ARTIFACT_NAME]
+    require(len(selected) == 1, 'Exactly one named original producer artifact is required.')
+    artifact = validate_artifact(selected[0])
+    actual = client.json('/actions/artifacts/' + str(artifact['id']))
+    producer.write_json(output / 'api-artifact.json', actual)
+    validate_artifact(actual)
+    fields = ('id', 'name', 'expired', 'size_in_bytes', 'digest', 'workflow_run')
+    require(all(actual.get(key) == artifact.get(key) for key in fields),
+            'Actions artifact metadata changed between observations.')
+    producer.write_json(output / 'producer-api.json', dict(run=run, attempt=attempt, artifact=actual))
+    raw = output / 'producer-original.zip'
+    receipt = client.download(actual, raw)
+    # Fail if a concurrent rerun replaced the run's current attempt.
+    after = client.json('/actions/runs/' + str(PRODUCER_RUN))
+    producer.write_json(output / 'api-run-after.json', after)
+    validate_run(after)
+    return raw, dict(run=PRODUCER_RUN, attempt=PRODUCER_ATTEMPT, head=PRODUCER_HEAD,
+                    branch=PRODUCER_BRANCH, artifact=actual, archive=receipt)
+
+
+def extract_artifact(path, destination, archive_row, *, check=lambda: False):
+    require(file_row(path, MAX_ZIP) == {key: archive_row[key] for key in ('bytes', 'sha256')},
+            'Only the authenticated original ZIP may be extracted.')
+    destination.mkdir(exist_ok=False)
+    expected = {PREFIX + name: name for name in SELECTED}
+    seen, inventory, selected, declared = set(), {}, {}, 0
+    with producer.closing_primary(zipfile.ZipFile(path)) as archive:
+        entries = archive.infolist()
+        require(1 <= len(entries) <= 4096, 'The original artifact has too many entries.')
+        for item in entries:
+            check()
+            require(len(item.filename) <= 512, 'An artifact member name is oversized.')
+            name = producer.member_name(item.filename).as_posix()
+            require(len(name.split('/')) <= 12, 'An artifact member is too deeply nested.')
+            key = name.casefold()
+            mode = (item.external_attr >> 16) & 0xffff
+            require(key not in seen and not item.flag_bits & 1
+                    and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    and stat.S_IFMT(mode) in (0, stat.S_IFREG, stat.S_IFDIR),
+                    'The original artifact has an aliased, linked or unsupported member.')
+            seen.add(key)
+            declared += item.file_size
+            require(0 <= item.file_size <= MAX_DLL and declared <= MAX_EXPANDED,
+                    'The original artifact exceeds its finite expansion bound.')
+            if item.is_dir():
+                require(item.file_size == 0, 'A directory carries unexpected artifact bytes.')
+                continue
+            require(not stat.S_ISDIR(mode), 'A file member claims directory metadata.')
+            relative = expected.get(name)
+            if relative is not None and not relative.endswith('.dll'):
+                require(item.file_size <= MAX_JSON, 'A selected producer receipt is oversized.')
+            target = destination / relative if relative is not None else None
+            if target is not None:
+                target.parent.mkdir(parents=True, exist_ok=True)
+            count, hashed = 0, sha256()
+            with ExitStack() as held:
+                incoming = held.enter_context(producer.closing_primary(archive.open(item)))
+                output = held.enter_context(producer.closing_primary(target.open('xb'))) if target else None
+                while block := incoming.read(1024**2):
+                    check()
+                    count += len(block)
+                    require(count <= item.file_size, 'Actual expanded bytes exceed the declared member.')
+                    hashed.update(block)
+                    if output is not None:
+                        output.write(block)
+                require(count == item.file_size, 'The original member is truncated.')
+                if output is not None:
+                    output.flush()
+                    os.fsync(output.fileno())
+            row = dict(bytes=count, sha256=hashed.hexdigest(), crc_verified=True)
+            inventory[name] = row
+            if relative is not None:
+                selected[relative] = row
+    require(set(selected) == set(SELECTED), 'The fixed complete producer evidence inventory is missing.')
+    # Every original file was read to EOF, validating its CRC; only fixed members
+    # were written. In particular no archived layout EXE is ever extracted/run.
+    return dict(members=inventory, selected=selected, expanded_bytes=declared,
+                extracted_layout_executable=False)
+
+
+def source_tuple(row, expected):
+    require(type(row) is dict and (row.get('commit'), row.get('tree')) == expected[:2]
+            and type(row.get('files')) is dict and row['files'],
+            'The original receipt has another committed source identity.')
+
+
+def validate_producer(directory):
+    qualification = producer.read_json(directory / 'qualification.json', MAX_JSON)
+    require(qualification.get('schema') == 1
+            and qualification.get('kind') == 'res02-omnivoice-third-party-cpu-producer'
+            and qualification.get('status') == 'THIRD_PARTY_BUILD_AND_NATIVE_ABI_PASS'
+            and qualification.get('binary_reproducibility') == 'MATCH'
+            and all(qualification.get(key) == 'NOT_RUN' for key in (
+                'application_build_install', 'model_inference', 'product_profile_admission', 'listening')),
+            'The actual producer did not qualify its two native CPU artifacts.')
+    source = qualification['source']
+    source_tuple(source['control'], (PRODUCER_HEAD, PRODUCER_TREE))
+    source_tuple(source['product'], PRODUCER_PRODUCT)
+    lock = producer.read_json(producer.LOCK_PATH)
+    require(qualification.get('source_lock') == lock
+            and qualification.get('source_lock_sha256') == producer.digest(producer.LOCK_PATH),
+            'The original upstream/tool source lock differs from the fixed producer.')
+    for name in ('upstream', 'ggml'):
+        source_tuple(qualification[name], (lock[name]['commit'], lock[name]['tree']))
+    rows = qualification.get('builds')
+    require(type(rows) is list and len(rows) == 2, 'Both independent original builds are required.')
+    admitted = {}
+    for label, row in zip(('build-a', 'build-b'), rows):
+        require(row.get('name') == label
+                and producer.read_json(directory / (label + '-receipt.json'), MAX_JSON) == row,
+                'The original build receipt differs from the complete qualification.')
+        for name, lock_key in (('source', 'upstream'), ('ggml', 'ggml')):
+            source_tuple(row[name], (lock[lock_key]['commit'], lock[lock_key]['tree']))
+        package = directory / label
+        observed = file_row(package / 'libomnivoice.dll', MAX_DLL)
+        require(observed == row.get('artifact'), 'The original DLL bytes differ from its own build receipt.')
+        image = inspect_file(package / 'libomnivoice.dll', exports=True)
+        require_runtime(image)
+        require(image == row.get('image')
+                and image == producer.read_json(package / 'pe-observation.json', MAX_JSON),
+                'Actual PE exports or dependencies differ from the original observation.')
+        layout = verify_layout(producer.read_json(package / 'abi-layout.json', 65536))
+        native = producer.read_json(package / 'native-abi.json', MAX_JSON)
+        require(native == row.get('native') and native.get('result') == 'NATIVE_ABI_PASS'
+                and native.get('runtime') == image and native.get('layout') == layout
+                and native.get('version') == lock['upstream']['version']
+                and native.get('model_inference') == 'NOT_RUN',
+                'The actual original C layout/native ABI observation differs.')
+        admitted[label] = dict(artifact=observed, image=image, layout=layout, native=native)
+    require(admitted['build-a']['artifact'] == admitted['build-b']['artifact'],
+            'The actual two original DLL builds do not reproduce identical bytes.')
+    return dict(status='AUTHENTICATED_PRODUCER_ARTIFACT_OBSERVED', builds=admitted,
+                selected_build='build-a', qualification_only=True, product_runtime_admission=False)
+
+
+@contextmanager
+def held_files(admitted, rows, check, *, verify=lambda: None):
+    """Retain original native readers through the caller and final source checks."""
+    held, first, entered = ExitStack(), None, False
+    record = dict(status='HOLDING', before={}, after={})
+    try:
+        for name, (path, row) in rows.items():
+            admitted.setup._hold(held, path, row, check)
+            record['before'][name] = dict(row)
+        entered = True
+        yield record
+    except BaseException as error:
+        first = error
+    finally:
+        if entered:
+            for name, (path, row) in rows.items():
+                try:
+                    admitted.setup._hold(held, path, row, check)
+                    record['after'][name] = dict(row)
+                except BaseException as error:
+                    first = retain(first, error, 'Input post-verification failed: ' + name)
+            try:
+                verify()
+            except BaseException as error:
+                first = retain(first, error, 'Artifact/source post-verification also failed')
+        try:
+            held.close()
+        except BaseException as error:
+            first = retain(first, error, 'Input ownership release also failed')
+    record['status'] = 'FAIL' if first else 'VERIFIED'
+    if first is not None:
+        raise first
+
+
+def owned_command(arguments, *, output, label, watch, seconds, check, helpers=None):
+    """Use the exact qualified product family runner; a pending owner stays held."""
+    if helpers is None:
+        from carr_library.audio.capture_process import run_process, wait_for_cleanup
+        from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
+        helpers = run_process, wait_for_cleanup, AudioBudget, AudioCleanupPending
+    run, settle, budget_type, pending_type = helpers
+    require(type(seconds) is int and 1 <= seconds <= 600, 'Keep the native child deadline at most 600 seconds.')
+    require(re.fullmatch('[a-z0-9-]+', label), 'Choose a fixed diagnostic command label.')
+    started, first, result = time.monotonic(), None, None
+    row = dict(argv=list(arguments), status='RUNNING', timeout_seconds=seconds,
+               owned_family_cleanup='NOT_CONFIRMED', diagnostics='NOT_RETURNED')
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() not in ('GH_READ_TOKEN', 'GITHUB_TOKEN', 'ACTIONS_RUNTIME_TOKEN')}
+    environment.update(PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
+                       OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    try:
+        result = run(arguments, owned_tree=True, allow_failure=True, env=environment,
+            cwd=str(output), cancelled=check, watch=tuple(watch),
+            budget=budget_type(timeout=seconds, max_output_bytes=16 * 1024**2,
+                max_log_bytes=MAX_LOG, reserve_disk_bytes=512 * 1024**2, threads=1))
+        row['owned_family_cleanup'] = 'SETTLED'
+    except pending_type as error:
+        first = error.__cause__ or error
+        event = error.cleanup_owner.quiescent_event
+        while not event.is_set():
+            try:
+                settle(error)
+            except BaseException as secondary:
+                first = retain(first, secondary, 'Owned child cleanup wait also reported')
+            if not event.is_set():
+                # A command deadline is not permission to release its readers.
+                # Keep this owned scope until the native owner actually settles;
+                # an outer runner timeout is never recorded as native settlement.
+                event.wait(.25)
+        row['owned_family_cleanup'] = 'SETTLED_AFTER_PENDING'
+        first = retain(first, error, 'Native family initially required retained cleanup')
+    except BaseException as error:
+        # A failure is never promoted into a synthetic settlement receipt.
+        first = error
+    if result is not None:
+        if result.returncode != 0:
+            first = retain(first, RuntimeError(label + ' exited with status ' + str(result.returncode)),
+                           'Native command also failed')
+        row.update(exit_code=result.returncode, elapsed_seconds=result.elapsed,
+                   diagnostics='ACTUAL_COMPLETE_CAPTURED_STREAMS')
+        for key in ('stdout', 'stderr'):
+            try:
+                raw = getattr(result, key)
+                require(type(raw) is bytes and len(raw) <= MAX_LOG, 'Captured native diagnostics exceed their bound.')
+                path = output / (label + '.' + key + '.log')
+                with producer.closing_primary(path.open('xb')) as stream:
+                    stream.write(raw)
+                row[key] = dict(path=path.name, bytes=len(raw), sha256=sha256(raw).hexdigest())
+            except BaseException as error:
+                first = retain(first, error, 'Native ' + key + ' evidence also failed')
+    try:
+        row['controller_elapsed_seconds'] = time.monotonic() - started
+    except BaseException as error:
+        first = retain(first, error, 'Command clock also failed')
+    row['status'] = 'FAIL' if first else 'PASS'
+    if first:
+        row['error'] = error_record(first)
+    try:
+        producer.write_json(output / (label + '-command.json'), row)
+    except BaseException as error:
+        first = retain(first, error, 'Native command receipt also failed')
+    if first is not None:
+        raise first
+    return result, row
+
+
+def prepare_media(admitted, work, output, check):
+    from carr_library.audio import runtime
+    archive = work / 'ffmpeg-original.zip'
+    row = dict(url=runtime.FFMPEG_ARCHIVE_URL, bytes=runtime.FFMPEG_ARCHIVE_BYTES,
+               sha256=runtime.FFMPEG_ARCHIVE_SHA256)
+    # Exact existing fixed public release download and existing safe extraction.
+    producer.download(row, archive, deadline=time.monotonic() + 600)
+    path = admitted.product / 'carr-library/packaging/prepare_ffmpeg_runtime.py'
+    reader.checked_source(admitted.product, path)
+    setup = models._load(path, '_res02_cpu_existing_ffmpeg_setup')
+    directory = work / 'ffmpeg'
+    setup.prepare(archive, directory, verify_native=False)
+    before = runtime.verify_runtime(directory)
+    selected = directory / 'ffmpeg.exe'
+    result, command = owned_command([sys.executable, '-I', '-B', '-X', 'utf8',
+        str(path), '--archive', str(archive), '--destination', str(directory), '--verify-native'],
+        output=output, label='ffmpeg-native', watch=(), seconds=180, check=check)
+    actual = runtime.verify_runtime(directory)
+    require(actual.get('native_validation', {}).get('status') == 'PASS',
+            'The pinned FFmpeg package did not pass its actual native observation.')
+    producer.write_json(output / 'ffmpeg-runtime.json', actual)
+    return selected, runtime.FFMPEG_WINDOWS_SHA256
+
+
+def verify_child(receipt, artifacts, reference, request, pcm):
+    require(type(receipt) is dict and receipt.get('status') == 'NATIVE_CPU_INFERENCE_PASS'
+            and receipt.get('runtime_admission') == 'NOT_GRANTED_BY_THIS_OBSERVATION'
+            and receipt.get('application_build_install') == 'NOT_RUN'
+            and receipt.get('registered_product_adapter') == 'NOT_RUN'
+            and receipt.get('reader') == 'NOT_RUN' and receipt.get('listening') == 'NOT_RUN',
+            'A complete bounded native inference observation is required.')
+    inputs = receipt.get('inputs', {})
+    require(inputs == receipt.get('inputs_after')
+            and inputs.get('runtime') == artifacts['builds']['build-a']['artifact']
+            and inputs.get('reference') == reference and inputs.get('request') == request
+            and inputs.get('models') == {role: {key: row[key] for key in ('bytes', 'sha256')}
+                                        for role, row in models.model_rows().items()},
+            'Actual child inputs differ from the parent-held identities.')
+    output = receipt.get('output', {})
+    require(all(output.get(key) == pcm[key] for key in ('bytes', 'sha256'))
+            and receipt.get('language') == 'uk'
+            and receipt.get('native_declared_language_count') == 646
+            and receipt.get('cpu_budget', {}).get('slots') == 1
+            and type(receipt.get('seconds')) in (int, float)
+            and math.isfinite(receipt['seconds']) and 0 <= receipt['seconds'] <= 600,
+            'Actual PCM, native language or CPU/time observation differs.')
+    native = receipt.get('native_abi', {})
+    require(native.get('result') == 'NATIVE_ABI_PASS'
+            and native.get('runtime') == artifacts['builds']['build-a']['image']
+            and native.get('layout') == artifacts['builds']['build-a']['layout'],
+            'The new owned child did not repeat the same actual native ABI/PE observation.')
+    return receipt
+
+
+def qualify(args):
+    require(args.accept_personal_noncommercial_public is True,
+            'Explicit personal/noncommercial public model and authored-reference selection is required.')
+    require(sys.platform == 'win32' and sys.maxsize > 2**32 and sys.version_info[:3] == (3, 11, 18),
+            'Use the pinned Windows x64 CPython 3.11.18 controller.')
+    admitted = binding(args.product, args.control_commit)
+    check = models._budget(5400, lambda: False)
+    work = producer.new_directory(args.work, (admitted.product, admitted.control))
+    output = producer.new_directory(args.output, (admitted.product, admitted.control, work))
+    report = dict(schema=1, status='FAIL', kind='res02-fixed-cpu-inference-qualification',
+        source=admitted.source, original_producer=dict(run=PRODUCER_RUN, attempt=PRODUCER_ATTEMPT,
+            commit=PRODUCER_HEAD, product=PRODUCER_PRODUCT),
+        application_build_install='NOT_RUN', product_runtime_admission='NOT_GRANTED',
+        product_adapter='NOT_RUN', reader='NOT_RUN', nvda='NOT_RUN',
+        physical_playback='NOT_RUN', listening='NOT_RUN', private_recording_input=False,
+        selection='explicit-personal-noncommercial-public-download', python=sys.version)
+    first, started = None, time.monotonic()
+    try:
+        token = os.environ.pop('GH_READ_TOKEN', '')
+        client = ArtifactClient(token, time.monotonic() + 600)
+        archive, report['producer_api'] = acquire_artifact(client, output)
+        del client, token
+        directory = output / 'original-producer'
+        report['archive_inventory'] = extract_artifact(
+            archive, directory, report['producer_api']['archive'], check=check)
+        report['producer_observation'] = validate_producer(directory)
+        model_directory = work / 'public-models'
+        report['model_preparation'] = models.prepare(model_directory, product=admitted.product,
+            control_commit=args.control_commit, accept_personal_noncommercial_public=True,
+            seconds=1800, cancelled=check)
+        ffmpeg, ffmpeg_sha = prepare_media(admitted, work, output, check)
+        from carr_library.application import LibraryApp
+        app = LibraryApp(work / 'synthetic-reference-library')
+        reference, report['public_reference'] = reader.public_reference(
+            app, work, output, admitted.product, ffmpeg, ffmpeg_sha, check)
+        reference_row = file_row(reference, 2 * 1024**2)
+        request = dict(transcript=reader.REFERENCE_TEXT, text=TEXT, language='uk')
+        request_path = output / 'public-request.json'
+        producer.write_json(request_path, request)
+        request_row = file_row(request_path, 16000)
+        input_rows = {name: (directory / name, {key: row[key] for key in ('bytes', 'sha256')})
+                      for name, row in report['archive_inventory']['selected'].items()}
+        input_rows.update(reference=(reference, reference_row), request=(request_path, request_row))
+        native_before = report['producer_observation']
+        def verify():
+            require(validate_producer(directory) == native_before, 'The retained native package changed.')
+            models._readmit(admitted)
+        # Both nested scopes remain active until the actual owned family has
+        # returned or wait_for_cleanup has observed its quiescent event.
+        with models.verified_models(model_directory, product=admitted.product,
+                control_commit=args.control_commit, seconds=1200, cancelled=check) as model_evidence:
+            report['model_use'] = model_evidence
+            with held_files(admitted, input_rows, check, verify=verify) as input_evidence:
+                report['input_use'] = input_evidence
+                package = directory / 'build-a'
+                target = output / 'omnivoice-cpu-uk.wav'
+                arguments = [sys.executable, '-I', '-B', '-X', 'utf8',
+                    str(HERE / 'res02_omnivoice_cpu_inference_worker.py'),
+                    '--dll', str(package / 'libomnivoice.dll'), '--models', str(model_directory),
+                    '--reference', str(reference), '--layout', str(package / 'abi-layout.json'),
+                    '--output', str(target),
+                    '--dll-sha256', native_before['builds']['build-a']['artifact']['sha256'],
+                    '--reference-sha256', reference_row['sha256'],
+                    '--request-file', str(request_path), '--request-sha256', request_row['sha256'],
+                    '--seconds', '600']
+                result, report['native_command'] = owned_command(arguments, output=output,
+                    label='omnivoice-inference', watch=(target,), seconds=600, check=check)
+                native = checked_json(result.stdout)
+                _, pcm = reader.pcm_snapshot(target, 24000, minimum_seconds=0, maximum_seconds=120)
+                report['native_inference'] = verify_child(native, native_before, reference_row, request_row, pcm)
+                report['pcm'] = pcm
+        report['source_after'] = models._readmit(admitted)
+        check()
+        report['status'] = 'QUALIFICATION_CPU_INFERENCE_PASS'
+    except BaseException as error:
+        first = error
+    finally:
+        try:
+            report['elapsed_seconds'] = time.monotonic() - started
+            target = output / 'omnivoice-cpu-uk.wav'
+            if target.exists():
+                report['retained_pcm_file'] = file_row(target, MAX_PCM)
+            report['loaded_origins'] = reader.loaded_origins(admitted.product)
+        except BaseException as error:
+            first = retain(first, error, 'Final evidence also failed')
+        if first is not None:
+            report['status'], report['error'] = 'FAIL', error_record(first)
+        try:
+            producer.write_json(output / 'inference-qualification.json', report)
+            print(json.dumps(report, ensure_ascii=True, sort_keys=True), flush=True)
+        except BaseException as error:
+            first = retain(first, error, 'Qualification receipt also failed')
+    if first is not None:
+        raise first
+    return report
+
+
+def contracts(args):
+    admitted = binding(args.product, args.control_commit)
+    output = producer.new_directory(args.output, (admitted.product, admitted.control))
+    suite, inventory = unittest.TestSuite(), []
+    for index, (relative, expected) in enumerate(CONTRACTS):
+        path = HERE.parent / relative
+        reader.checked_source(admitted.control, path)
+        module = models._load(path, '_res02_cpu_full_contract_' + str(index))
+        selected = unittest.defaultTestLoader.loadTestsFromModule(module)
+        require(selected.countTestCases() == expected and expected > 0,
+                'The full selected contract-module inventory changed: ' + relative)
+        inventory.append(dict(module=relative, expected=expected))
+        suite.addTests(selected)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    first = None
+    if (not result.wasSuccessful() or result.skipped
+            or result.testsRun != sum(row['expected'] for row in inventory)):
+        first = RuntimeError('Every complete source contract is required without skips.')
+    source = None
+    try:
+        source = models._readmit(admitted)
+    except BaseException as error:
+        first = retain(first, error, 'Post-contract source admission also failed')
+    receipt = dict(schema=1, status='FAIL' if first else 'PASS',
+        scope='complete source contracts only', source=source,
+        modules=inventory, tests=result.testsRun, failures=len(result.failures),
+        errors=len(result.errors), skips=len(result.skipped),
+        native_inference='NOT_RUN', producer_artifact_acquisition='NOT_RUN',
+        application_build_install='NOT_RUN')
+    if first:
+        receipt['error'] = error_record(first)
+    try:
+        producer.write_json(output / 'source-contracts.json', receipt)
+    except BaseException as error:
+        first = retain(first, error, 'Source-contract receipt also failed')
+    if first is not None:
+        raise first
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('plan', 'contracts', 'qualify'))
+    parser.add_argument('--product', type=Path)
+    parser.add_argument('--control-commit')
+    parser.add_argument('--work', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--accept-personal-noncommercial-public', action='store_true')
+    args = parser.parse_args(argv)
+    if args.action == 'plan':
+        print(json.dumps(dict(status='PLAN_ONLY', producer_run=PRODUCER_RUN,
+            producer_head=PRODUCER_HEAD, producer_attempt=PRODUCER_ATTEMPT,
+            consumer=CONSUMER, models=models.plan(), native_inference='NOT_RUN',
+            application_build_install='NOT_RUN', product_runtime_admission='NOT_GRANTED'),
+            ensure_ascii=True, indent=2))
+        return 0
+    if args.product is None or args.control_commit is None or args.output is None:
+        parser.error('Choose the fixed product checkout, exact control commit and new external output.')
+    if args.action == 'contracts':
+        contracts(args)
+    else:
+        if args.work is None:
+            parser.error('Native qualification requires a new external owned work directory.')
+        qualify(args)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

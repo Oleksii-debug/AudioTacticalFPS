@@ -307,6 +307,27 @@ def cpu_slot():
     return dict(slots=1, allowed_mask=permitted.value, selected_mask=selected)
 
 
+def read_request(request_file=None, request_sha256=None):
+    """Read an explicit held public request, retaining the original stdin mode."""
+    if request_file is None:
+        require(request_sha256 is None, 'A request hash requires its explicit file.')
+        raw = sys.stdin.buffer.read(16001)
+    else:
+        require(type(request_sha256) is str
+                and re.fullmatch('[0-9a-f]{64}', request_sha256),
+                'An explicit request file requires its exact SHA256.')
+        path = plain(request_file)
+        with closing_primary(path.open('rb')) as stream:
+            raw = stream.read(16001)
+        require(sha256(raw).hexdigest() == request_sha256,
+                'The public request changed from its held bytes.')
+    require(len(raw) <= 16000, 'The public inference request exceeds its byte bound.')
+    request = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    require(type(request) is dict and set(request) == {'transcript', 'text', 'language'},
+            'Use one explicit public transcript and utterance.')
+    return request
+
+
 def run(args):
     require(sys.platform == 'win32' and C.sizeof(C.c_void_p) == 8
             and sys.version_info[:3] == (3, 11, 18), 'Use the pinned Windows x64 CPython 3.11.18 child.')
@@ -336,11 +357,11 @@ def run(args):
     inputs['models'] = {role: checked_hash(paths[role], row['sha256'], row['bytes'], exact=row['bytes'])
                         for role, row in rows.items()}
     pcm = reference_pcm(reference)
-    raw = sys.stdin.buffer.read(16001)
-    require(len(raw) <= 16000, 'The public inference request exceeds its byte bound.')
-    request = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
-    require(type(request) is dict and set(request) == {'transcript', 'text', 'language'},
-            'Use one explicit public transcript and utterance.')
+    request_file = getattr(args, 'request_file', None)
+    request_hash = getattr(args, 'request_sha256', None)
+    request = read_request(request_file, request_hash)
+    if request_file is not None:
+        inputs['request'] = checked_hash(plain(request_file), request_hash, 16000)
     for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         os.environ[name] = '1'
     budget = cpu_slot()
@@ -359,6 +380,8 @@ def run(args):
                  reference=checked_hash(reference, args.reference_sha256, 2 * 1024**2),
                  models={role: checked_hash(paths[role], row['sha256'], row['bytes'], exact=row['bytes'])
                          for role, row in rows.items()})
+    if request_file is not None:
+        after['request'] = checked_hash(plain(request_file), request_hash, 16000)
     require(after == inputs and time.monotonic() < deadline,
             'The native inputs changed or the owned deadline expired.')
     with closing_primary(output.open('xb')) as target:
@@ -387,6 +410,8 @@ def main(argv=None):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--dll-sha256', required=True)
     parser.add_argument('--reference-sha256', required=True)
+    parser.add_argument('--request-file', type=Path)
+    parser.add_argument('--request-sha256')
     parser.add_argument('--seconds', type=int, default=600)
     args = parser.parse_args(argv)
     print(json.dumps(run(args), ensure_ascii=True, sort_keys=True, allow_nan=False))
