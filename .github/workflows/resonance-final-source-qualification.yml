@@ -183,6 +183,33 @@ jobs:
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
           python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py
+      - name: Prepare the actual Linux decoder required by checkpoint continuation tests
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' && runner.os == 'Linux' }}
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version | tee ci-results/res07-source/ffmpeg-version.txt
+          ffprobe -hide_banner -version | tee ci-results/res07-source/ffprobe-version.txt
+      - name: Prepare the pinned Windows decoder required by checkpoint continuation tests
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' && runner.os == 'Windows' }}
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res07-source-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-results/res07-source/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Require complete library migration, local setup and accessible desktop contracts
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
