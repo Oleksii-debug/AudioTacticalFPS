@@ -108,6 +108,7 @@ def _inventory(library, *, check=lambda: None):
         check()
         name = _text(bytes(value.name), 'playback device name')
         size = ctypes.c_uint32()
+        check()
         if message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACESIZE, ctypes.addressof(size), 0) != 0:
             raise RuntimeError('Windows could not identify a playback device. Reload devices.')
         check()
@@ -116,6 +117,7 @@ def _inventory(library, *, check=lambda: None):
             if size.value < 2 or size.value > MAX_INTERFACE_BYTES or size.value % 2:
                 raise RuntimeError('Windows returned an invalid playback interface size.')
             buffer = ctypes.create_string_buffer(size.value)
+            check()
             if message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACE,
                        ctypes.addressof(buffer), size.value) != 0:
                 raise RuntimeError('A playback device changed during identification. Reload devices.')
@@ -123,6 +125,7 @@ def _inventory(library, *, check=lambda: None):
             interface = _text(buffer.raw, 'playback interface')
         result.append(PlaybackDevice(index, name, interface, value.manufacturer,
                                      value.product, value.driver, value.channels))
+    check()
     if count() != total:
         raise RuntimeError('The playback device inventory changed. Reload devices.')
     check()
