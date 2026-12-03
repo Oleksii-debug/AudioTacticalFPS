@@ -38,8 +38,10 @@ MAX_RESPONSE = 128 * 1024 * 1024
 # Local chat proposals are text, not binary audio. Bound them before JSON decoding.
 MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
 # CPU-only local models may need minutes before sending a non-streaming reply.
+# A cold stock Qwen planner can exceed five minutes; retain a bounded ten-minute
+# local-only budget and the existing 0.2-second cancellation polling.
 # Keep these budgets separate from remote transports and language discovery.
-LOCAL_LLM_TOTAL_SECONDS = 300
+LOCAL_LLM_TOTAL_SECONDS = 600
 # A bounded 5000-character local translation can be slow on CPU-only models.
 LOCAL_TRANSLATION_TOTAL_SECONDS = 600
 _LOCAL_LLM_HEADER_POLL = 0.2
