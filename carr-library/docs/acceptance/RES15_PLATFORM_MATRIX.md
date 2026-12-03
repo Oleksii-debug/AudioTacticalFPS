@@ -26,6 +26,8 @@
 
 All three settings miss 6/96 lowercase ґ and add 6 false uppercase Ґ in positive subset; mixed misses 3/32 lowercase and adds 3 false uppercase. No promotion or automatic correction; full page OCR, held-out accuracy and rights remain OPEN. #1742 large publication qualification still in progress (run 47195271079), not PASS. RES-10 owns OCR and scale fixes.
 
+**Receiver refresh after publication.** Working HEAD advanced seven commits to `eeea27c994ba0702a0ce8156896a643d21a08bd4` (8 changed files); neither RES-15 target file changed. RES-02 #1748 voice registry and its new test cases are now in the shared receiver; also RES-06 handoff and RES-14 PDFium receipt changes. Compose on this exact tree without dropping any independent paths. The original qualification on `3f98ab9` cannot qualify these new changes; new exact CI required. Source gate adds tests already present; no competing product changes.
+
 **Патч integrated CI:** missing existing registry atomic admission, voice inventory and unavailable-engine suites; add all three once on both OS; Windows also add SAPI isolated worker admission (native COM test double; filesystem fixture may skip on unsupported OS, therefore not added to Linux strict gate). All previous 257 selectors preserved; 230 Windows / 34 Linux = 264. #1748 updates the first module in its own separate candidate; here only current source selectors and matrix changed, not its production patch. New exact CI NOT_RUN at publication.
 
 Актуальні дельти до canonical 18-row matrix below, base receiver `8c878ca130be71d056d85f5e889864573ff071c1`:
