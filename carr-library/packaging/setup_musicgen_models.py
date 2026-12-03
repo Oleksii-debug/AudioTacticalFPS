@@ -45,9 +45,9 @@ MAX_SMALL = 128 * 1024
 MAX_CODE_BYTES = 12 * 1024**3
 RESERVE = 512 * 1024**2
 DOWNLOAD_HOSTS = frozenset(("huggingface.co", "us.aws.cdn.hf.co", "cas-bridge.xethub.hf.co"))
-# Replaced only after the three exact upstream wheel inventories are reviewed.
-# None is a fail-closed unqualified draft, never an accepted mutable lock.
-NATIVE_LOCK_SHA256 = None
+# Exact original wheel/member inventory from source-bound run47073894884.
+# The companion and prepared runtime must retain these same reviewed lock bytes.
+NATIVE_LOCK_SHA256 = "d679c6c54d218b743778c6ea2c5336c18c7dd205c31ece214de9da7e5b9668fa"
 MAX_WHEEL_BYTES = 64 * 1024**2
 MAX_WHEEL_EXPANDED = 256 * 1024**2
 MAX_WHEEL_MEMBERS = 1024
