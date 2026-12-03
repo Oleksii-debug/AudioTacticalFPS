@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       inference:
-        description: Run public English speech and three natural Ukrainian rows after native imports
+        description: Run public English, natural Ukrainian and PCM stress observations after native imports
         type: boolean
         default: true
   push:
@@ -13,6 +13,8 @@ on:
       - '.github/workflows/res07-public-windows-runtime.yml'
       - 'carr-library/scripts/public_windows_asr_probe.py'
       - 'carr-library/scripts/public_windows_asr_uk_quality.py'
+      - 'carr-library/scripts/public_windows_asr_robustness.py'
+      - 'carr-library/scripts/qualification/res07/test_public_windows_asr_robustness.py'
       - 'carr-library/scripts/qualification/res07/*public_asr_quality_matrix.py'
       - 'carr-library/packaging/build_supplied_asr_companion.py'
       - 'carr-library/packaging/build_windows_bundle.py'
@@ -58,11 +60,11 @@ jobs:
         run: |
           python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B -m py_compile scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
+          python -B -m py_compile scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py scripts/public_windows_asr_robustness.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the matched public ASR comparison contract
         run: |
-          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py
+          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py scripts/qualification/res07/test_public_windows_asr_robustness.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualify native imports and actual public Small-model inference
         run: |
@@ -84,6 +86,16 @@ jobs:
             '--source-commit', $env:PROBE_SOURCE_SHA
           )
           python -B scripts/public_windows_asr_uk_quality.py @ukProbeArguments
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe quiet, noisy, bilingual and silent PCM using the same prepared runtime
+        if: env.PROBE_RUN_INFERENCE == 'true'
+        run: |
+          $stressArguments = @(
+            '--work-dir', (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work'),
+            '--evidence-dir', (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence'),
+            '--source-commit', $env:PROBE_SOURCE_SHA
+          )
+          python -B scripts/public_windows_asr_robustness.py @stressArguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain public observations and generated or attributed corpus audio only
         if: always()
