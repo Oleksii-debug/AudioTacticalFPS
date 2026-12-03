@@ -298,6 +298,74 @@ class OriginalArtifactContracts(unittest.TestCase):
                 self.assertEqual(row["sha256"], hashlib.sha256(raw).hexdigest())
                 self.assertLessEqual(row["chunk_bytes"], 16384)
 
+    def test_complete_packets_preserve_original_order_fields_and_distinct_clocks(self):
+        original = dict(frames=1, flags=1, device_position=2**63 + 7,
+                        qpc_100ns=2**63 + 11, nonzero_samples=0,
+                        peak_normalized=0.0, payload_sha256="a" * 64)
+        second = dict(original, frames=2, flags=0, device_position=2**63 + 8,
+                      qpc_100ns=2**63 + 12, nonzero_samples=2, peak_normalized=0.25)
+        def core(rows):
+            return dict(packets=rows, frames=sum(row["frames"] for row in rows),
+                nonzero_samples=sum(row["nonzero_samples"] for row in rows),
+                silent_packets=0, discontinuities=int(bool(rows)), timestamp_errors=0,
+                peak_normalized=0.25 if rows else 0)
+        report = dict(gesture_started_at=4000.125, queued_speech_observed_at=4000.5,
+            keyboard_event={"command": "say_all"},
+            nvda_startup={"monotonic_ns": 11}, queued_speech={"monotonic_ns": 13},
+            streams={
+                "render_loopback": dict(endpoint_id="OPAQUE-RENDER", data_flow=0,
+                    ready_at=4000.0, finished_at=4001.0, capture=core([original, second])),
+                "paired_capture": dict(endpoint_id="OPAQUE-CAPTURE", data_flow=1,
+                    ready_at=None, finished_at=4000.0, capture=core([]))})
+        snapshot, emitted = deepcopy(report), []
+        with patch.object(COLLECTOR, "emit", side_effect=lambda kind, row: emitted.append((kind, row))):
+            result = COLLECTOR.emit_original_packets(report)
+        self.assertEqual(report, snapshot)
+        packets = [row for kind, row in emitted if kind == "ORIGINAL_RENDER_PACKET"]
+        self.assertEqual(packets, [
+            dict(stream="render_loopback", index=0, original=original),
+            dict(stream="render_loopback", index=1, original=second)])
+        clocks = [row for kind, row in emitted if kind == "ORIGINAL_RENDER_PACKET_CLOCKS"]
+        self.assertEqual(len(clocks), 1)
+        self.assertEqual(clocks[0]["original_fields"]["queued_speech"]["monotonic_ns"], 13)
+        self.assertEqual(clocks[0]["original_fields"]["gesture_started_at"], 4000.125)
+        self.assertEqual(clocks[0]["absent_fields"], ["nvda_shutdown"])
+        self.assertEqual(clocks[0]["clock_alignment"], "NOT_ESTABLISHED")
+        self.assertEqual(result["counts"], {"render_loopback": 2, "paired_capture": 0})
+        self.assertEqual(result["original_native_status"], "FAIL")
+        self.assertEqual(emitted[-1], ("ORIGINAL_RENDER_PACKET_SUMMARY", result))
+
+    def test_packet_bounds_and_complete_aggregate_refuse_before_any_emission(self):
+        packet = dict(frames=1, flags=0, device_position=0, qpc_100ns=1,
+                      nonzero_samples=0, peak_normalized=0.0, payload_sha256="0" * 64)
+        core = dict(packets=[packet], frames=1, nonzero_samples=0, silent_packets=0,
+                    discontinuities=0, timestamp_errors=0, peak_normalized=0.0)
+        empty = dict(core, packets=[], frames=0)
+        report = {"streams": {"render_loopback": {"capture": core},
+                              "paired_capture": {"capture": empty}}}
+        changes = (
+            lambda row: row["streams"].pop("paired_capture"),
+            lambda row: row["streams"]["render_loopback"]["capture"].update(packets=[packet] * 513),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].pop("flags"),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(extra=1),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(frames=True),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(flags=8),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(device_position=-1),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(qpc_100ns=2**64),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(nonzero_samples=-1),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(peak_normalized=float("inf")),
+            lambda row: row["streams"]["render_loopback"]["capture"]["packets"][0].update(payload_sha256="X" * 64),
+            lambda row: row["streams"]["render_loopback"]["capture"].update(frames=2),
+            lambda row: row["streams"]["paired_capture"]["capture"].update(nonzero_samples=1),
+        )
+        for change in changes:
+            candidate = deepcopy(report)
+            change(candidate)
+            with self.subTest(change=repr(change)), patch.object(COLLECTOR, "emit") as emitted:
+                with self.assertRaises(ValueError):
+                    COLLECTOR.emit_original_packets(candidate)
+                emitted.assert_not_called()
+
     def test_original_retention_preserves_write_error_and_refuses_short_write(self):
         class Stream:
             def __init__(self, write_error=None, close_error=None, short=False):
@@ -332,7 +400,7 @@ class OriginalArtifactContracts(unittest.TestCase):
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(OriginalArtifactContracts)
-    if suite.countTestCases() != 10:
+    if suite.countTestCases() != 12:
         raise SystemExit("Unexpected original-collector contract inventory.")
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     raise SystemExit(0 if result.wasSuccessful() and not result.skipped

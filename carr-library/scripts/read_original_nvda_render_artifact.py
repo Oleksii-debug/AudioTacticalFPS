@@ -420,6 +420,74 @@ def validate_originals(selected):
     return report, audio, outcomes, request, response, events
 
 
+def emit_original_packets(report):
+    """Print every bounded original packet; never align distinct clock domains."""
+    streams = report["streams"]
+    require(type(streams) is dict and set(streams) == {"render_loopback", "paired_capture"},
+            "The original packet stream inventory changed.")
+    fields = {"frames", "flags", "device_position", "qpc_100ns",
+              "nonzero_samples", "peak_normalized", "payload_sha256"}
+    pending, counts = [], {}
+    for name in ("render_loopback", "paired_capture"):
+        core = streams[name]["capture"]
+        packets = core["packets"]
+        require(type(packets) is list and len(packets) <= 512,
+                "The original packet inventory exceeds its print bound.")
+        totals = dict(frames=0, nonzero_samples=0, silent_packets=0,
+                      discontinuities=0, timestamp_errors=0)
+        peak = 0
+        for index, original in enumerate(packets):
+            require(type(original) is dict and set(original) == fields,
+                    "One original packet has missing or unexpected fields.")
+            for key, low, high in (
+                    ("frames", 1, 2**32 - 1), ("flags", 0, 7),
+                    ("device_position", 0, 2**64 - 1), ("qpc_100ns", 0, 2**64 - 1),
+                    ("nonzero_samples", 0, 32 * (2**32 - 1))):
+                require(type(original[key]) is int and low <= original[key] <= high,
+                        "One original packet has an invalid integer operand: " + key)
+            value = original["peak_normalized"]
+            require(type(value) in (int, float) and value >= 0,
+                    "An original packet peak is not a nonnegative number.")
+            digest = original["payload_sha256"]
+            require(type(digest) is str and len(digest) == 64
+                    and all(char in "0123456789abcdef" for char in digest),
+                    "An original packet payload hash is invalid.")
+            # This finite encoding rejects non-finite floats, with no rewriting.
+            raw = json.dumps(original, ensure_ascii=True, allow_nan=False)
+            require(len(raw.encode("ascii")) <= 2048,
+                    "One original packet exceeds its print bound.")
+            totals["frames"] += original["frames"]
+            totals["nonzero_samples"] += original["nonzero_samples"]
+            totals["silent_packets"] += bool(original["flags"] & 2)
+            totals["discontinuities"] += bool(original["flags"] & 1)
+            totals["timestamp_errors"] += bool(original["flags"] & 4)
+            peak = max(peak, value)
+            pending.append(dict(stream=name, index=index, original=original))
+        require(all(type(core[key]) is int and core[key] == value for key, value in totals.items())
+                and core["peak_normalized"] == peak,
+                "The original packet inventory differs from its retained aggregate counters.")
+        counts[name] = len(packets)
+    # Validate both complete inventories before emitting any packet.
+    for row in pending:
+        emit("ORIGINAL_RENDER_PACKET", row)
+    names = ("gesture_started_at", "queued_speech_observed_at", "keyboard_event",
+             "nvda_startup", "queued_speech", "nvda_shutdown")
+    clock_fields = {key: report[key] for key in names if key in report}
+    emit("ORIGINAL_RENDER_PACKET_CLOCKS", dict(
+        original_fields=clock_fields,
+        absent_fields=[key for key in names if key not in report],
+        stream_lifecycle={name: {key: row[key] for key in
+            ("endpoint_id", "data_flow", "ready_at", "finished_at") if key in row}
+            for name, row in streams.items()},
+        clock_alignment="NOT_ESTABLISHED",
+        interpretation="Original numeric values retain their distinct clock origins; no epoch alignment or gesture-to-utterance inference is performed."))
+    result = dict(counts=counts, maximum_per_stream=512,
+                  original_report=dict(bytes=REPORT_BYTES, sha256=REPORT_SHA256),
+                  original_native_status="FAIL", clock_alignment="NOT_ESTABLISHED")
+    emit("ORIGINAL_RENDER_PACKET_SUMMARY", result)
+    return result
+
+
 def write_raw(path, raw):
     stream, primary = None, None
     try:
@@ -529,6 +597,7 @@ def main():
                 # PID/state/volume/meter remain original, without filtering.
                 emit("ORIGINAL_RENDER_AUDIO_OBSERVATION",
                      dict(stream=name, index=index, original=original))
+        result["packet_observations"] = emit_original_packets(report)
         emit("ORIGINAL_RENDER_QUEUED_SPEECH_LIMIT", dict(
             queued_speech=report["queued_speech"], gesture_to_utterance="NOT_ESTABLISHED",
             acoustic_acceptance="FAIL_ZERO_SAMPLES",

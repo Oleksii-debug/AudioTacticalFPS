@@ -1,0 +1,73 @@
+{
+  "schema": "res02-original-render-packet-extraction/1",
+  "basis": "8d1371e1d28df6e6dff9218672ca8ae0089cbaec",
+  "original_proof": "60b340c50d584defc6f71fcacbf03274e18ec7ce",
+  "original": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "4a58ab651fa4231cac755df37c0d716364789f51",
+    "run": 47189461469,
+    "job": 144550578382,
+    "attempt": 1,
+    "artifact": 15766782387,
+    "archive": {
+      "bytes": 1491603,
+      "sha256": "5cba838e0f7e11013590eafe6c476c02b7ba8990b3946a6a23446b18cf49f39b"
+    },
+    "report": {
+      "bytes": 1825024,
+      "sha256": "a3f47b608b88844c1feafd82a0ba1038812dfe458abc432dcd2050caae950bd4"
+    }
+  },
+  "scope": {
+    "purpose": "Expose complete retained packet records and original clock fields from the same authenticated failed report.",
+    "maximum_packets_per_stream": 512,
+    "actual_prior_report_packet_counts": {
+      "render_loopback": 430,
+      "paired_capture": 0
+    },
+    "maximum_packet_json_bytes": 2048,
+    "clock_alignment": "NOT_ESTABLISHED",
+    "native_capture": "NOT_REPEATED",
+    "driver_changes": "NONE",
+    "privacy_changes": "NONE",
+    "original_native_status": "FAIL",
+    "original_signal": "ZERO_SAMPLES",
+    "contract_methods": 12,
+    "original_ten_contracts": "UNCHANGED",
+    "new_contracts": [
+      "test_complete_packets_preserve_original_order_fields_and_distinct_clocks",
+      "test_packet_bounds_and_complete_aggregate_refuse_before_any_emission"
+    ],
+    "new_execution": "NOT_RUN",
+    "parse": "NOT_RUN"
+  },
+  "source_files": [
+    {
+      "path": "carr-library/scripts/read_original_nvda_render_artifact.py",
+      "bytes": 35830,
+      "sha256": "218f1f165fe36b976051790e317d5ef5c880893b2356c44c905b9ee255366724"
+    },
+    {
+      "path": "carr-library/tests/ui/test_read_original_nvda_render_artifact.py",
+      "bytes": 26207,
+      "sha256": "df2195148f2068f1e5cf156cd8efa21d615d9f581f2a03d1ca0b14cb913b4daa"
+    },
+    {
+      "path": ".github/workflows/res02-original-render-audio.yml",
+      "bytes": 1750,
+      "sha256": "fd76ecc5be23fe7981cbbe68353beb8a8b463d410ba03a2c7918470d0cb0faf4"
+    }
+  ],
+  "receiver": {
+    "branch": "verification/res02-nvda-render-originals-20261203",
+    "workflow": ".github/workflows/res02-original-render-audio.yml",
+    "trigger": "BYTE_IDENTICAL_TO_8d1371e",
+    "permissions": "BYTE_IDENTICAL_READ_ONLY",
+    "concurrency": "BYTE_IDENTICAL_CANCEL_FALSE",
+    "inherited_workflows": "ALL_BYTE_IDENTICAL_TO_8d1371e",
+    "prior_run": 47195651275,
+    "prior_run_conclusion": "SUCCESS",
+    "prior_collector_contracts": "10 PASS; no qualification transferred to new two methods",
+    "publication": "NOT_RUN"
+  }
+}

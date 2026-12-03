@@ -22,7 +22,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Require all ten inert original-render contracts
+      - name: Require all twelve inert original-render contracts
         run: |
           set -euo pipefail
           python3 -I -B -X utf8 carr-library/tests/ui/test_read_original_nvda_render_artifact.py 2>&1 | tee "$RUNNER_TEMP/nvda-render-original-contracts.log"
