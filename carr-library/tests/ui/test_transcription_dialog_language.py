@@ -188,3 +188,43 @@ def test_unselected_typed_choice_has_a_localized_setting_name():
     controls['task'].SetSelection(-1)
     with pytest.raises(ValueError, match='Виберіть значення параметра «Завдання обробки мовлення»'):
         ui.settings_from_controls(controls, translate=translator('uk'))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_source_job_output_and_status_labels_precede_their_controls(language):
+    """Record real build calls; actual Windows reader acceptance stays separate."""
+    created = []
+    flags = ('VERTICAL HORIZONTAL VSCROLL ALL EXPAND TE_READONLY LB_SINGLE '
+             'ALIGN_CENTER_VERTICAL LEFT RIGHT TOP BOTTOM TE_MULTILINE ID_CLOSE ID_ANY').split()
+    wx = SimpleNamespace(**{name: 1 << index for index, name in enumerate(flags)})
+    native = {'ScrolledWindow', 'StaticText', 'TextCtrl', 'Choice', 'SpinCtrl',
+              'CheckBox', 'ListBox', 'Button'}
+
+    def make(kind, *args, **kwargs):
+        control = Mock()
+        control.kind = kind
+        control.parent = args[0] if args else None
+        control.label = kwargs.get('label', '')
+        control.accessible_name = ''
+        control.SetName.side_effect = lambda value: setattr(control, 'accessible_name', value)
+        control.GetName.side_effect = lambda: control.accessible_name
+        if kind in native:
+            created.append(control)
+        return control
+
+    for kind in (*sorted(native), 'BoxSizer', 'WrapSizer', 'FlexGridSizer'):
+        setattr(wx, kind, Mock(side_effect=lambda *args, kind=kind, **kwargs: make(kind, *args, **kwargs)))
+    view = object.__new__(ui.TranscriptionDialog)
+    view.wx, view.dialog = wx, object()
+    view.frame = SimpleNamespace(ui_language=language)
+    view.t = translator(language)
+    view.fields, view.buttons = {}, {}
+    view._build()
+    for control in (view.source_list, view.jobs_list, view.outputs, view.status):
+        siblings = [item for item in created if item.parent is control.parent]
+        position = siblings.index(control)
+        assert position > 0
+        caption = siblings[position - 1]
+        assert caption.kind == 'StaticText'
+        assert caption.label == control.GetName()
+    assert set(view.fields) == set(DEFAULT_SETTINGS)
