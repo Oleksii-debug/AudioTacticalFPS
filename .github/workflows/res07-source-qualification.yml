@@ -240,6 +240,7 @@ jobs:
       RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
       ORT_DISABLE_TELEMETRY: '1'
       HF_HUB_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -282,10 +283,33 @@ jobs:
           Path('ci-results/res07-native/wheel-source-proof.json').write_text(output, encoding='utf-8')
           print(output, end='')
           PY
-      - name: Install that verified wheel and declared Windows dependencies
+      - name: Prepare declared dependency wheels for offline installation
         run: |
           python -I -B - <<'PY'
           import hashlib, json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          wheelhouse = Path(os.environ['RUNNER_TEMP']) / 'res07-dependency-wheels'
+          wheelhouse.mkdir()
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = [*project['dependencies'], *project['optional-dependencies']['desktop']]
+          subprocess.check_call([sys.executable, '-m', 'pip', 'wheel',
+                                 '--wheel-dir', str(wheelhouse), *requirements])
+          wheels = sorted(wheelhouse.glob('*.whl'))
+          if not wheels:
+              raise SystemExit('Declared dependency wheels were not prepared.')
+          proof = {'requirements': requirements, 'wheels': [
+              {'file': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+              for path in wheels]}
+          Path('ci-results/res07-native/dependency-wheels.json').write_text(
+              json.dumps(proof, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print('Prepared', len(wheels), 'dependency wheels for offline installation.')
+          PY
+      - name: Install only verified local wheels without a package index
+        env:
+          PIP_NO_INDEX: '1'
+        run: |
+          python -I -B - <<'PY'
+          import hashlib, json, os, subprocess, sys
           from pathlib import Path
           results = Path('ci-results/res07-native')
           proof = json.loads((results / 'wheel-source-proof.json').read_text(encoding='utf-8'))
@@ -295,9 +319,16 @@ jobs:
           environment = Path(os.environ['RUNNER_TEMP']) / 'res07-installed-python'
           subprocess.check_call([sys.executable, '-m', 'venv', str(environment)])
           python = environment / 'Scripts/python.exe'
-          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          wheelhouse = Path(os.environ['RUNNER_TEMP']) / 'res07-dependency-wheels'
+          dependency_proof = json.loads((results / 'dependency-wheels.json').read_text(encoding='utf-8'))
+          dependencies = []
+          for row in dependency_proof['wheels']:
+              dependency = wheelhouse / row['file']
+              if hashlib.sha256(dependency.read_bytes()).hexdigest() != row['sha256']:
+                  raise SystemExit('A prepared dependency wheel changed before installation.')
+              dependencies.append(str(dependency))
           subprocess.check_call([str(python), '-I', '-m', 'pip', 'install',
-                                 *project['dependencies'], *project['optional-dependencies']['desktop']])
+                                 '--no-index', '--no-deps', *dependencies])
           subprocess.check_call([str(python), '-I', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)])
           subprocess.check_call([str(python), '-I', '-m', 'pip', 'check'])
           with (results / 'installed-packages.json').open('w', encoding='utf-8') as stream:
