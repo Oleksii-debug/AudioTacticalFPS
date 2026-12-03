@@ -1,0 +1,99 @@
+name: Durable Hy translation compatibility source qualification
+on:
+  push:
+    branches:
+      - review/hymt-translation-compat-source-20261203
+    paths:
+      - .github/workflows/hymt-translation-compat-source.yml
+      - carr-library/scripts/qualify_hymt_translation_compat.py
+permissions:
+  contents: read
+concurrency:
+  group: hymt-translation-compat-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/review/hymt-translation-compat-source-20261203'
+    name: CPython 3.11.9 fresh venv - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact checked-out bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact Git bytes.' }
+      - name: Check out this bounded qualification controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - name: Check out exact corrected final source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select the original failure's exact host Python version
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Parse all controller programs before dependency acquisition
+        timeout-minutes: 2
+        run: |
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt_translation_compat.py'
+          $check = @'
+          import ast, pathlib, sys
+          assert sys.version_info[:3] == (3, 11, 9)
+          source = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
+          compile(source, sys.argv[1], 'exec')
+          found = {}
+          for node in ast.parse(source).body:
+              if isinstance(node, ast.Assign):
+                  for target in node.targets:
+                      if isinstance(target, ast.Name) and target.id in {'IDENTITY', 'DEPENDENCIES'}:
+                          found[target.id] = ast.literal_eval(node.value)
+          assert set(found) == {'IDENTITY', 'DEPENDENCIES'}
+          for name, program in found.items():
+              compile(program, '<' + name + '>', 'exec')
+          print('PASS: controller and both isolated Python programs parse before acquisition')
+          '@
+          python -I -B -X utf8 -c $check $controller
+          if ($LASTEXITCODE -ne 0) { throw 'Qualification source syntax failed.' }
+      - name: Run all nine complete compatibility modules once in the fresh venv
+        timeout-minutes: 45
+        run: |
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt_translation_compat.py'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+          $work = Join-Path $env:RUNNER_TEMP ('hymt-translation-compat-' + $env:RUNNER_OS)
+          if (Test-Path -LiteralPath $work) { throw 'Qualification requires a fresh external work directory.' }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'HY_COMPAT_WORK=' + $work + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+          python -I -B -X utf8 $controller --product $product --work $work
+          if ($LASTEXITCODE -ne 0) { throw 'Required source qualification failed; preserve original evidence.' }
+      - name: Retain original bounded textual evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hymt-translation-compat-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            ${{ env.HY_COMPAT_WORK }}/evidence/*.json
+            ${{ env.HY_COMPAT_WORK }}/evidence/*.txt
+          if-no-files-found: error
+          retention-days: 14
+          include-hidden-files: false

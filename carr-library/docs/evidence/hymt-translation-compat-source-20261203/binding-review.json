@@ -1,0 +1,67 @@
+{
+  "schema": "resonance.hy-compatibility-source-gate-binding/1",
+  "status": "PREPARED_FOR_ROOT_CONFIG_REVIEW_NOT_TRIGGERED",
+  "product_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "product_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+  "product_blob_count": 3767,
+  "reviewed_controller_preimage": "f70a3766c9953d6ce21cb5c98533c1da92abedde",
+  "reviewed_workflow_preimage": "555e541b1a6a3603a63665c70405cf8d50b7fa33",
+  "behavior_peer": "8077e1a4965284711dfc7c5537f8267bc8b6979d",
+  "implementation_peer": "57d654f2b18847b7a51e4ea2dd1f9fa960756e35",
+  "controller_behavior_after_CONFIG_byte_identical": true,
+  "workflow_only_change": "One placeholder product-ref to immutable reviewed commit.",
+  "changed_required_blobs": {
+    "carr-library/src/carr_library/assistant/translation_state.py": "00d323fe37c248b492fa7f49d3276a4960e0c2d3",
+    "carr-library/src/carr_library/assistant/translation.py": "085f18f7da5ec2a5098e75e9f4f3233e9a25aef5",
+    "carr-library/src/carr_library/operations/facade.py": "fa18bf9ae29e7dada874226867b9089afd236d98",
+    "carr-library/tests/loopback/test_translation_local_adapter.py": "c789c8806597b7f4529a4ac113b50e555879289a",
+    "carr-library/scripts/res09_local_runtime_probe.py": "c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1"
+  },
+  "all_required_blob_rows_match_frozen_tree": 26,
+  "groups": {
+    "offline": {
+      "tests/assistant/test_translation.py": 41,
+      "tests/assistant/test_translation_advanced.py": 17,
+      "tests/assistant/test_translation_structure.py": 17,
+      "tests/storage/test_translation_structure_backup.py": 3,
+      "tests/operations/test_facade.py": 13,
+      "tests/assistant/test_res09_probe_export_binding.py": 22,
+      "tests/storage/test_schema_boundary.py": 9
+    },
+    "numeric_loopback": {
+      "tests/loopback/test_translation_local_adapter.py": 60,
+      "tests/loopback/test_translation_qwen_adapter.py": 38
+    }
+  },
+  "required_new_nodes": 20,
+  "expected_cases_source": "Actual exact Linux3.12.16 strict ci_check original220 nodes; baseline200 static count is superseded.",
+  "new_CI_execution": "NOT_RUN",
+  "target_matrix": [
+    "ubuntu-24.04",
+    "windows-2022"
+  ],
+  "physical_python": "3.11.9",
+  "not_inferred": [
+    "Windows source PASS",
+    "Installed application PASS",
+    "New-policy model inference",
+    "Final delivery"
+  ],
+  "files": {
+    "qualify_hymt_translation_compat.py": {
+      "bytes": 62035,
+      "sha256": "79e25671b15abae66047420b0edb71036cccd213dbe65cd77b004e2ba55140c7",
+      "git_blob": "8a353b289d0614f26f49a253ab9adb29a5174721"
+    },
+    "hymt-translation-compat-source.yml": {
+      "bytes": 4457,
+      "sha256": "6ba665783bd2313a05bca4e776910eb9cb9797e9afea27897b00827b229cfc66",
+      "git_blob": "c77dbfb1b3ee8c107724063b0827d5f82ddd2607"
+    },
+    "binding.patch": {
+      "bytes": 34102,
+      "sha256": "12cedeae593c28720218dafb8bcd588e70e2c228da326d26eff765144e6e3047",
+      "git_blob": "b648c4d127f25a357e9933deb245584b7d69bfa7"
+    }
+  }
+}
