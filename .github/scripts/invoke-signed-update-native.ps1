@@ -25,6 +25,7 @@ $certificateAdded = $false
 $mayOwnCertificate = $false
 $rootAfter = $null
 $locales = @{}
+$policyCleanup = $null
 $originalLocal = $env:LOCALAPPDATA
 $originalOverride = $env:WIN_PD_OVERRIDE_LOCAL_APPDATA
 $profilesBefore = @(Get-NetFirewallProfile -PolicyStore PersistentStore -ErrorAction Stop | Select-Object Name,Enabled)
@@ -70,8 +71,16 @@ function Observe-OwnFirewall([string]$HostPython) {
   }
   $addresses = @($active | Get-NetFirewallAddressFilter -ErrorAction Stop)
   if ($addresses.Count -ne 4 -or
-      @($addresses | Where-Object { (@($_.RemoteAddress) -join ',') -cne 'Any' }).Count -ne 0) {
+      @($addresses | Where-Object { (@($_.RemoteAddress) -join ',') -cne 'Any' -or
+        (@($_.LocalAddress) -join ',') -cne 'Any' }).Count -ne 0) {
     throw 'The actual outbound rule address scope changed.'
+  }
+  $ports = @($active | Get-NetFirewallPortFilter -ErrorAction Stop)
+  if ($ports.Count -ne 4 -or @($ports | Where-Object {
+      [string]$_.Protocol -cne 'Any' -or (@($_.LocalPort) -join ',') -cne 'Any' -or
+      (@($_.RemotePort) -join ',') -cne 'Any'
+    }).Count -ne 0) {
+    throw 'The actual outbound protocol or port scope changed.'
   }
   $socket = @'
 import json,socket
@@ -95,7 +104,8 @@ finally:
   return @{
     policy_store='ActiveStore'; profiles=$profiles; programs=$programs; rules=$rules
     rule_profiles=@($active | ForEach-Object { [string]$_.Profile })
-    mps_service_status='Running'; remote_address='Any'; socket=$denial
+    mps_service_status='Running'; local_address='Any'; remote_address='Any'
+    protocol='Any'; local_port='Any'; remote_port='Any'; socket=$denial
     scope='FOUR_ACTUAL_APP_INTERPRETERS_EXTERNAL_DENIAL_WITH_REAL_LOOPBACK_TLS_REQUIRED'
   }
 }
@@ -244,6 +254,23 @@ print(json.dumps({'status':'PASS','source_commit':os.environ['PRODUCT_SHA'],'sou
     try { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
     catch { $cleanup.Add('Original firewall profile restoration: ' + $_.Exception.Message) }
   }
+  try {
+    $remainingActive = @(Get-NetFirewallRule -PolicyStore ActiveStore -ErrorAction Stop |
+      Where-Object { $_.Name -in $rules })
+    $remainingPersistent = @(Get-NetFirewallRule -PolicyStore PersistentStore -ErrorAction Stop |
+      Where-Object { $_.Name -in $rules })
+    if ($remainingActive.Count -ne 0 -or $remainingPersistent.Count -ne 0) {
+      throw 'An owned temporary rule remains after cleanup.'
+    }
+    $profilesAfter = @(Get-NetFirewallProfile -PolicyStore PersistentStore -ErrorAction Stop | Select-Object Name,Enabled)
+    $originalStates = @($profilesBefore | ForEach-Object { [string]$_.Name + ':' + [string]$_.Enabled } | Sort-Object)
+    $restoredStates = @($profilesAfter | ForEach-Object { [string]$_.Name + ':' + [string]$_.Enabled } | Sort-Object)
+    if (($originalStates -join ',') -cne ($restoredStates -join ',')) {
+      throw 'The exact original persistent firewall profile states were not restored.'
+    }
+    $policyCleanup = @{ status='PASS'; owned_active_rules=0; owned_persistent_rules=0
+      original_profiles=$profilesBefore; restored_profiles=$profilesAfter }
+  } catch { $cleanup.Add('Native firewall cleanup readback: ' + $_.Exception.Message) }
   $certificate.Dispose()
   $proof = @{
     schema='resonance-installed-signed-update-platform/1'
@@ -251,11 +278,12 @@ print(json.dumps({'status':'PASS','source_commit':os.environ['PRODUCT_SHA'],'sou
     fixture_sha256=$FixtureSha256; owner_authority='EXPLICIT_SYNTHETIC_PROFILE'
     live_publisher='NOT_QUALIFIED'; production_update_activation='NOT_RUN'
     before=$before; after=$after; locales=$locales; cleanup_errors=@($cleanup)
+    policy_cleanup=$policyCleanup
     current_user_certificate=@{
       added=$certificateAdded; thumbprint=$state.tls_thumbprint; sha256=$state.tls_der_sha256
       store='CurrentUser/Root'; original=$rootBefore; restored=$rootAfter
     }
-    status=$(if ($null -eq $primary -and $cleanup.Count -eq 0 -and $null -ne $before -and $null -ne $after -and $locales.Count -eq 2 -and $certificateAdded) {'PASS'} else {'FAIL'})
+    status=$(if ($null -eq $primary -and $cleanup.Count -eq 0 -and $null -ne $before -and $null -ne $after -and $locales.Count -eq 2 -and $certificateAdded -and $null -ne $policyCleanup) {'PASS'} else {'FAIL'})
   }
   $proof | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $evidence 'native-platform.json') -Encoding utf8NoBOM
   Pop-Location
