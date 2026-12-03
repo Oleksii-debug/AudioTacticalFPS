@@ -734,11 +734,22 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
+class _ConflictingPlanReceipt(ValueError):
+    """A completed receipt explicitly names another typed production plan."""
+
+
+def _verified_output(directory, run_key, cancelled, *, plan, book_source=None,
+                     reject_plan_conflict=False):
     # Stop takes precedence over an ordinary invalid/missing completion receipt.
     # In particular, do not treat a cancelled check as permission to quarantine.
     check_cancelled(cancelled)
-    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan, book_source=book_source)
+    try:
+        result = _inspect_verified_output(directory, run_key, cancelled, plan=plan, book_source=book_source)
+    except _ConflictingPlanReceipt:
+        check_cancelled(cancelled)
+        if reject_plan_conflict:
+            raise
+        result = None
     check_cancelled(cancelled)
     return result
 
@@ -854,6 +865,13 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
             return None
+        # Historical receipts may omit provenance. A present identity must
+        # agree with the reviewed plan, not merely with the receipt's run key.
+        if 'plan_sha256' in result and result['plan_sha256'] != digest(plan.to_dict()):
+            raise _ConflictingPlanReceipt('The completed production has a different typed-plan receipt.')
+        if (('source_sha256' in result and result['source_sha256'] != plan.source_sha256)
+                or ('input_kind' in result and result['input_kind'] != plan.input_kind)):
+            return None
         expected_output = 'master.' + plan.output_format
         if result.get('output_name') != expected_output:
             return None
@@ -948,7 +966,7 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except InterruptedError:
+    except (InterruptedError, _ConflictingPlanReceipt):
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1327,7 +1345,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
+                                    reject_plan_conflict=True)
         if previous:
             source_guard()
             check_cancelled(cancelled)

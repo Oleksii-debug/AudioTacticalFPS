@@ -535,6 +535,13 @@ jobs:
           & $env:CARR_PYTHON -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require complete managed translation and HTTPS source lifecycles
+        run: |
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_translation_setup.py scripts/test_madlad_diagnostic.py 2>&1 | Tee-Object 'ci-results/managed-translation-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --allow-loopback --jobs 1 tests/loopback/test_managed_translation.py tests/security/test_update_https.py 2>&1 | Tee-Object 'ci-results/managed-translation-https-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run required integrated source workflows
         timeout-minutes: 30
         run: |
@@ -546,6 +553,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
             'tests/audio/test_cache_retained_readers.py',
+            'tests/audio/test_res03_receipt_provenance.py',
+            'tests/audio/test_res12_chunk_rollback_owner.py',
+            'tests/audio/test_res12_chunk_rollback_primary.py',
+            'tests/audio/test_res12_manifest_close.py',
+            'tests/storage/test_res12_backup_writer_close.py',
+            'tests/research/test_res11_export_preflight.py',
+            'tests/audio/test_res12_chunk_recovery.py',
+            'tests/audio/test_res12_uncertain_receipt.py',
+            'tests/security/test_updates.py',
+            'tests/audio/test_chunk_cache_budget.py',
+            'tests/audio/test_res12_owned_stage_cleanup.py',
+            'tests/audio/test_res12_owned_stage_stream.py',
+            'tests/audio/test_res12_stage_close.py',
+            'tests/ui/test_res13_desktop_search_locale.py',
+            'tests/ui/test_nvda_observation_contract.py',
             'tests/audio/test_ffmpeg_resources.py',
             'tests/audio/test_res12_chunk_admission.py',
             'tests/assistant/test_artifact_retained_reader.py',
@@ -1136,7 +1158,7 @@ jobs:
           '@
           $checkEmbeddedFixtures | & $python -I -B - $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-embedded-fixtures.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_managed_translation.py tests/security/test_update_https.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B scripts/installed_sync_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-transfer.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1300,6 +1322,27 @@ jobs:
                             'tests/audio/test_playback_devices.py',
                             'tests/ui/test_reader_playback_controls.py',
                             'tests/audio/test_cache_retained_readers.py',
+                            'tests/audio/test_res03_receipt_provenance.py',
+                            'tests/audio/test_res12_chunk_rollback_owner.py',
+                            'tests/audio/test_res12_chunk_rollback_primary.py',
+                            'tests/audio/test_res12_manifest_close.py',
+                            'tests/storage/test_res12_backup_writer_close.py',
+                            'tests/research/test_res11_export_preflight.py',
+                            'tests/audio/test_res12_chunk_recovery.py',
+                            'tests/audio/test_res12_uncertain_receipt.py',
+                            'tests/audio/test_publication.py',
+                            'tests/audio/test_production.py',
+                            'tests/storage/test_library_backup.py',
+                            'tests/security/test_updates.py',
+                            'tests/audio/test_chunk_cache_budget.py',
+                            'tests/audio/test_res12_owned_stage_cleanup.py',
+                            'tests/audio/test_res12_owned_stage_stream.py',
+                            'tests/audio/test_res12_stage_close.py',
+                            'tests/ui/test_translation_setup.py',
+                            'tests/ui/test_res13_desktop_search_locale.py',
+                            'tests/ui/test_nvda_observation_contract.py',
+                            'tests/ui/test_federated_search.py',
+                            'tests/ui/test_desktop_handlers.py',
                             'tests/audio/test_ffmpeg_resources.py',
                             'tests/audio/test_res12_chunk_admission.py',
                             'tests/assistant/test_artifact_retained_reader.py',
@@ -1753,6 +1796,26 @@ jobs:
             tests/audio/test_playback_devices.py \
             tests/ui/test_reader_playback_controls.py \
             tests/audio/test_cache_retained_readers.py \
+            tests/audio/test_res03_receipt_provenance.py \
+            tests/audio/test_res12_chunk_rollback_owner.py \
+            tests/audio/test_res12_chunk_rollback_primary.py \
+            tests/audio/test_res12_manifest_close.py \
+            tests/storage/test_res12_backup_writer_close.py \
+            tests/research/test_res11_export_preflight.py \
+            tests/audio/test_res12_chunk_recovery.py \
+            tests/audio/test_res12_uncertain_receipt.py \
+            tests/audio/test_production.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_pending_backup.py \
+            tests/security/test_updates.py \
+            tests/audio/test_chunk_cache_budget.py \
+            tests/audio/test_res12_owned_stage_cleanup.py \
+            tests/audio/test_res12_owned_stage_stream.py \
+            tests/audio/test_res12_stage_close.py \
+            tests/ui/test_translation_setup.py \
+            tests/ui/test_res13_desktop_search_locale.py \
+            tests/ui/test_nvda_observation_contract.py \
+            tests/ui/test_federated_search.py \
             tests/audio/test_ffmpeg_resources.py \
             tests/audio/test_res12_chunk_admission.py \
             tests/assistant/test_artifact_retained_reader.py \
@@ -1919,7 +1982,7 @@ jobs:
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_managed_translation.py tests/security/test_update_https.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
       - name: Require the complete assistant platform-mixed modules on Linux
         timeout-minutes: 6
         run: |
@@ -2206,6 +2269,37 @@ jobs:
           & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private $private --evidence $evidence --installed-program $prepared 2>&1 | Tee-Object 'ci-results/ukrainian-voice-installed.log'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Prepare official portable NVDA for the actual standard installation
+        timeout-minutes: 8
+        run: |
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows') { throw 'NVDA setup requires an owned disposable hosted Windows runner.' }
+          $existing = @(Get-CimInstance Win32_Process -Filter "Name = 'nvda.exe' OR Name = 'nvda_noUIAccess.exe' OR Name = 'nvda_slave.exe'")
+          if ($existing.Count -ne 0) { throw 'An existing NVDA instance will not be replaced.' }
+          $archive = Join-Path $env:RUNNER_TEMP 'standard-nvda_2026.3.1.exe'
+          $portable = Join-Path $env:RUNNER_TEMP 'resonance-standard-nvda-portable'
+          if ((Test-Path -LiteralPath $portable) -or (Test-Path -LiteralPath $archive)) { throw 'Refusing to overwrite an existing NVDA path.' }
+          $url = 'https://download.nvaccess.org/releases/2026.3.1/nvda_2026.3.1.exe'
+          $expected = '6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $observed = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($observed -ne $expected) { throw 'Official NVDA installer hash mismatch.' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $archive
+          if ($signature.Status -ne 'Valid') { throw 'NVDA installer Authenticode validation failed.' }
+          [ordered]@{
+            version = '2026.3.1'; url = $url; sha256 = $observed
+            bytes = (Get-Item -LiteralPath $archive).Length
+            authenticode = $signature.Status.ToString()
+            signer = $signature.SignerCertificate.Subject
+            source_commit = '08788e99cd9db570966063b549d2cd1f7496493a'
+            purpose = 'Temporary screen reader for this exact standard installation; not included in the product'
+          } | ConvertTo-Json | Tee-Object ci-results/standard-nvda-release.json
+          $portableArgument = '--portable-path="' + $portable + '"'
+          $nvdaSetup = Start-Process -FilePath $archive -ArgumentList @('--create-portable-silent', '--minimal', '--no-sr-flag', $portableArgument) -Wait -PassThru
+          if ($nvdaSetup.ExitCode -ne 0) { throw "NVDA portable preparation failed: $($nvdaSetup.ExitCode)" }
+          if (!(Test-Path -LiteralPath (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA executable is absent.' }
+          "CARR_STANDARD_NVDA_INSTALLER=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_STANDARD_NVDA_EXE=$(Join-Path $portable 'nvda.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Build and qualify standard setup from the unchanged transferable core
         timeout-minutes: 50
         run: |
@@ -2220,7 +2314,7 @@ jobs:
           & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory $compiler
           & $installed -I -B -X utf8 packaging/windows_installer/build_setup.py --bundle $core --bundle-manifest-sha256 $manifest --output $setup --iscc (Join-Path $compiler 'tools/ISCC.exe') --toolchain-receipt (Join-Path $compiler 'toolchain-receipt.json') 2>&1 | Tee-Object ci-results/delivery-standard-installer-build.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report --qualify-ukrainian-voices 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
+          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report --qualify-ukrainian-voices --nvda-exe $env:CARR_STANDARD_NVDA_EXE --nvda-installer $env:CARR_STANDARD_NVDA_INSTALLER 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $setup 'setup-build.json') -Destination (Join-Path $report 'setup-build.json')
           Copy-Item -LiteralPath (Join-Path $compiler 'toolchain-receipt.json') -Destination (Join-Path $report 'toolchain-receipt.json')
@@ -2376,7 +2470,12 @@ jobs:
                   and standard.get('voice_native_runtime_admission') == 'system32',
                   'Actual standard install, ordinary startup, persisted language, repair and uninstall must match this exact core.')
           require(standard.get('release_status') == 'unsigned-private-candidate'
-                  and standard.get('authenticode_verified') is False and standard.get('nvda_verified') is False
+                  and standard.get('authenticode_verified') is False
+                  and standard.get('nvda_verified') is True
+                  and standard.get('actual_installed_nvda') == 'PASS'
+                  and standard.get('nvda_languages') == ['en', 'uk']
+                  and all(standard.get(name) == 'NOT_RUN' for name in
+                          ('manual_nvda', 'physical_keyboard', 'physical_audio', 'braille'))
                   and standard.get('unprivileged_account_qualification') == 'NOT_RUN'
                   and standard.get('native_network_trace') == 'NOT_RUN',
                   'The standard installation proof must preserve its actual qualification scope.')
@@ -2397,6 +2496,40 @@ jobs:
                   and standard_voices.get('results') and all(row.get('status') == 'PASS'
                                                            for row in standard_voices['results']),
                   'The transferred installer needs its own actual System32-based three-voice setup receipt.')
+          standard_nvda_raw = target.builder.maintenance.read(
+              standard_report / 'standard-nvda-qualification.json', 256 * 1024)
+          standard_nvda = verifier._decode_metadata(standard_nvda_raw)
+          require(hashlib.sha256(standard_nvda_raw).hexdigest() == standard.get('nvda_qualification_sha256')
+                  and standard_nvda.get('status') == 'PASS'
+                  and standard_nvda.get('source_commit') == commit
+                  and standard_nvda.get('setup_sha256') == setup_receipt['setup_sha256']
+                  and standard_nvda.get('bundle_manifest_sha256') == core_digest
+                  and standard_nvda.get('actual_installed_nvda') == 'PASS'
+                  and pathlib.Path(standard_nvda.get('installed_program', '')).resolve() == expected_standard_program.resolve()
+                  and pathlib.Path(standard_nvda.get('installed_python', '')).resolve()
+                      == (expected_standard_program / '.venv/Scripts/python.exe').resolve()
+                  and set(standard_nvda.get('languages', {})) == {'en', 'uk'}
+                  and all(standard_nvda.get(name) == 'NOT_RUN' for name in
+                          ('manual_nvda', 'physical_keyboard', 'physical_audio', 'braille')),
+                  'Actual EN/UK NVDA must be bound to this exact managed installation and setup.')
+          for language, observation in standard_nvda['languages'].items():
+              observed_raw = target.builder.maintenance.read(
+                  standard_report / ('nvda-installed-' + language) / 'result.json', 1024 * 1024)
+              observed = verifier._decode_metadata(observed_raw)
+              speech = target.builder.maintenance.read(
+                  standard_report / ('nvda-installed-' + language) / 'nvda-observations.jsonl', 8 * 1024 * 1024)
+              require(observation.get('status') == 'PASS' and observation.get('checks') == 32
+                      and hashlib.sha256(observed_raw).hexdigest() == observation.get('result_sha256')
+                      and hashlib.sha256(speech).hexdigest() == observation.get('observations_sha256')
+                          == observed.get('observations_sha256')
+                      and observed.get('status') == 'PASS' and observed.get('commit') == commit
+                      and observed.get('ui_language') == language and observed.get('mode') == 'installed'
+                      and observed.get('application_installation') == 'EXECUTED'
+                      and observed.get('nvda_automated_speech_and_focus') == 'PASS'
+                      and observed.get('errors') == []
+                      and len(observed.get('checks', [])) == 32
+                      and all(row.get('result') == 'PASS' for row in observed['checks']),
+                      'Retained standard-install NVDA observations changed or are incomplete.')
           # This function rechecks every sealed payload file, compiler receipt,
           # installer hash, template and helper, including both transfer refusals.
           standard_target = target.create_update_target(setup, commit, standard_destination)
@@ -2466,6 +2599,7 @@ jobs:
           for name, body in (('setup-build.json', setup_raw),
                              ('standard-installer-qualification.json', standard_raw),
                              ('standard-ukrainian-voice-qualification.json', standard_voice_raw),
+                             ('standard-nvda-qualification.json', standard_nvda_raw),
                              ('core-installation-qualification.json', core_proof),
                              ('START_HERE_UK.txt', final_guide)):
               publisher._write_verified_bytes(standard_destination / name, body, lambda: False)
@@ -2480,18 +2614,22 @@ jobs:
               saved_ukrainian_restart='PASS', desktop_semantic_inference='PASS',
               actual_installed_ukrainian_voices=3, voice_native_runtime_admission='system32',
               standard_ukrainian_voice_qualification_sha256=hashlib.sha256(standard_voice_raw).hexdigest(),
+              standard_nvda_qualification_sha256=hashlib.sha256(standard_nvda_raw).hexdigest(),
               standard_qualification_sha256=hashlib.sha256(standard_raw).hexdigest(),
               core_qualification_sha256=hashlib.sha256(core_proof).hexdigest(),
               instructions_sha256=hashlib.sha256(final_guide).hexdigest(),
               guarded_target_sha256=standard_target['sha256'],
               supplemental_native_payload='NOT_INCLUDED', ffmpeg_payload='NOT_INCLUDED',
-              nvda='NOT_RUN', authenticode_verified=False, physical_voice_listening='NOT_RUN')
+              nvda='PASS', nvda_scope='actual-standard-installed-keyboard-speech-and-focus',
+              nvda_languages=['en', 'uk'], manual_nvda='NOT_RUN', braille='NOT_RUN',
+              authenticode_verified=False, physical_voice_listening='NOT_RUN')
           publisher._write_verified_bytes(standard_destination / 'standard-delivery-verification.json',
               (json.dumps(standard_delivery, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8'),
               lambda: False)
           require({path.name for path in standard_destination.iterdir()} == {
               'managed-update.zip', 'target-build.json', 'ResonanceSetup.exe', 'setup-build.json',
               'standard-installer-qualification.json', 'standard-ukrainian-voice-qualification.json',
+              'standard-nvda-qualification.json',
               'core-installation-qualification.json',
               'START_HERE_UK.txt', 'standard-delivery-verification.json'},
               'The standard delivery contains unexpected files.')
@@ -2511,6 +2649,7 @@ jobs:
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/setup-build.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-installer-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-ukrainian-voice-qualification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-nvda-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/core-installation-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-delivery-verification.json
           if-no-files-found: error

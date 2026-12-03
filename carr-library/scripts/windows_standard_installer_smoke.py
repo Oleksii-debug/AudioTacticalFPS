@@ -232,9 +232,97 @@ assert result['state'] == 'complete'
 """
 
 
-def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False):
+def qualify_installed_nvda(python, app_root, source, report, record, *,
+                           nvda_exe, nvda_installer):
+    """Observe the existing native scenario from this setup's installed Python."""
+    qualified = {}
+    expected_package = (app_root / '.venv/Lib/site-packages/carr_library').resolve(strict=True)
+    for language in ('en', 'uk'):
+        output = report / ('nvda-installed-' + language)
+        log = report / ('nvda-installed-' + language + '.log')
+        try:
+            owned_process([python, '-I', '-B', '-X', 'utf8',
+                           source / 'scripts/windows_nvda_smoke.py',
+                           '--nvda-exe', nvda_exe, '--nvda-installer', nvda_installer,
+                           '--output', output, '--ui-language', language,
+                           '--mode', 'installed', '--expected-commit', record['source_commit']],
+                          cwd=source, log=log, timeout=10 * 60)
+        except BaseException:
+            # Retain the original failure, with bounded child diagnostics also
+            # visible in the job log when the evidence artifact is not yet ready.
+            try:
+                result_path = output / 'result.json'
+                if result_path.is_file() and result_path.stat().st_size <= 1024 * 1024:
+                    print(result_path.read_text(encoding='utf-8')[-65536:], flush=True)
+                if log.is_file():
+                    with log.open('rb') as stream:
+                        stream.seek(max(0, log.stat().st_size - 65536))
+                        print(stream.read(65536).decode('utf-8', errors='replace'), flush=True)
+            except Exception:
+                pass
+            raise
+        result_path = output / 'result.json'
+        if result_path.stat().st_size > 1024 * 1024:
+            raise RuntimeError('Installed NVDA evidence exceeds its bound.')
+        result = json.loads(result_path.read_bytes())
+        checks = result.get('checks', [])
+        modules = result.get('module_identities', {})
+        if (result.get('status') != 'PASS'
+                or result.get('commit') != record['source_commit']
+                or result.get('ui_language') != language
+                or result.get('mode') != 'installed'
+                or result.get('application_installation') != 'EXECUTED'
+                or result.get('nvda_automated_speech_and_focus') != 'PASS'
+                or result.get('installer_sha256') != sha(nvda_installer)
+                or result.get('observer_sha256') != sha(source / 'scripts/nvda_observer.py')
+                or result.get('errors') != []
+                or len(checks) != 32
+                or len({row.get('name') for row in checks}) != 32
+                or any(row.get('result') != 'PASS' for row in checks)
+                or not result.get('foreground_input_checks')
+                or not modules
+                or any(result.get(name) != 'NOT_RUN'
+                       for name in ('manual_nvda', 'physical_keyboard', 'physical_audio', 'braille'))):
+            raise RuntimeError('The complete actual installed NVDA scenario did not pass.')
+        for name, identity in modules.items():
+            path = Path(identity['path']).resolve(strict=True)
+            if not path.is_relative_to(expected_package):
+                raise RuntimeError('NVDA exercised product code outside this managed installation: ' + name)
+            relative = path.relative_to(expected_package)
+            if identity['sha256'] != sha(path) or sha(path) != sha(source / 'src/carr_library' / relative):
+                raise RuntimeError('NVDA exercised product bytes different from this exact source: ' + name)
+        observations = output / 'nvda-observations.jsonl'
+        if observations.stat().st_size > 8 * 1024 * 1024 or sha(observations) != result.get('observations_sha256'):
+            raise RuntimeError('Installed NVDA observations do not match their completion receipt.')
+        qualified[language] = dict(
+            status='PASS', checks=len(checks), result_sha256=sha(result_path),
+            observations_sha256=sha(observations), observer_sha256=result['observer_sha256'],
+            nvda_version=result['nvda_version'], installer_sha256=result['installer_sha256'],
+            product_modules=len(modules))
+    result = dict(schema=1, status='PASS', source_commit=record['source_commit'],
+                  setup_sha256=record['setup_sha256'],
+                  bundle_manifest_sha256=record['bundle_manifest_sha256'],
+                  installed_program=str(app_root.resolve(strict=True)),
+                  installed_python=str(python.resolve(strict=True)),
+                  actual_installed_nvda='PASS', languages=qualified,
+                  manual_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+                  physical_audio='NOT_RUN', braille='NOT_RUN')
+    receipt = report / 'standard-nvda-qualification.json'
+    with receipt.open('x', encoding='utf-8') as stream:
+        json.dump(result, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+    return result, receipt
+
+
+def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False,
+          nvda_exe=None, nvda_installer=None):
     if os.name != 'nt':
         raise RuntimeError('This gate requires native Windows; no skip substitutes for execution.')
+    if (nvda_exe is None) != (nvda_installer is None):
+        raise ValueError('Both the reviewed portable NVDA executable and installer are required.')
+    if nvda_exe is not None:
+        nvda_exe = nvda_exe.resolve(strict=True)
+        nvda_installer = nvda_installer.resolve(strict=True)
     from carr_library.installation_lease import installation_lease
     record = json.loads(build_evidence.read_text(encoding='utf-8'))
     if (record.get('status') != 'BUILT_NOT_INSTALLED'
@@ -347,6 +435,17 @@ def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False
                 or any(row.get('status') != 'PASS' for row in results)):
             raise RuntimeError('The actual managed installation did not qualify its three Ukrainian voices and reader cursor.')
 
+    nvda_qualification = None
+    nvda_receipt = None
+    if nvda_exe is not None:
+        nvda_qualification, nvda_receipt = qualify_installed_nvda(
+            python, root / 'app', source, report, record,
+            nvda_exe=nvda_exe, nvda_installer=nvda_installer)
+        if sha(root / 'app/bundle-manifest.json') != record['bundle_manifest_sha256']:
+            raise RuntimeError('The managed bundle manifest changed during actual NVDA acceptance.')
+        owned_process([launcher, '--check-installation'], cwd=work,
+                      log=report / 'after-nvda-native-check.log', timeout=300)
+
     # Populate an actual SQLite library through the installed wheel, outside all
     # program files. This fixture contains only original synthetic text.
     library = work / 'external synthetic user library'
@@ -441,7 +540,12 @@ def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False
         installed_ukrainian_voices=3 if voice_qualification is not None else 0,
         ukrainian_voice_receipt_sha256=sha(voice_receipt) if voice_qualification is not None else None,
         voice_native_runtime_admission=voice_qualification['native_runtime_admission'] if voice_qualification is not None else None,
-        authenticode_verified=False, nvda_verified=False,
+        authenticode_verified=False, nvda_verified=nvda_qualification is not None,
+        actual_installed_nvda='PASS' if nvda_qualification is not None else 'NOT_RUN',
+        nvda_qualification_sha256=sha(nvda_receipt) if nvda_receipt is not None else None,
+        nvda_languages=['en', 'uk'] if nvda_qualification is not None else [],
+        manual_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+        physical_audio='NOT_RUN', braille='NOT_RUN',
         unprivileged_account_qualification='NOT_RUN',
         native_network_trace='NOT_RUN', release_status='unsigned-private-candidate')
     (report / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
@@ -505,10 +609,15 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--qualify-ukrainian-voices', action='store_true',
                         help='Run the existing actual three-voice setup against this installed program before maintenance.')
+    parser.add_argument('--nvda-exe', type=Path,
+                        help='Reviewed portable NVDA executable for actual installed EN/UK acceptance.')
+    parser.add_argument('--nvda-installer', type=Path,
+                        help='The official hash-pinned installer used to prepare that portable NVDA.')
     args = parser.parse_args()
     print(json.dumps(probe(args.setup.absolute(), args.build_evidence.absolute(),
         args.work.absolute(), args.report.absolute(),
-        qualify_ukrainian_voices=args.qualify_ukrainian_voices), indent=2))
+        qualify_ukrainian_voices=args.qualify_ukrainian_voices,
+        nvda_exe=args.nvda_exe, nvda_installer=args.nvda_installer), indent=2))
 
 
 if __name__ == '__main__':

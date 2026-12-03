@@ -130,34 +130,41 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.filters = {}
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=4)
         form.AddGrowableCol(1)
+        scope_labels = []
         self.collection_ids = [None]
         collection_label = wx.StaticText(self, label=caption('Search collection'))
+        form.Add(collection_label)
         self.collection = wx.Choice(self, choices=[caption('All books in this library')])
         for identity, name in frame.library.collections(services.workspace):
             self.collection_ids.append(identity)
             self.collection.Append(caption('Collection: {name}', name=name))
         self.collection.SetSelection(0)
         self.collection.SetName(caption('Search collection'))
-        form.Add(collection_label)
         form.Add(self.collection, 0, wx.EXPAND)
+        scope_labels.append((collection_label, self.collection))
         for key, label in [('author', 'Author contains'), ('title', 'Title contains'),
                            ('language', 'Language code'), ('edition', 'Edition')]:
-            field_label = wx.StaticText(self, label=caption(label))
+            static_label = wx.StaticText(self, label=caption(label))
+            form.Add(static_label)
             control = wx.TextCtrl(self)
             control.SetName(caption(label))
             self.filters[key] = control
-            form.Add(field_label)
             form.Add(control, 0, wx.EXPAND)
-        form.Add(wx.StaticText(self, label=caption('Selected edition for search')))
+            scope_labels.append((static_label, control))
+        edition_label = wx.StaticText(self, label=caption('Selected edition for search'))
+        form.Add(edition_label)
         self.edition_scope = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.edition_scope.SetName(caption('Selected edition for search'))
         self.edition_scope.SetMinSize((-1, 62))
         form.Add(self.edition_scope, 0, wx.EXPAND)
-        form.Add(wx.StaticText(self, label=caption('Edition search filter')))
+        scope_labels.append((edition_label, self.edition_scope))
+        edition_filter_label = wx.StaticText(self, label=caption('Edition search filter'))
+        form.Add(edition_filter_label)
         self.clear_edition = wx.Button(self, label=caption('Clear selected edition'))
         self.clear_edition.SetName(caption('Clear selected edition'))
         self.clear_edition.Bind(wx.EVT_BUTTON, self.clear_selected_edition)
         form.Add(self.clear_edition, 0, wx.EXPAND)
+        scope_labels.append((edition_filter_label, self.clear_edition))
         self._update_edition_scope()
         self.GetSizer().Insert(0, form, 0, wx.EXPAND | wx.ALL, 4)
         self.collection.MoveBeforeInTabOrder(self.query)
@@ -174,6 +181,16 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
         self.retrieval.MoveAfterInTabOrder(self.advanced_builder)
+        # MSAA follows native sibling order. Keep the associated labels next
+        # to fields after the deliberate keyboard-order moves above. Labels
+        # are not focusable, so this preserves the existing control sequence.
+        for static_label, control in (*scope_labels,
+                (self.field_labels['Search words or phrase'], self.query),
+                (self.field_labels['Search mode'], self.retrieval),
+                (self.field_labels['Result mode'], self.result_mode),
+                (self.field_labels['Selected result details'], self.details),
+                (self.field_labels['Search status'], self.status)):
+            static_label.MoveBeforeInTabOrder(control)
         save = wx.Button(self, label=caption('Save selected quotation to &topic'))
         save.SetName(search_accessible_name(caption('Save selected quotation to &topic')))
         save.Bind(wx.EVT_BUTTON, self.save_selected)

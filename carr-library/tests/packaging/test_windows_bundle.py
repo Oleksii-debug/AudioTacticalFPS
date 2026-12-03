@@ -155,6 +155,7 @@ class WindowsBundleTests(unittest.TestCase):
             "tools/ukrainian-voices/prepare_piper_voice.py": ROOT / "packaging" / "prepare_piper_voice.py",
             "tools/ukrainian-voices/piper-windows.lock.json": ROOT / "packaging" / "piper-windows.lock.json",
             "UKRAINIAN_VOICES.txt": ROOT / "docs" / "UKRAINIAN_VOICES.md",
+            "LOCAL_TRANSLATION_SETUP_UK.txt": ROOT / "docs" / "LOCAL_TRANSLATION_SETUP_UK.md",
         }
         for relative, source in expected.items():
             actual = (self.output / relative).read_bytes()

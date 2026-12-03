@@ -892,6 +892,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(HERE / name), voice_setup / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES.md"),
                         staged / "UKRAINIAN_VOICES.txt")
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP_UK.md"),
+                        staged / "LOCAL_TRANSLATION_SETUP_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
