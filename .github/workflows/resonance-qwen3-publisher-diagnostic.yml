@@ -1,0 +1,101 @@
+name: Observe private publisher status without model payload
+on:
+  push:
+    branches: ["resonance/qwen3-publisher-diagnostic-20261203-764ac38"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact source and all nineteen observer and unchanged publisher contracts
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/qwen3-publisher-observation-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$directory"
+          mkdir "$directory"
+          echo "Q3_PUBLISHER_EVIDENCE=$directory" >> "$GITHUB_ENV"
+          export Q3_PUBLISHER_EVIDENCE="$directory"
+          python3 -I -B - <<'PY'
+          import ast, hashlib, importlib.util, json, os, pathlib, subprocess, sys, unittest
+          root=pathlib.Path.cwd()
+          baseline="b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474"
+          expected={
+              "carr-library/scripts/observe_owner_publisher.py":"2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/tests/packaging/test_owner_publisher_observation.py":"0eefac5232fcbb126aed709b217a21ee8805eb48",
+              "carr-library/scripts/publish_owner_draft.py":"7abbd74f15771e593894add35c5b6873ea5d23b0",
+              "carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32"}
+          added=set(list(expected)[:2])|{".github/workflows/resonance-qwen3-publisher-diagnostic.yml"}
+          def git(*arguments):
+              return subprocess.check_output(["git","--no-replace-objects",*arguments],timeout=30).decode().strip()
+          assert set(git("diff","--name-status",baseline,"HEAD","--").splitlines())=={"A\t"+name for name in added}
+          def sources():
+              result={}
+              for name in expected:
+                  raw=(root/name).read_bytes()
+                  blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                  assert blob==expected[name]==git("rev-parse","HEAD:"+name)
+                  ast.parse(raw.decode("utf-8"),feature_version=(3,11))
+                  compile(raw,name,"exec")
+                  result[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":blob}
+              return result
+          before=sources()
+          reports=[]
+          for index,(name,count) in enumerate((
+              ("carr-library/tests/packaging/test_owner_publisher_observation.py",6),
+              ("carr-library/tests/packaging/test_owner_draft_delivery.py",13))):
+              spec=importlib.util.spec_from_file_location("_owner_diagnostic_contract_"+str(index),root/name)
+              module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+              suite=unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases()==count
+              result=unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and result.testsRun==count and not result.skipped
+              reports.append({"path":name,"tests":count,"skipped":0})
+          assert sources()==before and not git("diff","--name-only","HEAD","--")
+          (pathlib.Path(os.environ["Q3_PUBLISHER_EVIDENCE"])/"source-contracts.json").write_text(
+              json.dumps({"status":"PASS","tests":19,"modules":reports,"source":before},indent=2)+"\n",encoding="utf-8")
+          PY
+      - name: Observe the exact original harmless draft probe and its strict privacy guards
+        timeout-minutes: 6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B carr-library/scripts/observe_owner_publisher.py \
+            --qualification-root "$GITHUB_WORKSPACE" --qualification-commit "$GITHUB_SHA" \
+            --observation "$Q3_PUBLISHER_EVIDENCE/request-observation.json" -- \
+            --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \
+            --application-commit 545fafb5bdb7664cef545ca67518c6fd0289a4a3 \
+            --probe-only --receipt "$Q3_PUBLISHER_EVIDENCE/probe-publication.json"
+      - name: Retain bounded original request observations and any incomplete probe identity
+        if: always() && env.Q3_PUBLISHER_EVIDENCE != ''
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import json, os, pathlib
+          root=pathlib.Path(os.environ["Q3_PUBLISHER_EVIDENCE"])
+          selected={}
+          for name in ("source-contracts.json","request-observation.json","probe-publication.json"):
+              path=root/name
+              if path.is_file():
+                  raw=path.read_bytes()
+                  assert len(raw)<=1024**2
+                  selected[name]=json.loads(raw)
+          raw=json.dumps(selected,sort_keys=True,ensure_ascii=True,indent=2)
+          encoded=raw.replace("#","\\u0023").replace("::","\\u003a\\u003a")
+          assert json.loads(encoded)==json.loads(raw)
+          print("QWEN3_PUBLISHER_OBSERVATION_JSON_BEGIN",flush=True)
+          print(encoded,flush=True)
+          print("QWEN3_PUBLISHER_OBSERVATION_JSON_END",flush=True)
+          PY
