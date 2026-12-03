@@ -854,6 +854,12 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
             return None
+        # Historical receipts may omit provenance. A present identity must
+        # agree with the reviewed plan, not merely with the receipt's run key.
+        if (('source_sha256' in result and result['source_sha256'] != plan.source_sha256)
+                or ('input_kind' in result and result['input_kind'] != plan.input_kind)
+                or ('plan_sha256' in result and result['plan_sha256'] != digest(plan.to_dict()))):
+            return None
         expected_output = 'master.' + plan.output_format
         if result.get('output_name') != expected_output:
             return None
