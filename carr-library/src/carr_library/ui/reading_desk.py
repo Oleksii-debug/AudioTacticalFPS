@@ -16,7 +16,7 @@ from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
 from ..research.topic_tree import TopicTree
 from .research_actions import NativeDialogs
-from .reader_labels import reader_text
+from .reader_labels import reader_text, reader_translator
 
 
 def _chosen(index, values):
@@ -173,6 +173,7 @@ class ReadingDialog:
         import wx
 
         self.wx, self.parent = wx, parent
+        self._translate = reader_translator(parent)
         self.dialog = wx.Dialog(parent, title=self._text('Read book — {title}', title=desk.title), size=(880, 700))
         self.dialogs = NativeDialogs()
         self.cancelled = threading.Event()
@@ -247,7 +248,10 @@ class ReadingDialog:
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
 
     def _text(self, message, **values):
-        return reader_text(getattr(self, 'parent', None), message, **values)
+        translate = getattr(self, '_translate', None)
+        if translate is None:
+            translate = reader_translator(getattr(self, 'parent', None))
+        return translate(message, **values)
 
     def _button(self, sizer, label, handler, modifier=None, key=None, *, command_id=None):
         wx = self.wx

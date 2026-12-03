@@ -13,7 +13,7 @@ from ..reader.language_routing import language_base
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
                                  SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
 from ..reader.reading_state import ReadingLocation
-from .reader_labels import reader_text
+from .reader_labels import reader_text, reader_translator
 from .studio_dialog_language import accessible_caption
 
 
@@ -124,6 +124,7 @@ class LiveReadingDialog:
         guard()
         import wx
         self.wx, self.guard, self.parent = wx, guard, parent
+        self._translate = reader_translator(parent)
         self.source, self.location = text, location
         self.source_loader, self.ordinal, self.total = source_loader, ordinal, total
         self.registry, self.on_ready = registry, on_ready
@@ -300,7 +301,10 @@ class LiveReadingDialog:
             self.appearance.show()
 
     def _text(self, message, **values):
-        return reader_text(getattr(self, 'parent', None), message, **values)
+        translate = getattr(self, '_translate', None)
+        if translate is None:
+            translate = reader_translator(getattr(self, 'parent', None))
+        return translate(message, **values)
 
     def _say(self, message):
         if not self.closed:

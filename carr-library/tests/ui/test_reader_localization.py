@@ -6,7 +6,7 @@ from types import MethodType, SimpleNamespace
 import pytest
 
 from carr_library.ui.live_reading import LiveReadingDialog
-from carr_library.ui.reader_labels import UK, reader_text
+from carr_library.ui.reader_labels import UK, reader_text, reader_translator
 from carr_library.ui.reading_shortcuts import ReaderKeyboardAdapter
 from carr_library.ui.studio_dialog_language import accessible_caption
 from tests.ui.test_live_reading import window as live_window, drain
@@ -110,3 +110,27 @@ def test_ukrainian_live_reader_status_keeps_real_pcm_span_and_explicit_voice_loc
     view.close()
     drain(view, queue, predicate=lambda item: item.closed)
     assert not excerpt.path.exists() and broker.snapshot()['leases'] == []
+
+
+def test_cleanup_warning_uses_captured_language_without_native_parent_access_on_worker(live_window):
+    from threading import get_ident
+    view, _, broker, queue, messages, _, _ = live_window
+    ui_thread = get_ident()
+    frame = SimpleNamespace(ui_language='uk')
+
+    class NativeParent:
+        def GetParent(self):
+            assert get_ident() == ui_thread, 'A worker accessed the native parent.'
+            return frame
+
+    view.parent = NativeParent()
+    view._translate = reader_translator(view.parent)
+
+    def failed_checkpoint():
+        raise OSError('Readonly {source} position')
+
+    view.session.checkpoint = failed_checkpoint
+    view.close()
+    drain(view, queue, predicate=lambda item: item.closed)
+    assert view.warning == 'Не вдалося зберегти останню завершену позицію курсора: Readonly {source} position'
+    assert view.session is None and broker.snapshot()['leases'] == []

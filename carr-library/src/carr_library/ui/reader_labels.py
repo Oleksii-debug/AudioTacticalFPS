@@ -203,5 +203,10 @@ UK = {
 }
 
 
+def reader_translator(parent):
+    """Capture on the UI thread so worker diagnostics never inspect native parents."""
+    return dialog_translator(parent, UK)
+
+
 def reader_text(parent, message, **values):
-    return dialog_translator(parent, UK)(message, **values)
+    return reader_translator(parent)(message, **values)
