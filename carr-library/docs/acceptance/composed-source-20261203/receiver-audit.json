@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "product": {
-    "commit": "c7371ebf004449b1cd915dbc6f17ca791fcd345c",
-    "tree": "4bbc75394dfdaa0c9e96ae0deef2fbc1dcb77699",
-    "source_tree": "4360e55b320e576db7e7fa4208226dcdf6dd1da4",
+    "commit": "ab63415b2c9f9f0500ee587a9a22502c44a39ba3",
+    "tree": "9481a7ad04b71aa0d7b7b8044c68c5eb046efd60",
+    "source_tree": "f997593d37636f2b621d76745b0939150aa4d188",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+    "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
   },
   "proposed_push_branch": "verification/res11-composed-product-source-20261203",
   "qualifying_event": "push; no pull request",
@@ -755,5 +755,158 @@
     "mixed_nodes_preserved": 16,
     "source_dependencies": "unchanged exact closure",
     "workflow_and_runner_limits": "unchanged; 32min common,12min media,45min job,2workers,600s individual and120s diagnostic"
+  },
+  "current_canonical_qwen3_union": {
+    "schema": 1,
+    "execution": "NOT_RUN",
+    "receiver_parent": "e46998a8e54b72f7dc13d5c05b5f3f8c16897a0b",
+    "product": {
+      "commit": "ab63415b2c9f9f0500ee587a9a22502c44a39ba3",
+      "tree": "9481a7ad04b71aa0d7b7b8044c68c5eb046efd60",
+      "source_tree": "f997593d37636f2b621d76745b0939150aa4d188",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+    },
+    "prior_inventory_retained": 244,
+    "added_common": [
+      {
+        "path": "tests/audio/test_res03_dialogue_admission.py",
+        "blob": "6e051224bc10a0414c0d7592ea9cac6d0ed26c18"
+      },
+      {
+        "path": "tests/audio/test_res04_dshow_inventory_authority.py",
+        "blob": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed"
+      },
+      {
+        "path": "tests/audio/test_res03_completion_receipt.py",
+        "blob": "c7f1da07299fb15f893407b61ce6f3d021bb4d7d"
+      },
+      {
+        "path": "tests/assistant/test_translation_qwen3_wire.py",
+        "blob": "083f4146297f8bfb35bf1ca850f558a9978a0bb6"
+      },
+      {
+        "path": "tests/ui/test_api_connections_locale.py",
+        "blob": "736dd671f0619ae030482888ba4348a1c73043f0"
+      },
+      {
+        "path": "tests/ui/test_translation_locale.py",
+        "blob": "a9b6ae0f16801cc19b918b9a4f9b1487c2cbbeef"
+      }
+    ],
+    "added_loopback": {
+      "path": "tests/loopback/test_translation_qwen3_adapter.py",
+      "blob": "0ad159b57a865d35bf5c76efd9f34e74dbb91887",
+      "network": "Only the explicit numeric-loopback test fixture; exact product runner adds this sole allowlist entry."
+    },
+    "added_mixed": {
+      "path": "tests/audio/test_res12_read_descriptor_adoption.py",
+      "blob": "0460252b04c9b2586d48c241ec98be8d96dc4796",
+      "complete_node_ids": [
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[stat]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[type]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[fdopen]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[cancel]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[none]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[fdopen-_open_json_file]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[fdopen-_open_payload_file]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[cancel-_open_json_file]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[cancel-_open_payload_file]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[none-_open_json_file]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[none-_open_payload_file]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[setup]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[cancel]",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]"
+      ],
+      "linux": {
+        "passed": 11,
+        "skipped": 3,
+        "skip_ids": [
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[setup]",
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[cancel]",
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]"
+        ]
+      },
+      "windows": {
+        "passed": 9,
+        "skipped": 5,
+        "skip_ids": [
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[stat]",
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[type]",
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[fdopen]",
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[cancel]",
+          "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[none]"
+        ]
+      }
+    },
+    "counts": {
+      "common": 219,
+      "strict_offline": 245,
+      "mixed_modules": 3,
+      "unique_offline": 248,
+      "loopback": 4,
+      "unique_all": 252,
+      "linux_total": 228,
+      "windows_total": 250,
+      "mixed_nodes": 30
+    },
+    "changed_product_test_inventory": [
+      {
+        "path": "carr-library/scripts/qualification/res07/test_der_capacity_oracle.py",
+        "blob": "76acfcf40ff47e937e6b3f67b0705dccf049e4e1",
+        "status": "modified",
+        "selected_group": "common"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_translation_qwen3_wire.py",
+        "blob": "083f4146297f8bfb35bf1ca850f558a9978a0bb6",
+        "status": "added",
+        "selected_group": "common"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_completion_receipt.py",
+        "blob": "c7f1da07299fb15f893407b61ce6f3d021bb4d7d",
+        "status": "modified",
+        "selected_group": "common"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_dialogue_admission.py",
+        "blob": "6e051224bc10a0414c0d7592ea9cac6d0ed26c18",
+        "status": "added",
+        "selected_group": "common"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res04_dshow_inventory_authority.py",
+        "blob": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed",
+        "status": "added",
+        "selected_group": "common"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res12_read_descriptor_adoption.py",
+        "blob": "0460252b04c9b2586d48c241ec98be8d96dc4796",
+        "status": "added",
+        "selected_group": "mixed"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+        "blob": "0ad159b57a865d35bf5c76efd9f34e74dbb91887",
+        "status": "added",
+        "selected_group": "loopback"
+      },
+      {
+        "path": "carr-library/tests/ui/test_api_connections_locale.py",
+        "blob": "736dd671f0619ae030482888ba4348a1c73043f0",
+        "status": "modified",
+        "selected_group": "common"
+      },
+      {
+        "path": "carr-library/tests/ui/test_translation_locale.py",
+        "blob": "a9b6ae0f16801cc19b918b9a4f9b1487c2cbbeef",
+        "status": "modified",
+        "selected_group": "common"
+      }
+    ],
+    "preserved": "All 244 prior full modules and 16 original mixed identities remain; the new whole mixed module runs all14 cases under its real platform guards. No new dependency, individual timeout, assertion relaxation or runtime claim.",
+    "existing_extended_oracle": "scripts/qualification/res07/test_der_capacity_oracle.py was already in common and remains a complete strict module with actual locked SciPy/NumPy; canonical additions execute naturally."
   }
 }

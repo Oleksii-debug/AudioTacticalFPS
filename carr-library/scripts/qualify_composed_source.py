@@ -24,7 +24,7 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=213, linux=2, windows=2, windows_media=22, loopback=3, mixed=2)
+EXPECTED_GROUP_COUNTS = dict(common=219, linux=2, windows=2, windows_media=22, loopback=4, mixed=3)
 
 
 def stamp():
@@ -63,25 +63,25 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 239 or len(set(offline)) != 239
+    if (len(offline) != 245 or len(set(offline)) != 245
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=241, strict_unique_offline=239,
-                                  common=213, linux_offline=217,
-                                  windows_offline=239, loopback=3, mixed=2):
+    if manifest["counts"] != dict(unique_offline=248, strict_unique_offline=245,
+                                  common=219, linux_offline=224,
+                                  windows_offline=246, loopback=4, mixed=3):
         raise ValueError("The reviewed platform inventory counts changed.")
-    if manifest["strict_counts"] != dict(unique_offline=239, common=213, linux_offline=215,
-                                         windows_offline=237, loopback=3):
+    if manifest["strict_counts"] != dict(unique_offline=245, common=219, linux_offline=221,
+                                         windows_offline=243, loopback=4):
         raise ValueError("The strict zero-skip inventory counts changed.")
     if set(groups["mixed"]).intersection(offline + groups["loopback"]):
         raise ValueError("A mixed module duplicates a strict module.")
     mixed = manifest["mixed_platform"]
     nodes = mixed["node_ids"]
-    if (type(nodes) is not list or len(nodes) != 16 or len(set(nodes)) != 16
+    if (type(nodes) is not list or len(nodes) != 30 or len(set(nodes)) != 30
             or any(type(node) is not str or node.split("::", 1)[0] not in groups["mixed"]
                    or re.fullmatch(r"[a-zA-Z0-9_/\[\].:-]+", node) is None for node in nodes)):
         raise ValueError("The complete mixed node inventory changed.")
-    for name, passed, skipped in (("linux", 15, 1), ("windows", 9, 7)):
+    for name, passed, skipped in (("linux", 26, 4), ("windows", 18, 12)):
         row = mixed[name]
         if (row["expected_passed"] != passed or row["expected_skipped"] != skipped
                 or type(row["expected_skip_ids"]) is not list
@@ -426,7 +426,7 @@ def run_mixed(project, evidence, manifest, control_commit, report):
     expected = manifest["mixed_platform"]["windows" if os.name == "nt" else "linux"]
     if first_failure is not None:
         raise first_failure
-    if (len(rows) != 2 or report["passed"] != expected["expected_passed"]
+    if (len(rows) != 3 or report["passed"] != expected["expected_passed"]
             or report["skipped"] != expected["expected_skipped"]):
         raise AssertionError("Complete platform obligations do not match the reviewed totals.")
     report["expected_skip_ids"] = expected["expected_skip_ids"]
@@ -462,8 +462,8 @@ def finalize(evidence, manifest, control_commit, report):
     report["platform_skip_obligations"] = obligation
     report["strict_groups_skipped"] = 0
     report.update(status="PASS", groups={key: row["status"] for key, row in records.items()},
-                  totals=dict(modules=len(tested), offline_modules=len(required) - 3,
-                              loopback_modules=3, passed=sum(x["passed"] for x in tested),
+                  totals=dict(modules=len(tested), offline_modules=len(required) - 4,
+                              loopback_modules=4, passed=sum(x["passed"] for x in tested),
                               failed=sum(x["failed"] for x in tested),
                               skipped=sum(x["skipped"] for x in tested)),
                   not_scheduled=(
