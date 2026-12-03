@@ -20,6 +20,7 @@ import re
 import shutil
 import ssl
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -212,6 +213,113 @@ def _download(record, cache, verifier, *, cancelled=lambda: False):
     raise RuntimeError('The bounded download did not complete.')
 
 
+def _decoder_imports(data):
+    """Bounded PE32+ import inspection, adapted from the native launcher probe.
+
+    This intentionally omits that probe's GUI/embedded-manifest requirements.
+    Both eager and delay imports must resolve to bundled CPython/VCRUNTIME or
+    Windows OS APIs; the setup decoder cannot depend on the missing MSVCP DLLs.
+    """
+    if len(data) < 64 or len(data) > 8 * 1024 * 1024 or data[:2] != b'MZ':
+        raise ValueError('The setup decoder is not a bounded Windows PE file.')
+
+    def unpack(fmt, offset):
+        size = struct.calcsize(fmt)
+        if offset < 0 or offset + size > len(data):
+            raise ValueError('The setup decoder has a truncated PE structure.')
+        return struct.unpack_from(fmt, data, offset)
+
+    pe = unpack('<I', 0x3c)[0]
+    if pe < 64 or data[pe:pe + 4] != b'PE\0\0':
+        raise ValueError('The setup decoder has an invalid PE signature.')
+    machine, count, _, _, _, optional_size, _ = unpack('<HHIIIHH', pe + 4)
+    optional = pe + 24
+    if machine != 0x8664 or not 1 <= count <= 96 or optional_size < 112:
+        raise ValueError('The setup decoder must be a bounded x64 PE32+ DLL.')
+    if unpack('<H', optional)[0] != 0x20b:
+        raise ValueError('The setup decoder must use PE32+.')
+    directories = unpack('<I', optional + 108)[0]
+    if not 14 <= directories <= min(32, (optional_size - 112) // 8):
+        raise ValueError('The setup decoder has invalid PE data directories.')
+    table_end = optional + optional_size + count * 40
+    if table_end > len(data):
+        raise ValueError('The setup decoder has a truncated section table.')
+    rows = []
+    for index in range(count):
+        virtual_size, address, raw_size, raw_offset = unpack(
+            '<IIII', optional + optional_size + index * 40 + 8)
+        size = max(virtual_size, raw_size)
+        if (not size or address + size > 1 << 32 or
+                (raw_size and (raw_offset < table_end or raw_offset + raw_size > len(data)))):
+            raise ValueError('The setup decoder section is outside its file.')
+        for old_address, old_size, old_offset, old_raw_size in rows:
+            if ((address < old_address + old_size and old_address < address + size) or
+                    (raw_size and old_raw_size and raw_offset < old_offset + old_raw_size
+                     and old_offset < raw_offset + raw_size)):
+                raise ValueError('The setup decoder has overlapping PE sections.')
+        rows.append((address, size, raw_offset, raw_size))
+
+    def physical(rva, size):
+        if not rva or size <= 0:
+            raise ValueError('The setup decoder has an invalid PE address.')
+        for address, _, raw_offset, raw_size in rows:
+            if address <= rva and rva - address + size <= raw_size:
+                return raw_offset + rva - address
+        raise ValueError('A decoder PE directory is outside its file-backed sections.')
+
+    def name(rva):
+        found = bytearray()
+        for index in range(256):
+            character = data[physical(rva + index, 1)]
+            if character == 0:
+                value = found.decode('ascii').lower()
+                if not re.fullmatch(r'[a-z0-9_.-]+\.dll', value):
+                    raise ValueError('The setup decoder has an invalid import name.')
+                return value
+            if character > 127:
+                raise ValueError('The setup decoder import name is not ASCII.')
+            found.append(character)
+        raise ValueError('The setup decoder import name exceeds its bound.')
+
+    def imports(index, width, delay=False):
+        rva, size = unpack('<II', optional + 112 + index * 8)
+        if bool(rva) != bool(size):
+            raise ValueError('The setup decoder has an incomplete import directory.')
+        if not rva:
+            return []
+        if not width <= size <= 65536:
+            raise ValueError('The setup decoder import directory exceeds its bound.')
+        start = physical(rva, size)
+        result = []
+        for offset in range(min(128, size // width)):
+            record = unpack('<' + 'I' * (width // 4), start + offset * width)
+            if not any(record):
+                return result
+            if delay and record[0] != 1:
+                raise ValueError('Only RVA-based decoder delay imports are supported.')
+            result.append(name(record[1 if delay else 3]))
+        raise ValueError('The setup decoder import directory has no bounded terminator.')
+
+    eager = imports(1, 20)
+    delayed = imports(13, 32, True)
+    all_names = set(eager + delayed)
+    if 'python311.dll' not in all_names:
+        raise ValueError('The setup decoder must import the selected Python 3.11 runtime.')
+    approved = {'python311.dll', 'vcruntime140.dll', 'vcruntime140_1.dll',
+                'kernel32.dll', 'kernelbase.dll', 'ntdll.dll', 'ucrtbase.dll',
+                'advapi32.dll', 'bcrypt.dll', 'bcryptprimitives.dll',
+                'ws2_32.dll', 'user32.dll', 'shell32.dll', 'ole32.dll', 'oleaut32.dll'}
+    for item in all_names:
+        if item.startswith('msvcp'):
+            raise ValueError('The setup decoder requires the missing MSVCP runtime.')
+        if (item not in approved and
+                not re.fullmatch(r'(?:api-ms-win-(?:core|crt)-|ext-ms-win-)[a-z0-9-]+\.dll', item)):
+            raise ValueError('The setup decoder has an unapproved external dependency: ' + item)
+    return dict(sha256=hashlib.sha256(data).hexdigest(), machine='x86_64',
+                imports=sorted(set(eager)), delay_imports=sorted(set(delayed)),
+                msvcp_dependency=False)
+
+
 def _extract_decoder(path, destination, verifier):
     raw = _verify_input(path, DECODER, verifier)
     from io import BytesIO
@@ -220,6 +328,7 @@ def _extract_decoder(path, destination, verifier):
         if len(entries) > 256 or sum(item.file_size for item in entries) > 16 * 1024 * 1024:
             raise ValueError('The setup decoder exceeds its extraction budget.')
         seen = set()
+        native_reports = {}
         for item in entries:
             if item.is_dir():
                 continue
@@ -232,10 +341,16 @@ def _extract_decoder(path, destination, verifier):
             seen.add(key)
             target = destination.joinpath(*name.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
-            with archive.open(item) as source, target.open('xb') as output:
-                shutil.copyfileobj(source, output, 65536)
-    if not (destination / 'zstandard/__init__.py').is_file():
-        raise ValueError('The setup decoder package is incomplete.')
+            payload = archive.read(item)
+            if item.filename.lower().endswith(('.pyd', '.dll')):
+                native_reports[item.filename] = _decoder_imports(payload)
+            with target.open('xb') as output:
+                output.write(payload)
+    expected = {'zstandard/backend_c.cp311-win_amd64.pyd',
+                'zstandard/_cffi.cp311-win_amd64.pyd'}
+    if not (destination / 'zstandard/__init__.py').is_file() or set(native_reports) != expected:
+        raise ValueError('The setup decoder package is incomplete or has another native inventory.')
+    return native_reports
 
 
 def _application(root, value, destination, verifier):
@@ -489,7 +604,7 @@ def _install(root, raw, value, verifier, args):
     print('Журнал встановлення / Setup log: ' + str(work), flush=True)
     decoder = work / 'decoder'
     decoder.mkdir()
-    _extract_decoder(decoder_wheel, decoder, verifier)
+    decoder_pe = _extract_decoder(decoder_wheel, decoder, verifier)
     wheel = _application(root, value, work, verifier)
     helpers = root / 'tools/native-setup'
     prepared = work / 'native-runtime'
@@ -515,7 +630,7 @@ def _install(root, raw, value, verifier, args):
                 schema=1, status='PASS', source_commit=value['source_commit'],
                 base_manifest_sha256=hashlib.sha256(raw).hexdigest(),
                 derived_manifest_sha256=attachment['manifest_sha256'], installed_root=str(output),
-                native_archive=native, setup_decoder=DECODER,
+                native_archive=native, setup_decoder=DECODER, setup_decoder_pe=decoder_pe,
                 original_bundle_unchanged=True, native_preparation='PASS', offline_install='PASS',
                 installed_payload_integrity='PASS', shortcut=str(shortcut) if shortcut else None,
                 setup_logs=str(work), nvda='NOT_RUN', authenticode='NOT_CLAIMED',

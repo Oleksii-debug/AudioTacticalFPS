@@ -45,6 +45,78 @@ def seal(root, value):
     return raw
 
 
+def decoder_pe(imports=('python311.dll', 'VCRUNTIME140.dll', 'KERNEL32.dll'), delayed=()):
+    """Synthetic import-table bytes only; this fixture is never executed."""
+    data = bytearray(0x1200)
+    data[:2] = b'MZ'
+    struct.pack_into('<I', data, 0x3c, 0x80)
+    data[0x80:0x84] = b'PE\0\0'
+    struct.pack_into('<HHIIIHH', data, 0x84, 0x8664, 1, 0, 0, 0, 240, 0x2022)
+    optional = 0x98
+    struct.pack_into('<H', data, optional, 0x20b)
+    struct.pack_into('<I', data, optional + 108, 16)
+    section = optional + 240
+    data[section:section + 8] = b'.rdata\0\0'
+    struct.pack_into('<IIII', data, section + 8, 0x1000, 0x1000, 0x1000, 0x200)
+    name_rva = 0x1400
+    for directory, width, entries, table_rva in [(1, 20, imports, 0x1000),
+                                                (13, 32, delayed, 0x1200)]:
+        if not entries:
+            continue
+        struct.pack_into('<II', data, optional + 112 + directory * 8,
+                         table_rva, width * (len(entries) + 1))
+        for index, name in enumerate(entries):
+            fields = [0] * (width // 4)
+            fields[1 if directory == 13 else 3] = name_rva
+            if directory == 13:
+                fields[0] = 1
+            struct.pack_into('<' + 'I' * len(fields), data,
+                             0x200 + table_rva - 0x1000 + index * width, *fields)
+            raw = name.encode('ascii') + b'\0'
+            offset = 0x200 + name_rva - 0x1000
+            data[offset:offset + len(raw)] = raw
+            name_rva += len(raw)
+    return bytes(data)
+
+
+def test_decoder_import_admission_covers_eager_and_delay_dependencies():
+    report = setup._decoder_imports(decoder_pe(
+        delayed=('api-ms-win-crt-runtime-l1-1-0.dll', 'VCRUNTIME140_1.dll')))
+    assert report['machine'] == 'x86_64' and report['msvcp_dependency'] is False
+    assert report['imports'] == ['kernel32.dll', 'python311.dll', 'vcruntime140.dll']
+    assert report['delay_imports'] == ['api-ms-win-crt-runtime-l1-1-0.dll', 'vcruntime140_1.dll']
+
+
+@pytest.mark.parametrize('library,delayed', [
+    ('MSVCP140.dll', False), ('MSVCP140_1.dll', True),
+    ('msvcr120.dll', False), ('foreign-helper.dll', True),
+    ('../python311.dll', False),
+])
+def test_decoder_rejects_missing_cpp_runtime_and_other_external_libraries(library, delayed):
+    imports = ('python311.dll',) if delayed else ('python311.dll', library)
+    with pytest.raises(ValueError):
+        setup._decoder_imports(decoder_pe(imports, (library,) if delayed else ()))
+
+
+@pytest.mark.parametrize('case', ['x86', 'truncated', 'name-range', 'no-terminator', 'delay-va', 'directory-count'])
+def test_decoder_rejects_malformed_or_unbounded_import_directories(case):
+    data = bytearray(decoder_pe(delayed=('kernel32.dll',)))
+    if case == 'x86':
+        struct.pack_into('<H', data, 0x84, 0x14c)
+    elif case == 'truncated':
+        data = data[:440]
+    elif case == 'name-range':
+        struct.pack_into('<I', data, 0x200 + 12, 0xfffffff0)
+    elif case == 'no-terminator':
+        struct.pack_into('<I', data, 0x98 + 112 + 8 + 4, 60)
+    elif case == 'delay-va':
+        struct.pack_into('<I', data, 0x400, 0)
+    else:
+        struct.pack_into('<I', data, 0x98 + 108, 1000000)
+    with pytest.raises(ValueError):
+        setup._decoder_imports(bytes(data))
+
+
 @pytest.fixture
 def core(tmp_path, monkeypatch):
     wheels = tmp_path / 'wheels'
@@ -248,6 +320,8 @@ def synthetic_native(core, monkeypatch):
     decoder = core.tmp / 'decoder.whl'
     with ZipFile(decoder, 'w') as zip:
         zip.writestr('zstandard/__init__.py', '# public nonexecuted decoder fixture\n')
+        zip.writestr('zstandard/backend_c.cp311-win_amd64.pyd', decoder_pe())
+        zip.writestr('zstandard/_cffi.cp311-win_amd64.pyd', decoder_pe())
         zip.writestr('zstandard-0.25.0.dist-info/licenses/LICENSE', 'Public synthetic license')
     monkeypatch.setattr(setup, 'DECODER', dict(name=decoder.name, url='https://files.pythonhosted.org/synthetic',
                                              size=decoder.stat().st_size, sha256=sha(decoder.read_bytes())))
@@ -297,6 +371,7 @@ def test_existing_prepare_attach_and_install_composition_preserves_source_and_da
     assert setup._installed(core.root, core.raw, core.value, verifier) == output
     assert json.loads(report.read_bytes())['original_bundle_unchanged'] is True
     assert json.loads(report.read_bytes())['nvda'] == 'NOT_RUN'
+    assert len(json.loads(report.read_bytes())['setup_decoder_pe']) == 2
     with pytest.raises(ValueError, match='distribution clearance'):
         delivery._require_transferable_runtime_inventory(actual)
 
