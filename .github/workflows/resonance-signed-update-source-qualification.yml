@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -50,8 +50,9 @@ jobs:
           head = git("rev-parse", "HEAD")
           base = "f38e47e22c8c466191b6c65fb9b31af1aa31425d"
           if (head != os.environ["GITHUB_SHA"] or
-                  git("rev-parse", "HEAD^") != "25475fe08a9519a2507876cf1754e181db41f4cc" or
-                  git("rev-parse", "HEAD^^") != base):
+                  git("rev-parse", "HEAD^") != "8fa9fbb7d78d0cdf62d33c1f3e21c05b1abe84b6" or
+                  git("rev-parse", "HEAD^^") != "25475fe08a9519a2507876cf1754e181db41f4cc" or
+                  git("rev-parse", "HEAD^^^") != base):
               raise SystemExit("The signed-update correction is not the exact reviewed forward child.")
           expected = frozenset((
               ".github/workflows/resonance-companion-source-qualification.yml",

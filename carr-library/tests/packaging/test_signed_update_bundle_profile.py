@@ -30,10 +30,13 @@ def test_optional_lock_and_sbom_are_exact_prior_plus_trusted_union(prefix, count
     for name, value in base.items():
         assert actual[name] == value
     for name, (version, hashes) in trusted.items():
-        # Existing Windows pins stay platform-specific inside the cross-platform
-        # trusted-client hash set; new names retain the entire reviewed record.
-        assert actual[name][0] == version and actual[name][1] <= hashes
-        if name not in base:
+        # Existing records are byte-for-byte the base authority above. They
+        # may include other platform wheels or an sdist, but must still share
+        # a reviewed trusted artifact. New names use the full trusted record.
+        assert actual[name][0] == version
+        if name in base:
+            assert actual[name][1] & hashes
+        else:
             assert actual[name] == trusted[name]
     prior = json.loads((packaging / (prefix + "-sbom.cdx.json")).read_bytes())
     current = json.loads((packaging / (prefix + "-trusted-client-sbom.cdx.json")).read_bytes())

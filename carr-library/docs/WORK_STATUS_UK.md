@@ -241,3 +241,15 @@ Native source closure `74f63e49c3d40b7603b1ec81c6e656a9c7b543b1` додає ві
 - Єдина source-помилка — старе очікування `DOI lookup and open-access sources...` у тесті складання меню. Реальна інтегрована команда вже правильно називається `DOI or ISBN lookup and open-access sources...`. Виправлено обидва точні використання у наявному тесті: перевірку caption і вибір відповідного обробника. Перевірки відсутності конфліктів клавіш, складання меню та одноразового виклику справжнього acquisition-handler збережено. Shipping-код і межі DOI/ISBN не змінено.
 - Reviewed scope workflow доповнено цим одним тестовим шляхом до146; усі85 source-модулів, 3 loopback-модулі, 23 installed-wheel модулі й незалежні native-перевірки залишено обов'язковими. Повторний запуск нового child ще `NOT_RUN`; PASS07f не переноситься на невиконані етапи.
 - Збереження bounded receipt у job log реально виконалося успішно навіть після source FAIL: source.json27657bytes/SHA256 b74da55f5f7b2ce7bc1e1d21cc15f8ea86d33c235d3daaf1c09eda8aa05f95f6; повний required-source.txt722135bytes/SHA256897ed8308a58310c6887985f7e66bd21911904fcba92023b7814e391b1dcf6f7, у snapshot явно позначений обмежений хвіст32768bytes. Повний виконаний stdout доступний у цьому job. Помилку не приховано; готовність повного продукту лишається `IN_PROGRESS`.
+
+### Signed update diagnostic: exact retained base hashes (2026-12-03)
+
+The exact 8fa9fbb7 source run 47143783469 executed all four required modules:
+79 passed, 1 failed, 0 skipped. Profile 25, installed-update backend 26 and UI 18
+all passed. Packaging had 10 passes and one assertion failure: the unchanged
+semantic urllib3 record retains a wheel and an sdist hash, while the trusted
+profile selects the wheel. The corrected comparison preserves exact existing
+base records and requires version equality plus a shared trusted artifact;
+new dependency records still equal the full trusted record. No lock, builder,
+production or verification guard changed. Wheel/installed execution did not run
+after the source failure. This new test-only correction is not yet execution evidence.
