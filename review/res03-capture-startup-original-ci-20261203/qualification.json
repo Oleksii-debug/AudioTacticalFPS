@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "status": "PAIRED_SOURCE_PASS_BOTH_PLATFORMS",
+  "control_commit": "a2146ff7afc20222e1a5ae4428be7cccc3de2c86",
+  "workflow_run": 47075533263,
+  "baseline": "ca6cc9382aaafe630a05f4c709e84d1d72983cc9",
+  "fixed": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+  "platforms": {
+    "linux": {
+      "job_id": 144145662652,
+      "conclusion": "success",
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "source_receiver_contracts": 4,
+      "baseline": {
+        "actual_cleanup_observations": 2,
+        "cleanup_sha256": "2ba78fa22dd4aa31c049913ad0184c32a58072493c593ebede298a9dd049e2b8",
+        "failed": 2,
+        "passed": 0,
+        "pytest_exit": 1,
+        "report_sha256": "a1015ba2fcfbac86cac79310bf9e36fc8180d44f69d918a142b62bc6acbad595",
+        "skipped": 0,
+        "status": "REPRODUCED"
+      },
+      "fixed": {
+        "failed": 0,
+        "modules": 4,
+        "passed": 67,
+        "skipped": 0,
+        "status": "PASS",
+        "suites": [
+          {
+            "elapsed_seconds": 0.9,
+            "failed": 0,
+            "passed": 31,
+            "path": "tests/audio/test_capture_ownership.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 0.67,
+            "failed": 0,
+            "passed": 6,
+            "path": "tests/audio/test_capture_startup_ownership.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 2.34,
+            "failed": 0,
+            "passed": 27,
+            "path": "tests/audio/test_owned_audio_processes.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 0.42,
+            "failed": 0,
+            "passed": 3,
+            "path": "tests/audio/test_subprocess_environment.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          }
+        ]
+      },
+      "source_before_after_unchanged": true,
+      "application_installed": false
+    },
+    "windows": {
+      "job_id": 144145663481,
+      "conclusion": "success",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "source_receiver_contracts": 4,
+      "baseline": {
+        "actual_cleanup_observations": 2,
+        "cleanup_sha256": "a311e2a76bbca13eca17d53b1d652b31f28db96b8447d4c1f75ae643cee92bf8",
+        "failed": 2,
+        "passed": 0,
+        "pytest_exit": 1,
+        "report_sha256": "621b8178efc5ac7c4b620ff30ae70c1f58b188357df885d01eea51514cd96619",
+        "skipped": 0,
+        "status": "REPRODUCED"
+      },
+      "fixed": {
+        "failed": 0,
+        "modules": 4,
+        "passed": 67,
+        "skipped": 0,
+        "status": "PASS",
+        "suites": [
+          {
+            "elapsed_seconds": 1.09,
+            "failed": 0,
+            "passed": 31,
+            "path": "tests/audio/test_capture_ownership.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 0.73,
+            "failed": 0,
+            "passed": 6,
+            "path": "tests/audio/test_capture_startup_ownership.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 2.56,
+            "failed": 0,
+            "passed": 27,
+            "path": "tests/audio/test_owned_audio_processes.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          },
+          {
+            "elapsed_seconds": 0.53,
+            "failed": 0,
+            "passed": 3,
+            "path": "tests/audio/test_subprocess_environment.py",
+            "pytest_exit": 0,
+            "skipped": 0,
+            "verdict": "PASS"
+          }
+        ]
+      },
+      "source_before_after_unchanged": true,
+      "application_installed": false
+    }
+  },
+  "boundaries": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "physical_audio_device": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "current_whole_product": "NOT_GRANTED",
+    "artifact_zip_hash_crc": "NOT_INDEPENDENTLY_VERIFIED",
+    "evidence": "Complete primary decoded job logs plus exact originally printed per-phase JSON. No ZIP contents inferred."
+  },
+  "artifacts": [
+    {
+      "id": 15709569263,
+      "name": "capture-startup-source-windows-2022-47075533263-1",
+      "size_in_bytes": 13431,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15709569263",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15709569263/zip",
+      "expired": false,
+      "created_at": "2026-12-03T10:50:20Z",
+      "expires_at": "2026-12-17T10:50:19Z",
+      "updated_at": "2026-12-03T10:50:20Z",
+      "digest": "sha256:be64a166b803050c262e3f90052ab2cf07e5968ed274478d4707c46fbd98589a",
+      "workflow_run": {
+        "id": 47075533263,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res03-capture-startup-20261203",
+        "head_sha": "a2146ff7afc20222e1a5ae4428be7cccc3de2c86"
+      }
+    },
+    {
+      "id": 15708478396,
+      "name": "capture-startup-source-ubuntu-24.04-47075533263-1",
+      "size_in_bytes": 13090,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15708478396",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15708478396/zip",
+      "expired": false,
+      "created_at": "2026-12-03T10:41:07Z",
+      "expires_at": "2026-12-17T10:41:06Z",
+      "updated_at": "2026-12-03T10:41:07Z",
+      "digest": "sha256:4ab24619c93fc7cb1fdebd61986fe04f15b36e8b0c58113bacb1096e7af54456",
+      "workflow_run": {
+        "id": 47075533263,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res03-capture-startup-20261203",
+        "head_sha": "a2146ff7afc20222e1a5ae4428be7cccc3de2c86"
+      }
+    }
+  ]
+}

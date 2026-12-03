@@ -1,0 +1,9 @@
+# Audio-child startup ownership: actual paired Windows and Linux results
+
+The source-only control `a2146ff7afc20222e1a5ae4428be7cccc3de2c86` ran in [47075533263](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47075533263). Linux job144145662652 and Windows job144145663481 both completed SUCCESS. Root independently fetched both complete primary job logs and extracted the exact originally emitted phase JSON; these files retain those original representations.
+
+Each platform first passed four source-receiver observation/rejection contracts. The immutable test-only baseline `ca6cc9382aaafe630a05f4c709e84d1d72983cc9` then reproduced exactly the two required startup failures, zero skips, with two actual cleanup observations required by the fixed controller. The corrected source `4fb660975d74a13e4d20b484bfb60d2715fb83b4` passed all four complete product modules: capture ownership31, startup ownership6, owned audio processes27, and subprocess environment3, for67 PASS and zero FAIL/SKIP on each platform. These are the same67 cases repeated on two operating systems.
+
+Linux used CPython3.11.18; Windows used CPython3.11.9. Exact baseline/fixed source trees, regression and runner hashes, clean executable inventories and absence of the application distribution were recorded before and after. This is real child-process/cleanup qualification. It does not qualify an audio device, NVDA, an application build/install or the whole newer composed product. The composed d3 candidate retains this exact production change and has its separate frozen qualification run.
+
+`qualification.json` records the original phase verdicts and GitHub artifact metadata. The API-reported ZIP digests are retained as metadata only: local independent ZIP hash/CRC extraction remains NOT_RUN while the executor is unavailable. The baseline cleanup-file hashes are the controller's original observed identities, not a claim that root independently extracted those ZIP members.
