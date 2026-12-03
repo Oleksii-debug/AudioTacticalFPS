@@ -1,0 +1,173 @@
+name: Resonance current Windows product delivery
+
+on:
+  push:
+    branches: ['resonance/product-finish-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-product-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-product:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare exact source and separate build and test dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source commit.' }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-current-product'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          "RESONANCE_PRODUCT_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_resonance_product.py tests/audio/test_publication_alias.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build the first-party native launcher from the reviewed pinned compiler
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RESONANCE_PRODUCT_WORK
+          $archive = Join-Path $work 'zig.zip'
+          $lock = Get-Content packaging/native-launcher/toolchain.lock.json -Raw | ConvertFrom-Json
+          $pin = $lock.'x86_64-windows'
+          Invoke-WebRequest $pin.url -OutFile $archive -TimeoutSec 180
+          if ((Get-Item $archive).Length -ne $pin.bytes -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned compiler differs.' }
+          $tools = Join-Path $work 'compiler'
+          Expand-Archive $archive -DestinationPath $tools
+          $compiler = Join-Path $tools ('zig-x86_64-windows-' + $lock.version + '/zig.exe')
+          $launcher = Join-Path $work 'launcher'
+          python -B packaging/native-launcher/build_launcher.py --zig $compiler --toolchain-archive $archive --output-dir $launcher --build-probe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcher 'ResearchLibrary.exe') --child (Join-Path $launcher 'windows_child_probe.exe') --report (Join-Path $launcher 'native-probe.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Assemble the complete transferable core without restricted native or audio bytes
+        timeout-minutes: 25
+        run: |
+          python -B packaging/resonance_product.py assemble --work $env:RESONANCE_PRODUCT_WORK --source-commit $env:GITHUB_SHA --launcher (Join-Path $env:RESONANCE_PRODUCT_WORK 'launcher')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute the shipped Install.cmd and its actual owner-local native setup
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RESONANCE_PRODUCT_WORK
+          $base = Join-Path $work 'bundle'
+          $installed = Join-Path $work 'Installed Resonance Україна'
+          $report = Join-Path $work 'evidence/owner-local-setup.json'
+          & (Join-Path $base 'Install.cmd') --download --output $installed --report $report 2>&1 | Tee-Object (Join-Path $work 'evidence/owner-local-setup.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content $report -Raw | ConvertFrom-Json
+          if ($receipt.status -cne 'PASS' -or $receipt.source_commit -cne $env:GITHUB_SHA -or $receipt.installed_root -cne $installed -or -not $receipt.original_bundle_unchanged) { throw 'Owner-local installed receipt is incomplete.' }
+          "RESONANCE_INSTALLED=$installed" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require actual installed desktop, launcher, OCR and strict product contracts
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RESONANCE_PRODUCT_WORK
+          $bundle = $env:RESONANCE_INSTALLED
+          $evidence = Join-Path $work 'evidence'
+          $python = Join-Path $bundle '.venv/Scripts/python.exe'
+          $ocr = Join-Path $bundle 'ocr'
+          $env:CARR_OCR_DIR = $ocr
+          $env:CARR_CI_OCR_DIR = $ocr
+          $env:TESSDATA_PREFIX = Join-Path $ocr 'tessdata'
+          $env:PATH = "$ocr;$env:PATH"
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Windows firewall must be enabled.' }
+            foreach ($program in @($python, (Join-Path $bundle 'runtime/python.exe'), (Join-Path $ocr 'tesseract.exe'))) {
+              $name = 'resonance-final-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            & $python -I -B -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B scripts/windows_core_launchers_smoke.py --base (Join-Path $work 'bundle') 2>&1 | Tee-Object (Join-Path $evidence 'core-launchers.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report (Join-Path $evidence 'installed-native-launcher.json')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B -c "import importlib.metadata as m,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); assert len(pins)==55 and {n:m.version(n) for n in pins}==pins"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $suites = @('tests/extract/test_runtime_identity.py', 'tests/extract/test_automatic_ocr_native.py', 'tests/extract/test_ocr_evidence_fidelity.py', 'tests/e2e/test_managed_ocr_import.py', 'tests/e2e/test_import_worker_publication.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/storage/test_pending_backup_ocr.py', 'tests/ingest/test_automatic_ocr_persistence.py', 'tests/e2e/test_academic_workflow.py', 'tests/e2e/test_research_workflows.py', 'tests/audio/test_publication_alias.py', 'tests/reader/test_reading_state.py')
+            & $python -I -B scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            'PASS' | Set-Content -Encoding ascii (Join-Path $evidence 'installed-gates-passed.txt')
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
+      - name: Prepare isolated official NVDA and require the actual installed keyboard reading flow
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence'
+          & ./scripts/prepare_nvda_acceptance.ps1 -WorkDirectory (Join-Path $env:RUNNER_TEMP 'resonance-final-nvda') -EvidenceDirectory $evidence
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:RESONANCE_INSTALLED '.venv/Scripts/python.exe'
+          & $python -I -B scripts/windows_nvda_reader_smoke.py --nvda-receipt (Join-Path $evidence 'nvda-runtime.json') --source-commit $env:GITHUB_SHA --mode installed --report (Join-Path $evidence 'nvda/result.json') 2>&1 | Tee-Object (Join-Path $evidence 'nvda-console.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Seal the exact current product qualification receipt
+        run: |
+          python -B scripts/qualify_resonance_product.py --base (Join-Path $env:RESONANCE_PRODUCT_WORK 'bundle') --installed $env:RESONANCE_INSTALLED --evidence (Join-Path $env:RESONANCE_PRODUCT_WORK 'evidence') --source-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain first-party reproducer files and bounded textual evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-product-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/resonance-current-product/evidence/*.json
+            ${{ runner.temp }}/resonance-current-product/evidence/*.txt
+            ${{ runner.temp }}/resonance-current-product/evidence/*.whl
+            ${{ runner.temp }}/resonance-current-product/evidence/ResearchLibrary.exe
+            ${{ runner.temp }}/resonance-current-product/evidence/ocr/ocr-manifest.json
+            ${{ runner.temp }}/resonance-current-product/evidence/notices/wheels/SOURCES.json
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.json
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.ndjson
+            ${{ runner.temp }}/resonance-current-product/evidence/nvda/*.log
+          if-no-files-found: warn
+          retention-days: 7
