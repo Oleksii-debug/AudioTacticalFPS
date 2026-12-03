@@ -1,0 +1,57 @@
+{
+  "schema": "resonance.hy-mt3-cdn-correction/1",
+  "original": {
+    "commit": "6b0b93d46a12002718399970ae69c145d091164b",
+    "run_id": 47135645769,
+    "job_id": 144356881029,
+    "source_contracts": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.02,
+      "python": "physical Windows x64 CPython3.11.18"
+    },
+    "model_download": "NOT_STARTED",
+    "native_inference": "NOT_RUN",
+    "actual_cases": 0,
+    "failure_receipt_git_blob": "17791052ae1df771df5d805ea27a74e6f995ea83",
+    "original_log_git_blob": "6481ef075056ab65e1cbd9def1273d208eeb0eaa"
+  },
+  "changes": {
+    "carr-library/scripts/qualify_res09_hymt3.py": {
+      "before": "0f631c3dc28b174563a3a935ac3f70af018a1300",
+      "after": "7b2e3bc0a319f2af49ab057d29f7f3b8960e6943",
+      "sha256": "ef20d0c0851b22508128fae21ddd4ec6ffb6559d4276d228cdf651524e707cf5",
+      "scope": "Only four official exact CDN hosts, no-follow/no-body fixed-model HEAD, sanitized origins in redirect logs, and null for unexecuted native equality."
+    },
+    "carr-library/scripts/check_res09_hymt3.py": {
+      "before": "b653babf81fb9b988f36fb2e7ab8258adfb6d455",
+      "after": "c459b2282923679633ffba8d0e3faf298643754e",
+      "sha256": "407dd2e3afad28b6b64b996e221e9750cbfa54d97de3368d2fd9f62d3fd48f03",
+      "scope": "Extend the existing host admission test with those four exact hosts, spoof/userinfo rejection and query omission. Still23 complete methods."
+    }
+  },
+  "primary": {
+    "repository": "huggingface/hub-docs",
+    "commit": "6c8f24d3cdd68fae2a8812168f416e589832f17e",
+    "path": "docs/hub/models-downloading.md",
+    "url": "https://github.com/huggingface/hub-docs/blob/6c8f24d3cdd68fae2a8812168f416e589832f17e/docs/hub/models-downloading.md",
+    "sha256": "b0ea0c157c1edae6000db9b96c405ba13b26c006f25351b755e4416f6006539d",
+    "exact_added_hosts": [
+      "us.aws.cdn.hf.co",
+      "us.gcp.cdn.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs-eu-1.hf.co"
+    ]
+  },
+  "review": {
+    "status": "PASS",
+    "scope": "Read-only source",
+    "reviewer": "native_voice_verify",
+    "finding": "Immutable official documentation names all four hosts. No wildcard broadened. HEAD does not follow/read a response body, and actual destination is recorded and admitted before weight GET. Original guards/source/model/prompt/corpus/native ownership unchanged."
+  },
+  "new_source_execution": "NOT_RUN",
+  "native96": "NOT_RUN",
+  "semantic_quality": "NOT_REVIEWED",
+  "boundary": "The first original failure did not retain the actual destination hostname; do not infer which official CDN that run selected. The corrected run records its real HEAD/GET redirect origins."
+}

@@ -230,11 +230,17 @@ class Contracts(unittest.TestCase):
         for url in ('http://huggingface.co/model', 'https://evil.example/model',
                     'https://huggingface.co.evil.example/model',
                     'https://user:password@huggingface.co/model',
-                    'https://huggingface.co:8443/model', 'https://127.0.0.1/model'):
+                    'https://huggingface.co:8443/model', 'https://127.0.0.1/model',
+                    'https://us.aws.cdn.hf.co.evil.example/model',
+                    'https://user:secret@us.aws.cdn.hf.co/model'):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 CONTROL.public_url(url)
         CONTROL.public_url('https://cas-bridge.xethub.hf.co/file?X-Amz-Signature=public-download')
         CONTROL.public_url('https://release-assets.githubusercontent.com/file')
+        for host in ('us.aws.cdn.hf.co', 'us.gcp.cdn.hf.co', 'cdn-lfs-us-1.hf.co', 'cdn-lfs-eu-1.hf.co'):
+            CONTROL.public_url('https://' + host + '/signed-file?Signature=not-retained')
+        self.assertEqual(CONTROL.origin('https://us.aws.cdn.hf.co/signed-file?Signature=not-retained'),
+                         {'scheme': 'https', 'host': 'us.aws.cdn.hf.co', 'port': None})
 
     def test_native_child_environment_does_not_inherit_connector_or_proxy_secrets(self):
         with patch.dict(os.environ, {'SystemRoot': r'C:\Windows', 'GH_TOKEN': 'not-for-child',

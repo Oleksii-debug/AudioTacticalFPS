@@ -1,0 +1,106 @@
+{
+  "schema": "resonance.hy-mt3-acquisition-failure/1",
+  "source": {
+    "commit": "6b0b93d46a12002718399970ae69c145d091164b",
+    "tree": "327d8518aa661b2dfdff1b7857268f612a48f417",
+    "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+  },
+  "run_id": 47135645769,
+  "job_id": 144356881029,
+  "source_contracts": {
+    "status": "PASS",
+    "methods": 23,
+    "failed": 0,
+    "skipped": 0,
+    "interpreter": "Windows x64 physical CPython3.11.18"
+  },
+  "original_log": {
+    "bytes": 47323,
+    "sha256": "728218bf1ac6d896a954663ae91092f0d8cf6c412894ca9195fdc6422df6a654"
+  },
+  "original_artifact": {
+    "id": 15737653374,
+    "bytes": 107919,
+    "reported_sha256": "3a4f55e05f5d0a0f6f27d5f72c14791a1014ae119ca09d906c44f24420264048",
+    "local_download_verification": "NOT_RUN"
+  },
+  "actual": {
+    "status": "FAIL",
+    "scope": "standalone_native_model_diagnostic",
+    "source": {
+      "commit": "6b0b93d46a12002718399970ae69c145d091164b",
+      "tree": "327d8518aa661b2dfdff1b7857268f612a48f417",
+      "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    },
+    "source_after_equal": true,
+    "host": {
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "executable": "D:\\a\\_temp\\res09-hymt3-physical-python\\expanded\\python\\python.exe",
+      "prefix": "D:\\a\\_temp\\res09-hymt3-physical-python\\expanded\\python",
+      "physical_prefix": true,
+      "pid": 1172
+    },
+    "original_notices": {
+      "README.md": {
+        "bytes": 21347,
+        "sha256": "5734e33551ad79ef2b83e7c1f1fa0ac1dda305426aa111c77b391df586f47d61",
+        "git_blob": "83a689279bf16f709cecf61e25e985e0de47ad4b"
+      },
+      "LICENSE.txt": {
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      "llama-LICENSE": {
+        "bytes": 1078,
+        "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+        "git_blob": "e7dca554bcb802f98408383a864404e3aa4eacca"
+      },
+      "official_metadata_sha256": "d1cef55216cd292ee4f11188408f0737050e6c3c319096818c674788aef12807"
+    },
+    "corpus": {
+      "sha256": "fd9a38663fd671b240f606bba54e192ff633ede17a1d8052da71e4ae3bd0ea39",
+      "bytes": 55741,
+      "cases": 96,
+      "input_peer_review_git_blob": "73505fab86a9d5c2fc7dae8ba54a4b199338b3e2"
+    },
+    "model_before": null,
+    "model_after": null,
+    "runtime_archive": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "source_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-win-cpu-x64.zip"
+    },
+    "native_inventory_before_sha256": null,
+    "native_inventory_after_equal": true,
+    "owned_server_cleanup": null,
+    "actual_cases": 0,
+    "complete_eos_cases": 0,
+    "original_pair_stream": null,
+    "receipt": {
+      "bytes": 276956,
+      "sha256": "31ab8e1c3bf7995e71511c5dabe3f35ec6f4b17de54e0e4dbf686f7da29894db"
+    },
+    "linguistic_quality": "NOT_REVIEWED",
+    "application_integration": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "error": {
+      "type": "ValueError",
+      "message": "Public asset URL escaped its finite HTTPS origins.",
+      "notes": []
+    }
+  },
+  "diagnosis": "The finite HTTPS origin guard refused an HTTP redirect from the exact HF model URL before any model bytes or inference. The original rejection did not retain the destination hostname. Do not infer which CDN was selected.",
+  "inference": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "app_integration": "NOT_RUN",
+  "primary_documentation": "https://huggingface.co/docs/hub/models-downloading",
+  "documented_finite_download_cdns": [
+    "us.aws.cdn.hf.co",
+    "us.gcp.cdn.hf.co",
+    "cdn-lfs-us-1.hf.co",
+    "cdn-lfs-eu-1.hf.co"
+  ]
+}

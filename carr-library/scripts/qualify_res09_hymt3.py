@@ -21,6 +21,7 @@ import sys
 import threading
 import time
 import traceback
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -449,17 +450,58 @@ def public_url(url):
     host = parsed.hostname or ''
     permitted = (host in {'huggingface.co', 'github.com', 'api.github.com',
                           'raw.githubusercontent.com', 'release-assets.githubusercontent.com',
-                          'cdn-lfs.huggingface.co', 'cdn-lfs.hf.co'}
+                          'cdn-lfs.huggingface.co', 'cdn-lfs.hf.co',
+                          'us.aws.cdn.hf.co', 'us.gcp.cdn.hf.co',
+                          'cdn-lfs-us-1.hf.co', 'cdn-lfs-eu-1.hf.co'}
                  or host.endswith('.xethub.hf.co'))
     require(parsed.scheme == 'https' and permitted and not parsed.username
             and not parsed.password and parsed.port in (None, 443)
             and not parsed.fragment, 'Public asset URL escaped its finite HTTPS origins.')
 
 
+def origin(url):
+    """Never retain signed query strings, paths, userinfo or authorization."""
+    parsed = urllib.parse.urlsplit(url)
+    return {'scheme': parsed.scheme, 'host': parsed.hostname, 'port': parsed.port}
+
+
+def model_redirect_preflight(url, evidence):
+    class NoFollow(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, request, response, code, message, headers, newurl):
+            return None
+    public_url(url)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoFollow())
+    try:
+        reply = opener.open(urllib.request.Request(url, method='HEAD',
+            headers={'Accept-Encoding': 'identity'}), timeout=30)
+    except urllib.error.HTTPError as error:
+        reply = error
+    with reply:
+        require(sum(len(key) + len(value) for key, value in reply.headers.items()) <= 32768,
+                'Model HEAD metadata exceeded its finite bound.')
+        record = {'method': 'HEAD', 'status': reply.code, 'source': origin(url),
+                  'response_body_read': False, 'redirect_followed': False}
+        location = reply.headers.get('Location')
+        if reply.code in (301, 302, 303, 307, 308):
+            require(type(location) is str and 0 < len(location) <= 8192,
+                    'Model HEAD did not retain a bounded redirect.')
+            destination = urllib.parse.urljoin(url, location)
+            record['destination'] = origin(destination)
+        else:
+            require(reply.code == 200, 'Model HEAD returned an unexpected status.')
+            destination = url
+        write_json(evidence / 'model-redirect-preflight.json', record)
+        print('HYMT_MODEL_REDIRECT_PREFLIGHT ' + json.dumps(record, ensure_ascii=True), flush=True)
+        public_url(destination)
+        return record
+
+
 class Redirects(urllib.request.HTTPRedirectHandler):
     max_redirections = 6
     max_repeats = 3
     def redirect_request(self, request, response, code, message, headers, newurl):
+        print('HYMT_PUBLIC_REDIRECT ' + json.dumps({'from': origin(request.full_url),
+              'to': origin(newurl), 'status': code}, ensure_ascii=True), flush=True)
         public_url(newurl)
         return super().redirect_request(request, response, code, message, headers, newurl)
 
@@ -650,14 +692,16 @@ def run(args):
             report['capacity_before_assets'] = capacity(work, before_assets=True)
             report['original_notices'] = original_notices(work, evidence)
             print('HYMT_ORIGINAL_NOTICES ' + json.dumps(report['original_notices'], ensure_ascii=True), flush=True)
+            model_url = ('https://huggingface.co/' + C.MODEL_REPOSITORY + '/resolve/'
+                         + C.MODEL_REVISION + '/' + C.MODEL_NAME)
+            report['model_redirect_preflight'] = model_redirect_preflight(model_url, evidence)
             archive = work / C.RUNTIME_NAME
             model = work / C.MODEL_NAME
             report['runtime_archive'] = acquire(
                 'https://github.com/ggml-org/llama.cpp/releases/download/b12774/' + C.RUNTIME_NAME,
                 archive, maximum=C.RUNTIME_BYTES, seconds=240,
                 expected_bytes=C.RUNTIME_BYTES, expected_sha256=C.RUNTIME_SHA256)
-            report['model'] = acquire('https://huggingface.co/' + C.MODEL_REPOSITORY + '/resolve/'
-                + C.MODEL_REVISION + '/' + C.MODEL_NAME, model, maximum=C.MODEL_BYTES,
+            report['model'] = acquire(model_url, model, maximum=C.MODEL_BYTES,
                 seconds=900, expected_bytes=C.MODEL_BYTES, expected_sha256=C.MODEL_SHA256)
             native = work / 'native'
             executable, native_rows = extract_runtime(archive, native)
@@ -776,7 +820,7 @@ def run(args):
             'corpus': report.get('corpus'), 'model_before': report.get('model'),
             'model_after': report.get('model_after'), 'runtime_archive': report.get('runtime_archive'),
             'native_inventory_before_sha256': None if native_rows is None else C.digest(C.json_bytes(native_rows)),
-            'native_inventory_after_equal': report.get('native_inventory_after') == native_rows,
+            'native_inventory_after_equal': None if native_rows is None else report.get('native_inventory_after') == native_rows,
             'owned_server_cleanup': report.get('owned_server_cleanup'),
             'actual_cases': len(report['case_results']),
             'complete_eos_cases': sum(row['status'] == 'COMPLETE_EOS' for row in report['case_results']),
