@@ -61,6 +61,63 @@ class CIEntrypointTests(unittest.TestCase):
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
                                   cwd=root, env=env, capture_output=True, text=True, timeout=60)
 
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+                        self.assertTrue(runner.run_suite(suite, installed=installed))
+                    self.assertEqual(len(observed), 1)
+                    command = observed[0]
+                    self.assertEqual([arg for arg in command if arg.startswith('faulthandler_timeout=')],
+                                     [f'faulthandler_timeout={seconds}'])
+                    self.assertEqual(command[command.index('--') + 1:], [str(path)])
+                    self.assertIn('REQUIRE_ALL_COLLECTED = True\n', command[command.index('-c') + 1])
+                    self.assertIn('xfail_strict=true', command)
+                    self.assertIn('addopts=', command)
+                    self.assertNotIn('-p', command)
+                    self.assertEqual(runner.SUITE_TIMEOUT_SECONDS, 600)
+                    self.assertEqual(runner.PROCESS_LOG_LIMIT_BYTES, 16 * 1024 * 1024)
+
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

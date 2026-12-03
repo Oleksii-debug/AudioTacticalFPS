@@ -352,13 +352,22 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
     try:
         with _report_directory(suite) as tmp:
             report = Path(tmp) / 'junit.xml'
+            diagnostic_seconds = 120
+            if (sys.platform == 'win32'
+                    and sys.implementation.name == 'cpython'
+                    and sys.version_info[:3] == (3, 11, 9)
+                    and path == ROOT / 'tests/storage/test_streamed_source_backup.py'):
+                # The 8178 run crashed while this optional watchdog dumped a
+                # changing frame. Keep fatal handlers and the separate owned
+                # 600-second process deadline; change no case or verdict gate.
+                diagnostic_seconds = 0
             returncode = _run_test_process([
                 sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD,
                 'numeric-loopback' if allow_loopback else 'offline',
                 'installed' if installed else 'source', str(ROOT),
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
-                '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', str(report),
+                '-o', 'xfail_strict=true', '-o', f'faulthandler_timeout={diagnostic_seconds}', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', str(path),
             ], env=env)
