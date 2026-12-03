@@ -566,7 +566,7 @@ class NativeSearchCenter:
         self.results = wx.ListBox(self.window, style=wx.LB_SINGLE, size=(-1, 130))
         self.results.SetName(caption('Search results with library and verification status'))
         layout.Add(self.results, 1, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self.window, label=caption('Selected source details')), 0, wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self.window, label=caption('Selected source details, excerpt and verification status')), 0, wx.LEFT | wx.RIGHT, 8)
         self.details = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE,
                                    size=(-1, 115))
         self.details.SetName(caption('Selected source details, excerpt and verification status'))

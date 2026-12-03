@@ -300,15 +300,7 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
     candidate = record.get('publication_candidate')
-    if candidate is None:
-        # A terminated child may have spilled an uncommitted catalog page
-        # before it wrote a publication candidate. Settle that hot journal
-        # through the ordinary guarded writer before subsequent read-only
-        # access; absence of a candidate still never proves a publication.
-        from ..application import LibraryApp
-        LibraryApp(root)
-        return None
-    if (record.get('attempt') != attempt or not isinstance(candidate, dict)
+    if candidate is not None and (record.get('attempt') != attempt or not isinstance(candidate, dict)
             or set(candidate) != {'attempt', 'revision', 'sha256', 'completed', 'manifest'}
             or candidate.get('attempt') != attempt
             or not isinstance(candidate.get('revision'), str)
@@ -321,7 +313,12 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     from ..application import LibraryApp
     from ..citations.anchors import Identity
 
+    # A stopped child can spill SQLite pages before it records a publication
+    # candidate. Recover its rollback journal through the existing guarded
+    # writer before ordinary mode=ro readers regain access to the library.
     app = LibraryApp(root)
+    if candidate is None:
+        return None
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()

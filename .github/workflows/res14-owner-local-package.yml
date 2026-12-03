@@ -55,7 +55,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_local_component_setup.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/ui/test_reader_command_dispatch.py tests/e2e/test_desktop_preferences.py tests/e2e/test_import_worker_publication.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/packaging/test_ci_check.py tests/packaging/test_model_bundle.py tests/packaging/test_res14_model_seal.py tests/search/test_semantic_bundle_integrity.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_local_native_setup.py tests/packaging/test_local_native_handoff.py tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_local_component_setup.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/ui/test_reader_command_dispatch.py tests/e2e/test_desktop_preferences.py tests/e2e/test_import_worker_publication.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/packaging/test_ci_check.py tests/packaging/test_model_bundle.py tests/packaging/test_res14_model_seal.py tests/search/test_semantic_bundle_integrity.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
           New-Item -ItemType Directory -Force $work | Out-Null
@@ -101,24 +101,78 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $env:RES10_PACKAGE_WORK 'model-acquisition.txt') -Destination (Join-Path $env:RES10_PACKAGE_WORK 'public-evidence/model-acquisition.txt')
 
-      - name: Prepare the native supplement locally from the shipped setup route
-        timeout-minutes: 12
+      - name: Run shipped setup through offline installation and the checked Start-menu handoff
+        timeout-minutes: 40
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:RES10_PACKAGE_WORK
           $core = Join-Path $work 'bundle'
           $local = Join-Path $work 'owner-local-bundle'
           $evidence = Join-Path $work 'public-evidence'
-          $bootstrap = Join-Path $core 'runtime/python.exe'
-          & $bootstrap -I -B -X utf8 (Join-Path $core 'tools/native-setup/setup_local_native.py') --bundle $core --output $local --download 2>&1 | Tee-Object (Join-Path $evidence 'owner-local-setup.txt')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (Test-Path -LiteralPath (Join-Path $local '.venv')) { throw 'Preparation unexpectedly installed the application.' }
+          $programs = @((Join-Path $local 'runtime/python.exe'), (Join-Path $local 'runtime/pythonw.exe'), (Join-Path $local '.venv/Scripts/python.exe'), (Join-Path $local '.venv/Scripts/pythonw.exe'), (Join-Path $local 'ocr/tesseract.exe'))
+          $rules = @()
+          try {
+            # The original core bootstrap may acquire the two pinned setup inputs.
+            # Every interpreter in the new local installation is blocked before
+            # its files exist, so the automatic installer is genuinely offline.
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline setup requires enabled Windows firewall profiles.' }
+            foreach ($program in $programs) {
+              $name = 'res14-setup-install-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The setup executable outbound block is not active.' }
+            }
+            $programs | ConvertTo-Json | Set-Content (Join-Path $evidence 'owner-local-install-blocked-programs.json')
+            $handoff = @'
+          import hashlib, json, os, pathlib, shutil, subprocess, sys
+          core, local, evidence = map(pathlib.Path, sys.argv[1:4])
+          command = pathlib.Path(os.environ['SystemRoot']) / 'System32' / 'cmd.exe'
+          log = evidence / 'shipped-setup-cmd.txt'
+          # Match the existing launcher smoke: fixed relative CMD, separate cwd.
+          # Exercise the actual shipped entrypoint and its exact YES prompt.
+          with log.open('wb') as output:
+              result = subprocess.run([str(command), '/d', '/c', '.\\SetupLocalNative.cmd',
+                                       '--output', str(local)], cwd=core,
+                                      input='YES\n\n', text=True, encoding='utf-8',
+                                      stdout=output, stderr=subprocess.STDOUT)
+          transcript = log.read_text(encoding='utf-8', errors='replace')
+          print(transcript, end='', flush=True)
+          result.check_returncode()
+          reports = []
+          for line in transcript.splitlines():
+              try:
+                  value = json.loads(line)
+              except json.JSONDecodeError:
+                  continue
+              if isinstance(value, dict) and value.get('status') == 'INSTALLED':
+                  reports.append(value)
+          assert len(reports) == 1, 'The shipped setup did not report one completed handoff.'
+          report = reports[0]
+          assert pathlib.Path(report['bundle']).samefile(local)
+          assert report['source_manifest_sha256'] == hashlib.sha256((core / 'bundle-manifest.json').read_bytes()).hexdigest()
+          assert report['manifest_sha256'] == hashlib.sha256((local / 'bundle-manifest.json').read_bytes()).hexdigest()
+          assert all(report[key] == 'PASS' for key in ('offline_install', 'installed_payload_integrity', 'shortcut_target_integrity'))
+          assert pathlib.Path(report['shortcut']).is_file()
+          installation_log = pathlib.Path(report['installation_log'])
+          installation_log.resolve().relative_to(local.parent.resolve())
+          shutil.copyfile(installation_log, evidence / 'offline-install.txt')
+          (evidence / 'owner-local-handoff.json').write_bytes((json.dumps(report, indent=2) + '\n').encode('utf-8'))
+          '@
+            $handoff | python -B - $core $local $evidence 2>&1 | Tee-Object (Join-Path $evidence 'owner-local-setup.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $marker = Join-Path $local '.venv/.installation-complete'
+            if (-not (Test-Path -LiteralPath $marker -PathType Leaf) -or (Get-Item -LiteralPath $marker).Length -ne 0) { throw 'The shipped setup did not complete its offline installation.' }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
           Copy-Item -LiteralPath (Join-Path $core 'bundle-manifest.json') -Destination (Join-Path $evidence 'core-bundle-manifest.json')
           Copy-Item -LiteralPath (Join-Path $local 'bundle-manifest.json') -Destination (Join-Path $evidence 'bundle-manifest.json')
           New-Item -ItemType Directory -Force (Join-Path $evidence 'native-runtime') | Out-Null
           Copy-Item -LiteralPath (Join-Path $local 'native-runtime/native-manifest.json') -Destination (Join-Path $evidence 'native-runtime/native-manifest.json')
 
-      - name: Install offline and require actual semantic inference, OCR, controls and recovery
+      - name: Require actual installed semantic inference, OCR, controls and recovery
         timeout-minutes: 30
         run: |
           $ErrorActionPreference = 'Stop'
@@ -144,8 +198,8 @@ jobs:
               $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
               if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The installed executable outbound block is not active.' }
             }
-            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $marker = Join-Path $bundle '.venv/.installation-complete'
+            if (-not (Test-Path -LiteralPath $marker -PathType Leaf) -or (Get-Item -LiteralPath $marker).Length -ne 0) { throw 'The shipped setup handoff must finish before installed qualification.' }
             & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')

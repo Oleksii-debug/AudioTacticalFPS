@@ -117,6 +117,22 @@ def test_status_is_recorded_metadata_not_completion_authority(prepared_environme
     assert code == 1
 
 
+def test_status_exposes_observed_failure_without_certifying_outputs(
+        prepared_environment, real_protocol_child, capsys):
+    service, manifest, source, settings = prepared_environment('nonzero')
+    identity = service.prepare([source], manifest, settings)
+    with pytest.raises(RuntimeError, match='exit code 3'):
+        service.run(identity, manifest, timeout=10)
+    code, status, _ = invoke(service, capsys, 'status', identity)
+    assert code == 0 and status['recorded_state'] == 'failed'
+    assert status['execution']['exit_code'] == 3
+    assert status['execution']['termination'] == dict(phase='running', reason='worker_exit',
+                                                    exit_observation='before_cleanup')
+    assert status['completion_verified'] is False
+    code, _, _ = invoke(service, capsys, 'verify', identity)
+    assert code == 1
+
+
 def test_controls_request_existing_worker_flags_without_claiming_acknowledgement(
         prepared_environment, capsys):
     service, manifest, source, settings = prepared_environment()

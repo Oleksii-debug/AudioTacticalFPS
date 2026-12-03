@@ -152,3 +152,18 @@ def test_other_routes_keep_original_short_io_timeout(simulate, options):
     assert state.now == pytest.approx(30)
     assert not state.polls
     assert (state.sent, state.responses, state.closed) == (1, 1, 1)
+
+
+@pytest.mark.parametrize('delay', [31, 599, 600, 601])
+def test_local_translation_post_has_its_own_bounded_quiet_budget(simulate, delay):
+    state, invoke = simulate
+    if delay < 600:
+        assert invoke(delay, adapter=api.LOCAL_TRANSLATION_PROVIDER) == PAYLOAD
+        assert state.responses == 1
+    else:
+        with pytest.raises(api.ProviderError, match='total elapsed-time budget'):
+            invoke(delay, adapter=api.LOCAL_TRANSLATION_PROVIDER)
+        assert state.responses == 0
+    assert state.now == pytest.approx(min(delay, 600))
+    assert state.sent == state.closed == 1
+    assert state.polls and max(state.polls) <= 0.2
