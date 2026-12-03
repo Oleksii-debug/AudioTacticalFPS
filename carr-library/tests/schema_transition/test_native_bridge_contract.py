@@ -1,0 +1,447 @@
+"""Portable admission/ownership contracts; no installer or product is executed.
+
+Every package, interpreter, receipt and source proof below is synthetic parser
+input. Passing these cases cannot qualify a Windows installation or publisher.
+The actual receiver still repeats the committed Git/wheel oracle and invokes
+the unchanged installed/bridge entry points only in its explicit native run.
+"""
+from copy import deepcopy
+from hashlib import sha256
+import importlib.util
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile, ZIP_STORED
+
+
+PROJECT = Path(__file__).resolve().parents[2]
+SCRIPTS = PROJECT / "scripts"
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / filename)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+contract = load("native_bridge_contract_test_subject", "schema_bridge_native_contract.py")
+controller = load("native_bridge_controller_test_subject", "windows_schema_bridge_native_smoke.py")
+
+
+def file_record(path):
+    raw = Path(path).read_bytes()
+    return dict(path=str(path), bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(contract.json_bytes(value))
+    return file_record(path)
+
+
+def qualification(role, platform):
+    expected = {key: contract.SOURCES[role][key]
+                for key in ("commit", "tree", "source_tree")}
+    count = 48 if role == "a5" else (161 if platform == "windows" else 155)
+    result = dict(status="PASS", source_only=True,
+                  totals=dict(modules=count, passed=count, failed=0, skipped=0))
+    if role == "a5":
+        result.update(lane="A5", source_before=expected, source_after=expected,
+            exit_code=0, runtime=dict(schema=5, schema_fingerprint=contract.FINGERPRINTS[5],
+                python=("3.11.9" if platform == "windows" else "3.11.18") + " SYNTHETIC"),
+            module_results=[dict(status="PASS", suite=suite, passed=1,
+                                 failed=0, skipped=0, pytest_exit=0)
+                            for suite in contract.A_SUITES])
+    else:
+        result.update(phase="final", identity_before=dict(product=expected),
+                      identity_after=dict(product=expected),
+                      groups=dict(identity="PASS", common="PASS", platform="PASS",
+                                  media="PASS" if platform == "windows" else "NOT_SCHEDULED",
+                                  loopback="PASS"))
+    return result
+
+
+class Inputs:
+    """Actual small files with explicitly synthetic non-executable payloads."""
+    def __init__(self, root):
+        self.root, self.documents, self.payloads = root, {}, {}
+        self.value = dict(schema=contract.INPUT_SCHEMA, authority="ISOLATED_SYNTHETIC_TEST_ONLY",
+                          repositories={}, builds={}, hosts={}, qualification={})
+        for role in contract.SOURCES:
+            source = contract.SOURCES[role]["commit"]
+            repository = root / ("source-" + role)
+            repository.mkdir()
+            self.value["repositories"][role] = str(repository)
+            folder = root / ("artifacts-" + role)
+            folder.mkdir()
+            wheel = folder / "universal_research_library-1.0-py3-none-any.whl"
+            payload = {
+                "carr_library/__init__.py": ("# Synthetic contract-only " + role + "\n").encode(),
+                "bootstrap/__init__.py": b"# Synthetic bootstrap; never imported.\n",
+            }
+            with ZipFile(wheel, "x", compression=ZIP_STORED) as archive:
+                for name, raw in payload.items():
+                    archive.writestr(name, raw)
+            self.payloads[role] = payload
+            wheel_spec = file_record(wheel)
+            wheel_report = dict(source_commit=source, wheel_sha256=wheel_spec["sha256"],
+                project_name="universal-research-library", project_version="1.0",
+                payload_files=2, required_runtime_files=2)
+            wheel_receipt = write_json(folder / "wheel-source.json", wheel_report)
+            setup = folder / "ResonanceSetup.exe"
+            setup.write_bytes(("SYNTHETIC NON-EXECUTABLE SETUP " + role).encode())
+            setup_spec = file_record(setup)
+            setup_report = dict(schema=1, status="BUILT_NOT_INSTALLED", source_commit=source,
+                application_version="1.0", bundle_manifest_sha256="1" * 64,
+                template_sha256="2" * 64, maintenance_sha256={k: "3" * 64 for k in contract.HELPERS},
+                release_status="unsigned-private-candidate", authenticode_verified=False,
+                windows_installation_verified=False, nvda_verified=False,
+                setup_sha256=setup_spec["sha256"], setup_bytes=setup_spec["bytes"],
+                toolchain=dict(synthetic_contract_fixture=True),
+                managed_upgrade_protocol="carr-managed-upgrade/1")
+            setup_receipt = write_json(folder / "setup-build.json", setup_report)
+            build = dict(wheel=wheel_spec, wheel_receipt=wheel_receipt, setup=setup_spec,
+                         setup_receipt=setup_receipt, target=None, target_receipt=None)
+            self.value["builds"][role] = build
+            self.documents[(role, "wheel_receipt")] = wheel_report
+            self.documents[(role, "setup_receipt")] = setup_report
+            if role != "a0":
+                self.target(role)
+        for role in ("a0", "a5"):
+            prefix = root / ("host-" + role)
+            python = prefix / "Scripts/python.exe"
+            python.parent.mkdir(parents=True)
+            python.write_bytes(("SYNTHETIC NON-EXECUTABLE PYTHON " + role).encode())
+            site = prefix / "Lib/site-packages"
+            for name, raw in self.payloads[role].items():
+                path = site / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            payload = {name: dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+                       for name, raw in self.payloads[role].items()}
+            record = dict(schema=contract.HOST_SCHEMA,
+                source_commit=contract.SOURCES[role]["commit"],
+                wheel_sha256=self.value["builds"][role]["wheel"]["sha256"],
+                python=str(python), prefix=str(prefix), site_packages=str(site),
+                python_sha256=file_record(python)["sha256"], python_version=[3, 11, 18],
+                payload_sha256=sha256(contract.json_bytes(payload)).hexdigest())
+            self.value["hosts"][role] = write_json(root / ("host-" + role + ".json"), record)
+            self.documents[(role, "host")] = record
+        for role in ("a5", "b6"):
+            self.value["qualification"][role] = {}
+            for platform in ("linux", "windows"):
+                value = qualification(role, platform)
+                path = root / (role + "-" + platform + "-SYNTHETIC-source-proof.json")
+                self.value["qualification"][role][platform] = write_json(path, value)
+                self.documents[(role, platform)] = value
+
+    def target(self, role, embedded=None):
+        build = self.value["builds"][role]
+        setup = Path(build["setup"]["path"])
+        receipt = Path(build["setup_receipt"]["path"])
+        path = setup.parent / "managed-update.zip"
+        with ZipFile(path, "w", compression=ZIP_STORED) as archive:
+            archive.writestr("ResonanceSetup.exe", setup.read_bytes() if embedded is None else embedded)
+            archive.writestr("setup-build.json", receipt.read_bytes())
+        build["target"] = file_record(path)
+        report = dict(schema=1, kind="unsigned-managed-update-target",
+            source_commit=contract.SOURCES[role]["commit"], application_version="1.0",
+            target="managed-update.zip", bytes=build["target"]["bytes"],
+            sha256=build["target"]["sha256"], setup_sha256=build["setup"]["sha256"],
+            setup_receipt_sha256=build["setup_receipt"]["sha256"],
+            bundle_manifest_sha256=self.documents[(role, "setup_receipt")]["bundle_manifest_sha256"],
+            managed_upgrade_protocol="carr-managed-upgrade/1",
+            publisher_authority="NOT_PROVISIONED", native_update="NOT_RUN",
+            audio_transfer_payload=False)
+        build["target_receipt"] = write_json(path.parent / "target-build.json", report)
+        self.documents[(role, "target_receipt")] = report
+
+    def replace(self, role, key, value):
+        if key in ("linux", "windows"):
+            slot = self.value["qualification"][role]
+        elif key == "host":
+            path = Path(self.value["hosts"][role]["path"])
+            self.value["hosts"][role] = write_json(path, value)
+            self.documents[(role, key)] = value
+            return
+        else:
+            slot = self.value["builds"][role]
+        slot[key] = write_json(Path(slot[key]["path"]), value)
+        self.documents[(role, key)] = value
+
+    def raw(self):
+        return contract.json_bytes(self.value)
+
+
+class NativeInputContracts(unittest.TestCase):
+    def test_complete_synthetic_inputs_are_read_only_observations(self):
+        with TemporaryDirectory() as temporary:
+            fixture = Inputs(Path(temporary))
+            before = {str(p): p.read_bytes() for p in fixture.root.rglob("*") if p.is_file()}
+            observed = contract.admit_inputs(fixture.raw())
+            self.assertIsInstance(observed, contract.NativeInputs)
+            self.assertFalse(hasattr(observed, "apply"))
+            self.assertEqual([b.role for b in observed.builds], ["a0", "a5", "b6"])
+            self.assertEqual([h.role for h in observed.hosts], ["a0", "a5"])
+            self.assertEqual(before, {str(p): p.read_bytes()
+                                     for p in fixture.root.rglob("*") if p.is_file()})
+
+    def test_missing_or_mismatched_receipts_stop_before_any_external_command(self):
+        def missing(fixture):
+            Path(fixture.value["builds"]["a0"]["wheel_receipt"]["path"]).unlink()
+
+        def wheel_source(fixture):
+            value = deepcopy(fixture.documents[("a0", "wheel_receipt")])
+            value["source_commit"] = contract.B6
+            fixture.replace("a0", "wheel_receipt", value)
+
+        def setup_identity(fixture):
+            value = deepcopy(fixture.documents[("a5", "setup_receipt")])
+            value["setup_sha256"] = "f" * 64
+            fixture.replace("a5", "setup_receipt", value)
+
+        def target_identity(fixture):
+            fixture.target("b6", embedded=b"X" * fixture.value["builds"]["b6"]["setup"]["bytes"])
+
+        for mutation in (missing, wheel_source, setup_identity, target_identity):
+            with self.subTest(mutation=mutation.__name__), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                mutation(fixture)
+                path = fixture.root / "inputs.json"
+                path.write_bytes(fixture.raw())
+                args = ["--inputs", str(path), "--inputs-sha256", file_record(path)["sha256"],
+                        "--control-commit", "c" * 40, "--work", str(fixture.root / "new-work"),
+                        "--evidence", str(fixture.root / "new-evidence"),
+                        "--disposable-windows-account"]
+                with patch.object(controller.subprocess, "run",
+                                  side_effect=AssertionError("NO external command is allowed")) as run:
+                    with self.assertRaises((ValueError, FileNotFoundError)):
+                        controller.main(args)
+                    run.assert_not_called()
+                self.assertFalse((fixture.root / "new-work").exists())
+                self.assertFalse((fixture.root / "new-evidence").exists())
+
+    def test_prepared_host_must_match_both_package_payload_and_interpreter_receipt(self):
+        for mutation in ("payload", "python", "source"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                record = fixture.documents[("a5", "host")]
+                if mutation == "payload":
+                    (Path(record["site_packages"]) / "bootstrap/__init__.py").write_bytes(b"Changed.")
+                elif mutation == "python":
+                    Path(record["python"]).write_bytes(b"Other interpreter.")
+                else:
+                    record = deepcopy(record)
+                    record["source_commit"] = contract.A0
+                    fixture.replace("a5", "host", record)
+                with self.assertRaises(ValueError):
+                    contract.admit_inputs(fixture.raw())
+
+    def test_incomplete_rebound_or_wrong_runtime_source_proofs_are_refused(self):
+        variants = ("a-source", "a-module", "a-bool", "a-runtime", "b-source", "b-group", "b-totals")
+        for mutation in variants:
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                role = "a5" if mutation.startswith("a-") else "b6"
+                value = deepcopy(fixture.documents[(role, "windows")])
+                if mutation == "a-source":
+                    value["source_before"]["commit"] = contract.B6
+                elif mutation == "a-module":
+                    value["module_results"].pop()
+                elif mutation == "a-bool":
+                    value["module_results"][0]["failed"] = False
+                elif mutation == "a-runtime":
+                    value["runtime"]["python"] = "3.11.999 deceptive prefix"
+                elif mutation == "b-source":
+                    value["identity_after"]["product"]["commit"] = contract.A5
+                elif mutation == "b-group":
+                    value["groups"]["loopback"] = "NOT_RUN"
+                else:
+                    value["totals"]["modules"] -= 1
+                fixture.replace(role, "windows", value)
+                with self.assertRaises(ValueError):
+                    contract.admit_inputs(fixture.raw())
+
+    def test_duplicate_json_nonfinite_numbers_and_an_aliased_input_are_refused(self):
+        for raw in (b'{"schema":1,"schema":2}', b'{"schema":NaN}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                contract.decode(raw)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            original, alias = root / "original", root / "alias"
+            original.write_bytes(b"Original bytes.")
+            import os
+            os.link(original, alias)
+            with self.assertRaises(ValueError):
+                contract.admit_file(file_record(alias), 1024)
+            self.assertEqual(original.read_bytes(), b"Original bytes.")
+
+
+class NativeVerdictContracts(unittest.TestCase):
+    def _bridge(self, action="apply", status="complete"):
+        operation = dict(operation=action, status=status, bridge_source_commit=contract.A5,
+                         source_commit=contract.B6, schema=6 if status == "complete" else 5,
+                         data_directory_replaced=False)
+        if action == "review":
+            operation.update(executable_authority=False)
+        host = dict(schema="carr-schema5-bridge-host/1", status="host-unchanged",
+                    source_commit=contract.A5, wheel_sha256="a" * 64)
+        return operation, host
+
+    def test_operation_requires_later_actual_exact_host_proof(self):
+        operation, host = self._bridge()
+        raw = contract.json_bytes(operation) + contract.json_bytes(host)
+        self.assertEqual(contract.bridge_success(0, raw, "apply", wheel_sha256="a" * 64,
+                                                 expected_status="complete")[0], operation)
+        variants = (
+            (1, raw), (0, contract.json_bytes(operation)),
+            (0, contract.json_bytes(host) + contract.json_bytes(operation)),
+            (0, raw + contract.json_bytes(host)),
+            (0, contract.json_bytes(dict(operation, source_commit=contract.A0)) +
+                 contract.json_bytes(host)),
+        )
+        for code, value in variants:
+            with self.subTest(code=code, raw=value), self.assertRaises(ValueError):
+                contract.bridge_success(code, value, "apply", wheel_sha256="a" * 64,
+                                        expected_status="complete")
+
+    def test_review_cannot_claim_execution_and_rollback_requires_genuine_v5(self):
+        operation, host = self._bridge("review", "review-only")
+        raw = contract.json_bytes(operation) + contract.json_bytes(host)
+        contract.bridge_success(0, raw, "review", wheel_sha256="a" * 64,
+                                expected_status="review-only")
+        operation["executable_authority"] = True
+        with self.assertRaises(ValueError):
+            contract.bridge_success(0, contract.json_bytes(operation) + contract.json_bytes(host),
+                                    "review", wheel_sha256="a" * 64, expected_status="review-only")
+        operation, host = self._bridge("recover", "rolled-back")
+        operation["schema"] = 6
+        with self.assertRaises(ValueError):
+            contract.bridge_success(0, contract.json_bytes(operation) + contract.json_bytes(host),
+                                    "recover", wheel_sha256="a" * 64, expected_status="rolled-back")
+
+    def test_fault_requires_observed_fixed_boundary_and_owned_stage_handshake(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            live, stage = root / "live", root / ".resonance-schema-token/staged-data"
+            handshake = dict(schema="carr-native-schema-stage-owner/1", status="LOCK_HELD",
+                transaction="a" * 32, live_root=str(live), staged_root=str(stage),
+                plan_sha256="b" * 64, pid=1234)
+            arguments = dict(transaction="a" * 32, live=live, stage=stage, plan_sha256="b" * 64)
+            result = contract.fault_observation(1, contract.FAULT.encode(), handshake, **arguments)
+            self.assertEqual(result["child_stderr_reason"], "NOT_OBSERVED")
+            for code, raw, value in (
+                    (0, contract.FAULT.encode(), handshake),
+                    (1, b"unrelated installer error", handshake),
+                    (1, contract.FAULT.encode(), dict(handshake, pid=True)),
+                    (1, contract.FAULT.encode(), dict(handshake, staged_root=str(live))),
+                    (1, contract.FAULT.encode(), dict(handshake, plan_sha256="c" * 64))):
+                with self.subTest(code=code, raw=raw, handshake=value), self.assertRaises(ValueError):
+                    contract.fault_observation(code, raw, value, **arguments)
+
+    def test_only_complete_cleaned_scenario_with_exact_later_bytes_can_pass(self):
+        process = dict(quiescent=True, cleanup_error=None)
+        before = dict(database="LATER B EDITS", payload="LATER B ORIGINAL")
+        result = contract.final_result(contract.REQUIRED_STEPS, processes=[process],
+                                       before_edits=before, after_recovery=deepcopy(before))
+        self.assertEqual(result["postcommit_current_bytes"], "PRESERVED")
+        self.assertEqual(result["production_publisher"], "NOT_QUALIFIED")
+        for steps, processes, after, failure in (
+                (contract.REQUIRED_STEPS[:-1], [process], before, None),
+                (contract.REQUIRED_STEPS, [dict(process, quiescent=False)], before, None),
+                (contract.REQUIRED_STEPS, [dict(process, cleanup_error="close")], before, None),
+                (contract.REQUIRED_STEPS, [process], dict(before, database="OLD V5"), None),
+                (contract.REQUIRED_STEPS, [process], before, RuntimeError("original failure"))):
+            with self.subTest(steps=len(steps), processes=processes), self.assertRaises(ValueError):
+                contract.final_result(steps, processes=processes, before_edits=before,
+                                      after_recovery=after, failure=failure)
+
+
+class NativeOwnerContracts(unittest.TestCase):
+    def test_post_spawn_pid_failure_settles_child_before_closing_owned_log(self):
+        with TemporaryDirectory() as temporary:
+            root, events = Path(temporary), []
+            failure = RuntimeError("post-spawn PID observation")
+
+            class Child:
+                @property
+                def pid(self):
+                    raise failure
+
+            child = Child()
+            holder = {}
+
+            def start(*args, **kwargs):
+                events.append("started")
+                holder["stream"] = kwargs["stdout"]
+                return child
+
+            def stop(value):
+                self.assertIs(value, child)
+                self.assertFalse(holder["stream"].closed)
+                events.append("quiescent")
+                return True
+
+            receiver = SimpleNamespace(c=contract, report=root, work=root, environment={},
+                processes=[], remaining=lambda maximum: maximum,
+                process=SimpleNamespace(start_owned_process=start, stop_owned_process=stop))
+            with self.assertRaises(RuntimeError) as raised:
+                with controller.Owner(receiver, [str(root / "nonexecuted.exe")], "owned-test", 2):
+                    self.fail("The failed startup must not enter its body.")
+            self.assertIs(raised.exception, failure)
+            self.assertEqual(events, ["started", "quiescent"])
+            self.assertTrue(holder["stream"].closed)
+            self.assertTrue(receiver.processes[0]["quiescent"])
+
+    def test_secondary_log_close_keeps_the_original_failure_after_native_cleanup(self):
+        with TemporaryDirectory() as temporary:
+            root, events = Path(temporary), []
+            receiver = SimpleNamespace(c=contract, report=root, work=root,
+                processes=[], remaining=lambda maximum: maximum,
+                process=SimpleNamespace(stop_owned_process=lambda child: events.append("quiescent") or True))
+            owner = controller.Owner(receiver, [str(root / "nonexecuted.exe")], "close-test", 2)
+            owner.child = object()
+
+            class BadLog:
+                def close(self):
+                    events.append("close")
+                    raise OSError("secondary log-close failure")
+
+            owner.stream = BadLog()
+            original = RuntimeError("original receiver failure")
+            self.assertFalse(owner.__exit__(RuntimeError, original, None))
+            self.assertEqual(events, ["quiescent", "close"])
+            self.assertTrue(owner.record["quiescent"])
+            self.assertIn("secondary log-close", " ".join(original.__notes__))
+
+    def test_failed_owned_uninstall_keeps_protected_identity_for_recovery(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            program = root / "Installed Україна Ω"
+            program.mkdir()
+            (program / "unins000.exe").write_bytes(b"SYNTHETIC NON-EXECUTABLE")
+            (root / "anchor-ownership.json").write_bytes(b"Owned test anchor retained.")
+            receiver = controller.Receiver.__new__(controller.Receiver)
+            receiver.c, receiver.work, receiver.report = contract, root, root
+            receiver.program, receiver.install_attempted = program, True
+            original = RuntimeError("actual owned uninstall did not complete")
+            calls = []
+            receiver.run = lambda *args, **kwargs: (_ for _ in ()).throw(original)
+            receiver.worker_run = lambda *args, **kwargs: calls.append(args)
+            with patch.object(controller, "registry", return_value={"InstallLocation": str(program)}):
+                with self.assertRaises(RuntimeError) as raised:
+                    receiver.cleanup(success=False)
+            self.assertIs(raised.exception, original)
+            self.assertEqual(calls, [])
+            self.assertTrue((root / "anchor-ownership.json").exists())
+            self.assertIn("anchor was retained", " ".join(original.__notes__))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
