@@ -209,6 +209,17 @@ def _one(parent, name, message):
     return found[0]
 
 
+def _flat_package_descriptors(root, parent, tag, message):
+    # These descriptors have empty content models. Descendant-only lookups
+    # must not conceal a second rendition, resource or reading occurrence.
+    if (sum(1 for _ in root.iter(parent.tag)) != 1
+            or sum(1 for _ in root.iter(tag)) != len(parent)
+            or (parent.text or '').strip()
+            or any(child.tag != tag or len(child) or (child.text or '').strip()
+                   or (child.tail or '').strip() for child in parent)):
+        raise EpubError(message)
+
+
 def _package(archive, budget, warnings):
     container = _xml(archive, 'META-INF/container.xml', budget)
     if container.tag != OCF + 'container':
@@ -217,12 +228,18 @@ def _package(archive, budget, warnings):
     roots = rootfiles.findall(OCF + 'rootfile')
     if len(roots) != 1 or roots[0].get('media-type') != 'application/oebps-package+xml':
         raise EpubError('Multiple or unsupported EPUB renditions require review.')
+    _flat_package_descriptors(container, rootfiles, OCF + 'rootfile',
+                              'EPUB rootfiles structure is unsupported.')
     package_name = _resource('', roots[0].get('full-path', ''))
     package = _xml(archive, package_name, budget)
     if package.tag != OPF + 'package' or package.get('version') not in ('2.0', '3.0'):
         raise EpubError('EPUB package version or namespace is unsupported.')
     manifest = _one(package, OPF + 'manifest', 'EPUB manifest is missing or ambiguous.')
     spine = _one(package, OPF + 'spine', 'EPUB spine is missing or ambiguous.')
+    _flat_package_descriptors(package, manifest, OPF + 'item',
+                              'EPUB manifest contains an unsupported structure.')
+    _flat_package_descriptors(package, spine, OPF + 'itemref',
+                              'EPUB spine structure or size is unsupported.')
     items = {}
     for item in manifest:
         if item.tag != OPF + 'item':
