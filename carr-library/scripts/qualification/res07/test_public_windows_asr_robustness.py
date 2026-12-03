@@ -66,7 +66,7 @@ def matrix():
     for name, modes in S.PLAN.items():
         for mode in modes:
             transcript = cases[name]['reference']
-            rows.append(dict(case=name, selected_language=mode, beam_size=S.BEAM, vad_filter=False,
+            rows.append(dict(case=name, selected_language=mode, beam_size=S.BEAM, vad_filter=False, multilingual=False,
                 condition_on_previous_text=False, inference_completed=True, duration=2., elapsed_seconds=.5,
                 audio_sha256=cases[name]['sha256'], reference=transcript, transcript=transcript,
                 detected_language='uk', language_probability=.9,
@@ -185,3 +185,54 @@ def test_vad_boundary_fail_kept_separate_from_word_score():
     assert rows[0]['vad_boundary'] == 'FAIL'
     assert rows[0]['baseline_boundary'] == 'PASS'
     assert rows[0]['delta_errors'] == 0
+
+
+def multilingual_pair():
+    from copy import deepcopy
+    cases, baseline, _, quality = vad_pair()
+    candidate = deepcopy(baseline)
+    for row in candidate:
+        row['multilingual'] = row['selected_language'] == 'auto'
+    return cases, baseline, candidate, quality
+
+
+def test_multilingual_auto_only_and_manual_control():
+    cases, baseline, candidate, quality = multilingual_pair()
+    result = S.compare_modes(cases, cases, baseline, candidate, quality, multilingual=True)
+    assert len(result) == 9
+    assert all(r['multilingual_errors'] == 0 for r in result)
+    assert not S.multilingual_for('uk', True)
+    assert not S.multilingual_for('en', True)
+    assert S.multilingual_for('auto', True)
+    assert not S.multilingual_for('auto', False)
+
+
+@pytest.mark.parametrize('selected,invalid', [('auto', False), ('auto', 1), ('auto', None), ('uk', True), ('en', True)])
+def test_multilingual_option_must_match_each_selected_language(selected, invalid):
+    cases, baseline, candidate, quality = multilingual_pair()
+    next(r for r in candidate if r['selected_language'] == selected)['multilingual'] = invalid
+    with pytest.raises(ValueError, match='decoder settings'):
+        S.compare_modes(cases, cases, baseline, candidate, quality, multilingual=True)
+
+
+@pytest.mark.parametrize('vad,multi', [(True, True), (False, False)])
+def test_only_one_option_is_compared(vad, multi):
+    cases, baseline, candidate, quality = multilingual_pair()
+    with pytest.raises(ValueError, match='exactly one'):
+        S.compare_modes(cases, cases, baseline, candidate, quality, vad_filter=vad, multilingual=multi)
+
+
+def test_multilingual_missing_applied_option_rejected():
+    cases, baseline, candidate, quality = multilingual_pair()
+    del candidate[0]['multilingual']
+    with pytest.raises(ValueError, match='decoder settings'):
+        S.compare_modes(cases, cases, baseline, candidate, quality, multilingual=True)
+
+
+def test_multilingual_boundary_and_word_error_are_independent():
+    cases, baseline, candidate, quality = multilingual_pair()
+    set_text(baseline[0], '')
+    candidate[0]['segments'][0]['end'] = 2.1
+    result = S.compare_modes(cases, cases, baseline, candidate, quality, multilingual=True)
+    assert result[0]['delta_errors'] == -1
+    assert result[0]['multilingual_boundary'] == 'FAIL'
