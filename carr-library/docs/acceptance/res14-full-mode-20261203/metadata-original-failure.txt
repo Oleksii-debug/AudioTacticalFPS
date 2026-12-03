@@ -1,0 +1,48 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_original_metadata_retained_without_binary_or_unlisted_capture[owner-local-audio] _
+
+capture = <function capture_bundle_metadata at 0x7f6620ade3e0>
+bundle = (PosixPath('/tmp/full-metadata-before-2c4d/test_original_metadata_retaine0/bundle Ω'), PosixPath('/tmp/full-metadata-before-2c4d/test_original_metadata_retaine0/evidence'), '9a30cd4f24edf5cec4670217f4057c36220e6f43')
+
+    @pytest.mark.parametrize('bundle', [True, False], indirect=True, ids=['bundled-audio', 'owner-local-audio'])
+    def test_original_metadata_retained_without_binary_or_unlisted_capture(capture, bundle):
+        root, output, commit = bundle
+        # Even adjacent JSON and binary files must not become public artifacts.
+        for name in ('private-recording.wav', 'private-settings.json', 'ResearchLibrary.exe', '.venv/private.json'):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'Not authorized for this metadata artifact.')
+        before = {path.relative_to(root).as_posix(): path.read_bytes()
+                  for path in root.rglob('*') if path.is_file()}
+    
+>       result = capture(root, output, commit, project=ROOT)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_full_bundle_evidence.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+bundle = PosixPath('/tmp/full-metadata-before-2c4d/test_original_metadata_retaine0/bundle Ω')
+output = PosixPath('/tmp/full-metadata-before-2c4d/test_original_metadata_retaine0/evidence')
+commit = '9a30cd4f24edf5cec4670217f4057c36220e6f43'
+
+    on:
+      pull_request:
+        branches: [carr-library, carr/v3-local-studio-20261126-a4f9]
+        paths:
+          - carr-library/**
+          - .github/workflows/carr-windows.yml
+      push:
+        branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-complete-*']
+        paths:
+          - carr-library/**
+          - .github/workflows/carr-windows.yml
+      workflow_dispatch:
+>       inputs:
+            ^^^^
+E       ValueError: The complete Windows profile is required for this metadata capture.
+
+../.github/workflows/carr-windows.yml:16: ValueError
+=========================== short test summary info ============================
+FAILED tests/packaging/test_full_bundle_evidence.py::test_original_metadata_retained_without_binary_or_unlisted_capture[owner-local-audio]
+1 failed in 0.09s
