@@ -47,7 +47,7 @@ jobs:
       - name: Check syntax before preparing dependencies
         run: |
           New-Item -ItemType Directory -Force ci-recipient-results | Out-Null
-          python -I -B -c "import ast,pathlib; paths=['packaging/setup_local_native.py','packaging/build_windows_bundle.py','packaging/install_windows.py','tests/packaging/test_local_native_setup.py']; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in paths]; print('AST_PASS', len(paths))"
+          python -I -B -c "import ast,pathlib; paths=['packaging/setup_local_native.py','packaging/build_windows_bundle.py','packaging/install_windows.py','packaging/create_delivery.py','tests/packaging/test_local_native_setup.py']; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in paths]; print('AST_PASS', len(paths))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require complete source setup and existing transfer boundaries
