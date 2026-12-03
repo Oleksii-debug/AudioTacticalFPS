@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "run": 47100076396,
+  "attempt": 1,
+  "job": 144231203734,
+  "control_commit": "3386aeb77ed6a4f0004f265a14e93565a89af1f6",
+  "product": {
+    "commit": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+    "tree": "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c",
+    "source": "c0bbd74f553e238af8c39d2030144f75dd8e7620"
+  },
+  "source_tests": {
+    "run": 141,
+    "passed": 140,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 13.396
+  },
+  "failure": {
+    "test": "test_unsafe_names_links_and_case_collisions_fail_closed",
+    "module": "tests/packaging/test_res02_omnivoice_cpu_inference.py",
+    "subtest_index": 2,
+    "expected": "ValueError",
+    "observed": "ValueError not raised",
+    "variant": "backslash member name",
+    "primary_cause": "The actual Windows ZipInfo constructor normalized the hostile fixture spelling before it was written; the consumer also inspected normalized filename instead of orig_filename.",
+    "primary_source": {
+      "repository": "python/cpython",
+      "ref": "v3.11.18",
+      "path": "Lib/zipfile.py",
+      "blob": "f06dd2e3a4065cb27a1f49fa900fbdd2709917df",
+      "url": "https://github.com/python/cpython/blob/v3.11.18/Lib/zipfile.py"
+    },
+    "member_name": "a\\b"
+  },
+  "artifact": {
+    "id": 15717031755,
+    "api_size": 12780,
+    "api_digest": "sha256:7e815d1dbb7d8691276db63979eaac19309c0847a0ed589a9651358e45cfac0a",
+    "zip_download": "NOT_RUN",
+    "independent_hash_crc": "NOT_RUN"
+  },
+  "original_log_characters": 95245,
+  "original_producer_unchanged": true,
+  "artifact_acquisition": "NOT_RUN",
+  "model_download": "NOT_RUN",
+  "native_inference": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "followup_execution": "NOT_RUN"
+}
