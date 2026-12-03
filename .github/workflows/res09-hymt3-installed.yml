@@ -1,0 +1,267 @@
+name: Installed Hy-MT3 ordinary service on public Windows
+on:
+  push:
+    branches: [review/res09-hymt3-installed-20261203]
+    paths:
+      - .github/workflows/res09-hymt3-installed.yml
+      - carr-library/scripts/qualify_installed_hymt3_public.py
+      - carr-library/scripts/res09_installed_hymt3_service.py
+permissions:
+  contents: read
+concurrency:
+  group: res09-hymt3-installed-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  installed:
+    runs-on: windows-2022
+    timeout-minutes: 210
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PIP_CONFIG_FILE: NUL
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }
+      - name: Check out the reviewed diagnostic controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - name: Check out the explicit final product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fed8a0a6d1074e0bfd00c6337207b84e56a6281c
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select the finite Windows build host
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Parse controls and select an existing work volume before acquisition
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_installed_hymt3_public.py'
+          $wrapper = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/res09_installed_hymt3_service.py'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+          $workflowPath = Join-Path $env:GITHUB_WORKSPACE 'control/.github/workflows/res09-hymt3-installed.yml'
+          $workflowLines = [IO.File]::ReadAllLines($workflowPath, [Text.UTF8Encoding]::new($false, $true))
+          $blocks = [Collections.Generic.List[string]]::new()
+          for ($index = 0; $index -lt $workflowLines.Length; $index++) {
+            if ($workflowLines[$index] -cnotmatch '^        run: \|$') { continue }
+            $body = [Collections.Generic.List[string]]::new()
+            for ($lineIndex = $index + 1; $lineIndex -lt $workflowLines.Length; $lineIndex++) {
+              $line = $workflowLines[$lineIndex]
+              if ($line.Length -eq 0) { $body.Add(''); continue }
+              if (-not $line.StartsWith('          ', [StringComparison]::Ordinal)) { break }
+              $body.Add($line.Substring(10))
+            }
+            $blocks.Add([string]::Join("`n", $body))
+          }
+          if ($blocks.Count -ne 8) { throw 'The complete finite PowerShell run-block inventory changed.' }
+          for ($index = 0; $index -lt $blocks.Count; $index++) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseInput($blocks[$index], [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if (@($parseErrors).Count -ne 0) { throw ('PowerShell run block ' + $index + ' failed parsing: ' + (@($parseErrors | ForEach-Object { $_.Message }) -join '; ')) }
+          }
+          Write-Output 'PASS: all eight exact PowerShell run blocks parse before acquisition.'
+          $parse = @'
+          import hashlib, pathlib, sys
+          assert sys.version_info[:3] == (3, 11, 9)
+          for name in sys.argv[1:]:
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              compile(raw, str(path), 'exec')
+              if path.name == 'res09_installed_hymt3_service.py':
+                  assert hashlib.sha256(raw).hexdigest() == '063c0448e099845619bc3c338a781ebca41068259aa6d5fd0c919ac2274c0baa'
+          print('PASS: both controls parse without importing the application.')
+          '@
+          $parse | python -I -B -X utf8 - $controller $wrapper
+          if ($LASTEXITCODE -ne 0) { throw 'Source parsing failed before acquisition.' }
+          $lines = @(& python -I -B -X utf8 $controller choose-work --product $product)
+          if ($LASTEXITCODE -ne 0 -or $lines.Count -ne 1) { throw 'Exact public work-volume admission failed.' }
+          $choice = [string]$lines[0] | ConvertFrom-Json
+          if (Test-Path -LiteralPath $choice.work) { throw 'The work leaf must be fresh.' }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'HYMT_INSTALLED_WORK=' + [string]$choice.work + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'HYMT_INSTALLED_EVIDENCE=' + (Join-Path ([string]$choice.work) 'evidence') + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+      - name: Prepare only the existing pinned wheel build tools
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --no-cache-dir setuptools==84.2.1 wheel==0.48.0 packaging==26.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned build-tool preparation failed.' }
+      - name: Build the source-bound bundle and acquire the five original inputs
+        timeout-minutes: 55
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_installed_hymt3_public.py'
+          & python -I -B -X utf8 $controller prepare --product (Join-Path $env:GITHUB_WORKSPACE 'product') --work $env:HYMT_INSTALLED_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source, bundle or original asset preparation failed.' }
+          $planHash = (Get-FileHash -LiteralPath (Join-Path $env:HYMT_INSTALLED_WORK 'plan.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'HYMT_INSTALLED_PLAN_SHA=' + $planHash + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+      - name: Verify the actual system prerequisite before the offline boundary
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_installed_hymt3_public.py'
+          $bootstrap = Join-Path $env:HYMT_INSTALLED_WORK 'bundle/runtime/python.exe'
+          & $bootstrap -I -B -X utf8 $controller prerequisite --product (Join-Path $env:GITHUB_WORKSPACE 'product') --work $env:HYMT_INSTALLED_WORK --plan-sha256 $env:HYMT_INSTALLED_PLAN_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'The official system prerequisite was not verified.' }
+      - name: Install once and execute the unchanged ordinary translator with egress blocked
+        timeout-minutes: 140
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = [IO.Path]::GetFullPath($env:HYMT_INSTALLED_WORK)
+          $evidence = Join-Path $work 'evidence'
+          $planPath = Join-Path $work 'plan.json'
+          if ((Get-FileHash -LiteralPath $planPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:HYMT_INSTALLED_PLAN_SHA) { throw 'Prepared plan changed.' }
+          $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
+          if ($plan.application_commit -ne 'fed8a0a6d1074e0bfd00c6337207b84e56a6281c' -or $plan.application_tree -ne '64175542e89a12a4077466d1680ee9d89379514a' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
+          $programs = @($plan.firewall_programs | ForEach-Object { [IO.Path]::GetFullPath([string]$_) })
+          if ($programs.Count -lt 8 -or $programs.Count -gt 1024 -or @($programs | Sort-Object -Unique).Count -ne $programs.Count) { throw 'Invalid executable inventory.' }
+          $rulePrefix = 'HYMT-installed-' + [guid]::NewGuid().ToString('N')
+          $ruleNames = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          if ($profilesBefore.Count -ne 3 -or @($profilesBefore.Name | Sort-Object -Unique).Count -ne 3) { throw 'Cannot preserve original firewall profiles.' }
+          $profilesBefore | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evidence 'firewall-profiles-before.json') -Encoding utf8
+          $primary = $null
+          $cleanupErrors = [Collections.Generic.List[string]]::new()
+          function Assert-Offline([string]$label) {
+            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must remain enabled.' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $ruleNames -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Exact owned outbound rules are not active.' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [IO.Path]::GetFullPath([string]$_) })
+            if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Active rules do not cover every actual and future executable.' }
+            @{ status='PASS'; plan_sha256=$env:HYMT_INSTALLED_PLAN_SHA; programs=$filters; owned_rules=$ruleNames } |
+              ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $evidence $label) -Encoding utf8
+          }
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              $ruleName = $rulePrefix + '-' + $ruleNames.Count
+              $ruleNames += $ruleName
+              $ruleNames | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'firewall-owned-rules.json') -Encoding utf8
+              New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+            }
+            Assert-Offline 'firewall-before-installed.json'
+            $env:HYMT_OFFLINE_ENFORCED = $env:HYMT_INSTALLED_PLAN_SHA
+            $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_installed_hymt3_public.py'
+            & python -I -B -X utf8 $controller execute --product (Join-Path $env:GITHUB_WORKSPACE 'product') --work $work --plan-sha256 $env:HYMT_INSTALLED_PLAN_SHA
+            if ($LASTEXITCODE -ne 0) { throw 'Actual installed qualification failed; preserve original evidence.' }
+            Assert-Offline 'firewall-after-installed.json'
+            $result = Get-Content -LiteralPath (Join-Path $evidence 'acceptance.json') -Raw | ConvertFrom-Json
+            if ($result.status -ne 'PASS' -or $result.installed_python_files -ne 471 -or $result.source_after_equal -ne $true -or $result.bundle_after_equal -ne $true -or $result.original_inputs_after_equal -ne $true -or $result.private_zip_receiving -ne 'NOT_RUN' -or $result.new_linguistic_quality_review -ne 'NOT_RUN') { throw 'A current installed predicate is missing.' }
+          } catch {
+            $primary = $_
+          } finally {
+            Remove-Item Env:HYMT_OFFLINE_ENFORCED -ErrorAction SilentlyContinue
+            foreach ($name in $ruleNames) {
+              try { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Stop } catch { $cleanupErrors.Add($_.Exception.Message) }
+            }
+            foreach ($profile in $profilesBefore) {
+              try { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction Stop } catch { $cleanupErrors.Add($_.Exception.Message) }
+            }
+            try {
+              if (@($ruleNames | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'An owned firewall rule remains.' }
+              $profilesAfter = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+              if (@(Compare-Object ($profilesBefore | Sort-Object Name) ($profilesAfter | Sort-Object Name) -Property Name, Enabled).Count -ne 0) { throw 'Original firewall profiles were not restored.' }
+            } catch { $cleanupErrors.Add($_.Exception.Message) }
+            @{ status=$(if ($cleanupErrors.Count -eq 0) { 'PASS' } else { 'FAIL' }); errors=@($cleanupErrors); owned_rule_count=$ruleNames.Count } |
+              ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evidence 'firewall-cleanup.json') -Encoding utf8
+          }
+          if ($primary) { throw $primary }
+          if ($cleanupErrors.Count -ne 0) { throw 'Owned firewall cleanup did not complete.' }
+          Write-Output 'PASS: source-built installed Hy-MT3 ordinary EN/UK pause, resume, reopen and six exports; no private ZIP receiving or repeated96 corpus.'
+      - name: Restore owned firewall state after any interrupted phase
+        if: always()
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:HYMT_INSTALLED_EVIDENCE -or -not (Test-Path -LiteralPath $env:HYMT_INSTALLED_EVIDENCE)) { exit 0 }
+          $evidence = $env:HYMT_INSTALLED_EVIDENCE
+          $rulesPath = Join-Path $evidence 'firewall-owned-rules.json'
+          $profilesPath = Join-Path $evidence 'firewall-profiles-before.json'
+          $names = @()
+          $profiles = @()
+          $profilesAfter = @()
+          if (Test-Path -LiteralPath $rulesPath) {
+            $names = @(Get-Content -LiteralPath $rulesPath -Raw | ConvertFrom-Json)
+            if ($names.Count -gt 1024 -or @($names | Where-Object { $_ -cnotmatch '^HYMT-installed-[0-9a-f]{32}-[0-9]{1,4}$' }).Count -ne 0) { throw 'Refuse unrelated firewall cleanup.' }
+            foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Stop }
+          }
+          if (Test-Path -LiteralPath $profilesPath) {
+            $profiles = @(Get-Content -LiteralPath $profilesPath -Raw | ConvertFrom-Json)
+            if ($profiles.Count -ne 3 -or @($profiles.Name | Sort-Object -Unique).Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profile names.' }
+            foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+          $remaining = @($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue })
+          if ($remaining.Count -ne 0) { throw 'An owned firewall rule remains after fallback cleanup.' }
+          if ($profiles.Count -ne 0) {
+            $profilesAfter = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+            if (@(Compare-Object ($profiles | Sort-Object Name) ($profilesAfter | Sort-Object Name) -Property Name, Enabled).Count -ne 0) { throw 'Fallback cleanup did not restore the original firewall profiles.' }
+          }
+          @{ status='PASS'; scope='ONLY_THIS_RUN_OWNED_RULES_AND_ORIGINAL_PROFILES'; owned_rules_remaining=$remaining.Count; original_profiles=$profiles; observed_profiles=$profilesAfter } |
+            ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evidence 'firewall-always-cleanup.json') -Encoding utf8
+      - name: Admit bounded original text evidence
+        id: text
+        if: always()
+        timeout-minutes: 3
+        run: |
+          if (-not $env:HYMT_INSTALLED_EVIDENCE -or -not (Test-Path -LiteralPath $env:HYMT_INSTALLED_EVIDENCE)) { exit 0 }
+          $check = @'
+          import hashlib, json, pathlib, stat, sys
+          root = pathlib.Path(sys.argv[1])
+          seen, pending, total = {}, [root], 0
+          while pending:
+              directory = pending.pop()
+              for item in directory.iterdir():
+                  info = item.lstat()
+                  assert not getattr(info, 'st_file_attributes', 0) & 0x400
+                  if stat.S_ISDIR(info.st_mode):
+                      pending.append(item)
+                      continue
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                  assert item.suffix.lower() in {'.json','.txt','.log','.html'}
+                  assert 0 <= info.st_size <= 16 * 1024**2
+                  raw = item.read_bytes()
+                  assert len(raw) == info.st_size
+                  raw.decode('utf-8', errors='strict')
+                  total += len(raw)
+                  assert total <= 64 * 1024**2 and len(seen) < 256
+                  seen[item.relative_to(root).as_posix()] = dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+          receipt = dict(schema='resonance.public-installed-hymt3-text/1',files=seen,
+                         bytes=total,model_native_payloads='NOT_UPLOADED')
+          (root/'text-retention.json').write_text(json.dumps(receipt,ensure_ascii=True,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(dict(status='PASS',files=len(seen),bytes=total)))
+          '@
+          $check | python -I -B -X utf8 - $env:HYMT_INSTALLED_EVIDENCE
+          if ($LASTEXITCODE -ne 0) { throw 'Text evidence admission failed.' }
+          'admitted=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Retain bounded original textual evidence only
+        if: always() && steps.text.outcome == 'success' && steps.text.outputs.admitted == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hymt3-installed-${{ github.run_id }}
+          path: ${{ env.HYMT_INSTALLED_EVIDENCE }}/
+          if-no-files-found: error
+          retention-days: 14
+          include-hidden-files: false
