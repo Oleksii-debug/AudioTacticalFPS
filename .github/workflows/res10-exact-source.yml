@@ -1,0 +1,98 @@
+name: RES-10 exact source qualification
+on:
+  push:
+    branches:
+      - 'resonance/res10-qualification-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res10-qualification-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-qualification-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-qualification-results/product-tree.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res10-qualification-results/dependencies.json
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version | tee res10-qualification-results/tesseract.txt
+          tesseract --list-langs | tee res10-qualification-results/languages.txt
+      - name: Require all integrated corrections and current-schema import replay
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract/test_res10_osd_consistency.py \
+            tests/extract/test_ocr_page_coverage.py \
+            tests/extract/test_res10_distinct_geometry.py \
+            tests/extract/test_res10_preset_snapshot.py \
+            tests/extract/test_res10_docx_cell_revisions.py \
+            tests/extract/test_res10_docx_grid.py \
+            tests/extract/test_res10_archive_extra.py \
+            tests/extract/test_ocr_language_regions.py \
+            tests/test_res10_ocr_empty_candidates.py \
+            tests/extract/test_res10_epub_anchor_authority.py \
+            tests/extract/test_res10_epub_encryption_structure.py \
+            tests/extract/test_res10_epub_navigation_structure.py \
+            tests/extract/test_res10_epub_package_structure.py \
+            tests/extract/test_docx_ordered.py \
+            tests/extract/test_docx_dynamic_content.py \
+            tests/extract/test_epub_ordered.py \
+            tests/extract/test_epub_resource_identity.py \
+            tests/e2e/test_res10_archive_directory_import.py \
+            tests/ingest/test_import_replay_identity.py \
+            2>&1 | tee res10-qualification-results/strict-source.txt
+      - name: Preserve exact source receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-qualification-${{ github.sha }}
+          path: |
+            carr-library/res10-qualification-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7

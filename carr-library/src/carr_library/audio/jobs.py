@@ -132,8 +132,8 @@ def _windows_descriptor(path, access, *, directory=False, share=0x7):
         os.set_inheritable(descriptor, False)
         return descriptor
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Windows native descriptor', close=os.close):
+            raise
 
 
 def _open_posix_regular(path):
@@ -145,8 +145,8 @@ def _open_posix_regular(path):
             raise ValueError('Expected a regular local audio file.')
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='POSIX input descriptor', close=os.close):
+            raise
 
 
 def _open_json_file(path):
@@ -158,8 +158,8 @@ def _open_json_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='JSON input descriptor', close=os.close):
+            raise
 
 
 def _open_payload_file(path):
@@ -177,8 +177,8 @@ def _open_payload_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Payload input descriptor', close=os.close):
+            raise
 
 
 def read_json_bytes(path, *, limit=65536):
@@ -286,7 +286,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
     # Traverse/read attributes; do not share directory deletion. Keep this pin
     # and its identity checks even though the Win32 request uses an absolute path.
     directory_fd = _windows_descriptor(destination.parent, 0xA0, directory=True, share=0x3)
-    try:
+    with _close_stage_resource(directory_fd, label='JSON publication directory descriptor', close=os.close):
         directory_info = os.fstat(directory_fd)
         if (not stat.S_ISDIR(directory_info.st_mode)
                 or getattr(directory_info, 'st_file_attributes', 0) & 0x400
@@ -294,7 +294,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
             raise ValueError('JSON publication directory changed while opening.')
         # GENERIC_READ | DELETE; rename needs DELETE on the owned staging file.
         source_fd = _windows_descriptor(source, 0x80010000)
-        try:
+        with _close_stage_resource(source_fd, label='JSON publication source descriptor', close=os.close):
             info = os.fstat(source_fd)
             if (not stat.S_ISREG(info.st_mode)
                     or getattr(info, 'st_file_attributes', 0) & 0x400
@@ -336,10 +336,6 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
                     exc.add_note(f'Native JSON rename was unavailable (WinError {error}); '
                                  'the unchanged atomic fallback also failed.')
                     raise
-        finally:
-            os.close(source_fd)
-    finally:
-        os.close(directory_fd)
 
 
 def _json_target_identity(path):

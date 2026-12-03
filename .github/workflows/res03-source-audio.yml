@@ -33,6 +33,8 @@ on:
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
+      - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/pyproject.toml'
@@ -63,6 +65,8 @@ on:
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
+      - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
@@ -157,6 +161,28 @@ jobs:
           suites = list(ET.parse('res03-source-results/dialogue-range.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 18, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Stop selected dialogue before destination and project lock
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_admission.py --junitxml=res03-source-results/dialogue-admission.xml 2>&1 | tee res03-source-results/dialogue-admission.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-admission.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 8, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Stop book publication and measured review at admission boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_admission.py --junitxml=res03-source-results/publication-admission.xml 2>&1 | tee res03-source-results/publication-admission.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-admission.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 15, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Bind dialogue PCM bytes to exact master receipt
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
