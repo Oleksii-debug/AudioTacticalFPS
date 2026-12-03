@@ -839,8 +839,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     return
                 job_id, plan, approved_inputs = row.id, None, None
                 offer_studio_results(row)
-                report(tr('{status}: {completed}/{total}. {message}\nResume uses the original reviewed scope.',
-                          status=row.status, completed=row.completed, total=row.total, message=row.message))
+                report(tr('{status}: {completed}/{total}. {job_message}\nResume uses the original reviewed scope.',
+                          status=row.status, completed=row.completed, total=row.total, job_message=row.message))
                 change_busy(None)
         finally:
             choice.Destroy()

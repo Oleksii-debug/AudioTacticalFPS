@@ -28,7 +28,7 @@ class Control:
         self.value = value
 
 
-def handler():
+def handler(ui_language='en'):
     source = ast.parse(inspect.getsource(assistant_dialog.show_assistant))
     node = next(n for n in source.body[0].body if isinstance(n, ast.FunctionDef) and n.name == 'jobs')
     # Expose closure state as test namespace variables without changing the
@@ -75,7 +75,7 @@ def handler():
         e['buttons']['schedule'].Enable(bool(e['job_id'] or e['plan']))
     e.update(invalidate=invalidate, offer_studio_results=offer, change_busy=change_busy,
              report=e['reports'].append, library_current=lambda: e['current'])
-    e['tr'] = assistant_translator(SimpleNamespace(ui_language='en'))
+    e['tr'] = assistant_translator(SimpleNamespace(ui_language=ui_language))
     exec(code, e)
     return e
 
@@ -146,6 +146,21 @@ def test_valid_reopen_and_cancelled_selection_remain_available():
     e['answer'] = 0
     e['jobs']()
     assert e['job_id'] == 'saved' and e['buttons']['studio'].enabled
+
+
+@pytest.mark.parametrize('language, resume_caption', [
+    ('en', 'Resume uses the original reviewed scope.'),
+    ('uk', 'Продовження використовує початкову переглянуту дозволену область.'),
+])
+def test_reopened_status_localizes_owned_caption_and_preserves_literal_job_message(language, resume_caption):
+    e = handler(language)
+    literal_message = 'C:/Books/{message}/назва.txt — Complete {status}'
+    e['row'].message = literal_message
+    e['jobs']()
+    assert e['reports'][-1] == 'complete: 1/1. ' + literal_message + '\n' + resume_caption
+    assert e['job_id'] == 'saved' and e['plan'] is None and e['approved_inputs'] is None
+    assert e['buttons']['run'].enabled and e['buttons']['studio'].enabled
+    assert e['events'] == ['list', 'load', 'get', 'destroy']
 
 
 def test_restored_job_is_only_an_unapproved_draft():
